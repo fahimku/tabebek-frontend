@@ -220,6 +220,9 @@ const UsersSlice = createSlice({
         state.selectedRoleServices = arr;
       }
     },
+    manageSpecialTimeArr: (state, { payload }) => {
+      state.singleClinicRoster.custom_roster[payload.index][payload.name] = payload.data;
+    },
     handleSelectedRolePackages: (state, { payload }) => {
       var arr = [...state.selectedRolePackages];
       const pkgIndex = arr?.findIndex((item) => item?.id === payload.pkgId);
@@ -326,7 +329,6 @@ const UsersSlice = createSlice({
       state.singleClinicRoster.roster = newState;
     },
 
-    // Israil added
     // Israil added
     addRosterBreak: (state, { payload: { data, index } }) => {
       state.singleClinicRoster.roster[index].break_time =
@@ -640,6 +642,7 @@ export const {
   addRosterSpecialBreak,
   removeRosterSpecialBreak,
   HandleClinicalCustomRosterArr,
+  manageSpecialTimeArr,
 } = UsersSlice.actions;
 
 export default UsersSlice.reducer;

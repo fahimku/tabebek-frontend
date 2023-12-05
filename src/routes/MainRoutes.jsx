@@ -171,8 +171,8 @@ import AccountSettings from 'src/features/accounts/pages/chart-of-account/accoun
 import AppointmentSettingsMain from 'src/features/tabebek-settings/appointment-settings/AppointmentSettingsMain';
 import DimentionsIndex from 'src/features/accounts/pages/dimentions';
 import AddConsentMain from 'src/features/forms/pages/consent-forms-templates/components/add-update-consent-forms';
-import JournalMain from 'src/features/accounts/pages/journal-entry/JournalMain';
-import JournalEntryAddEdit from 'src/features/accounts/pages/journal-entry/journalEntry/components/JournalEntryAddEdit';
+import JournalEntryMain from 'src/features/accounts/pages/journal-entry/';
+import AddEditJournal from 'src/features/accounts/pages/journal-entry/AddEditJournal';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -543,8 +543,8 @@ const MainRoutes = () => {
             <Route path="cost-center" element={<AccountCostCenter />} />
             <Route path="accounts-settings" element={<AccountSettings />} />
             <Route path="dimentions" element={<DimentionsIndex />} />
-            <Route path="journal-entry" element={<JournalMain />} />
-            <Route path="journal-entry/journal-add" element={<JournalEntryAddEdit />} />
+            <Route path="journal-entry" element={<JournalEntryMain />} />
+            <Route path="journal-entry/add" element={<AddEditJournal />} />
           </Route>
 
           {/* tabebek setting */}

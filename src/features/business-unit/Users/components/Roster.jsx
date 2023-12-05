@@ -13,7 +13,7 @@ import {
   Typography,
   Box,
 } from '@mui/material';
-import { customTable, iconStyle } from '../../../comapny-profile/profile.style';
+import { customTable, iconStyle, tableCellIcons } from '../../../comapny-profile/profile.style';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   AddAssistance,
@@ -257,14 +257,14 @@ const Roster = () => {
           },
           {
             day: 'Friday',
-            available_status: true,
+            available_status: false,
             start_time: clinic_timing_id?.start_time,
             end_time: clinic_timing_id?.end_time,
             break_time: [],
           },
           {
             day: 'Saturday',
-            available_status: true,
+            available_status: false,
             start_time: clinic_timing_id?.start_time,
             end_time: clinic_timing_id?.end_time,
             break_time: [],
@@ -313,6 +313,7 @@ const Roster = () => {
               setClinic_timing_id(value);
               setStart_date(value?.start_date);
               setEnd_date(value?.end_date);
+              handleCreateRoster([value]);
             }}
           />
         </Grid>
@@ -472,24 +473,3 @@ const Roster = () => {
 };
 
 export default Roster;
-
-{
-  /* // value={calenderObj.start_time}
-                        // onChange={(e) => {
-                          if (
-                            calenderObj.special_timing === false &&
-                            e.target.value <= calenderObj.end_time &&
-                            calenderObj.end_time !== ""
-                          ) {
-                            setCalenderObj({
-                              ...calenderObj,
-                              start_time: e.target.value,
-                            });
-                          } else {
-                            setCalenderObj({
-                              ...calenderObj,
-                              start_time: e.target.value,
-                            });
-                          }
-                        }} */
-}

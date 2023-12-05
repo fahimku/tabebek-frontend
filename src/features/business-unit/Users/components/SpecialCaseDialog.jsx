@@ -27,12 +27,13 @@ import { useState } from 'react';
 import MuiButton from 'src/components/form/MuiButton';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch, useSelector } from 'react-redux';
-import { HandleClinicalRoster, removeRosterSpecialDay } from '../config/UsersSlice';
+import { HandleClinicalRoster, removeRosterSpecialDay, manageSpecialTimeArr } from '../config/UsersSlice';
 import { useEffect } from 'react';
 import CustomTimeField from 'src/components/form/CustomTimeField';
 import SpecialCaseBreakDialog from './SpecialCaseBreakDialog';
 import SpecialCaseAllBreakDialog from './SpecialCaseAllBreakDialog';
 import { accountTableStyle } from 'src/features/accounts/styles';
+import CustomSwitch from 'src/components/form/CustomSwitch';
 
 const tableInputStyle = {
   width: '7rem',
@@ -83,46 +84,9 @@ const SpecialCaseDialog = ({
   const { singleClinicRoster, RosterClinicTimingList } = useSelector((state) => state.UsersSlice);
 
   const specialDates = singleClinicRoster.custom_roster;
-  // useEffect(() => {
-  //   setSelectedEndTime(endDate);
-  //   setSelectedStartTime(startTime);
-  // }, []);
-  // useEffect(() => {
-  //   if (isConfirm) {
-  //     setIsConfirm(false);
-  //     setOpen(false);
-  //     const oldCustomRoster = [...singleClinicRoster.custom_roster];
-
-  //     setBannedDates((prev) => [...prev, ...specialDates]);
-
-  //     let custom_roster = specialDates.map((date) => {
-  //       return {
-  //         roster_date: date
-  //           .toLocaleDateString('en-GB', {
-  //             day: '2-digit',
-  //             month: '2-digit',
-  //             year: 'numeric',
-  //           })
-  //           .replace(/\//g, '-'),
-  //         available_status: true,
-  //         start_time: `${selectedStartTime}:00`,
-  //         end_time: `${selectedEndTime}:00`,
-  //         break_time: breakTimes,
-  //       };
-  //     });
-  //     //   console.log(custom_roster);
-  //     setSpecialDates([]);
-  //     setSelectedStartTime(null);
-  //     setSelectedEndTime(null);
-  //     setBreakTimes([]);
-  //     const newCustomRoster = [...oldCustomRoster, ...custom_roster];
-  //     dispatch(HandleClinicalRoster({ name: 'custom_roster', value: newCustomRoster }));
-  //   }
-  // }, [isConfirm]);
-
   const handleAddBreakTime = (index) => {
     let newBreakTimes = [...breakTimes];
-    if (index >= 0 && index < newBreakTimes?.length) {
+    if (index >= 0 && index < newBreakTimes.length) {
       newBreakTimes.splice(index, 1);
     } else {
       newBreakTimes.push({ start_time: startTime, end_time: endTime });
@@ -144,7 +108,7 @@ const SpecialCaseDialog = ({
     const isDateDublicated = specialDateObjects.some((date) => bannedDateObjects.includes(date));
     // END CHECK IF DATE IS DUBLICATED
 
-    if (specialDates?.length === 0) {
+    if (specialDates.length === 0) {
       toast.warning('Please select at least one date');
     } else if (selectedStartTime === null || selectedEndTime === null) {
       toast.warning('Please select start and end time');
@@ -175,7 +139,7 @@ const SpecialCaseDialog = ({
       }
 
       setSelectedRows(selected);
-      setSelectAll(selected?.length === breaks?.length);
+      setSelectAll(selected.length === breaks.length);
     }
   };
 
@@ -280,7 +244,7 @@ const SpecialCaseDialog = ({
             sx={{ marginTop: '-1.2rem', marginBottom: '0' }}
           >
             <MuiButton
-              disabled={!specialDatePicker?.length > 0}
+              disabled={!specialDatePicker.length > 0}
               onClick={() => {
                 setIsForAll(true);
                 setAnchorEl(null);
@@ -294,7 +258,7 @@ const SpecialCaseDialog = ({
         <Grid item xs={2}>
           <Box sx={{ marginTop: '-1.2rem', marginBottom: '0' }}>
             <MuiButton
-              disabled={!specialDatePicker?.length > 0}
+              disabled={!specialDatePicker.length > 0}
               onClick={() => {
                 let rdxvalues = [];
 
@@ -312,7 +276,7 @@ const SpecialCaseDialog = ({
                   return itm;
                 });
 
-                if (specialDates?.length === 0) {
+                if (specialDates.length === 0) {
                   setSpecialDates(newSpecialDatePicker);
                 } else {
                   let arr = Array.from(specialDates);
@@ -332,57 +296,8 @@ const SpecialCaseDialog = ({
           </Box>
         </Grid>
       </Grid>
-      {/* <Box display="flex" justifyContent="space-around" alignItems="center" sx={{ mb: 1 }}>
-        <Box display="flex" flexDirection="column" alignItems="center">
-          <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-            Starting Time
-          </Typography>
-          <TextField
-            fullWidth
-            type="time"
-            focused
-            variant="outlined"
-            size="small"
-            name="start_time"
-            sx={tableInputStyle}
-            value={selectedStartTime}
-            onChange={(e) => {
-              const { value } = e.target;
-              if (`${value}:00` <= endTime && `${value}:00` >= startTime) {
-                setSelectedStartTime(value);
-              } else {
-                toast.warning('Please add vaild time');
-              }
-            }}
-          />
-        </Box>
-        <Box display="flex" flexDirection="column" alignItems="center">
-          <Typography variant="h6" sx={{ fontWeight: 'bold' }}>
-            Ending Time
-          </Typography>
-          <TextField
-            fullWidth
-            type="time"
-            focused
-            variant="outlined"
-            size="small"
-            name="end_time"
-            sx={tableInputStyle}
-            // value={item.end_time}
-            value={selectedEndTime}
-            onChange={(e) => {
-              const { value } = e.target;
-              if (`${value}:00` <= endTime && `${value}:00` >= startTime) {
-                setSelectedEndTime(value);
-              } else {
-                toast.warning('Please add vaild time');
-              }
-            }}
-          />
-        </Box>
-      </Box> */}
       <Paper sx={accountTableStyle}>
-        <TableContainer   size="small">
+        <TableContainer sx={{ maxHeight: 440 }} size="small">
           <Table stickyHeader aria-label="sticky table">
             <TableHead>
               <TableRow>
@@ -392,12 +307,13 @@ const SpecialCaseDialog = ({
                 <TableCell>Date</TableCell>
                 <TableCell>Start Time</TableCell>
                 <TableCell>End Time</TableCell>
+                <TableCell>Available</TableCell>
                 <TableCell align="center">Add Break</TableCell>
                 <TableCell>Actions</TableCell>
               </TableRow>
             </TableHead>
             <TableBody>
-              {specialDates?.length > 0 &&
+              {specialDates.length > 0 &&
                 specialDates.map((breakItem, i) => (
                   <TableRow hover key={breakItem.id}>
                     <TableCell>
@@ -409,6 +325,20 @@ const SpecialCaseDialog = ({
                     <TableCell>{breakItem.roster_date}</TableCell>
                     <TableCell>{breakItem.start_time}</TableCell>
                     <TableCell>{breakItem.end_time}</TableCell>
+                    <TableCell>
+                      <CustomSwitch
+                        value={breakItem.available_status}
+                        onChange={() =>
+                          dispatch(
+                            manageSpecialTimeArr({
+                              index: i,
+                              data: !breakItem.available_status,
+                              name: 'available_status',
+                            })
+                          )
+                        }
+                      />
+                    </TableCell>
                     <TableCell>
                       <Box
                         display="flex"
@@ -524,12 +454,12 @@ const SpecialCaseDialog = ({
       />
 
       <SpecialCaseBreakDialog
-        open={specialCaseBreakDialogOpn?.open}
-        index={specialCaseBreakDialogOpn?.index}
+        open={specialCaseBreakDialogOpn.open}
+        index={specialCaseBreakDialogOpn.index}
         setOpen={setSpecialCaseBreakDialogOpn}
         breakTimes={
-          specialCaseBreakDialogOpn?.index !== -1 &&
-          specialDates?.length > 0 &&
+          specialCaseBreakDialogOpn.index !== -1 &&
+          specialDates.length > 0 &&
           specialDates[Number(specialCaseBreakDialogOpn.index)].breaks
         }
         setBreakTimes={setBreakTimes}
