@@ -1,0 +1,115 @@
+import { Table, TableContainer, TableBody, TableCell, TableHead, TableRow, Paper } from '@mui/material';
+import React, { useState } from 'react';
+import { customTable, iconStyle, tableCellIcons } from '../../comapny-profile/profile.style';
+import AddIcon from '@mui/icons-material/Add';
+// import MuiBreadCrumbs from "../../shared/shared-components/MuiBreadCrumbs";
+import { useDispatch, useSelector } from 'react-redux';
+import BorderColorIcon from '@mui/icons-material/BorderColor';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { Link, useNavigate } from 'react-router-dom';
+import { useEffect } from 'react';
+import { DeleteRole, GetRolesList } from './config/RolesApi';
+import NoData from '../../../components/ui/NoData';
+import MuiPagination from '../../../components/form/MuiPagination';
+import MuiModal from '../../../components/ui/MuiModal';
+import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
+import GoBack from '../../../components/ui/GoBack';
+import { t } from 'i18next';
+import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
+
+const Roles = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { rolesList } = useSelector((state) => state.RolesSlice);
+
+  const [page1, setPage1] = useState(0);
+  const [rowsPerPage1, setRowsPerPage1] = useState(10);
+  const [actionId, setActionId] = useState('');
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+
+  const body = {
+    start_point: page1,
+    limit: rowsPerPage1,
+  };
+
+  useEffect(() => {
+    dispatch(GetRolesList(body));
+  }, [page1, rowsPerPage1]);
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(DeleteRole(actionId)).then(() => {
+        dispatch(GetRolesList(body));
+        setIsConfirm(false);
+        setOpenDelete(false);
+      });
+    }
+  }, [isConfirm]);
+
+  return (
+    <>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/users" />
+          {t('manage roles')}
+        </HeadTitle>
+        <MuiSubmitBtn
+          text={t('new role')}
+          type="button"
+          onClick={() => navigate('/users/roles/create')}
+          startIcon={<AddIcon />}
+        />
+      </TitleWrapper>
+      {rolesList?.total_rows !== 0 ? (
+        <>
+          <TableContainer sx={customTable} component={Paper}>
+            <Table aria-label="simple table">
+              <TableHead>
+                <TableRow>
+                  <TableCell>Role</TableCell>
+                  <TableCell>Number of Users</TableCell>
+                  <TableCell align="center">Action</TableCell>
+                </TableRow>
+              </TableHead>
+              <TableBody>
+                {rolesList?.data?.map((item) => (
+                  <TableRow key={item.id}>
+                    <TableCell>{item.role}</TableCell>
+                    <TableCell>{item.userCount}</TableCell>
+                    <TableCell sx={tableCellIcons}>
+                      <DeleteIcon
+                        sx={iconStyle}
+                        onClick={() => {
+                          setActionId(item.id);
+                          setOpenDelete(true);
+                        }}
+                      />
+                      <Link to={`/users/roles/update/${item?.id}`}>
+                        <BorderColorIcon sx={iconStyle} />
+                      </Link>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </TableContainer>
+          <MuiPagination
+            page={page1}
+            rowsPerPage={rowsPerPage1}
+            setPage={setPage1}
+            setRowsPerPage={setRowsPerPage1}
+            label="Roles Per Page"
+            count={rolesList?.total_rows}
+          />
+          {console.log(rolesList)}
+        </>
+      ) : (
+        <NoData value="Roles" />
+      )}
+      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}></MuiModal>
+    </>
+  );
+};
+
+export default Roles;

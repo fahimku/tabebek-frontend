@@ -1,0 +1,251 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import apiInstance from '../../../config/AxiosInstance';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
+
+export const GetPatients = createAsyncThunk('patient/GetPatients', async (body) => {
+  let result = await AsyncInstance.post(`get-patient`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddPatient = createAsyncThunk('patient/AddPatient', async (body) => {
+  let result = await apiInstance
+    .post(`add-patient`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdatePatient = createAsyncThunk('patient/UpdatePatient', async (body) => {
+  let result = await apiInstance
+    .post(`update-patient/${body.id}`, body.patientObj)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateTempPatient = createAsyncThunk('patient/UpdateTempPatient', async (body) => {
+  let result = await apiInstance
+    .post(`update-temp-patient/${body.id}`, body.patientObj)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeletePatient = createAsyncThunk('patient/DeletePatient', async (id) => {
+  let result = await apiInstance
+    .get(`delete-patient/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewPatient = createAsyncThunk('patient/ViewPatient', async (id) => {
+  let result = await AsyncInstance.get(`view-patient/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PolicyWithInsuranceId = createAsyncThunk('patient/PolicyWithInsuranceId', async (id) => {
+  let result = await apiInstance
+    .get(`insuarnce-policy/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SinglePatientInsurance = createAsyncThunk('patient/SinglePatientInsurance', async (id) => {
+  let result = await apiInstance
+    .get(`get-patient-insurance/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddUpdatePatientInsurance = createAsyncThunk('patient/AddUpdatePatientInsurance', async (body) => {
+  let result = await apiInstance
+    .post(`add-update-patient-insurance`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientCreditCompany = createAsyncThunk('patient/PatientCreditCompany', async (body) => {
+  let result = await apiInstance
+    .get(`patinet-credit-company/${body?.patientId}/${body?.crId}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientDetailApi = createAsyncThunk('patient/PatientDetailApi', async (id) => {
+  let result = await apiInstance
+    .get(`patient-file-information/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientFinantialInfo = createAsyncThunk('patient/PatientFinantialInfo', async (body) => {
+  let result = await apiInstance
+    .post(`patient-financial-info`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+
+  return result;
+});
+
+export const PatientPackagesApi = createAsyncThunk('patient/PatientPackagesApi', async (body) => {
+  let result = await apiInstance
+    .post(`patient-package-sumamry`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+
+  return result;
+});
+
+export const PatientOpeningBalance = createAsyncThunk('patient/PatientOpeningBalance', async (body) => {
+  let result = await apiInstance
+    .post(`patient-opening-balance`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+
+  return result;
+});
+
+export const GetPatientTemplateNotes = createAsyncThunk('patient/GetPatientTemplateNotes', async (body) => {
+  let result = await AsyncInstance.post(`get-patient-template-note/${body?.id}`, body?.filterObj)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPatientSingleTreatmentNote = createAsyncThunk('patient/GetPatientSingleTreatmentNote', async (text) => {
+  let result = await AsyncInstance.get(`template-note-view/${text}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CreatePatientTreatmentNote = createAsyncThunk('patient/CreatePatientTreatmentNote', async (body) => {
+  let result = await apiInstance
+    .post(`patient-template-note-create`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+
+  return result;
+});
+
+export const UpdatePatientTreatmentNote = createAsyncThunk('patient/UpdatePatientTreatmentNote', async (body) => {
+  let result = await apiInstance
+    .post(`patient-template-note-update/${body.id}`, body.obj)
+    .then((response) => response)
+    .catch((error) => error.response);
+
+  return result;
+});
+
+// patient appointmens
+
+export const GetPatientAppointments = createAsyncThunk('patient/GetPatientAppointments', async (body) => {
+  let result = await AsyncInstance.post(`search-patient-appointment`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetCreditCompanies = createAsyncThunk('patient/GetCreditCompanies', async () => {
+  let result = await AsyncInstance.get(`get-paid-by-creidt-company`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBUInPatient = createAsyncThunk('patient/GetBUInPatient', async (id) => {
+  let result = await AsyncInstance.get(`user-business-unit/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

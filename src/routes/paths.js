@@ -1,0 +1,88 @@
+// ----------------------------------------------------------------------
+
+function path(root, sublink) {
+  return `${root}${sublink}`;
+}
+
+const ROOTS_AUTH = '/auth';
+const ROOTS_DASHBOARD = '/dashboard';
+
+// ----------------------------------------------------------------------
+
+export const PATH_AUTH = {
+  root: ROOTS_AUTH,
+  login: path(ROOTS_AUTH, '/sign-in'),
+  register: path(ROOTS_AUTH, '/register'),
+  forgotPassword: path(ROOTS_AUTH, '/forgot-password'),
+  verify: path(ROOTS_AUTH, '/change-password-with-otp/:id'),
+  resetPassword: path(ROOTS_AUTH, '/reset-password'),
+};
+
+export const PATH_PAGE = {
+  comingSoon: '/coming-soon',
+  maintenance: '/maintenance',
+  pricing: '/pricing',
+  payment: '/payment',
+  about: '/about-us',
+  contact: '/contact-us',
+  faqs: '/faqs',
+  page404: '/404',
+  page500: '/500',
+  components: '/components',
+};
+
+export const PATH_DASHBOARD = {
+  root: ROOTS_DASHBOARD,
+  general: {
+    app: path(ROOTS_DASHBOARD, '/app'),
+    ecommerce: path(ROOTS_DASHBOARD, '/ecommerce'),
+    analytics: path(ROOTS_DASHBOARD, '/analytics'),
+    banking: path(ROOTS_DASHBOARD, '/banking'),
+    booking: path(ROOTS_DASHBOARD, '/booking'),
+  },
+  appointment: path(ROOTS_DASHBOARD, '/appointment'),
+  billing: path(ROOTS_DASHBOARD, '/billings'),
+  approval: path(ROOTS_DASHBOARD, '/approvals'),
+  patients: path(ROOTS_DASHBOARD, '/patients'),
+  clinical: path(ROOTS_DASHBOARD, '/clinical'),
+  insurance: path(ROOTS_DASHBOARD, '/insurance'),
+  //    <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.services} />}>
+  //    <Route path="services" element={<ServicesDashboard />} />
+  //    <Route path="services" element={<ServicesOutlet />}>
+  //      <Route path="list" element={<ServicesMain />} />
+  //      <Route path="list/create" element={<AddUpdateService />} />
+  //      <Route path="list/update/:id" element={<AddUpdateService />} />
+  //      <Route path="list/shared-list" element={<SharedServices />} />
+  //      <Route path="list/shared-list/create" element={<AddUpdateSharedService />} />
+  //      <Route path="list/shared-list/update/:id" element={<AddUpdateSharedService />} />
+
+  //      <Route path="packages" element={<PackagesOutlet />}>
+  //        <Route path="list" element={<PackagesMain />} />
+  //        <Route path="list/create" element={<AddUpdatePackages />} />
+  //        <Route path="update/:id" element={<AddUpdatePackages />} />
+  //        <Route path="shared-list" element={<SharedPackages />} />
+  //        <Route path="shared-list/create" element={<AddUpdateSharedPackages />} />
+  //        <Route path="shared-list/update/:id" element={<AddUpdateSharedPackages />} />
+  //      </Route>
+  //    </Route>
+  //  </Route>
+  inventory: {
+    root: path(ROOTS_DASHBOARD, '/inventory'),
+    // products
+    product: path(ROOTS_DASHBOARD, '/inventory/product'),
+    newProduct: path(ROOTS_DASHBOARD, '/inventory/product/new'),
+    editById: path(ROOTS_DASHBOARD, '/inventory/product/id/edit'),
+    // services
+    service: path(ROOTS_DASHBOARD, '/inventory/service'),
+    newService: path(ROOTS_DASHBOARD, '/inventory/service/new'),
+    editById: path(ROOTS_DASHBOARD, '/inventory/service/id/edit'),
+    // packages
+    package: path(ROOTS_DASHBOARD, '/inventory/package'),
+    newPackage: path(ROOTS_DASHBOARD, '/inventory/package/new'),
+    editById: path(ROOTS_DASHBOARD, '/inventory/package/id/edit'),
+  },
+  calendar: path(ROOTS_DASHBOARD, '/calendar'),
+  kanban: path(ROOTS_DASHBOARD, '/kanban'),
+};
+
+export const PATH_DOCS = 'https://docs-minimals.vercel.app/introduction';

@@ -1,0 +1,165 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import AsyncInstance from '../../../../../config/AsyncAxiosInstance';
+import apiInstance from '../../../../../config/AxiosInstance';
+
+export const GetPendingBulkApts = createAsyncThunk('bulkApt/GetPendingBulkApts', async (body) => {
+  let result = await AsyncInstance.post(`pending-bulk-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetCompletedBulkApts = createAsyncThunk('bulkApt/GetCompletedBulkApts', async (body) => {
+  let result = await AsyncInstance.post(`completed-bulk-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CreateBulkAppointment = createAsyncThunk('bulkApt/CreateBulkAppointment', async (id) => {
+  let result = await apiInstance
+    .get(`create-bulk-appointment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CheckAvailability = createAsyncThunk('bulkApt/CheckAvailability', async (body) => {
+  let result = await apiInstance
+    .post(`class-availability`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBulkDoctors = createAsyncThunk('bulkApt/GetBulkDoctors', async (body) => {
+  let result = await AsyncInstance.post(`appointment-practitioner-filter`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const BulkSingleDoctor = createAsyncThunk('bulkApt/BulkSingleDoctor', async (body) => {
+  let result = await AsyncInstance.post(`practitioner-specific-date-filter`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddBulkAppointment = createAsyncThunk('bulkApt/AddBulkAppointment', async (body) => {
+  let result = await apiInstance
+    .post(`add-bulk-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const BulkSlotTime = createAsyncThunk('bulkApt/BulkSlotTime', async (body) => {
+  let result = await AsyncInstance.post(`bulk-staff-time-slot`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewBulkAppointment = createAsyncThunk('bulkApt/ViewBulkAppointment', async (id) => {
+  let result = await apiInstance
+    .get(`view-bulk-appointment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBulkBusinessUnit = createAsyncThunk('bulkApt/GetBulkBusinessUnit', async (id) => {
+  let result = await AsyncInstance.get(`user-business-unit/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBulkSpecialitySubSp = createAsyncThunk('bulkApt/GetBulkSpecialitySubSp', async (id) => {
+  let result = await AsyncInstance.get(`bulk-speciality-doctor-list/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSingleBulkApt = createAsyncThunk('bulkApt/GetSingleBulkApt', async (id) => {
+  let result = await apiInstance
+    .get(`edit-bulk-appointment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateBulkApt = createAsyncThunk('bulkApt/UpdateBulkApt', async (body) => {
+  let result = await apiInstance
+    .post(`update-bulk-appointment/${body.id}`, body.aptObj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

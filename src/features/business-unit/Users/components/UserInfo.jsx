@@ -1,0 +1,560 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Grid, IconButton, MenuItem } from '@mui/material';
+import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import {
+  AddUser,
+  GetAllowedPayableAccount,
+  GetConsultationCharge,
+  GetSingleUser,
+  GetUserRoles,
+  UpdateUser,
+  UserImage,
+  UserSignatureImage,
+  UserStampImage,
+} from '../config/UsersApi';
+import { UserCloneStatus } from '../config/UsersSlice';
+import MuiCheckBox from '../../../../components/form/MuiCheckBox';
+import MuiTextField from '../../../../components/form/MuiTextField';
+import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
+import UploadLogo from '../../../../components/ui/UploadLogo';
+import MuiSelect from '../../../../components/form/MuiSelect';
+import { useForm } from 'react-hook-form';
+import { t } from 'i18next';
+import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
+import { BtnWrapper, HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
+import { LogoDiv } from '../../styles';
+import GeneralDocuments from '../../../../components/ui/GeneralDocuments';
+import { country_list } from '../../../../services/shared/SharedObjects';
+import { toast } from 'react-toastify';
+// import { logoDiv } from '../../../comapny-profile/profile.style';
+import { Visibility, VisibilityOff } from '@mui/icons-material';
+
+const UserInfo = ({ newtStep }) => {
+  const dataFetchedRef = useRef();
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+    defaultValues: {
+      allowed_payable_accounts: null,
+      consultation_charge: '',
+      gender: '',
+      password: '',
+      contractual_hour: '',
+    },
+  });
+  const { id } = useParams();
+  const dispatch = useDispatch();
+  const { allowedPayableAccountList, consultationChargeList, userRolesList, isClone, singleUserData } = useSelector(
+    (state) => state.UsersSlice
+  );
+  // console.log(userDocs);
+  // console.log(consultationChargeList);
+
+  const [showPassword, setShowPassword] = useState(true);
+
+  // const [userImage, setUserImage] = useState(null);
+  const [userImageObj, setUserImageObj] = useState(null);
+  // const [stampImage, setStampImage] = useState(null);
+  const [stampImageObj, setStampImageObj] = useState(null);
+  // const [signatureImage, setSignatureImage] = useState(null);
+  const [signatureImageObj, setSignatureImageObj] = useState(null);
+
+  useEffect(() => {
+    if (isClone || id || singleUserData?.id) {
+      dispatch(GetSingleUser(isClone || id || singleUserData?.id))
+        .unwrap()
+        .then(({ data: { data } }) => {
+          // console.log(data);
+          // setUserImageObj(data?.image);
+          // setStampImageObj(data?.stamp);
+          // setSignatureImageObj(data?.signature);
+          setValue('name', data?.name);
+          setValue('other_name', data?.other_name);
+          setValue('phone', data?.phone);
+          setValue('email', data?.email);
+          setValue('contractual_hour', data?.contractual_hour);
+          setValue('gender', data?.gender);
+          setValue('national_id', data?.national_id);
+          setValue('maximum_discount_percentage', data?.maximum_discount_percentage);
+          setValue('send_welcome_email', data?.send_welcome_email);
+          setValue('employee_id', data?.employee_id);
+          setValue('qualification', data?.qualification);
+          setValue('position', data?.position);
+          setValue('registration_no', data?.registration_no);
+          setValue('license_no', data?.license_no);
+          setValue('emergency_contact_person', data?.emergency_contact_person);
+          setValue('emergency_mobile_no', data?.emergency_mobile_no);
+          setValue('inactive_user', data?.inactive_user === 'Active' ? false : true);
+          setValue('address', data?.address);
+          setValue('country_id', data?.country_id);
+          setValue('role_id', data?.role_id);
+          setValue('consultation_charge', data?.consultation_charge);
+          setValue('allowed_payable_accounts', data?.allowed_payable_accounts);
+        });
+    }
+    if (dataFetchedRef.current) return;
+    dataFetchedRef.current = true;
+    dispatch(GetAllowedPayableAccount());
+    dispatch(GetConsultationCharge());
+    dispatch(GetUserRoles());
+  }, []);
+
+  const handleImages = (userId) => {
+    if (userImageObj) {
+      dispatch(
+        UserImage({
+          document: userImageObj,
+          type: 'user_image',
+          id: userId,
+        })
+      );
+    }
+    if (stampImageObj) {
+      dispatch(
+        UserStampImage({
+          document: stampImageObj,
+          type: 'user_stamp',
+          id: userId,
+        })
+      );
+    }
+    if (signatureImageObj) {
+      dispatch(
+        UserSignatureImage({
+          document: signatureImageObj,
+          type: 'digital_signature',
+          id: userId,
+        })
+      );
+    }
+  };
+
+  const handleUser = (data) => {
+    data.inactive_user = watch('inactive_user') ? 'InActive' : 'Active';
+    const body = {
+      id: id || singleUserData?.id,
+      userObj: data,
+    };
+
+    if (id || (isClone === null && singleUserData?.id)) {
+      dispatch(UpdateUser(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.id) {
+            // newtStep(2);
+            // console.log(data);
+            handleImages(data?.id);
+          }
+        });
+    } else {
+      dispatch(AddUser(body.userObj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.id) {
+            newtStep(2);
+            handleImages(data?.id);
+            dispatch(UserCloneStatus(null));
+          }
+        });
+    }
+  };
+
+  const genderList = ['Male', 'Female', 'Other'];
+
+  return (
+    <>
+      <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleUser)}>
+        <Grid item xs={12} lg={7}>
+          <Grid container marginTop spacing={2}>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={true}
+                name="name"
+                label={t('name')}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="other_name"
+                label={t('other_name')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="phone"
+                label={t('Mobile Number')}
+                type="number"
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={true}
+                name="email"
+                label={t('Email')}
+                control={control}
+                rules={{
+                  required: true,
+                  pattern: {
+                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                    message: t('invalid_email'),
+                  },
+                }}
+              />
+            </Grid>
+            {id ? (
+              ''
+            ) : (
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  isRequired={false}
+                  name="password"
+                  label="Password"
+                  type={showPassword ? 'password' : 'text'}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                >
+                  <IconButton
+                    aria-label="toggle password visibility"
+                    onClick={() => setShowPassword(!showPassword)}
+                    edge="end"
+                  >
+                    {showPassword ? <VisibilityOff /> : <Visibility />}
+                  </IconButton>
+                </MuiTextField>
+              </Grid>
+            )}
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                label={t('Nationality')}
+                name="country_id"
+                isRequired={true}
+                list={country_list}
+                getOptionLabel={(option) => option.label || ''}
+                isOptionEqualToValue={(option, value) => option.title === value.title}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiSelect
+                isRequired={true}
+                label={t('Gender')}
+                name="gender"
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              >
+                {genderList?.map((item) => (
+                  <MenuItem value={item || watch('gender')}>{item}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="national_id"
+                label={t('National Id')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                isRequired={true}
+                label={t('Role')}
+                name="role_id"
+                list={userRolesList}
+                getOptionLabel={(option) => option.role || ''}
+                isOptionEqualToValue={(option, value) => option.role == value.role}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={true}
+                name="employee_id"
+                label={t('Employee Id')}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="maximum_discount_percentage"
+                label={t('Maximum Discount Percentage')}
+                type="number"
+                inputValue={watch('maximum_discount_percentage')}
+                changehandler={(newValue) => {
+                  if (newValue <= 100) {
+                    setValue('maximum_discount_percentage', newValue);
+                  } else {
+                    toast.warn('% less than 100');
+                  }
+                }}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                label={t('Consultation Charge')}
+                name="consultation_charge"
+                list={consultationChargeList}
+                getOptionLabel={(option) =>
+                  option?.service_code ? `${option?.service_code}${option?.service_description_english}` : ''
+                }
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="contractual_hour"
+                label={t('Contractual Hour')}
+                type="number"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiCheckBox
+                label={t('Send Welcome Email')}
+                name="send_welcome_email"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+
+        <Grid item xs={12} lg={5}>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('gallery')}</HeadTitle>
+            </TitleWrapper>
+          </Grid>
+
+          {/* <Box sx={logoDiv}>
+            <Avatar
+              src={signatureShow}
+              sx={{
+                borderRadius: '0',
+                width: '50%',
+                height: '50%',
+                margin: 'auto',
+              }}
+            />
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                alignItems: 'center',
+              }}
+            >
+              <Button
+                variant="contained"
+                component="label"
+                sx={{
+                  marginTop: '10px',
+                  textTransform: 'capitalize',
+                }}
+                onChange={(e) => {
+                  const [file] = e.target.files;
+                  setSignatureShow(URL.createObjectURL(file));
+                  setSignature(e.target.files[0]);
+                }}
+              >
+                browse logo
+                <input type="file" hidden />
+              </Button>
+            </Box>
+          </Box> */}
+          <LogoDiv>
+            <UploadLogo
+              uploadText={t('user_image')}
+              // logoshow={userImage}
+              // setlogoshow={setUserImage}
+              isImage={singleUserData?.image}
+              sendLogo={setUserImageObj}
+            />
+            <UploadLogo
+              uploadText={t('digital_signature_user')}
+              // logoshow={signatureImage}
+              // setlogoshow={setSignatureImage}
+              isImage={singleUserData?.signature}
+              sendLogo={setSignatureImageObj}
+            />
+            <UploadLogo
+              uploadText={t('user_stamp')}
+              // logoshow={stampImage}
+              // setlogoshow={setStampImage}
+              isImage={singleUserData?.stamp}
+              sendLogo={setStampImageObj}
+            />
+          </LogoDiv>
+        </Grid>
+
+        <Grid item xs={12} lg={12}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('other_information')}</HeadTitle>
+              </TitleWrapper>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                label={t('Allowed Payable Accounts')}
+                name="allowed_payable_accounts"
+                list={allowedPayableAccountList}
+                getOptionLabel={(option) => option.title || ''}
+                isOptionEqualToValue={(option, value) => option.title === value.title}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="qualification"
+                label={t('Qualification')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="position"
+                label={t('Position')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={false}
+                name="registration_no"
+                label={t('Physician Id')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="license_no"
+                label={t('License No')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="emergency_contact_person"
+                label={t('Emergency Contact Person')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="emergency_mobile_no"
+                label={t('Emergency Mobile No.')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiCheckBox
+                name="inactive_user"
+                label={t('Inactive User')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <MuiTextField
+                name="address"
+                label={t('Address')}
+                multiline
+                rows={3}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn text={t('Reset')} endIcon={<FlipCameraAndroidIcon />} onClick={() => reset()} />
+          <MuiSubmitBtn text={t('save')} variant="contained" />
+        </Grid>
+      </Grid>
+      <Grid container>
+        <Grid item xs={12} md={7}>
+          <GeneralDocuments type="user_document" idFromCom={isClone || id || singleUserData?.id} />
+        </Grid>
+        <Grid item xs={12} md={5}></Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default UserInfo;
+
+{
+  /* <Grid item xs={12}>
+<TitleWrapper>
+  <HeadTitle>
+    <GoBack to="/users" />
+    {t('profile')}
+  </HeadTitle>
+</TitleWrapper>
+</Grid> */
+}

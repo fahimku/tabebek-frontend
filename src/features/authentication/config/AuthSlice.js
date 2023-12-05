@@ -1,0 +1,85 @@
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
+
+const AuthSlice = createSlice({
+  name: 'auth',
+  initialState: {
+    isEmail: true,
+    userData: [],
+    roleHasPermissionList: [],
+    fireBaseData: null,
+  },
+  reducers: {
+    SignOut: (state, action) => {
+      state.userData = [];
+      state.roleHasPermissionList = [];
+      // sessionStorage.setItem("bearerToken", "");
+      // action.payload.navigate("/auth/sign-in");
+      // window.location.reload();
+      // persistStore.flush();
+    },
+    handleFireBaseData: (state, { payload }) => {
+      console.log(payload?.notification)
+      state.fireBaseData = payload?.notification;
+    },
+  },
+  extraReducers: {
+    ['auth/SendEmailCode/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['auth/VerifyEmail/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.isEmail = true;
+        toast.success(data.message);
+      }
+    },
+    ['auth/UserRegister/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.isEmail = false;
+        toast.success(data?.data?.message);
+      }
+    },
+    ['auth/UserSignIn/fulfilled']: (
+      state,
+      {
+        payload: {
+          data: { data, message },
+          status,
+        },
+      }
+    ) => {
+      if (status === 200) {
+        state.isEmail = false;
+        state.userData = data;
+        sessionStorage.setItem('bearerToken', data?.accessToken);
+        toast.success(message);
+      }
+    },
+    ['auth/ForgotPasswordApi/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['auth/ResetPasswordApi/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['auth/RoleHasPermission/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.roleHasPermissionList = data?.data;
+      }
+    },
+    ['auth/LogoutUser/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+  },
+});
+
+export const { SignOut, handleFireBaseData } = AuthSlice.actions;
+
+export default AuthSlice.reducer;

@@ -1,0 +1,385 @@
+import { createSlice, current } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
+import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
+
+const BulkAppointmentSlice = createSlice({
+  name: 'bulkApt',
+  initialState: {
+    bulkAppoinmentList: [],
+    singlePendingBulk: {},
+    availabilityList: [],
+    bulkSlotTimeList: [],
+    bulkBUList: [],
+    bulkSpecialityList: [],
+    bulkSubSpecialityList: [],
+    bulkDoctorList: [],
+    singleCompletedBulk: {},
+    tableDocValue: {},
+    weekDaysList: [
+      {
+        day: 'Sunday',
+      },
+      {
+        id: 2,
+        status: false,
+        day: 'Monday',
+      },
+      {
+        id: 3,
+        status: false,
+        day: 'Tueday',
+      },
+      {
+        id: 4,
+        status: false,
+        day: 'Wednesday',
+      },
+      {
+        id: 5,
+        status: false,
+        day: 'Thurday',
+      },
+      {
+        id: 6,
+        status: false,
+        day: 'Friday',
+      },
+      {
+        id: 7,
+        status: false,
+        day: 'Saturday',
+      },
+    ],
+  },
+  reducers: {
+    handleSpSubspDocList: (state, { payload }) => {
+      var arr = [...state.bulkSpecialityList];
+      if (payload.check === 'add') {
+        state.bulkSubSpecialityList = arr[0]?.sub_specialities;
+        // state.bulkDoctorList = arr[0]?.sub_specialities[0]?.doctorInfo;
+      } else {
+        arr?.map((item) => {
+          if (item?.id === payload?.spId) {
+            state.bulkSubSpecialityList = item?.sub_specialities;
+            // item?.sub_specialities?.map((subItem) => {
+            //   if (subItem?.id === payload.subSpId) state.bulkDoctorList = subItem?.doctorInfo;
+            // });
+          }
+        });
+      }
+    },
+    handleBulkData: (state, { payload }) => {
+      if (payload?.check === 'sp') {
+        state.bulkSubSpecialityList = payload?.data?.sub_specialities;
+      }
+    },
+    handleTableDoc: (state, { payload }) => {
+      state.tableDocValue = payload;
+    },
+    handleBulkTimeList: (state, { payload }) => {
+      var newArr = [];
+      var t1 = toSeconds(payload?.doctor?.roster?.start_time);
+      var t2 = toSeconds(payload?.doctor?.roster?.end_time);
+      var minsPerRows = Number(5) * 60;
+
+      for (t1; t1 < t2; t1 = t1 + minsPerRows) {
+        var t1Time = toHoursAndMinutes(t1);
+
+        var newObj = {
+          start_time: t1Time?.slice(0, 5),
+          status: false,
+        };
+        payload?.doctor?.break_time?.map((breakTime) => {
+          if (
+            t1 >= toSeconds(breakTime?.start_time) &&
+            t1 < toSeconds(breakTime?.end_time) &&
+            payload?.doctor?.roster?.available_status
+          ) {
+            newObj.status = true;
+          }
+        });
+        newArr.push(newObj);
+      }
+      state.bulkSlotTimeList = newArr;
+    },
+    handleAvailability: (state, { payload }) => {
+      var arr = [...state.availabilityList];
+      if (payload?.check === 'doc') {
+        arr[payload.index].selectedDoc = payload?.newValue;
+        state.availabilityList = arr;
+      } else if (payload?.check === 'date') {
+        arr[payload.index].date = payload.newValue;
+      } else if (payload?.check === 'singleTableTime') {
+        arr[payload.index].start_time = payload.newValue;
+
+        var totalSeconds = toSeconds(payload.newValue?.start_time);
+        var durationSeconds = toSeconds(`00:${payload.duration}`);
+        var newSeconds = totalSeconds + durationSeconds;
+        var endTime = toHoursAndMinutes(newSeconds);
+
+        arr[payload.index].end_time = endTime;
+        arr[payload.index].status = 'Available';
+        arr[payload.index].color_code = '#168949';
+        state.availabilityList = arr;
+      } else if (payload?.check === 'timeList') {
+        var newArr = [];
+        var t1 = toSeconds(payload?.doctor?.roster?.start_time);
+        var t2 = toSeconds(payload?.doctor?.roster?.end_time);
+        var minsPerRows = Number(5) * 60;
+
+        var mainStartTime = {
+          start_time: payload?.startTime?.start_time,
+          status: payload?.startTime?.status,
+        };
+        var mainEndTime = payload?.endTime;
+
+        for (t1; t1 < t2; t1 = t1 + minsPerRows) {
+          var t1Time = toHoursAndMinutes(t1);
+
+          var newObj = {
+            start_time: t1Time?.slice(0, 5),
+            status: false,
+          };
+          payload?.doctor?.break_time?.map((breakTime) => {
+            if (
+              t1 >= toSeconds(breakTime?.start_time) &&
+              t1 < toSeconds(breakTime?.end_time) &&
+              payload?.doctor?.roster?.available_status
+            ) {
+              newObj.status = true;
+              if (t1 === toSeconds(mainStartTime?.start_time)) {
+                mainStartTime.status = true;
+              }
+            }
+          });
+          newArr.push(newObj);
+        }
+        // if (!mainStartTime.status) mainStartTime.start_time = newArr[0]?.start_time;
+        arr[payload.index].start_time = mainStartTime.status ? null : mainStartTime;
+        arr[payload.index].end_time = mainStartTime.status ? '' : mainEndTime;
+        arr[payload.index].status = mainStartTime.status ? 'UnAvailable' : 'Available';
+        arr[payload.index].color_code = mainStartTime.status ? 'red' : '#168949';
+        arr[payload.index].timeList = newArr;
+      } else if (payload?.check === 'newList') {
+        var arr = [];
+        var checkDate = '';
+        var checkEndTime = '';
+
+        payload?.newValue?.map((item) => {
+          var newArr = [];
+          var t1 = toSeconds(item?.roster_info?.roster?.start_time);
+          var t2 = toSeconds(item?.roster_info?.roster?.end_time);
+          var minsPerRows = Number(5) * 60;
+
+          var mainStartTime = {
+            start_time: payload?.startTime,
+            status: false,
+          };
+          var mainEndTime = payload?.endTime;
+
+          for (t1; t1 < t2; t1 = t1 + minsPerRows) {
+            var t1Time = toHoursAndMinutes(t1);
+            var newObj = {
+              start_time: t1Time?.slice(0, 5),
+              status: false,
+            };
+            item?.roster_info?.break_time?.map((breakTime) => {
+              if (
+                t1 >= toSeconds(breakTime?.start_time) &&
+                t1 < toSeconds(breakTime?.end_time) &&
+                item?.roster_info?.roster?.available_status
+              ) {
+                newObj.status = true;
+                if (t1 === toSeconds(mainStartTime?.start_time)) {
+                  mainStartTime.status = true;
+                  console.log('1');
+                }
+              }
+            });
+            newArr.push(newObj);
+          }
+
+          if (item?.date === checkDate) {
+            var totalSeconds = toSeconds(checkEndTime);
+            var durationSeconds = toSeconds(`00:${payload.duration}`);
+            var newSeconds1 = totalSeconds + durationSeconds;
+            var newEndTime = toHoursAndMinutes(newSeconds1);
+            var timeListLastIndex = toSeconds(newArr[newArr?.length - 1]?.start_time);
+
+            if (newSeconds1 > timeListLastIndex) {
+              mainStartTime.status = true;
+              console.log('2');
+            } else {
+              mainStartTime.start_time = checkEndTime?.slice(0, 5);
+              var checkListForStatus = newArr?.find((i) => toSeconds(i?.start_time) === totalSeconds);
+              mainStartTime.status = checkListForStatus?.status;
+              mainEndTime = newEndTime;
+              checkEndTime = newEndTime;
+              console.log('3');
+            }
+          } else {
+            checkDate = item?.date;
+            checkEndTime = payload?.endTime;
+            console.log('4');
+          }
+
+          arr.push({
+            selectedDoc: payload.doctor,
+            date: item?.date,
+            start_time: mainStartTime.status ? null : mainStartTime,
+            duration: payload?.duration,
+            end_time: mainStartTime.status ? '' : mainEndTime,
+            status: mainStartTime.status ? 'UnAvailable' : 'Available',
+            color_code: mainStartTime.status ? 'red' : '#168949',
+            docList: state.bulkDoctorList,
+            timeList: newArr,
+          });
+        });
+
+        state.availabilityList = arr;
+      } else if (payload?.check === 'updateNewList') {
+        var arr = [];
+
+        payload?.newValue?.map((item) => {
+          var newArr = [];
+          var doctorInfo = item?.staff_information;
+          var t1 = toSeconds(doctorInfo?.roster_info?.roster?.start_time);
+          var t2 = toSeconds(doctorInfo?.roster_info?.roster?.end_time);
+          var minsPerRows = Number(item.duration) * 60;
+
+          for (t1; t1 < t2; t1 = t1 + minsPerRows) {
+            var t1Time = toHoursAndMinutes(t1);
+            var newObj = {
+              start_time: t1Time?.slice(0, 5),
+              status: false,
+            };
+            doctorInfo?.roster_info?.break_time?.map((breakTime) => {
+              if (
+                t1 >= toSeconds(breakTime?.start_time) &&
+                t1 < toSeconds(breakTime?.end_time) &&
+                doctorInfo?.roster_info?.roster?.available_status
+              ) {
+                newObj.status = true;
+              }
+            });
+            newArr.push(newObj);
+          }
+
+          arr.push({
+            selectedDoc: doctorInfo,
+            date: item?.date,
+            start_time: {
+              start_time: item?.start_time,
+              status: false,
+            },
+            duration: item?.duration,
+            end_time: item?.end_time,
+            status: item?.status,
+            color_code: item?.color_code,
+            docList: state.bulkDoctorList,
+            timeList: newArr,
+          });
+        });
+
+        state.availabilityList = arr;
+      } else if (payload?.check === 'empty') {
+        state.availabilityList = [];
+      }
+    },
+    handleWeekDays: (state, { payload }) => {
+      var arr = [...state.weekDaysList];
+      arr?.map((item, index) => {
+        if (item.day === payload?.selected) {
+          arr[index].status = payload?.newValue;
+        }
+      });
+      state.weekDaysList = arr;
+    },
+    handleEmptyBulkModal: (state, action) => {
+      var arr = [...state.weekDaysList];
+      arr?.map((item) => {
+        item.status = false;
+      });
+      state.weekDaysList = arr;
+      state.availabilityList = [];
+    },
+  },
+  extraReducers: {
+    ['bulkApt/GetPendingBulkApts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.bulkAppoinmentList = data;
+      }
+    },
+    ['bulkApt/GetCompletedBulkApts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.bulkAppoinmentList = data;
+      }
+    },
+    ['bulkApt/CreateBulkAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singlePendingBulk = data?.data;
+      }
+    },
+    ['bulkApt/CheckAvailability/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+      }
+    },
+    ['bulkApt/GetBulkDoctors/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.bulkDoctorList = data?.data;
+      }
+    },
+    ['bulkApt/BulkSingleDoctor/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.bulkDoctorList = data?.data;
+      }
+    },
+    ['bulkApt/AddBulkAppointment/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['bulkApt/BulkSlotTime/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.bulkSlotTimeList = data?.data;
+      }
+    },
+    ['bulkApt/ViewBulkAppointment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleCompletedBulk = data?.data;
+      }
+    },
+    ['bulkApt/GetBulkBusinessUnit/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.bulkBUList = data?.data;
+      }
+    },
+    ['bulkApt/GetBulkSpecialitySubSp/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.bulkSpecialityList = data?.data;
+      }
+    },
+    ['bulkApt/GetSingleBulkApt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singlePendingBulk = data?.data;
+      }
+    },
+    ['bulkApt/UpdateBulkApt/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+  },
+});
+
+export const {
+  handleSpSubspDocList,
+  handleWeekDays,
+  handleEmptyBulkModal,
+  handleBulkData,
+  handleAvailability,
+  handleTableDoc,
+  handleBulkTimeList,
+} = BulkAppointmentSlice.actions;
+
+export default BulkAppointmentSlice.reducer;

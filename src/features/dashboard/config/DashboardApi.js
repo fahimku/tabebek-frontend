@@ -1,0 +1,15 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
+import apiInstance from 'src/config/AxiosInstance';
+
+export const GetDashboardOverview = createAsyncThunk('appointment/GetDashboardOverview', async () => {
+  let result = await AsyncInstance.get(`dashboard`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

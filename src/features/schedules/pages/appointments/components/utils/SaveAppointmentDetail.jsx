@@ -1,0 +1,991 @@
+import React, { useState } from 'react';
+import { Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { PatientSection } from '../../../../styles';
+import AddIcon from '@mui/icons-material/Add';
+import CreateIcon from '@mui/icons-material/Create';
+import { CreateAppointment, GetCreateAptStaff, UpdateAppointment } from '../../config/AppointmentApi';
+import MuiSelect from 'src/components/form/MuiSelect';
+import {
+  handleAppointmentData,
+  handleAptList,
+  handleAptTimeList,
+  handleBillPackageService,
+  handleDoctorCount,
+  handleStaffDurationList,
+  openCreateAppointment,
+} from '../../config/AppointmentSlice';
+import AppointmentDeleteModal from './blocks/AppointmentDeleteModal';
+import { toast } from 'react-toastify';
+import { getDateFormate, getFixedAmount } from 'src/constants/helper';
+import SearchAptPatient from './SearchAptPatient';
+import { TempRandomMrn } from '../../../temporary-appointments/config/TemporaryAptApi';
+import { handleOnlineRequestList } from '../../../temporary-appointments/config/TemporaryAptSlice';
+import WantToCreateInvoiceModal from './blocks/WantToCreateInvoiceModal';
+import WantToGoApprovalModal from './blocks/WantToGoApprovalModal';
+import { useEffect } from 'react';
+
+const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
+  const dispatch = useDispatch();
+  const {
+    slotObj,
+    staffdurationList,
+    createAptStaffList,
+    staffTimeSlotList,
+    singleAppointment,
+    singlePackageServicesList,
+    icdCodeList,
+    cheifComplaintList,
+    appointmentData,
+    aptFilters,
+    subspecialitiesWithIdList,
+    aptSpecialitiesList,
+  } = useSelector((state) => state.AppointmentSlice);
+  const { randomCode } = useSelector((state) => state.SharedSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment, draft_invoice } = roleHasPermissionList;
+
+  let isShowPatientType =
+    singleAppointment?.patient_file_type === 'Permanent' || appointmentData?.patient_id?.register_type === 'Permanent';
+
+  const [show1, setShow1] = useState();
+  const [show2, setShow2] = useState(false);
+  const [show3, setShow3] = useState(false);
+  const [newApt, setNewApt] = useState(null);
+  const [consultationService, setConsultationService] = useState();
+
+  const [doctor, setDoctor] = useState();
+  const [aptType, setAptType] = useState();
+  const [aptStatus, setAptStatus] = useState();
+  const [startTime, setStartTime] = useState('');
+  const [staffDuration, setStaffDuration] = useState('');
+  const [startTimeLoading, setStartTimeLoading] = useState(false);
+  const [isHoliday, setIsHoliday] = useState(false);
+
+  const [apptSubSpList, setApptSubSpList] = useState(subspecialitiesWithIdList);
+
+  // useEffect(() => {
+  //   handleSpeciality(aptFilters?.speciality_id);
+  // }, [aptFilters?.speciality_id]);
+
+  const handleDate = (newValue) => {
+    dispatch(
+      handleAppointmentData({
+        check: 'date',
+        value: newValue,
+      })
+    );
+
+    dispatch(
+      GetCreateAptStaff({
+        sub_speciality_id: appointmentData?.sub_specialty_id,
+        appointment_date: getDateFormate(new Date(newValue)),
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setIsHoliday(false);
+          handlePractitioner(data?.data[0]);
+        } else {
+          setIsHoliday(true);
+        }
+      });
+  };
+
+  const handleSpeciality = (newValue) => {
+    dispatch(
+      handleAppointmentData({
+        check: 'spec',
+        value: newValue,
+      })
+    );
+    var index = aptSpecialitiesList?.findIndex((i) => i?.id === newValue);
+    setApptSubSpList(aptSpecialitiesList[index]?.sub_specialities);
+    dispatch(
+      handleAppointmentData({
+        check: 'subspec',
+        value: aptSpecialitiesList[index]?.sub_specialities[0]?.id,
+      })
+    );
+    dispatch(
+      GetCreateAptStaff({
+        sub_speciality_id: aptSpecialitiesList[index]?.sub_specialities[0]?.id,
+        appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setIsHoliday(false);
+          handlePractitioner(data?.data[0]);
+        } else {
+          setIsHoliday(true);
+        }
+      });
+  };
+
+  const handleSubSpeciality = (newValue) => {
+    dispatch(
+      handleAppointmentData({
+        check: 'subspec',
+        value: newValue,
+      })
+    );
+
+    dispatch(
+      GetCreateAptStaff({
+        sub_speciality_id: newValue,
+        appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setIsHoliday(false);
+          handlePractitioner(data?.data[0]);
+        } else {
+          setIsHoliday(true);
+        }
+      });
+  };
+
+  const handleTypeOfPatient = (newValue) => {
+    var current_date = new Date(appointmentData?.appointment_date).getTime();
+    var exp_date = new Date(appointmentData?.patient_id?.expiry_date).getTime();
+    if (current_date > exp_date && newValue === 'Insurance') {
+      dispatch(
+        handleAppointmentData({
+          check: 'patientBillType',
+          value: 'Cash',
+        })
+      );
+      toast.warn('Insurance expired.');
+    } else {
+      dispatch(
+        handleAppointmentData({
+          check: 'patientBillType',
+          value: newValue,
+        })
+      );
+    }
+
+    dispatch(
+      handleBillPackageService({
+        check: 'empty',
+        item: consultationService,
+      })
+    );
+
+    dispatch(
+      handleAppointmentData({
+        check: 'chargeConsultation',
+        value: false,
+      })
+    );
+  };
+
+  const handleVisitType = (newValue) => {
+    dispatch(
+      handleAppointmentData({
+        check: 'visitType',
+        value: newValue,
+      })
+    );
+  };
+
+  const handlePractitioner = (newValue) => {
+    dispatch(
+      handleAppointmentData({
+        check: 'doctor',
+        value: newValue,
+      })
+    );
+
+    dispatch(
+      handleAptTimeList({
+        doctor: newValue,
+      })
+    );
+    dispatch(
+      handleStaffDurationList({
+        newValue: staffTimeSlotList[0],
+      })
+    );
+
+    dispatch(
+      handleAppointmentData({
+        check: 'startTime',
+        value: staffTimeSlotList[0],
+      })
+    );
+    dispatch(
+      handleAppointmentData({
+        check: 'duration',
+        value: staffdurationList[0],
+      })
+    );
+
+    dispatch(
+      handleBillPackageService({
+        check: 'remove',
+        item: null,
+      })
+    );
+    dispatch(
+      handleBillPackageService({
+        check: 'empty',
+      })
+    );
+  };
+
+  const handleStartTime = (newValue) => {
+    dispatch(
+      handleStaffDurationList({
+        newValue,
+      })
+    );
+    dispatch(
+      handleAppointmentData({
+        check: 'startTime',
+        value: newValue,
+      })
+    );
+    dispatch(
+      handleAppointmentData({
+        check: 'duration',
+        value: staffdurationList[0],
+      })
+    );
+  };
+
+  // const handleChargeConsultation = (newValue) => {
+  //   const chargeBody = {
+  //     patient_id: appointmentData?.patient_id,
+  //     staff_id: appointmentData?.staff_id,
+  //     bill_type: appointmentData?.patient_type,
+  //   };
+  //   if (newValue) {
+  //     dispatch(AppointmentConsCharges(chargeBody))
+  //       .unwrap()
+  //       .then(({ data: { data, success } }) => {
+  //         if (success) {
+  //           dispatch(
+  //             handleAppointmentData({
+  //               check: 'chargeConsultation',
+  //               value: newValue,
+  //             })
+  //           );
+  //           setConsultationService(data);
+  //           dispatch(
+  //             handleBillPackageService({
+  //               check: 'add',
+  //               item: data,
+  //             })
+  //           );
+  //         }
+  //       });
+  //   } else {
+  //     dispatch(
+  //       handleBillPackageService({
+  //         check: 'removeConst',
+  //       })
+  //     );
+  //     dispatch(
+  //       handleAppointmentData({
+  //         check: 'chargeConsultation',
+  //         value: newValue,
+  //       })
+  //     );
+  //   }
+  // };
+
+  const handleAppointment = () => {
+    const data1 = { ...appointmentData };
+
+    data1.duration = appointmentData?.duration;
+    data1.start_time = appointmentData?.start_time?.start_time
+      ? appointmentData?.start_time?.start_time
+      : appointmentData?.start_time;
+    data1.staff_id = appointmentData?.staff_id?.id;
+    data1.comment = appointmentData?.comment || '';
+    data1.appointment_date = getDateFormate(new Date(appointmentData?.appointment_date));
+
+    data1.diagnosis = icdCodeList;
+    data1.chief_complaints = cheifComplaintList;
+    data1.billing = singlePackageServicesList;
+    data1.visit_id = singleAppointment?.visit_id;
+    data1.request_id = tempAptData?.id;
+
+    const body = {
+      id: singleAppointment?.id,
+      appointmentObj: data1,
+    };
+
+    if (singleAppointment?.id) {
+      dispatch(UpdateAppointment(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setNewApt(data?.data);
+            if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
+              if (appointmentData.patient_type === 'Insurance') setShow3(true);
+              else setShow2(true);
+            } else {
+              reset();
+            }
+            dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
+          }
+        });
+    } else {
+      data1.appointment_id = randomCode;
+      if (!appointmentData?.sub_specialty_id) toast.warn('Please select sub speciality.');
+      else if (!appointmentData?.patient_id?.id) toast.warn('Please select patient.');
+      else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
+        toast.warn('Please select time and duration.');
+      else {
+        dispatch(CreateAppointment(body.appointmentObj))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setNewApt(data?.data);
+              if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
+                if (appointmentData.patient_type === 'Insurance') setShow3(true);
+                else setShow2(true);
+              } else {
+                reset();
+              }
+              dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
+              if (tempAptData?.id) {
+                dispatch(
+                  handleOnlineRequestList({
+                    id: tempAptData?.id,
+                    status: 'Approved',
+                    type: 'update',
+                  })
+                );
+              }
+              dispatch(
+                handleDoctorCount({
+                  id: appointmentData?.staff_id?.id,
+                })
+              );
+            }
+          });
+      }
+    }
+  };
+
+  const reset = () => {
+    dispatch(
+      handleBillPackageService({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleAppointmentData({
+        check: 'reset',
+      })
+    );
+    dispatch(openCreateAppointment(false));
+  };
+
+  let plusButton;
+  if (singleAppointment?.id) {
+    plusButton = <></>;
+  } else {
+    plusButton = (
+      <IconButton
+        className="addPatient"
+        onClick={() => {
+          dispatch(TempRandomMrn('tem_patient_mrn'));
+          setIsTempPatient(true);
+        }}
+      >
+        <AddIcon />
+      </IconButton>
+    );
+  }
+
+  // let patientTypeContent;
+  // if (singleAppointment?.id) {
+  //   if (singleAppointment?.patient_file_type === 'Permanent') {
+  //     patientTypeContent = (
+  //       <>
+  //         <MuiSelect
+  //           label={t('patient_type')}
+  //           name="patient_type"
+  //           defaultValue={appointmentData?.patient_id?.bill_type}
+  //           value={appointmentData.patient_type}
+  //           changeHandler={(newValue) => handleTypeOfPatient(newValue)}
+  //         >
+  //           {patientTypeList.map((item) => (
+  //             <MenuItem value={item}>{item}</MenuItem>
+  //           ))}
+  //         </MuiSelect>
+  //       </>
+  //     );
+  //   } else {
+  //     patientTypeContent = (
+  //       <>
+  //         <MuiTextField
+  //           label={t('patient_type')}
+  //           name="patient_type"
+  //           inputValue={appointmentData.patient_type}
+  //           disabled={true}
+  //         />
+  //       </>
+  //     );
+  //   }
+  // } else {
+  //   if (appointmentData?.patient_id?.register_type === 'Permanent') {
+  //     patientTypeContent = (
+  //       <>
+  //         <MuiSelect
+  //           label={t('patient_type')}
+  //           name="patient_type"
+  //           defaultValue={appointmentData?.patient_id?.bill_type}
+  //           value={appointmentData.patient_type}
+  //           changeHandler={(newValue) => handleTypeOfPatient(newValue)}
+  //         >
+  //           {patientTypeList.map((item) => (
+  //             <MenuItem value={item}>{item}</MenuItem>
+  //           ))}
+  //         </MuiSelect>
+  //       </>
+  //     );
+  //   } else {
+  //     patientTypeContent = (
+  //       <>
+  //         <MuiTextField
+  //           label={t('patient_type')}
+  //           name="patient_type"
+  //           inputValue={appointmentData.patient_type}
+  //           disabled={true}
+  //         />
+  //       </>
+  //     );
+  //   }
+  // }
+
+  return (
+    <>
+      <Grid container spacing={2} marginTop>
+        <Grid item xs={12} md={2}>
+          <MuiTextField label={t('Id')} inputValue={appointmentData?.appointment_id || randomCode} disabled={true} />
+        </Grid>
+        <Grid item xs={12} md={2}>
+          {slotObj?.holiday_information === null ? (
+            <MuiDatePicker
+              label={t('date')}
+              value={appointmentData?.appointment_date}
+              ispast={singleAppointment?.id ? false : true}
+              // readOnly={singleAppointment?.id ? true : false}
+              inputFormat="dd-MM-yyyy"
+              handleChange={(newValue) => handleDate(newValue)}
+            />
+          ) : (
+            slotObj?.holiday_information?.description
+          )}
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiSelect
+            label={t('Speciality')}
+            name="speciality_id"
+            defaultValue={aptFilters?.speciality_id}
+            value={appointmentData?.specialty_id || aptFilters?.speciality_id}
+            changeHandler={(newValue) => handleSpeciality(newValue)}
+          >
+            {aptSpecialitiesList?.map((item) => (
+              <MenuItem value={item?.id}>{item?.speciality_name}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiSelect
+            label={t('Sub Specialty')}
+            name="sub_specialty_id"
+            defaultValue={aptFilters?.sub_speciality_id}
+            value={appointmentData?.sub_specialty_id || aptFilters?.sub_speciality_id}
+            changeHandler={(newValue) => handleSubSpeciality(newValue)}
+          >
+            {apptSubSpList.map((item) => (
+              <MenuItem value={item?.id}>{item?.name}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} md={8}>
+          {singleAppointment?.id ? (
+            <MuiTextField label={t('patient_name')} inputValue={appointmentData?.patient_id?.name} disabled={true} />
+          ) : (
+            <SearchAptPatient consultationService={consultationService} />
+          )}
+        </Grid>
+        <PatientSection item xs={12} md={4}>
+          {plusButton}
+          <IconButton
+            className="addPatient"
+            onClick={() => {
+              if (appointmentData?.patient_id?.id) {
+                window.open(`/patient/update/${appointmentData?.patient_id?.id}`, '_blank');
+              } else {
+                toast.warn('please select patient first');
+              }
+            }}
+          >
+            <CreateIcon />
+          </IconButton>
+          <Typography className="balanceText">
+            advance balance:
+            <br />
+            patient due balance:
+          </Typography>
+          <Typography className="balanceText">
+            <span className="value1">{getFixedAmount(appointmentData?.patient_id?.advance_balance) || 0}</span>
+            <br />
+            <span className="value2">{getFixedAmount(appointmentData?.patient_id?.due_balance) || 0}</span>
+          </Typography>
+        </PatientSection>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            label={t('patient_mrn')}
+            name="patient_mrn"
+            inputValue={appointmentData?.patient_id?.patient_mrn}
+            disabled={true}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          {isShowPatientType && singlePackageServicesList?.length === 0 ? (
+            <MuiSelect
+              label={t('patient_type')}
+              name="patient_type"
+              defaultValue={appointmentData?.patient_id?.bill_type}
+              value={appointmentData.patient_type}
+              changeHandler={(newValue) => handleTypeOfPatient(newValue)}
+            >
+              {patientTypeList.map((item) => (
+                <MenuItem value={item}>{item}</MenuItem>
+              ))}
+            </MuiSelect>
+          ) : (
+            <MuiTextField
+              label={t('patient_type')}
+              name="patient_type"
+              inputValue={appointmentData.patient_type}
+              disabled={true}
+            />
+          )}
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiSelect
+            label={t('visit_type')}
+            name="visit_type"
+            value={appointmentData.visit_type}
+            changeHandler={(newValue) => handleVisitType(newValue)}
+          >
+            {visitTypeList.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            label={t('practitioner')}
+            name="staff_id"
+            disableClearable={true}
+            list={createAptStaffList}
+            getOptionLabel={(option) => option?.name}
+            inputValue={doctor || appointmentData?.staff_id?.name}
+            onInputChange={(newValue) => setDoctor(newValue)}
+            value={appointmentData?.staff_id}
+            changehandler={(newValue) => handlePractitioner(newValue)}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            label={t('appointment_type')}
+            name="appointment_type"
+            disableClearable={true}
+            placeholder="select appointment type"
+            defaultValue={appointmentTypeList[0]}
+            list={appointmentTypeList}
+            getOptionLabel={(option) => option || appointmentTypeList[0]}
+            inputValue={aptType || appointmentData?.appointment_type}
+            onInputChange={(newValue) => setAptType(newValue)}
+            value={appointmentData?.appointment_type}
+            changehandler={(newValue) =>
+              dispatch(
+                handleAppointmentData({
+                  check: 'aptType',
+                  value: newValue,
+                })
+              )
+            }
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            label={t('appointment_status')}
+            name="appointment_status"
+            disabled={appointment?.appointment_status?.add}
+            disableClearable={true}
+            defaultValue={appointmentStatusList[0]}
+            list={appointmentStatusList}
+            getOptionLabel={(option) => option}
+            inputValue={aptStatus || appointmentData?.appointment_status}
+            onInputChange={(newValue) => setAptStatus(newValue)}
+            value={appointmentData?.appointment_status}
+            changehandler={(newValue) =>
+              dispatch(
+                handleAppointmentData({
+                  check: 'aptStatus',
+                  value: newValue,
+                })
+              )
+            }
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            label={t('Start Time')}
+            name="start_time"
+            disableClearable={true}
+            loading={startTimeLoading}
+            list={staffTimeSlotList || []}
+            getOptionLabel={(option) => option?.start_time || appointmentData?.start_time || ''}
+            getOptionDisabled={(option) => !option?.status}
+            inputValue={startTime || ''}
+            onInputChange={(newValue) => setStartTime(newValue)}
+            value={appointmentData?.start_time || null}
+            changehandler={(newValue) => handleStartTime(newValue)}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            label={t('duration')}
+            name="duration"
+            disableClearable={true}
+            list={staffdurationList || []}
+            getOptionLabel={(option) => option || ''}
+            inputValue={staffDuration || appointmentData?.duration}
+            onInputChange={(newValue) => setStaffDuration(newValue)}
+            value={appointmentData?.duration}
+            changehandler={(newValue) => {
+              dispatch(
+                handleAppointmentData({
+                  check: 'duration',
+                  value: newValue,
+                })
+              );
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField label={t('End Time')} name="end_time" inputValue={appointmentData?.end_time} disabled={true} />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            label={t('resource')}
+            name="resource"
+            inputValue={appointmentData?.resource}
+            changehandler={(newValue) =>
+              dispatch(
+                handleAppointmentData({
+                  check: 'resource',
+                  value: newValue,
+                })
+              )
+            }
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiSelect
+            label={t('Service Type')}
+            name="service_type"
+            value={appointmentData.service_type}
+            changeHandler={(newValue) =>
+              dispatch(
+                handleAppointmentData({
+                  check: 'serviceType',
+                  value: newValue,
+                })
+              )
+            }
+          >
+            {serviceTypeList.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        {/* <Grid item xs={12} md={4}>
+          {appointmentData?.visit_type === 'Followup' ? null : (
+            <MuiCheckBox
+              label={t('charge_consultation')}
+              name="charge_consultation"
+              disabled={appointmentData?.patient_id?.id ? false : true}
+              value={appointmentData?.charge_consultation}
+              changehandler={(newValue) => handleChargeConsultation(newValue)}
+            />
+          )}
+          {singlePackageServicesList?.length !== 0 && appointmentData?.duration !== '' && !isHoliday ? (
+            <sub>
+              <CreateInvoiceChip label={t('create invoice')} onClick={() => handleQuickCreateInvoice()} />
+            </sub>
+          ) : null}
+        </Grid> */}
+        {/* just for now opr wala sahi h */}
+        {/* <Grid item xs={12} md={4}>
+          {appointmentData?.visit_type === 'Followup' ? null : (
+            <MuiCheckBox
+              label={t('charge_consultation')}
+              name="charge_consultation"
+              disabled={appointmentData?.patient_id?.id ? false : true}
+              value={appointmentData?.charge_consultation}
+              changehandler={(newValue) => handleChargeConsultation(newValue)}
+            />
+          )}
+        </Grid> */}
+        {/* {singlePackageServicesList?.length !== 0 && appointmentData?.duration !== '' && !isHoliday ? (
+          <Grid item xs={12} md={4}>
+            <sub>
+              <CreateInvoiceChip label={t('create invoice')} onClick={() => handleQuickCreateInvoice()} />
+            </sub>
+          </Grid>
+        ) : null} */}
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            label={t('consent_form')}
+            name="consent_form"
+            inputValue={appointmentData?.consent_form}
+            changehandler={(newValue) =>
+              dispatch(
+                handleAppointmentData({
+                  check: 'consentForm',
+                  value: newValue,
+                })
+              )
+            }
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            label={t('reminder_profile')}
+            name="reminder_profile"
+            inputValue={appointmentData?.reminder_profile}
+            changehandler={(newValue) =>
+              dispatch(
+                handleAppointmentData({
+                  check: 'reminderProfile',
+                  value: newValue,
+                })
+              )
+            }
+          />
+        </Grid>
+        <Grid item xs={12} align="right">
+          <MuiTextField
+            label={t('Notes')}
+            name="comment"
+            multiline={true}
+            rows={2}
+            inputValue={appointmentData?.comment}
+            changehandler={(newValue) =>
+              dispatch(
+                handleAppointmentData({
+                  check: 'comment',
+                  value: newValue,
+                })
+              )
+            }
+          />
+        </Grid>
+        <Grid
+          item
+          xs={12}
+          sx={{
+            display: 'flex',
+            justifyContent: 'flex-end',
+            alignItems: 'end',
+          }}
+        >
+          {singleAppointment?.id && (
+            <MuiSubmitBtn
+              variant="outlined"
+              type="button"
+              width="6rem"
+              height="2.2rem"
+              text={t('delete')}
+              onClick={() => setShow1(true)}
+            />
+          )}
+          <MuiSubmitBtn
+            width="6rem"
+            height="2.2rem"
+            disabled={isHoliday}
+            text={t(singleAppointment?.id ? 'update' : 'save')}
+            onClick={() => handleAppointment()}
+          />
+          {/* <MuiSubmitBtn type="button" text="reset" /> */}
+        </Grid>
+      </Grid>
+      {/* Modal */}
+      {show1 && <AppointmentDeleteModal open={show1} close={() => setShow1(false)} />}
+      {show2 && (
+        <WantToCreateInvoiceModal
+          open={show2}
+          close={() => setShow2(false)}
+          newApt={newApt}
+          type={appointmentData.patient_type}
+          reset={reset}
+        />
+      )}
+      {show3 && (
+        <WantToGoApprovalModal
+          open={show3}
+          close={() => setShow3(false)}
+          type={appointmentData.patient_type}
+          reset={reset}
+        />
+      )}
+    </>
+  );
+};
+
+export default SaveAppointmentDetail;
+
+const patientTypeList = ['Cash', 'Insurance', 'Credit'];
+const serviceTypeList = ['Consultation', 'Service'];
+
+const visitTypeList = ['Standard', 'Followup'];
+
+export const appointmentTypeList = [
+  'New Appt',
+  'New Walk-in',
+  'Teleconsult New Appt',
+  'Teleconsult Follow-up Appt',
+  'Vaccination New Appt',
+  'Vaccination New Walk-in',
+  'Vaccination Follow-up Appt',
+  'Vaccination Follow-up Walk-in',
+  'Lab Appt',
+  'Lab Walk-in',
+  'Radio Appt',
+  'Radio Walk-in',
+  'Emergency Walk-in',
+  'Emergency Ambulance',
+];
+export const appointmentStatusList = [
+  'Scheduled',
+  'Confirmed',
+  'Arrived',
+  'Visited',
+  'Cancelled',
+  'No Show',
+  'Walk In',
+];
+
+// const closeIcon = {
+//   position: 'absolute',
+//   right: '0',
+//   top: '3.8rem',
+//   border: '1px solid',
+//   borderRadius: '50%',
+//   fontSize: '19px',
+//   color: (t) => t.palette.primary.main,
+// };
+// var arr = [];
+// subspecialitiesWithIdList?.map((item) => {
+//   arr.push({
+//     id: item?.id,
+//     name: item?.name,
+//   });
+// });
+
+// const docBody = {
+//   date: getDateFormate(newValue) || getDateFormate(getToday()),
+//   sub_speciality_id: arr,
+//   speciality_id: aptFilters?.speciality_id,
+//   start_time: appointmentData?.start_time?.start_time,
+// };
+
+// dispatch(GetPractitioner(docBody))
+//   .unwrap()
+//   .then(({ data }) => {
+//     if (data?.success) {
+//       setIsHoliday(false);
+//       dispatch(
+//         GetStaffTimeSlot({
+//           date: getDateFormate(newValue),
+//           staff_id: data?.data[0]?.doctorInfo[0],
+//         })
+//       )
+//         .unwrap()
+//         .then(({ data: { data } }) => {
+//           data?.map((item) => {
+//             if (`${item?.start_time}:00` === newValue?.start_time && item?.status) {
+//               dispatch(handleStaffDurationList(item?.duration_endtime));
+//               dispatch(
+//                 handleAppointmentData({
+//                   check: 'startTime',
+//                   value: item,
+//                 })
+//               );
+//               dispatch(
+//                 handleAppointmentData({
+//                   check: 'duration',
+//                   value: item?.duration_endtime[1],
+//                 })
+//               );
+//             }
+//           });
+//         });
+//     } else {
+//       setIsHoliday(true);
+//     }
+//   });
+
+// if (appointmentData?.sub_specialty_id) {
+//   if (appointmentData?.patient_id?.id) {
+//     if (appointmentData?.start_time || appointmentData?.duration) {
+//       dispatch(CreateAppointment(body.appointmentObj))
+//         .unwrap()
+//         .then(({ data }) => {
+//           if (data?.success) {
+//             setNewApt(data?.data);
+//             if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
+//               if (appointmentData.patient_type === 'Insurance') setShow3(true);
+//               else setShow2(true);
+//             } else {
+//               reset();
+//             }
+//             dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
+//             if (tempAptData?.id) {
+//               dispatch(
+//                 handleOnlineRequestList({
+//                   id: tempAptData?.id,
+//                   status: 'Approved',
+//                   type: 'update',
+//                 })
+//               );
+//             }
+//             dispatch(
+//               handleDoctorCount({
+//                 id: appointmentData?.staff_id?.id,
+//               })
+//             );
+//           }
+//         });
+//     } else {
+//       toast.warn('Please select time and duration.');
+//     }
+//   } else {
+//     toast.warn('Please select patient.');
+//   }
+// } else {
+//   toast.warn('Please select sub speciality.');
+// }

@@ -1,0 +1,230 @@
+import { Grid, IconButton, TableCell, TableRow, Typography } from '@mui/material';
+import { t } from 'i18next';
+import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import MuiCheckBox from '../../../components/form/MuiCheckBox';
+import MuiDialog from '../../../components/form/MuiDialog';
+import MuiTextField from '../../../components/form/MuiTextField';
+import MuiTable from '../../../components/ui/MuiTable';
+import NoData from '../../../components/ui/NoData';
+import { ChangeCompletedStatus } from '../config/ApprovalApi';
+import { handleReviewedApprovals } from '../config/ApprovalSlice';
+import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
+import { getDateFormate } from '../../../constants/helper';
+import MuiDatePicker from '../../../components/form/MuiDatePicker';
+
+const CompletedModal = ({ open, close, singleCompletedId }) => {
+  const dispatch = useDispatch();
+  const { singleCompletedApr } = useSelector((state) => state.ApprovalSlice);
+  const {
+    id,
+    appointment_date,
+    policy_information,
+    patient_name,
+    serviceList,
+    approval_number,
+    medication_approval_no,
+    staff_information,
+    insurance_company_information,
+    approval_expiry_date,
+    remarks,
+    class_information,
+    approval_status,
+    patient_insurance_information,
+    preauth,
+  } = singleCompletedApr;
+
+  // console.log(singleCompletedApr);
+
+  const [aprNo, setAprNo] = useState();
+  const [aptdate, setAptDate] = useState();
+
+  // const handleSubmitCompleted = () => {
+  //   const body = {
+  //     approval_id: id,
+  //     approval_number: aprNo || approval_number,
+  //     approval_date: getDateFormate(aptdate) || singleCompletedApr?.approval_date,
+  //   };
+  //   dispatch(ChangeCompletedStatus(body))
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         close();
+  //       }
+  //     });
+  // };
+
+  const calcCoInsuranceMax = () => {
+    var totalCoMax = 0;
+    serviceList?.map((item) => {
+      var oneCoMax = parseInt(item?.gross_amount) - parseInt(item?.discount_amount);
+      totalCoMax = totalCoMax + oneCoMax;
+    });
+    var coInsPatientShare = (parseInt(class_information?.coinsurance_patient_share) * totalCoMax) / 100;
+    return coInsPatientShare > class_information?.coinsurance_maximum
+      ? class_information?.coinsurance_maximum
+      : coInsPatientShare;
+  };
+
+  return (
+    <>
+      <MuiDialog open={open} close={close} title={t('services')} size="lg">
+        <Grid container spacing={2} marginTop>
+          <Grid item xs={12} md={4}>
+            <MuiTextField disabled={true} label={t('Patient Name')} inputValue={patient_name} />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <MuiTextField
+              disabled={true}
+              label={t('Member Id')}
+              inputValue={patient_insurance_information?.member_id}
+            />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <MuiTextField disabled={true} label={t('Deductable')} inputValue={calcCoInsuranceMax()} />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <MuiTextField disabled={true} label={t('Apt. Date')} inputValue={appointment_date} />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <MuiTextField disabled={true} label={t('Doctor')} inputValue={staff_information?.name} />
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <MuiTextField disabled={true} label={t('Company')} inputValue={insurance_company_information?.name} />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <MuiTextField disabled={true} label={t('Policy No.')} inputValue={policy_information?.policy_number} />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <MuiTextField disabled={true} label={t('approval status')} inputValue={approval_status} />
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <MuiTextField label={t('medical aprv. no.')} disabled={true} inputValue={medication_approval_no} />
+          </Grid>
+
+          <Grid item xs={12} md={2}>
+            <MuiTextField
+              label={t('approval no.')}
+              // disabled={true}
+              isRequired={true}
+              inputValue={aprNo || approval_number}
+              changehandler={(newValue) => setAprNo(newValue)}
+            />
+          </Grid>
+
+          <Grid item xs={12} md={3}>
+            <MuiDatePicker
+              label={t('date')}
+              inputFormat="dd-MM-yyyy"
+              isRequired={false}
+              value={aptdate || singleCompletedApr?.approval_date}
+              handleChange={(newValue) => setAptDate(newValue)}
+            />
+          </Grid>
+
+          <Grid item xs={12} md={3}>
+            <MuiTextField label={t('expiry')} inputValue={approval_expiry_date} disabled={true} />
+          </Grid>
+
+          <Grid item xs={12} md={3}>
+            <MuiTextField label={t('remarks')} disabled={true} inputValue={remarks} />
+          </Grid>
+
+          <Grid
+            item
+            xs={12}
+            md={3}
+            sx={{
+              display: 'flex',
+              justifyContent: 'space-between',
+              // alignItems: 'center',
+            }}
+          >
+            <Typography>View PreAuth:</Typography>
+            <IconButton
+              sx={addPatient}
+              onClick={() => {
+                // dispatch(ViewCompletedApr(id))
+                //   .unwrap()
+                //   .then(({ data: { data } }) => {
+                //     console.log(data);
+                //   });
+                window.open(`${preauth}`, '_blank');
+              }}
+            >
+              <RemoveRedEyeIcon />
+            </IconButton>
+          </Grid>
+          <Grid item xs={12}>
+            {serviceList?.length !== 0 ? (
+              <>
+                <MuiTable headlist={titles}>
+                  {serviceList?.map((item, index) => {
+                    return (
+                      <TableRow key={item?.id}>
+                        <TableCell>{index + 1}</TableCell>
+                        <TableCell align="center">
+                          <MuiCheckBox
+                            value={item?.checkbox_status}
+                            changehandler={(newValue) => {
+                              dispatch(
+                                handleReviewedApprovals({
+                                  selectedIndex: index,
+                                  value: newValue,
+                                })
+                              );
+                            }}
+                          />
+                        </TableCell>
+                        <TableCell>{item?.service_code}</TableCell>
+                        <TableCell>{item?.service_description_english}</TableCell>
+                        <TableCell>{item?.quantity}</TableCell>
+                        <TableCell>{parseInt(item?.unit_price)}</TableCell>
+                        <TableCell>{parseInt(item?.gross_amount)}</TableCell>
+                        <TableCell>{parseInt(item?.discount_amount)}</TableCell>
+                        <TableCell>{parseInt(item?.vat_amount)}</TableCell>
+                        <TableCell>{parseInt(item?.net_amount)}</TableCell>
+                        <TableCell>{parseInt(item?.approval_qty)}</TableCell>
+                        <TableCell>{parseInt(item?.approval_unit_price)}</TableCell>
+                        <TableCell>{parseInt(item?.approval_gross_price)}</TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </MuiTable>
+              </>
+            ) : (
+              <NoData value={t('services')} />
+            )}
+          </Grid>
+          {/* <Grid item xs={12} align="right">
+            <MuiSubmitBtn type="button" text="save" onClick={() => handleSubmitCompleted()} />
+          </Grid> */}
+        </Grid>
+      </MuiDialog>
+    </>
+  );
+};
+
+export default CompletedModal;
+const titles = [
+  'no',
+  'Action',
+  'Code',
+  'description',
+  'qty',
+  'unit price',
+  'gross',
+  'disc. amt.',
+  'vat amount',
+  'net amount',
+  'approved qty',
+  'approved unit price',
+  'approved gross',
+];
+
+const addPatient = {
+  borderRadius: '5px',
+  border: ' 1px solid',
+  padding: '7px 10px',
+  color: (t) => t.palette.primary.main,
+};

@@ -1,0 +1,504 @@
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
+import { getDiscountAmount, getDiscountPercent } from '../../../constants/helper';
+
+const ClinicalSlice = createSlice({
+  name: 'clinical',
+  initialState: {
+    vital_sign: {
+      temperature: null,
+      height: '',
+      weight: '',
+      bmi: '',
+      bmi_status: '',
+      bp_systollc: '',
+      bp_diastolic: '',
+      pulse: '',
+      sugar_level: null,
+      head_circumference: '',
+      o_two_saturation: '',
+      respiration: '',
+      waist_size: '',
+      blood_group: '',
+      emi_status: '',
+      respiratory_rate: '',
+      heart_rate: '',
+      urine_output: '',
+      blood_sugar: '',
+      spo_two: '',
+      avpu: '',
+      trauma: '',
+      mobility: '',
+      oxygen_supplementation: '',
+      vital_taken: '',
+      waist: '',
+      comment: '',
+    },
+    allergies: [],
+    non_drug_allergy: [],
+    habits: [],
+    special_nursing_notes: {},
+    medicalHistory: {
+      past_medical_history: null,
+      past_surgical_history: null,
+      birth_history: null,
+      vaccination_history: null,
+      past_dental_history: null,
+    },
+    body_sites: [],
+    chief_complaints: [],
+    provisional_diagnosis: [],
+    hpi_remarks: '',
+    present_illness: [],
+    physical_examinations: [
+      {
+        description: 'Head',
+        normal: true,
+        abnormal: false,
+        notes: 'test',
+      },
+    ],
+    physical_examination_remarks: [
+      {
+        title: 'remarks 1',
+      },
+    ],
+    plan_of_care: [
+      {
+        title: 'plan care  1',
+      },
+    ],
+    progress_note: [
+      {
+        title: 'progress note  1',
+      },
+    ],
+    final_diagnosis: [],
+    caseSummaryList: [],
+    aptClinicList: [],
+    BUStaffList: [],
+    SingleAptClinicObj: null,
+    aptNursingNotesList: [],
+    diseasesClinicNotesList: [],
+    physicalExamNotesList: [],
+    servicesPackagesList: [],
+    selectedServicesPackages: [],
+    vitalSignsList: [],
+    templateNoteSearchList: [],
+    singlePatientAptList: [],
+    singleTreatmentNoteObj: {},
+    treatmentNotesList: [],
+    singleNoteId: null,
+  },
+  reducers: {
+    handleClinicalReset: (state, { payload }) => {
+      state.vital_sign = {
+        temperature: null,
+        height: '',
+        weight: '',
+        bmi: '',
+        bmi_status: '',
+        bp_systollc: '',
+        bp_diastolic: '',
+        pulse: '',
+        sugar_level: null,
+        head_circumference: '',
+        o_two_saturation: '',
+        respiration: '',
+        waist_size: '',
+        blood_group: '',
+        emi_status: '',
+        respiratory_rate: '',
+        heart_rate: '',
+        urine_output: '',
+        blood_sugar: '',
+        spo_two: '',
+        avpu: '',
+        trauma: '',
+        mobility: '',
+        oxygen_supplementation: '',
+        vital_taken: '',
+        waist: '',
+        comment: '',
+      };
+      state.singleTreatmentNoteObj = {};
+      state.templateNoteSearchList = [];
+      state.singleTreatmentNoteObj = {};
+      state.allergies = [];
+      state.medicalHistory = {
+        past_medical_history: null,
+        past_surgical_history: null,
+        birth_history: null,
+        vaccination_history: null,
+        past_dental_history: null,
+      };
+      state.chief_complaints = [];
+      state.provisional_diagnosis = [];
+      state.hpi_remarks = {
+        title: '',
+      };
+      state.body_sites = [];
+      state.present_illness = [];
+      state.final_diagnosis = [];
+      state.selectedServicesPackages = [];
+    },
+    handleVitalSigns: (state, { payload }) => {
+      const { name, newValue, type } = payload;
+      if (type === 'single') {
+        state.vital_sign = { ...state.vital_sign, [name]: newValue };
+      } else if (type === 'list') {
+        const isEmpty = Object.values(state.vital_sign).some((x) => x !== null && x !== '');
+        if (isEmpty) {
+          state.vitalSignsList = [...state.vitalSignsList, state.vital_sign];
+        }
+      }
+      // else {
+      //   state.vital_sign = {
+      //     temperature: null,
+      //     height: '',
+      //     weight: '',
+      //     bmi: '',
+      //     bmi_status: '',
+      //     bp_systollc: '',
+      //     bp_diastolic: '',
+      //     pulse: '',
+      //     sugar_level: null,
+      //     head_circumference: '',
+      //     o_two_saturation: '',
+      //     respiration: '',
+      //     waist_size: '',
+      //     blood_group: '',
+      //     emi_status: '',
+      //     respiratory_rate: '',
+      //     heart_rate: '',
+      //     urine_output: '',
+      //     blood_sugar: '',
+      //     spo_two: '',
+      //     avpu: '',
+      //     trauma: '',
+      //     mobility: '',
+      //     oxygen_supplementation: '',
+      //     vital_taken: '',
+      //     waist: '',
+      //     comment: '',
+      //   };
+      //   state.singleTreatmentNoteObj = {};
+      //   state.templateNoteSearchList = [];
+      //   state.singleTreatmentNoteObj = {};
+      // }
+    },
+    handleAllergies: (state, { payload }) => {
+      const { type, item } = payload;
+      if (type === 'add') {
+        state.allergies = [...state.allergies, item];
+      } else if (type === 'remove') {
+        const newArr = state.allergies?.filter((item) => item?.title !== title);
+        state.allergies = newArr;
+      }
+    },
+    handleMedicalHistory: (state, { payload }) => {
+      const { name, newValue, type } = payload;
+      state.medicalHistory = { ...state.medicalHistory, [name]: newValue };
+    },
+    handleCheifComplaints: (state, { payload }) => {
+      const { type, title } = payload;
+      if (type === 'add') {
+        state.chief_complaints = [...state.chief_complaints, { chief_complaint: title }];
+      } else if (type === 'remove') {
+        const newArr = state.chief_complaints?.filter((item) => item?.chief_complaint !== title);
+        state.chief_complaints = newArr;
+      }
+    },
+    handleDiagonisisCode: (state, { payload }) => {
+      const { type, title } = payload;
+      if (type === 'add') {
+        state.provisional_diagnosis = [...state.provisional_diagnosis, title];
+      } else if (type === 'remove') {
+        const newArr = state.provisional_diagnosis?.filter((item) => item?.icd_code !== title?.icd_code);
+        state.provisional_diagnosis = newArr;
+      }
+    },
+    handleHpiRemarks: (state, { payload }) => {
+      state.hpi_remarks = {
+        title: payload,
+      };
+    },
+    handleBodySiteList: (state, { payload }) => {
+      const { type, newObj } = payload;
+      const arr = [...state.body_sites];
+      if (type === 'add') {
+        arr.push(newObj);
+      }
+      // else if (type === "remove") {
+      //   state.hpi_remarks = {};
+      // }
+      state.body_sites = arr;
+    },
+    handlePresentIllnessList: (state, { payload }) => {
+      const { type, newObj } = payload;
+      const arr = [...state.present_illness];
+      if (type === 'add') {
+        arr.push(newObj);
+      }
+      // else if (type === "remove") {
+      //   state.hpi_remarks = {};
+      // }
+      state.present_illness = arr;
+    },
+    handleFinalDiagonisisCode: (state, { payload }) => {
+      const { type, title } = payload;
+      if (type === 'add') {
+        state.final_diagnosis = [...state.final_diagnosis, title];
+      } else if (type === 'remove') {
+        const newArr = state.final_diagnosis?.filter((item) => item?.icd_code !== title?.icd_code);
+        state.final_diagnosis = newArr;
+      }
+    },
+    handleServicePackageList: (state, { payload }) => {
+      const { type, selectedItem, listType } = payload;
+      const arr = [...state.selectedServicesPackages];
+
+      if (type === 'add') {
+        const index = arr.findIndex((item) => item?.id === selectedItem?.id);
+        if (index === -1) {
+          if (listType === 'Package') {
+            state?.servicesPackagesList?.map((packageItem) => {
+              const index1 = arr.findIndex((item) => item?.id === packageItem?.id);
+              if (index1 === -1) {
+                arr.push(packageItem);
+              } else {
+                arr[index1].quantity = arr[index1].quantity + Number(packageItem?.quantity);
+              }
+            });
+          } else {
+            arr.push(selectedItem);
+          }
+        } else {
+          arr[index].quantity++;
+
+          const newDiscountAmt = getDiscountAmount(arr[index].discount, arr[index].quantity, arr[index].price);
+
+          const newDiscount = getDiscountPercent(newDiscountAmt, arr[index].quantity, arr[index].price);
+          arr[index].discount_amount = newDiscountAmt;
+          arr[index].discount = newDiscount;
+        }
+        state.selectedServicesPackages = arr;
+      } else if (type === 'qty') {
+        if (payload?.value > 0) {
+          const newDiscountAmt = getDiscountAmount(selectedItem?.discount, payload?.value, selectedItem.price);
+
+          const newDiscount = getDiscountPercent(newDiscountAmt, payload?.value, selectedItem.price);
+
+          arr[payload?.index].discount_amount = newDiscountAmt;
+          arr[payload?.index].discount = newDiscount;
+          arr[payload?.index].quantity = payload?.value;
+        } else {
+          const newDiscountAmt = getDiscountAmount(selectedItem?.discount, 1, selectedItem.price);
+
+          const newDiscount = getDiscountPercent(newDiscountAmt, 1, selectedItem?.price);
+
+          arr[payload?.index].discount_amount = newDiscountAmt;
+          arr[payload?.index].discount = newDiscount;
+          arr[payload?.index].quantity = 1;
+        }
+
+        state.selectedServicesPackages = arr;
+      } else if (type === 'remove') {
+        var newArr = arr?.filter((item) => item?.id !== selectedItem?.id);
+
+        state.selectedServicesPackages = newArr;
+      }
+    },
+    handleTreatmentNote: (state, { payload }) => {
+      if (payload.type === 'empty') {
+        state.singleTreatmentNoteObj = payload?.singleObj;
+        state.singleNoteId = null;
+      }
+      if (payload.type === 'edit') {
+        state.singleTreatmentNoteObj = payload?.singleObj;
+        state.singleNoteId = payload?.id;
+      }
+    },
+    handleTreatmentNoteList: (state, { payload }) => {
+      if (payload.type === 'delete') {
+        const newArr = state.treatmentNotesList?.filter((item) => item?.id !== payload.id);
+        state.treatmentNotesList = newArr;
+      }
+    },
+  },
+  extraReducers: {
+    ['clinical/CreateAptClinicNote/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.caseSummaryList = data;
+      }
+    },
+    ['clinical/GetCaseSummary/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.caseSummaryList = data;
+      }
+    },
+    ['clinical/GetAptClinic/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.aptClinicList = data;
+      }
+    },
+    ['clinical/GetBUStaff/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.BUStaffList = data?.data;
+      }
+    },
+    ['clinical/SingleAptClinicView/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.SingleAptClinicObj = data?.data;
+      }
+    },
+    ['clinical/SingleAptClinicVitalSigns/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.vitalSignsList = data?.data;
+      }
+    },
+    ['clinical/GetClinicalAllergies/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.allergies = data?.data?.allergies;
+      }
+    },
+
+    ['clinical/GetClinicalMedicalhistory/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        const { past_medical_history, past_surgical_history, birth_history, vaccination_history, past_dental_history } =
+          data?.data;
+        state.medicalHistory = {
+          past_medical_history: past_medical_history?.title,
+          past_surgical_history: past_surgical_history?.title,
+          birth_history: birth_history?.title,
+          vaccination_history: vaccination_history?.title,
+          past_dental_history: past_dental_history?.title,
+        };
+      }
+    },
+
+    ['clinical/GetClinicalPresentComplaint/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        const { body_sites, hpi_remarks, present_illness, presenting_complaint, provisional_diagnosis } = data?.data;
+        state.body_sites = body_sites;
+        state.hpi_remarks = hpi_remarks;
+        state.present_illness = present_illness;
+        state.chief_complaints = presenting_complaint;
+        var arr = [];
+        provisional_diagnosis?.forEach((item) => {
+          arr.push({
+            icd_code: item?.icd_code,
+            icd_description: item?.icd_description,
+            status: item?.diagnosis_status,
+          });
+        });
+        state.provisional_diagnosis = arr;
+      }
+    },
+
+    ['clinical/GetClinicalFinalDiagosis/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.final_diagnosis = data?.data;
+      }
+    },
+
+    ['clinical/CreateAptNotes/fulfilled']: (_, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['clinical/GetAptNursingNotes/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.vital_sign = data?.data?.vital_sign;
+      }
+    },
+    ['clinical/GetCchpi/fulfilled']: (
+      state,
+      {
+        payload: {
+          status,
+          data: { data },
+        },
+      }
+    ) => {
+      if (status === 200) {
+        state.cchpiList = data;
+        state.chief_complaints = data?.chief_complaints;
+        state.present_illness = data?.present_illness;
+        state.body_sites = data?.body_sites;
+        state.hpi_remarks = data?.hpi_remarks;
+      }
+    },
+    ['clinical/GetDiseasesClinicNotes/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.diseasesClinicNotesList = data?.data;
+      }
+    },
+    ['clinical/GetServicesClinicNotes/fulfilled']: (
+      state,
+      {
+        payload: {
+          status,
+          data: { data },
+        },
+      }
+    ) => {
+      if (status === 200) {
+        state.selectedServicesPackages = data?.billing;
+      }
+    },
+    ['clinical/GetPhysicalExamNotes/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.physicalExamNotesList = data?.data;
+      }
+    },
+    ['clinical/GetServicesPackages/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.servicesPackagesList = data?.data;
+      }
+    },
+    ['clinical/TemplateNoteSearch/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.templateNoteSearchList = data?.data;
+      }
+    },
+    ['clinical/SinglePatientApt/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.singlePatientAptList = data?.data;
+      }
+    },
+    ['clinical/GetSingleTreatmentNote/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.singleTreatmentNoteObj = data?.data;
+      }
+    },
+    ['clinical/DeleteClinicalTreatmentNote/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['clinical/GetTreatmentNotes/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.treatmentNotesList = data?.data;
+      }
+    },
+  },
+});
+
+export const {
+  handleClinicalReset,
+  handleVitalSigns,
+  handleAllergies,
+  handleMedicalHistory,
+  handleCheifComplaints,
+  handleDiagonisisCode,
+  handleHpiRemarks,
+  handleBodySiteList,
+  handlePresentIllnessList,
+  handleFinalDiagonisisCode,
+  handleServicePackageList,
+  handleTreatmentNote,
+  handleTreatmentNoteList,
+} = ClinicalSlice.actions;
+
+export default ClinicalSlice.reducer;

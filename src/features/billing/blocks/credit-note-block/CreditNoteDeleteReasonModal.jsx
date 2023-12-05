@@ -1,0 +1,104 @@
+import React, { useState } from 'react';
+import { Grid, MenuItem } from '@mui/material';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
+import MuiDialog from 'src/components/form/MuiDialog';
+import { useDispatch } from 'react-redux';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { DeleteCreditNote } from 'src/features/billing/config/BillingApi';
+
+const CreditNoteDeleteReasonModal = ({ serviceid, fetchList }) => {
+  const dispatch = useDispatch();
+  const { handleSubmit, control, setValue } = useForm();
+
+  const [isComment, setIsComment] = useState(false);
+  const [show, setShow] = useState(false);
+
+  const handleDeleteWithReason = (data) => {
+    const body = {
+      id: serviceid,
+      obj: {
+        delete_reason: data?.delete_reason?.title,
+        comment: data?.delete_comments,
+      },
+    };
+    dispatch(DeleteCreditNote(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          fetchList();
+          setValue('delete_reason', { title: '' });
+          setValue('delete_comments', '');
+          setShow(false);
+        }
+      });
+  };
+
+  return (
+    <>
+      <MenuItem onClick={() => setShow(true)}>Delete</MenuItem>
+      <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
+        <Grid
+          container
+          spacing={2}
+          component="form"
+          marginTop
+          noValidate
+          onSubmit={handleSubmit((data) => handleDeleteWithReason(data))}
+        >
+          <Grid item xs={12}>
+            <MuiAutoComplete
+              label="Reason"
+              name="delete_reason"
+              placeholder="select reason"
+              list={deleteReason}
+              isRequired={true}
+              getOptionLabel={(option) => option?.title || ''}
+              changehandler={(newValue) => {
+                if (newValue?.title === 'Others') {
+                  setIsComment(true);
+                } else {
+                  setIsComment(false);
+                }
+              }}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField
+              label={t('Comment')}
+              name="delete_comments"
+              multiline={true}
+              rows={3}
+              isRequired={isComment}
+              control={control}
+              rules={{
+                required: isComment,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} textAlign="right">
+            <MuiSubmitBtn width="6rem" variant="contained" text="Delete" />
+          </Grid>
+        </Grid>
+      </MuiDialog>
+    </>
+  );
+};
+
+export default CreditNoteDeleteReasonModal;
+const deleteReason = [
+  {
+    id: 64,
+    title: 'Duplicate',
+  },
+  {
+    id: 71,
+    title: 'Others',
+  },
+];

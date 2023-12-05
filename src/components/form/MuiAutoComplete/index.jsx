@@ -1,0 +1,189 @@
+import React from 'react';
+import PropTypes from 'prop-types';
+import { Autocomplete, InputAdornment, TextField } from '@mui/material';
+import { Controller } from 'react-hook-form';
+import ArrowDropDownIcon from '@mui/icons-material/ArrowDropDown';
+
+const MuiAutoComplete = ({
+  list,
+  label,
+  name,
+  getOptionLabel,
+  isOptionEqualToValue,
+  control,
+  changehandler,
+  rules,
+  isRequired,
+  defaultValue,
+  value,
+  getOptionDisabled,
+  disabled,
+  onInputChange,
+  placeholder,
+  inputValue,
+  disableClearable,
+  endIcon,
+  renderOption,
+  loading,
+  open,
+  onOpen,
+  onClose,
+  handleKeyDown,
+  popupIcon,
+  ref,
+}) =>
+  control ? (
+    <Controller
+      name={name}
+      control={control}
+      rules={rules}
+      // defaultValue={defaultValue}
+      render={({ field, fieldState }) => {
+        return (
+          <Autocomplete
+            {...field}
+            size="small"
+            inputref={ref || null}
+            options={list}
+            disableClearable={disableClearable}
+            popupIcon={popupIcon || <ArrowDropDownIcon />}
+            disabled={disabled}
+            autoSelect={false}
+            isOptionEqualToValue={isOptionEqualToValue}
+            getOptionLabel={getOptionLabel}
+            getOptionDisabled={getOptionDisabled}
+            // inputValue={inputValue || ''}
+            onInputChange={(_, value) => {
+              if (onInputChange) {
+                onInputChange(value);
+              }
+            }}
+            value={field?.value || ''}
+            onChange={(_, data, reason) => {
+              field.onChange(data);
+              changehandler(data, reason);
+            }}
+            open={open}
+            onOpen={(e) => onOpen(e.target.value)}
+            renderInput={(params) => {
+              params.inputProps.onKeyDown = handleKeyDown || null;
+              params.InputProps.endAdornment = (
+                <>
+                  <InputAdornment position="end">{endIcon}</InputAdornment>
+                  {params.InputProps.endAdornment}
+                </>
+              );
+              return (
+                <TextField
+                  {...params}
+                  label={label}
+                  placeholder={placeholder}
+                  required={isRequired}
+                  focused
+                  variant="outlined"
+                  error={!!fieldState.error}
+                />
+              );
+            }}
+          />
+        );
+      }}
+    />
+  ) : (
+    <Autocomplete
+      size="small"
+      inputref={ref || null}
+      options={list}
+      defaultValue={defaultValue}
+      disabled={disabled}
+      disableClearable={disableClearable}
+      popupIcon={popupIcon || <ArrowDropDownIcon />}
+      getOptionLabel={getOptionLabel}
+      getOptionDisabled={getOptionDisabled}
+      isOptionEqualToValue={isOptionEqualToValue}
+      loading={loading}
+      open={open}
+      onOpen={(e) => onOpen(e.target.value)}
+      onClose={(e) => onClose(e.target.value)}
+      inputValue={inputValue || ''}
+      onInputChange={(_, value) => {
+        if (onInputChange) {
+          onInputChange(value);
+        }
+      }}
+      value={value}
+      onChange={(_, data) => changehandler(data)}
+      renderOption={renderOption !== null && renderOption}
+      renderInput={(params) => {
+        params.inputProps.onKeyDown = handleKeyDown || null;
+        params.InputProps.endAdornment = (
+          <>
+            <InputAdornment position="end">{endIcon}</InputAdornment>
+            {params.InputProps.endAdornment}
+          </>
+        );
+        return <TextField {...params} label={label} placeholder={placeholder} focused variant="outlined" />;
+      }}
+    />
+  );
+
+MuiAutoComplete.propTypes = {
+  styleClass: PropTypes.string,
+  list: PropTypes.array.isRequired,
+  label: PropTypes.string.isRequired,
+  getOptionLabel: PropTypes.object,
+  value: PropTypes.object,
+  isRequired: PropTypes.bool,
+  changehandler: PropTypes.func,
+  onOpen: PropTypes.func,
+  onClose: PropTypes.func,
+  getOptionDisabled: PropTypes.func,
+};
+
+MuiAutoComplete.defaultProps = {
+  changehandler: () => null,
+  onOpen: () => null,
+  onClose: () => null,
+  getOptionDisabled: () => false,
+  isRequired: false,
+  list: [],
+  label: '',
+  placeholder: 'Choose',
+};
+
+export default MuiAutoComplete;
+
+/* 
+  <Autocomplete
+          {...field}
+          size="small"
+          // freeSolo
+          id={`autocomplete-${name}`}
+          // filterSelectedOptions
+          options={list}
+          value={value}
+          getOptionLabel={getOptionLabel}
+          isOptionEqualToValue={isOptionEqualToValue}
+          onChange={(_, data) => {
+            onChange(data);
+            changehandler(data);
+          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              required
+              error={error ? true : false}
+              focused
+              inputRef={ref}
+              label={label}
+              helperText={error?.message}
+              inputProps={{
+                ...params.inputProps,
+                autoComplete: null,
+              }}
+            />
+          )}
+        />
+        <p>{console.log(error)}</p>
+      </>
+  */

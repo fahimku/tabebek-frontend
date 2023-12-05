@@ -1,0 +1,519 @@
+import React, { useEffect, useState } from 'react';
+import { Grid, Button, MenuItem, Box, Avatar } from '@mui/material';
+
+import { logoDiv } from '../../../comapny-profile/profile.style';
+import AddTaxModal from '../../../comapny-profile/components/AddTaxModal';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import { CreateBusinessUnit, GetSingleBusinessUnit, UpdateBusinessUnit } from '../config/BusinessUnitApi';
+import { t } from 'i18next';
+import GeneralDocuments from '../../../../components/ui/GeneralDocuments';
+import { HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
+import MuiTextField from '../../../../components/form/MuiTextField';
+import { useForm } from 'react-hook-form';
+import MuiSelect from '../../../../components/form/MuiSelect';
+import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
+import MuiDatePicker from '../../../../components/form/MuiDatePicker';
+import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
+import { UpdateDocument } from '../../../../services/shared/SharedApi';
+import { GetLogedinBusinessUnits } from '../../../header/config/HeaderApi';
+import { getDateFormate, getToday } from '../../../../constants/helper';
+import GoBack from '../../../../components/ui/GoBack';
+import {
+  business_type_list,
+  country_code_list,
+  country_list,
+  currency_list,
+  time_zone_list,
+} from '../../../../services/shared/SharedObjects';
+
+const MemoDoc = React.memo(GeneralDocuments);
+
+const BusinessUnitProfile = ({ setvalue }) => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+    defaultValues: {
+      name: '',
+      other_name: '',
+      registration_number: '',
+      tax_number: '',
+      tax_applied: '',
+      cchi_number: '',
+      type: '',
+      email: '',
+      address: '',
+      account_closure_date: getToday(),
+      account_start_date: getToday(),
+      bank_account_title: '',
+      bank_account_number: '',
+      bank_account_iban: '',
+      bank_account_swift: '',
+      bank_account_format: '',
+      currency: {},
+      country_id: null,
+      country_code: {},
+      time_zone: {},
+    },
+  });
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
+  const { taxAppliedList } = useSelector((state) => state.CompanyProfileSlice);
+  // console.log(currencyList);
+
+  const [open, setOpen] = useState(false);
+  const [logoShow, setLogoShow] = useState(null);
+  const [logoObj, setLogoObj] = useState(null);
+
+  useEffect(() => {
+    if (id || singleBusinessUnitData?.id) {
+      dispatch(GetSingleBusinessUnit(id || singleBusinessUnitData?.id)).then(({ payload: { data } }) => {
+        // console.log(data);
+        setValue('country_id', data?.country_id);
+        setValue('name', data?.organization_name);
+        setValue('other_name', data?.other_name);
+        setValue('registration_number', data?.registration_number);
+        setValue('tax_number', data?.tax_number);
+        setValue('tax_applied', data?.tax_applied);
+        setValue('type', data?.type);
+        setValue('cchi_number', data?.cchi_number);
+        setValue('currency', data?.currency);
+        setValue('email', data?.organization_email);
+        setValue('time_zone', data?.time_zone);
+        setValue('country_code', data?.country_code);
+        setValue('address', data?.address);
+        setValue('account_closure_date', data?.account_details?.account_closure_date);
+        setValue('account_start_date', data?.account_details?.account_start_date);
+        setValue('bank_account_title', data?.bank_details?.bank_account_title);
+        setValue('bank_account_number', data?.bank_details?.bank_account_number);
+        setValue('bank_account_iban', data?.bank_details?.bank_account_iban);
+        setValue('bank_account_swift', data?.bank_details?.bank_account_swift);
+        setValue('bank_account_format', data?.bank_details?.bank_account_format);
+        setLogoShow(data?.logo);
+        setValue('country_id', data?.country_id);
+      });
+    }
+  }, []);
+
+  const uploadDocument = (buId) => {
+    if (logoObj !== null && buId) {
+      const logobody = {
+        docMode: id || buId,
+        docObj: {
+          id: buId,
+          document: logoObj,
+          type: 'business_unit_logo',
+        },
+      };
+      dispatch(UpdateDocument(logobody));
+    }
+  };
+
+  const handleProfileSave = (data) => {
+    data.account_closure_date = getDateFormate(new Date(watch('account_closure_date')));
+    data.account_start_date = getDateFormate(new Date(watch('account_start_date')));
+    data.sender_code = '';
+    data.business_unit_ids = [];
+    if (id || singleBusinessUnitData?.id) {
+      const body = {
+        profile: data,
+        id: id || singleBusinessUnitData?.id,
+      };
+      dispatch(UpdateBusinessUnit(body))
+        .unwrap()
+        .then(({ data }) => {
+          uploadDocument(data?.id);
+          data?.id && setvalue(2);
+        });
+    } else {
+      dispatch(CreateBusinessUnit(data))
+        .unwrap()
+        .then(({ data }) => {
+          dispatch(GetLogedinBusinessUnits(userData?.id));
+          uploadDocument(data?.id);
+          data?.id && setvalue(2);
+        });
+    }
+  };
+
+  const handleReset = () => {
+    reset();
+    setLogoShow(null);
+    setLogoObj(null);
+  };
+
+  return (
+    <>
+      <Grid
+        container
+        marginTop
+        spacing={2}
+        component="form"
+        noValidate
+        onSubmit={handleSubmit(handleProfileSave)}
+        onReset={() => handleReset()}
+      >
+        <Grid item xs={12} lg={7}>
+          <Grid container spacing={2}>
+            {/* <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>
+                  <GoBack to="/business-unit" />
+                  {t('profile')}
+                </HeadTitle>
+              </TitleWrapper>
+            </Grid> */}
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                label={t('name')}
+                name="name"
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                label={t('other_name')}
+                name="other_name"
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={true}
+                name="registration_number"
+                label={t('registration_number')}
+                control={control}
+                rules={{
+                  required: true,
+                  pattern: {
+                    value: /^(0|[1-9]\d*)(\.\d+)?$/,
+                    validate: (value) => value >= 0 && value <= 100,
+                    message: 'please add between 0 and 100',
+                  },
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={true}
+                name="tax_number"
+                label={t('tax_number')}
+                control={control}
+                rules={{
+                  required: true,
+                  pattern: {
+                    value: /^(0|[1-9]\d*)(\.\d+)?$/,
+                    validate: (value) => value >= 0 && value <= 100,
+                    message: 'please add between 0 and 100',
+                  },
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiSelect
+                label={t('tax_applied')}
+                name="tax_applied"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                <MenuItem disableRipple>
+                  <Button
+                    variant="contained"
+                    sx={{
+                      fontSize: '12px',
+                    }}
+                    onClick={() => setOpen(true)}
+                    fullWidth
+                  >
+                    {t('add_tax')}
+                  </Button>
+                </MenuItem>
+                {taxAppliedList?.data?.map((item) => (
+                  <MenuItem
+                    sx={{
+                      justifyContent: 'center',
+                    }}
+                    value={item?.id}
+                  >
+                    {`${item?.description}`}-<Box>{`${Math.floor(item?.precentage)}%`}</Box>
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+              <AddTaxModal open={open} close={() => setOpen(false)} />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                label={t('cchi_number')}
+                name="cchi_number"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                label={t('currency')}
+                name="currency"
+                list={currency_list}
+                getOptionLabel={(option) => option.code || ''}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiSelect
+                label={t('business_type')}
+                name="type"
+                isRequired={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              >
+                {business_type_list?.map((item) => (
+                  <MenuItem value={item?.id}>{item?.title}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={true}
+                name="email"
+                label={t('email')}
+                control={control}
+                rules={{
+                  required: true,
+                  pattern: {
+                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                    message: t('invalid_email'),
+                  },
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                label={t('time_zone')}
+                name="time_zone"
+                list={time_zone_list}
+                getOptionLabel={(option) => option.timezone || ''}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                name="country_id"
+                label={t('country')}
+                isRequired={true}
+                list={country_list}
+                getOptionLabel={(option) => option.label || ''}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                label={t('country_code')}
+                name="country_code"
+                list={country_code_list}
+                getOptionLabel={(option) => option.phonecode || ''}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={12}>
+              <MuiTextField
+                name="address"
+                multiline={true}
+                rows={3}
+                label={t('address')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+        <Grid item xs={12} lg={5}>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('logo')}</HeadTitle>
+            </TitleWrapper>
+          </Grid>
+          <Box sx={logoDiv}>
+            <Avatar
+              src={logoShow}
+              sx={{
+                borderRadius: '0',
+                width: '50%',
+                height: '50%',
+                margin: 'auto',
+              }}
+            />
+            <Box
+              sx={{
+                display: 'flex',
+                justifyContent: 'flex-end',
+                alignItems: 'center',
+              }}
+            >
+              <Button
+                variant="contained"
+                component="label"
+                sx={{
+                  marginTop: '10px',
+                  textTransform: 'capitalize',
+                }}
+                onChange={(e) => {
+                  const [file] = e.target.files;
+                  setLogoShow(URL.createObjectURL(file));
+                  setLogoObj(e.target.files[0]);
+                }}
+              >
+                browse logo
+                <input type="file" hidden />
+              </Button>
+            </Box>
+            {/* <UploadLogo
+              uploadText={t("upload_logo")}
+              logoshow={logoShow}
+              setlogoshow={setLogoShow}
+              sendLogo={setLogoObj}
+            /> */}
+          </Box>
+        </Grid>
+        <Grid item xs={12} lg={7}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('bank_details')}</HeadTitle>
+              </TitleWrapper>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="bank_account_title"
+                label={t('account_title')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="bank_account_number"
+                label={t('account_number')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                label={t('account_iban')}
+                name="bank_account_iban"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                label={t('account_swift')}
+                name="bank_account_swift"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                label={t('account_format')}
+                name="bank_account_format"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+        <Grid item xs={12} lg={5}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('account_settings')}</HeadTitle>
+              </TitleWrapper>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiDatePicker
+                name="account_start_date"
+                label={t('account_start_date')}
+                required
+                maxDate={watch('account_closure_date')}
+                inputFormat="dd-MM-yyyy"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiDatePicker
+                name="account_closure_date"
+                label={t('account_closure_date')}
+                minDate={watch('account_start_date')}
+                inputFormat="dd-MM-yyyy"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn variant="contained" text={id || singleBusinessUnitData?.id ? t('update') : t('save')} />
+          {/* <MuiSubmitBtn
+            bgColor="#FF706F"
+            endIcon={<FlipCameraAndroidIcon />}
+            text={t("reset")}
+            onClick={handleReset}
+          /> */}
+        </Grid>
+      </Grid>
+
+      <Grid container>
+        <Grid item xs={12} md={7}>
+          <MemoDoc type="business_unit_document" />
+        </Grid>
+        <Grid item xs={12} md={5}></Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default BusinessUnitProfile;

@@ -1,0 +1,549 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { CircularProgress, FormControlLabel, Grid, IconButton, Radio, Skeleton, Typography } from '@mui/material';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import { SinglePatientApt, TemplateNoteSearch } from 'src/features/clinical/config/ClinicalApi';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiRadioBtn from 'src/components/form/MuiRadioBtn';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import {
+  CreatePatientTreatmentNote,
+  GetPatientSingleTreatmentNote,
+  GetPatientTemplateNotes,
+  UpdatePatientTreatmentNote,
+} from '../../config/PatientApi';
+import { toast } from 'react-toastify';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import { debounceFunc } from 'src/constants/helper';
+import { handlePatientTreatmentForm } from '../../config/PatientSlice';
+import RefreshIcon from '@mui/icons-material/Refresh';
+// import { InvoiceToolbar } from './treatmentnote-print';
+
+const PatientTreatmentForm = ({ watch, control, reset }) => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const dataFetchRef = useRef(false);
+  const { singlePatientAptList, templateNoteSearchList } = useSelector((state) => state.ClinicalSlice);
+  const { patientSingleTreatmentNote, singleNoteId } = useSelector((state) => state.PatientSlice);
+  // console.log(patientSingleTreatmentNote);
+
+  const [loading, setLoading] = useState(false);
+  const [search, setSearch] = useState('');
+  const [searchObj, setSearchObj] = useState(null);
+  const [aptLoading, setAptLoading] = useState(false);
+  const [aptsearch, setAptSearch] = useState('');
+  const [aptsearchObj, setAptSearchObj] = useState(null);
+  // console.log(watch('search_template'), watch('select_apt'));
+
+  useEffect(() => {
+    if (dataFetchRef.current) return;
+    dataFetchRef.current = true;
+    dispatch(
+      SinglePatientApt({
+        patient_id: id,
+        text: '',
+      })
+    );
+    dispatch(TemplateNoteSearch(''));
+  }, []);
+
+  //  call debounce callback for search
+  const handlePatientSearch = useCallback(
+    debounceFunc(
+      (value) =>
+        dispatch(TemplateNoteSearch(value))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setLoading(false);
+            }
+          }),
+      1000
+    ),
+    []
+  );
+
+  const handleSearchKeyDown = (e) => {
+    const { value } = e.target;
+    if (value.length !== '' && value !== undefined) {
+      setLoading(true);
+      reset();
+      handlePatientSearch(value);
+    }
+  };
+
+  const handleSearchObj = (newValue) => {
+    setSearchObj(newValue);
+    setLoading(true);
+    if (newValue?.id) {
+      reset();
+      dispatch(GetPatientSingleTreatmentNote(newValue?.id)).then(() => {
+        setLoading(false);
+      });
+    }
+  };
+
+  //  call debounce callback for search
+  const handleAptSearch = useCallback(
+    debounceFunc(
+      (value) =>
+        dispatch(
+          SinglePatientApt({
+            patient_id: id,
+            text: value,
+          })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setAptLoading(false);
+            }
+          }),
+      1000
+    ),
+    []
+  );
+
+  const handleAptKeyDown = (e) => {
+    const { value } = e.target;
+    if (value.length !== '' && value !== undefined) {
+      setAptLoading(true);
+      reset();
+      handleAptSearch(value);
+    }
+  };
+
+  const handleAptObj = (newValue) => {
+    setAptSearchObj(newValue);
+    // if (newValue?.id) {
+    //   reset();
+    //   dispatch(GetPatientSingleTreatmentNote(newValue?.id));
+    // }
+  };
+
+  const handleSubmitForm = (type) => {
+    var newarr = [];
+    let sectionCheck = [];
+    patientSingleTreatmentNote?.content?.sections?.forEach((item, sectionIndex) => {
+      let newquesarr = [];
+      let newansarr = [];
+      let ansCheck = false;
+      let questionCheck = [];
+      item?.questions?.forEach((quesItem, quesindex) => {
+        let chooseType = quesItem?.type;
+        if (chooseType === undefined || chooseType === 'Select' || chooseType === 'text') {
+          newquesarr.push({
+            name: quesItem?.name,
+            type: chooseType,
+            showStatus: watch(`text_answer_${sectionIndex}_${quesindex}`) !== '' ? true : false,
+            answer: watch(`text_answer_${sectionIndex}_${quesindex}`),
+          });
+          watch(`text_answer_${sectionIndex}_${quesindex}`) !== '' && questionCheck.push(true);
+        } else if (chooseType === 'paragraph') {
+          newquesarr.push({
+            name: quesItem?.name,
+            type: chooseType,
+            showStatus: watch(`paragraph_answer_${sectionIndex}_${quesindex}`) !== '' ? true : false,
+            answer: watch(`paragraph_answer_${sectionIndex}_${quesindex}`),
+          });
+          watch(`paragraph_answer_${sectionIndex}_${quesindex}`) !== '' && questionCheck.push(true);
+        } else if (chooseType === 'radiobuttons') {
+          quesItem?.answer?.forEach((ansItem, ansIndex) => {
+            newansarr.push({
+              value: watch(`radiobutton_answer_${sectionIndex}_${quesindex}`),
+              answer: ansItem?.value === watch(`radiobutton_answer_${sectionIndex}_${quesindex}`) ? true : false,
+            });
+            ansCheck = ansItem?.value === watch(`radiobutton_answer_${sectionIndex}_${quesindex}`);
+          });
+          ansCheck && questionCheck.push(true);
+
+          newquesarr.push({
+            name: quesItem?.name,
+            type: chooseType,
+            showStatus: ansCheck,
+            other: {
+              enabled: quesItem?.other?.enabled,
+              answer: watch(`other_radio_ans_${sectionIndex}_${quesindex}`),
+            },
+            answer: newansarr,
+          });
+          newansarr = [];
+          ansCheck = false;
+        } else if (chooseType === 'checkboxes') {
+          var checkArr = [];
+          quesItem?.answer?.forEach((ansItem, ansIndex) => {
+            newansarr.push({
+              value: ansItem?.value,
+              answer: watch(`checkbox_answer_${quesindex}_${ansIndex}`),
+            });
+            watch(`checkbox_answer_${quesindex}_${ansIndex}`) &&
+              checkArr.push(watch(`checkbox_answer_${quesindex}_${ansIndex}`));
+          });
+          checkArr?.length !== 0 && questionCheck.push(true);
+
+          newquesarr.push({
+            name: quesItem?.name,
+            type: chooseType,
+            showStatus: checkArr?.length !== 0 ? true : false,
+            other: {
+              enabled: watch(`other_checkbox_${sectionIndex}_${quesindex}`),
+              answer: watch(`other_checkbox_${sectionIndex}_${quesindex}`)
+                ? watch(`other_checkbox_ans_${sectionIndex}_${quesindex}`)
+                : '',
+            },
+            answer: newansarr,
+          });
+          newansarr = [];
+          checkArr = [];
+        }
+      });
+      console.log(questionCheck);
+
+      newarr.push({
+        name: item?.name,
+        description: item?.description || '',
+        showStatus: questionCheck?.length !== 0 ? true : false,
+        questions: newquesarr,
+      });
+      questionCheck?.length !== 0 && sectionCheck.push(true);
+    });
+    console.log(newarr);
+
+    const new12 = {
+      id: singleNoteId,
+      obj: {
+        appointment_id: patientSingleTreatmentNote?.appointment_id || aptsearchObj?.id,
+        patient_id: id,
+        status: type,
+        template_id: patientSingleTreatmentNote?.template_informaion?.id || searchObj?.id,
+        content: {
+          sections: newarr,
+        },
+      },
+    };
+
+    if (singleNoteId) {
+      dispatch(UpdatePatientTreatmentNote(new12))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            handleRefresh();
+          }
+        });
+    } else {
+      if (patientSingleTreatmentNote?.id) {
+        if (aptsearchObj?.id) {
+          if (sectionCheck?.length !== 0) {
+            dispatch(CreatePatientTreatmentNote(new12.obj))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  handleRefresh();
+                }
+              });
+          } else {
+            toast.warn('Please fill atlease one section question.');
+          }
+        } else {
+          toast.warn('appointment should not be empty.');
+        }
+      } else {
+        toast.warn('template and appointment should not be empty.');
+      }
+    }
+  };
+
+  const handleRefresh = () => {
+    dispatch(handlePatientTreatmentForm({ type: 'empty', singleObj: {} }));
+    setSearch('');
+    setSearchObj(null);
+    setAptSearch('');
+    setAptSearchObj(null);
+    dispatch(GetPatientTemplateNotes(id));
+  };
+  // console.log(singleNoteId);
+
+  return (
+    <>
+      <Grid container sx={treatmentFormStyle} marginTop={0} spacing={2}>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>
+              {t('Template')}
+              <IconButton onClick={() => handleRefresh()}>
+                <RefreshIcon />
+              </IconButton>
+            </HeadTitle>
+          </TitleWrapper>
+        </Grid>
+        <Grid item xs={12} md={5}>
+          {singleNoteId ? (
+            <MuiTextField label="" inputValue={patientSingleTreatmentNote?.template_informaion?.name} disabled={true} />
+          ) : (
+            <MuiAutoComplete
+              name="search_template"
+              label="Template"
+              placeholder="search..."
+              loading={loading}
+              list={templateNoteSearchList}
+              getOptionLabel={(option) => option?.name || option?.id || ''}
+              inputValue={search}
+              onInputChange={(newValue) => setSearch(newValue)}
+              handleKeyDown={(e) => handleSearchKeyDown(e)}
+              value={searchObj}
+              changehandler={(newValue) => handleSearchObj(newValue)}
+              endIcon={loading && <CircularProgress color="inherit" size={20} />}
+            />
+          )}
+        </Grid>
+        <Grid item xs={12} md={5}>
+          {singleNoteId ? (
+            <MuiTextField
+              label=""
+              inputValue={patientSingleTreatmentNote?.appointment_informaion?.appointment_date}
+              disabled={true}
+            />
+          ) : (
+            <>
+              <MuiAutoComplete
+                name="select_apt"
+                label={t('select appointment')}
+                placeholder="search..."
+                loading={aptLoading}
+                list={singlePatientAptList}
+                getOptionLabel={(option) =>
+                  `Apt No.${option?.appointment_id}, ${option?.appointment_date}, ${option?.start_time}` || ''
+                }
+                inputValue={aptsearch}
+                onInputChange={(newValue) => setAptSearch(newValue)}
+                handleKeyDown={(e) => handleAptKeyDown(e)}
+                value={aptsearchObj}
+                changehandler={(newValue) => handleAptObj(newValue)}
+                endIcon={aptLoading && <CircularProgress color="inherit" size={20} />}
+              />
+            </>
+          )}
+        </Grid>
+
+        {loading ? (
+          [1, 2, 3, 4, 5, 6, 7, 8]?.map((item) => (
+            <Grid item xs={12} key={item}>
+              <Skeleton variant="rectangular" width="100%" height={100} />
+            </Grid>
+          ))
+        ) : (
+          <>
+            <Grid item xs={12}>
+              <HeadTitle>{patientSingleTreatmentNote?.name}</HeadTitle>
+            </Grid>
+            {patientSingleTreatmentNote?.content?.sections?.map((item, sectionIndex) => {
+              return (
+                <>
+                  <Grid item xs={12}>
+                    <Typography className="sectionTitle">{`${item?.name}`}</Typography>
+                  </Grid>
+                  <Grid item xs={12}>
+                    <Typography>{item?.description || ''}</Typography>
+                  </Grid>
+
+                  {item?.questions?.map((quesItem, questIndex) => {
+                    return (
+                      <>
+                        {quesItem?.type === 'text' && (
+                          <>
+                            <Grid item xs={12}>
+                              <Typography>{`${quesItem?.name}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12}>
+                              <MuiTextField
+                                name={`text_answer_${sectionIndex}_${questIndex}`}
+                                label=""
+                                control={control}
+                                rules={{
+                                  required: false,
+                                }}
+                              />
+                            </Grid>
+                          </>
+                        )}
+                        {quesItem?.type === 'paragraph' && (
+                          <>
+                            <Grid item xs={12}>
+                              <Typography>{`${quesItem?.name}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12}>
+                              <MuiTextField
+                                name={`paragraph_answer_${sectionIndex}_${questIndex}`}
+                                label=""
+                                rows={3}
+                                multiline={true}
+                                control={control}
+                                rules={{
+                                  required: false,
+                                }}
+                              />
+                            </Grid>
+                          </>
+                        )}
+                        {quesItem?.type === 'date' && (
+                          <>
+                            <Grid item xs={12}>
+                              <Typography>{`${quesItem?.name}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12}>
+                              <MuiDatePicker
+                                name={`date_answer_${sectionIndex}_${questIndex}`}
+                                label=""
+                                inputFormat="dd-MM-yyyy"
+                                control={control}
+                                rules={{
+                                  required: false,
+                                }}
+                              />
+                            </Grid>
+                          </>
+                        )}
+                        {quesItem?.type === 'radiobuttons' && (
+                          <>
+                            <Grid item xs={12}>
+                              <Typography>{`${quesItem?.name}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12}>
+                              <MuiRadioBtn
+                                name={`radiobutton_answer_${sectionIndex}_${questIndex}`}
+                                defaultSelected="preTest"
+                                radioDir="row"
+                                // option={setCompanyOption}
+                                control={control}
+                                rules={{
+                                  required: false,
+                                }}
+                              >
+                                {quesItem?.answer?.map((ansItem, ansIndex) => {
+                                  return (
+                                    <>
+                                      <FormControlLabel
+                                        key={ansIndex + 1}
+                                        value={ansItem?.value}
+                                        control={<Radio size="small" />}
+                                        label={ansItem?.value}
+                                      />
+                                    </>
+                                  );
+                                })}
+                                {quesItem?.other?.enabled && (
+                                  <FormControlLabel value="other" control={<Radio size="small" />} label="Other" />
+                                )}
+                              </MuiRadioBtn>
+                            </Grid>
+                            {watch(`radiobutton_answer_${sectionIndex}_${questIndex}`) === 'other' && (
+                              <Grid item xs={12}>
+                                <MuiTextField
+                                  name={`other_radio_ans_${sectionIndex}_${questIndex}`}
+                                  label=""
+                                  control={control}
+                                  rules={{
+                                    required: false,
+                                  }}
+                                />
+                              </Grid>
+                            )}
+                          </>
+                        )}
+                        {quesItem?.type === 'checkboxes' && (
+                          <>
+                            <Grid item xs={12}>
+                              <Typography>{`${quesItem?.name}`}</Typography>
+                            </Grid>
+                            <Grid item xs={12} className="checkboxsMain">
+                              {quesItem?.answer?.map((ansItem, ansIndex) => {
+                                return (
+                                  <span key={ansIndex + 4}>
+                                    <MuiCheckBox
+                                      name={`checkbox_answer_${questIndex}_${ansIndex}`}
+                                      label={ansItem?.value}
+                                      control={control}
+                                      rules={{
+                                        required: false,
+                                      }}
+                                    />
+                                  </span>
+                                );
+                              })}
+                              {quesItem?.other?.enabled && (
+                                <MuiCheckBox
+                                  name={`other_checkbox_${sectionIndex}_${questIndex}`}
+                                  label="Other"
+                                  control={control}
+                                  rules={{
+                                    required: false,
+                                  }}
+                                />
+                              )}
+                            </Grid>
+                            {watch(`other_checkbox_${sectionIndex}_${questIndex}`) && (
+                              <Grid item xs={12}>
+                                <MuiTextField
+                                  name={`other_checkbox_ans_${sectionIndex}_${questIndex}`}
+                                  label=""
+                                  control={control}
+                                  rules={{
+                                    required: false,
+                                  }}
+                                />
+                              </Grid>
+                            )}
+                          </>
+                        )}
+                      </>
+                    );
+                  })}
+                  {/* <Divider className="HLine" /> */}
+                </>
+              );
+            })}
+          </>
+        )}
+
+        {patientSingleTreatmentNote?.content && (
+          <Grid
+            item
+            xs={12}
+            sx={{
+              display: 'flex',
+              justifyContent: 'end',
+            }}
+          >
+            <MuiSubmitBtn variant="contained" text="save" onClick={() => handleSubmitForm('save')} />
+            <MuiSubmitBtn variant="contained" text="draft" onClick={() => handleSubmitForm('Finalize')} />
+          </Grid>
+        )}
+      </Grid>
+    </>
+  );
+};
+
+export default PatientTreatmentForm;
+
+const treatmentFormStyle = {
+  marginBottom: '1rem',
+  '& .sectionTitle': {
+    textAlign: 'center',
+    backgroundColor: '#5fd0ef',
+    padding: '6px',
+    borderRadius: '5px',
+    color: '#fff',
+    fontWeight: 'bold',
+  },
+  '& .checkboxsMain': {
+    display: 'flex',
+  },
+  '& .HLine': {
+    width: '100%',
+    margin: '1rem 0',
+  },
+};

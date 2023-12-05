@@ -1,0 +1,320 @@
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { t } from 'i18next';
+import React, { useCallback, useState } from 'react';
+import { useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import MuiDatePicker from '../../../components/form/MuiDatePicker';
+import MuiTextField from '../../../components/form/MuiTextField';
+import { debounceFunc, getDateFormate, getToday } from '../../../constants/helper';
+import { HeadTitle, TitleWrapper, Wrapper } from '../../../services/shared/sharedStyle';
+import { GetReceipts, ReceiptCustomers } from '../config/BillingApi';
+import AddIcon from '@mui/icons-material/Add';
+import SearchInvoicePatient from '../blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
+import { useRef } from 'react';
+import { invoiceWrapper } from './Invoices';
+import ReceiptTable from '../blocks/receipts-block/ReceiptTable';
+import { useEffect } from 'react';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiSelect from 'src/components/form/MuiSelect';
+import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import { handleReceiptStatus } from '../config/BillingSlice';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import SearchCreatedBy from '../blocks/SearchCreatedBy';
+import SearchApprovedBy from '../blocks/SearchApprovedBy';
+
+const Receipts = () => {
+  const dispatch = useDispatch();
+  const fetchRef = useRef(false);
+  const navigate = useNavigate();
+  const receiptRef = useRef();
+  const draftRef = useRef();
+  const { control, watch, setValue } = useForm({
+    defaultValues: {
+      start_date: null,
+      end_date: null,
+      patient_id: '',
+      draft_number: '',
+      receipt_number: '',
+      insurance_credit_id: '',
+      status: '',
+      created_by_id: '',
+      approved_by_id: '',
+    },
+  });
+  const { receiptsList, receiptCustomersList } = useSelector((state) => state.BillingSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_draft_payment } = roleHasPermissionList;
+
+  const [loading, setLoading] = useState(false);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalRows, setTotalRows] = useState(0);
+  const [isShow, setIsShow] = useState(false);
+
+  const body = {
+    start_point: 0,
+    limit: rowsPerPage,
+    start_date: null,
+    end_date: null,
+    patient_id: watch('patient_id'),
+    draft_number: '',
+    receipt_number: watch('receipt_number'),
+    insurance_credit_id: '',
+    status: '',
+    created_by_id: watch('created_by_id'),
+    approved_by_id: watch('approved_by_id'),
+  };
+
+  const fetchData = () => {
+    setLoading(true);
+    body.receipt_number = watch('receipt_number') || '';
+    body.patient_id = watch('patient_id') || '';
+    body.draft_number = watch('draft_number') || '';
+    body.receipt_number = watch('receipt_number') || '';
+    body.insurance_credit_id = watch('insurance_credit_id')?.id || '';
+    body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
+    body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
+    body.status = watch('status');
+    body.created_by_id = watch('created_by_id') || '';
+    body.approved_by_id = watch('approved_by_id') || '';
+    dispatch(GetReceipts(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    fetchData();
+  }, []);
+
+  useEffect(() => {
+    dispatch(handleReceiptStatus(false));
+  }, []);
+
+  const handlePatientName = (newValue) => {
+    setValue('patient_id', newValue || '');
+    body.patient_id = newValue || '';
+    fetchData();
+  };
+
+  const handleRcptStatus = (newValue) => {
+    body.status = newValue;
+    fetchData();
+  };
+
+  const handleDraftNo = useCallback(
+    debounceFunc((newValue) => {
+      draftRef.current = newValue;
+      body.draft_number = draftRef.current;
+      return fetchData();
+    }, 1000),
+    []
+  );
+
+  const handleReceiptNo = useCallback(
+    debounceFunc((newValue) => {
+      receiptRef.current = newValue;
+      body.receipt_number = receiptRef.current;
+      return fetchData();
+    }, 1000),
+    []
+  );
+
+  const handleCustomer = (newValue) => {
+    body.insurance_credit_id = newValue?.id || '';
+    fetchData();
+  };
+
+  const handleCreatedByName = (newValue) => {
+    setValue('created_by_id', newValue || '');
+    body.created_by_id = newValue || '';
+    fetchData();
+  };
+
+  const handleApprovedByName = (newValue) => {
+    setValue('approved_by_id', newValue || '');
+    body.approved_by_id = newValue || '';
+    fetchData();
+  };
+
+  const handleStartDate = (newValue) => {
+    body.start_date = getDateFormate(newValue);
+    fetchData();
+  };
+
+  const handleEndDate = (newValue) => {
+    body.end_date = getDateFormate(newValue);
+    fetchData();
+  };
+
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    fetchData();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    body.start_point = 0;
+    body.limit = newPerPage;
+    fetchData();
+    setRowsPerPage(newPerPage);
+  }, []);
+
+  const filters = (
+    <Grid container spacing={2} marginTop={0} component="form" noValidate>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <SearchInvoicePatient fetchData={handlePatientName} />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiAutoComplete
+          name="insurance_credit_id"
+          label={t('Customer')}
+          placeholder="search customer..."
+          list={receiptCustomersList}
+          getOptionLabel={(option) => option?.name || ''}
+          changehandler={(newValue) => handleCustomer(newValue)}
+          onOpen={() => {
+            if (receiptCustomersList?.length === 0) {
+              dispatch(ReceiptCustomers());
+            }
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="receipt_number"
+          label={t('Receipt No.')}
+          changehandler={(newValue) => handleReceiptNo(newValue)}
+          required={false}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="draft_number"
+          label={t('Draft No.')}
+          changehandler={(newValue) => handleDraftNo(newValue)}
+          required={false}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSelect
+          name="status"
+          label="Status"
+          changeHandler={(newValue) => handleRcptStatus(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">All</MenuItem>
+          {['Draft', 'Approved'].map((item) => (
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <SearchCreatedBy fetchData={handleCreatedByName} modName="receipt" />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <SearchApprovedBy fetchData={handleApprovedByName} modName="receipt" />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiDatePicker
+          name="start_date"
+          label={t('Start Date')}
+          maxDate={watch('end_date')}
+          handleChange={(newValue) => handleStartDate(newValue)}
+          inputFormat="dd-MM-yyyy"
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiDatePicker
+          name="end_date"
+          label={t('End Date')}
+          minDate={watch('start_date')}
+          isfuture={true}
+          handleChange={(newValue) => handleEndDate(newValue)}
+          inputFormat="dd-MM-yyyy"
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+    </Grid>
+  );
+
+  return (
+    <>
+      <Box sx={invoiceWrapper}>
+        <TitleWrapper>
+          <HeadTitle>
+            {t('Payments')}
+            <PermissionsGate access={billing_draft_payment?.add}>
+              <IconButton
+                sx={{
+                  marginLeft: '5px',
+                  ':hover': {
+                    backgroundColor: (t) => t.palette.primary.main,
+                    color: (t) => t.palette.common.white,
+                  },
+                }}
+                onClick={() => navigate('/receipts/create-receipts')}
+              >
+                <AddIcon />
+              </IconButton>
+            </PermissionsGate>
+          </HeadTitle>
+          <Wrapper>
+            <IconButton
+              sx={{
+                marginLeft: '5px',
+                ':hover': {
+                  backgroundColor: (t) => t.palette.primary.main,
+                  color: (t) => t.palette.common.white,
+                },
+              }}
+              onClick={() => setIsShow(!isShow)}
+            >
+              <FilterAltIcon />
+            </IconButton>
+          </Wrapper>
+        </TitleWrapper>
+        <ReceiptTable
+          tableData={receiptsList?.data}
+          filters={isShow ? filters : ''}
+          loading={loading}
+          totalRows={totalRows}
+          fetchList={fetchData}
+          handlePerRowsChange={handlePerRowsChange}
+          handlePageChange={handlePageChange}
+        />
+      </Box>
+    </>
+  );
+};
+
+export default Receipts;

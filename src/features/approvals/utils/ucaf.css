@@ -1,0 +1,136 @@
+:root {
+  --body-bg: #525659;
+  --white: #fff;
+  --darkWhite: #ccc;
+  --black: #000000;
+  --dark: #614c60;
+  --themeColor: #0c5e7d;
+  --pageShadow: 0 0 0.5cm rgba(0, 0, 0, 0.5);
+  --tableHead-bg: #f1f1f1;
+  --light-gray: #e1e1e1;
+  --gray: #5f5f5f;
+}
+
+.page p {
+  margin-bottom: 7px !important;
+  margin-top: 0;
+  font-size: 10px;
+  color: var(--gray);
+  font-weight: bold;
+}
+
+.page {
+  background: var(--white);
+  display: block;
+  margin: 0 auto;
+  position: relative;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
+}
+
+.page[size="A4"] {
+  width: 30cm;
+  height: 29.7cm;
+  /* width: 21.3cm;
+  height: 40cm; */
+  overflow: hidden;
+}
+
+.img-fluid {
+  max-width: 100%;
+  height: auto;
+}
+
+.heading {
+  font-size: 2rem;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.cardStyle {
+  padding: 1% 2%;
+  border: 2px solid var(--black);
+  border-radius: 15px;
+}
+
+.receptionCard {
+  width: 49.5%;
+}
+
+.embossCard {
+  width: 49.5%;
+}
+
+.dottedLine {
+  border-bottom: dashed 1px var(--gray);
+  margin-bottom: 5px !important;
+  width: 100%;
+  font-weight: bold;
+}
+
+.textLabel {
+  border-bottom: 1px solid var(--white);
+  font-weight: normal !important;
+}
+
+.d-flex {
+  display: flex;
+}
+
+.justify-content-between {
+  justify-content: space-between;
+}
+
+.title {
+  font-weight: bold;
+  font-size: 14px;
+  color: var(--black);
+}
+
+.mt-2 {
+  margin-top: 10px;
+}
+
+.emergencyCase {
+  border: 2px solid var(--black);
+  border-radius: 15px;
+}
+
+.align-item-center {
+  align-items: center;
+}
+
+.mb-0 {
+  margin-bottom: 0 !important;
+}
+
+.border-bottom-2 {
+  border-bottom: 2px solid var(--black);
+}
+
+.flex-wrap {
+  flex-wrap: wrap;
+}
+
+.diseases {
+  /* grid-column-gap: 18px;
+  grid-row-gap: 10px; */
+}
+
+.tableStyle {
+  border-collapse: collapse;
+  border: 1px solid var(--black);
+}
+
+.tableHead {
+  border: 1px solid var(--black);
+}
+
+.tableData {
+  border: 1px solid var(--light-gray);
+  border-left: 1px solid var(--black) !important;
+  border-collapse: collapse;
+  text-align: center;
+  height: 1rem;
+  font-size: 11px;
+}

@@ -1,0 +1,214 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import apiInstance from '../../../config/AxiosInstance';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
+
+export const CreateAptClinicNote = createAsyncThunk(
+  'clinical/CreateAptClinicNote',
+  async (body) =>
+    await apiInstance
+      .post(`create-appointment-clinic-note`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetCaseSummary = createAsyncThunk(
+  'clinical/GetCaseSummary',
+  async (body) =>
+    await AsyncInstance.post(`appointment-case-summary-clinic-note`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetAptClinic = createAsyncThunk(
+  'clinical/GetAptClinic',
+  async (body) =>
+    await apiInstance
+      .post(`appointment-clinic-list`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetBUStaff = createAsyncThunk(
+  'clinical/GetBUStaff',
+  async () =>
+    await apiInstance
+      .post(`business-unit-staff`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const SingleAptClinicView = createAsyncThunk(
+  'clinical/SingleAptClinicView',
+  async (id) =>
+    await apiInstance
+      .get(`view-appointment-clinic/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const SingleAptClinicVitalSigns = createAsyncThunk(
+  'clinical/SingleAptClinicVitalSigns',
+  async (id) =>
+    await AsyncInstance.get(`appointment-vital-sign/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetClinicalAllergies = createAsyncThunk(
+  'clinical/GetClinicalAllergies',
+  async (id) =>
+    await AsyncInstance.get(`appointment-allergies-immunization/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetClinicalMedicalhistory = createAsyncThunk(
+  'clinical/GetClinicalMedicalhistory',
+  async (id) =>
+    await AsyncInstance.get(`appointment-medical-history/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetClinicalPresentComplaint = createAsyncThunk(
+  'clinical/GetClinicalPresentComplaint',
+  async (id) =>
+    await AsyncInstance.get(`appointment-presenting-complaint/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetClinicalFinalDiagosis = createAsyncThunk(
+  'clinical/GetClinicalFinalDiagosis',
+  async (id) =>
+    await AsyncInstance.get(`appointment-final-diagnosis/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const CreateAptNotes = createAsyncThunk(
+  'clinical/CreateAptNotes',
+  async (body) =>
+    await apiInstance
+      .post(`create-appointment-clinic-note`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetAptNursingNotes = createAsyncThunk(
+  'clinical/GetAptNursingNotes',
+  async (id) =>
+    await apiInstance
+      .get(`appointment-nursing-clinic-note/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetCchpi = createAsyncThunk(
+  'clinical/GetCchpi',
+  async (id) =>
+    await apiInstance
+      .get(`appointment-cchpi-clinic-note/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetDiseasesClinicNotes = createAsyncThunk(
+  'clinical/GetDiseasesClinicNotes',
+  async (id) =>
+    await apiInstance
+      .get(`appointment-diseases-clinic-note/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetServicesClinicNotes = createAsyncThunk(
+  'clinical/GetServicesClinicNotes',
+  async (id) =>
+    await AsyncInstance.get(`appointment-services-clinic-note/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetPhysicalExamNotes = createAsyncThunk(
+  'clinical/GetPhysicalExamNotes',
+  async (id) =>
+    await apiInstance
+      .get(`appointment-physical_examination-clinic-note/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetServicesPackages = createAsyncThunk('clinical/GetServicesPackages', async (body) => {
+  let result = await apiInstance
+    .post(`appointment-package-service-list`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const TemplateNoteSearch = createAsyncThunk('clinical/TemplateNoteSearch', async (body) => {
+  let result = await AsyncInstance.post(`template-note-search`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SinglePatientApt = createAsyncThunk('clinical/SinglePatientApt', async (body) => {
+  let result = await AsyncInstance.get(`patient-template-appointment-search/${body.patient_id}?search=${body.text}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSingleTreatmentNote = createAsyncThunk('clinical/GetSingleTreatmentNote', async (text) => {
+  let result = await AsyncInstance.get(`template-note-view/${text}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteClinicalTreatmentNote = createAsyncThunk('clinical/DeleteClinicalTreatmentNote', async (id) => {
+  let result = await apiInstance
+    .get(`delete-patient-template-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetTreatmentNotes = createAsyncThunk('clinical/GetTreatmentNotes', async (id) => {
+  let result = await AsyncInstance.get(`appointment-template-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -1,0 +1,205 @@
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
+import { tableFilterList } from '../../../constants/static';
+
+const PatientSlice = createSlice({
+  name: 'patient',
+  initialState: {
+    insuranceCompaniesList: [],
+    patientFiltersList: tableFilterList,
+    patientTableHeadList: [],
+    patientsList: [],
+    singlePatientView: {},
+    selectedPolicyList: [],
+    selectedClassList: [],
+    patientInsuranceObj: {},
+    selectedPatientInsurance: {},
+    isCash: false,
+    patientCreditCompanyObj: {},
+    PatientDetailObj: {},
+    patientFinantialInfoList: [],
+    patientPackagesList: [],
+    patientTemplateNotesList: [],
+    patientSingleTreatmentNote: {},
+    patientAppointmentsList: [],
+    singleNoteId: null,
+    creditCompanyList: [],
+    buInPatientList: [],
+  },
+  reducers: {
+    handleSinglePatientView: (state, { payload }) => {
+      state.singlePatientView = {};
+    },
+    handlePatienType: (state, { payload }) => {
+      state.isCash = payload;
+    },
+    handleSelectedClass: (state, { payload }) => {
+      state.selectedClassList = payload;
+    },
+    handlePatientInsuranceObj: (state, { payload }) => {
+      if (payload?.check === 'add') {
+        state.patientInsuranceObj = payload?.body;
+      } else if (payload?.check === 'remove') {
+        state.patientInsuranceObj = {};
+      }
+    },
+    HandleTableFilter: (state, { payload }) => {
+      let arr = [...state.patientFiltersList];
+      let newArr = [];
+      arr.map((item, index) => {
+        if (payload.check === 'popup' && item.id === payload.id) {
+          arr[index].status = payload.newValue;
+        }
+        if (item.status === true) {
+          newArr.push(item.title);
+        }
+      });
+      state.patientTableHeadList = newArr;
+      state.patientFiltersList = arr;
+    },
+    handlePatientTreatmentForm: (state, { payload }) => {
+      if (payload.type === 'empty') {
+        state.patientSingleTreatmentNote = payload?.singleObj;
+        state.singleNoteId = null;
+      }
+      if (payload.type === 'edit') {
+        state.patientSingleTreatmentNote = payload?.singleObj;
+        state.singleNoteId = payload?.id;
+      }
+    },
+  },
+  extraReducers: {
+    ['patient/GetPatients/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientsList = data;
+      }
+    },
+    ['patient/AddPatient/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/UpdatePatient/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/UpdateTempPatient/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/DeletePatient/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['patient/ViewPatient/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singlePatientView = data?.data;
+      }
+    },
+    ['patient/PolicyWithInsuranceId/fulfilled']: (
+      state,
+      {
+        payload: {
+          data: { data },
+          status,
+        },
+      }
+    ) => {
+      if (status === 200) {
+        state.selectedPolicyList = data;
+      }
+    },
+    ['patient/SinglePatientInsurance/fulfilled']: (
+      state,
+      {
+        payload: {
+          data: { data },
+          status,
+        },
+      }
+    ) => {
+      if (status === 200) {
+        state.selectedPatientInsurance = data;
+      }
+    },
+    ['patient/AddUpdatePatientInsurance/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/PatientCreditCompany/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientCreditCompanyObj = data?.data;
+      }
+    },
+    ['patient/PatientDetailApi/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.PatientDetailObj = data?.data;
+      }
+    },
+    ['patient/PatientFinantialInfo/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientFinantialInfoList = data?.data;
+      }
+    },
+    ['patient/PatientPackagesApi/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientPackagesList = data;
+      }
+    },
+    ['patient/PatientOpeningBalance/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/GetPatientTemplateNotes/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientTemplateNotesList = data?.data;
+      }
+    },
+    ['patient/GetPatientSingleTreatmentNote/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientSingleTreatmentNote = data?.data;
+      }
+    },
+    ['patient/CreatePatientTreatmentNote/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/UpdatePatientTreatmentNote/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/GetPatientAppointments/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientAppointmentsList = data?.data;
+      }
+    },
+    ['patient/GetCreditCompanies/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.creditCompanyList = data?.data;
+      }
+    },
+    ['patient/GetBUInPatient/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.buInPatientList = data?.data;
+      }
+    },
+  },
+});
+
+export const {
+  HandleTableFilter,
+  handleSelectedClass,
+  handlePatientInsuranceObj,
+  handleSinglePatientView,
+  handlePatienType,
+  handlePatientTreatmentForm,
+} = PatientSlice.actions;
+
+export default PatientSlice.reducer;

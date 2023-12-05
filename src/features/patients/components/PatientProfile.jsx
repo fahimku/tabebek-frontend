@@ -1,0 +1,903 @@
+import React, { useEffect, useState } from 'react';
+import { Grid, MenuItem } from '@mui/material';
+import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, useParams } from 'react-router-dom';
+import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
+import MuiCheckBox from '../../../components/form/MuiCheckBox';
+import MuiDatePicker from '../../../components/form/MuiDatePicker';
+import MuiSelect from '../../../components/form/MuiSelect';
+import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
+import MuiTextField from '../../../components/form/MuiTextField';
+// import UploadLogo from "../../../components/ui/UploadLogo";
+import { ageCalculator, getDateFormate, getToday } from '../../../constants/helper';
+import PermissionsGate from '../../../routes/permissions/PermissionsGate';
+import { RandomGeneratedCode } from '../../../services/shared/SharedApi';
+import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
+// import { LogoDiv } from "../../business-unit/styles";
+import { AddPatient, GetCreditCompanies, UpdatePatient, UpdateTempPatient, ViewPatient } from '../config/PatientApi';
+import { handlePatientInsuranceObj, handlePatienType } from '../config/PatientSlice';
+import PatientInsuranceModal from './PatientInsuranceModal';
+import { toast } from 'react-toastify';
+import { SearchPatient } from '../../schedules/pages/appointments/config/AppointmentApi';
+import { handleAppointmentData } from '../../schedules/pages/appointments/config/AppointmentSlice';
+import { country_list } from '../../../services/shared/SharedObjects';
+import { useRef } from 'react';
+
+const PatientProfile = () => {
+  const dispatch = useDispatch();
+  const fetchRef = useRef();
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
+    defaultValues: {
+      patient_mrn: '',
+      registration_date: getDateFormate(getToday()),
+      salutation: '',
+      first_name: '',
+      middle_name: '',
+      email: '',
+      phone: '',
+      password: '',
+      id_type: 'Id',
+      iqama_id_no: '',
+      passport: '',
+      family_name: '',
+      gender: '',
+      date_of_birth: null,
+      age: '',
+      hijri_date_of_birth: '',
+      bill_type: '',
+      religion: '',
+      profession: '',
+      language: '',
+      new_born: false,
+      reference_mrn: '',
+      company_id: '',
+      address: '',
+      marital_status: '',
+      location: '',
+      patient_source: '',
+      referred_by: '',
+      parent_employer: '',
+      blood_group: '',
+      patient_categorie: '',
+      emergency_contact_person: '',
+      emergency_contact_no: '',
+      emergency_relationship: '',
+      consulting_doctor_id: {},
+      speciality_id: {},
+      country_id: {},
+      paid_credit_id: '',
+    },
+  });
+  const {
+    buSpecialitiesList,
+    buUserList,
+    // randomCode,
+  } = useSelector((state) => state.SharedSlice);
+  const { patientInsuranceObj, singlePatientView, creditCompanyList } = useSelector((state) => state.PatientSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { patient_basic_Information } = roleHasPermissionList;
+
+  // const [logoShow, setLogoShow] = useState(null);
+  // const [logoObj, setLogoObj] = useState(null);
+  const [show, setShow] = useState(false);
+  const [type, setType] = useState('');
+  const [updatePatientData, setUpdatePatientData] = useState();
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+
+    if (id) {
+      dispatch(ViewPatient(id))
+        .unwrap()
+        .then(({ data: { data } }) => {
+          setUpdatePatientData(data);
+          dispatch(handlePatienType(data?.bill_type));
+          setValue('patient_mrn', data?.patient_mrn);
+          setValue('registration_date', getDateFormate(new Date(data?.registration_date)));
+          setValue('salutation', data?.salutation);
+          setValue('first_name', data?.first_name);
+          setValue('middle_name', data?.middle_name);
+          setValue('email', data?.email);
+          setValue('password', data?.password);
+          setValue('id_type', data?.id_type);
+          setValue('passport', data?.passport);
+          setValue('iqama_id_no', data?.iqama_id_no);
+          setValue('family_name', data?.family_name);
+          setValue('date_of_birth', data?.date_of_birth);
+          setValue('age', data?.age);
+          setValue('hijri_date_of_birth', data?.hijri_date_of_birth);
+          setValue('bill_type', data?.bill_type);
+          setValue('phone', data?.phone);
+          setValue('religion', data?.religion);
+          setValue('profession', data?.profession);
+          setValue('language', data?.language);
+          setValue('new_born', data?.new_born);
+          setValue('reference_mrn', data?.reference_mrn);
+          setValue('company_id', data?.company_id);
+          setValue('address', data?.address);
+          setValue('marital_status', data?.marital_status);
+          setValue('location', data?.location);
+          setValue('patient_source', data?.patient_source);
+          setValue('referred_by', data?.referred_by);
+          setValue('blood_group', data?.blood_group);
+          setValue('patient_categorie', data?.patient_categorie);
+          setValue('emergency_contact_person', data?.emergency_contact_person);
+          setValue('emergency_contact_no', data?.emergency_contact_no);
+          setValue('emergency_relationship', data?.emergency_relationship);
+          setValue('consulting_doctor_id', data?.consulting_doctor_id);
+          setValue('speciality_id', data?.speciality_id);
+          setValue('country_id', data?.country_id);
+          setValue('gender', data?.gender);
+          setValue('paid_credit_id', data?.paid_credit_id);
+          if (data?.register_type === 'Temporary' && !watch('patient_mrn')) {
+            dispatch(RandomGeneratedCode('patient_mrn'))
+              .unwrap()
+              .then(({ data: { data } }) => {
+                setValue('patient_mrn', data?.code);
+              });
+          }
+        });
+    } else {
+      if (!watch('patient_mrn')) {
+        dispatch(RandomGeneratedCode('patient_mrn'))
+          .unwrap()
+          .then(({ data: { data } }) => {
+            setValue('patient_mrn', data?.code);
+          });
+      }
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!id) {
+      if (watch('id_type') === 'Id') {
+        setValue('country_id', {
+          value: 191,
+          label: 'Saudi Arabia',
+        });
+      } else {
+        setValue('country_id', null);
+      }
+    }
+  }, [watch('id_type')]);
+
+  const handleDateOfBirth = (newValue) => {
+    const { age, ageInHijri } = ageCalculator(newValue);
+    setValue('age', `${age?.years} year, ${age?.months} month, ${age?.days} days. `);
+    setValue('hijri_date_of_birth', `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`);
+  };
+
+  const handleIqamaId = (newValue) => {
+    if (watch('id_type') === 'Id') {
+      if (newValue?.charAt(0) <= '1' || newValue?.charAt(0) === '') {
+        setValue('iqama_id_no', newValue);
+      } else {
+        toast.warn('id must start with 1.');
+      }
+    } else if (watch('id_type') === 'Iqama') {
+      if (newValue?.charAt(0) === '2' || newValue?.charAt(0) === '') {
+        setValue('iqama_id_no', newValue);
+      } else {
+        toast.warn('iqama number must start with 2.');
+      }
+    } else {
+      setValue('iqama_id_no', newValue);
+    }
+  };
+
+  const handleBillType = (newValue) => {
+    dispatch(handlePatienType(newValue));
+    if (newValue !== 'Cash') {
+      setType(newValue);
+      setShow(true);
+    }
+  };
+
+  const handleAddUpdateProfile = (data) => {
+    data.language = watch('language')?.title || '';
+    data.patient_categorie = watch('patient_categorie')?.title || '';
+    data.patient_source = watch('patient_source')?.title || '';
+    data.paid_credit_id = watch('paid_credit_id')?.id || null;
+    data.registration_date = id ? '' : getDateFormate(getToday());
+    if (type === 'Insurance') {
+      const { selectedInsurance, selectedPolicy, selectedClass, memberId } = patientInsuranceObj;
+      data.insurance_company_id = selectedInsurance;
+      data.policy_number = selectedPolicy?.policy_number;
+      data.start_date = selectedPolicy?.start_date;
+      data.expiry_date = selectedPolicy?.expiry_date;
+      data.coinsurance_by = selectedPolicy?.coinsurance_by;
+      data.deductible_by = selectedPolicy?.deductible_by;
+      data.approval_limit = selectedClass?.approval_limit;
+      data.coinsurance = selectedClass?.coinsurance;
+      data.coinsurance_maximum = selectedClass?.coinsurance_maximum;
+      data.class_id = selectedClass?.id;
+      data.policy_id = selectedPolicy?.id;
+      data.member_id = memberId;
+    }
+    if (type === 'Credit') {
+      const { selectedCredit } = patientInsuranceObj;
+      data.credit_company_id = selectedCredit || [];
+    }
+    if (id) {
+      if (singlePatientView?.register_type === 'Temporary') {
+        dispatch(
+          UpdateTempPatient({
+            id,
+            patientObj: data,
+          })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handlePatientInsuranceObj({
+                  check: 'remove',
+                })
+              );
+              dispatch(
+                SearchPatient({
+                  search: watch('patient_mrn'),
+                })
+              )
+                .unwrap()
+                .then(({ data: { data } }) => {
+                  dispatch(
+                    handleAppointmentData({
+                      check: 'patient',
+                      value: data[0],
+                    })
+                  );
+                  dispatch(
+                    handleAppointmentData({
+                      check: 'patientBillType',
+                      value: data[0]?.bill_type,
+                    })
+                  );
+                });
+              navigate('/patient');
+            }
+          });
+      } else {
+        dispatch(
+          UpdatePatient({
+            id,
+            patientObj: data,
+          })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handlePatientInsuranceObj({
+                  check: 'remove',
+                })
+              );
+              dispatch(
+                SearchPatient({
+                  search: watch('patient_mrn'),
+                })
+              )
+                .unwrap()
+                .then(({ data: { data } }) => {
+                  dispatch(
+                    handleAppointmentData({
+                      check: 'patient',
+                      value: data[0],
+                    })
+                  );
+                  dispatch(
+                    handleAppointmentData({
+                      check: 'patientBillType',
+                      value: data[0]?.bill_type,
+                    })
+                  );
+                });
+              navigate('/patient');
+            }
+          });
+      }
+    } else {
+      dispatch(AddPatient(data))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handlePatientInsuranceObj({
+                check: 'remove',
+              })
+            );
+            navigate('/patient');
+          }
+        });
+    }
+  };
+
+  return (
+    <>
+      <Grid
+        container
+        spacing={2}
+        component="form"
+        noValidate
+        onSubmit={handleSubmit(handleAddUpdateProfile)}
+        // onReset={() => handleReset()}
+      >
+        <Grid item xs={12} lg={12}>
+          <Grid container spacing={2}>
+            {/* <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>
+                  <GoBack to="/patient" />
+                  {t("basic_info")}
+                </HeadTitle>
+              </TitleWrapper>
+            </Grid> */}
+            <Grid item xs={12}>
+              <MuiCheckBox
+                name="new_born"
+                label={t('new_born')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('patient_mrn')}
+                name="patient_mrn"
+                disabled={true}
+                // inputValue={randomCode}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('registration_date')}
+                name="registration_date"
+                disabled={true}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiSelect
+                name="salutation"
+                label={t('Title')}
+                isRequired={true}
+                defaultValue={updatePatientData?.salutation || titlesList[0]}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              >
+                {titlesList?.map((item) => (
+                  <MenuItem value={item}>{item}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('First Name')}
+                name="first_name"
+                isRequired={true}
+                inputValue={`${watch('first_name')?.charAt(0).toUpperCase()}${watch('first_name')?.slice(1)}`}
+                // changehandler={(newValue) =>
+                //   setValue('first_name', `${newValue.charAt(0).toUpperCase()}${newValue.slice(1)}`)
+                // }
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('middle_name')}
+                name="middle_name"
+                isRequired={false}
+                inputValue={`${watch('middle_name')?.charAt(0).toUpperCase()}${watch('middle_name')?.slice(1)}`}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('family_name')}
+                name="family_name"
+                isRequired={true}
+                inputValue={`${watch('family_name')?.charAt(0).toUpperCase()}${watch('family_name')?.slice(1)}`}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiSelect
+                isRequired={true}
+                label={t('id_type')}
+                name="id_type"
+                changeHandler={(_) => setValue('iqama_id_no', '')}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              >
+                {idTypeList?.map((item) => (
+                  <MenuItem value={item}>{t(item)}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                name="iqama_id_no"
+                label={t(watch('id_type'))}
+                isRequired={watch('id_type') ? true : false}
+                type="number"
+                inputValue={watch('iqama_id_no')}
+                changehandler={(newValue) => handleIqamaId(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiAutoComplete
+                name="country_id"
+                label={t('country')}
+                isRequired={true}
+                placeholder="select..."
+                defaultValue={country_list[0]}
+                list={country_list}
+                getOptionLabel={(option) => option.label || ''}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiSelect
+                label={t('Gender')}
+                name="gender"
+                isRequired={true}
+                // defaultValue={updatePatientData?.gender}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              >
+                {genderList?.map((item) => (
+                  <MenuItem value={item}>{item}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiDatePicker
+                label={t('date_of_birth')}
+                name="date_of_birth"
+                isRequired={true}
+                isfuture={true}
+                value={getToday()}
+                inputFormat="dd-MM-yyyy"
+                handleChange={(newValue) => handleDateOfBirth(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('hijri_date_of_birth')}
+                name="hijri_date_of_birth"
+                disabled={true}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('age')}
+                name="age"
+                disabled={true}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('Phone No.')}
+                name="phone"
+                isRequired={true}
+                type="number"
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiSelect
+                label={t('bill_type')}
+                name="bill_type"
+                isRequired={true}
+                defaultValue={updatePatientData?.bill_type}
+                control={control}
+                changeHandler={(newValue) => handleBillType(newValue)}
+                rules={{
+                  required: true,
+                }}
+              >
+                {billTypeList?.map((item) => (
+                  <MenuItem value={item} onClick={(e) => handleBillType(e.target.innerText)}>
+                    {t(item)}
+                  </MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiSelect
+                label={t('religion')}
+                name="religion"
+                defaultValue={updatePatientData?.religion}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                {religionList?.map((item) => (
+                  <MenuItem value={item}>{t(item)}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('profession')}
+                name="profession"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('referred_by')}
+                name="referred_by"
+                isRequired={false}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('Parent/Patient Employer')}
+                name="parent_employer"
+                isRequired={false}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            {/* credit company */}
+            {watch('bill_type') === 'Insurance' && (
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  name="paid_credit_id"
+                  label="Co-Insurance By"
+                  list={creditCompanyList}
+                  onOpen={() => {
+                    if (creditCompanyList?.length === 0) {
+                      dispatch(GetCreditCompanies());
+                    }
+                  }}
+                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                  getOptionLabel={(option) => option?.name || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            )}
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('other_info')}</HeadTitle>
+              </TitleWrapper>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('reference_mrn')}
+                name="reference_mrn"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('company_id')}
+                name="company_id"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiSelect
+                label={t('marital_status')}
+                name="marital_status"
+                defaultValue={updatePatientData?.marital_status}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                {marriedList?.map((item) => (
+                  <MenuItem value={item}>{t(item)}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiAutoComplete
+                label={t('Location')}
+                name="location"
+                isRequired={false}
+                placeholder="select..."
+                list={locationList}
+                isOptionEqualToValue={(option, value) => option === value}
+                getOptionLabel={(option) => option || ''}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <MuiTextField
+                label={t('address')}
+                name="address"
+                multiline={true}
+                rows={4}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiAutoComplete
+                label={t('consulting_doctor_id')}
+                name="consulting_doctor_id"
+                list={buUserList}
+                getOptionLabel={(option) => option.name || ''}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              {updatePatientData?.patient_source ? (
+                <MuiAutoComplete
+                  label={t('patient_source')}
+                  name="patient_source"
+                  defaultValue={updatePatientData?.patient_source}
+                  list={patientSourceList}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              ) : (
+                <MuiAutoComplete
+                  label={t('patient_source')}
+                  name="patient_source"
+                  list={patientSourceList}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              )}
+            </Grid>
+            <Grid item xs={12} md={3}>
+              {/* {updatePatientData?.speciality_id ? ( */}
+              <MuiAutoComplete
+                label={t('speciality_id')}
+                name="speciality_id"
+                defaultValue={updatePatientData?.speciality_id}
+                list={buSpecialitiesList}
+                getOptionLabel={(option) => option.speciality_name || ''}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              {/* ) : (
+                ""
+              )} */}
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('password')}
+                name="password"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiAutoComplete
+                label={t('language')}
+                name="language"
+                defaultValue={updatePatientData?.language}
+                list={languagesList}
+                isOptionEqualToValue={(option, value) => option === value}
+                getOptionLabel={(option) => option || ''}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('email')}
+                name="email"
+                isRequired={false}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiSelect
+                label={t('blood_group')}
+                name="blood_group"
+                defaultValue={updatePatientData?.blood_group}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                {bloodGroupList?.map((item) => (
+                  <MenuItem value={item}>{t(item)}</MenuItem>
+                ))}
+              </MuiSelect>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiAutoComplete
+                label={t('patient_categorie')}
+                name="patient_categorie"
+                defaultValue={id ? updatePatientData?.patient_categorie : {}}
+                list={patientCategoriesList}
+                isOptionEqualToValue={(option, value) => option === value}
+                getOptionLabel={(option) => option || ''}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('emergency_contact_info')}</HeadTitle>
+              </TitleWrapper>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('Emergency Contact Person')}
+                name="emergency_contact_person"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('emergency_contact_no')}
+                name="emergency_contact_no"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('Location')}
+                name="location"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                label={t('Relationship')}
+                name="relationship"
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+        {/* <Grid item xs={12} md={3}>
+          <LogoDiv>
+            <UploadLogo
+              uploadText={t("upload_logo")}
+              logoshow={logoShow}
+              setlogoshow={setLogoShow}
+              sendLogo={setLogoObj}
+            />
+          </LogoDiv>
+        </Grid> */}
+        <PermissionsGate access={patient_basic_Information?.edit || patient_basic_Information?.add}>
+          <Grid item xs={12} align="right">
+            <MuiSubmitBtn text={id ? t('update') : t('save')} />
+          </Grid>
+        </PermissionsGate>
+      </Grid>
+      {show && <PatientInsuranceModal open={show} close={() => setShow(false)} type={type} />}
+    </>
+  );
+};
+
+export default PatientProfile;
+
+const titlesList = ['Mr', 'Mrs', 'Miss', 'Ms', 'Doc', 'Eng'];
+
+const genderList = ['Male', 'Female', 'Other'];
+
+const marriedList = ['Married', 'Unmarried'];
+
+const religionList = ['Muslim', 'non-Muslim'];
+
+const billTypeList = ['Cash', 'Insurance', 'Credit'];
+
+const bloodGroupList = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
+
+const idTypeList = ['Id', 'Iqama', 'PassPort', 'Other Id'];
+
+const patientSourceList = ['Website', 'Instagram', 'Snapchat', 'Facebook', 'Twitter', 'Google', 'Linkedin'];
+
+const patientCategoriesList = ['vip', 'vvip'];
+
+const languagesList = ['Arabic', 'English', 'Urdu', 'Hindi', 'Malyalm'];
+
+const locationList = ['Dammam', 'Khubar', 'Al-hasa', 'Jubail', 'Qatif'];

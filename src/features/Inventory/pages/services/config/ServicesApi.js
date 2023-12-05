@@ -1,0 +1,281 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import AsyncInstance from '../../../../../config/AsyncAxiosInstance';
+import apiInstance from '../../../../../config/AxiosInstance';
+
+const config = {
+  headers: {
+    'content-type': 'multipart/form-data',
+  },
+};
+
+// services Main
+
+export const ServiceType = createAsyncThunk('services/ServiceType', async () => {
+  let result = await AsyncInstance.get(`service-type`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const BUServiceClassification = createAsyncThunk('services/BUServiceClassification', async () => {
+  let result = await AsyncInstance.get(`business_unit_classifications`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const BUServiceSubClassification = createAsyncThunk('services/BUServiceSubClassification', async (id) => {
+  let result = await AsyncInstance.get(`sub-classifications/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  console.log(result);
+  return result;
+});
+
+export const BusinessUnitTax = createAsyncThunk('services/BusinessUnitTax', async () => {
+  let result = await AsyncInstance.get(`business-unit-tax`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetServices = createAsyncThunk('services/GetServices', async (body) => {
+  let result = await apiInstance
+    .post(`service-list`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddServices = createAsyncThunk('services/AddServices', async (body) => {
+  let result = await apiInstance
+    .post(`add-service`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateServices = createAsyncThunk('services/UpdateServices', async (body) => {
+  let result = await apiInstance
+    .post(`update-service/${body.id}`, body.data)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewSingleService = createAsyncThunk('services/ViewSingleService', async (id) => {
+  let result = await apiInstance
+    .get(`view-service/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteService = createAsyncThunk('services/DeleteService', async (body) => {
+  let result = await apiInstance
+    .get(`delete-service/${body.actionId}/${body.type}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const RestoreSoftDelete = createAsyncThunk('services/RestoreSoftDelete', async (id) => {
+  let result = await apiInstance
+    .get(`restore-service/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+// shared services
+
+export const GetSharedOtherBusinessUnit = createAsyncThunk('services/GetSharedOtherBusinessUnit', async () => {
+  let result = await apiInstance
+    .get(`other-business-unit`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SearchSharedServices = createAsyncThunk('services/SearchSharedServices', async (body) => {
+  let result = await apiInstance
+    .post(`search-service-list`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSharedServices = createAsyncThunk('services/GetSharedServices', async (body) => {
+  let result = await apiInstance
+    .post(`get-shared-service`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddSharedServices = createAsyncThunk('services/AddSharedServices', async (body) => {
+  let result = await apiInstance
+    .post(`add-shared-service`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateSharedServices = createAsyncThunk('services/UpdateSharedServices', async (body) => {
+  let result = await apiInstance
+    .post(`update-shared-service/${body.id}`, body.data)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteSharedServices = createAsyncThunk('services/DeleteSharedServices', async (body) => {
+  let result = await apiInstance
+    .get(`delete-shared-service/${body.actionId}/${body.type}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewSingleSharedService = createAsyncThunk('services/ViewSingleSharedService', async (id) => {
+  let result = await apiInstance
+    .get(`view-shared-service/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const RestoreSharedService = createAsyncThunk('services/RestoreSharedService', async (id) => {
+  let result = await apiInstance
+    .get(`restore-shared-service/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SharedServiceTable = createAsyncThunk('services/SharedServiceTable', async (body) => {
+  let result = await apiInstance
+    .post(`search-service-list`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const SharedBUClassification = createAsyncThunk('services/SharedBUClassification', async (id) => {
+  let result = await apiInstance
+    .get(`classifications/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SharedBUSubClassification = createAsyncThunk('services/SharedBUSubClassification', async (id) => {
+  let result = await apiInstance
+    .get(`sub-classifications/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  console.log(result);
+  return result;
+});

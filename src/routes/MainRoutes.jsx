@@ -1,0 +1,564 @@
+import React from 'react';
+import { Routes, Route, useLocation, Navigate, useNavigate } from 'react-router-dom';
+
+// others
+import PageNotFound from '../components/ui/PageNotFound';
+import Profile from '../features/comapny-profile/components/Profile';
+// import LandingPage from "../point-of-care/landing-page/LandingPage";
+
+// outlets
+import AuthOutlet from '../outlet/AuthOutlet';
+import CompanyOutlet from '../outlet/CompanyOutlet';
+import BusinessUnitOutlet from '../outlet/BusinessUnitOutlet';
+import UsersOutlet from '../outlet/UsersOutlet';
+import RolesOutlet from '../outlet/RolesOutlet';
+import ServicesOutlet from '../outlet/ServicesOutlet';
+import DashboardOutlet from '../outlet/DashboardOutlet';
+
+// protected import
+import RequireAuth from './RequireAuth';
+
+// auth import
+import Register from '../features/authentication/Register';
+import ForgotPassword from '../features/authentication/ForgotPassword';
+import ResetPassword from '../features/authentication/ResetPassword';
+import Authentication from '../pages/Authentication';
+
+// organization import
+import Company from '../pages/Company';
+
+// businessUnit import
+import BusinessUnit from '../pages/BusinessUnit';
+import UpdateBusinessUnit from '../features/business-unit/business-unit-profile/UpdateBusinessUnit';
+import Users from '../features/business-unit/Users/Users';
+import Roles from '../features/business-unit/Roles/Roles';
+import AddUpdateNewUser from '../features/business-unit/Users/components/AddUpdateNewUser';
+import AddNewRole from '../features/business-unit/Roles/components/AddNewRole';
+import AddTax from '../features/comapny-profile/components/AddTax';
+import PaymentTerms from '../features/comapny-profile/components/PaymentTerms';
+import ReminderProfile from '../features/comapny-profile/components/ReminderProfile';
+// import Users from "../point-of-care/Users/Users";
+
+// inventory import
+import ServicesDashboard from '../pages/ServicesDashboard';
+import ServicesMain from '../features/Inventory/pages/services/ServicesMain';
+import AddUpdateService from '../features/Inventory/pages/services/components/AddUpdateService';
+import SharedServices from '../features/Inventory/pages/services/components/SharedServices';
+import AddUpdateSharedService from '../features/Inventory/pages/services/components/AddUpdateSharedService';
+import { useDispatch, useSelector } from 'react-redux';
+
+// dashboard import
+import Dashboard from '../pages/Dashboard';
+import PackagesOutlet from '../outlet/PackagesOutlet';
+import PackagesMain from '../features/Inventory/pages/packages/PackagesMain';
+import AddUpdatePackages from '../features/Inventory/pages/packages/components/AddUpdatePackages';
+import SharedPackages from '../features/Inventory/pages/packages/components/SharedPackages';
+import AddUpdateSharedPackages from '../features/Inventory/pages/packages/components/AddUpdateSharedPackages';
+import CustomersOutlet from '../outlet/CustomersOutlet';
+import Customers from '../pages/Customers';
+import AddUpdateCustomer from '../features/sales/pages/customers/components/AddUpdateCustomer';
+import CustomerView from '../features/sales/pages/customers/components/CustomerView';
+import InsuranceOutlet from '../outlet/InsuranceOutlet';
+import Insurance from '../pages/Insurance';
+import AddUpdateInsurance from '../features/insurance/pages/insurance/components/AddUpdateInsurance';
+import PolicyOutlet from '../outlet/PolicyOutlet';
+import Policy from '../pages/Policy';
+import AddUpdatePolicy from '../features/insurance/pages/policies/components/AddUpdatePolicy';
+import Patients from '../pages/Patients';
+import PatientsOutlet from '../outlet/PatientsOutlet';
+import AddUpdatePatient from '../features/patients/components/AddUpdatePatient';
+import Appointments from '../pages/Appointments';
+import AppointmentsOutlet from '../outlet/AppointmentsOutlet';
+import BulkAppointments from '../pages/BulkAppointments';
+import BulkAppointmentsOutlet from '../outlet/BulkAppointmentsOutlet';
+import Billing from '../pages/Billing';
+import ApprovalsOutlet from '../outlet/ApprovalsOutlet';
+import BillingOutlet from '../outlet/BillingOutlet';
+import Appprovals from '../pages/Approvals';
+import ClinicalOutlet from '../outlet/ClinicalOutlet';
+import Clinical from '../pages/Clinical';
+import Reports from '../pages/Reports';
+import ReportsOutlet from '../outlet/ReportsOutlet';
+import ApprovalReport from '../features/reports/components/approval-reports/approval-report/ApprovalReport';
+import ChangePasswordWithOtp from '../features/authentication/components/ChangePasswordWithOtp';
+import SinglePatientView from '../features/patients/components/SinglePatientView';
+import Vendors from '../pages/Vendors';
+import VendorsOutlet from '../outlet/VendorsOutlet';
+import AddupdateVendors from '../features/purchases/pages/vendors/components/AddupdateVendors';
+import PurchaseBills from '../pages/PurchaseBills';
+import PurchaseBillsOutlet from '../outlet/PurchaseBillsOutlet';
+import AddUpdatePurchaseBills from '../features/purchases/pages/purchase-bills/components/AddUpdatePurchaseBills';
+import VendorPayment from '../pages/VendorPayment';
+import VendorPaymentOutlet from '../outlet/VendorPaymentOutlet';
+import AddupdateVendorPayment from '../features/purchases/pages/vendor-payments/components/AddupdateVendorPayment';
+import PurchaseOrder from '../pages/PurchaseOrder';
+import PurchaseOrderOutlet from '../outlet/PurchaseOrderOutlet';
+import AddupdatePurchaseOrder from '../features/purchases/pages/purchase-orders/components/purchase-orders/AddupdatePurchaseOrder';
+import AddupdateMaterialRequest from '../features/purchases/pages/purchase-orders/components/material-request/AddupdateMaterialRequest';
+import AddupdateRequestQuatation from '../features/purchases/pages/purchase-orders/components/request-quotation/AddupdateRequestQuotation';
+import AddupdateVendorQuotation from '../features/purchases/pages/purchase-orders/components/vendor-quotation/AddupdateVendorQuotation';
+import Forms from '../pages/Forms';
+import FormsOutlet from '../outlet/FormsOutlet';
+import TreatmentNotesTemplatesMain from '../features/forms/pages/treatment-notes-templates/TreatmentNotesTemplatesMain';
+import PatientFormsTemplatesMain from '../features/forms/pages/patient-form-templates/PatientFormsTemplatesMain';
+import MyDocument from '../features/approvals/blocks/MyDocument';
+import CompletedUcaf from '../features/approvals/blocks/CompletedUcaf';
+import ClinicalDashboard from 'src/features/clinical/ClinicalDashboard';
+import Products from 'src/pages/Products';
+import ProductsOutlet from 'src/outlet/ProductsOutlet';
+import ProductsMain from 'src/features/Inventory/pages/products/ProductsMain';
+import AddUpdateProducts from 'src/features/Inventory/pages/products/components/AddUpdateProducts';
+import ProductCategories from 'src/pages/ProductCategories';
+import ProductCategoryOutlet from 'src/outlet/ProductCategoryOutlet';
+import ProductUnitTypes from 'src/pages/ProductUnitTypes';
+import ProductUnitTypesOutlet from 'src/outlet/ProductUnitTypesOutlet';
+import EligilibilityPrint from 'src/features/schedules/pages/appointments/components/utils/blocks/EligilibilityPrint';
+import WaseelIntegration from 'src/pages/WaseelIntegration';
+import WaseelIntegrationOutlet from 'src/outlet/WaseelIntegrationOutlet';
+import AddUpdateConsumableProduct from 'src/features/Inventory/pages/products/components/AddUpdateConsumableProduct';
+import AddUpdateFinishProduct from 'src/features/Inventory/pages/products/components/AddUpdateFinishProduct';
+import PractitionerSaleReport from 'src/features/reports/components/users-reports/practitioner-sale-report/PractitionerSaleReport';
+import PatientClinicSummary from 'src/features/reports/components/patient-reports/PatientClinicSummary';
+import UcafMedicalForm from 'src/features/approvals/utils/UcafMedicalForm';
+import PatientRegistrationSummary from 'src/features/reports/components/patient-reports/PatientRegistrationSummary';
+import { useEffect } from 'react';
+import ConsentFormsMain from 'src/features/forms/pages/consent-forms-templates/ConsentFormsMain';
+import AddTemplate from 'src/features/forms/pages/treatment-notes-templates/components/AddTemplate';
+import UpdateCashInvoice from '../features/billing/utils/UpdateCashInvoice';
+import UpdateCreditInvoice from 'src/features/billing/utils/UpdateCreditInvoice';
+import UpdateInsuranceInvoice from 'src/features/billing/utils/UpdateInsuranceInvoice';
+import { useRef } from 'react';
+import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
+import CreateCashInvoice from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
+import CreateInsuranceInvoice from 'src/features/billing/create-invoice/insurance-create/CreateInsuranceInvoice';
+import CreateCreditInvoice from 'src/features/billing/create-invoice/credit-create/CreateCreditInvoice';
+import TawuniyaReport from 'src/features/reports/components/insuranceCompanyReports/tawuniya-report/TawuniyaReport';
+import BupaReport from 'src/features/reports/components/insuranceCompanyReports/bupa-report/BupaReport';
+import MedgulfReport from 'src/features/reports/components/insuranceCompanyReports/medgulf-report/MedgulfReport';
+import MalathReport from 'src/features/reports/components/insuranceCompanyReports/malath-report/MalathReport';
+import TcsReport from 'src/features/reports/components/insuranceCompanyReports/tcs-report/TcsReport';
+import GigReport from 'src/features/reports/components/insuranceCompanyReports/gig-report/GigReport';
+import NextCareHealthReport from 'src/features/reports/components/insuranceCompanyReports/nextcare-health-report/NextCareHealthReport';
+import CashCollectionReport from 'src/features/reports/components/billing-reports/cash-collection-report/CashCollectionReport';
+import CashSalesReport from 'src/features/reports/components/billing-reports/cash-sales-report/CashSalesReport';
+import CreditInvoiceReport from 'src/features/reports/components/billing-reports/credit-invoice-report/CreditInvoiceReport';
+import InsuranceSalesReport from 'src/features/reports/components/billing-reports/insurance-sales-report/InsuranceSalesReport';
+import InvServiceSalesReport from 'src/features/reports/components/billing-reports/invoice-service-sales-report/InvServiceSalesReport';
+import InvSalesReport from 'src/features/reports/components/billing-reports/invoice-sales-report/InvSalesReport';
+import PackageReport from 'src/features/reports/components/package-report/PackageReport';
+import DiscountReport from 'src/features/reports/components/billing-reports/discount-report/DiscountReport';
+import SalesReport from 'src/features/reports/components/billing-reports/sales-report/SalesReport';
+import PatientAnalysisSummary from 'src/features/reports/components/patient-reports/PatientAnalysisSummary';
+import ApprovalSaleReport from 'src/features/reports/components/approval-reports/approval-sale-report/ApprovalSaleReport';
+import ScheduledBookedReport from 'src/features/reports/components/approval-reports/schedules/scheduled-booked-report/ScheduledBookedReport';
+import AppointmentReport from 'src/features/reports/components/appointment-reports/AppointmentReport';
+import AgingReport from 'src/features/reports/components/billing-reports/aging-report/AgingReport';
+import MonthlySalesReport from 'src/features/reports/components/billing-reports/monthly-sale-report/MonthlySalesReport';
+import IncentiveReport from 'src/features/reports/components/users-reports/incentive-report/IncentiveReport';
+import InvoiceView from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceView';
+import Accounts from 'src/pages/Accounts';
+import AccountOutlet from 'src/outlet/AccountOutlet';
+import AddReceipt from 'src/features/billing/utils/add-update-receipt/AddReceipt';
+import AddupdateCreditNote from 'src/features/billing/utils/add-update-credit-note/AddupdateCreditNote';
+import TabebekSettings from 'src/pages/TabebekSettings';
+import TabebekSettingsOutlet from 'src/outlet/TabebekSettingsOutlet';
+import AddSimpleInvoice from 'src/features/billing/utils/add-update-performa/AddSimpleInvoice';
+import ReceiptView from 'src/features/billing/utils/add-update-receipt/receipt-view/ReceiptView';
+import AccountLevels from 'src/features/accounts/pages/chart-of-account/accountsLevels/AccountLevels';
+import AccountsCategory from 'src/features/accounts/pages/chart-of-account/account-category/AccountsCategory';
+import AccountCostCenter from 'src/features/accounts/pages/cost-center/AccountCostCenter';
+import AccountSettings from 'src/features/accounts/pages/chart-of-account/account-setting/AccountSettings';
+import AppointmentSettingsMain from 'src/features/tabebek-settings/appointment-settings/AppointmentSettingsMain';
+import DimentionsIndex from 'src/features/accounts/pages/dimentions';
+import AddConsentMain from 'src/features/forms/pages/consent-forms-templates/components/add-update-consent-forms';
+import JournalMain from 'src/features/accounts/pages/journal-entry/JournalMain';
+import JournalEntryAddEdit from 'src/features/accounts/pages/journal-entry/journalEntry/components/JournalEntryAddEdit';
+
+const MainRoutes = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const dataFetchedRef = useRef();
+  const token = sessionStorage.getItem('bearerToken');
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { pathname } = useLocation();
+  // console.log(pathname);
+
+  // console.log(roleHasPermissionList);
+
+  useEffect(() => {
+    if (dataFetchedRef.current) return;
+    dataFetchedRef.current = true;
+    if (userData?.id && logedinBusinessunitList?.length === 0) {
+      dispatch(GetLogedinBusinessUnits(userData?.id));
+    }
+  }, []);
+
+  // useEffect(() => {
+  //   if (!token) {
+  //     navigate('/');
+  //   } else if (pathname === '/') {
+  //     navigate('/dashboard');
+  //   } else {
+  //     navigate(pathname);
+  //   }
+  // }, []);
+
+  return (
+    <>
+      <Routes>
+        {/* home */}
+        {/* <Route path="/" element={<LandingPageOutlet />}>
+        <Route path="/" element={<LandingPage />} />
+      </Route> */}
+
+        <Route path="/" element={<Authentication />} />
+
+        {/* pdf */}
+        <Route path="view-preauth/:id" element={<MyDocument />} />
+        <Route path="view-ucaf/:id" element={<CompletedUcaf />} />
+        <Route path="eligilibility-view/:id" element={<EligilibilityPrint />} />
+
+        {/* auth routes */}
+        <Route path="auth" element={<AuthOutlet />}>
+          <Route path="sign-in" element={<Authentication />} />
+          <Route path="register" element={<Register />} />
+          <Route path="forgot-password" element={<ForgotPassword />} />
+          <Route path="change-password-with-otp/:id" element={<ChangePasswordWithOtp />} />
+          <Route path="reset-password" element={<ResetPassword />} />
+        </Route>
+
+        {/* forms route */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.forms_module} />}>
+          <Route path="forms" element={<Forms />} />
+          <Route path="forms" element={<FormsOutlet />}>
+            <Route path="treatment-note-templates" element={<TreatmentNotesTemplatesMain />} />
+            <Route path="patient-form-templates" element={<PatientFormsTemplatesMain />} />
+            <Route path="Add-treatement-note" element={<AddTemplate />} />
+            <Route path="update-treatement-note/:id" element={<AddTemplate />} />
+            <Route path="consent-forms" element={<ConsentFormsMain />} />
+            <Route path="add-update-consent-forms" element={<AddConsentMain />} />
+            <Route path="add-update-consent-forms/:id" element={<AddConsentMain />} />
+          </Route>
+        </Route>
+
+        {/* dashboard route */}
+        <Route element={<RequireAuth allowedPermissions={{ view: true }} />}>
+          <Route path="dashboard" element={<Dashboard />} />
+          <Route path="dashboard" element={<DashboardOutlet />}></Route>
+        </Route>
+
+        {/* Company route */}
+
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.organization} />}>
+          <Route path="company" element={<Company />} />
+          <Route path="company" element={<CompanyOutlet />}>
+            {/* <Route path="company/view" element={<ProfileView />} /> */}
+            {roleHasPermissionList?.organization?.edit && <Route path="update/:id" element={<Profile />} />}
+          </Route>
+        </Route>
+
+        {/* business unit route */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
+          <Route path="business-unit" element={<BusinessUnit />} />
+          <Route path="business-unit" element={<BusinessUnitOutlet />}>
+            <Route path="create" element={<UpdateBusinessUnit />} />
+            <Route path="update/:id" element={<UpdateBusinessUnit />} />
+          </Route>
+        </Route>
+
+        {/* @Users */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.users} />}>
+          {/* <Route path="users" element={<UsersOutlet />} /> */}
+          <Route path="users" element={<Users />} />
+          <Route path="users" element={<UsersOutlet />}>
+            <Route path="create" element={<AddUpdateNewUser />} />
+            <Route path="update/:id" element={<AddUpdateNewUser />} />
+
+            {/* @Roles */}
+            {/* <Route path="roles" element={<RolesOutlet />} /> */}
+            <Route path="roles" element={<Roles />} />
+            <Route path="roles" element={<RolesOutlet />}>
+              <Route path="create" element={<AddNewRole />} />
+              <Route path="update/:id" element={<AddNewRole />} />
+            </Route>
+          </Route>
+        </Route>
+
+        {/* @Tax */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.taxes} />}>
+          <Route path="tax" element={<AddTax />} />
+        </Route>
+
+        {/* @Payment terms */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.payment_terms} />}>
+          <Route path="payment-terms" element={<PaymentTerms />} />
+        </Route>
+
+        {/* @Reminder profileF */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.reminder_profile} />}>
+          <Route path="reminder-profile" element={<ReminderProfile />} />
+        </Route>
+
+        {/* @services */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.services} />}>
+          <Route path="services" element={<ServicesDashboard />} />
+          <Route path="services" element={<ServicesOutlet />}>
+            <Route path="list" element={<ServicesMain />} />
+            <Route path="list/create" element={<AddUpdateService />} />
+            <Route path="list/update/:id" element={<AddUpdateService />} />
+            <Route path="list/shared-list" element={<SharedServices />} />
+            <Route path="list/shared-list/create" element={<AddUpdateSharedService />} />
+            <Route path="list/shared-list/update/:id" element={<AddUpdateSharedService />} />
+            {/* @packages */}
+            <Route path="packages" element={<PackagesOutlet />}>
+              <Route path="list" element={<PackagesMain />} />
+              <Route path="list/create" element={<AddUpdatePackages />} />
+              <Route path="update/:id" element={<AddUpdatePackages />} />
+              <Route path="shared-list" element={<SharedPackages />} />
+              <Route path="shared-list/create" element={<AddUpdateSharedPackages />} />
+              <Route path="shared-list/update/:id" element={<AddUpdateSharedPackages />} />
+            </Route>
+          </Route>
+        </Route>
+
+        {/* @Products */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
+          <Route path="products" element={<Products />} />
+          <Route path="products" element={<ProductsOutlet />}>
+            <Route path="list" element={<ProductsMain />} />
+            <Route path="products/create" element={<AddUpdateProducts />} />
+            <Route path="products/update/:id" element={<AddUpdateProducts />} />
+            <Route path="consumable-products/create" element={<AddUpdateConsumableProduct />} />
+            <Route path="consumable-products/update/:id" element={<AddUpdateConsumableProduct />} />
+            <Route path="finished-products/create" element={<AddUpdateFinishProduct />} />
+            <Route path="finished-products/update/:id" element={<AddUpdateFinishProduct />} />
+          </Route>
+        </Route>
+
+        {/* @Products Categories */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
+          <Route path="product-categories" element={<ProductCategories />} />
+          <Route path="product-categories" element={<ProductCategoryOutlet />}></Route>
+        </Route>
+
+        {/* @Products unit types */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
+          <Route path="proeucts-unit-type" element={<ProductUnitTypes />} />
+          <Route path="proeucts-unit-type" element={<ProductUnitTypesOutlet />}></Route>
+        </Route>
+
+        {/* @sales */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.customers} />}>
+          <Route path="customers" element={<Customers />} />
+          <Route path="customers" element={<CustomersOutlet />}>
+            <Route path="create" element={<AddUpdateCustomer />} />
+            <Route path="update/:id" element={<AddUpdateCustomer />} />
+            <Route path="view/:id" element={<CustomerView />} />
+          </Route>
+        </Route>
+
+        {/* @insurance */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.insurance} />}>
+          <Route path="insurance" element={<Insurance />} />
+          <Route path="insurance" element={<InsuranceOutlet />}>
+            <Route path="create" element={<AddUpdateInsurance />} />
+            <Route path="update/:id" element={<AddUpdateInsurance />} />
+            <Route path="view/:id" element={<CustomerView />} />
+
+            <Route path="policy" element={<Policy />} />
+            <Route path="policy" element={<PolicyOutlet />}>
+              <Route path="create" element={<AddUpdatePolicy />} />
+              <Route path="update/:id" element={<AddUpdatePolicy />} />
+            </Route>
+          </Route>
+        </Route>
+
+        {/* @patients */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.patient} />}>
+          <Route path="patient" element={<Patients />} />
+          <Route path="patient" element={<PatientsOutlet />}>
+            <Route path="create" element={<AddUpdatePatient />} />
+            <Route path="update-view/:id" element={<SinglePatientView />} />
+            <Route path="update/:id" element={<AddUpdatePatient />} />
+            <Route path="view/:id" element={<CustomerView />} />
+          </Route>
+        </Route>
+
+        {/* @schedules */}
+
+        {/* @Appointments */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          <Route path="appointment" element={<Appointments />} />
+          <Route path="appointment" element={<AppointmentsOutlet />}>
+            <Route path="create" element={<AddUpdatePatient />} />
+            <Route path="update/:id" element={<AddUpdatePatient />} />
+            <Route path="view/:id" element={<CustomerView />} />
+          </Route>
+        </Route>
+
+        {/* @Bulk Appointments */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          <Route path="bulk-appointment" element={<BulkAppointments />} />
+          <Route path="bulk-appointment" element={<BulkAppointmentsOutlet />}>
+            <Route path="create" element={<AddUpdatePatient />} />
+            <Route path="update/:id" element={<AddUpdatePatient />} />
+            <Route path="view/:id" element={<CustomerView />} />
+          </Route>
+        </Route>
+
+        {/* @Billing & collections */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.billings} />}>
+          <Route path="billings/:id" element={<Billing />} />
+          <Route path="billings/:id" element={<BillingOutlet />}>
+            <Route path="update/:id" element={<AddUpdatePatient />} />
+            <Route path="view/:id" element={<CustomerView />} />
+          </Route>
+          <Route path="invoice/view-invoice/:id" element={<InvoiceView />} />
+          <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} />
+          <Route path="invoice/update-cash-invoice/:id" element={<UpdateCashInvoice />} />
+          <Route path="invoice/create-credit-invoice" element={<CreateCreditInvoice />} />
+          <Route path="invoice/update-credit-invoice/:id" element={<UpdateCreditInvoice />} />
+          <Route path="invoice/create-insurance-invoice" element={<CreateInsuranceInvoice />} />
+          <Route path="invoice/update-insurance-invoice/:id" element={<UpdateInsuranceInvoice />} />
+
+          <Route path="performa/create-simple-invoice/" element={<AddSimpleInvoice />} />
+          <Route path="performa/update-simple-invoice/:id" element={<AddSimpleInvoice />} />
+
+          <Route path="receipts/create-receipts" element={<AddReceipt />} />
+          <Route path="receipts/draft-receipt/:id" element={<AddReceipt />} />
+          <Route path="receipts/receipt/:id" element={<ReceiptView />} />
+
+          <Route path="credit-note/create-credit-note" element={<AddupdateCreditNote />} />
+          <Route path="credit-note/update-credit-note/:id" element={<AddupdateCreditNote />} />
+        </Route>
+
+        {/* @Approvals */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.approvals} />}>
+          <Route path="approvals" element={<Appprovals />} />
+          <Route path="approvals" element={<ApprovalsOutlet />}>
+            <Route path="update/:id" element={<AddUpdatePatient />} />
+            <Route path="view/:id" element={<CustomerView />} />
+          </Route>
+          <Route path="ucaf" element={<UcafMedicalForm />} />
+        </Route>
+
+        {/* @Clinical */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.clinical_module} />}>
+          <Route path="clinical" element={<Clinical />} />
+          <Route path="clinical" element={<ClinicalOutlet />}>
+            <Route path="patient-view/:id/:id" element={<ClinicalDashboard />} />
+          </Route>
+
+          {/* <Route path="invoice/create-invoice" element={<UpdateCashInvoice />} /> */}
+        </Route>
+
+        {/* @Reports */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.reports} />}>
+          <Route path="reports" element={<Reports />} />
+          <Route path="reports" element={<ReportsOutlet />}>
+            <Route path="approval-summary" element={<ApprovalReport />} />
+            <Route path="daily-cash-collection-summary" element={<CashCollectionReport />} />
+            <Route path="package-summary" element={<PackageReport />} />
+            <Route path="credit-company-invoice-summary" element={<CreditInvoiceReport />} />
+            <Route path="scheduled-booked-summary" element={<ScheduledBookedReport />} />
+            <Route path="appointment-summary" element={<AppointmentReport />} />
+            <Route path="patient-analysis-summary" element={<PatientAnalysisSummary />} />
+            <Route path="tawniya-insurance-summary" element={<TawuniyaReport />} />
+            <Route path="bupa-insurance-summary" element={<BupaReport />} />
+            <Route path="medgulf-insurance-summary" element={<MedgulfReport />} />
+            <Route path="malath-insurance-summary" element={<MalathReport />} />
+            <Route path="tcs-insurance-summary" element={<TcsReport />} />
+            <Route path="next-care-health-summary" element={<NextCareHealthReport />} />
+            <Route path="gig-insurance-summary" element={<GigReport />} />
+            <Route path="daily-cash-summary" element={<CashSalesReport />} />
+            <Route path="daily-insurance-summary" element={<InsuranceSalesReport />} />
+            <Route path="aging-summary" element={<AgingReport />} />
+            <Route path="invoice-service-sale-summary" element={<InvServiceSalesReport />} />
+            <Route path="invoice-sale-summary" element={<InvSalesReport />} />
+            <Route path="discount-summary" element={<DiscountReport />} />
+            <Route path="sale-summary" element={<SalesReport />} />
+            <Route path="monthly-sales-summary" element={<MonthlySalesReport />} />
+            <Route path="incentive-summary" element={<IncentiveReport />} />
+            <Route path="practitioner-sale-summary" element={<PractitionerSaleReport />} />
+            <Route path="patient-clinic-summary" element={<PatientClinicSummary />} />
+            <Route path="Patient-registration-summary" element={<PatientRegistrationSummary />} />
+            <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />
+          </Route>
+        </Route>
+
+        {/* @ Integrations */}
+
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
+          <Route path="waseel-integration" element={<WaseelIntegration />} />
+          <Route path="waseel-integration" element={<WaseelIntegrationOutlet />}>
+            <Route path="check-eligibility" element={<ApprovalReport />} />
+          </Route>
+        </Route>
+
+        {/* @Purchases */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
+          {/* Purchases vendors */}
+          <Route path="vendors" element={<Vendors />} />
+          <Route path="vendors" element={<VendorsOutlet />}>
+            <Route path="add-vendor" element={<AddupdateVendors />} />
+            <Route path="update-vendor/:id" element={<AddupdateVendors />} />
+          </Route>
+
+          {/* purchased orders*/}
+          <Route path="purchase-orders/:id" element={<PurchaseOrder />} />
+          <Route path="purchase-orders" element={<PurchaseOrderOutlet />}>
+            <Route path="add-vendor-quatation" element={<AddupdateVendorQuotation />} />
+            <Route path="update-vendor-quatation" element={<AddupdateVendorQuotation />} />
+
+            <Route path="add-request-quatation" element={<AddupdateRequestQuatation />} />
+            <Route path="update-request-quatation" element={<AddupdateRequestQuatation />} />
+
+            <Route path="add-material-request" element={<AddupdateMaterialRequest />} />
+            <Route path="update-material-request" element={<AddupdateMaterialRequest />} />
+
+            <Route path="add-purchase-orders" element={<AddupdatePurchaseOrder />} />
+            <Route path="update-purchase-orders/:id" element={<AddupdatePurchaseOrder />} />
+          </Route>
+
+          {/* purchase bills */}
+          <Route path="purchase-bills" element={<PurchaseBills />} />
+          <Route path="purchase-bills" element={<PurchaseBillsOutlet />}>
+            <Route path="add-purchase-bill" element={<AddUpdatePurchaseBills />} />
+            <Route path="update-purchase-bill/:id" element={<AddupdateVendors />} />
+          </Route>
+
+          {/* vendor payments */}
+          <Route path="vendor-payment" element={<VendorPayment />} />
+          <Route path="vendor-payment" element={<VendorPaymentOutlet />}>
+            <Route path="add-vendor-payment" element={<AddupdateVendorPayment />} />
+            <Route path="update-vendor-payment/:id" element={<AddupdateVendorPayment />} />
+          </Route>
+
+          {/* accounts module */}
+          <Route path="accounts" element={<Accounts />} />
+          <Route path="accounts" element={<AccountOutlet />}>
+            <Route path="accounts-levels" element={<AccountLevels />} />
+            <Route path="accounts-category" element={<AccountsCategory />} />
+            <Route path="cost-center" element={<AccountCostCenter />} />
+            <Route path="accounts-settings" element={<AccountSettings />} />
+            <Route path="dimentions" element={<DimentionsIndex />} />
+            <Route path="journal-entry" element={<JournalMain />} />
+            <Route path="journal-entry/journal-add" element={<JournalEntryAddEdit />} />
+          </Route>
+
+          {/* tabebek setting */}
+          <Route path="tabebek-settings" element={<TabebekSettings />} />
+          <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
+            <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
+          </Route>
+        </Route>
+        {/* others */}
+        <Route path="*" element={<PageNotFound />} />
+        {/* <Route path="/unauthorized" element={<Unauthorized />} /> */}
+      </Routes>
+    </>
+  );
+};
+
+export default MainRoutes;

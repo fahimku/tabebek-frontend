@@ -1,0 +1,167 @@
+import React from 'react';
+import DataTable from 'react-data-table-component';
+import ServiceOrderTableAction from './ServiceOrderTableAction';
+import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
+import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
+import { Chip, Stack, Tooltip } from '@mui/material';
+import { getDateFormate } from 'src/constants/helper';
+import ServiceOrderAccordion from './ServiceOrderAccordion';
+
+const approvalStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Approved') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Reviewed') {
+    color = 'rgb(243 206 25)';
+    bgColor = 'rgb(255 239 97 / 26%)';
+  } else if (status === 'In-Process') {
+    color = 'rgb(183, 110, 0)';
+    bgColor = 'rgba(255, 171, 0, 0.16)';
+  } else if (status === 'Rejected') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
+  } else if (status === 'Not Required') {
+    color = '';
+    bgColor = '';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{
+        '.MuiChip-root': {
+          color: color,
+          backgroundColor: bgColor,
+          fontWeight: 600,
+          borderRadius: '5px',
+          height: '25px',
+          '.MuiChip-label': {
+            paddingLeft: '7px',
+            paddingRight: '7px',
+          },
+        },
+      }}
+    >
+      <Chip label={status} />
+    </Stack>
+  );
+};
+
+const ServiceOrderTable = ({
+  tableData,
+  filters,
+  loading,
+  totalRows,
+  handlePageChange,
+  handlePerRowsChange,
+  fetchList,
+}) => {
+  const tableColums = [
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '-'),
+    },
+    {
+      name: 'Appt. ID',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appointment_id,
+    },
+    {
+      name: 'Patient',
+      sortable: false,
+      omit: false,
+      selector: (row) => (
+        <Tooltip
+          placement="left"
+          title={`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${
+            row?.patient_information?.family_name || ''
+          } `}
+        >
+          <span>{`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${
+            row?.patient_information?.family_name || ''
+          } `}</span>
+        </Tooltip>
+      ),
+      fixed: true,
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      omit: false,
+      selector: (row) => (
+        <Tooltip placement="left" title={`${row?.staff_information?.name || ''} `}>
+          <span>{`${row?.staff_information?.name || ''} `}</span>
+        </Tooltip>
+      ),
+      fixed: true,
+    },
+    {
+      name: 'Bill Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_type,
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+    {
+      name: 'Approval Status',
+      sortable: false,
+      omit: false,
+      cell: (row) => approvalStatus(row?.approval_status) || '',
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+    {
+      name: 'Action',
+      cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+      allowOverflow: true,
+      button: true,
+      width: '56px',
+    },
+  ];
+
+  const ExpandedComponent = ({ data }) => <ServiceOrderAccordion selectedItem={data} />;
+
+  return (
+    <>
+      <DataTable
+        title={filters}
+        columns={tableColums}
+        data={tableData}
+        pagination
+        progressPending={loading}
+        paginationComponent={CustomTablePagination}
+        progressComponent={<LinearIndeterminate />}
+        paginationServer
+        paginationTotalRows={totalRows}
+        onChangeRowsPerPage={handlePerRowsChange}
+        onChangePage={handlePageChange}
+        //  defaultSortFieldId={1}
+        direction="auto"
+        fixedHeaderScrollHeight="600px"
+        responsive
+        subHeaderAlign="right"
+        subHeaderWrap
+        fixedHeader
+        highlightOnHover
+        expandableRows
+        expandableRowsComponent={ExpandedComponent}
+        pointerOnHover
+        customStyles={customStyles}
+      />
+    </>
+  );
+};
+
+export default ServiceOrderTable;

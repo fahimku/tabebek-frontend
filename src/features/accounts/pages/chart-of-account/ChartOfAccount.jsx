@@ -1,0 +1,54 @@
+import React, { useState } from 'react';
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { t } from 'i18next';
+import { useNavigate } from 'react-router-dom';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import DropDown from 'src/components/ui/DropDown';
+import AddIcon from '@mui/icons-material/Add';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import ChartOfAccountsTable from './components/ChartOfAccountsTable';
+import AddUpdateChartOfAccount from './components/AddUpdateChartOfAccount';
+
+const ChartOfAccount = () => {
+  const navigate = useNavigate();
+
+  const [menu1, setMenu1] = useState(null);
+  const [show, setShow] = useState(false);
+  return (
+    <>
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('Chart Of Account')}</HeadTitle>
+              <Wrapper>
+                <MuiSubmitBtn
+                  text="new"
+                  type="button"
+                  width="5rem"
+                  height="2rem"
+                  textSize="16px"
+                  startIcon={<AddIcon />}
+                  onClick={() => setShow(true)}
+                />
+                <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
+                  <MoreIcon />
+                </IconButton>
+              </Wrapper>
+            </TitleWrapper>
+          </Grid>
+          <ChartOfAccountsTable />
+        </Grid>
+      </Box>
+      {show && <AddUpdateChartOfAccount open={show} close={() => setShow(false)} mode="Add" item={null} />}
+
+      <DropDown ddWidth="6rem" control={menu1} setcontrol={setMenu1}>
+        <MenuItem onClick={() => navigate('/accounts/accounts-levels')}>Levels</MenuItem>
+        <MenuItem onClick={() => navigate('/accounts/accounts-category')}>Types</MenuItem>
+        <MenuItem onClick={() => navigate('/accounts/accounts-settings')}>Settings</MenuItem>
+      </DropDown>
+    </>
+  );
+};
+
+export default ChartOfAccount;

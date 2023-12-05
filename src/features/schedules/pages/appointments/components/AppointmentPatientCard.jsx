@@ -1,0 +1,274 @@
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
+import React from 'react';
+import { PatientCardWrapper, PatientCardLeftSide } from '../../../styles';
+import MuiIcon from '../../../../../components/ui/MuiIcon';
+import CreditCardIcon from '@mui/icons-material/CreditCard';
+import {
+  handleAppointmentData,
+  handleAptBillingList,
+  handleAptTimeList,
+  openCreateAppointment,
+} from '../config/AppointmentSlice';
+import { useDispatch, useSelector } from 'react-redux';
+import { cancelStamp, greenMale, insuranceIcon, volitWomen } from '../../../../../constants/images';
+import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
+import { GetCodeAndComplaints, ViewSingleAppointment } from '../config/AppointmentApi';
+import { CircularProgressbar } from 'react-circular-progressbar';
+import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
+import { toast } from 'react-toastify';
+
+const checkAptColor = (status) => {
+  switch (status) {
+    case 'Scheduled':
+      return '#17a2b8';
+    case 'Confirmed':
+      return '#32CD32';
+    case 'Arrived':
+      return '#008080';
+    case 'Visited':
+      return '#BC8F8F';
+    case 'Cancelled':
+      return '#CD0202';
+    case 'No Show':
+      return '#483D8B';
+    // "Walk In"
+    default:
+      return '#FFC0CB';
+  }
+};
+
+const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
+  const dispatch = useDispatch();
+  const {
+    bill_type,
+    duration,
+    appointment_status,
+    patient_information,
+    payment_status_display,
+    payment_staus,
+    bulk_count,
+  } = patientAppointment;
+  const { createAptStaffList, aptFilters } = useSelector((state) => state.AppointmentSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment } = roleHasPermissionList;
+  const { patient_id, first_name, gender, family_name } = patient_information;
+  const patientName = `${first_name === null ? '' : first_name}  ${family_name === null ? '' : family_name}`;
+
+  const handlePatientCard = () => {
+    if (appointment_status === 'Cancelled') toast.warn('Cancelled Appointment not Editable');
+    else {
+      dispatch(openCreateAppointment(true));
+      dispatch(ViewSingleAppointment(patientAppointment?.id))
+        .unwrap()
+        .then(({ data: { data } }) => {
+          dispatch(GetCodeAndComplaints(data?.id));
+          const index = createAptStaffList.findIndex((i) => i.id === data?.staff_id?.id);
+          const docObj = createAptStaffList[index];
+          // console.log(data);
+
+          dispatch(
+            handleAppointmentData({
+              check: 'spec',
+              value: data?.speciality_id,
+            })
+          );
+          dispatch(
+            handleAppointmentData({
+              check: 'subspec',
+              value: data?.sub_specialty_id?.id,
+            })
+          );
+
+          dispatch(
+            handleAppointmentData({
+              check: 'doctor',
+              value: docObj,
+            })
+          );
+          dispatch(
+            handleAptTimeList({
+              doctor: docObj,
+            })
+          );
+          dispatch(
+            handleAppointmentData({
+              check: 'startTime',
+              value: data?.start_time?.start_time?.slice(0, 5),
+            })
+          );
+          dispatch(
+            handleAppointmentData({
+              check: 'duration',
+              value: data?.start_time?.duration,
+            })
+          );
+          const billBody = {
+            appointment_id: data?.id,
+            start_point: 0,
+            limit: 10,
+          };
+          dispatch(GetSingleBillingAppointment(billBody))
+            .unwrap()
+            .then(({ data }) => {
+              dispatch(handleAptBillingList(data?.data));
+            });
+        });
+    }
+  };
+  // console.log(width);
+  return (
+    <PatientCardWrapper
+      onClick={() => {
+        if (appointment?.edit) {
+          handlePatientCard();
+        } else {
+          toast.warn("You don't have Edit access.");
+        }
+      }}
+      id={patient_id}
+      sx={{
+        borderTop: `1px solid ${checkAptColor(appointment_status)}`,
+        borderRight: `1px solid ${checkAptColor(appointment_status)}`,
+        borderBottom: `1px solid ${checkAptColor(appointment_status)}`,
+        borderLeft: `5px solid ${checkAptColor(appointment_status)}`,
+        height: `${duration * 2 - 1.5}px !important`,
+        top: `${top}px !important`,
+        left: `${left}% !important`,
+        width: `${width}% !important`,
+      }}
+    >
+      {appointment_status === 'Cancelled' && (
+        <img
+          src={cancelStamp}
+          alt="cancelStamp"
+          style={{
+            width: '4rem',
+            height: '4rem',
+            position: 'absolute',
+            top: '0',
+            left: '45%',
+          }}
+        />
+      )}
+      <span> {patientName}</span>
+      <Typography className="cardTitle">
+        <span
+          style={{
+            fontSize: '12px',
+          }}
+        >
+          {` ${bulk_count}`}
+        </span>
+      </Typography>
+
+      <PatientCardLeftSide>
+        {/* <Tooltip title="invoice paid">
+          <IconButton
+            disableRipple
+            sx={{
+              padding: "0",
+            }}
+          >
+            <MuiIcon statusImage={<CheckCircleIcon className="greenIcons" />} />
+          </IconButton>
+        </Tooltip> */}
+        <Tooltip title={gender}>
+          <img src={gender === 'Male' ? greenMale : volitWomen} className="greenIcons" alt="greenmale" />
+        </Tooltip>
+        {payment_status_display !== 'No' && (
+          <Tooltip title={payment_staus < 100 ? 'partialy paid' : 'complete paid'}>
+            <Box
+              sx={{
+                display: 'flex',
+                width: '16px',
+                height: '18px',
+              }}
+            >
+              <CircularProgressbar value={payment_staus} />
+            </Box>
+          </Tooltip>
+        )}
+        <Tooltip title={bill_type}>
+          <IconButton
+            disableRipple
+            sx={{
+              padding: '0',
+            }}
+          >
+            <MuiIcon
+              statusImage={
+                bill_type === 'Cash' ? (
+                  <MonetizationOnIcon className="greenIcons" />
+                ) : bill_type === 'Credit' ? (
+                  <CreditCardIcon className="greenIcons" />
+                ) : (
+                  <img src={insuranceIcon} className="greenIcons" alt="greenmale" />
+                )
+              }
+            />
+          </IconButton>
+        </Tooltip>
+      </PatientCardLeftSide>
+    </PatientCardWrapper>
+  );
+};
+
+export default AppointmentPatientCard;
+
+// var arr = [];
+// subspecialitiesWithIdList?.map((item) => {
+//   arr.push({
+//     id: item?.id,
+//     name: item?.name,
+//   });
+// });
+
+{
+  /* {Number(appointment_slot_height) === 15 ||
+      Number(appointment_slot_height) === 30 ? (
+        <>
+        
+        </>
+      ) : (
+        <>
+          <PatientCardLeftSide>
+            <Box>
+              <Typography className="cardTitle">{patient_name}</Typography>
+              <Typography className="cardSubTitle">Physician</Typography>
+            </Box>
+            <Typography className="companyName">Bupa</Typography>
+          </PatientCardLeftSide>
+          <Box
+            sx={{
+              position: "relative",
+            }}
+          >
+            <Box
+              sx={{
+                marginTop: "2.5rem !important",
+                marginRight: ".7rem !important",
+              }}
+            >
+              <img
+                src={gender === "Male" ? greenMale : volitWomen}
+                className="greenIcons"
+                alt="greenmale"
+              />
+              <MuiIcon
+                statusImage={
+                  appointment_status === "Scheduled" ? (
+                    <img
+                      src={insuranceIcon}
+                      className="greenIcons"
+                      alt="greenmale"
+                    />
+                  ) : (
+                    <CreditCardIcon className="greenIcons" />
+                  )
+                }
+              />
+            </Box>
+          </Box>
+        </>
+      )} */
+}

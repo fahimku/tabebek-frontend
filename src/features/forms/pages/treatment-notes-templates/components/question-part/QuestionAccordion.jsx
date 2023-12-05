@@ -1,0 +1,363 @@
+import React from 'react';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { useDrag, useDrop } from 'react-dnd';
+import { useRef } from 'react';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import { Box, IconButton, MenuItem, Select } from '@mui/material';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { useState } from 'react';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import RadioButtonCheckedIcon from '@mui/icons-material/RadioButtonChecked';
+import RadioButtonUncheckedIcon from '@mui/icons-material/RadioButtonUnchecked';
+import { RadioDragDrop } from '../choosetype-components/RadioDragDrop';
+import { CheckboxDragDrop } from '../choosetype-components/CheckboxDragDrop';
+import SingleLineInput from '../choosetype-components/SingleLineInput';
+import SwitchBtn from '../choosetype-components/SwitchBtn';
+import { useEffect } from 'react';
+import { v4 as uuidv4 } from 'uuid';
+import update from 'immutability-helper';
+
+const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
+  const ref = useRef(null);
+
+  const [expand, setExpand] = useState(true);
+  // const [radioCards, setRadioCards] = useState(questionCard?.radioBtnContent);
+  // const [checkboxCards, setCheckboxCards] = useState(questionCard?.checkBoxContent);
+
+  // useEffect(() => {
+  //   var newArr = questionCards?.map((item, qstIndex) =>
+  //     qstIndex === index ? { ...item, radioBtnContent: radioCards } : item
+  //   );
+  //   setQuestionCards(newArr);
+  // }, [radioCards]);
+
+  // useEffect(() => {
+  //   var newArr = questionCards?.map((item, qstIndex) =>
+  //     qstIndex === index ? { ...item, checkBoxContent: checkboxCards } : item
+  //   );
+  //   setQuestionCards(newArr);
+  // }, [checkboxCards]);
+
+  const [{ handlerId }, drop] = useDrop({
+    accept: 'sectioncard',
+    collect(monitor) {
+      return {
+        handlerId: monitor.getHandlerId(),
+      };
+    },
+    hover(item, monitor) {
+      if (!ref.current) {
+        return;
+      }
+      const dragIndex = item.index;
+      const hoverIndex = index;
+      // Don't replace items with themselves
+      if (dragIndex === hoverIndex) {
+        return;
+      }
+      // Determine rectangle on screen
+      const hoverBoundingRect = ref.current?.getBoundingClientRect();
+      // Get vertical middle
+      const hoverMiddleY = (hoverBoundingRect.bottom - hoverBoundingRect.top) / 2;
+      // Determine mouse position
+      const clientOffset = monitor.getClientOffset();
+      // Get pixels to the top
+      const hoverClientY = clientOffset.y - hoverBoundingRect.top;
+      // Only perform the move when the mouse has crossed half of the items height
+      // When dragging downwards, only move when the cursor is below 50%
+      // When dragging upwards, only move when the cursor is above 50%
+      // Dragging downwards
+      if (dragIndex < hoverIndex && hoverClientY < hoverMiddleY) {
+        return;
+      }
+      // Dragging upwards
+      if (dragIndex > hoverIndex && hoverClientY > hoverMiddleY) {
+        return;
+      }
+      // Time to actually perform the action
+      moveCard(dragIndex, hoverIndex);
+      // Note: we're mutating the monitor item here!
+      // Generally it's better to avoid mutations,
+      // but it's good here for the sake of performance
+      // to avoid expensive index searches.
+      item.index = hoverIndex;
+    },
+  });
+
+  const [{ isDragging }, drag, preview] = useDrag({
+    type: 'sectioncard',
+    item: () => {
+      return { id: questionCard?.id, index };
+    },
+    collect: (monitor) => ({
+      isDragging: monitor.isDragging(),
+    }),
+  });
+
+  const opacity = isDragging ? 0 : 1;
+  drag(drop(ref));
+
+  const toggleIcon = (
+    <IconButton
+      onClick={() => setExpand((prev) => !prev)}
+      sx={{
+        borderRadius: '50%',
+        width: '3rem',
+        height: '3rem',
+      }}
+    >
+      <ExpandMoreIcon />
+    </IconButton>
+  );
+
+  const handleQstTitle = (e) => {
+    const { value } = e.target;
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { questionTitle: value } } });
+    });
+  };
+
+  const handleRemoveQuestion = () => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, {
+        $splice: [[index, 1]],
+      });
+    });
+  };
+
+  const handleRequiredQuestion = () => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { isRequired: !questionCard?.isRequired } } });
+    });
+  };
+
+  const handleDuplicate = () => {
+    const dupObj = {
+      id: uuidv4(),
+      questionTitle: questionCard?.questionTitle,
+      qType: questionCard?.qType,
+      questionAns: '',
+      // questionAns: questionCard?.qType === 'Radio Button Group' ? questionCard?.radioBtnContent[0]?.value : '',
+      isRequired: questionCard?.isRequired,
+      radioBtnContent: questionCard?.radioBtnContent,
+      checkBoxContent: questionCard?.checkBoxContent,
+    };
+
+    setQuestionCards((prevCards) => {
+      return update(prevCards, {
+        $splice: [[index + 1, 0, dupObj]],
+      });
+    });
+  };
+
+  const handleChoosType = (e) => {
+    const { value } = e.target;
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { qType: value } } });
+    });
+    // setQuestionCards((prevCards) => {
+    //   return update(prevCards, {
+    //     [index]: {
+    //       $merge: {
+    //         questionAns: questionCard?.qType === 'Radio Button Group' ? questionCard?.radioBtnContent[0]?.value : '',
+    //       },
+    //     },
+    //   });
+    // });
+  };
+
+  return (
+    <>
+      <Accordion key={questionCard?.id} sx={style} expanded={expand}>
+        <AccordionSummary
+          expandIcon={toggleIcon}
+          aria-controls={questionCard?.id}
+          id={questionCard?.id}
+          ref={preview}
+          data-handler-id={handlerId}
+          sx={{ ...summaryStyle, opacity }}
+        >
+          <Box className="summaryBox">
+            <IconButton ref={drag(drop(ref))} className="dragIcon">
+              <DragIndicatorIcon />
+            </IconButton>
+            <input
+              placeholder="Enter your question here"
+              className="secTitleStyle"
+              value={questionCard?.questionTitle}
+              onChange={(e) => handleQstTitle(e)}
+            />
+          </Box>
+        </AccordionSummary>
+        <AccordionDetails>
+          {questionCard?.qType === 'Single-Line Input' ? (
+            <SingleLineInput type="text" />
+          ) : questionCard?.qType === 'Date' ? (
+            <SingleLineInput type="date" />
+          ) : questionCard?.qType === 'Long Text' ? (
+            <SingleLineInput type="textarea" rows="4" multiline={true} />
+          ) : questionCard?.qType === 'Radio Button Group' ? (
+            <RadioDragDrop
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+            />
+          ) : questionCard?.qType === 'Checkboxes' ? (
+            <CheckboxDragDrop
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+            />
+          ) : questionCard?.qType === 'Yes/No (Boolean)' ? (
+            <SwitchBtn />
+          ) : (
+            ''
+          )}
+        </AccordionDetails>
+        <AccordionDetails sx={sectionFooter}>
+          <Box width={175}>
+            <Select
+              size="small"
+              sx={{
+                width: '12rem',
+              }}
+              value={questionCard?.qType}
+              onChange={(e) => handleChoosType(e)}
+            >
+              {typeList?.map((item) => (
+                <MenuItem value={item}>{item}</MenuItem>
+              ))}
+            </Select>
+          </Box>
+          <Box>
+            <MuiSubmitBtn
+              type="button"
+              text="Duplicate"
+              width="6rem"
+              startIcon={<ContentCopyIcon />}
+              variant="text"
+              onClick={() => handleDuplicate()}
+            />
+            {/* {(questionCard?.qType === 'Single-Line Input' ||
+              questionCard?.qType === 'Date' ||
+              questionCard?.qType === 'Long Text') && (
+              <MuiSubmitBtn
+                type="button"
+                text="Required"
+                width="6rem"
+                startIcon={questionCard?.isRequired ? <RadioButtonCheckedIcon /> : <RadioButtonUncheckedIcon />}
+                variant="text"
+                onClick={() => handleRequiredQuestion()}
+              />
+            )} */}
+            {index !== 0 && (
+              <MuiSubmitBtn
+                type="button"
+                text="Delete"
+                width="6rem"
+                startIcon={<DeleteIcon />}
+                variant="text"
+                onClick={() => handleRemoveQuestion()}
+              />
+            )}
+          </Box>
+        </AccordionDetails>
+      </Accordion>
+    </>
+  );
+};
+export default QuestionAccordion;
+const typeList = ['Single-Line Input', 'Date', 'Long Text', 'Radio Button Group', 'Checkboxes', 'Yes/No (Boolean)'];
+
+const style = {
+  border: '1px dashed gray',
+  borderRadius: '5px',
+  marginTop: '.5rem !important',
+};
+
+const summaryStyle = {
+  display: 'flex',
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  fontSize: { xs: '12px', lg: '16px' },
+  fontWeight: '600',
+  textTransform: 'capitalize',
+  width: '100%',
+  backgroundColor: (t) => t.palette.gray.light,
+  color: (t) => t.palette.gray.light,
+  borderRadius: '5px 5px 0 0',
+  '.secTitleStyle': {
+    height: '2.2rem',
+    background: 'transparent',
+    border: 'none',
+    padding: '5px',
+    width: '95%',
+    ':hover': {
+      border: (t) => `2px solid ${t.palette.primary.main}`,
+      borderRadius: '5px',
+    },
+    ':focus': {
+      outlineColor: (t) => t.palette.primary.main,
+    },
+  },
+  '.summaryBox': {
+    display: 'flex',
+    alignItems: 'center',
+    width: '95%',
+  },
+  '.dragIcon': {
+    marginRight: '5px',
+    cursor: 'move',
+    borderRadius: '50%',
+    '.MuiSvgIcon-root': {
+      cursor: 'move',
+      fontSize: '1.6rem',
+    },
+  },
+};
+
+const sectionFooter = {
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+  height: '5rem',
+  backgroundColor: (t) => t.palette.gray.light,
+  borderRadius: '0 0 5px 5px',
+};
+
+// const typeList = [
+//   {
+//     id: 0,
+//     value: 'Single-Line Input',
+//   },
+//   {
+//     id: 1,
+//     value: 'Date',
+//   },
+//   {
+//     id: 2,
+//     value: 'Long Text',
+//   },
+//   {
+//     id: 3,
+//     value: 'Radio Button Group',
+//   },
+//   {
+//     id: 4,
+//     value: 'Checkboxes',
+//   },
+//   {
+//     id: 5,
+//     value: 'Yes/No (Boolean)',
+//   },
+//   // {
+//   //   id: 6,
+//   //   value: 'Multiple Textboxes',
+//   // },
+// ];

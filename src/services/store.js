@@ -1,0 +1,235 @@
+import { configureStore } from '@reduxjs/toolkit';
+import { combineReducers } from 'redux';
+import { persistReducer } from 'redux-persist';
+import storage from 'redux-persist/lib/storage';
+import thunk from 'redux-thunk';
+import SharedSlice from './shared/SharedSlice';
+import AuthSlice from '../features/authentication/config/AuthSlice';
+import HeaderSlice from '../features/header/config/HeaderSlice';
+import CompanyProfileSlice from '../features/comapny-profile/config/CompanyProfileSlice';
+import BusinessUnitProfileSlice from '../features/business-unit/business-unit-profile/config/BusinessUnitSlice';
+import RolesSlice from '../features/business-unit/Roles/config/RolesSlice';
+import UsersSlice from '../features/business-unit/Users/config/UsersSlice';
+import ServiceSlice from '../features/Inventory/pages/services/config/ServiceSlice';
+import PackagesSlice from '../features/Inventory/pages/packages/config/PackagesSlice';
+import CustomerSlice from '../features/sales/pages/customers/config/CustomerSlice';
+import InsuranceSlice from '../features/insurance/pages/insurance/config/InsuranceSlice';
+import PolicySlice from '../features/insurance/pages/policies/config/PolicySlice';
+import PatientSlice from '../features/patients/config/PatientSlice';
+import AppointmentSlice from '../features/schedules/pages/appointments/config/AppointmentSlice';
+import BillingSlice from '../features/billing/config/BillingSlice';
+import BulkAppointmentSlice from '../features/schedules/pages/bulk-appointments/config/BulkAppointmentSlice';
+import ApprovalSlice from '../features/approvals/config/ApprovalSlice';
+import ReportsSlice from '../features/reports/config/ReportsSlice';
+import ClinicalSlice from '../features/clinical/config/ClinicalSlice';
+import TreatmentNotesTemplatesSlice from '../features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesSlice';
+import VendorSlice from '../features/purchases/pages/vendors/config/VendorSlice';
+import ProductsSlice from 'src/features/Inventory/pages/products/config/ProductsSlice';
+import PurchasesSlice from 'src/features/purchases/pages/purchase-orders/config/PurchasesSlice';
+import ProductCategorySlice from 'src/features/Inventory/pages/product-categories/config/ProductCategorySlice';
+import ProductUnitTypeSlice from 'src/features/Inventory/pages/product-unit-types/config/ProductUnitTypeSlice';
+import FormsSlice from 'src/features/forms/config/FormsSlice';
+import DashboardSlice from 'src/features/dashboard/config/DashboardSlice';
+import TemporaryAptSlice from 'src/features/schedules/pages/temporary-appointments/config/TemporaryAptSlice';
+import ConsentFormsSlice from 'src/features/forms/pages/consent-forms-templates/config/ConsentFormsSlice';
+import CreateInvoiceSlice from 'src/features/billing/create-invoice/config/CreateInvoiceSlice';
+import AccountsSlice from 'src/features/accounts/config/AccountsSlice';
+import DirectInvoiceSlice from 'src/features/billing/utils/add-update-direct-invoice/config/DirectInvoiceSlice';
+import ApptSettingSlice from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingSlice';
+import DimentionsSlice from 'src/features/accounts/pages/dimentions/config/DimentionsSlice';
+import JournalSlice from 'src/features/accounts/pages/journal-entry/config/JournalSlice';
+
+const reducers = combineReducers({
+  SharedSlice,
+  AuthSlice,
+  HeaderSlice,
+  CompanyProfileSlice,
+  BusinessUnitProfileSlice,
+  RolesSlice,
+  UsersSlice,
+  ServiceSlice,
+  PackagesSlice,
+  CustomerSlice,
+  InsuranceSlice,
+  PolicySlice,
+  PatientSlice,
+  AppointmentSlice,
+  BillingSlice,
+  BulkAppointmentSlice,
+  ApprovalSlice,
+  ReportsSlice,
+  ClinicalSlice,
+  TreatmentNotesTemplatesSlice,
+  VendorSlice,
+  ProductsSlice,
+  PurchasesSlice,
+  ProductCategorySlice,
+  ProductUnitTypeSlice,
+  FormsSlice,
+  DashboardSlice,
+  TemporaryAptSlice,
+  ConsentFormsSlice,
+  CreateInvoiceSlice,
+  AccountsSlice,
+  DirectInvoiceSlice,
+  ApptSettingSlice,
+  DimentionsSlice,
+  JournalSlice,
+});
+
+const persistConfig = {
+  key: 'root',
+  storage,
+  whitelist: [
+    // "SharedSlice",
+    'AuthSlice',
+    // "HeaderSlice",
+    // "CompanyProfileSlice",
+    // "BusinessUnitProfileSlice",
+    // "RolesSlice",
+    // "UsersSlice",
+    // "ServiceSlice",
+    // "PackagesSlice",
+    // "CustomerSlice",
+    // "InsuranceSlice",
+    // "PolicySlice",
+    // "PatientSlice",
+    // "AppointmentSlice",
+    // "BillingSlice",
+    // "BulkAppointmentSlice",
+    // "ApprovalSlice",
+    // "ReportsSlice",
+  ],
+};
+
+const persistedReducer = persistReducer(persistConfig, reducers);
+
+const store = configureStore({
+  reducer: persistedReducer,
+  devTools: process.env.NODE_ENV !== 'production',
+  middleware: [thunk],
+});
+
+export default store;
+
+/*import { configureStore } from "@reduxjs/toolkit";
+import { combineReducers } from "redux";
+import { persistReducer } from "redux-persist";
+import storage from "redux-persist/lib/storage";
+import thunk from "redux-thunk";
+import {
+  createStateSyncMiddleware,
+  initMessageListener,
+  initStateWithPrevTab,
+  withReduxStateSync,
+} from "redux-state-sync";
+
+import SharedSlice from "./shared/SharedSlice";
+import AuthSlice from "../features/authentication/config/AuthSlice";
+import HeaderSlice from "../features/header/config/HeaderSlice";
+import CompanyProfileSlice from "../features/comapny-profile/config/CompanyProfileSlice";
+import BusinessUnitProfileSlice from "../features/business-unit/business-unit-profile/config/BusinessUnitSlice";
+import RolesSlice from "../features/business-unit/Roles/config/RolesSlice";
+import UsersSlice from "../features/business-unit/Users/config/UsersSlice";
+import ServiceSlice from "../features/Inventory/pages/services/config/ServiceSlice";
+import PackagesSlice from "../features/Inventory/pages/packages/config/PackagesSlice";
+import CustomerSlice from "../features/sales/pages/customers/config/CustomerSlice";
+import InsuranceSlice from "../features/insurance/pages/insurance/config/InsuranceSlice";
+import PolicySlice from "../features/insurance/pages/policies/config/PolicySlice";
+import PatientSlice from "../features/patients/config/PatientSlice";
+import AppointmentSlice from "../features/schedules/pages/appointments/config/AppointmentSlice";
+import BillingSlice from "../features/billing/config/BillingSlice";
+import BulkAppointmentSlice from "../features/schedules/pages/bulk-appointments/config/BulkAppointmentSlice";
+import ApprovalSlice from "../features/approvals/config/ApprovalSlice";
+import ReportsSlice from "../features/reports/config/ReportsSlice";
+import ClinicalSlice from "../features/clinical/config/ClinicalSlice";
+import TreatmentNotesTemplatesSlice from "../features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesSlice";
+
+const reducers = combineReducers({
+  SharedSlice,
+  AuthSlice,
+  HeaderSlice,
+  CompanyProfileSlice,
+  BusinessUnitProfileSlice,
+  RolesSlice,
+  UsersSlice,
+  ServiceSlice,
+  PackagesSlice,
+  CustomerSlice,
+  InsuranceSlice,
+  PolicySlice,
+  PatientSlice,
+  AppointmentSlice,
+  BillingSlice,
+  BulkAppointmentSlice,
+  ApprovalSlice,
+  ReportsSlice,
+  ClinicalSlice,
+  TreatmentNotesTemplatesSlice,
+});
+
+const rootReducer = (state, action) => {
+  if (action.type === "header/ResetState/fulfilled") {
+    console.log("ASdf", action?.type);
+    state = {
+      CompanyProfileSlice: {},
+      BusinessUnitProfileSlice: {},
+      RolesSlice: {},
+      UsersSlice: {},
+      ServiceSlice: {},
+      PackagesSlice: {},
+      CustomerSlice: {},
+      InsuranceSlice: {},
+      PolicySlice: {},
+      PatientSlice: {},
+      AppointmentSlice: {},
+      BillingSlice: {},
+      BulkAppointmentSlice: {},
+      ApprovalSlice: {},
+      ReportsSlice: {},
+    };
+    // console.log(`${window.location.origin}/dashboard`);
+    // window.location.replace = `${window.location.origin}/dashboard`;
+    // window.location.reload();
+  }
+  return reducers(state, action);
+};
+
+const persistConfig = {
+  key: "root",
+  storage,
+  whitelist: [
+    // "SharedSlice",
+    "AuthSlice",
+    // "HeaderSlice",
+    // "CompanyProfileSlice",
+    // "BusinessUnitProfileSlice",
+    // "RolesSlice",
+    // "UsersSlice",
+    // "ServiceSlice",
+    // "PackagesSlice",
+    // "CustomerSlice",
+    // "InsuranceSlice",
+    // "PolicySlice",
+    // "PatientSlice",
+    // "AppointmentSlice",
+    // "BillingSlice",
+    // "BulkAppointmentSlice",
+    // "ApprovalSlice",
+    // "ReportsSlice",
+  ],
+};
+const reduxStateSyncConfig = {};
+
+const persistedReducer = persistReducer(persistConfig, reducers);
+
+const store = configureStore({
+  reducer: persistedReducer,
+  devTools: process.env.NODE_ENV !== "production",
+  middleware: [thunk, createStateSyncMiddleware(reduxStateSyncConfig)],
+});
+initStateWithPrevTab(store);
+// initMessageListener(store);
+
+export default store;
+*/

@@ -1,0 +1,198 @@
+import React, { useEffect } from 'react';
+import { Grid, MenuItem } from '@mui/material';
+import { useDispatch, useSelector } from 'react-redux';
+import { GetBUGenSettingsObjs, GetGeneralSettings, UpdateGeneralSettings } from '../config/BusinessUnitApi';
+import { useParams } from 'react-router-dom';
+import { t } from 'i18next';
+import MuiSelect from '../../../../components/form/MuiSelect';
+import MuiTextField from '../../../../components/form/MuiTextField';
+import MuiCheckBox from '../../../../components/form/MuiCheckBox';
+import { useForm } from 'react-hook-form';
+import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
+import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
+
+const GeneralSettings = () => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+    defaultValues: {
+      past_time_appointments: '',
+    },
+  });
+  const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { business_unit_general_settings } = roleHasPermissionList;
+  const { autoLogout, dateFormat, pastAppointment } = BUGenSettingsObjsList;
+
+  useEffect(() => {
+    if (BUGenSettingsObjsList?.length === 0) {
+      dispatch(GetBUGenSettingsObjs());
+    }
+    if (id || singleBusinessUnitData?.id) {
+      dispatch(GetGeneralSettings(id || singleBusinessUnitData?.id))
+        .unwrap()
+        .then(({ data: { data } }) => {
+          setValue('date_format', Number(data?.date_format));
+          setValue('tax_id_length', data?.tax_id_length);
+          setValue('registration_number_length', data?.registration_number_length);
+          setValue('mobile_number_length', data?.mobile_number_length);
+          setValue('auto_logout_time', data?.auto_logout_time);
+          setValue('past_time_appointments', data?.past_time_appointments);
+          setValue('registration_consent_from', data?.registration_consent_from);
+          setValue('dispaly_in_online_booking', data?.dispaly_in_online_booking);
+          setValue('dispaly_address_in_online_bookings', data?.dispaly_address_in_online_bookings);
+          setValue('send_appointment_reminders', data?.send_appointment_reminders);
+        });
+    }
+  }, []);
+
+  const handleGeneralSettings = (data) => {
+    dispatch(
+      UpdateGeneralSettings({
+        id: id || singleBusinessUnitData?.id,
+        settingObj: data,
+      })
+    );
+  };
+
+  return (
+    <>
+      <PermissionsGate access={business_unit_general_settings?.edit || business_unit_general_settings?.add}>
+        <Grid
+          container
+          spacing={2}
+          component="form"
+          noValidate
+          marginTop
+          onSubmit={handleSubmit(handleGeneralSettings)}
+          onReset={() => reset()}
+        >
+          <Grid item xs={12} md={3}>
+            <MuiSelect
+              label={t('date_format')}
+              name="date_format"
+              defaultValue={watch('date_format')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            >
+              {dateFormat?.map((item) => (
+                <MenuItem value={item?.id || watch('date_format')}>{item.title}</MenuItem>
+              ))}
+            </MuiSelect>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiTextField
+              label={t('tax_id_length')}
+              name="tax_id_length"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiTextField
+              label={t('reg_number_length')}
+              name="registration_number_length"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiTextField
+              label={t('mobile_number_length')}
+              name="mobile_number_length"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiSelect
+              label={t('auto_logout_time')}
+              name="auto_logout_time"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            >
+              {autoLogout?.map((item) => (
+                <MenuItem value={item?.id}>{item.title}</MenuItem>
+              ))}
+            </MuiSelect>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiSelect
+              label={t('past_time_appointments')}
+              name="past_time_appointments"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            >
+              {pastAppointment?.map((item) => (
+                <MenuItem value={item?.title}>{item.title}</MenuItem>
+              ))}
+            </MuiSelect>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiTextField
+              label={t('reg_consent_form')}
+              name="registration_consent_from"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={8}>
+            <MuiCheckBox
+              name="dispaly_in_online_booking"
+              label={t('display_business_online')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={8}>
+            <MuiCheckBox
+              name="dispaly_address_in_online_bookings"
+              label={t('display_address_online')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={8}>
+            <MuiCheckBox
+              name="send_appointment_reminders"
+              label={t('appointment_reminder')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} textAlign="right">
+            <MuiSubmitBtn variant="contained" text={t('update')} />
+            {/* <MuiSubmitBtn
+          bgColor="#FF706F"
+          type="reset"
+          endIcon={<FlipCameraAndroidIcon />}
+          text={t("reset")}
+        /> */}
+          </Grid>
+        </Grid>
+      </PermissionsGate>
+    </>
+  );
+};
+
+export default GeneralSettings;

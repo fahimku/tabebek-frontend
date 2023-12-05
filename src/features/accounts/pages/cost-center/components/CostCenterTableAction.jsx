@@ -1,0 +1,88 @@
+import React from 'react';
+import { IconButton, MenuItem, Typography } from '@mui/material';
+import DropDown from 'src/components/ui/DropDown';
+import { useState } from 'react';
+import { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import MuiModal from 'src/components/ui/MuiModal';
+import { t } from 'i18next';
+import {
+  DeleteCostCenter,
+  GetAddChildDetails,
+  GetAllCostCenterForSearch,
+  GetAllCostCenterTree,
+  ViewSingleForEdit,
+} from 'src/features/accounts/config/AccountsApi';
+import { MoreIcon } from 'src/services/shared/sharedStyle';
+import AddUpdateCostCenter from './AddUpdateCostCenter';
+
+const CostCenterTableAction = ({ row }) => {
+  const dispatch = useDispatch();
+
+  const [menu, setMenu] = useState(null);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [show, setShow] = useState(false);
+  const [mode, setMode] = useState('Edit');
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(DeleteCostCenter(row.id)).then(() => {
+        // dispatch(
+        //   handleAccountCategoryList({
+        //     check: 'delete',
+        //     item: actionId.id,
+        //   })
+        // );
+        dispatch(GetAllCostCenterTree());
+      });
+      setIsConfirm(false);
+      setOpenDelete(false);
+    }
+  }, [isConfirm]);
+
+  const handleEdit = () => {
+    setMode('Edit');
+    setMenu(null);
+    dispatch(ViewSingleForEdit(row));
+    setShow(true);
+  };
+
+  const handleAddChild = () => {
+    setMode('Child');
+    dispatch(GetAllCostCenterForSearch());
+    dispatch(GetAddChildDetails(row));
+    setShow(true);
+    setMenu(null);
+  };
+
+  const handleDelete = () => {
+    setOpenDelete(true);
+    setMenu(null);
+  };
+
+  return (
+    <>
+      <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+        <MoreIcon />
+      </IconButton>
+      {menu && (
+        <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+          {row && row?.is_parent && !row.enable_status ? (
+            <MenuItem onClick={() => handleAddChild()}>Add Child</MenuItem>
+          ) : null}
+          <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+        </DropDown>
+      )}
+      {openDelete && (
+        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
+      {show && <AddUpdateCostCenter open={show} close={() => setShow(false)} mode={mode} item={row} />}
+    </>
+  );
+};
+
+export default CostCenterTableAction;

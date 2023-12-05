@@ -1,0 +1,437 @@
+import {
+  Avatar,
+  Box,
+  Container,
+  Dialog,
+  FormControl,
+  Grid,
+  Icon,
+  Menu,
+  OutlinedInput,
+  TableContainer,
+  ToggleButton,
+  ToggleButtonGroup,
+  Typography,
+} from '@mui/material';
+import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
+import { alpha, styled } from '@mui/material/styles';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { Link } from 'react-router-dom';
+
+// simple
+export const SvgIconStyle = {
+  fontSize: '20px',
+  fill: (theme) => theme.palette.primary.main,
+  cursor: 'pointer',
+  margin: '0 10px',
+  '&:hover': {
+    fill: (theme) => theme.palette.btnColor.main,
+  },
+};
+
+// styled
+
+export const MainContainer = styled(Container)(() => ({
+  margin: '.7rem 2rem',
+  display: 'flex',
+  flexDirection: 'column',
+  alignItems: 'center',
+}));
+
+export const ViewPageGrid = styled(Grid)(({ theme }) => ({
+  // boxShadow: "0 0 10px rgba(0, 0, 0, 0.16)",
+  marginTop: '2rem',
+  marginBottom: '2rem',
+  padding: '12px',
+  borderRadius: '5px',
+}));
+
+export const Wrapper = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  justifyContent: 'space-between',
+  alignItems: 'center',
+}));
+
+export const TitleWrapper = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'space-between',
+  marginTop: '5px',
+  marginBottom: '5px',
+  width: '100%',
+}));
+
+export const HeadTitle = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  fontSize: { xs: '12px', lg: '16px' },
+  fontWeight: '600',
+  textTransform: 'capitalize',
+  width: '100%',
+  // backgroundColor: theme.palette.gray.light,
+  paddingLeft: '0',
+  color: theme.palette.primary.main,
+  borderRadius: '5px',
+  // height: "2.6rem",
+}));
+
+export const SubTitleBox = styled(Grid)(({ theme }) => ({
+  marginTop: '5px',
+  marginBottom: '5px',
+}));
+
+export const SubTitle = styled(Typography)(({ theme }) => ({
+  fontSize: '14px',
+  fontWeight: '500',
+  // marginBottom: '4px',
+  textTransform: 'capitalize',
+  color: theme.palette.primary.main,
+  span: {
+    color: theme.palette.primary.main,
+  },
+}));
+
+export const TitleValue = styled(Typography)(({ theme }) => ({
+  fontSize: '16px',
+  color: theme.palette.gray.dark,
+  overflowWrap: 'break-word !important',
+  // textTransform: "capitalize",
+}));
+
+export const ViewLogo = styled(Avatar)(({ theme }) => ({
+  // border: `2px solid ${theme.palette.gray.main}`,
+  borderRadius: '0',
+  marginTop: '2rem',
+  margin: '2rem auto',
+
+  [theme.breakpoints.up('xs')]: {
+    width: '100%',
+    height: '50%',
+  },
+  [theme.breakpoints.up('md')]: {
+    width: '50%',
+    height: '40%',
+  },
+  [theme.breakpoints.up('lg')]: {
+    width: '60%',
+    height: '60%',
+  },
+}));
+
+export const UpdateIcon = styled(SystemUpdateAltIcon)(({ theme }) => ({
+  fontSize: '20px',
+  fill: theme.palette.primary.main,
+  cursor: 'pointer',
+  margin: '0 10px',
+  '&:hover': {
+    fill: theme.palette.btnColor.main,
+  },
+}));
+
+export const ErrorText = styled(Typography)(({ theme }) => ({
+  color: theme.palette.error.main,
+  fontSize: '12px',
+}));
+
+export const ToggleGroup = styled(ToggleButtonGroup)(({ theme }) => ({
+  // backgroundColor: theme.palette.gray.light,
+  border: `2px solid ${theme.palette.common.white}`,
+  borderRadius: '5px !important',
+  marginBottom: '.5rem',
+  '& .MuiToggleButton-root': {
+    display: 'block',
+    height: '35px',
+    fontSize: '13px',
+    background: theme.palette.gray.light,
+    color: theme.palette.gray.main,
+    width: '8rem',
+    padding: '0',
+    margin: '0 .3rem',
+    borderRadius: '5px !important',
+    border: 'none!important',
+    textTransform: 'capitalize',
+    // "&:hover": {
+    //   background: theme.palette.gray.light,
+    //   color: theme.palette.gray.main,
+    // },
+  },
+  '& .MuiToggleButton-root.Mui-selected': {
+    background: theme.palette.common.white,
+    color: theme.palette.btnColor.main,
+    border: '1px solid #FF706F !important',
+    '&:hover': {
+      background: theme.palette.common.white,
+      color: theme.palette.btnColor.main,
+    },
+  },
+}));
+
+export const StyledIcon = styled(Icon)(({ theme }) => ({
+  fontSize: '20px',
+  fill: theme.palette.primary.main,
+  cursor: 'pointer',
+  margin: '0 10px',
+  '&:hover': {
+    fill: theme.palette.btnColor.main,
+  },
+}));
+
+export const BtnWrapper = styled(Grid)(({ theme }) => ({
+  display: 'flex',
+  justifyContent: 'flex-end',
+}));
+
+export const MoreIcon = styled(MoreVertIcon)(({ theme }) => ({
+  // background: theme.palette.gray.light,
+  // fill: `${theme.palette.gray.dark} !important`,
+  // border: `1px solid ${theme.palette.gray.dark}`,
+  // borderRadius: "5px",
+  // margin: "0 .5rem !important",
+  // width: "1.8rem",
+  // height: "2.5rem",
+}));
+
+export const CustomDialog = styled(Dialog)(({ theme, width, height, top }) => ({
+  '& .MuiDialog-container': {
+    [theme.breakpoints.up('xs')]: {
+      width: '100% !important',
+    },
+    [theme.breakpoints.up('md')]: {
+      width: '70% !important',
+    },
+    [theme.breakpoints.up('xl')]: {
+      width: `${width || 50}% !important`,
+    },
+
+    height: `${height || 100}% !important`,
+    float: 'right !important',
+  },
+  '& .MuiDialog-paper': {
+    top: `${top || 0}% !important`,
+    borderRadius: '5px',
+    // right: "0.8rem",
+  },
+  '& .customDialogTitle': {
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    textTransform: 'uppercase',
+    height: '50px',
+    backgroundColor: theme.palette.primary.dark,
+    fontWeight: 'bold',
+    color: theme.palette.primary.dark,
+    paddingLeft: '5px',
+    paddingRight: '10px',
+  },
+}));
+
+export const TableWrapper = styled(TableContainer)(({ theme }) => ({
+  boxShadow: 'none',
+  '.MuiTableContainer-root': {
+    borderRadius: '10px 10px 0 0',
+  },
+  '.MuiTableHead-root': {
+    backgroundColor: 'rgb(244, 246, 248)',
+    borderRadius: '10px 10px 0 0',
+    height: '52px',
+    '& .MuiTableCell-head': {
+      backgroundColor: 'rgb(244, 246, 248)',
+      color: theme.palette.common.black,
+      fontWeight: 'bold',
+      padding: '5px 16px !important',
+      borderBottom: 'none !important',
+      // borderColor: '#fff',
+      fontSize: '14px',
+      textTransform: 'Capitalize',
+    },
+  },
+
+  '& .MuiTableBody-root': {
+    fontSize: '13px',
+    '& .MuiTableRow-root': {
+      height: '48px',
+      cursor: 'pointer',
+    },
+    '& .MuiTableCell-root': {
+      // borderColor: '#f1f1f1',
+      // borderColor: '#fff',
+      padding: '4px 16px',
+      fontSize: '13px',
+    },
+  },
+
+  // boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+  // '& .MuiTableCell-root': {
+  //   borderColor: '#f1f1f1',
+  //   height: '2.5rem',
+  //   padding: '4px 16px',
+  //   fontSize: { xs: '12px', xl: '15px' },
+  // },
+  // '& .MuiTableCell-head': {
+  //   backgroundColor: 'rgb(244, 246, 248)',
+  //   color: theme.palette.common.black,
+  //   padding: '5px 16px !important',
+  //   borderBottom: 'none !important',
+  //   borderColor: '#fff',
+  //   fontSize: { xs: '12px', xl: '15px' },
+  //   textTransform: 'Capitalize',
+  // },
+  // '& .MuiTableBody-root': {
+  //   fontSize: '15px',
+  //   fontSize: { xs: '12px', xl: '15px' },
+  // },
+  // '& .MuiTableRow-root': {
+  //   '&:nth-of-type(even)': {
+  //     backgroundColor: '#fff',
+  //   },
+  // },
+}));
+
+export const ImportBoxStyle = styled(Box)(({ theme }) => ({
+  border: '2px dashed #d7d7d7',
+  height: '10rem',
+  backgroundColor: '#f4f4f4',
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  cursor: 'pointer',
+  '& .innerBox': {
+    textAlign: 'center',
+  },
+  '& .dropText': {
+    width: '9rem',
+    fontSize: '14px',
+  },
+  '& .spanStyle': {
+    color: 'orange',
+    fontSize: '14px',
+  },
+}));
+
+export const BackLink = styled(Link)(({ theme }) => ({
+  display: 'flex',
+  // justifyContent: "center",
+  alignItems: 'center',
+  // marginLeft: "-11px",
+  // marginRight: "7px",
+  // background: "#1565c0",
+  // color: "white",
+  color: theme.palette.primary.main,
+  '& :hover': {
+    backgroundColor: theme.palette.primary.main,
+    color: theme.palette.common.white,
+  },
+  // borderRadius: "5px 0 0 5px",
+  '& .MuiSvgIcon-root': {
+    fontSize: '20px',
+    borderRadius: '2px',
+    height: '20px',
+    width: '20px',
+    marginRight: '5px',
+  },
+}));
+
+export const bull = (
+  <Box
+    component="span"
+    sx={{
+      display: 'inline-block',
+      width: '4px',
+      height: '4px',
+      borderRadius: '50%',
+      backgroundColor: (t) => t.palette.primary.main,
+    }}
+  ></Box>
+);
+
+export const insuranceStyle = {
+  '& .MuiAutocomplete-tag': {
+    height: '1.4rem',
+    fontSize: '12px !important',
+    maxWidth: '100px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
+  },
+};
+
+export const CollapseStyle = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  justifyContent: 'space-between',
+  padding: '2px 5px',
+  borderRadius: '2px',
+  marginTop: '1px',
+
+  '.title': {
+    color: theme.palette.primary.main,
+    fontSize: '14px',
+  },
+  '.content': {
+    fontSize: '14px',
+    width: '50%',
+  },
+}));
+
+export const boxWrapper = {
+  boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+  borderRadius: '10px',
+  padding: '13px',
+  backgroundColor: '#fff',
+  marginTop: '24px',
+};
+
+export const StyledMenu = styled((props) => (
+  <Menu
+    elevation={0}
+    anchorOrigin={{
+      vertical: 'bottom',
+      horizontal: 'right',
+    }}
+    transformOrigin={{
+      vertical: 'top',
+      horizontal: 'right',
+    }}
+    {...props}
+  />
+))(({ theme }) => ({
+  '& .MuiPaper-root': {
+    borderRadius: 6,
+    marginTop: theme.spacing(1),
+    minWidth: 130,
+    color: theme.palette.mode === 'light' ? 'rgb(55, 65, 81)' : theme.palette.grey[300],
+    boxShadow:
+      'rgb(255, 255, 255) 0px 0px 0px 0px, rgba(0, 0, 0, 0.05) 0px 0px 0px 1px, rgba(0, 0, 0, 0.1) 0px 10px 15px -3px, rgba(0, 0, 0, 0.05) 0px 4px 6px -2px',
+    '& .MuiMenu-list': {
+      padding: '4px 0',
+    },
+    '& .MuiMenuItem-root': {
+      '& .MuiSvgIcon-root': {
+        fontSize: 18,
+        color: theme.palette.text.secondary,
+        marginRight: theme.spacing(1.5),
+      },
+      '&:active': {
+        backgroundColor: alpha(theme.palette.primary.main, theme.palette.action.selectedOpacity),
+      },
+    },
+  },
+}));
+
+export const backIconStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  color: (t) => t.palette.primary.main,
+  '& :hover': {
+    backgroundColor: (t) => t.palette.primary.main,
+    color: (t) => t.palette.common.white,
+  },
+  // borderRadius: "5px 0 0 5px",
+  '& .MuiSvgIcon-root': {
+    fontSize: '20px',
+    borderRadius: '2px',
+    height: '20px',
+    width: '20px',
+    marginRight: '5px',
+  },
+};

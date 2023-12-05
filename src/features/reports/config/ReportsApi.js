@@ -1,0 +1,563 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import AsyncInstance from '../../../config/AsyncAxiosInstance';
+import { baseUrl } from '../../../config/baseUrl';
+
+const downloadFile = (blob) => {
+  const url = window.URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.setAttribute('download', 'file.xlsx');
+  document.body.appendChild(link);
+  link.click();
+  link.parentNode.removeChild(link);
+};
+
+const config = {
+  Accept: 'application/json, text/plain, */*',
+  'Content-Type': 'application/json',
+  Authorization: 'Bearer ' + sessionStorage.getItem('bearerToken'),
+};
+
+// approval summary
+export const GetApprovalSummary = createAsyncThunk(
+  'reports/GetApprovalSummary',
+  async (body) =>
+    await AsyncInstance.post(`approval-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// Daily Cash Summary
+export const GetDailyCashSummary = createAsyncThunk(
+  'reports/GetDailyCashSummary',
+  async (body) =>
+    await AsyncInstance.post(`cash-collection-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// Package Summary
+export const GetPackageSummary = createAsyncThunk(
+  'reports/GetPackageSummary',
+  async (body) =>
+    await AsyncInstance.post(`package-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// credit company summary
+export const GetCreditCompanySummary = createAsyncThunk(
+  'reports/GetCreditCompanySummary',
+  async (body) =>
+    await AsyncInstance.post(`credit-company-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// scheduled booked sumamry report
+export const GetScheduledBookedSummary = createAsyncThunk(
+  'reports/GetScheduledBookedSummary',
+  async (body) =>
+    await AsyncInstance.post(`scheduled-booked-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// appointment sumamry report
+export const GetAppointmentSummary = createAsyncThunk(
+  'reports/GetAppointmentSummary',
+  async (body) =>
+    await AsyncInstance.post(`appointment-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// patients analysis sumamry report
+export const GetPatientAnalysisSummary = createAsyncThunk(
+  'reports/GetPatientAnalysisSummary',
+  async (body) =>
+    await AsyncInstance.post(`patients-analysis-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// Insurance company reports
+// Tawniya insurance company
+export const GetTawniyaSummary = createAsyncThunk(
+  'reports/GetTawniyaSummary',
+  async (body) =>
+    await AsyncInstance.post(`tawuniya-insurance-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// Bupa insurance company
+export const GetBupaSummary = createAsyncThunk(
+  'reports/GetBupaSummary',
+  async (body) =>
+    await AsyncInstance.post(`bupa-insurance-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// Medgulf insurance company
+export const GetMedgulfSummary = createAsyncThunk(
+  'reports/GetMedgulfSummary',
+  async (body) =>
+    await AsyncInstance.post(`medgulf-insurance-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// Malath insurance company
+export const GetMalathSummary = createAsyncThunk(
+  'reports/GetMalathSummary',
+  async (body) =>
+    await AsyncInstance.post(`malath-insurance-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// TCS insurance sumamry report
+export const GetTcsSummary = createAsyncThunk(
+  'reports/GetTcsSummary',
+  async (body) =>
+    await AsyncInstance.post(`tcs-insurance-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+// Next care health sumamry report
+export const GetNextCareHealthSummary = createAsyncThunk(
+  'reports/GetNextCareHealthSummary',
+  async (body) =>
+    await AsyncInstance.post(`nextcare-health-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// AXA insurance sumamry report
+export const GetAxaSummary = createAsyncThunk(
+  'reports/GetAxaSummary',
+  async (body) =>
+    await AsyncInstance.post(`axa-insurance-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// Daily cash summary
+// daily sale sumamry report
+export const GetDailySaleCashSummary = createAsyncThunk(
+  'reports/GetDailySaleCashSummary',
+  async (body) =>
+    await AsyncInstance.post(`daily-sale-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// aging sumamry
+export const GetAgingSummary = createAsyncThunk(
+  'reports/GetAgingSummary',
+  async (body) =>
+    await AsyncInstance.post(`ageign-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// invoice service sale sumamry
+export const GetInvoiceServiceSaleSummary = createAsyncThunk(
+  'reports/GetInvoiceServiceSaleSummary',
+  async (body) =>
+    await AsyncInstance.post(`invoice-service-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const SearchUsedServices = createAsyncThunk(
+  'reports/SearchUsedServices',
+  async (body) =>
+    await AsyncInstance.post(`search-used-service`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetPatientDataBySearch = createAsyncThunk('reports/GetPatientDataBySearch', async (body) => {
+  let result = await AsyncInstance.post(`search-patient`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+// aging sumamry
+export const GetInvoiceSaleSummary = createAsyncThunk(
+  'reports/GetInvoiceSaleSummary',
+  async (body) =>
+    await AsyncInstance.post(`invoice-sale-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// daily insurance sumamry report
+export const GetDailySaleInsuranceSummary = createAsyncThunk(
+  'reports/GetDailySaleInsuranceSummary',
+  async (body) =>
+    await AsyncInstance.post(`daily-insurance-sale-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// report incentive
+export const GetIncentiveReport = createAsyncThunk(
+  'reports/GetIncentiveReport',
+  async (body) =>
+    await AsyncInstance.post(`doctor-scheduled-incentive-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// report invoice discount
+export const GetDiscountReport = createAsyncThunk(
+  'reports/GetDiscountReport',
+  async (body) =>
+    await AsyncInstance.post(`invoice-discount-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// report common sales
+export const GetSalesReport = createAsyncThunk(
+  'reports/GetSalesReport',
+  async (body) =>
+    await AsyncInstance.post(`common-sale-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// report monthly sales
+export const GetMonthlySalesReport = createAsyncThunk(
+  'reports/GetMonthlySalesReport',
+  async (body) =>
+    await AsyncInstance.post(`monthly-sale-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// report practioner sale
+export const GetPractionerSaleReport = createAsyncThunk(
+  'reports/GetPractionerSaleReport',
+  async (body) =>
+    await AsyncInstance.post(`practitioner-sale-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// report patient cilnic note
+export const GetPatientClinicReport = createAsyncThunk(
+  'reports/GetPatientClinicReport',
+  async (body) =>
+    await AsyncInstance.post(`patient-clinical-note-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// report approval sale
+export const GetApprovalSaleReport = createAsyncThunk(
+  'reports/GetApprovalSaleReport',
+  async (body) =>
+    await AsyncInstance.post(`approval-sale-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// business unit speciality sub speciality staff
+export const GetBuSpSubSpAndStaff = createAsyncThunk(
+  'reports/GetBuSpSubSpAndStaff',
+  async (id) =>
+    await AsyncInstance.get(`business-unit-speciality-sub-speciality-staff/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// report business unit
+export const GetReportBUApi = createAsyncThunk(
+  'reports/GetReportBUApi',
+  async (id) =>
+    await AsyncInstance.get(`user-business-unit/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// business unit insuarnce credit companies
+export const GetReportBUInsurance = createAsyncThunk(
+  'reports/GetReportBUInsurance',
+  async (id) =>
+    await AsyncInstance.get(`business-unit-insuarnce-credit-company/${id}/Insurance`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetReportBUCredit = createAsyncThunk(
+  'reports/GetReportBUCredit',
+  async (id) =>
+    await AsyncInstance.get(`business-unit-insuarnce-credit-company/${id}/Credit`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// multi insuarnce policy
+export const GetReportMultiInsurancePolicy = createAsyncThunk(
+  'reports/GetReportMultiInsurancePolicy',
+  async (body) =>
+    await AsyncInstance.post(`multi-insuarnce-policy`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// receptionist users
+export const GetReportReceptionistUsers = createAsyncThunk(
+  'reports/GetReportReceptionistUsers',
+  async (id) =>
+    await AsyncInstance.get(`receptionist-users/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+// exports pdf / excel
+
+export const ExportApprovalSummary = createAsyncThunk('reports/ExportApprovalSummary', async (body) => {
+  fetch(`${baseUrl}export-approval-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportCashCollectionSummary = createAsyncThunk('reports/ExportCashCollectionSummary', async (body) => {
+  fetch(`${baseUrl}cash-collection-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportPackageSummary = createAsyncThunk('reports/ExportPackageSummary', async (body) => {
+  fetch(`${baseUrl}export-package-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportCreditCompanySummary = createAsyncThunk('reports/ExportCreditCompanySummary', async (body) => {
+  fetch(`${baseUrl}credit-company-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportScheduledBookedSummary = createAsyncThunk('reports/ExportScheduledBookedSummary', async (body) => {
+  fetch(`${baseUrl}scheduled-booked-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportAppointmentSummary = createAsyncThunk('reports/ExportAppointmentSummary', async (body) => {
+  fetch(`${baseUrl}appointment-sumamry-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportPatientAnalysisSummary = createAsyncThunk('reports/ExportPatientAnalysisSummary', async (body) => {
+  fetch(`${baseUrl}patient-analysis-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportInsuranceSummary = createAsyncThunk('reports/ExportInsuranceSummary', async (body) => {
+  fetch(`${baseUrl}insurance-company-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportdailySaleSummary = createAsyncThunk('reports/ExportdailySaleSummary', async (body) => {
+  fetch(`${baseUrl}daily-sale-report-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportAgingSummary = createAsyncThunk('reports/ExportAgingSummary', async (body) => {
+  fetch(`${baseUrl}ageign-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportInvoiceServiceSaleSummary = createAsyncThunk(
+  'reports/ExportInvoiceServiceSaleSummary',
+  async (body) => {
+    fetch(`${baseUrl}invoice-service-file`, {
+      method: 'POST',
+      headers: config,
+      body: JSON.stringify(body),
+    })
+      .then((response) => response.blob())
+      .then((blob) => {
+        downloadFile(blob);
+      });
+  }
+);
+
+export const ExportInvoiceSaleSummary = createAsyncThunk('reports/ExportInvoiceSaleSummary', async (body) => {
+  fetch(`${baseUrl}invoice-sale-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportincentiveSummary = createAsyncThunk('reports/ExportincentiveSummary', async (body) => {
+  fetch(`${baseUrl}doctor-scheduled-incentive-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportDiscountSummary = createAsyncThunk('reports/ExportDiscountSummary', async (body) => {
+  fetch(`${baseUrl}invoice-discount-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportSalesSummary = createAsyncThunk('reports/ExportSalesSummary', async (body) => {
+  fetch(`${baseUrl}common-sale-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportPractitionerSaleSummary = createAsyncThunk('reports/ExportPractitionerSaleSummary', async (body) => {
+  fetch(`${baseUrl}practitioner-sale-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportPatientClinicNoteSummary = createAsyncThunk(
+  'reports/ExportPatientClinicNoteSummary',
+  async (body) => {
+    fetch(`${baseUrl}patient-clinic-note-file`, {
+      method: 'POST',
+      headers: config,
+      body: JSON.stringify(body),
+    })
+      .then((response) => response.blob())
+      .then((blob) => {
+        downloadFile(blob);
+      });
+  }
+);
+
+export const ExportApprovalSaleSummary = createAsyncThunk('reports/ExportApprovalSaleSummary', async (body) => {
+  fetch(`${baseUrl}approval-sale-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});
+
+export const ExportMonthlySalesSummary = createAsyncThunk('reports/ExportMonthlySalesSummary', async (body) => {
+  fetch(`${baseUrl}monthly-sale-file`, {
+    method: 'POST',
+    headers: config,
+    body: JSON.stringify(body),
+  })
+    .then((response) => response.blob())
+    .then((blob) => {
+      downloadFile(blob);
+    });
+});

@@ -1,0 +1,475 @@
+import React, { useEffect, useRef } from 'react';
+import { Autocomplete, Checkbox, Chip, FormControlLabel, Grid, TextField, Typography } from '@mui/material';
+import { useDispatch, useSelector } from 'react-redux';
+import {
+  AddUserClinicalRole,
+  GetBusinessUnit,
+  GetSpecSubspeciality,
+  GetUserPermissions,
+  GetUserRoom,
+  UpdateUserClinicalRole,
+} from 'src/features/business-unit/Users/config/UsersApi';
+import { useParams } from 'react-router-dom';
+import {
+  handleClinicalRole,
+  handleSelectedRolePackages,
+  handleSelectedRoleServices,
+  SetRoleShowForm,
+} from 'src/features/business-unit/Users/config/UsersSlice';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import { HeadTitle, TitleWrapper, backIconStyle, insuranceStyle } from 'src/services/shared/sharedStyle';
+import { t } from 'i18next';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useForm } from 'react-hook-form';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import i18n from 'src/i18n/i18n';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import UserClinicalPermissions from './user-clinical-permissions/UserClinicalPermissions';
+
+const AddUpdateUserClinicalRole = () => {
+  const dispatch = useDispatch();
+  const dataFetchRef = useRef();
+  const { id } = useParams();
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { handleSubmit, control, reset, setValue, watch } = useForm({
+    defaultValues: {
+      business_unit_id: null,
+      speciality_id: null,
+      sub_speciality_id: null,
+      allow_service: false,
+      allow_package: false,
+    },
+  });
+  const {
+    singleUserData,
+    businessUnitList,
+    userSpecialitiesList,
+    userSubSpecialitiesList,
+    selectedUserSpecialities,
+    selectedUserSubSpecialities,
+    userPermissionsList,
+    userRoomList,
+    singleClinicalRole,
+    selectedRoleServices,
+    selectedRolePackages,
+  } = useSelector((state) => state.UsersSlice);
+
+  useEffect(() => {
+    if (dataFetchRef.current) return;
+    dataFetchRef.current = true;
+    if (singleClinicalRole?.id) {
+      setValue('business_unit_id', singleClinicalRole?.business_unit_id);
+      setValue('permission_id', singleClinicalRole?.permission_id);
+      setValue('room_id', singleClinicalRole?.room_id);
+      setValue('default_status', singleClinicalRole?.default_status);
+      setValue('allow_service', singleClinicalRole?.allow_service);
+      setValue('allow_package', singleClinicalRole?.allow_package);
+
+      dispatch(
+        handleClinicalRole({
+          check: 'roleBU',
+          value: singleClinicalRole?.business_unit_id,
+        })
+      );
+
+      dispatch(
+        GetSpecSubspeciality({
+          user_id: singleUserData?.id || id,
+          business_unit_id: singleClinicalRole?.business_unit_id?.id,
+        })
+      )
+        .unwrap()
+        .then(({ data: { data } }) => {
+          var arr1 = [];
+          var arr2 = [];
+          data?.map((item) => {
+            if (item?.checkbox_status) {
+              arr1.push(item);
+              item?.sub_specialities?.map((subItem) => {
+                if (subItem?.checkbox_status) {
+                  arr2.push(subItem);
+                }
+              });
+            }
+          });
+          dispatch(
+            handleClinicalRole({
+              check: 'usersp',
+              value: arr1,
+            })
+          );
+          dispatch(
+            handleClinicalRole({
+              check: 'usersubsp',
+              value: arr2,
+            })
+          );
+          dispatch(
+            handleSelectedRoleServices({
+              check: 'updateList',
+              newList: singleClinicalRole?.service_permission,
+            })
+          );
+          dispatch(
+            handleSelectedRolePackages({
+              check: 'updateList',
+              newList: singleClinicalRole?.package_permission,
+            })
+          );
+        });
+    }
+  }, []);
+
+  const handleBU = (newValue) => {
+    dispatch(
+      handleClinicalRole({
+        check: 'roleBU',
+        value: newValue,
+      })
+    );
+    dispatch(
+      GetSpecSubspeciality({
+        user_id: singleUserData?.id || id,
+        business_unit_id: newValue?.id,
+      })
+    );
+  };
+
+  const handleUserSpeciality = (newValue) => {
+    dispatch(
+      handleClinicalRole({
+        check: 'usersp',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleUserSubSpeciality = (newValue) => {
+    dispatch(
+      handleClinicalRole({
+        check: 'usersubsp',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleCancel = () => {
+    dispatch(SetRoleShowForm(false));
+    dispatch(
+      handleClinicalRole({
+        check: 'reset',
+      })
+    );
+  };
+
+  const handleGoBack = () => {
+    dispatch(
+      handleClinicalRole({
+        check: 'reset',
+      })
+    );
+    dispatch(SetRoleShowForm(false));
+  };
+
+  const handleAddClinicalRole = (data) => {
+    var serviceArr = [];
+    var packageArr = [];
+    var sp1 = [];
+    selectedRoleServices?.map((item) => {
+      var newArr1 = [];
+      var newArr2 = [];
+      selectedUserSpecialities?.map((i) => {
+        if (i?.classification?.id === item?.classification_id) {
+          newArr1.push(i?.id);
+          i?.sub_specialities?.map((subi) => {
+            if (selectedUserSubSpecialities.indexOf(subi) > -1) {
+              newArr2.push(subi?.id);
+            }
+          });
+        }
+      });
+
+      serviceArr.push({
+        id: singleClinicalRole?.id ? item?.id : '', // empty on add
+        // id: singleClinicalRole?.id && item?.service_id ? item?.id : '', // empty on add
+        // service_id: singleClinicalRole?.id && item?.service_id ? item?.service_id : item?.id, // service id
+        service_id: item?.service_id, // service id
+        classification_id: item?.classification_id,
+        sub_classification_id: item?.sub_classification_id,
+        speciality_id: newArr1?.toString(),
+        sub_speciality_id: newArr2?.toString(),
+        price: item?.price,
+        discount: item?.discount,
+        max_discount_amount: item?.max_discount_amount,
+        discount_amount: item?.discount_amount,
+        net_amount: item?.net_amount,
+      });
+    });
+
+    selectedRolePackages?.map((item) => {
+      var newArr1 = [];
+      var newArr2 = [];
+      selectedUserSpecialities?.map((i) => {
+        if (i?.classification?.id === item?.classification_id) {
+          newArr1.push(i?.id);
+          i?.sub_specialities?.map((subi) => {
+            if (selectedUserSubSpecialities.indexOf(subi) > -1) {
+              newArr2.push(subi?.id);
+            }
+          });
+        }
+      });
+
+      var newArr = [];
+      item?.services?.map((item) => {
+        newArr.push({
+          id: item?.id,
+          service_id: item?.service_id,
+          price: item?.price,
+          quantity: item?.quantity,
+          discount: item?.discount,
+          discount_amount: item?.discount_amount,
+          max_discount_amount: item?.max_discount_amount,
+          net_amount: item?.net_amount,
+          quantity: item?.quantity || item?.service_information?.quantity,
+        });
+      });
+
+      packageArr.push({
+        id: singleClinicalRole?.id && item?.package_id ? item?.id : '', // empty on add
+        package_id: singleClinicalRole?.id && item?.package_id ? item?.package_id : item?.id,
+        classification_id: item?.classification_id,
+        sub_classification_id: item?.sub_classification_id,
+        speciality_id: newArr1?.toString(),
+        sub_speciality_id: newArr2?.toString(),
+        price: item?.price,
+        start_date: item?.start_date,
+        end_date: item?.end_date,
+        services: newArr,
+      });
+    });
+
+    selectedUserSpecialities?.map((item) => {
+      var newArray = item?.sub_specialities.filter((e) => (selectedUserSubSpecialities.indexOf(e) > -1 ? true : false));
+      sp1.push({
+        speciality_id: item?.id,
+        sub_speciality_id: newArray?.map((obj) => obj.id),
+      });
+    });
+
+    const body = {
+      id: singleClinicalRole?.id,
+      clinicObj: {
+        user_id: singleUserData?.id || id,
+        default_status: data?.default_status,
+        business_unit_id: data?.business_unit_id,
+        speciality_list: sp1,
+        permission_id: data?.permission_id || {},
+        room_id: data?.room_id || {},
+        allow_service: watch('allow_service'),
+        allow_package: watch('allow_package'),
+        service_permission: serviceArr,
+        package_permission: packageArr,
+      },
+    };
+    // console.log(body);
+
+    if (singleClinicalRole?.id) {
+      dispatch(UpdateUserClinicalRole(body)).then(() => {
+        handleReset();
+      });
+    } else {
+      dispatch(AddUserClinicalRole(body.clinicObj)).then(() => {
+        handleReset();
+      });
+    }
+  };
+
+  const handleReset = () => {
+    reset();
+    dispatch(
+      handleClinicalRole({
+        check: 'reset',
+      })
+    );
+    dispatch(SetRoleShowForm(false));
+  };
+
+  return (
+    <>
+      <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleAddClinicalRole)}>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>
+              <Typography component="span" sx={backIconStyle} onClick={() => handleGoBack()}>
+                {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
+              </Typography>
+              {singleClinicalRole?.id ? t('Update Role') : t('Add Role')}
+            </HeadTitle>
+          </TitleWrapper>
+        </Grid>
+        <Grid item xs={12} lg={4}>
+          <MuiAutoComplete
+            label={t('Business Unit')}
+            name="business_unit_id"
+            isRequired={true}
+            disableClearable={true}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            list={businessUnitList}
+            getOptionLabel={(option) => option.name || ''}
+            changehandler={(newValue) => handleBU(newValue)}
+            onOpen={() => {
+              dispatch(GetBusinessUnit());
+            }}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} lg={4}>
+          <Autocomplete
+            multiple
+            sx={insuranceStyle}
+            limitTags={1}
+            size="small"
+            disableCloseOnSelect
+            options={userSpecialitiesList}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            value={selectedUserSpecialities}
+            onChange={(_, newValue) => handleUserSpeciality(newValue)}
+            getOptionLabel={(option) => option?.speciality_name || ''}
+            renderTags={(tagValue, getTagProps) =>
+              tagValue?.map((option, index) => (
+                <Chip
+                  {...getTagProps({ index })}
+                  sx={{
+                    display: index > 1 ? 'none' : '',
+                  }}
+                  label={option?.speciality_name}
+                />
+              ))
+            }
+            renderOption={(props, option, { selected }) => (
+              <li {...props}>
+                <FormControlLabel label={option?.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+              </li>
+            )}
+            renderInput={(params) => (
+              <TextField focused {...params} label={t('speciality')} placeholder="Choose multiple.." />
+            )}
+          />
+        </Grid>
+        <Grid item xs={12} lg={4}>
+          <Autocomplete
+            multiple
+            sx={insuranceStyle}
+            limitTags={1}
+            size="small"
+            disableCloseOnSelect
+            options={userSubSpecialitiesList}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            value={selectedUserSubSpecialities}
+            onChange={(_, newValue) => handleUserSubSpeciality(newValue)}
+            getOptionLabel={(option) => option?.name || userSubSpecialitiesList[0]?.name}
+            renderTags={(tagValue, getTagProps) =>
+              tagValue?.map((option, index) => (
+                <Chip
+                  {...getTagProps({ index })}
+                  sx={{
+                    display: index > 1 ? 'none' : '',
+                  }}
+                  label={option?.name}
+                />
+              ))
+            }
+            renderOption={(props, option, { selected }) => (
+              <li {...props}>
+                <FormControlLabel label={option?.name} control={<Checkbox size="sm" checked={selected} />} />
+              </li>
+            )}
+            renderInput={(params) => (
+              <TextField focused {...params} label={t('Sub Speciality')} placeholder="Choose multiple.." />
+            )}
+          />
+        </Grid>
+        <Grid item xs={12} lg={4}>
+          <MuiAutoComplete
+            label={t('permissions')}
+            name="permission_id"
+            disableClearable={true}
+            list={userPermissionsList}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            getOptionLabel={(option) => option?.title || ''}
+            onOpen={() => {
+              if (singleUserData?.id || id) {
+                dispatch(GetUserPermissions(singleUserData?.id || id));
+              }
+            }}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} lg={4}>
+          <MuiAutoComplete
+            label={t('room')}
+            name="room_id"
+            disableClearable={true}
+            list={userRoomList}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            getOptionLabel={(option) => option?.title || ''}
+            onOpen={() => {
+              if (singleUserData?.id || id) {
+                dispatch(GetUserRoom(singleUserData?.id || id));
+              }
+            }}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <MuiCheckBox
+            name="default_status"
+            label={t('Default Login')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          <br />
+          <MuiCheckBox
+            name="allow_service"
+            label={t('Allow Cash services?')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          <br />
+          <MuiCheckBox
+            name="allow_package"
+            label={t('Allow Cash packages?')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <UserClinicalPermissions />
+        </Grid>
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn type="button" text={t('Cancel')} onClick={() => handleCancel()} />
+          <MuiSubmitBtn variant="contained" text={singleClinicalRole?.id ? t('update') : t('save')} />
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default AddUpdateUserClinicalRole;

@@ -1,0 +1,61 @@
+import React, { Suspense } from 'react';
+import ReactDom from 'react-dom/client';
+import App from './App';
+
+// toastify css
+import 'react-toastify/dist/ReactToastify.css';
+// slick slider
+import 'slick-carousel/slick/slick.css';
+import 'slick-carousel/slick/slick-theme.css';
+
+// progress circle css
+import 'react-circular-progressbar/dist/styles.css';
+
+// highlight
+import './utils/highlight';
+import 'highlight.js/styles/atom-one-dark.css';
+
+// editor
+import 'react-quill/dist/quill.snow.css';
+// import 'react-draft-wysiwyg/dist/react-draft-wysiwyg.css';
+
+import { BrowserRouter } from 'react-router-dom';
+
+// serviceworker
+import * as serviceWorkerRegistration from './serviceWorkerRegistration';
+
+// store
+import { Provider } from 'react-redux';
+import store from './services/store';
+import { PersistGate } from 'redux-persist/integration/react';
+import { persistStore } from 'redux-persist';
+import './assets/Global.css';
+import { AuthProvider } from './context/AuthProvider';
+
+const loadingMarkup = (
+  <div className="py-4 text-center">
+    <h3>Loading..</h3>
+  </div>
+);
+
+let persistor = persistStore(store);
+
+const root = ReactDom.createRoot(document.getElementById('root'));
+
+root.render(
+  <Suspense fallback={loadingMarkup}>
+    <React.StrictMode>
+      <BrowserRouter>
+        <Provider {...{ store }}>
+          <PersistGate loading={null} persistor={persistor}>
+            <AuthProvider>
+              <App />
+            </AuthProvider>
+          </PersistGate>
+        </Provider>
+      </BrowserRouter>
+    </React.StrictMode>
+  </Suspense>
+);
+
+serviceWorkerRegistration.register();
