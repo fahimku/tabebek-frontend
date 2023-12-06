@@ -389,24 +389,11 @@ const AccountsSlice = createSlice({
       }
     ) => {
       if (status === 200) {
-        toast.success(message);
+        // toast.success(message);
         state.accountSettingsTypes = data;
       }
     },
-    ['accounts/getAccountSettingType/fulfilled']: (
-      state,
-      {
-        payload: {
-          data: { message, data },
-          status,
-        },
-      }
-    ) => {
-      if (status === 200) {
-        toast.success(message);
-        state.accountSettingsTypes = data;
-      }
-    },
+   
     ['accounts/getChartAccountsDropdown/fulfilled']: (
       state,
       {
@@ -417,7 +404,7 @@ const AccountsSlice = createSlice({
       }
     ) => {
       if (status === 200) {
-        toast.success(message);
+        // toast.success(message);
         state.chartAccountsDropdown = data;
       }
     },

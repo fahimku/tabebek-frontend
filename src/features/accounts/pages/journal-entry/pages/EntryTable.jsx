@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import { useSelector, useDispatch } from 'react-redux';
 import {
   TableContainer,
   Table,
   TableHead,
+  Chip,
   TableBody,
   TableRow,
   TableCell,
@@ -19,19 +21,29 @@ import {
   Checkbox,
   Box,
 } from '@mui/material';
-import { useSelector } from 'react-redux';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
 import SettingsIcon from '@mui/icons-material/Settings';
+
+// functions and helpers importing
 import { accountTableStyle } from 'src/features/accounts/styles';
 import { hideShowTableColumns } from '../config/JournalSlice';
-import MuiDialog from 'src/components/form/MuiDialog';
+import { getAllCostCenter, getChartOfAccounts, getPartyBySearch, getDimensionBySearch } from '../config/JournalApi';
 
-const EntryTable = () => {
+// custom component importing
+import MuiDialog from 'src/components/form/MuiDialog';
+const EntryTable = ({ formikMain }) => {
   const [open, setOpen] = useState(false);
   const {
     tableColumns: { account, credit, description, debit, costCenter, party, dimension },
+    accountsList,
+    costCenterList,
+    parties,
+    dimensions,
   } = useSelector((state) => state.JournalSlice);
+
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const dispatch = useDispatch();
 
   const validationSchema = Yup.object({
     rows: Yup.array().of(
@@ -40,11 +52,13 @@ const EntryTable = () => {
         credit: Yup.number()
           .typeError('Credit must be a number')
           .positive('Credit must be positive')
-          .max(999999.99, 'Credit must be less than 999999.99'),
+          .max(999999.99, 'Credit must be less than 999999.99')
+          .required('Credit is required'), // Updated to make credit required
         debit: Yup.number()
           .typeError('Debit must be a number')
           .positive('Debit must be positive')
-          .max(999999.99, 'Debit must be less than 999999.99'),
+          .max(999999.99, 'Debit must be less than 999999.99')
+          .required('Debit is required'), // Updated to make debit required
         description: Yup.string().required('Description is required'),
         partyType: Yup.string().required('Party Type is required'),
         party: Yup.object().required('Party is required'),
@@ -63,21 +77,27 @@ const EntryTable = () => {
           credit: '',
           debit: '',
           description: '',
-          partyType: 'select',
+          partyType: '',
           party: null,
           costCenter: null,
-          dimensionType: 'Select Dimension',
+          dimensionType: '',
           dimensions: null,
         },
       ],
+      totalCredit: 0, // Initial value for totalCredit
+      totalDebit: 0, // Initial value for totalDebit
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
+      if (formikMain.isValid) {
+        // Handle form submission
+        // console.log(values);
+      }
       // Handle form submission
-      console.log(values);
     },
   });
 
+  // custom functions
   const handleAddRow = () => {
     formik.setFieldValue('rows', [
       ...formik.values.rows,
@@ -86,10 +106,10 @@ const EntryTable = () => {
         credit: '',
         debit: '',
         description: '',
-        partyType: 'select',
+        partyType: '',
         party: null,
         costCenter: null,
-        dimensionType: 'Select Dimension',
+        dimensionType: '',
         dimensions: null,
       },
     ]);
@@ -100,6 +120,49 @@ const EntryTable = () => {
     updatedRows.splice(index, 1);
     formik.setFieldValue('rows', updatedRows);
   };
+  const calculateTotals = () => {
+    let totalCredit = 0;
+    let totalDebit = 0;
+
+    formik.values.rows.forEach((row) => {
+      totalCredit += row.credit ? parseFloat(row.credit) : 0;
+      totalDebit += row.debit ? parseFloat(row.debit) : 0;
+    });
+
+    return { totalCredit, totalDebit };
+  };
+
+  const handleCalculateTotals = () => {
+    const { totalCredit, totalDebit } = calculateTotals();
+
+    formik.setFieldValue('totalCredit', totalCredit);
+    formik.setFieldValue('totalDebit', totalDebit);
+
+    const difference = totalCredit - totalDebit;
+
+    if (difference !== 0) {
+      console.log('Warning: Credits and debits do not match!');
+    }
+  };
+
+  // hooks and life cycles
+  useEffect(() => {
+    formik.resetForm();
+  }, [formikMain.values.business_unit_id]);
+  useEffect(() => {
+    handleCalculateTotals();
+  }, [formik.values.rows]);
+
+  useEffect(() => {
+    dispatch(getAllCostCenter());
+    dispatch(
+      getChartOfAccounts({
+        start_point: 0,
+        limit: 100,
+        search: '',
+      })
+    );
+  }, []);
 
   return (
     <>
@@ -144,8 +207,8 @@ const EntryTable = () => {
                         }}
                       >
                         <Autocomplete
-                          options={['Account 1', 'Account 2', 'Account 3']}
-                          getOptionLabel={(option) => option}
+                          options={accountsList}
+                          getOptionLabel={(option) => `${option?.account_code} - ${option?.english_name}`}
                           value={row.account}
                           onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].account`, newValue)}
                           renderInput={(params) => (
@@ -156,7 +219,6 @@ const EntryTable = () => {
                               error={
                                 formik.touched.rows?.[index]?.account && Boolean(formik.errors.rows?.[index]?.account)
                               }
-                              helperText={formik.touched.rows?.[index]?.account && formik.errors.rows?.[index]?.account}
                             />
                           )}
                         />
@@ -166,7 +228,6 @@ const EntryTable = () => {
                       <TableCell width={900} style={{ width: '12.5rem', padding: '.25em' }}>
                         <TextField
                           name={`rows[${index}].credit`}
-                          // label="Credit"
                           variant="outlined"
                           fullWidth
                           size="small"
@@ -175,9 +236,13 @@ const EntryTable = () => {
                             shrink: true,
                           }}
                           value={row.credit}
-                          onChange={(e) => formik.setFieldValue(`rows[${index}].credit`, e.target.value)}
+                          onChange={(e) => {
+                            formik.setFieldValue(`rows[${index}].credit`, e.target.value);
+                            if (formik.values.rows[index].debit !== '') {
+                              formik.setFieldValue(`rows[${index}].debit`, '');
+                            }
+                          }}
                           error={formik.touched.rows?.[index]?.credit && Boolean(formik.errors.rows?.[index]?.credit)}
-                          helperText={formik.touched.rows?.[index]?.credit && formik.errors.rows?.[index]?.credit}
                         />
                       </TableCell>
                     )}
@@ -190,9 +255,13 @@ const EntryTable = () => {
                           size="small"
                           type="number"
                           value={row.debit}
-                          onChange={(e) => formik.setFieldValue(`rows[${index}].debit`, e.target.value)}
+                          onChange={(e) => {
+                            formik.setFieldValue(`rows[${index}].debit`, e.target.value);
+                            if (formik.values.rows[index].credit !== '') {
+                              formik.setFieldValue(`rows[${index}].credit`, '');
+                            }
+                          }}
                           error={formik.touched.rows?.[index]?.debit && Boolean(formik.errors.rows?.[index]?.debit)}
-                          helperText={formik.touched.rows?.[index]?.debit && formik.errors.rows?.[index]?.debit}
                         />
                       </TableCell>
                     )}
@@ -209,9 +278,6 @@ const EntryTable = () => {
                             formik.touched.rows?.[index]?.description &&
                             Boolean(formik.errors.rows?.[index]?.description)
                           }
-                          helperText={
-                            formik.touched.rows?.[index]?.description && formik.errors.rows?.[index]?.description
-                          }
                         />
                       </TableCell>
                     )}
@@ -227,29 +293,44 @@ const EntryTable = () => {
                         >
                           <Select
                             fullWidth
+                            error={
+                              formik.touched.rows?.[index]?.partyType && Boolean(formik.errors.rows?.[index]?.partyType)
+                            }
                             name={`rows[${index}].partyType`}
                             value={row.partyType}
                             onChange={(e) => {
                               formik.setFieldValue(`rows[${index}].partyType`, e.target.value);
+                              if (parties[e.target.value.toLowerCase()].length === 0) {
+                                dispatch(getPartyBySearch({ party: e.target.value }));
+                              }
+                              if (
+                                formik.values.rows[index].party &&
+                                Object.keys(formik.values.rows[index].party).length > 0
+                              ) {
+                                formik.setFieldValue(`rows[${index}].party`, null);
+                              }
                             }}
                             variant="outlined"
                             size="small"
                           >
-                            <MenuItem value="select">Select Option</MenuItem>
-                            <MenuItem value="customer">Customer</MenuItem>
-                            <MenuItem value="vendors">Vendors</MenuItem>
-                            <MenuItem value="employee">Employee</MenuItem>
+                            <MenuItem disabled value="Select Party">
+                              Select Party
+                            </MenuItem>
+                            <MenuItem value="Customer">Customer</MenuItem>
+                            <MenuItem value="Vendors">Vendors</MenuItem>
+                            <MenuItem value="Employee">Employee</MenuItem>
                           </Select>
                         </TableCell>
                         <TableCell
                           style={{
-                            width: '600px',
+                            width: '37.5rem',
                             padding: '.25rem .25rem 0 .25rem',
                           }}
                         >
                           <Autocomplete
-                            options={['Party 1', 'Party 2', 'Party 3']}
-                            getOptionLabel={(option) => option}
+                            options={parties[formik.values.rows[index].partyType.toLowerCase()] || []}
+                            getOptionLabel={(option) => option.customer_code + ' - ' + option.name}
+                            disabled={formik.values.rows[index].partyType === 'Select Party'}
                             value={row.party}
                             onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].party`, newValue)}
                             renderInput={(params) => (
@@ -260,7 +341,6 @@ const EntryTable = () => {
                                 error={
                                   formik.touched.rows?.[index]?.party && Boolean(formik.errors.rows?.[index]?.party)
                                 }
-                                helperText={formik.touched.rows?.[index]?.party && formik.errors.rows?.[index]?.party}
                               />
                             )}
                           />
@@ -275,8 +355,8 @@ const EntryTable = () => {
                         }}
                       >
                         <Autocomplete
-                          options={['Cost Center 1', 'Cost Center 2', 'Cost Center 3']}
-                          getOptionLabel={(option) => option}
+                          options={costCenterList}
+                          getOptionLabel={(option) => `${option?.cost_center_name}`}
                           value={row.costCenter}
                           onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].costCenter`, newValue)}
                           renderInput={(params) => (
@@ -287,9 +367,6 @@ const EntryTable = () => {
                               error={
                                 formik.touched.rows?.[index]?.costCenter &&
                                 Boolean(formik.errors.rows?.[index]?.costCenter)
-                              }
-                              helperText={
-                                formik.touched.rows?.[index]?.costCenter && formik.errors.rows?.[index]?.costCenter
                               }
                             />
                           )}
@@ -305,14 +382,36 @@ const EntryTable = () => {
                           }}
                         >
                           <Select
+                            error={
+                              formik.touched.rows?.[index]?.dimensionType &&
+                              Boolean(formik.errors.rows?.[index]?.dimensionType)
+                            }
                             name={`rows[${index}].dimensionType`}
                             value={row.dimensionType}
-                            onChange={(e) => formik.setFieldValue(`rows[${index}].dimensionType`, e.target.value)}
+                            onChange={(e) => {
+                              formik.setFieldValue(`rows[${index}].dimensionType`, e.target.value);
+                              if (dimensions[e.target.value.toLowerCase()].length === 0) {
+                                dispatch(
+                                  getDimensionBySearch({
+                                    dimensionType: e.target.value,
+                                    search: userData.default_login_business_unit_id,
+                                  })
+                                );
+                              }
+                              if (
+                                formik.values.rows[index].dimensions &&
+                                Object.keys(formik.values.rows[index].dimensions).length > 0
+                              ) {
+                                formik.setFieldValue(`rows[${index}].dimensions`, null);
+                              }
+                            }}
                             variant="outlined"
                             fullWidth
                             size="small"
                           >
-                            <MenuItem value="Select Dimension">Select Dimension</MenuItem>
+                            <MenuItem disabled value="Select Dimension">
+                              Select Dimension
+                            </MenuItem>
                             <MenuItem value="Department">Department</MenuItem>
                             <MenuItem value="Location">Location</MenuItem>
                             <MenuItem value="Project">Project</MenuItem>
@@ -326,9 +425,10 @@ const EntryTable = () => {
                           }}
                         >
                           <Autocomplete
-                            options={['Value 1', 'Value 2', 'Value 3']}
-                            getOptionLabel={(option) => option}
+                            options={dimensions[formik.values.rows[index].dimensionType.toLowerCase()] || []}
+                            getOptionLabel={(option) => option.code + ' - ' + option.name}
                             value={row.dimensions}
+                            disabled={formik.values.rows[index].dimensionType === 'Select Dimension'}
                             onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].dimensions`, newValue)}
                             renderInput={(params) => (
                               <TextField
@@ -338,9 +438,6 @@ const EntryTable = () => {
                                 error={
                                   formik.touched.rows?.[index]?.dimensions &&
                                   Boolean(formik.errors.rows?.[index]?.dimensions)
-                                }
-                                helperText={
-                                  formik.touched.rows?.[index]?.dimensions && formik.errors.rows?.[index]?.dimensions
                                 }
                               />
                             )}
@@ -359,20 +456,58 @@ const EntryTable = () => {
             </Table>
           </TableContainer>
         </Paper>
-        <Button
-          type="button"
-          variant="outlined"
-          color="primary"
-          onClick={handleAddRow}
-          size="small"
-          sx={{ mt: '1rem' }}
-        >
-          <AddIcon sx={{ fontSize: '1.25rem' }} /> Add Row
-        </Button>
-        {/* <Button type="submit" variant="contained" color="primary" size="small">
-        Submit
-      </Button> */}
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end' }}>
+          <Button
+            type="button"
+            variant="outlined"
+            color="primary"
+            onClick={handleAddRow}
+            size="small"
+            sx={{ mt: '1rem' }}
+          >
+            <AddIcon sx={{ fontSize: '1.25rem' }} /> Add Row
+          </Button>
+          <Box display={'flex'}>
+            <Typography variant="body1" fontWeight={'bold'}>
+              Total Credit :{' '}
+              <Chip
+                sx={{
+                  color: 'rgb(17, 141, 87)',
+                  bgColor: 'rgba(34, 197, 94, 0.16)',
+                  borderRadius: '0.3rem',
+                }}
+                label={formik.values.totalCredit.toFixed(2)}
+              />
+            </Typography>
+            <Typography variant="body1" fontWeight={'bold'} ml={3}>
+              Total Debit :{' '}
+              <Chip
+                sx={{
+                  color: 'rgb(17, 141, 87)',
+                  bgColor: 'rgba(34, 197, 94, 0.16)',
+                  borderRadius: '0.3rem',
+                }}
+                label={formik.values.totalDebit.toFixed(2)}
+              />
+            </Typography>
+          </Box>
+        </Box>
+        <Box width={'100%'} display={'flex'}>
+          <Button
+            type="submit"
+            onClick={() => {
+              formikMain.submitForm();
+            }}
+            variant="contained"
+            color="primary"
+            sx={{ mt: '2rem', ml: 'auto' }}
+          >
+            Save Entry
+          </Button>
+        </Box>
       </form>
+
+      {/* column hide show dialog is here */}
       <MuiDialog
         open={open}
         title="Manage Table Columns"
@@ -383,39 +518,69 @@ const EntryTable = () => {
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Account</Typography>
-          <Checkbox value={false} />
+          <Checkbox
+            checked={account}
+            disabled={true}
+            onChange={() => {
+              dispatch(hideShowTableColumns('account'));
+            }}
+          />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Credit</Typography>
-          <Checkbox value={false} defaultChecked />
+          <Checkbox
+            checked={credit}
+            disabled={true}
+            onChange={() => {
+              dispatch(hideShowTableColumns('credit'));
+            }}
+          />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Debit</Typography>
-          <Checkbox defaultChecked />
+          <Checkbox
+            checked={debit}
+            disabled={true}
+            onChange={() => {
+              dispatch(hideShowTableColumns('debit'));
+            }}
+          />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Description</Typography>
-          <Checkbox defaultChecked />
+          <Checkbox
+            checked={description}
+            onChange={() => {
+              dispatch(hideShowTableColumns('description'));
+            }}
+          />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Party Type</Typography>
-          <Checkbox defaultChecked />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Party</Typography>
-          <Checkbox defaultChecked />
+          <Typography>Party Types & parties</Typography>
+          <Checkbox
+            checked={party}
+            onChange={() => {
+              dispatch(hideShowTableColumns('party'));
+            }}
+          />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Cost Center</Typography>
-          <Checkbox defaultChecked />
+          <Checkbox
+            checked={costCenter}
+            onChange={() => {
+              dispatch(hideShowTableColumns('costCenter'));
+            }}
+          />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Dimension Type</Typography>
-          <Checkbox defaultChecked />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Dimension</Typography>
-          <Checkbox defaultChecked />
+          <Typography>Dimension Types & Dimensions</Typography>
+          <Checkbox
+            checked={dimension}
+            onChange={() => {
+              dispatch(hideShowTableColumns('dimension'));
+            }}
+          />
         </Box>
       </MuiDialog>
     </>

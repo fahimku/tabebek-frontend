@@ -13,13 +13,63 @@ const JournalSlice = createSlice({
       party: true,
       dimension: true,
     },
+    costCenterList: [],
+    accountsList: [],
+    parties: {
+      customer: [],
+      vendors: [],
+      employee: [],
+    },
+    dimensions: {
+      department: [],
+      location: [],
+      project: [],
+      employee: [],
+    },
   },
   reducers: {
     hideShowTableColumns(state, action) {
-      state.journals.tableColumns[action.payload] = !state.journals.tableColumns[action.payload]
+      state.tableColumns[action.payload] = !state.tableColumns[action.payload];
     },
   },
-  extraReducers: {},
+  extraReducers: {
+    ['journal/getAllCostCenter/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.costCenterList = data?.data;
+      }
+    },
+    ['journal/chartOfAccounts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.accountsList = data?.data;
+      }
+    },
+    ['journal/GetPartyBySearch/fulfilled']: (
+      state,
+      {
+        payload: { data, status },
+        meta: {
+          arg: { party },
+        },
+      }
+    ) => {
+      if (status === 200) {
+        state.parties[party.toLowerCase()] = data?.data;
+      }
+    },
+    ['journal/getDimensionBySearch/fulfilled']: (
+      state,
+      {
+        payload: { data, status },
+        meta: {
+          arg: { dimensionType },
+        },
+      }
+    ) => {
+      if (status === 200) {
+        state.dimensions[dimensionType.toLowerCase()] = data?.data;
+      }
+    },
+  },
 });
 
 export const { hideShowTableColumns } = JournalSlice.actions;
