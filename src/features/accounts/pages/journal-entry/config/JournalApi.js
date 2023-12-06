@@ -2,7 +2,6 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
-
 export const getAllCostCenter = createAsyncThunk('journal/getAllCostCenter', async () => {
   let result = await AsyncInstance.get(`parent-cost-center`)
     .then((response) => {
@@ -59,3 +58,15 @@ export const addJournal = createAsyncThunk('journal/addJournal', async (body) =>
     });
   return result;
 });
+export const getAllJournals = createAsyncThunk(
+  'journal/getAllJournals',
+  async (body) =>
+    await apiInstance
+      .post(`journal-entry?`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
