@@ -53,7 +53,7 @@ export default function AddEditJournal() {
     <Box>
       <Box marginBottom={4}>
         <TitleWrapper>
-          <GoBack to="accounts/journal-entry" />
+          <GoBack to="/accounts/journal-entry" />
           <HeadTitle>{t('Journal Entry')}</HeadTitle>
         </TitleWrapper>
       </Box>

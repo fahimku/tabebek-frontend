@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const initialState = {
+  journalList: [],
   tableColumns: {
     account: true,
     credit: true,
@@ -35,10 +36,15 @@ const JournalSlice = createSlice({
     },
     resetReduxSlice(state, _) {
       console.log('come here', initialState);
-      state = 'israil';
+      // state = 'israil';
     },
   },
   extraReducers: {
+    ['journal/getAllJournals/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.journalList = data?.data;
+      }
+    },
     ['journal/getAllCostCenter/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.costCenterList = data?.data;
