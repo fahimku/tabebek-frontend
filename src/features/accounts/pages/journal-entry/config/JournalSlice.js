@@ -1,41 +1,52 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
+const initialState = {
+  tableColumns: {
+    account: true,
+    credit: true,
+    description: true,
+    debit: true,
+    party: true,
+    costCenter: false,
+    dimension: false,
+  },
+  costCenterList: [],
+  accountsList: [],
+  parties: {
+    customer: [],
+    vendors: [],
+    employee: [],
+  },
+  dimensions: {
+    department: [],
+    location: [],
+    project: [],
+    employee: [],
+  },
+};
+
 const JournalSlice = createSlice({
   name: 'Journals',
-  initialState: {
-    tableColumns: {
-      account: true,
-      credit: true,
-      description: true,
-      debit: true,
-      costCenter: true,
-      party: true,
-      dimension: true,
-    },
-    costCenterList: [],
-    accountsList: [],
-    parties: {
-      customer: [],
-      vendors: [],
-      employee: [],
-    },
-    dimensions: {
-      department: [],
-      location: [],
-      project: [],
-      employee: [],
-    },
-  },
+  initialState,
   reducers: {
     hideShowTableColumns(state, action) {
       state.tableColumns[action.payload] = !state.tableColumns[action.payload];
+    },
+    resetReduxSlice(state, _) {
+      console.log('come here', initialState);
+      state = 'israil';
     },
   },
   extraReducers: {
     ['journal/getAllCostCenter/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.costCenterList = data?.data;
+      }
+    },
+    ['journal/addJournal/fulfilled']: (state, { payload: { data, status, message } }) => {
+      if (status === 200) {
+        toast.success(message);
       }
     },
     ['journal/chartOfAccounts/fulfilled']: (state, { payload: { data, status } }) => {
@@ -72,6 +83,6 @@ const JournalSlice = createSlice({
   },
 });
 
-export const { hideShowTableColumns } = JournalSlice.actions;
+export const { hideShowTableColumns, resetReduxSlice } = JournalSlice.actions;
 
 export default JournalSlice.reducer;
