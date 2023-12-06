@@ -16,14 +16,15 @@ import { debounceFunc } from 'src/constants/helper';
 const AssignedServices = ({ tabvalue }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
-  const fetchRef = useRef();
+  const fetchRef = useRef(false);
   const { control, watch } = useForm({
     defaultValues: {
       search: '',
     },
   });
+  fetchRef.current = false;
   const { billServicePackagesList, appointmentData } = useSelector((state) => state.AppointmentSlice);
-  // console.log(appointmentData);
+  console.log(fetchRef.current);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -51,7 +52,10 @@ const AssignedServices = ({ tabvalue }) => {
 
   useEffect(() => {
     if (tabvalue === 0) {
-      if (fetchRef.current) return;
+      if (fetchRef.current) {
+        fetchRef.current = false;
+        return;
+      }
       fetchRef.current = true;
       fetchList();
     }

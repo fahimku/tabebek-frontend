@@ -657,6 +657,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             disableClearable={true}
             loading={startTimeLoading}
             list={staffTimeSlotList || []}
+            isOptionEqualToValue={(option, value) => option?.start_time === value?.start_time}
             getOptionLabel={(option) => option?.start_time || appointmentData?.start_time || ''}
             getOptionDisabled={(option) => !option?.status}
             inputValue={startTime || ''}
@@ -671,6 +672,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             name="duration"
             disableClearable={true}
             list={staffdurationList || []}
+            isOptionEqualToValue={(option, value) => option === value}
             getOptionLabel={(option) => option || ''}
             inputValue={staffDuration || appointmentData?.duration}
             onInputChange={(newValue) => setStaffDuration(newValue)}
@@ -686,7 +688,12 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           />
         </Grid>
         <Grid item xs={12} md={4}>
-          <MuiTextField label={t('End Time')} name="end_time" inputValue={appointmentData?.end_time} disabled={true} />
+          <MuiTextField
+            label={t('End Time')}
+            name="end_time"
+            inputValue={appointmentData?.end_time?.slice(0, 5)}
+            disabled={true}
+          />
         </Grid>
         <Grid item xs={12} md={4}>
           <MuiTextField

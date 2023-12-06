@@ -86,7 +86,7 @@ const PatientCard = ({ patientData }) => {
         dispatch(
           handleAppointmentData({
             check: 'subspec',
-            value: data?.sub_speciality_id,
+            value: data?.sub_specialty_id?.id,
           })
         );
 
@@ -105,7 +105,10 @@ const PatientCard = ({ patientData }) => {
         dispatch(
           handleAppointmentData({
             check: 'startTime',
-            value: data?.start_time,
+            value: {
+              start_time: data?.start_time?.start_time?.slice(0, 5),
+              status: false,
+            },
           })
         );
         dispatch(

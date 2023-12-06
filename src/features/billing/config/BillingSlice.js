@@ -678,7 +678,9 @@ const BillingSlice = createSlice({
       var arr = [...state.pendingInvoiceList];
       if (payload.check === 'checked') {
         arr[payload.index].checkbox_status = payload.value;
-        arr[payload.index].checkbox_status = payload.value;
+        state.pendingInvoiceList = arr;
+      } else if (payload.check === 'tablePaidAmt') {
+        arr[payload?.index].total_paid_amount = payload.value;
         state.pendingInvoiceList = arr;
       } else if (payload.check === 'checkedLength') {
         var arr1 = [];

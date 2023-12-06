@@ -48,7 +48,7 @@ const CreateCashInvoice = () => {
     sp_2: '',
     sp_2_amt: '',
   });
-  // console.log(receiptAmt);
+  console.log(invoiceDataObj);
 
   useEffect(() => {
     if (fetchRef.current) return;

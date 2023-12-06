@@ -64,7 +64,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           dispatch(GetCodeAndComplaints(data?.id));
           const index = createAptStaffList.findIndex((i) => i.id === data?.staff_id?.id);
           const docObj = createAptStaffList[index];
-          // console.log(data);
+          console.log(data);
 
           dispatch(
             handleAppointmentData({
@@ -93,7 +93,10 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           dispatch(
             handleAppointmentData({
               check: 'startTime',
-              value: data?.start_time?.start_time?.slice(0, 5),
+              value: {
+                start_time: data?.start_time?.start_time?.slice(0, 5),
+                status: false,
+              },
             })
           );
           dispatch(

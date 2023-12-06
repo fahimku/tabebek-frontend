@@ -451,6 +451,7 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
               <MuiSubmitBtn
                 type="button"
                 variant="contained"
+                width="9rem"
                 text="Save as approve"
                 onClick={() => handleReceiptApprove()}
               />
@@ -459,6 +460,7 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
                 <MuiSubmitBtn
                   type="submit"
                   variant="contained"
+                  width="9rem"
                   disabled={!watch('patient_id')?.id}
                   text="save as draft"
                 />

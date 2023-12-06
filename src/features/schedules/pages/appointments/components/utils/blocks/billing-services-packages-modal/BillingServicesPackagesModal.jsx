@@ -6,8 +6,15 @@ import AllServices from './AllServices';
 import AllPackages from './AllPackages';
 import AssignedServices from './AssignedServices';
 import AssignedPackages from './AssignedPackages';
+import { useSelector } from 'react-redux';
 
 const BillingServicesPackagesModal = ({ open, close }) => {
+  const { billServicePackagesList } = useSelector((state) => state.AppointmentSlice);
+  const isAllow =
+    billServicePackagesList?.data?.length !== 0 &&
+    (billServicePackagesList?.allow_service || billServicePackagesList?.allow_package);
+  const isData = billServicePackagesList?.data?.length !== 0;
+
   const [tabvalue, setTabValue] = useState(0);
 
   const handleChange = (_, newValue) => {
@@ -20,23 +27,31 @@ const BillingServicesPackagesModal = ({ open, close }) => {
         <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">
           <Tab label="assigned services" {...a11yProps(0)} />
           <Tab label="assigned packages" {...a11yProps(1)} />
-          <Tab label="services" {...a11yProps(2)} />
-          <Tab label="packages" {...a11yProps(3)} />
+          {billServicePackagesList?.allow_service && <Tab label="services" {...a11yProps(2)} />}
+          {billServicePackagesList?.allow_package && <Tab label="packages" {...a11yProps(3)} />}
         </Tabs>
       </Box>
 
+      {/* {isData && ( */}
       <TabPanel value={tabvalue} index={0}>
         <AssignedServices tabvalue={tabvalue} />
       </TabPanel>
+      {/* )} */}
+      {/* {isData && ( */}
       <TabPanel value={tabvalue} index={1}>
         <AssignedPackages tabvalue={tabvalue} />
       </TabPanel>
-      <TabPanel value={tabvalue} index={2}>
-        <AllServices tabvalue={tabvalue} />
-      </TabPanel>
-      <TabPanel value={tabvalue} index={3}>
-        <AllPackages tabvalue={tabvalue} />
-      </TabPanel>
+      {/* )} */}
+      {billServicePackagesList?.allow_service && (
+        <TabPanel value={tabvalue} index={2}>
+          <AllServices tabvalue={tabvalue} />
+        </TabPanel>
+      )}
+      {billServicePackagesList?.allow_package && (
+        <TabPanel value={tabvalue} index={3}>
+          <AllPackages tabvalue={tabvalue} />
+        </TabPanel>
+      )}
     </MuiSideModal>
   );
 };

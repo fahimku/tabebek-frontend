@@ -47,6 +47,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PatientViewOnReceipt from '../PatientViewOnReceipt';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { paymentMethodsList } from 'src/services/shared/SharedObjects';
+import { TableTextField } from 'src/features/Inventory/styles';
 
 const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
   const dispatch = useDispatch();
@@ -269,7 +270,7 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
     } else {
       x = y >= 0 ? y : 0;
     }
-    setValue('receipt_amount', x);
+    setValue('receipt_amount', newValue);
     if (watch('payment_method') === 'Split Payment') {
       setValue('payment_method', '');
       setValue('sp_1', '');
@@ -282,7 +283,7 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
     dispatch(
       handleReceiptCalculations({
         check: 'paidamount',
-        paidAmount: x,
+        paidAmount: newValue,
         creditAmount: watch('use_credit'),
       })
     );
@@ -363,7 +364,7 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
   const handleAddUpdateReceipt = (data) => {
     var newArr = [];
     pendingInvoiceList?.map((item) => {
-      if (item?.checkbox_status && item?.paid_amount > 0) {
+      if (item?.checkbox_status && (item?.paid_amount > 0 || item?.advance_amount > 0)) {
         newArr.push({
           cash_invoice_id: item?.cash_invoice_id,
           brach_invoice_id: item?.brach_invoice_id,
@@ -375,6 +376,8 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
         });
       }
     });
+    var totalAmt = Number(watch('receipt_amount')) + Number(watch('use_credit'));
+    console.log(totalAmt, isLoop);
 
     const body = {
       id,
@@ -400,17 +403,19 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
         comment: watch('receiptComment') || '',
         activity_log: [],
         allocated_amount: '',
-        unallocated_amount: '',
+        unallocated_amount: totalAmt > isLoop ? totalAmt - isLoop : 0,
       },
     };
 
-    var totalAmt = Number(watch('receipt_amount')) + Number(watch('use_credit'));
-
     if (totalAmt <= 0) toast.warn('Please add some amount from use credit or receipt amount.');
     else if (pendingInvoiceCheckedLength?.length === 0) toast.warn('Please select at least one service.');
-    else if (totalAmt > isLoop) toast.warn('Please adjust your receipt amount.');
-    else if (!watch('payment_method')) toast.warn('Select payment method.');
-    else if (watch('payment_method') !== 'Cash' && !watch('payment_transaction_id'))
+    // else if (totalAmt > isLoop) toast.warn('Please adjust your receipt amount.');
+    else if (!watch('payment_method') && Number(watch('receipt_amount')) !== 0) toast.warn('Select payment method.');
+    else if (
+      watch('payment_method') !== 'Cash' &&
+      !watch('payment_transaction_id') &&
+      Number(watch('receipt_amount')) !== 0
+    )
       toast.warn('Please add payment reference.');
     else if (id) {
       dispatch(ReceiptDraft(body))
@@ -492,6 +497,41 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
   const handlePaymentType = (newValue) => {
     handleChangeToDraftStatus();
     if (newValue === 'Split Payment') setShowSplitModal(true);
+  };
+
+  const handleTablePaidAmount = (e, index, item) => {
+    const val = parseFloat(e.target.value) || 0;
+    const pendingAmt = parseFloat(item?.pending_amount);
+    const receiptAmt = parseFloat(watch('receipt_amount'));
+    const advanceAmt = parseFloat(watch('use_credit'));
+
+    if (val <= pendingAmt) {
+      dispatch(
+        handleReceiptCalculations({
+          check: 'tablePaidAmt',
+          index,
+          value: val,
+        })
+      );
+      var allocatedSum = 0;
+      pendingInvoiceList?.forEach((i, index1) => {
+        var amt = index === index1 ? val : parseFloat(i?.total_paid_amount);
+        allocatedSum = allocatedSum + amt;
+      });
+      if (allocatedSum > receiptAmt) {
+        if (advanceAmt > 0 && allocatedSum > advanceAmt) {
+          if (allocatedSum - advanceAmt < advanceAmt) {
+            setValue('use_credit', getFixedAmount(advanceAmt - (allocatedSum - advanceAmt)));
+          } else {
+            setValue('receipt_amount', getFixedAmount(allocatedSum - advanceAmt));
+          }
+        } else {
+          setValue('receipt_amount', getFixedAmount(allocatedSum));
+        }
+      }
+    } else {
+      toast.warn('please add less than Outstanding Amount.');
+    }
   };
 
   const selectAllCheckBox = (
@@ -706,7 +746,15 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
                     <TableCell>{item?.net_amount}</TableCell>
                     <TableCell>{item?.pending_amount}</TableCell>
                     {/* <TableCell>{item?.draft_amount}</TableCell> */}
-                    <TableCell>{getFixedAmount(item?.total_paid_amount)}</TableCell>
+                    {/* <TableCell>{getFixedAmount(item?.total_paid_amount)}</TableCell> */}
+                    <TableCell>
+                      <TableTextField
+                        size="small"
+                        type="number"
+                        value={item?.total_paid_amount}
+                        onChange={(e) => handleTablePaidAmount(e, index, item)}
+                      />
+                    </TableCell>
                   </TableRow>
                 );
               })}
