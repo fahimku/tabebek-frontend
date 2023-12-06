@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useSelector, useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 import {
   TableContainer,
   Table,
@@ -27,13 +28,21 @@ import SettingsIcon from '@mui/icons-material/Settings';
 
 // functions and helpers importing
 import { accountTableStyle } from 'src/features/accounts/styles';
-import { hideShowTableColumns } from '../config/JournalSlice';
-import { getAllCostCenter, getChartOfAccounts, getPartyBySearch, getDimensionBySearch } from '../config/JournalApi';
+import { hideShowTableColumns, resetReduxSlice } from '../config/JournalSlice';
+import {
+  getAllCostCenter,
+  addJournal,
+  getChartOfAccounts,
+  getPartyBySearch,
+  getDimensionBySearch,
+} from '../config/JournalApi';
 
 // custom component importing
 import MuiDialog from 'src/components/form/MuiDialog';
 const EntryTable = ({ formikMain }) => {
   const [open, setOpen] = useState(false);
+  const [isClosePage, setIsClosePage] = useState(false);
+
   const {
     tableColumns: { account, credit, description, debit, costCenter, party, dimension },
     accountsList,
@@ -41,9 +50,8 @@ const EntryTable = ({ formikMain }) => {
     parties,
     dimensions,
   } = useSelector((state) => state.JournalSlice);
-
-  const { userData } = useSelector((state) => state.AuthSlice);
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const validationSchema = Yup.object({
     rows: Yup.array().of(
@@ -53,18 +61,35 @@ const EntryTable = ({ formikMain }) => {
           .typeError('Credit must be a number')
           .positive('Credit must be positive')
           .max(999999.99, 'Credit must be less than 999999.99')
-          .required('Credit is required'), // Updated to make credit required
+          .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
+            const debit = this.parent.debit;
+
+            if (debit === undefined || debit === '') {
+              return value !== undefined && value !== '';
+            }
+
+            return true;
+          }),
         debit: Yup.number()
           .typeError('Debit must be a number')
           .positive('Debit must be positive')
           .max(999999.99, 'Debit must be less than 999999.99')
-          .required('Debit is required'), // Updated to make debit required
-        description: Yup.string().required('Description is required'),
-        partyType: Yup.string().required('Party Type is required'),
-        party: Yup.object().required('Party is required'),
-        costCenter: Yup.object().required('Cost Center is required'),
-        dimensionType: Yup.string().required('Day Mention Type is required'),
-        dimensions: Yup.object().required('Day Mention Value is required'),
+          .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
+            const credit = this.parent.credit;
+
+            if (credit === undefined || credit === '') {
+              return value !== undefined && value !== '';
+            }
+
+            return true;
+          }),
+        description: Yup.string(),
+        partyType: Yup.string(),
+        party: Yup.object(),
+        costCenter: Yup.object(),
+        dimensionType: Yup.string(),
+        comment: Yup.string(),
+        dimensions: Yup.object(),
       })
     ),
   });
@@ -84,16 +109,49 @@ const EntryTable = ({ formikMain }) => {
           dimensions: null,
         },
       ],
-      totalCredit: 0, // Initial value for totalCredit
-      totalDebit: 0, // Initial value for totalDebit
+      totalCredit: 0,
+      totalDebit: 0,
+      comment: '',
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
+      console.log('come here');
       if (formikMain.isValid) {
-        // Handle form submission
-        // console.log(values);
+        const obj = {
+          business_unit_id: formikMain.values.business_unit_id.id,
+          posting_date: formikMain.values.create_date,
+          reference_number: formikMain.values.reference_number,
+          remark: formikMain.values.remark,
+          debit: values.totalDebit,
+          credit: values.totalDebit,
+          difference: 0,
+          comment: values.comment,
+          items: values.rows.map((itm) => {
+            return {
+              account_id: itm.account.id,
+              debit: itm.debit,
+              credit: itm.credit,
+              description: itm.description,
+              party_type: itm.partyType,
+              party_id: itm.party.id,
+              cost_center_id: itm.costCenter.id,
+              dimension_type: itm.dimensionType,
+              dimension_id: itm.dimensions.id,
+            };
+          }),
+        };
+
+        dispatch(addJournal(obj))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              if (isClosePage) {
+                navigate('/accounts/journal-entry/');
+              }
+              resetForm();
+            }
+          });
       }
-      // Handle form submission
     },
   });
 
@@ -106,7 +164,7 @@ const EntryTable = ({ formikMain }) => {
         credit: '',
         debit: '',
         description: '',
-        partyType: '',
+        partyType: 'Select Party',
         party: null,
         costCenter: null,
         dimensionType: '',
@@ -148,6 +206,7 @@ const EntryTable = ({ formikMain }) => {
   // hooks and life cycles
   useEffect(() => {
     formik.resetForm();
+    dispatch(resetReduxSlice());
   }, [formikMain.values.business_unit_id]);
   useEffect(() => {
     handleCalculateTotals();
@@ -224,6 +283,26 @@ const EntryTable = ({ formikMain }) => {
                         />
                       </TableCell>
                     )}
+                    {debit && (
+                      <TableCell style={{ width: '12.5rem', padding: '.25em' }}>
+                        <TextField
+                          name={`rows[${index}].debit`}
+                          variant="outlined"
+                          fullWidth
+                          size="small"
+                          type="number"
+                          value={row.debit}
+                          sx={{ direction: 'rtl' }}
+                          onChange={(e) => {
+                            formik.setFieldValue(`rows[${index}].debit`, e.target.value);
+                            if (formik.values.rows[index].credit !== '') {
+                              formik.setFieldValue(`rows[${index}].credit`, '');
+                            }
+                          }}
+                          error={formik.touched.rows?.[index]?.debit && Boolean(formik.errors.rows?.[index]?.debit)}
+                        />
+                      </TableCell>
+                    )}
                     {credit && (
                       <TableCell width={900} style={{ width: '12.5rem', padding: '.25em' }}>
                         <TextField
@@ -232,6 +311,7 @@ const EntryTable = ({ formikMain }) => {
                           fullWidth
                           size="small"
                           type="number"
+                          sx={{ direction: 'rtl' }}
                           InputLabelProps={{
                             shrink: true,
                           }}
@@ -246,25 +326,7 @@ const EntryTable = ({ formikMain }) => {
                         />
                       </TableCell>
                     )}
-                    {debit && (
-                      <TableCell style={{ width: '12.5rem', padding: '.25em' }}>
-                        <TextField
-                          name={`rows[${index}].debit`}
-                          variant="outlined"
-                          fullWidth
-                          size="small"
-                          type="number"
-                          value={row.debit}
-                          onChange={(e) => {
-                            formik.setFieldValue(`rows[${index}].debit`, e.target.value);
-                            if (formik.values.rows[index].credit !== '') {
-                              formik.setFieldValue(`rows[${index}].credit`, '');
-                            }
-                          }}
-                          error={formik.touched.rows?.[index]?.debit && Boolean(formik.errors.rows?.[index]?.debit)}
-                        />
-                      </TableCell>
-                    )}
+
                     {description && (
                       <TableCell style={{ width: '600px', padding: '.25em' }}>
                         <TextField
@@ -333,16 +395,7 @@ const EntryTable = ({ formikMain }) => {
                             disabled={formik.values.rows[index].partyType === 'Select Party'}
                             value={row.party}
                             onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].party`, newValue)}
-                            renderInput={(params) => (
-                              <TextField
-                                {...params}
-                                variant="outlined"
-                                size="small"
-                                error={
-                                  formik.touched.rows?.[index]?.party && Boolean(formik.errors.rows?.[index]?.party)
-                                }
-                              />
-                            )}
+                            renderInput={(params) => <TextField {...params} variant="outlined" size="small" />}
                           />
                         </TableCell>
                       </>
@@ -394,7 +447,7 @@ const EntryTable = ({ formikMain }) => {
                                 dispatch(
                                   getDimensionBySearch({
                                     dimensionType: e.target.value,
-                                    search: userData.default_login_business_unit_id,
+                                    search: formikMain.values.business_unit_id.id,
                                   })
                                 );
                               }
@@ -492,7 +545,36 @@ const EntryTable = ({ formikMain }) => {
             </Typography>
           </Box>
         </Box>
+        <Box mt={4}>
+          <TextField
+            name={'comment'}
+            label="Add Comment"
+            variant="outlined"
+            fullWidth
+            size="small"
+            type="text"
+            multiline
+            rows={3}
+            InputLabelProps={{
+              shrink: true,
+            }}
+            value={formik.values.comment}
+            onChange={formik.handleChange}
+          />
+        </Box>
         <Box width={'100%'} display={'flex'}>
+          <Button
+            type="submit"
+            onClick={() => {
+              setIsClosePage(true);
+              formikMain.submitForm();
+            }}
+            variant="outlined"
+            color="primary"
+            sx={{ mt: '2rem', ml: 'auto' }}
+          >
+            Draft Entry & Close
+          </Button>
           <Button
             type="submit"
             onClick={() => {
@@ -500,9 +582,9 @@ const EntryTable = ({ formikMain }) => {
             }}
             variant="contained"
             color="primary"
-            sx={{ mt: '2rem', ml: 'auto' }}
+            sx={{ mt: '2rem', ml: '1rem' }}
           >
-            Save Entry
+            Draft Entry
           </Button>
         </Box>
       </form>
