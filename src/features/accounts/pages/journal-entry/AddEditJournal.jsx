@@ -4,33 +4,32 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useSelector } from 'react-redux';
 import { Grid, TextField, Box, Button, Accordion, Typography, Autocomplete } from '@mui/material';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
+import CircularProgress from '@mui/material/CircularProgress';
+import EntryTable from './pages/EntryTable';
 
 // other imports
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-
-// custom components
 import GoBack from 'src/components/ui/GoBack';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
-// import SummarySection from './SummarySection';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { moveForwardStyle } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
-import { getDateFormate, getToday } from 'src/constants/helper';
-import EntryTable from './pages/EntryTable';
+import { useEffect } from 'react';
 
 export default function AddEditJournal() {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const validationSchema = Yup.object({
-    create_date: Yup.date().required('Date is required'),
-    business_unit_id: Yup.object().required('Business Unit is required'),
+    create_date: Yup.date(),
+    business_unit_id: Yup.object(),
     reference_number: Yup.string().required('Reference Number is required'),
     journal_number: Yup.string().required('Journal Number is required'),
     remark: Yup.string(),
     receiptComment: Yup.string(),
   });
+
   const formik = useFormik({
     initialValues: {
-      create_date: null,
+      create_date: new Date(),
       business_unit_id: null,
       reference_number: '',
       journal_number: '',
@@ -39,10 +38,17 @@ export default function AddEditJournal() {
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
-      // Handle your form submission here
-      console.log(values);
+      
     },
   });
+
+  useEffect(() => {
+    formik.setFieldValue(
+      'business_unit_id',
+      (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
+    );
+  }, [logedinBusinessunitList]);
+
   return (
     <Box>
       <Box marginBottom={4}>
@@ -53,66 +59,47 @@ export default function AddEditJournal() {
       </Box>
 
       <Box sx={boxWrapper}>
-        <form onSubmit={formik.handleSubmit}>
-          <Grid noValidate container marginTop spacing={2} component="form">
+        <form
+          noValidate
+          onSubmit={(e) => {
+            e.preventDefault();
+            formik.handleSubmit(e);
+          }}
+        >
+          <Grid container marginTop spacing={2}>
             <Grid item xs={12} md={4}>
-              {/* <LocalizationProvider dateAdapter={AdapterDateFns}>
+              <LocalizationProvider dateAdapter={AdapterDateFns}>
                 <DesktopDatePicker
                   label={t('Date')}
-                  name={formik.values.create_date}
-                  inputFormat={'dd-MM-yyyy'}
+                  name="create_date"
+                  inputFormat="dd-MM-yyyy"
                   views={['year', 'month', 'day']}
                   value={formik.values.create_date}
-                  onChange={(newValue) => {
-                    
-                  }}
+                  onChange={(newValue) => formik.setFieldValue('create_date', newValue)}
                   sx={{
                     '& .css-7w1q46-MuiSvgIcon-root': {
+                      // transform: "rotate(180deg)",
                       transform: 'scaleX(-1) !important',
                     },
                   }}
                   renderInput={(params) => (
                     <TextField
+                      {...params}
+                      variant="outlined"
                       fullWidth
                       size="small"
-                      onKeyDown={(e) => e.preventDefault()}
-                      
+                      InputLabelProps={{ shrink: true }}
                     />
                   )}
                 />
-              </LocalizationProvider> */}
-              <MuiDatePicker
-                name="create_date"
-                label={t('Date')}
-                inputFormat="dd-MM-yyyy"
-                // control={formik.control}
-                rules={{
-                  required: false,
-                }}
-                changehandler={(newValue) => {
-                  console.log('helo israil ', newValue);
-                  formik.setFieldValue('create_date', newValue);
-                }}
-                // {...formik.getFieldProps('create_date')}
-              />
+              </LocalizationProvider>
             </Grid>
             <Grid item xs={12} md={4}>
-              {/* <MuiAutoComplete
-                name="business_unit_id"
-                placeholder="Business Unit"
-                control={formik.control}
-                value={formik.values.business_unit_id}
-                list={logedinBusinessunitList}
-                getOptionLabel={(option) => option.name || ''}
-                changehandler={(newValue) => formik.setFieldValue('business_unit_id', newValue)}
-                rules={{
-                  required: true,
-                }}
-              /> */}
               <Autocomplete
                 id="business_unit_id"
                 name="business_unit_id"
                 size={'small'}
+                disableClearable={true}
                 options={logedinBusinessunitList}
                 getOptionLabel={(option) => option.name}
                 value={formik.values.business_unit_id}
@@ -121,12 +108,10 @@ export default function AddEditJournal() {
                   <TextField
                     {...params}
                     label="Business Unit"
-                    // placeholder="Business Unit"
                     variant="outlined"
                     InputLabelProps={{
                       shrink: true,
                     }}
-                    error={formik.touched.business_unit_id}
                   />
                 )}
               />
@@ -144,20 +129,8 @@ export default function AddEditJournal() {
                 id="reference_number"
                 name="reference_number"
                 onChange={formik.handleChange}
-                error={formik.touched.reference_number}
+                error={formik.touched.reference_number && Boolean(formik.errors.reference_number)}
               />
-              {/* <MuiTextField
-                name="reference_number"
-                label="Reference Number"
-                isRequired={true}
-                // control={formik.control}
-                changehandler={(newValue) => {
-                  formik.setFieldValue('reference_number', newValue);
-                }}
-                rules={{
-                  required: true,
-                }}
-              /> */}
             </Grid>
             <Grid item xs={12} md={4}>
               <TextField
@@ -172,7 +145,7 @@ export default function AddEditJournal() {
                 id="journal_number"
                 name="journal_number"
                 onChange={formik.handleChange}
-                error={formik.touched.journal_number}
+                error={formik.touched.journal_number && Boolean(formik.errors.journal_number)}
               />
             </Grid>
             <Grid item xs={12} md={4}>
@@ -188,86 +161,23 @@ export default function AddEditJournal() {
                 id="remark"
                 name="remark"
                 onChange={formik.handleChange}
-                error={formik.touched.remark}
               />
             </Grid>
-            {/* <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="remark"
-              label={t('Remark')}
-              isRequired={false}
-              control={control}
-              changehandler={() => {
-                dispatch(handleStatus(true));
-              }}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={12}>
-            <JournalEntryTable />
-          </Grid>
-          <SummarySection /> */}
-
-            {/* <Grid item xs={12} align="right">
-            {!changeStatus ? (
-              <Button
-                variant="contained"
-                type="button"
-                id="move_forward"
-                size="medium"
-                sx={moveForwardStyle}
-                onClick={() => {
-                  handleApprove();
-                }}
-              >
-                save as Approve
+            {/* Add other form fields as needed */}
+            {/* <Grid item xs={12} md={12}>
+              <Button type="submit" variant="contained">
+                Submit
               </Button>
-            ) : (
-              changeStatus && (
-                <Button
-                  variant="contained"
-                  type="submit"
-                  id="move_forward"
-                  size="medium"
-                  sx={moveForwardStyle}
-                  onClick={() => {
-                    // handleInvoiceUpdate();
-                    // handleUpdate();
-                  }}
-                >
-                  save as Draft
-                </Button>
-              )
-            )}
-          </Grid>
-          <Grid item xs={12}>
-            <Accordion>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-                <Typography>Comments & Logs</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <MuiTextField
-                  name="receiptComment"
-                  label={t('Comment')}
-                  rows={3}
-                  multiline={true}
-                  changehandler={(newValue) => {
-                    // handleChangeToDraftStatus();
-                    // setValue('comments', newValue);
-                    dispatch(handleStatus(true));
-                    setComments(newValue);
-                  }}
-                />
-                <JournalEntryActivityLogs />
-              </AccordionDetails>
-            </Accordion>
-          </Grid> */}
+            </Grid> */}
           </Grid>
         </form>
-
-        <EntryTable />
+        {formik.values.business_unit_id ? (
+          <EntryTable formikMain={formik} />
+        ) : (
+          <Box sx={{ display: 'flex', height: '200px' }}>
+            <CircularProgress sx={{ m: 'auto' }} />
+          </Box>
+        )}
       </Box>
     </Box>
   );
