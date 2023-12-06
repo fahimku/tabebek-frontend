@@ -1,11 +1,10 @@
 import { Grid } from '@mui/material';
-import React, { useEffect } from 'react';
+import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { AptconsentForms } from '../../config/AppointmentApi';
 import { useCallback } from 'react';
-// import { generateUniqueId } from 'src/utils/uniqueIds';
+import AptConsentFormAction from './blocks/apt-consent-forms/AptConsentFormAction';
 
 const SaveConsentForms = () => {
   const dispatch = useDispatch();
@@ -18,9 +17,6 @@ const SaveConsentForms = () => {
       desc: contentData?.description,
     };
   }, []);
-
-//   const uniqueId = generateUniqueId();
-//   console.log(uniqueId);
 
   const tableColums = [
     {
@@ -35,6 +31,12 @@ const SaveConsentForms = () => {
       sortable: false,
       omit: false,
       selector: (row) => handleContent(row?.content)?.desc,
+    },
+    {
+      name: 'Action',
+      cell: (row) => <AptConsentFormAction size="small" row={row} />,
+      allowOverflow: true,
+      button: true,
     },
   ];
 
@@ -70,45 +72,3 @@ const SaveConsentForms = () => {
 };
 
 export default SaveConsentForms;
-
-const invoiceTitles = [
-  'Sr. no.',
-  'Invoice no.',
-  'date',
-  'Insurance/Creditor',
-  'Doctor Name',
-  'Invoice Type',
-  'Net Amt.',
-  'Pending Amt',
-  'action',
-];
-// {aptInvoicesList?.total_rows !== 0 ? (
-//     <>
-//       <MuiTable headlist={invoiceTitles}>
-//         {aptInvoicesList?.data?.map((item, index) => (
-//           <TableRow key={item?.id}>
-//             <TableCell>{index + 1}</TableCell>
-//             <TableCell>{item?.invoice_id}</TableCell>
-//             <TableCell>{item?.invoice_date}</TableCell>
-//             <TableCell>{item?.insurance_creditor_name}</TableCell>
-//             <TableCell>{item?.doctor_name}</TableCell>
-//             <TableCell>{item?.invoice_type}</TableCell>
-//             <TableCell>{item?.net_amount}</TableCell>
-//             <TableCell>{item?.pending_amount}</TableCell>
-//             <TableCell align="center">
-//               <IconButton
-//                 onClick={(event) => {
-//                   setSelectedItem(item);
-//                   setMenu1(event.currentTarget);
-//                 }}
-//               >
-//                 <MoreVertIcon />
-//               </IconButton>
-//             </TableCell>
-//           </TableRow>
-//         ))}
-//       </MuiTable>
-//     </>
-//   ) : (
-//     <NoData value={t('invoices')} />
-//   )}

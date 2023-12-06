@@ -24,7 +24,6 @@ const AssignedServices = ({ tabvalue }) => {
   });
   fetchRef.current = false;
   const { billServicePackagesList, appointmentData } = useSelector((state) => state.AppointmentSlice);
-  console.log(fetchRef.current);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -84,7 +83,6 @@ const AssignedServices = ({ tabvalue }) => {
   };
 
   const handleAdd = (item) => {
-    console.log('ass service', item);
     dispatch(
       handleBillPackageService({
         check: 'add',

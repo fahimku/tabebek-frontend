@@ -6,7 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import { useNavigate } from 'react-router-dom';
 import ServiceOrderView from './ServiceOrderView';
-import { SingleAptConsentForms } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
+// import { SingleAptConsentForms } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 
 const ServiceOrderTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -26,18 +26,18 @@ const ServiceOrderTableAction = ({ row, fetchList }) => {
   };
 
   const handleConsents = () => {
-    dispatch(SingleAptConsentForms(row?.appointment_id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          navigate('/appointment', {
-            state: {
-              isApptFromPatientEdit: true,
-              apptId: row?.appointment_id,
-            },
-          });
-        }
-      });
+    // dispatch(SingleAptConsentForms(row?.appointment_id))
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data?.success) {
+    //       navigate('/appointment', {
+    //         state: {
+    //           isApptFromPatientEdit: true,
+    //           apptId: row?.appointment_id,
+    //         },
+    //       });
+    //     }
+    //   });
   };
 
   return (

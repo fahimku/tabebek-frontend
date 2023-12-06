@@ -45,6 +45,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     aptFilters,
     subspecialitiesWithIdList,
     aptSpecialitiesList,
+    aptUniqueId,
+    aptconsentsList,
   } = useSelector((state) => state.AppointmentSlice);
   const { randomCode } = useSelector((state) => state.SharedSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -321,6 +323,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     data1.billing = singlePackageServicesList;
     data1.visit_id = singleAppointment?.visit_id;
     data1.request_id = tempAptData?.id;
+    data1.appointment_unique_id = aptUniqueId;
+    data1.consent_form_service = aptconsentsList;
 
     const body = {
       id: singleAppointment?.id,

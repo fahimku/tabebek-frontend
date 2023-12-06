@@ -24,14 +24,14 @@ import { handleTempMrnCode } from '../../temporary-appointments/config/Temporary
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SaveConsentForms from './utils/SaveConsentForms';
+import { generateUniqueId } from 'src/utils/uniqueIds';
 
 const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAptData }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { isCreateAppointment, appointmentData, singlePackageServicesList, singleAppointment } = useSelector(
-    (state) => state.AppointmentSlice
-  );
+  const { isCreateAppointment, appointmentData, singlePackageServicesList, singleAppointment, aptUniqueId } =
+    useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment, appointment_invoice, appointment_receipt } = roleHasPermissionList;
 
@@ -110,23 +110,30 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
   };
 
   const handleConsentForms = (newValue) => {
-    const newArr = singlePackageServicesList?.map((item) => {
-      return {
-        id: item?.id,
-        service_id: item?.service_id,
-        type: item?.type,
-      };
-    });
-    const body = {
-      services: newArr,
-    };
-    dispatch(AptconsentForms(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setValue(newValue);
-        }
+    if (singlePackageServicesList?.length !== 0) {
+      const newArr = singlePackageServicesList?.map((item) => {
+        return {
+          id: item?.id,
+          service_id: item?.service_id,
+          type: item?.type,
+          signed_status: false,
+        };
       });
+      const body = {
+        services: newArr,
+        unique_id: aptUniqueId,
+        patient_id: appointmentData?.patient_id?.id,
+      };
+      dispatch(AptconsentForms(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setValue(newValue);
+          }
+        });
+    } else {
+      setValue(newValue);
+    }
   };
 
   const handleClose = () => {

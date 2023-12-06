@@ -28,9 +28,12 @@ export default createTheme({
       // light: '#F44336',
     },
     gray: {
-      main: '#707070',
-      dark: '#146F62',
-      light: '#A2CBF4',
+      lighter: '#f3f3f3',
+      light: '#dcdcdc',
+      main: '#999999',
+      dark: '#707070',
+      darker: '#3e3e3e',
+      contrastText: '#fff',
     },
     common: {
       black: '#000',
