@@ -104,12 +104,15 @@ const JournalEntryMain = () => {
           />
         </Wrapper>
       </TitleWrapper>
-      <EntryListTable
-        totalRows={totalRows}
-        setRowsPerPage={setRowsPerPage}
-        handlePageChange={handlePageChange}
-        handlePerRowsChange={handlePerRowsChange}
-      />
+      <Box sx={{ mt: '1.5rem' }}>
+        <EntryListTable
+          totalRows={totalRows}
+          setRowsPerPage={setRowsPerPage}
+          handlePageChange={handlePageChange}
+          handlePerRowsChange={handlePerRowsChange}
+          fetchList={fetchList}
+        />
+      </Box>
     </>
   );
 };

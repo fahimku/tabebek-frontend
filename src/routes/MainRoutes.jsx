@@ -546,7 +546,8 @@ const MainRoutes = () => {
             <Route path="accounts-settings" element={<AccountSettings />} />
             <Route path="dimentions" element={<DimentionsIndex />} />
             <Route path="journal-entry" element={<JournalEntryMain />} />
-            <Route path="journal-entry/add" element={<AddEditJournal />} />
+            <Route path="journal-entry/add" element={<AddEditJournal isAdd={true} />} />
+            <Route path="journal-entry/:id" element={<AddEditJournal isAdd={false} />} />
           </Route>
 
           {/* tabebek setting */}
