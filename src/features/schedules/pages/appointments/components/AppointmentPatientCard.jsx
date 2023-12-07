@@ -7,6 +7,7 @@ import {
   handleAppointmentData,
   handleAptBillingList,
   handleAptTimeList,
+  handleAptUniqueId,
   openCreateAppointment,
 } from '../config/AppointmentSlice';
 import { useDispatch, useSelector } from 'react-redux';

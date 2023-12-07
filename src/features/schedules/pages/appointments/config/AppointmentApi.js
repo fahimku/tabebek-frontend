@@ -422,3 +422,10 @@ export const SaveSignatureConsent = createAsyncThunk('appointment/SaveSignatureC
     .then((response) => response)
     .catch((error) => error.response);
 });
+
+export const SendConsentMailSms = createAsyncThunk('appointment/SendConsentMailSms', async (body) => {
+  return await apiInstance
+    .post(`send-consent-form/${body?.id}`, body?.obj)
+    .then((response) => response)
+    .catch((error) => error.response);
+});

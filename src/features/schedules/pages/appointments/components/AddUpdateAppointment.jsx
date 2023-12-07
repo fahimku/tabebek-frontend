@@ -110,30 +110,30 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
   };
 
   const handleConsentForms = (newValue) => {
-    if (singlePackageServicesList?.length !== 0) {
-      const newArr = singlePackageServicesList?.map((item) => {
-        return {
-          id: item?.id,
-          service_id: item?.service_id,
-          type: item?.type,
-          signed_status: false,
-        };
-      });
-      const body = {
-        services: newArr,
-        unique_id: aptUniqueId,
-        patient_id: appointmentData?.patient_id?.id,
+    // if (singlePackageServicesList?.length !== 0) {
+    const newArr = singlePackageServicesList?.map((item) => {
+      return {
+        id: item?.id,
+        service_id: item?.service_id,
+        type: item?.type,
+        signed_status: item?.signed_status || false,
       };
-      dispatch(AptconsentForms(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setValue(newValue);
-          }
-        });
-    } else {
-      setValue(newValue);
-    }
+    });
+    const body = {
+      services: newArr,
+      unique_id: aptUniqueId,
+      patient_id: appointmentData?.patient_id?.id,
+    };
+    dispatch(AptconsentForms(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setValue(newValue);
+        }
+      });
+    // } else {
+    //   setValue(newValue);
+    // }
   };
 
   const handleClose = () => {
