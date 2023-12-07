@@ -160,11 +160,11 @@ export default function MiniDrawer() {
   const [searchList, setSearchList] = React.useState(urlList);
   // const [check, setCheck] = React.useState(false);
 
-  useEffect(() => {
-    if (inputSearch === '') {
-      setSearchList(urlList);
-    }
-  }, [inputSearch]);
+  // useEffect(() => {
+  //   if (inputSearch === '') {
+  //     setSearchList(urlList);
+  //   }
+  // }, [inputSearch]);
 
   useEffect(() => {
     // if (moduleName === undefined) {

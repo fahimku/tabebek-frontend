@@ -21,7 +21,7 @@ const SendToPatientConsentModal = ({ open, close, row }) => {
   const [isQr, setIsQr] = useState(false);
   const [isCopy, setIsCopy] = useState(false);
 
-  const send_link = `https://portal.tabebek.com/cf#${row?.hash_key}`;
+  const send_link = `${window.location.origin}/cf#${row?.hash_key}`;
 
   useEffect(() => {
     const handleCopy = () => {
@@ -61,13 +61,13 @@ const SendToPatientConsentModal = ({ open, close, row }) => {
             <ListItemText primary="Send via email" />
           </ListItem>
           {isMail && <SendMailForm hashId={row?.hash_key} send_link={send_link} />}
-          <ListItem onClick={() => setIsPhone(!isPhone)}>
+          {/* <ListItem onClick={() => setIsPhone(!isPhone)}>
             <IconButton>
               <SmsIcon />
             </IconButton>
             <ListItemText primary="Send via SMS" />
           </ListItem>
-          {isPhone && <SendSmsForm hashId={row?.hash_key} send_link={send_link} />}
+          {isPhone && <SendSmsForm hashId={row?.hash_key} send_link={send_link} />} */}
           <ListItem onClick={() => handleQRCode()}>
             <IconButton>
               <QrCode2Icon />
