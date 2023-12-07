@@ -23,7 +23,7 @@ const AssignedServices = ({ tabvalue }) => {
     },
   });
   fetchRef.current = false;
-  const { billServicePackagesList, appointmentData } = useSelector((state) => state.AppointmentSlice);
+  const { billServicePackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -38,6 +38,7 @@ const AssignedServices = ({ tabvalue }) => {
     specialty_id: appointmentData?.specialty_id,
     sub_specialty_id: appointmentData?.sub_specialty_id,
     practitioner_id: appointmentData?.staff_id?.id,
+    unique_id: aptUniqueId,
   };
 
   const fetchList = () => {

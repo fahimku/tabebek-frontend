@@ -22,7 +22,7 @@ const AssignedPackages = ({ tabvalue }) => {
       search: '',
     },
   });
-  const { billServicePackagesList, appointmentData } = useSelector((state) => state.AppointmentSlice);
+  const { billServicePackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
   // console.log(billServicePackagesList);
 
   const [page1, setPage1] = useState(0);
@@ -38,6 +38,7 @@ const AssignedPackages = ({ tabvalue }) => {
     specialty_id: appointmentData?.specialty_id,
     sub_specialty_id: appointmentData?.sub_specialty_id,
     practitioner_id: appointmentData?.staff_id?.id,
+    unique_id: aptUniqueId,
   };
 
   const fetchList = () => {

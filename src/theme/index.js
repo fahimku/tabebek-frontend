@@ -6,11 +6,11 @@ export default createTheme({
   palette: {
     mode: 'light',
     primary: {
-      lighter: '#4fc9e6',
-      light: '#1cb3d7',
-      main: '#0e8fa9',
-      dark: '#077c90',
-      darker: '#005964',
+      lighter: '#e1f2f4',
+      light: '#82cbd0',
+      main: '#4fb6bb',
+      dark: '#24a7a9',
+      darker: '#008a8a',
       contrastText: '#fff',
       // main: '#159cb7',
       // dark: '#0e90a9',
@@ -115,9 +115,9 @@ export default createTheme({
     },
     MuiListItemIcon: {
       styleOverrides: {
-        root: () => ({
+        root: ({ theme }) => ({
           svg: {
-            color: '#0e90a9',
+            color: theme.palette.primary.main,
           },
         }),
       },

@@ -799,7 +799,7 @@ const AppointmentSlice = createSlice({
         state.aptconsentsList = data?.data;
       }
     },
-    ['appointment/SaveSignatureConsent/fulfilled']: (state, { payload: { status, data } }) => {
+    ['appointment/SendConsentMailSms/fulfilled']: (_, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
