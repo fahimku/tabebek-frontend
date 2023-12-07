@@ -1,8 +1,9 @@
-import React from 'react';
+import { useEffect } from 'react';
 import { t } from 'i18next';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { useSelector } from 'react-redux';
+import { useSelector, useDispatch } from 'react-redux';
+import { useParams } from 'react-router-dom';
 import { Grid, TextField, Box, Button, Accordion, Typography, Autocomplete } from '@mui/material';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
@@ -13,16 +14,18 @@ import EntryTable from './pages/EntryTable';
 // other imports
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
-import { useEffect } from 'react';
+import { getSingleJournal } from './config/JournalApi';
 
-export default function AddEditJournal() {
+export default function AddEditJournal({ isAdd }) {
+  const dispatch = useDispatch();
+  const { id } = useParams();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const validationSchema = Yup.object({
     create_date: Yup.date(),
     business_unit_id: Yup.object(),
     reference_number: Yup.string().required('Reference Number is required'),
-    journal_number: Yup.string().required('Journal Number is required'),
+    journal_number: Yup.string(),
     remark: Yup.string(),
     receiptComment: Yup.string(),
   });
@@ -37,16 +40,33 @@ export default function AddEditJournal() {
       receiptComment: '',
     },
     validationSchema: validationSchema,
-    onSubmit: (values) => {
-      
-    },
+    onSubmit: (values) => {},
   });
 
   useEffect(() => {
-    formik.setFieldValue(
-      'business_unit_id',
-      (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
-    );
+    if (!isAdd) {
+      dispatch(getSingleJournal({ id: id }))
+        .unwrap()
+        .then(({ data: { data, success } }) => {
+          console.log('data', data);
+          if (success) {
+            formik.setFieldValue('create_date', data.posting_date || new Date());
+            formik.setFieldValue('business_unit_id', data.business_unit_information || null);
+            formik.setFieldValue('reference_number', data.reference_number || '');
+            formik.setFieldValue('journal_number', data.draft_number || ''), //data.journal_number || '');
+              formik.setFieldValue('receiptComment', data.receiptComment || '');
+            formik.setFieldValue('remark', data.remark || '');
+          }
+        });
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isAdd)
+      formik.setFieldValue(
+        'business_unit_id',
+        (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
+      );
   }, [logedinBusinessunitList]);
 
   return (
@@ -134,7 +154,7 @@ export default function AddEditJournal() {
             </Grid>
             <Grid item xs={12} md={4}>
               <TextField
-                label={t('Journal Number *')}
+                label={t('Journal Number')}
                 variant="outlined"
                 value={formik.values.journal_number}
                 InputLabelProps={{
@@ -144,6 +164,7 @@ export default function AddEditJournal() {
                 fullWidth
                 id="journal_number"
                 name="journal_number"
+                disabled
                 onChange={formik.handleChange}
                 error={formik.touched.journal_number && Boolean(formik.errors.journal_number)}
               />
@@ -172,7 +193,7 @@ export default function AddEditJournal() {
           </Grid>
         </form>
         {formik.values.business_unit_id ? (
-          <EntryTable formikMain={formik} />
+          <EntryTable isAdd={isAdd} formikMain={formik} />
         ) : (
           <Box sx={{ display: 'flex', height: '200px' }}>
             <CircularProgress sx={{ m: 'auto' }} />

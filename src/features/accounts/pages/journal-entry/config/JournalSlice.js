@@ -3,15 +3,7 @@ import { toast } from 'react-toastify';
 
 const initialState = {
   journalList: [],
-  tableColumns: {
-    account: true,
-    credit: true,
-    description: true,
-    debit: true,
-    party: true,
-    costCenter: false,
-    dimension: false,
-  },
+  editJournalData: null,
   costCenterList: [],
   accountsList: [],
   parties: {
@@ -32,6 +24,7 @@ const JournalSlice = createSlice({
   initialState,
   reducers: {
     hideShowTableColumns(state, action) {
+      localStorage.setItem(action.payload, !state.tableColumns[action.payload]);
       state.tableColumns[action.payload] = !state.tableColumns[action.payload];
     },
     resetReduxSlice(state, _) {
@@ -45,14 +38,24 @@ const JournalSlice = createSlice({
         state.journalList = data?.data;
       }
     },
+    ['journal/getSingleJournal/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.editJournalData = data?.data;
+      }
+    },
     ['journal/getAllCostCenter/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.costCenterList = data?.data;
       }
     },
-    ['journal/addJournal/fulfilled']: (state, { payload: { data, status, message } }) => {
-      if (status === 200) {
-        toast.success(message);
+    ['journal/addJournal/fulfilled']: (state, { payload }) => {
+      if (payload.status) {
+        toast.success(payload.data.message);
+      }
+    },
+    ['journal/updateJournal/fulfilled']: (state, { payload }) => {
+      if (payload.status) {
+        toast.success(payload.data.message);
       }
     },
     ['journal/chartOfAccounts/fulfilled']: (state, { payload: { data, status } }) => {
