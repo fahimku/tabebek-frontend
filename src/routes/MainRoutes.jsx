@@ -173,6 +173,7 @@ import DimentionsIndex from 'src/features/accounts/pages/dimentions';
 import AddConsentMain from 'src/features/forms/pages/consent-forms-templates/components/add-update-consent-forms';
 import JournalEntryMain from 'src/features/accounts/pages/journal-entry/';
 import AddEditJournal from 'src/features/accounts/pages/journal-entry/AddEditJournal';
+import AccountDashboard from 'src/features/accounts/pages/AccountDashboard';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -546,6 +547,7 @@ const MainRoutes = () => {
             <Route path="journal-entry" element={<JournalEntryMain />} />
             <Route path="journal-entry/add" element={<AddEditJournal isAdd={true} />} />
             <Route path="journal-entry/:id" element={<AddEditJournal isAdd={false} />} />
+            <Route path="dashboard" element={<AccountDashboard />} />
           </Route>
 
           {/* tabebek setting */}
