@@ -24,6 +24,7 @@ import { SearchPatient } from '../../schedules/pages/appointments/config/Appoint
 import { handleAppointmentData } from '../../schedules/pages/appointments/config/AppointmentSlice';
 import { country_list } from '../../../services/shared/SharedObjects';
 import { useRef } from 'react';
+// import PatientHijriCalendar from '../utils/PatientHijriCalendar';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -502,6 +503,7 @@ const PatientProfile = () => {
               />
             </Grid>
             <Grid item xs={12} md={3}>
+              {/* <PatientHijriCalendar /> */}
               <MuiTextField
                 label={t('hijri_date_of_birth')}
                 name="hijri_date_of_birth"

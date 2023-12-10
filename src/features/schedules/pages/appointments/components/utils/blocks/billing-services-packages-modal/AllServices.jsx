@@ -12,7 +12,7 @@ import MuiTable from '../../../../../../../../components/ui/MuiTable';
 import { SvgIconStyle } from '../../../../../../../../services/shared/sharedStyle';
 import MuiTextField from '../../../../../../../../components/form/MuiTextField';
 import { BillServicePackages } from '../../../../config/AppointmentApi';
-import { handleBillPackageService } from '../../../../config/AppointmentSlice';
+import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import {
   BUServiceClassification,
   BUServiceSubClassification,
@@ -95,7 +95,7 @@ const AllServices = ({ tabvalue }) => {
   }, []);
 
   const handleAdd = (item) => {
-    console.log('service', item);
+    dispatch(handleConsentApiCall(false));
     dispatch(
       handleBillPackageService({
         check: 'add',

@@ -18,7 +18,6 @@ import MuiRadioBtn from 'src/components/form/MuiRadioBtn';
 import { t } from 'i18next';
 
 const SuccessBox = ({ isSubmitted }) => {
-  console.log(isSubmitted);
   return (
     <Paper
       sx={{
@@ -77,7 +76,7 @@ const ConsentSignatureForm = () => {
     defaultValues: {
       sign_name: '',
       sign_mrn: '',
-      sign_relation: '',
+      sign_relation: 'Patient',
       consentSign: null,
     },
   });
@@ -394,8 +393,10 @@ const ConsentSignatureForm = () => {
             </Box>
           </Paper>
         </Box>
-      ) : (
+      ) : isSubmitted === 'submited' && isSubmitted === 'submit' ? (
         <SuccessBox isSubmitted={isSubmitted} />
+      ) : (
+        ''
       )}
     </>
   );

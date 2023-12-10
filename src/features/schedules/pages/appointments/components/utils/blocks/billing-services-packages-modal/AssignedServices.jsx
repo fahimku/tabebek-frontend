@@ -10,7 +10,7 @@ import MuiTable from '../../../../../../../../components/ui/MuiTable';
 import { SvgIconStyle } from '../../../../../../../../services/shared/sharedStyle';
 import MuiTextField from '../../../../../../../../components/form/MuiTextField';
 import { BillAssignedServicePackages } from '../../../../config/AppointmentApi';
-import { handleBillPackageService } from '../../../../config/AppointmentSlice';
+import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import { debounceFunc } from 'src/constants/helper';
 
 const AssignedServices = ({ tabvalue }) => {
@@ -84,6 +84,7 @@ const AssignedServices = ({ tabvalue }) => {
   };
 
   const handleAdd = (item) => {
+    dispatch(handleConsentApiCall(false));
     dispatch(
       handleBillPackageService({
         check: 'add',

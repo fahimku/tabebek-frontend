@@ -37,7 +37,7 @@ const AddUpdateConsentForm = ({ setMove }) => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    if (id || singleConsentData) {
+    if (id || singleConsentData?.id) {
       dispatch(SingleConsentForm(id))
         .unwrap()
         .then(({ data: { data } }) => {

@@ -92,7 +92,7 @@ const AddUpdatePatient = () => {
           <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('summary')} {...a11yProps(0)} />
             <Tab label={t('basic_info')} {...a11yProps(1)} />
-            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('SOA')} {...a11yProps(2)} />
+            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Financials')} {...a11yProps(2)} />
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('documents')} {...a11yProps(3)} />
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('packages')} {...a11yProps(4)} />
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Treatment Notes')} {...a11yProps(5)} />

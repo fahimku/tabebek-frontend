@@ -1,4 +1,4 @@
-import { createSlice, current } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 import moment from 'moment/moment';
 import { toast } from 'react-toastify';
 import {
@@ -143,8 +143,12 @@ const AppointmentSlice = createSlice({
     aptPatientsList: [],
     aptconsentsList: [],
     aptUniqueId: null,
+    isConsentApiCall: false,
   },
   reducers: {
+    handleConsentApiCall: (state, { payload }) => {
+      state.isConsentApiCall = payload;
+    },
     handleAptUniqueId: (state, { payload }) => {
       state.aptUniqueId = payload;
     },
@@ -195,6 +199,10 @@ const AppointmentSlice = createSlice({
         }
       });
       state.staffdurationList = arr;
+      // handleAppointmentData({
+      //   check: 'duration',
+      //   value: arr[0],
+      // });
     },
     handleAptFilters: (state, { payload }) => {
       switch (payload.check) {
@@ -250,22 +258,6 @@ const AppointmentSlice = createSlice({
           }
           break;
       }
-    },
-    handleDoctorCount: (state, { payload }) => {
-      const arr = [...state.practitionerList];
-      // var countIndex = arr?.findIndex((i) => i?.id === payload?.id);
-      // arr[countIndex].appointment_count += 1;
-      // for (var i = 0; i <= arr.length; i++) {
-      //   if (arr[i]?.id === payload?.id) {
-      //     arr[countIndex].appointment_count += 1;
-      //   }
-      // }
-      // arr?.forEach((item, index) => {
-      //   if (item?.id === payload?.id) {
-      //     arr[index].appointment_count += 1;
-      //   }
-      // });
-      // state.practitionerList = arr;
     },
     handleSubSpecList: (state, { payload }) => {
       state.subspecialitiesWithIdList = payload;
@@ -545,6 +537,8 @@ const AppointmentSlice = createSlice({
         newArr.push(newObj);
       }
       state.staffTimeSlotList = newArr;
+      state.appointmentData.start_time = newArr[0];
+      // handleStaffDurationList({ newValue: newArr[0] });
       // if (newArr?.length !== 0) {
       //   state.appointmentData.start_time = newArr[0];
       //   state.appointmentData.duration = state.staffdurationList[0];
@@ -564,39 +558,11 @@ const AppointmentSlice = createSlice({
       if (status === 200) {
         const res = data?.data?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
         state.aptList = res;
-        // const arr = [...state.practitionerList];
-        // for (var i = 0; i <= arr.length; i++) {
-        //   for (var j = 0; j <= data?.data.length; j++) {
-        //     if (arr[j]?.staff_information?.id === arr[i]?.id) {
-        //       arr[i].appointment_count += 1;
-        //     }
-        //   }
-        // }
-        // arr?.forEach((staffItem, index) => {
-        //   data?.data?.forEach((item) => {
-        //     if (item?.staff_information?.id === staffItem?.id) {
-        //       arr[index].appointment_count += 1;
-        //     }
-        //   });
-        // });
-        // state.practitionerList = arr;
       }
     },
     ['appointment/GetPractitioner/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.subspecialitiesList = data?.data;
-        var arr = [];
-        // if (data !== undefined) {
-        //   data[0]?.doctorInfo?.map((subItem) => {
-        //     arr.push(subItem);
-        //   });
-        //   state.practitionerList = arr;
-        //   if (!state?.singleAppointment?.id) {
-        //     state.appointmentData.sub_specialty_id = data[0]?.id;
-
-        //     state.appointmentData.staff_id = arr[0];
-        //   }
-        // }
       }
     },
     ['appointment/GetAppointmentType/fulfilled']: (state, { payload: { data, status } }) => {
@@ -797,6 +763,7 @@ const AppointmentSlice = createSlice({
     ['appointment/AptconsentForms/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.aptconsentsList = data?.data;
+        state.isConsentApiCall = true;
       }
     },
     ['appointment/SendConsentMailSms/fulfilled']: (_, { payload: { status, data } }) => {
@@ -819,21 +786,28 @@ export const {
   handleAppointmentData,
   handleAptBillingList,
   handleAptUniqueId,
+  handleConsentApiCall,
   handleAptData,
   handleAptList,
   handleAptTimeList,
-  handleDoctorCount,
   handleSubSpecList,
 } = AppointmentSlice.actions;
 
 export default AppointmentSlice.reducer;
 
-// const currentDayInMilli = new Date(state.aptFilters?.date).getTime();
-// const oneDay = 1000 * 60 * 60 * 24;
-// const dayInMilli =
-//   payload?.type === "next"
-//     ? parseInt(currentDayInMilli) + oneDay
-//     : parseInt(currentDayInMilli) - oneDay;
-// const newDate = new Date(dayInMilli);
-
-// console.log(state.aptFilters?.date, currentDayInMilli, oneDay, dayInMilli, getDateFormate(newDate), newDate)
+// const arr = [...state.practitionerList];
+// for (var i = 0; i <= arr.length; i++) {
+//   for (var j = 0; j <= data?.data.length; j++) {
+//     if (arr[j]?.staff_information?.id === arr[i]?.id) {
+//       arr[i].appointment_count += 1;
+//     }
+//   }
+// }
+// arr?.forEach((staffItem, index) => {
+//   data?.data?.forEach((item) => {
+//     if (item?.staff_information?.id === staffItem?.id) {
+//       arr[index].appointment_count += 1;
+//     }
+//   });
+// });
+// state.practitionerList = arr;

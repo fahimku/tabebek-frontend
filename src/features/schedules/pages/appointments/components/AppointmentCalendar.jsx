@@ -67,7 +67,7 @@ const aptSkeleton = (
   </AppointmentCalendarWrapper>
 );
 
-const AppointmentCalendar = React.memo(({ loading, setIsTempPatient }) => {
+const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
   const dispatch = useDispatch();
   const linerStruc = 'repeating-linear-gradient(\n  113deg,\n   #dbdbdb,\n  #b5b5b5 0,\n  #c8c8c8 0,\n  #ffffff 3px\n)';
   const { staffdurationList, slotObj, dataSet, aptList, aptFilters, subspecialitiesWithIdList, practitionerList } =
@@ -182,6 +182,7 @@ const AppointmentCalendar = React.memo(({ loading, setIsTempPatient }) => {
           <TableBody id="maintable" position="relative">
             {dataSet?.map((item, index) => {
               var isBorder = (index * 5) % Number(slotObj?.minutes_per_row) === 0;
+              console.log('123');
               return (
                 <TableRow hover key={`${index}_${item}`}>
                   <TableCell
@@ -276,9 +277,9 @@ const AppointmentCalendar = React.memo(({ loading, setIsTempPatient }) => {
   return (
     <>{loading ? aptSkeleton : practitionerList?.length === 0 ? <NoData value="Doctor Available" /> : aptScreen}</>
   );
-});
+};
 
-export default AppointmentCalendar;
+export default React.memo(AppointmentCalendar);
 
 const currentTimeStyle = {
   borderBottom: '2px solid red',

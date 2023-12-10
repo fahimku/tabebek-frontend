@@ -30,8 +30,14 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { isCreateAppointment, appointmentData, singlePackageServicesList, singleAppointment, aptUniqueId } =
-    useSelector((state) => state.AppointmentSlice);
+  const {
+    isCreateAppointment,
+    appointmentData,
+    singlePackageServicesList,
+    singleAppointment,
+    aptUniqueId,
+    isConsentApiCall,
+  } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment, appointment_invoice, appointment_receipt } = roleHasPermissionList;
 
@@ -112,7 +118,7 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
   };
 
   const handleConsentForms = (newValue) => {
-    if (appointmentData?.patient_type === 'Cash') {
+    if (appointmentData?.patient_type === 'Cash' && !isConsentApiCall) {
       const newArr = singlePackageServicesList?.map((item) => {
         return {
           id: item?.id,
@@ -133,6 +139,8 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
             setValue(newValue);
           }
         });
+    } else {
+      setValue(newValue);
     }
   };
 
