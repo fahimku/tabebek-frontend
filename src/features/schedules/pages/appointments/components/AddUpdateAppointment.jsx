@@ -49,7 +49,7 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
 
   useEffect(() => {
     if (state?.isApptFromPatientEdit) {
-      setValue(5);
+      setValue(0);
     }
   }, []);
 

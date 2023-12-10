@@ -227,7 +227,7 @@ const AppointmentsMain = () => {
               handleCreateAppointment={handleCreateAppointment}
             />
             {/* dropdown */}
-            <ApptLinksDropdown setIsTempPatient={() => false} setTempAptData={null} />
+            <ApptLinksDropdown setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} />
           </TitleWrapper>
           {/* appointment calandar */}
           <AppointmentCalendar setIsTempPatient={setIsTempPatient} loading={loading} />

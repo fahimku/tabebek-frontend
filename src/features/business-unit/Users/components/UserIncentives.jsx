@@ -7,7 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import NoData from 'src/components/ui/NoData';
 import DropDown from 'src/components/ui/DropDown';
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { GetUserIncentives } from '../config/UsersApi';
 import { useParams } from 'react-router-dom';
 import UserIncentiveModal from './utils/UserIncentiveModal';
@@ -46,7 +46,7 @@ const UserIncentives = () => {
                         setMenu1(event.currentTarget);
                       }}
                     >
-                      <MoreHorizIcon />
+                      <MoreVertIcon />
                     </IconButton>
                   </TableCell>
                 </TableRow>

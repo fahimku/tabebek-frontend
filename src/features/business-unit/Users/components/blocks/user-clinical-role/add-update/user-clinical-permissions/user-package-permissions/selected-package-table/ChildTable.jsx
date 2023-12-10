@@ -29,6 +29,7 @@ const ChildTable = ({ selectedItem }) => {
     const { value } = e.target;
     var val = parseFloat(value);
     var maxDisc = row?.max_discount ? row?.max_discount : row?.service_information?.max_discount;
+    var qty = row?.quantity || row?.service_information?.quantity;
 
     if (val > 100) toast.warn('Cannot exceed 100.');
     else if (val > maxDisc) toast.warn(`Maximum discount limit is ${maxDisc}%.`);
@@ -39,7 +40,7 @@ const ChildTable = ({ selectedItem }) => {
           index,
           newValue: val,
           price: row?.price,
-          quantity: row?.quantity,
+          quantity: qty,
           pkgId: selectedItem?.id,
         })
       );
@@ -49,8 +50,9 @@ const ChildTable = ({ selectedItem }) => {
   const handleDiscAmount = useCallback((e, index, row) => {
     const { value } = e.target;
     var val = parseFloat(value);
+    var qty = row?.quantity || row?.service_information?.quantity;
     var maxDisc = row?.max_discount ? row?.max_discount : row?.service_information?.max_discount;
-    var maxDiscAmt = getDiscountAmount(maxDisc, row?.quantity, row?.price);
+    var maxDiscAmt = getDiscountAmount(maxDisc, qty, row?.price);
 
     if (val > maxDiscAmt) toast.warn(`Maximum discount amount limit is SAR.${maxDiscAmt}.`);
     else {
@@ -60,7 +62,7 @@ const ChildTable = ({ selectedItem }) => {
           index,
           newValue: val,
           price: row?.price,
-          quantity: row?.quantity,
+          quantity: qty,
           pkgId: selectedItem?.id,
         })
       );
@@ -106,11 +108,11 @@ const ChildTable = ({ selectedItem }) => {
         <TableTextField
           size="small"
           type="number"
-          value={row?.quantity}
+          value={row?.quantity || row?.service_information?.quantity}
           onChange={(e) => handleQuantity(e, index, row)}
         />
       ),
-      selector: (row) => row?.quantity,
+      selector: (row) => row?.quantity || row?.service_information?.quantity,
     },
     {
       name: 'Price',

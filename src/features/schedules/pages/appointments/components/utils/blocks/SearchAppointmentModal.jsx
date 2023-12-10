@@ -134,6 +134,20 @@ const SearchAppointmentModal = ({ close }) => {
         dispatch(GetCodeAndComplaints(selectedValue?.id));
         const index = createAptStaffList.findIndex((i) => i.id === data?.staff_id?.id);
         const docObj = createAptStaffList[index];
+        console.log(data);
+
+        dispatch(
+          handleAppointmentData({
+            check: 'spec',
+            value: data?.speciality_id,
+          })
+        );
+        dispatch(
+          handleAppointmentData({
+            check: 'subspec',
+            value: data?.sub_specialty_id?.id,
+          })
+        );
 
         dispatch(
           handleAppointmentData({
@@ -150,7 +164,10 @@ const SearchAppointmentModal = ({ close }) => {
         dispatch(
           handleAppointmentData({
             check: 'startTime',
-            value: data?.start_time?.start_time?.slice(0, 5),
+            value: {
+              status: false,
+              start_time: data?.start_time?.start_time?.slice(0, 5),
+            },
           })
         );
         dispatch(
@@ -275,13 +292,15 @@ const SearchAppointmentModal = ({ close }) => {
               <MuiTable headlist={onlineAptTitles}>
                 {searchAppointmentList?.data?.map((item, index) => (
                   <TableRow key={item?.id}>
-                    <TableCell>{item?.appointment_date}</TableCell>
-                    <TableCell>{item?.appointment_id}</TableCell>
-                    <TableCell>{item?.staff_information?.name}</TableCell>
-                    <TableCell>{item?.appointment_status}</TableCell>
-                    <TableCell>{`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name} ${item?.patient_information?.family_name}`}</TableCell>
-                    <TableCell>{item?.speciality_information?.speciality}</TableCell>
-                    <TableCell>{`${item?.start_time} - ${item?.end_time}`}</TableCell>
+                    <TableCell>{item?.appointment_date || '-'}</TableCell>
+                    <TableCell>{item?.appointment_id || '-'}</TableCell>
+                    <TableCell>{item?.staff_information?.name || '-'}</TableCell>
+                    <TableCell>{item?.appointment_status || '-'}</TableCell>
+                    <TableCell>{`${item?.patient_information?.patient_mrn || ''} - ${
+                      item?.patient_information?.first_name || ''
+                    } ${item?.patient_information?.family_name || ''}`}</TableCell>
+                    <TableCell>{item?.speciality_information?.speciality || '-'}</TableCell>
+                    <TableCell>{`${item?.start_time || '-'} - ${item?.end_time || '-'}`}</TableCell>
                     <TableCell align="center">
                       <IconButton onClick={(e) => handledropdown(e, item)}>
                         <MoreIcon />
@@ -317,73 +336,3 @@ export default SearchAppointmentModal;
 const list = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];
 
 const onlineAptTitles = ['Date', 'Appt. Id', 'Practitioner', 'Appt. Status', 'Patient', 'speciality', 'Time', 'Action'];
-// const handleViewAppointment = () => {
-//   setShow1(false);
-//   dispatch(ViewSingleAppointment(selectedValue?.id))
-//     .unwrap()
-//     .then(({ data: { data } }) => {
-//       var viewData = data;
-//       var arr = [];
-//       subspecialitiesWithIdList?.map((item) => {
-//         arr.push({
-//           id: item?.id,
-//           name: item?.name,
-//         });
-//       });
-
-//       const billBody = {
-//         appointment_id: selectedValue?.id,
-//         start_point: 0,
-//         limit: 10,
-//       };
-
-//       // cheif complaint and icd code list
-//       dispatch(GetCodeAndComplaints(selectedValue?.id));
-
-//       dispatch(GetSingleBillingAppointment(billBody))
-//         .unwrap()
-//         .then(({ data: data }) => {
-//           // console.log(data?.data);
-//           dispatch(handleAptBillingList(data?.data));
-//         });
-
-//       const docBody = {
-//         date: data?.appointment_date || today,
-//         sub_speciality_id: arr,
-//         speciality_id: aptFilters?.speciality_id,
-//         start_time: data?.start_time?.start_time,
-//         appointment_id: data?.id,
-//       };
-//       dispatch(GetPractitioner(docBody));
-
-//       dispatch(
-//         GetStaffTimeSlot({
-//           date: data?.appointment_date || today,
-//           staff_id: data?.staff_id,
-//           appointment_id: data?.id,
-//         })
-//       )
-//         .unwrap()
-//         .then(({ data: { data } }) => {
-//           data?.map((item) => {
-//             var str1 = item?.start_time;
-//             var str2 = viewData?.start_time?.start_time;
-
-//             str1 = str1.split(':');
-//             str2 = str2.split(':');
-//             var totalSeconds1 = parseInt(str1[0] * 3600 + str1[1] * 60 + str1[0]);
-//             var totalSeconds2 = parseInt(str2[0] * 3600 + str2[1] * 60 + str2[0]);
-//             if (totalSeconds1 === totalSeconds2) {
-//               dispatch(handleStaffDurationList(item?.duration_endtime));
-//               dispatch(
-//                 handleAppointmentData({
-//                   check: 'duration',
-//                   value: item?.duration_endtime[0],
-//                 })
-//               );
-//             }
-//           });
-//         });
-//       dispatch(openCreateAppointment(true));
-//     });
-// };

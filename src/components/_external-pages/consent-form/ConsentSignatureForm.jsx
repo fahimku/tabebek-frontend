@@ -16,6 +16,7 @@ import {
 import { useLocation } from 'react-router-dom';
 import MuiRadioBtn from 'src/components/form/MuiRadioBtn';
 import { t } from 'i18next';
+import { logoname } from 'src/constants/images';
 
 const SuccessBox = ({ isSubmitted }) => {
   return (
@@ -147,6 +148,14 @@ const ConsentSignatureForm = () => {
       {isSubmitted === 'form' ? (
         <Box sx={consentSignStyle}>
           <Paper className="A4Size">
+            <Box className="logoHead">
+              <Box>
+                <h2>Consent Form</h2>
+                <h4>فاتورة ضريبية</h4>
+                <p>Business unit name</p>
+              </Box>
+              <img src={logoname} width="15%" alt="logoname" />
+            </Box>
             <Box className="title flexBox">
               <h3>Surgery Consent Form</h3>
               <h3>إقرار بالموافقة على علاج جراحي</h3>
@@ -239,8 +248,13 @@ const ConsentSignatureForm = () => {
                 <Grid item xs={12} md={6} className="leftContent">
                   <Box
                     sx={{
-                      paddingLeft: '13px',
-                      fontSize: '14px',
+                      '.MuiFormControlLabel-root': {
+                        marginRight: '0 !important',
+                        marginLeft: '0 !important',
+                        '.MuiTypography-root': {
+                          fontSize: '14px',
+                        },
+                      },
                     }}
                   >
                     <MuiRadioBtn
@@ -262,9 +276,15 @@ const ConsentSignatureForm = () => {
                 <Grid item xs={12} md={6} className="rightContent">
                   <Box
                     sx={{
-                      paddingRight: '13px',
                       textAlign: 'right !important',
                       fontSize: '14px',
+                      '.MuiFormControlLabel-root': {
+                        marginRight: '0 !important',
+                        marginLeft: '0 !important',
+                        '.MuiTypography-root': {
+                          fontSize: '14px',
+                        },
+                      },
                     }}
                   >
                     <MuiRadioBtn
@@ -298,7 +318,7 @@ const ConsentSignatureForm = () => {
                         }}
                       />
                     </Box>
-                    <p className="endText"> اسم الرباعي :</p>
+                    <p className="endText"> الاسم بالكامل :</p>
                   </Box>
                 </Grid>
                 <Grid item xs={12}>
@@ -379,6 +399,7 @@ const ConsentSignatureForm = () => {
                   justifyContent="flex-end"
                   sx={{
                     marginRight: '10px',
+                    marginBottom: '1rem',
                   }}
                 >
                   <MuiSubmitBtn
@@ -393,7 +414,7 @@ const ConsentSignatureForm = () => {
             </Box>
           </Paper>
         </Box>
-      ) : isSubmitted === 'submited' && isSubmitted === 'submit' ? (
+      ) : isSubmitted === 'submited' || isSubmitted === 'submit' ? (
         <SuccessBox isSubmitted={isSubmitted} />
       ) : (
         ''
@@ -418,6 +439,11 @@ const consentSignStyle = {
     paddingBottom: '30px',
     paddingLeft: '25px',
     paddingRight: '25px',
+  },
+  '.logoHead': {
+    display: 'flex',
+    justifyContent: 'space-between',
+    marginBottom: '1rem',
   },
   '.flexBox': {
     display: 'flex',

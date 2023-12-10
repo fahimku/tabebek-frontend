@@ -16,7 +16,6 @@ import {
 } from '../config/AppointmentSlice';
 import { toast } from 'react-toastify';
 import NoData from 'src/components/ui/NoData';
-import { useMemo } from 'react';
 import { generateUniqueId } from 'src/utils/uniqueIds';
 // import HolidayCard from './utils/blocks/HolidayCard';
 
@@ -182,7 +181,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
           <TableBody id="maintable" position="relative">
             {dataSet?.map((item, index) => {
               var isBorder = (index * 5) % Number(slotObj?.minutes_per_row) === 0;
-              console.log('123');
+              // console.log('123');
               return (
                 <TableRow hover key={`${index}_${item}`}>
                   <TableCell

@@ -13,10 +13,12 @@ const PatientFilesAction = ({ row, fetchList }) => {
   const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment } = roleHasPermissionList;
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
 
-  const [printAbleInvoice, setPrintAbleInvoice] = useState({});
+  // const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
 
-  const handleEdit = () => {};
+  const handleEdit = () => {
+    navigate(`update/${row?.id}`);
+  };
 
   const handleMenu = (event) => {
     setMenu(event.currentTarget);

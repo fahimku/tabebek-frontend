@@ -160,11 +160,12 @@ export default function MiniDrawer() {
   const [searchList, setSearchList] = React.useState(urlList);
   // const [check, setCheck] = React.useState(false);
 
-  // useEffect(() => {
-  //   if (inputSearch === '') {
-  //     setSearchList(urlList);
-  //   }
-  // }, [inputSearch]);
+  useEffect(() => {
+    console.log(inputSearch);
+    if (inputSearch === '') {
+      setSearchList(urlList);
+    }
+  }, [inputSearch]);
 
   useEffect(() => {
     // if (moduleName === undefined) {
@@ -304,7 +305,7 @@ export default function MiniDrawer() {
 
           <Search>
             <MuiAutoComplete
-              name="classification_id"
+              name="search_id"
               label=""
               placeholder="search here..."
               disableClearable={true}
@@ -312,12 +313,12 @@ export default function MiniDrawer() {
               list={searchList}
               getOptionLabel={(option) => option?.title || ''}
               inputValue={inputSearch}
-              // onOpen={() => {
-              //   setSearchList([]);
-              // }}
-              // onClose={() => {
-              //   setSearchList([]);
-              // }}
+              onOpen={() => {
+                setSearchList([]);
+              }}
+              onClose={() => {
+                setSearchList([]);
+              }}
               onInputChange={(newValue) => {
                 setInputSearch(newValue);
                 if (newValue?.length !== 0) {
@@ -342,20 +343,20 @@ export default function MiniDrawer() {
                 }
               }}
               renderOption={(props, option, { inputValue }) => {
-                const matches = match(option.title, inputValue, { insideWords: true });
-                const parts = parse(option.title, matches);
+                const matches = match(option?.title, inputValue, { insideWords: true });
+                const parts = parse(option?.title, matches);
 
                 return (
                   <li {...props}>
                     <div>
-                      {parts.map((part, index) => (
+                      {parts?.map((part, index) => (
                         <span
                           key={index}
                           style={{
-                            fontWeight: part.highlight ? 700 : 400,
+                            fontWeight: part?.highlight ? 700 : 400,
                           }}
                         >
-                          {part.text}
+                          {part?.text}
                         </span>
                       ))}
                     </div>
@@ -392,7 +393,7 @@ export default function MiniDrawer() {
             >
               <OpenInFullIcon />
             </IconButton> */}
-            <NotificationsPopover />
+            {/* <NotificationsPopover /> */}
             <IconButton
               onClick={handleProfileMenuOpen}
               sx={{
