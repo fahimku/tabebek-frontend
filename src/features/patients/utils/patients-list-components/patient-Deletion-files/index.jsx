@@ -1,0 +1,108 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import PatientDeletionFilesTable from './PatientDeletionFilesTable';
+import { GetPatients } from 'src/features/patients/config/PatientApi';
+import { debounceFunc } from 'src/constants/helper';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { t } from 'i18next';
+
+const PatientDeletionFiles = () => {
+  const dispatch = useDispatch();
+  const fetchRef = useRef(false);
+  const searchRef = useRef('');
+  const { patientsList } = useSelector((state) => state.PatientSlice);
+
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalRows, setTotalRows] = useState(0);
+
+  const body = {
+    start_point: 0,
+    limit: rowsPerPage,
+    type: 'deletionRequest',
+    search: search,
+  };
+
+  const fetchList = () => {
+    setLoading(true);
+    var fileType = 'deletionRequest';
+    body.type = fileType;
+    dispatch(GetPatients(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+          setTotalRows(data?.total_rows);
+        } else {
+          setLoading(false);
+          // toast.error('Something Went wrong.');
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    fetchList();
+    // dispatch(
+    //   HandleTableFilter({
+    //     check: 'table',
+    //   })
+    // );
+  }, []);
+
+  //  call debounce callback for search
+  const handlePatientSearch = useCallback(
+    debounceFunc((newValue) => {
+      searchRef.current = newValue;
+      body.search = newValue;
+      return fetchList();
+    }, 1000),
+    []
+  );
+
+  const handlePageChange = (page) => {
+    body.start_point = page - 1;
+    fetchList();
+  };
+
+  const handlePerRowsChange = (newPerPage, page) => {
+    body.start_point = 0;
+    body.limit = newPerPage;
+    fetchList();
+    setRowsPerPage(newPerPage);
+  };
+
+  const filters = (
+    <MuiTextField
+      innerRef={searchRef}
+      name="search"
+      label={t('')}
+      placeholder="search by Name/Mrn/Mobile Number/Email"
+      required={false}
+      inputValue={search}
+      changehandler={(newValue) => {
+        setSearch(newValue);
+        handlePatientSearch(newValue);
+      }}
+    />
+  );
+  return (
+    <>
+      <PatientDeletionFilesTable
+        loading={loading}
+        filters={filters}
+        searchValue={search}
+        tableData={patientsList?.data}
+        totalRows={totalRows}
+        handlePageChange={handlePageChange}
+        handlePerRowsChange={handlePerRowsChange}
+      />
+    </>
+  );
+};
+
+export default PatientDeletionFiles;

@@ -9,7 +9,7 @@ import BillingCheifComplaints from './blocks/BillingCheifComplaints';
 import BillingDiagnosisCode from './blocks/BillingDiagnosisCode';
 import BillingServicesPackagesModal from './blocks/billing-services-packages-modal/BillingServicesPackagesModal';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { handleBillPackageService } from '../../config/AppointmentSlice';
+import { handleBillPackageService, handleConsentApiCall } from '../../config/AppointmentSlice';
 import { GetPatientUsedServices } from '../../config/AppointmentApi';
 import { TableTextField } from '../../../../../Inventory/styles';
 import { toast } from 'react-toastify';
@@ -50,6 +50,7 @@ const SaveBilling = () => {
 
   useEffect(() => {
     if (isConfirm) {
+      dispatch(handleConsentApiCall(false));
       dispatch(
         handleBillPackageService({
           check: 'remove',

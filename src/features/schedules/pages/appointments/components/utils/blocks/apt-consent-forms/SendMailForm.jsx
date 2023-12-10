@@ -9,7 +9,7 @@ import { SendConsentMailSms } from '../../../../config/AppointmentApi';
 
 const SendMailForm = ({ hashId, send_link }) => {
   const dispatch = useDispatch();
-  const { handleSubmit, control } = useForm({
+  const { handleSubmit, control, reset } = useForm({
     defaultValues: {
       send_mail: '',
     },
@@ -29,6 +29,7 @@ const SendMailForm = ({ hashId, send_link }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          reset();
         }
       });
   };

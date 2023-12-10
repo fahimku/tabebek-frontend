@@ -256,9 +256,9 @@ const AddUpdateCalendar = ({ setFormShow, actionId, setActionId }) => {
             limitTags={1}
             size="small"
             disabled={actionId?.id}
-            options={branchList}
+            options={branchList || []}
             disableCloseOnSelect={true}
-            value={selectedBranches}
+            value={selectedBranches || []}
             onChange={(_, newValue) => setSelectedBranches(newValue)}
             getOptionLabel={(option) => option?.name || ''}
             renderTags={(tagValue, getTagProps) =>
@@ -364,9 +364,9 @@ const AddUpdateCalendar = ({ setFormShow, actionId, setActionId }) => {
             name="duration"
             id="tags-filled"
             size="sm"
-            defaultValue={durationValue}
+            defaultValue={durationValue || []}
             options={[]}
-            value={durationValue}
+            value={durationValue || []}
             onChange={(event, newValue) => {
               setDurationValue(newValue);
               if (event.key === 'Enter') {

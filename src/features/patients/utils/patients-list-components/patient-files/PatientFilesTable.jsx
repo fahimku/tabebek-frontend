@@ -9,8 +9,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientFilesAction from './PatientFilesAction';
 
-const PatientFiles = ({
-  fileType,
+const PatientFilesTable = ({
   loading,
   filters,
   totalRows,
@@ -27,7 +26,6 @@ const PatientFiles = ({
       omit: false,
       width: '30%',
       cell: (row) => {
-        const mrn = fileType === 'temporaryFile' ? row?.patient_temp_mrn : row?.patient_mrn;
         return (
           <Typography
             sx={{
@@ -38,13 +36,15 @@ const PatientFiles = ({
             }}
             onClick={() => navigate(`update/${row?.id}`)}
           >
-            <Tooltip placement="left" title={`${mrn} - ${row?.name || ''}`}>
-              <span>{`${mrn} - ${row?.name || ''}`}</span>
+            <Tooltip placement="left" title={`${row?.patient_mrn} - ${row?.name || ''}`}>
+              <span>{`${row?.patient_mrn} - ${row?.name || ''}`}</span>
             </Tooltip>
           </Typography>
         );
       },
-      selector: (row) => row?.name,
+      selector: (row) => {
+        `${row?.patient_mrn} - ${row?.name || ''}`;
+      },
     },
     {
       name: 'Gender',
@@ -107,60 +107,4 @@ const PatientFiles = ({
   );
 };
 
-export default PatientFiles;
-
-// {patientsList?.total_rows !== 0 ? (
-//     <>
-//       <MuiTable headlist={patientTableHeadList}>
-//         {patientsList?.data?.map((item, index) => {
-//           const mrn = fileType === 'temporaryFile' ? item?.patient_temp_mrn : item?.patient_mrn;
-//           return (
-//             <TableRow hover key={item?.id}>
-//               <TableCell
-//                 sx={{
-//                   ':hover': {
-//                     color: (t) => t.palette.primary.main,
-//                     cursor: 'pointer',
-//                   },
-//                 }}
-//                 onClick={() => navigate(`update/${item?.id}`)}
-//               >
-//                 {`${mrn} - ${item?.name}`}
-//               </TableCell>
-//               <TableCell>{item?.gender}</TableCell>
-//               <TableCell>{item?.phone}</TableCell>
-//               <TableCell>{item?.nationality}</TableCell>
-//               <TableCell>{item?.date_of_birth}</TableCell>
-//               <TableCell align="center">
-//                 {patient?.edit && (
-//                   <MuiIcon statusImage={<BorderColorIcon onClick={() => navigate(`update/${item?.id}`)} />} />
-//                 )}
-//                 {patient?.delete && (
-//                   <MuiIcon
-//                     statusImage={
-//                       <DeleteIcon
-//                         onClick={() => {
-//                           setActionId(item?.id);
-//                           setOpenDelete(true);
-//                         }}
-//                       />
-//                     }
-//                   />
-//                 )}
-//               </TableCell>
-//             </TableRow>
-//           );
-//         })}
-//       </MuiTable>
-//     </>
-//   ) : (
-//     <NoData
-//       value={
-//         fileType === 'patinetFile'
-//           ? t('patient files')
-//           : fileType === 'temporaryFile'
-//           ? t('temporary Files')
-//           : t('deletion requests')
-//       }
-//     />
-//   )}
+export default PatientFilesTable;

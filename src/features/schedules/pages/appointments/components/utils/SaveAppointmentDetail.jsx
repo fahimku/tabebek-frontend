@@ -16,7 +16,6 @@ import {
   handleAptList,
   handleAptTimeList,
   handleBillPackageService,
-  handleDoctorCount,
   handleStaffDurationList,
   openCreateAppointment,
 } from '../../config/AppointmentSlice';
@@ -220,12 +219,12 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       })
     );
 
-    dispatch(
-      handleAppointmentData({
-        check: 'startTime',
-        value: staffTimeSlotList[0],
-      })
-    );
+    // dispatch(
+    //   handleAppointmentData({
+    //     check: 'startTime',
+    //     value: staffTimeSlotList[0],
+    //   })
+    // );
     dispatch(
       handleAppointmentData({
         check: 'duration',
@@ -374,11 +373,6 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
                   })
                 );
               }
-              dispatch(
-                handleDoctorCount({
-                  id: appointmentData?.staff_id?.id,
-                })
-              );
             }
           });
       }
@@ -984,11 +978,6 @@ export const appointmentStatusList = [
 //                 })
 //               );
 //             }
-//             dispatch(
-//               handleDoctorCount({
-//                 id: appointmentData?.staff_id?.id,
-//               })
-//             );
 //           }
 //         });
 //     } else {

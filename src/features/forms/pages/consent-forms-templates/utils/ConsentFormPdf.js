@@ -123,6 +123,7 @@ ConsentFormPdf.propTypes = {
 };
 
 export default function ConsentFormPdf({ invoice }) {
+  console.log(invoice);
   return (
     <Document>
       <Page style={styles.page}>

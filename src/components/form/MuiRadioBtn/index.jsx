@@ -16,7 +16,7 @@ const MuiRadioBtn = (props) => {
           option(field.value);
         }
         return (
-          <RadioGroup row={radioDir} {...field}>
+          <RadioGroup aria-required row={radioDir} {...field}>
             {children}
           </RadioGroup>
         );

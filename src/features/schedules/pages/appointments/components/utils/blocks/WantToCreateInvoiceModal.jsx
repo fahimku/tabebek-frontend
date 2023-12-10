@@ -5,7 +5,6 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
-  console.log(newApt)
   return (
     <>
       <MuiDialog
@@ -28,6 +27,7 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
             }}
           >
             <MuiSubmitBtn
+              type="button"
               text="No"
               width="6rem"
               textSize="1rem"
