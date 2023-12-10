@@ -315,8 +315,8 @@ const EntryTable = ({ formikMain, isAdd }) => {
                     {isShowColumn('account') && (
                       <TableCell style={{ width: '31.25rem', padding: '0' }}>Account</TableCell>
                     )}
-                    {isShowColumn('credit') && <TableCell style={{ width: '12.5rem', padding: '0' }}>Credit</TableCell>}
-                    {isShowColumn('debit') && <TableCell style={{ width: '12.5rem', padding: '0' }}>Debit</TableCell>}
+                    {isShowColumn('credit') && <TableCell style={{ width: '12.5rem', padding: '0' }}>Debit</TableCell>}
+                    {isShowColumn('debit') && <TableCell style={{ width: '12.5rem', padding: '0' }}>Credit</TableCell>}
                     {isShowColumn('description') && (
                       <TableCell style={{ width: '37.5rem', padding: '0' }}>Description</TableCell>
                     )}
@@ -364,9 +364,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                   align="center"
                                 >
                                   {index === 0 ? (
-                                    <IconButton>
-                                      {/* <DragIndicatorIcon fontSize="small" /> */}
-                                    </IconButton>
+                                    <IconButton>{/* <DragIndicatorIcon fontSize="small" /> */}</IconButton>
                                   ) : null}
                                   {index + 1}
                                 </TableCell>

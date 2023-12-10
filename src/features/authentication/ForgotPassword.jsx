@@ -42,12 +42,12 @@ const ForgotPassword = () => {
           <Box
             component="form"
             noValidate
-            onSubmit={handleSubmit((data) => handleSendCode(data))}
-            sx={{
-              marginTop: '1rem',
-              marginBottom: '1rem',
-              width: '50%',
-            }}
+            onSubmit={handleSubmit((data) => handleSendCode(data))}sx={{ mt: 1 }}
+            // sx={{
+            //   marginTop: '1rem',
+            //   marginBottom: '1rem',
+            //   width: '50%',
+            // }}
           >
             <MuiTextField
               margin="normal"
@@ -63,7 +63,7 @@ const ForgotPassword = () => {
               }}
             />
             <MuiSubmitBtn text="Send Code" width="100%" marginLeft="0" />
-            <CopyRight sx={{ mt: 2 }} />
+            <CopyRight />
           </Box>
         </FormWrapper>
       </Grid>

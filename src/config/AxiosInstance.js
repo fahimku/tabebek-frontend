@@ -25,12 +25,12 @@ const responseErrorHandler = (error) => {
     toast.error('Request failed, Please check your network connection!');
   }
   if (
-    (error && error.response) ||
+    // (error && error.response) ||
     (error.response.status > 404 && error.response.status !== 422) ||
     error.response.status === 400 ||
     error.response.status === 401 ||
     error.response.status === 403 ||
-    error.response.status === 404 ||
+    // error.response.status === 404 ||
     error.response.status === 422
   ) {
     toast.error(error.response.data.message);

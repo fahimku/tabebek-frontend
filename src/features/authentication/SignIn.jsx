@@ -137,7 +137,7 @@ const SignIn = () => {
                   message: t('invalid_email'),
                 },
               }}
-            ></MuiTextField>
+            />
             <MuiTextField
               margin="normal"
               name="password"
@@ -164,15 +164,18 @@ const SignIn = () => {
                   required: false,
                 }}
               /> */}
-              <Link
-                to="/auth/forgot-password"
-                style={{
+
+              <Box
+                sx={{
                   fontSize: '12px',
-                  textDecoration: 'underline',
+                  a: {
+                    textDecoration: 'underline',
+                    color: (t) => t.palette.primary.dark,
+                  },
                 }}
               >
-                {t('forgot_password')}
-              </Link>
+                <Link to="/auth/forgot-password">{t('forgot_password')}</Link>
+              </Box>
             </RememberWrapper>
             <MuiButton type="submit" text={t('login')} width="100%" />
             {/* <Divider>{t("or")}</Divider>
@@ -190,7 +193,7 @@ const SignIn = () => {
               {t("already_account")}
               <Link to="/auth/register">{t("register")}</Link>
             </LinkWrapper> */}
-            <CopyRight sx={{ mt: 2 }} />
+            <CopyRight />
           </Box>
         </FormWrapper>
       </Grid>

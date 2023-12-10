@@ -14,7 +14,6 @@ const AssignServices = () => {
   const { consentServiceJson } = useSelector((state) => state.ConsentFormsSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
-  console.log(consentServiceJson);
 
   useEffect(() => {
     if (dataRef.current) return;

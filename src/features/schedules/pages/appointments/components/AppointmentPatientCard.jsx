@@ -7,6 +7,7 @@ import {
   handleAppointmentData,
   handleAptBillingList,
   handleAptTimeList,
+  handleAptUniqueId,
   openCreateAppointment,
 } from '../config/AppointmentSlice';
 import { useDispatch, useSelector } from 'react-redux';
@@ -16,6 +17,7 @@ import { GetCodeAndComplaints, ViewSingleAppointment } from '../config/Appointme
 import { CircularProgressbar } from 'react-circular-progressbar';
 import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
 import { toast } from 'react-toastify';
+import { generateUniqueId } from 'src/utils/uniqueIds';
 
 const checkAptColor = (status) => {
   switch (status) {
@@ -64,7 +66,11 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           dispatch(GetCodeAndComplaints(data?.id));
           const index = createAptStaffList.findIndex((i) => i.id === data?.staff_id?.id);
           const docObj = createAptStaffList[index];
-          console.log(data);
+          const isAptUniqueId = data?.appointment_information?.unique_id
+            ? data?.appointment_information?.unique_id
+            : generateUniqueId();
+          // console.log(data);
+          dispatch(handleAptUniqueId(isAptUniqueId));
 
           dispatch(
             handleAppointmentData({
@@ -110,6 +116,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
             start_point: 0,
             limit: 10,
           };
+
           dispatch(GetSingleBillingAppointment(billBody))
             .unwrap()
             .then(({ data }) => {
