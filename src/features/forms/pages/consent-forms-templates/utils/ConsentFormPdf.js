@@ -1,7 +1,9 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { logoname } from 'src/constants/images';
 import { pdfTajawalFont, pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
+import { extractContent } from 'src/utils/formatString';
+import { getDateFormate } from 'src/constants/helper';
+import { logoname } from 'src/constants/images';
 // utils
 
 const styles = StyleSheet.create({
@@ -38,14 +40,14 @@ const styles = StyleSheet.create({
     color: '#354058',
     fontSize: 11,
     fontWeight: 500,
-    textAlign: 'justify',
+    textAlign: 'left',
     paddingRight: 5,
   },
   arabicContent: {
     color: '#8898B3',
     fontSize: 9,
     family: 'Tajawal-medium',
-    textAlign: 'justify',
+    textAlign: 'right',
     paddingLeft: 5,
   },
   titleArabic1: {
@@ -78,18 +80,21 @@ const styles = StyleSheet.create({
     marginBottom: 5,
     borderBottom: '1px dotted #000',
   },
+  signImage: {
+    width: 100,
+    height: 100,
+  },
   h3: { fontSize: 16, fontWeight: 700 },
   h4: { fontSize: 13, fontWeight: 700 },
   body1: { fontSize: 10 },
   subtitle2: { fontSize: 9, fontWeight: 700 },
   alignRight: { textAlign: 'right' },
   page: {
-    paddingTop: 40,
-    paddingBottom: 70,
-    paddingHorizontal: 35,
+    paddingTop: 20,
+    paddingBottom: 30,
+    paddingHorizontal: 25,
     fontSize: 9,
     lineHeight: 1.6,
-    border: '1px solid',
     fontFamily: 'Tajawal',
     backgroundColor: '#fff',
     textTransform: 'capitalize',
@@ -123,17 +128,20 @@ ConsentFormPdf.propTypes = {
 };
 
 export default function ConsentFormPdf({ invoice }) {
-  console.log(invoice);
+  const contentData = JSON.parse(invoice?.content || null);
+  const contentName = contentData?.name?.split('/') || [];
+  const englishContent = extractContent(contentData?.english_content);
+  const arabiContent = extractContent(contentData?.arabic_content);
+  // console.log({ invoice, contentData });
   return (
     <Document>
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Consent Form</Text>
-            <Text style={styles.headArabic}>فاتورة ضريبية</Text>
+            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{contentName[0]}</Text>
+            <Text style={styles.headArabic}>{contentName[1]}</Text>
           </View>
-          {/* <Image source={invoice?.business_img} style={{ height: 70 }} alt="BU Name" /> */}
-          <Image source={logoname} style={{ height: 70 }} />
+          <Image source={invoice?.business_unit_information?.image || logoname} style={{ height: 70 }} />
         </View>
         <View style={[styles.gridContainer, { marginTop: -40 }]}>
           <View style={styles.col3}>
@@ -142,123 +150,80 @@ export default function ConsentFormPdf({ invoice }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم</Text>
               </Text>
-              <Text style={styles.subTitle}>{`invoice?.invoice_information?.patient_name}` || '-'}</Text>
+              <Text style={styles.subTitle}>{`Rizwan ullah` || '-'}</Text>
             </View>
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 MRN / <Text style={styles.titleArabic1}>رقم الملف</Text>
               </Text>
-              <Text style={styles.subTitle}>{`invoice?.invoice_information?.patient_mrn}` || '-'}</Text>
+              <Text style={styles.subTitle}>{`1234` || '-'}</Text>
             </View>
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
               </Text>
-              <Text style={styles.subTitle}>{`invoice?.invoice_information?.patient_nationality}` || '-'}</Text>
-            </View>
-          </View>
-          <View style={[styles.col3, { marginTop: 15 }]}>
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Credit Note No. / <Text style={styles.titleArabic1}>رقم الفاتورة</Text>
-              </Text>
-              <Text style={styles.subTitle}>{`invoice?.credit_note_id}` || '-'}</Text>
-            </View>
-
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Invoice No. / <Text style={styles.titleArabic1}>رقم الفاتورة</Text>
-              </Text>
-              <Text style={styles.subTitle}>{`invoice?.invoice_date?.invoice_number}` || '-'}</Text>
-            </View>
-
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Credit Note Date / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
-              </Text>
-              <Text style={styles.subTitle}>{`invoice?.credit_note_create_date}` || '-'}</Text>
+              <Text style={styles.subTitle}>{`pakistan` || '-'}</Text>
             </View>
           </View>
           <View style={[styles.col3, { textAlign: 'right', marginTop: 30 }]}>
-            <Text style={styles.titleEng}>{invoice?.invoice_information?.business_unit_name}</Text>
-            <Text style={styles.subTitle}>{`invoice?.invoice_information?.business_unit_address}` || '-'}</Text>
-            {/* <Text style={styles.subTitle}>{`Dhahran Jubail Highway` || '-'}</Text>
-            <Text style={styles.subTitle}>{`Dammam` || '-'}</Text>
-            <Text style={styles.subTitle}>{`Saudia Arabia` || '-'}</Text> */}
-            <Text style={styles.titleEng1}>Vat Registration No.</Text>
-            <Text style={styles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
-            <Text style={styles.subTitle}>{`invoice?.invoice_information?.business_unit_vat_number}` || '-'}</Text>
+            <Text style={styles.titleEng}>{invoice?.business_unit_information?.name}</Text>
+            <Text style={styles.subTitle}>{invoice?.business_unit_information?.address || '-'}</Text>
           </View>
         </View>
         <View style={[styles.gridContainer]}>
           <View style={[styles.col8, styles.mtb10]}>
-            <Text style={[styles.engContent]}>
-              Arabic Lorem Ipsum is the Arabic form of the latin text that is typically used by designers and developers
-              as dummy text. This Arabic dummy text is used for various designs, webpages, brochures, and many other
-              projects where temporary content is needed to fill a space before the desired content for that space is
-              available. If you’re reading this, you’ve probably been tasked with creating an Arabic website or landing
-              page. Of course no one provided you with any Arabic content so you’re looking for some Arabic dummy text
-              or Arabic Lorem Ipsum text to fill in the website until someone provides you with the necessary Arabic
-              content. Well you’ve come to the right place. Here you will find a variety of lorem ipsum text in Arabic
-              including long paragraphs, short paragraphs, bulleted lists, numbered lists, unordered lists an empty
-              table, an example Arabic form, definition list, a standard navigation, and even the kitchen sink in
-              Arabic. Arabic Lorem Ipsum is the Arabic form of the latin text that is typically used by designers and
-              developers as dummy text. This Arabic dummy text is used for various designs, webpages, brochures, and
-              many other projects where temporary content is needed to fill a space before the desired content for that
-              space is available. If you’re reading this, you’ve probably been tasked with creating an Arabic website or
-              landing page. Of course no one provided you with any Arabic content so you’re looking for some Arabic
-              dummy text or Arabic Lorem Ipsum text to fill in the website until someone provides you with the necessary
-              Arabic content. Well you’ve come to the right place. Here you will find a variety of lorem ipsum text in
-              Arabic including long paragraphs, short paragraphs, bulleted lists, numbered lists, unordered lists an
-              empty table, an example Arabic form, definition list, a standard navigation, and even the kitchen sink in
-              Arabic. Arabic Lorem Ipsum is the Arabic form of the latin text that is typically used by designers and
-              developers as dummy text. This Arabic dummy text is used for various designs, webpages, brochures, and
-              many other projects where temporary content is needed to fill a space before the desired content for that
-              space is available. If you’re reading this, you’ve probably been tasked with creating an Arabic website or
-              landing page. Of course no one provided you with any Arabic content so you’re looking for some Arabic
-              dummy text or Arabic Lorem Ipsum text to fill in the website until someone provides you with the necessary
-            </Text>
+            <Text style={[styles.engContent]}>{englishContent || ''}</Text>
           </View>
           <View style={[styles.col8, styles.mtb10]}>
-            <Text style={[styles.arabicContent]}>
-              لكن لا بد أن أوضح لك أن كل هذه الأفكار المغلوطة حول استنكار النشوة وتمجيد الألم نشأت بالفعل، وسأعرض لك
-              التفاصيل لتكتشف حقيقة وأساس تلك السعادة البشرية، فلا أحد يرفض أو يكره أو يتجنب الشعور بالسعادة، ولكن بفضل
-              هؤلاء الأشخاص الذين لا يدركون بأن السعادة لا بد أن نستشعرها بصورة أكثر عقلانية ومنطقية فيعرضهم هذا لمواجهة
-              الظروف الأليمة، وأكرر بأنه لا يوجد من يرغب في الحب ونيل المنال ويتلذذ بالآلام، الألم هو الألم ولكن نتيجة
-              لظروف ما قد تكمن السعاده فيما نتحمله من كد وأسي. و سأعرض مثال حي لهذا، من منا لم يتحمل جهد بدني شاق إلا من
-              أجل الحصول على ميزة أو فائدة؟ ولكن من لديه الحق أن ينتقد شخص ما أراد أن يشعر بالسعادة التي لا تشوبها عواقب
-              أليمة أو آخر أراد أن يتجنب الألم الذي ربما تنجم عنه بعض المتعة ؟ علي الجانب الآخر نشجب ونستنكر هؤلاء
-              الرجال المفتونون بنشوة اللحظة الهائمون في رغباتهم فلا يدركون ما يعقبها من الألم والأسي المحتم، واللوم كذلك
+            <Text style={[styles.arabicContent]}>{arabiContent || ''}</Text>
+          </View>
+        </View>
+
+        <View style={[styles.gridContainer, { marginTop: 50 }]}>
+          <View style={[styles.col8]}>
+            <Image source={invoice?.signature || logoname} style={[styles.signImage]} />
+            {/* <Text style={[styles.signImage]}></Text> */}
+            <Text
+              style={[
+                styles.titleArabic1,
+                {
+                  paddingTop: 5,
+                  marginTop: 5,
+                  borderTop: '1px dotted #000',
+                },
+              ]}
+            >
+              signature
             </Text>
           </View>
         </View>
-        <View style={[styles.gridContainer]}></View>
+
         <View style={[styles.gridContainer, { marginTop: 50 }]}>
-          <View style={[styles.col6]}>
-            <Text style={[styles.signature]}>Rizwan ullah</Text>
-            <Text style={[styles.titleArabic1]}>signature</Text>
-          </View>
           <View style={[styles.col4]}>
-            <Text style={[styles.signature]}>01-02-2023</Text>
-            <Text style={[styles.titleArabic1]}>Date</Text>
+            <Text style={[styles.signature]}>{invoice?.sign_relation}</Text>
+            <Text style={[styles.titleArabic1]}>relation</Text>
+          </View>
+          <View style={[styles.col6]}>
+            <Text style={[styles.signature]}>{invoice?.sign_name}</Text>
+            <Text style={[styles.titleArabic1]}>signature Name</Text>
           </View>
         </View>
         <View style={[styles.gridContainer, { marginTop: 50 }]}>
-          <View style={[styles.col6]}>
-            <Text style={[styles.signature]}>Rizwan ullah</Text>
-            <Text style={[styles.titleArabic1]}>Vitness</Text>
-          </View>
           <View style={[styles.col4]}>
-            <Text style={[styles.signature]}>01-02-2023</Text>
+            <Text style={[styles.signature]}>{invoice?.sign_mrn}</Text>
+            <Text style={[styles.titleArabic1]}>MRN</Text>
+          </View>
+          <View style={[styles.col6]}>
+            <Text style={[styles.signature]}>
+              {invoice?.created_at ? getDateFormate(new Date(invoice?.created_at)) : '-'}
+            </Text>
             <Text style={[styles.titleArabic1]}>Date</Text>
           </View>
         </View>
+
         {/* page numbering */}
-        <Text style={styles.createdBy} fixed>
-          {invoice?.added_by_information?.name ? `Created by: ${invoice?.added_by_information?.name}` : ''}
-        </Text>
         <Text
           style={styles.pageNumber}
           render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}

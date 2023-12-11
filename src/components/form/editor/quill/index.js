@@ -120,7 +120,7 @@ export default function QuillEditor({
       <EditorToolbar id={id} dirClass={dirClass} isSimple={simple} />
       <ReactQuill
         id={quillId}
-        // ref={(el) => (reactQuillRef.current = el)}
+        ref={(el) => (reactQuillRef.current = el)}
         value={value}
         onChange={onChange}
         modules={modules}

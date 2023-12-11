@@ -357,6 +357,8 @@ const AppointmentSlice = createSlice({
         state.cheifComplaintList = [];
         state.icdCodeList = [];
         state.searchPatientList = [];
+        state.aptconsentsList = [];
+        state.isConsentApiCall = false;
       }
     },
     openCreateAppointment: (state, action) => {

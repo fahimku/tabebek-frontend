@@ -286,8 +286,7 @@ export const GetPaidByCreditCompany = createAsyncThunk('appointment/GetPaidByCre
 });
 
 export const GetAptInvoices = createAsyncThunk('appointment/GetAptInvoices', async (body) => {
-  let result = await apiInstance
-    .post(`patient-invoice-list`, body)
+  let result = await AsyncInstance.post(`patient-invoice-list`, body)
     .then((response) => {
       return response;
     })
@@ -299,8 +298,7 @@ export const GetAptInvoices = createAsyncThunk('appointment/GetAptInvoices', asy
 });
 
 export const GetAptBills = createAsyncThunk('appointment/GetAptBills', async (body) => {
-  let result = await apiInstance
-    .post(`patient-receipt`, body)
+  let result = await AsyncInstance.post(`patient-receipt`, body)
     .then((response) => {
       return response;
     })

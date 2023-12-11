@@ -92,8 +92,7 @@ export const PolicyWithInsuranceId = createAsyncThunk('patient/PolicyWithInsuran
 });
 
 export const SinglePatientInsurance = createAsyncThunk('patient/SinglePatientInsurance', async (id) => {
-  let result = await apiInstance
-    .get(`get-patient-insurance/${id}`)
+  let result = await AsyncInstance.get(`get-patient-insurance/${id}`)
     .then(function (response) {
       return response;
     })
@@ -144,8 +143,7 @@ export const PatientDetailApi = createAsyncThunk('patient/PatientDetailApi', asy
 });
 
 export const PatientFinantialInfo = createAsyncThunk('patient/PatientFinantialInfo', async (body) => {
-  let result = await apiInstance
-    .post(`patient-financial-info`, body)
+  let result = await AsyncInstance.post(`patient-financial-info`, body)
     .then((response) => response)
     .catch((error) => error.response);
 
@@ -153,8 +151,7 @@ export const PatientFinantialInfo = createAsyncThunk('patient/PatientFinantialIn
 });
 
 export const PatientPackagesApi = createAsyncThunk('patient/PatientPackagesApi', async (body) => {
-  let result = await apiInstance
-    .post(`patient-package-sumamry`, body)
+  let result = await AsyncInstance.post(`patient-package-sumamry`, body)
     .then((response) => response)
     .catch((error) => error.response);
 
@@ -252,6 +249,32 @@ export const GetBUInPatient = createAsyncThunk('patient/GetBUInPatient', async (
 
 export const GetPatientAptLogs = createAsyncThunk('patient/GetPatientAptLogs', async (id) => {
   let result = await AsyncInstance.get(`appointment-log/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+// patient consents
+
+export const GetPatientConsents = createAsyncThunk('patient/GetPatientConsents', async (id) => {
+  let result = await AsyncInstance.get(`patient-consent-form/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PrintPatientConsent = createAsyncThunk('patient/PrintPatientConsent', async (id) => {
+  let result = await AsyncInstance.get(`print-patient-consent-form/${id}`)
     .then((response) => {
       return response;
     })

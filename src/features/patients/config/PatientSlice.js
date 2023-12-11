@@ -190,11 +190,11 @@ const PatientSlice = createSlice({
         state.buInPatientList = data?.data;
       }
     },
-    // ['patient/GetPatientAptLogs/fulfilled']: (state, { payload: { data, status } }) => {
-    //   if (status === 200) {
-    //     state.patientAptLogsList = data?.data;
-    //   }
-    // },
+    ['patient/GetPatientConsents/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientConsentsList = data?.data;
+      }
+    },
   },
 });
 

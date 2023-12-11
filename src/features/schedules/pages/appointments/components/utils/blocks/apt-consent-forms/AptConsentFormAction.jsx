@@ -4,10 +4,10 @@ import { useState } from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import SendToPatientConsentModal from './SendToPatientConsentModal';
-import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ConsentFormPdf from 'src/features/forms/pages/consent-forms-templates/utils/ConsentFormPdf';
 import { useDispatch } from 'react-redux';
+import { PrintPatientConsent } from 'src/features/patients/config/PatientApi';
 
 const AptConsentFormAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -21,17 +21,13 @@ const AptConsentFormAction = ({ row }) => {
     setShow(true);
   };
 
-  const handlePdfPreview = useCallback((selectedId) => {
-    const body = {
-      invoiceid: selectedId,
-      apiType: 'generate-invoice-pdf',
-    };
-    dispatch(GenerateInvoicePdf(body))
+  const handlePdfPreview = (selectedId) => {
+    dispatch(PrintPatientConsent(selectedId))
       .unwrap()
       .then(({ data: { data } }) => {
         setPrintAbleInvoice(data);
       });
-  }, []);
+  };
 
   return (
     <>
@@ -43,7 +39,7 @@ const AptConsentFormAction = ({ row }) => {
         }}
       >
         {row?.status === 'Completed' && (
-          <InvoiceToolbar handleOpen={() => handlePdfPreview(row?.id)}>
+          <InvoiceToolbar handleOpen={() => handlePdfPreview(row?.random_id)}>
             <ConsentFormPdf invoice={printAbleInvoice} />
           </InvoiceToolbar>
         )}
