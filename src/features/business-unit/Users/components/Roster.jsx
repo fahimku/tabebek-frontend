@@ -32,7 +32,12 @@ import NoData from '../../../../components/ui/NoData';
 import BorderColorIcon from '@mui/icons-material/BorderColor';
 import DeleteIcon from '@mui/icons-material/Delete';
 import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
-import { HandleClinicalRosterArr, HandleClinicalRoster, initSingleClinicRoster } from '../config/UsersSlice';
+import {
+  HandleClinicalRosterArr,
+  HandleClinicalRoster,
+  initSingleClinicRoster,
+  removeRosterAllBreak,
+} from '../config/UsersSlice';
 import { toast } from 'react-toastify';
 import moment from 'moment';
 import MuiCheckBox from '../../../../components/form/MuiCheckBox';
@@ -107,9 +112,6 @@ const Roster = () => {
   }, [isConfirmDelete]);
 
   const handleStartEndDate = ({ value, name }, item) => {
-    // console.log('israil gulzar -->', value, name, item);
-    // console.log('e, item', e.target, item);
-    // const { value, name } = e.target;
     dispatch(
       HandleClinicalRosterArr({
         value: value,
@@ -117,17 +119,22 @@ const Roster = () => {
         selectedItem: item,
       })
     );
-    if (`${value}:00` <= clinic_timing_id?.end_time && `${value}:00` >= clinic_timing_id?.start_time) {
-      dispatch(
-        HandleClinicalRosterArr({
-          value: value,
-          name: name,
-          selectedItem: item,
-        })
-      );
-    } else {
-      toast.warning('Please add vaild time');
-    }
+    dispatch(
+      removeRosterAllBreak({
+        day: item.day,
+      })
+    );
+    // if (`${value}:00` <= clinic_timing_id?.end_time && `${value}:00` >= clinic_timing_id?.start_time) {
+    //   dispatch(
+    //     HandleClinicalRosterArr({
+    //       value: value,
+    //       name: name,
+    //       selectedItem: item,
+    //     })
+    //   );
+    // } else {
+    //   toast.warning('Please add vaild time');
+    // }
   };
 
   const handleAssistance = (selectedItem, type) => {
@@ -292,12 +299,11 @@ const Roster = () => {
               dispatch(GetRosterClinicTiming(value.id))
                 .unwrap()
                 .then(({ data: { data } }) => {
-                  setClinic_timing_id(data[0]);
-                  setStart_date(new Date(data[0]?.start_date));
-                  setEnd_date(new Date(data[0]?.end_date));
+                  // setClinic_timing_id(data[0]);
+                  // setStart_date(new Date(data[0]?.start_date));
+                  // setEnd_date(new Date(data[0]?.end_date));
                   handleCreateRoster(data);
                 });
-              // dispatch(GetUserRoom(value.id));
             }}
           />
         </Grid>
@@ -356,73 +362,75 @@ const Roster = () => {
             }}
           />
         </Grid>
-        {singleClinicRoster.roster?.length !== 0 && (
-          <Grid item xs={12} lg={2}>
-            <MuiButton
-              variant="contained"
-              text={t('add special timings')}
-              sx={{ my: 0, textTransform: 'capitalize' }}
-              onClick={() => {
-                setOpenSpecialTimingsDialog(true);
-              }}
-            />
-          </Grid>
+        {Object.keys(clinic_timing_id).length > 0 && (
+          <>
+            {singleClinicRoster.roster?.length !== 0 && (
+              <Grid item xs={12} lg={2}>
+                <MuiButton
+                  variant="contained"
+                  text={t('add special timings')}
+                  sx={{ my: 0, textTransform: 'capitalize' }}
+                  onClick={() => {
+                    setOpenSpecialTimingsDialog(true);
+                  }}
+                />
+              </Grid>
+            )}
+            <Grid item xs={12}>
+              {singleClinicRoster.roster?.length !== 0 ? (
+                <TableContainer sx={customTable} component={Paper}>
+                  <Table aria-label="simple table">
+                    <TableHead>
+                      <TableRow>
+                        {/* <TableCell /> */}
+                        <TableCell>{t('days')}</TableCell>
+                        <TableCell align="center">{t('available')}</TableCell>
+                        <TableCell align="center">{t('avail_start_time')}</TableCell>
+                        <TableCell align="center">{t('avail_end_time')}</TableCell>
+                        <TableCell align="center">{t('break_times')}</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {singleClinicRoster.roster?.map((item, index) => (
+                        <RosterRow
+                          index={index}
+                          key={item.day}
+                          item={item}
+                          handleStartEndDate={handleStartEndDate}
+                          assistanceList={assistanceList}
+                          appointmentBreak={appointmentBreak}
+                          userRoomList={userRoomList}
+                          customRoster={singleClinicRoster.custom_roster}
+                          handleAssistance={handleAssistance}
+                          setBannedDates={setBannedDates}
+                          setBannedTimes={setBannedTimes}
+                        />
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              ) : (
+                <NoData value={t('roster')} />
+              )}
+            </Grid>
+            <Grid item xs={12} textAlign="right">
+              <MuiSubmitBtn
+                variant="contained"
+                text={rosterMode !== null ? t('update') : t('save')}
+                onClick={() => handleRoster()}
+              />
+
+              <MuiSubmitBtn
+                variant="contained"
+                text={t('reset')}
+                bgColor="#FF706F"
+                endIcon={<FlipCameraAndroidIcon />}
+                onClick={() => handleReset()}
+              />
+            </Grid>
+          </>
         )}
-        <Grid item xs={12}>
-          {singleClinicRoster.roster?.length !== 0 ? (
-            <TableContainer sx={customTable} component={Paper}>
-              <Table aria-label="simple table">
-                <TableHead>
-                  <TableRow>
-                    {/* <TableCell /> */}
-                    <TableCell>{t('days')}</TableCell>
-                    <TableCell align="center">{t('available')}</TableCell>
-                    <TableCell align="center">{t('avail_start_time')}</TableCell>
-                    <TableCell align="center">{t('avail_end_time')}</TableCell>
-                    <TableCell align="center">{t('break_times')}</TableCell>
-                    {/* <TableCell>{t('shift_one_assistant')}</TableCell>
-                    {appointmentBreak ? <TableCell>{t('shift_two_assistant')}</TableCell> : ''}
-                    <TableCell>{t('shift_one_room')}</TableCell>
-                    {appointmentBreak ? <TableCell align="center">{t('shift_two_room')}</TableCell> : ''} */}
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {singleClinicRoster.roster?.map((item, index) => (
-                    <RosterRow
-                      index={index}
-                      key={item.day}
-                      item={item}
-                      handleStartEndDate={handleStartEndDate}
-                      assistanceList={assistanceList}
-                      appointmentBreak={appointmentBreak}
-                      userRoomList={userRoomList}
-                      customRoster={singleClinicRoster.custom_roster}
-                      handleAssistance={handleAssistance}
-                      setBannedDates={setBannedDates}
-                      setBannedTimes={setBannedTimes}
-                    />
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          ) : (
-            <NoData value={t('roster')} />
-          )}
-        </Grid>
-        <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn
-            variant="contained"
-            text={rosterMode !== null ? t('update') : t('save')}
-            onClick={() => handleRoster()}
-          />
-          <MuiSubmitBtn
-            variant="contained"
-            text={t('reset')}
-            bgColor="#FF706F"
-            endIcon={<FlipCameraAndroidIcon />}
-            onClick={() => handleReset()}
-          />
-        </Grid>
+
         <Grid item xs={12}>
           {rosterList?.length !== 0 ? (
             <MuiTable headlist={rosterTitles}>

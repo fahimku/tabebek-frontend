@@ -4,6 +4,7 @@ import DataTable from 'react-data-table-component';
 import { useSelector, useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
 import { IconButton, MenuItem, Typography, Grid } from '@mui/material';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
@@ -21,13 +22,16 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { journalDelete } from '../config/JournalApi';
 
 // import JournalTableAction from './JournalTableAction';
 // import { DeleteEmployee } from 'src/features/dimentions/config/DimentionsApi';
 // import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 // import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
 
-const EntryListActions = ({ row, setItem }) => {
+
+const EntryListActions = ({ row, setItem, fetchList }) => {
+
   const [menu, setMenu] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const handleDelete = (row) => {
@@ -65,15 +69,16 @@ const EntryListActions = ({ row, setItem }) => {
           ) : null}
         </DropDown>
       )}
-      {openDelete && <DeleteModal setShow={setOpenDelete} show={openDelete} row={row} />}
+      {openDelete && <DeleteModal setShow={setOpenDelete} show={openDelete} row={row} fetchList={fetchList} />}
     </div>
   );
 };
 
-const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem }) => {
+const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem, fetchList }) => {
   const { handleSubmit, control, setValue } = useForm();
 
   const [isComment, setIsComment] = useState(false);
+  const dispatch = useDispatch();
 
   const handleDeleteWithReason = (data) => {
     const body = {
@@ -81,7 +86,7 @@ const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem })
       comment: data?.delete_comments,
       journal_entry_id: [row?.id],
     };
-    dispatch(JournalDelete(body))
+    dispatch(journalDelete(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -89,6 +94,7 @@ const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem })
           setValue('delete_reason', { title: '' });
           setValue('delete_comments', '');
           setShow(false);
+          toast.success(data.message);
         }
       });
   };
@@ -250,7 +256,7 @@ const EntryListTable = ({
     },
     {
       name: 'Action',
-      cell: (row) => <EntryListActions {...{ row, setItem }} />,
+      cell: (row) => <EntryListActions {...{ row, setItem, fetchList }} />,
       allowOverflow: true,
       button: true,
       width: '3.5rem',
