@@ -11,9 +11,8 @@ const AssignServices = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const dataRef = useRef(false);
-  const { consentServiceJson } = useSelector((state) => state.ConsentFormsSlice);
+  const { consentServiceJson, singleConsentData } = useSelector((state) => state.ConsentFormsSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-
 
   useEffect(() => {
     if (dataRef.current) return;
@@ -63,7 +62,7 @@ const AssignServices = () => {
       };
     });
     const body = {
-      consent_form_id: id,
+      consent_form_id: id || singleConsentData?.id,
       serivces: idsArr,
     };
 

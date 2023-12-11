@@ -6,7 +6,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
 
 const SendSmsForm = () => {
-  const { handleSubmit, control } = useForm({
+  const { handleSubmit, control, reset } = useForm({
     defaultValues: {
       send_phone: '',
     },
@@ -22,7 +22,13 @@ const SendSmsForm = () => {
         phone_number: data?.send_phone,
       },
     };
-    dispatch(SendConsentMailSms(body));
+    dispatch(SendConsentMailSms(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          reset();
+        }
+      });
   };
 
   return (

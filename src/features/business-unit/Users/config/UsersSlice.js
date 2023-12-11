@@ -240,7 +240,7 @@ const UsersSlice = createSlice({
       } else if (payload?.check === 'qty') {
         var serviceArr = [...state.selectedRolePackages[pkgIndex].services];
         serviceArr[payload.index].quantity = payload.newValue;
-        var newDiscountAmt = getDiscountAmount(payload?.disc, payload.newValue, payload.newValue);
+        var newDiscountAmt = getDiscountAmount(payload?.disc, payload.newValue, payload.price);
         serviceArr[payload.index].discount_amount = newDiscountAmt;
         serviceArr[payload.index].net_amount = payload.newValue * payload.price - (newDiscountAmt || 0);
 
@@ -251,7 +251,7 @@ const UsersSlice = createSlice({
         var newDiscountAmt = getDiscountAmount(payload?.newValue, payload.quantity, payload.price);
         serviceArr[payload.index].discount_amount = newDiscountAmt;
         serviceArr[payload.index].net_amount = payload.quantity * payload.price - (newDiscountAmt || 0);
-        console.log(payload.price, newDiscountAmt);
+        // console.log(payload.price, newDiscountAmt);
 
         state.selectedRolePackages[pkgIndex].services = serviceArr;
       } else if (payload?.check === 'discAmt') {
@@ -307,7 +307,7 @@ const UsersSlice = createSlice({
       }
     },
     HandleClinicalRoster: (state, action) => {
-      console.log('action ==', action);
+      // console.log('action ==', action);
       if (action.payload.name) {
         const { value, name } = action.payload;
         state.singleClinicRoster[name] = value;

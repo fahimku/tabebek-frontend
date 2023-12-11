@@ -1,16 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
-import { MoreIcon, TitleWrapper } from '../../../../services/shared/sharedStyle';
+import { TitleWrapper } from '../../../../services/shared/sharedStyle';
 import PatientsDrawer from './components/PatientsDrawer';
 import AppointmentCalendar from './components/AppointmentCalendar';
 import AppointmentFilters from './components/AppointmentFilters';
 import { Main } from '../../styles';
-import DropDown from '../../../../components/ui/DropDown';
-import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
-import AddIcon from '@mui/icons-material/Add';
-import { ExportFile, RandomGeneratedCode } from '../../../../services/shared/SharedApi';
-import ImportModal from '../../../../components/ui/ImportModal';
+import { RandomGeneratedCode } from '../../../../services/shared/SharedApi';
 import {
   handleAppointmentData,
   handleAptBillingList,
@@ -26,32 +22,21 @@ import {
   GetAptPractitioners,
   GetCodeAndComplaints,
   GetCreateAptStaff,
-  GetStaffTimeSlot,
   ViewSingleAppointment,
 } from './config/AppointmentApi';
 import { getDateFormate, getToday } from '../../../../constants/helper';
-import AddUpdateAppointment from './components/AddUpdateAppointment';
-import { useLocation, useNavigate } from 'react-router-dom';
-import OnlineAptRequest from '../temporary-appointments/components/OnlineAptRequest';
-import SearchAppointmentModal from './components/utils/blocks/SearchAppointmentModal';
+import { useLocation } from 'react-router-dom';
 import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
+import ApptLinksDropdown from './components/ApptLinksDropdown';
+import ApptNewButton from './components/ApptNewButton';
 
 const AppointmentsMain = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { state } = useLocation();
   const dataFetchedRef = useRef(false);
-  const { aptFilters, isCreateAppointment, staffdurationList, staffTimeSlotList } = useSelector(
-    (state) => state.AppointmentSlice
-  );
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { appointment, patient, appointment_import, appointment_export } = roleHasPermissionList;
-  // console.log(roleHasPermissionList);
+  const { aptFilters, staffdurationList, staffTimeSlotList } = useSelector((state) => state.AppointmentSlice);
 
-  const [show, setShow] = useState(false);
   const [open, setOpen] = useState(false);
-  const [show1, setShow1] = useState(false);
-  const [show3, setShow3] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isTempPatient, setIsTempPatient] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
@@ -105,8 +90,6 @@ const AppointmentsMain = () => {
   }, []);
 
   const handleCreateAppointment = () => {
-    setShow3(null);
-
     dispatch(
       handleAppointmentData({
         check: 'spec',
@@ -235,51 +218,21 @@ const AppointmentsMain = () => {
             </IconButton>
             {/* apt filters */}
             <AppointmentFilters getLoading={setLoading} />
-            {/* dropdown */}
-            <MuiSubmitBtn
-              text="new"
-              type="button"
-              width="5rem"
-              height="2rem"
-              textSize="16px"
-              startIcon={<AddIcon />}
-              onClick={(e) => setShow3(e.currentTarget)}
-            />
-            <IconButton onClick={(e) => setShow(e.currentTarget)}>
-              <MoreIcon />
-            </IconButton>
-          </TitleWrapper>
-          {/* appointment calandar */}
-          {isCreateAppointment && (
-            <AddUpdateAppointment
+            {/* new btn */}
+            <ApptNewButton
               isTempPatient={isTempPatient}
               setIsTempPatient={setIsTempPatient}
               tempAptData={tempAptData}
               setTempAptData={setTempAptData}
+              handleCreateAppointment={handleCreateAppointment}
             />
-          )}
-          <AppointmentCalendar loading={loading} setIsTempPatient={setIsTempPatient} />
+            {/* dropdown */}
+            <ApptLinksDropdown setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} />
+          </TitleWrapper>
+          {/* appointment calandar */}
+          <AppointmentCalendar setIsTempPatient={setIsTempPatient} loading={loading} />
         </Main>
       </Box>
-
-      {show1 && <ImportModal open={show1} close={() => setShow1(false)} name="appointments" type="appointment" />}
-
-      {/* three dot dropdown */}
-      <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-        {appointment_import?.add && <MenuItem onClick={() => setShow1(true)}>Import</MenuItem>}
-        {appointment_import?.view && <MenuItem onClick={() => dispatch(ExportFile('appointment'))}>Export</MenuItem>}
-        <MenuItem onClick={() => navigate('/bulk-appointment')}>Bulk Appointments</MenuItem>
-        {/* online appointment request */}
-        <OnlineAptRequest setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} />
-        <SearchAppointmentModal close={() => setShow(false)} />
-      </DropDown>
-
-      {/* create new dropdown */}
-      <DropDown ddlist={[]} ddWidth="8rem" control={show3} setcontrol={setShow3}>
-        {appointment?.add && <MenuItem onClick={() => handleCreateAppointment()}>Appointment</MenuItem>}
-        {patient?.add && <MenuItem onClick={() => navigate('/patient/create')}>patient</MenuItem>}
-        {/* {patient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Invoice</MenuItem>} */}
-      </DropDown>
     </>
   );
 };

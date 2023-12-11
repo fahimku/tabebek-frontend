@@ -11,6 +11,7 @@ const TemporaryAptSlice = createSlice({
     handleOnlineRequestList: (state, { payload }) => {
       const prevArr = [...state.webAptRequestsList?.data];
       if (payload?.type === 'update') {
+        console.log(payload?.aptId)
         const indexCheck = prevArr.findIndex((item) => item?.id === payload?.id);
         prevArr[indexCheck].status = payload?.status;
         prevArr[indexCheck].appointment_id = payload?.aptId;

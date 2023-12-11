@@ -253,9 +253,6 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          reset();
-          setLoading(false);
-          dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
           dispatch(
             handleOnlineRequestList({
               id: tempAptData?.id,
@@ -264,6 +261,9 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
               type: 'update',
             })
           );
+          dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
+          reset();
+          setLoading(false);
           dispatch(
             handleAppointmentData({
               check: 'reset',

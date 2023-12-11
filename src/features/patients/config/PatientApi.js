@@ -249,3 +249,15 @@ export const GetBUInPatient = createAsyncThunk('patient/GetBUInPatient', async (
 
   return result;
 });
+
+export const GetPatientAptLogs = createAsyncThunk('patient/GetPatientAptLogs', async (id) => {
+  let result = await AsyncInstance.get(`appointment-log/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -8,6 +8,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientTreatmentNoteAction from './PatientAppointmentAction';
 import { Chip, Stack, Tooltip } from '@mui/material';
+import PatientApptInfo from './PatientApptInfo';
 
 const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const tableColums = [
@@ -82,7 +83,7 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
     },
   ];
 
-  //   const ExpandedComponent = ({ data }) => <ViewUserInfo selectedItem={data} />;
+  const ExpandedComponent = ({ data }) => <PatientApptInfo selectedItem={data} />;
 
   return (
     <>
@@ -106,8 +107,8 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
         subHeaderWrap
         fixedHeader
         highlightOnHover
-        // expandableRows
-        // expandableRowsComponent={ExpandedComponent}
+        expandableRows
+        expandableRowsComponent={ExpandedComponent}
         pointerOnHover
         customStyles={customStyles}
       />

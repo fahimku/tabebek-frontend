@@ -28,6 +28,7 @@ const WantToGoApprovalModal = ({ open, close, reset }) => {
           >
             <MuiSubmitBtn
               text="Cancel"
+              type="button"
               width="6rem"
               textSize="1rem"
               onClick={() => {
