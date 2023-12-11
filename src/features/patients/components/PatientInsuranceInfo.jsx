@@ -330,7 +330,7 @@ const PatientInsuranceInfo = () => {
       )}
       <PermissionsGate access={patient_insurance_Information?.edit || patient_insurance_Information?.add}>
         <Grid item xs={12} align="right">
-          <MuiSubmitBtn type="button" text="Save" onClick={() => handleSave()} />
+          <MuiSubmitBtn type="button" variant="contained" text="Save" onClick={() => handleSave()} />
         </Grid>
       </PermissionsGate>
     </Grid>

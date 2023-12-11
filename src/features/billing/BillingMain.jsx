@@ -43,7 +43,7 @@ const BillingMain = () => {
           {billing_service_orders?.view && <Tab label="Service Orders" value={0} />}
           {billing_invoices?.view && <Tab label="Invoices" value={1} />}
           {billing_payment?.view && <Tab label="Payments" value={3} />}
-          {billing_performa_invoice?.view && <Tab label="Performa Invoices" value={2} />}
+          {billing_performa_invoice?.view && <Tab label="Proforma Invoices" value={2} />}
           {billing_credit_notes?.view && <Tab label="Credit Notes" value={4} />}
         </Tabs>
       </Box>

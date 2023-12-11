@@ -21,6 +21,7 @@ const LabelStyle = styled(Typography)(({ theme }) => ({
 const AddUpdateConsentForm = ({ setMove }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const reactQuillRef = useRef();
   const dataFetchRef = useRef(false);
   const { singleConsentData } = useSelector((state) => state.ConsentFormsSlice);
   const { handleSubmit, control, watch, setValue, reset } = useForm({
@@ -128,6 +129,7 @@ const AddUpdateConsentForm = ({ setMove }) => {
           <LabelStyle>English Content</LabelStyle>
           <QuillEditor
             id="english-content"
+            reactQuillRef={reactQuillRef}
             //   dirClass=""
             value={watch('english_content')}
             onChange={(val) => setValue('english_content', val)}
@@ -138,6 +140,7 @@ const AddUpdateConsentForm = ({ setMove }) => {
           <LabelStyle>Arabic Content</LabelStyle>
           <QuillEditor
             id="arabic-content"
+            reactQuillRef={reactQuillRef}
             //   dirClass="ql-active"
             value={watch('arabic_content')}
             onChange={(val) => setValue('arabic_content', val)}

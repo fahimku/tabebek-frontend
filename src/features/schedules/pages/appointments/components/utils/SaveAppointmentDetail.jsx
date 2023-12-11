@@ -693,7 +693,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             disabled={true}
           />
         </Grid>
-        <Grid item xs={12} md={4}>
+        {/* <Grid item xs={12} md={4}>
           <MuiTextField
             label={t('resource')}
             name="resource"
@@ -707,7 +707,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               )
             }
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} md={4}>
           <MuiSelect
             label={t('Service Type')}

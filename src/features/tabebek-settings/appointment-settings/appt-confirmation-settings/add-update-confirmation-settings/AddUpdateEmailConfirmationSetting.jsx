@@ -63,7 +63,7 @@ const AddUpdateEmailConfirmationSetting = () => {
 
   useEffect(() => {
     // console.log(typeof reactQuillRef.current.getEditor);
-    if (typeof reactQuillRef.current.getEditor !== 'function') return;
+    if (typeof reactQuillRef?.current?.getEditor !== 'function') return;
     quillRef.current = reactQuillRef.current.getEditor();
     // console.log({
     //   quillRef,
@@ -137,11 +137,11 @@ const AddUpdateEmailConfirmationSetting = () => {
 
   const handleContentChange = (newValue, type) => {
     // Save the current selection
-    const range = quillRef?.current.getSelection();
-    let position = range ? range.index : 0;
+    const range = quillRef?.current?.getSelection();
+    let position = range ? range?.index : 0;
 
     // Get the current contents
-    const currentContents = quillRef?.current.getContents();
+    const currentContents = quillRef?.current?.getContents();
 
     // Create your custom HTML content (e.g., a span with custom styles)
     const customHtml = `<span class='node-variable' style="color: #006b8a; background-color: #deeef3;">${type}.${newValue}</span> `;

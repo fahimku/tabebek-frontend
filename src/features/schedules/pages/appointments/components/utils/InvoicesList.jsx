@@ -98,7 +98,7 @@ const InvoicesList = () => {
         <Grid item xs={12} md={3}>
           <MuiTextField
             name="search"
-            label={t('search')}
+            label={t('Search')}
             control={control}
             rules={{
               required: false,
@@ -129,7 +129,7 @@ const InvoicesList = () => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={3} align="right">
+        <Grid item xs={12} md={3}>
           <MuiSubmitBtn text="filter" />
         </Grid>
         <Grid item xs={12}>
