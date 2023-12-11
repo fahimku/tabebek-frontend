@@ -1,11 +1,10 @@
-import React from "react";
-import PropTypes from "prop-types";
-import { RadioGroup } from "@mui/material";
-import { Controller } from "react-hook-form";
+import React from 'react';
+import PropTypes from 'prop-types';
+import { RadioGroup } from '@mui/material';
+import { Controller } from 'react-hook-form';
 
 const MuiRadioBtn = (props) => {
-  const { name, radioDir, option, rules, control, defaultSelected, children } =
-    props;
+  const { name, radioDir, option, rules, control, defaultSelected, children } = props;
   return (
     <Controller
       rules={rules}
@@ -13,7 +12,9 @@ const MuiRadioBtn = (props) => {
       defaultValue={defaultSelected}
       name={name}
       render={({ field }) => {
-        option(field.value);
+        if (option) {
+          option(field.value);
+        }
         return (
           <RadioGroup row={radioDir} {...field}>
             {children}
@@ -32,10 +33,10 @@ MuiRadioBtn.propTypes = {
 };
 
 MuiRadioBtn.defaultProps = {
-  label: "",
-  radioDir: "row",
+  label: '',
+  radioDir: 'row',
   option: () => null,
-  defaultSelected: "",
+  defaultSelected: '',
 };
 
 export default MuiRadioBtn;

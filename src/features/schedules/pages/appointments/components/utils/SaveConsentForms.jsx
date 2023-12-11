@@ -1,11 +1,44 @@
-import { Grid } from '@mui/material';
-import React, { useEffect } from 'react';
+import { Chip, Grid, Stack } from '@mui/material';
+import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { AptconsentForms } from '../../config/AppointmentApi';
 import { useCallback } from 'react';
-// import { generateUniqueId } from 'src/utils/uniqueIds';
+import AptConsentFormAction from './blocks/apt-consent-forms/AptConsentFormAction';
+
+const consentStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Completed') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return (
+    <Stack
+      direction="row"
+      spacing={1}
+      sx={{
+        '.MuiChip-root': {
+          color: color,
+          backgroundColor: bgColor,
+          fontWeight: 600,
+          borderRadius: '5px',
+          height: '25px',
+          '.MuiChip-label': {
+            paddingLeft: '7px',
+            paddingRight: '7px',
+          },
+        },
+      }}
+    >
+      <Chip label={status} />
+    </Stack>
+  );
+};
 
 const SaveConsentForms = () => {
   const dispatch = useDispatch();
@@ -18,9 +51,6 @@ const SaveConsentForms = () => {
       desc: contentData?.description,
     };
   }, []);
-
-//   const uniqueId = generateUniqueId();
-//   console.log(uniqueId);
 
   const tableColums = [
     {
@@ -35,6 +65,18 @@ const SaveConsentForms = () => {
       sortable: false,
       omit: false,
       selector: (row) => handleContent(row?.content)?.desc,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => consentStatus(row?.status),
+    },
+    {
+      name: 'Action',
+      cell: (row) => <AptConsentFormAction size="small" row={row} />,
+      allowOverflow: true,
+      button: true,
     },
   ];
 
@@ -70,45 +112,3 @@ const SaveConsentForms = () => {
 };
 
 export default SaveConsentForms;
-
-const invoiceTitles = [
-  'Sr. no.',
-  'Invoice no.',
-  'date',
-  'Insurance/Creditor',
-  'Doctor Name',
-  'Invoice Type',
-  'Net Amt.',
-  'Pending Amt',
-  'action',
-];
-// {aptInvoicesList?.total_rows !== 0 ? (
-//     <>
-//       <MuiTable headlist={invoiceTitles}>
-//         {aptInvoicesList?.data?.map((item, index) => (
-//           <TableRow key={item?.id}>
-//             <TableCell>{index + 1}</TableCell>
-//             <TableCell>{item?.invoice_id}</TableCell>
-//             <TableCell>{item?.invoice_date}</TableCell>
-//             <TableCell>{item?.insurance_creditor_name}</TableCell>
-//             <TableCell>{item?.doctor_name}</TableCell>
-//             <TableCell>{item?.invoice_type}</TableCell>
-//             <TableCell>{item?.net_amount}</TableCell>
-//             <TableCell>{item?.pending_amount}</TableCell>
-//             <TableCell align="center">
-//               <IconButton
-//                 onClick={(event) => {
-//                   setSelectedItem(item);
-//                   setMenu1(event.currentTarget);
-//                 }}
-//               >
-//                 <MoreVertIcon />
-//               </IconButton>
-//             </TableCell>
-//           </TableRow>
-//         ))}
-//       </MuiTable>
-//     </>
-//   ) : (
-//     <NoData value={t('invoices')} />
-//   )}

@@ -410,10 +410,22 @@ export const AptconsentForms = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-export const SingleAptConsentForms = createAsyncThunk(
-  'appointment/SingleAptConsentForms',
-  async (id) =>
-    await AsyncInstance.get(`appointment-consent-form/${id}`)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
+export const SingleAptConsentForms = createAsyncThunk('appointment/SingleAptConsentForms', async (hash_id) => {
+  return await AsyncInstance.get(`view-hash-consent-form/${hash_id}`)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const SaveSignatureConsent = createAsyncThunk('appointment/SaveSignatureConsent', async (body) => {
+  return await apiInstance
+    .post(`save-patient-consent-form/${body?.id}`, body?.obj)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const SendConsentMailSms = createAsyncThunk('appointment/SendConsentMailSms', async (body) => {
+  return await apiInstance
+    .post(`send-consent-form/${body?.id}`, body?.obj)
+    .then((response) => response)
+    .catch((error) => error.response);
+});

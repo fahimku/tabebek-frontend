@@ -165,7 +165,6 @@ const SaveBilling = () => {
           )}
         </Grid>
         <Grid item xs={12}>
-          {console.log(singlePackageServicesList)}
           {loading ? (
             <Skeleton variant="rectangular" height={200} />
           ) : show1 === 'active' && appointment_services?.view ? (

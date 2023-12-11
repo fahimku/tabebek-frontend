@@ -173,7 +173,9 @@ import DimentionsIndex from 'src/features/accounts/pages/dimentions';
 import AddConsentMain from 'src/features/forms/pages/consent-forms-templates/components/add-update-consent-forms';
 import JournalEntryMain from 'src/features/accounts/pages/journal-entry/';
 import AddEditJournal from 'src/features/accounts/pages/journal-entry/AddEditJournal';
+import { ConsentSignatureForm } from 'src/components/_external-pages/consent-form';
 import AccountDashboard from 'src/features/accounts/pages/AccountDashboard';
+
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -219,6 +221,7 @@ const MainRoutes = () => {
         <Route path="view-preauth/:id" element={<MyDocument />} />
         <Route path="view-ucaf/:id" element={<CompletedUcaf />} />
         <Route path="eligilibility-view/:id" element={<EligilibilityPrint />} />
+        <Route path="cf" element={<ConsentSignatureForm />} />
 
         {/* auth routes */}
         <Route path="auth" element={<AuthOutlet />}>

@@ -10,12 +10,14 @@ import { GetCreateAptStaff } from '../config/AppointmentApi';
 import {
   handleAppointmentData,
   handleAptTimeList,
+  handleAptUniqueId,
   handleStaffDurationList,
   openCreateAppointment,
 } from '../config/AppointmentSlice';
 import { toast } from 'react-toastify';
 import NoData from 'src/components/ui/NoData';
 import { useMemo } from 'react';
+import { generateUniqueId } from 'src/utils/uniqueIds';
 // import HolidayCard from './utils/blocks/HolidayCard';
 
 const aptSkeleton = (
@@ -145,6 +147,7 @@ const AppointmentCalendar = React.memo(({ loading, setIsTempPatient }) => {
             );
 
             dispatch(openCreateAppointment(true));
+            dispatch(handleAptUniqueId(generateUniqueId()));
             dispatch(RandomGeneratedCode('appointment'));
           }
         });

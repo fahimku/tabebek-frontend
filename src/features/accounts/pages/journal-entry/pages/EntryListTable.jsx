@@ -29,7 +29,9 @@ import { journalDelete } from '../config/JournalApi';
 // import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 // import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
 
+
 const EntryListActions = ({ row, setItem, fetchList }) => {
+
   const [menu, setMenu] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const handleDelete = (row) => {
@@ -226,13 +228,13 @@ const EntryListTable = ({
       },
     },
     {
-      name: 'Debit  ',
+      name: 'Debit',
       sortable: false,
       omit: false,
       selector: (row) => row?.debit,
     },
     {
-      name: 'Credit  ',
+      name: 'Credit',
       sortable: false,
       omit: false,
       selector: (row) => row?.credit,

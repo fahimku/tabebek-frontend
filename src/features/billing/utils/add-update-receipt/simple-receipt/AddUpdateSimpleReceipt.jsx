@@ -496,6 +496,7 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
 
   const handlePaymentType = (newValue) => {
     handleChangeToDraftStatus();
+    if (newValue === 'Cash') setValue('payment_transaction_id', '');
     if (newValue === 'Split Payment') setShowSplitModal(true);
   };
 
@@ -710,7 +711,11 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
                 disabled={viewOnly}
                 required={false}
                 changehandler={(newValue) => {
-                  setValue('payment_transaction_id', newValue?.trim());
+                  if (watch('payment_method') !== 'Cash') {
+                    setValue('payment_transaction_id', newValue?.trim());
+                  } else {
+                    setValue('payment_transaction_id', '');
+                  }
                   handleChangeToDraftStatus();
                 }}
                 control={control}

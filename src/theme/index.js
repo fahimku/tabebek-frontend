@@ -6,11 +6,11 @@ export default createTheme({
   palette: {
     mode: 'light',
     primary: {
-      lighter: '#4fc9e6',
-      light: '#1cb3d7',
-      main: '#0e8fa9',
-      dark: '#077c90',
-      darker: '#005964',
+      lighter: '#e1f2f4',
+      light: '#82cbd0',
+      main: '#4fb6bb',
+      dark: '#24a7a9',
+      darker: '#008a8a',
       contrastText: '#fff',
       // main: '#159cb7',
       // dark: '#0e90a9',
@@ -28,9 +28,12 @@ export default createTheme({
       // light: '#F44336',
     },
     gray: {
-      main: '#707070',
-      dark: '#146F62',
-      light: '#A2CBF4',
+      lighter: '#f3f3f3',
+      light: '#dcdcdc',
+      main: '#999999',
+      dark: '#707070',
+      darker: '#3e3e3e',
+      contrastText: '#fff',
     },
     common: {
       black: '#000',
@@ -112,9 +115,9 @@ export default createTheme({
     },
     MuiListItemIcon: {
       styleOverrides: {
-        root: () => ({
+        root: ({ theme }) => ({
           svg: {
-            color: '#0e90a9',
+            color: theme.palette.primary.main,
           },
         }),
       },

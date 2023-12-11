@@ -142,8 +142,12 @@ const AppointmentSlice = createSlice({
     aptDoctorsList: [],
     aptPatientsList: [],
     aptconsentsList: [],
+    aptUniqueId: null,
   },
   reducers: {
+    handleAptUniqueId: (state, { payload }) => {
+      state.aptUniqueId = payload;
+    },
     handleAptData: (state, { payload }) => {
       const { check } = payload;
       if (check === '0') {
@@ -795,9 +799,9 @@ const AppointmentSlice = createSlice({
         state.aptconsentsList = data?.data;
       }
     },
-    ['appointment/SingleAptConsentForms/fulfilled']: (state, { payload: { status, data } }) => {
+    ['appointment/SendConsentMailSms/fulfilled']: (_, { payload: { status, data } }) => {
       if (status === 200) {
-        state.aptconsentsList = data?.data;
+        toast.success(data.message);
       }
     },
   },
@@ -814,6 +818,7 @@ export const {
   handleIcdCode,
   handleAppointmentData,
   handleAptBillingList,
+  handleAptUniqueId,
   handleAptData,
   handleAptList,
   handleAptTimeList,
