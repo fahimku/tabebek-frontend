@@ -337,6 +337,24 @@ const UsersSlice = createSlice({
           : [...state.singleClinicRoster.roster[index].break_time, data];
     },
 
+    removeRosterAllBreak: (state, { payload }) => {
+      let hasBrks = false;
+      let newArr = state.singleClinicRoster.roster.map((obj) => {
+        if (payload.day === obj.day) {
+          if (!hasBrks && obj.break_time.length > 0) {
+            hasBrks = true;
+          }
+          obj.break_time = [];
+          return obj;
+        }
+        return obj;
+      });
+      if (hasBrks) {
+        state.singleClinicRoster.roster = newArr;
+        toast.warn('Your breaks were removed due to changes in shift times');
+      }
+    },
+
     removeRosterBreak: (state, { payload }) => {
       let newArr = state.singleClinicRoster.roster.map((obj) => {
         if (payload.day === obj.day) {
@@ -598,8 +616,9 @@ const UsersSlice = createSlice({
         state.singleRoster = data?.data;
       }
     },
-    ['users/UpdateRoster/fulfilled']: (_, { payload: { data, status } }) => {
+    ['users/UpdateRoster/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        // state.singleClinicRoster.custom_roster = []
         toast.success(data.message);
       }
     },
@@ -637,6 +656,7 @@ export const {
   handleRosterList,
   handleAllusersList,
   addRosterBreak,
+  removeRosterAllBreak,
   removeRosterBreak,
   removeRosterSpecialDay,
   addRosterSpecialBreak,

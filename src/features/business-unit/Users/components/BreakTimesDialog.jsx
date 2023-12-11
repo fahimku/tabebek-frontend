@@ -11,6 +11,7 @@ import {
   Paper,
   Grid,
 } from '@mui/material';
+import moment from 'moment';
 
 import { toast } from 'react-toastify';
 
@@ -50,23 +51,30 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
   const breakTimes = useSelector((s) => s.UsersSlice.singleClinicRoster.roster[index]);
 
   const [inputValues, setInputValues] = useState({
-    start_time: selectedItem.start_time,
-    end_time: selectedItem.end_time,
+    // start_time: selectedItem.start_time,
+    // end_time: selectedItem.end_time,
+    start_time: null,
+    end_time: null,
   });
+
+  console.log('selectedItem ====', selectedItem);
 
   const dispatch = useDispatch();
 
   const handleAddBreakTime = () => {
     let isValid = true;
 
+    const inputStartTime = inputValues.start_time || selectedItem.start_time
+    const inputEndTime = inputValues.end_time || selectedItem.end_time
+
     if (breakTimes.break_time.length > 0) {
       const brks = breakTimes?.break_time.length > 0 && breakTimes?.break_time;
       for (const element of brks) {
         // Check if the new break time overlaps with existing break times
         if (
-          (inputValues.start_time >= element.start_time && inputValues.start_time <= element.end_time) ||
-          (inputValues.end_time >= element.start_time && inputValues.end_time <= element.end_time) ||
-          (inputValues.start_time <= element.start_time && inputValues.end_time >= element.end_time)
+          (inputStartTime >= element.start_time && inputStartTime <= element.end_time) ||
+          (inputEndTime >= element.start_time && inputEndTime <= element.end_time) ||
+          (inputStartTime <= element.start_time && inputEndTime >= element.end_time)
         ) {
           isValid = false;
           break; // Exit the loop early if a conflict is found
@@ -79,18 +87,18 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
       return toast.warning('Please add vaild time');
     }
 
-    if (inputValues.start_time > inputValues.end_time || inputValues.end_time < inputValues.start_time) {
+    if (inputStartTime > inputEndTime || inputEndTime < inputStartTime) {
       return toast.warning('Please add vaild time');
     }
 
     dispatch(
       addRosterBreak({
-        data: { id: '', start_time: inputValues.start_time, end_time: inputValues.end_time },
+        data: { id: '', start_time: inputStartTime, end_time: inputEndTime },
         index,
       })
     );
   };
-
+  console.log('selectedItem.start_time', selectedItem);
   return (
     <MuiDialog
       title={'Break Times'}
@@ -154,7 +162,7 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
       </Grid>
 
       <Paper sx={accountTableStyle}>
-        <TableContainer   size="small">
+        <TableContainer size="small">
           <Table stickyHeader aria-label="sticky table">
             <TableHead>
               <TableRow>
@@ -171,8 +179,8 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
                   return (
                     <TableRow hover key={i}>
                       <TableCell>{i + 1}</TableCell>
-                      <TableCell>{start_time}</TableCell>
-                      <TableCell>{end_time}</TableCell>
+                      <TableCell>{moment(start_time, 'HH:mm:ss').format('HH:mm')}</TableCell>
+                      <TableCell>{moment(end_time, 'HH:mm:ss').format('HH:mm')}</TableCell>
                       <TableCell>
                         <IconButton
                           onClick={() => {

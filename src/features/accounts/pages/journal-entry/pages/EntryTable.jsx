@@ -115,6 +115,17 @@ const EntryTable = ({ formikMain, isAdd }) => {
               dimensionType: '',
               dimensions: null,
             },
+            {
+              account: null,
+              credit: '',
+              debit: '',
+              description: '',
+              partyType: '',
+              party: null,
+              costCenter: null,
+              dimensionType: '',
+              dimensions: null,
+            },
           ]
         : [],
       totalCredit: 0,
@@ -160,7 +171,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
               if (isClosePage) {
                 navigate('/accounts/journal-entry/');
               }
-              resetForm();
+              formik.resetForm();
             }
           });
       }
@@ -354,19 +365,18 @@ const EntryTable = ({ formikMain, isAdd }) => {
                             {(provided) => (
                               <TableRow
                                 key={index}
+                                hover
                                 ref={provided.innerRef}
                                 {...provided.draggableProps}
                                 {...provided.dragHandleProps}
                               >
                                 <TableCell
-                                  style={{ border: '0.0625rem solid rgb(244, 246, 248)' }}
+                                  style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
                                   sx={{ fontWeight: 'bold' }}
                                   align="center"
                                 >
                                   {index === 0 ? (
-                                    <IconButton>
-                                      {/* <DragIndicatorIcon fontSize="small" /> */}
-                                    </IconButton>
+                                    <IconButton>{/* <DragIndicatorIcon fontSize="small" /> */}</IconButton>
                                   ) : null}
                                   {index + 1}
                                 </TableCell>
@@ -379,7 +389,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                         formik.touched.rows?.[index]?.account &&
                                         Boolean(formik.errors.rows?.[index]?.account)
                                           ? `1px solid #d32f2f`
-                                          : `0.0625rem solid rgb(244, 246, 248)`,
+                                          : `0.0625rem solid rgb(231, 231, 231)`,
                                     }}
                                   >
                                     <Autocomplete
@@ -417,7 +427,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                         formik.touched.rows?.[index]?.debit &&
                                         Boolean(formik.errors.rows?.[index]?.debit)
                                           ? `0.0625rem solid #d32f2f`
-                                          : `0.0625rem solid rgb(244, 246, 248)`,
+                                          : `0.0625rem solid rgb(231, 231, 231)`,
                                     }}
                                   >
                                     <TextField
@@ -456,7 +466,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                         formik.touched.rows?.[index]?.credit &&
                                         Boolean(formik.errors.rows?.[index]?.credit)
                                           ? `1px solid #d32f2f`
-                                          : `0.0625rem solid rgb(244, 246, 248)`,
+                                          : `0.0625rem solid rgb(231, 231, 231)`,
                                     }}
                                   >
                                     <TextField
@@ -494,7 +504,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                     style={{
                                       width: '600px',
                                       padding: '.25em',
-                                      outline: `0.0625rem solid rgb(244, 246, 248)`,
+                                      outline: `0.0625rem solid rgb(231, 231, 231)`,
                                     }}
                                   >
                                     <TextField
@@ -526,7 +536,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                         paddingRight: '0 !important',
                                         padding: '.25rem',
                                         marginRight: '0 !important',
-                                        outline: `0.0625rem solid rgb(244, 246, 248)`,
+                                        outline: `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
                                     >
                                       <Select
@@ -569,7 +579,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                       style={{
                                         width: '37.5rem',
                                         padding: '.25rem .25rem 0 .25rem',
-                                        border: '0.0625rem solid rgb(244, 246, 248)',
+                                        border: '0.0625rem solid rgb(231, 231, 231)',
                                       }}
                                     >
                                       <Autocomplete
@@ -601,7 +611,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                     style={{
                                       width: '37.5rem',
                                       padding: '.25rem .25rem 0 .25rem',
-                                      border: '0.0625rem solid rgb(244, 246, 248)',
+                                      border: '0.0625rem solid rgb(231, 231, 231)',
                                     }}
                                   >
                                     <Autocomplete
@@ -636,7 +646,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                       style={{
                                         width: '12.5rem',
                                         padding: '.25rem .25rem 0 .25rem',
-                                        border: '0.0625rem solid rgb(244, 246, 248)',
+                                        border: '0.0625rem solid rgb(231, 231, 231)',
                                       }}
                                     >
                                       <Select
@@ -685,7 +695,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                       style={{
                                         width: '12.5rem',
                                         padding: '.25rem .25rem 0 .25rem',
-                                        border: '0.125rem solid rgb(244, 246, 248)',
+                                        border: '0.125rem solid rgb(231, 231, 231)',
                                       }}
                                     >
                                       <Autocomplete
@@ -720,7 +730,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                     </TableCell>
                                   </>
                                 )}
-                                <TableCell style={{ border: '0.0625rem solid rgb(244, 246, 248)' }}>
+                                <TableCell style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}>
                                   <IconButton
                                     disabled={formik.values.rows && formik.values.rows?.length === 1}
                                     onClick={() => handleRemoveRow(index)}
@@ -744,7 +754,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                   {formik.values.rows.map((row, index) => (
                     <TableRow key={index}>
                       <TableCell
-                        style={{ border: '0.0625rem solid rgb(244, 246, 248)' }}
+                        style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
                         sx={{ fontWeight: 'bold' }}
                         align="center"
                       >
@@ -758,7 +768,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                             outline:
                               formik.touched.rows?.[index]?.account && Boolean(formik.errors.rows?.[index]?.account)
                                 ? `1px solid #d32f2f`
-                                : `0.0625rem solid rgb(244, 246, 248)`,
+                                : `0.0625rem solid rgb(231, 231, 231)`,
                           }}
                         >
                           <Autocomplete
@@ -792,7 +802,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                             outline:
                               formik.touched.rows?.[index]?.debit && Boolean(formik.errors.rows?.[index]?.debit)
                                 ? `0.0625rem solid #d32f2f`
-                                : `0.0625rem solid rgb(244, 246, 248)`,
+                                : `0.0625rem solid rgb(231, 231, 231)`,
                           }}
                         >
                           <TextField
@@ -827,7 +837,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                             outline:
                               formik.touched.rows?.[index]?.credit && Boolean(formik.errors.rows?.[index]?.credit)
                                 ? `1px solid #d32f2f`
-                                : `0.0625rem solid rgb(244, 246, 248)`,
+                                : `0.0625rem solid rgb(231, 231, 231)`,
                           }}
                         >
                           <TextField
@@ -862,7 +872,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                           style={{
                             width: '600px',
                             padding: '.25em',
-                            outline: `0.0625rem solid rgb(244, 246, 248)`,
+                            outline: `0.0625rem solid rgb(231, 231, 231)`,
                           }}
                         >
                           <TextField
@@ -892,7 +902,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                               paddingRight: '0 !important',
                               padding: '.25rem',
                               marginRight: '0 !important',
-                              outline: `0.0625rem solid rgb(244, 246, 248)`,
+                              outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                           >
                             <Select
@@ -935,7 +945,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                             style={{
                               width: '37.5rem',
                               padding: '.25rem .25rem 0 .25rem',
-                              border: '0.0625rem solid rgb(244, 246, 248)',
+                              border: '0.0625rem solid rgb(231, 231, 231)',
                             }}
                           >
                             <Autocomplete
@@ -963,7 +973,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                           style={{
                             width: '37.5rem',
                             padding: '.25rem .25rem 0 .25rem',
-                            border: '0.0625rem solid rgb(244, 246, 248)',
+                            border: '0.0625rem solid rgb(231, 231, 231)',
                           }}
                         >
                           <Autocomplete
@@ -996,7 +1006,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                             style={{
                               width: '12.5rem',
                               padding: '.25rem .25rem 0 .25rem',
-                              border: '0.0625rem solid rgb(244, 246, 248)',
+                              border: '0.0625rem solid rgb(231, 231, 231)',
                             }}
                           >
                             <Select
@@ -1045,7 +1055,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                             style={{
                               width: '12.5rem',
                               padding: '.25rem .25rem 0 .25rem',
-                              border: '0.125rem solid rgb(244, 246, 248)',
+                              border: '0.125rem solid rgb(231, 231, 231)',
                             }}
                           >
                             <Autocomplete
@@ -1078,7 +1088,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
                           </TableCell>
                         </>
                       )}
-                      <TableCell style={{ border: '0.0625rem solid rgb(244, 246, 248)' }}>
+                      <TableCell style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}>
                         <IconButton
                           disabled={formik.values.rows && formik.values.rows?.length === 1}
                           onClick={() => handleRemoveRow(index)}

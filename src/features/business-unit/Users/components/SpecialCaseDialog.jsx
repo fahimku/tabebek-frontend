@@ -21,7 +21,7 @@ import { toast } from 'react-toastify';
 // import MuiModal from '../../../../components/ui/MuiModal';
 import MuiDialog from '../../../../components/form/MuiDialog';
 import { t } from 'i18next';
-
+import moment from 'moment';
 import MuiMultiDatePicker from 'src/components/form/MuiMultiSelectDatePicker';
 import { useState } from 'react';
 import MuiButton from 'src/components/form/MuiButton';
@@ -322,9 +322,10 @@ const SpecialCaseDialog = ({
                         onChange={(e) => handleCheckboxChange(e, breakItem.id)}
                       />
                     </TableCell>
-                    <TableCell>{breakItem.roster_date}</TableCell>
-                    <TableCell>{breakItem.start_time}</TableCell>
-                    <TableCell>{breakItem.end_time}</TableCell>
+
+                    <TableCell>{moment(breakItem.roster_date, 'MM/DD/YYYY').format('DD-MM-YYYY')}</TableCell>
+                    <TableCell> {moment(breakItem.start_time, 'HH:mm:ss').format('HH:mm')}</TableCell>
+                    <TableCell>{moment(breakItem.end_time, 'HH:mm:ss').format('HH:mm')}</TableCell>
                     <TableCell>
                       <CustomSwitch
                         value={breakItem.available_status}
@@ -376,68 +377,7 @@ const SpecialCaseDialog = ({
           </Table>
         </TableContainer>
       </Paper>
-      {/* old code is start here */}
-      {/* {breakTimes.length > 0 &&
-        breakTimes.map((b, i) => {
-          return (
-            <Box display="flex" justifyContent="space-around" alignItems="center" sx={{ mb: 1 }}>
-              <IconButton onClick={() => handleAddBreakTime(i)}>
-                <DeleteIcon color="error" />
-              </IconButton>
-              <Box display="flex" flexDirection="column" alignItems="center">
-                <Typography variant="body1" sx={{ fontWeight: 'bold' }}>
-                  Break Starting Time ({i + 1})
-                </Typography>
-                <TextField
-                  fullWidth
-                  type="time"
-                  focused
-                  variant="outlined"
-                  size="small"
-                  name="start_time"
-                  sx={tableInputStyle}
-                  value={breakTimes[i].start_time}
-                  onChange={(e) => {
-                    const { value, name } = e.target;
-                    if (`${value}:00` <= endTime && `${value}:00` >= startTime) {
-                      handleUpdateBreakTime(i, name, `${value}:00`);
-                    } else {
-                      toast.warning('Please add vaild time');
-                    }
-                  }}
-                />
-              </Box>
-              <Box display="flex" flexDirection="column" alignItems="center">
-                <Typography variant="body1" sx={{ fontWeight: 'bold' }}>
-                  Break Ending Time ({i + 1})
-                </Typography>
-                <TextField
-                  fullWidth
-                  type="time"
-                  focused
-                  variant="outlined"
-                  size="small"
-                  name="end_time"
-                  sx={tableInputStyle}
-                  value={breakTimes[i].end_time}
-                  onChange={(e) => {
-                    const { value, name } = e.target;
-                    if (`${value}:00` <= endTime && `${value}:00` >= startTime) {
-                      handleUpdateBreakTime(i, name, `${value}:00`);
-                    } else {
-                      toast.warning('Please add vaild time');
-                    }
-                  }}
-                />
-              </Box>
-            </Box>
-          );
-        })} */}
-      {/* <Box display="flex" justifyContent="space-around" alignItems="center" sx={{ mb: 1 }}>
-        <MuiButton onClick={handleAddBreakTime} text="Add Break Time" />
-      </Box> */}
-      {/* old code is end here */}
-
+      
       <SpecialCaseAllBreakDialog
         open={specialCaseAllBreakDialogOpn}
         setOpen={setSpecialCaseAllBreakDialogOpn}
