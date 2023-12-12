@@ -409,21 +409,21 @@ export const AptconsentForms = createAsyncThunk(
 );
 
 export const SingleAptConsentForms = createAsyncThunk('appointment/SingleAptConsentForms', async (hash_id) => {
-  return await AsyncInstance.get(`view-hash-consent-form/${hash_id}`)
+  return await AsyncInstance.get(`view-hash-consent-form?key=${hash_id}`)
     .then((response) => response)
     .catch((error) => error.response);
 });
 
 export const SaveSignatureConsent = createAsyncThunk('appointment/SaveSignatureConsent', async (body) => {
   return await apiInstance
-    .post(`save-patient-consent-form/${body?.id}`, body?.obj)
+    .post(`save-patient-consent-form`, body)
     .then((response) => response)
     .catch((error) => error.response);
 });
 
 export const SendConsentMailSms = createAsyncThunk('appointment/SendConsentMailSms', async (body) => {
   return await apiInstance
-    .post(`send-consent-form/${body?.id}`, body?.obj)
+    .post(`send-consent-form`, body)
     .then((response) => response)
     .catch((error) => error.response);
 });

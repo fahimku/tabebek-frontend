@@ -30,7 +30,7 @@ const ApptLinksDropdown = ({ setIsTempPatient, setTempAptData }) => {
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
         {appointment_import?.add && <MenuItem onClick={() => setImportShow(true)}>Import</MenuItem>}
         {appointment_export?.view && <MenuItem onClick={() => dispatch(ExportFile('appointment'))}>Export</MenuItem>}
-        {/* <MenuItem onClick={() => navigate('/appointment-classes')}>Classes</MenuItem> */}
+        <MenuItem onClick={() => navigate('/appointment-classes')}>Classes</MenuItem>
         <MenuItem onClick={() => navigate('/bulk-appointment')}>Bulk Appointments</MenuItem>
         {/* online appointment request */}
         <OnlineAptRequest setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} />

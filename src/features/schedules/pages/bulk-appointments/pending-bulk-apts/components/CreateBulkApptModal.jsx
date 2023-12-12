@@ -493,7 +493,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                   );
                   setValue('duration', singleBulkData?.service_duration);
                   setValue('patient_mrn', singleBulkData?.patient_information?.patient_mrn);
-                  setValue('patient_type', singleBulkData?.invoice_type);
+                  setValue('patient_type', isInvoiceType(singleBulkData?.invoice_type));
 
                   setValue('visit_type', singleBulkData?.appointment_information?.visit_type);
                   setValue('service_type', singleBulkData?.appointment_information?.service_type);

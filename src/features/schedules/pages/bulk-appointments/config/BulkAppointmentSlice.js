@@ -27,7 +27,7 @@ const BulkAppointmentSlice = createSlice({
       {
         id: 3,
         status: false,
-        day: 'Tueday',
+        day: 'Tuesday',
       },
       {
         id: 4,
@@ -37,7 +37,7 @@ const BulkAppointmentSlice = createSlice({
       {
         id: 5,
         status: false,
-        day: 'Thurday',
+        day: 'Thursday',
       },
       {
         id: 6,

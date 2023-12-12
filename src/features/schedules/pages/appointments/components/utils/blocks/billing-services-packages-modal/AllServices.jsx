@@ -30,7 +30,7 @@ const AllServices = ({ tabvalue }) => {
   });
   const { serviceClassificationList, serviceSubClassificationList } = useSelector((state) => state.ServiceSlice);
   const { billServicePackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
-  console.log(billServicePackagesList);
+  // console.log(billServicePackagesList);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
