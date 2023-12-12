@@ -38,6 +38,7 @@ import DirectInvoiceSlice from 'src/features/billing/utils/add-update-direct-inv
 import ApptSettingSlice from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingSlice';
 import DimentionsSlice from 'src/features/accounts/pages/dimentions/config/DimentionsSlice';
 import JournalSlice from 'src/features/accounts/pages/journal-entry/config/JournalSlice';
+import ApptClassSlice from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -75,6 +76,7 @@ const reducers = combineReducers({
   ApptSettingSlice,
   DimentionsSlice,
   JournalSlice,
+  ApptClassSlice,
 });
 
 const persistConfig = {

@@ -265,6 +265,12 @@ const ReportsMain = () => {
           to: 'next-care-health-summary',
           isShow: gig_insurance_summary_report?.view,
         },
+        {
+          id: 8,
+          name: 'Al-Rajhi Summary',
+          to: 'alrajhi-summary',
+          isShow: discount_report?.view,
+        },
       ],
     },
     // {

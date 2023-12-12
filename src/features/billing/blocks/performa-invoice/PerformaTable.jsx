@@ -63,10 +63,12 @@ const PerformaTable = ({ tableData, filters, loading, totalRows, body, fetchList
       name: 'Company',
       sortable: false,
       omit: false,
-      selector: (row) =>
-        row?.insurance_company_information
-          ? row?.insurance_company_information?.name
-          : row?.credit_company_information?.name,
+      selector: (row) => {
+        const insInfo = JSON.parse(
+          row?.invoice_information?.insurance_info || row?.invoice_information?.credit_info || null
+        );
+        return insInfo?.name;
+      },
       style: {
         minWidth: '0 !important',
       },
