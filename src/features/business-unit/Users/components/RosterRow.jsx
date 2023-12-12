@@ -11,7 +11,7 @@ import Collapse from '@mui/material/Collapse';
 import IconButton from '@mui/material/IconButton';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
-import { iconStyle, tableCellIcons } from '../../../comapny-profile/profile.style';
+import { iconStyle } from '../../../comapny-profile/profile.style';
 
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
@@ -198,7 +198,6 @@ const RosterRow = ({
 
         <TableCell align="center">
           <Box display={'flex'} justifyContent={'center'} width={'100%'}>
-
             <MuiButton
               variant="contained"
               text={t('Add break Time')}
@@ -213,9 +212,8 @@ const RosterRow = ({
             />
           </Box>
         </TableCell>
-      
       </TableRow>
-     
+
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirmDelete}>
         <Typography align="center" fontSize={18}>
           {t('delete_confirmation_msg')}

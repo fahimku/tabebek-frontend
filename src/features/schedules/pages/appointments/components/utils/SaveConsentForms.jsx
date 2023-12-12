@@ -5,8 +5,9 @@ import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { useCallback } from 'react';
 import AptConsentFormAction from './blocks/apt-consent-forms/AptConsentFormAction';
+import { getDateFormate } from 'src/constants/helper';
 
-const consentStatus = (status) => {
+export const consentStatus = (status) => {
   var color = '';
   var bgColor = '';
   if (status === 'Completed') {
@@ -56,21 +57,21 @@ const SaveConsentForms = () => {
       name: 'Sr.#',
       sortable: false,
       omit: false,
-      width: '20%',
+      width: '5%',
       selector: (_, index) => index + 1,
     },
     {
       name: 'Date',
       sortable: false,
       omit: false,
-      width: '20%',
-      selector: (row) => '12-03-2023',
+      width: '15%',
+      selector: (row) => (row?.created_at ? getDateFormate(new Date(row?.created_at)) : '-'),
     },
     {
       name: 'Name',
       sortable: false,
       omit: false,
-      width: '20%',
+      width: '50%',
       selector: (row) => handleContent(row?.content)?.name,
     },
     {
@@ -82,7 +83,7 @@ const SaveConsentForms = () => {
     },
     {
       name: 'Action',
-      width: '20%',
+      width: '10%',
       cell: (row) => <AptConsentFormAction size="small" row={row} />,
       allowOverflow: true,
       button: true,

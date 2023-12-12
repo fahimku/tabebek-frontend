@@ -22,8 +22,7 @@ const config = {
 // };
 
 export const GetDocuments = createAsyncThunk('shared/GetDocuments', async (body) => {
-  let result = await apiInstance
-    .post(`get-document/${body.type}/${body.id}`, body.pagination)
+  let result = await AsyncInstance.post(`get-document/${body.type}/${body.id}`, body.pagination)
     .then((response) => {
       return response;
     })

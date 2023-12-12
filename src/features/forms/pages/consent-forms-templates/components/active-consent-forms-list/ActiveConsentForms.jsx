@@ -67,7 +67,19 @@ const ActiveConsentForms = () => {
                 {activeConsentFormsList?.data?.map((item, index) => (
                   <TableRow hover key={item?.id}>
                     <TableCell>{index + 1}</TableCell>
-                    <TableCell>{item?.content?.name}</TableCell>
+                    <TableCell>
+                      <Typography
+                        sx={{
+                          ':hover': {
+                            color: (t) => t.palette.primary.main,
+                            cursor: 'pointer',
+                          },
+                        }}
+                        onClick={() => navigate(`forms/add-update-consent-forms/${item?.id}`)}
+                      >
+                        {item?.content?.name}
+                      </Typography>
+                    </TableCell>
                     <TableCell>{item?.content?.description?.slice(0, 30)}</TableCell>
                     <TableCell align="center">
                       <IconButton

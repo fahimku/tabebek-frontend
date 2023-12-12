@@ -12,7 +12,7 @@ import {
   FormControlLabel,
   Checkbox,
 } from '@mui/material';
-import { customInput, customTable, iconStyle, tableCellIcons } from '../profile.style';
+import { customInput, customTable, iconStyle } from '../profile.style';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -180,13 +180,13 @@ const AddTax = () => {
         <HeadTitle>tax</HeadTitle>
       </TitleWrapper>
       <PermissionsGate access={taxes?.edit || taxes?.add}>
-        <Grid container spacing={2} marginBottom>
+        <Grid container spacing={2} marginBottom marginTop>
           <Grid item xs={12} md={3}>
             <TextField
               fullWidth
               focused
               sx={customInput}
-              label={t('tax_description')}
+              label={t('Tax Description')}
               variant="outlined"
               size="small"
               name="description"
@@ -200,7 +200,7 @@ const AddTax = () => {
               focused
               inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
               sx={customInput}
-              label={t('tax_percentage')}
+              label={t('Tax Percentage')}
               variant="outlined"
               size="small"
               name="precentage"
@@ -213,7 +213,7 @@ const AddTax = () => {
               <InputLabel id="account">{t('account')}</InputLabel>
               <Select
                 labelId="account"
-                label={t('account')}
+                label={t('Account')}
                 size="small"
                 name="account_type"
                 defaultValue={addTaxObj.account_type | ''}
@@ -228,7 +228,7 @@ const AddTax = () => {
             <Autocomplete
               multiple
               name="exclude_nationality"
-              label={t('exclude_nationality')}
+              label={t('Exclude Nationality')}
               size="small"
               filterSelectedOptions
               getOptionLabel={(option) => option?.label || ''}
@@ -338,7 +338,7 @@ const AddTax = () => {
                           {exValue?.label}
                         </TableCell>
                       ))} */}
-                      <TableCell sx={tableCellIcons}>
+                      <TableCell>
                         {taxes?.delete && (
                           <DeleteIcon
                             sx={iconStyle}

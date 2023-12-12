@@ -9,7 +9,7 @@ import {
   FormGroup,
   Typography,
 } from '@mui/material';
-import { customInput, customTable, gridStyle, iconStyle, tableCellIcons } from '../../../comapny-profile/profile.style';
+import { customInput, customTable, gridStyle, iconStyle } from '../../../comapny-profile/profile.style';
 
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';

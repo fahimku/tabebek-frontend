@@ -24,7 +24,7 @@ import { useEffect } from 'react';
 const CreateInvoiceServicesSideModal = ({ invType, invoiceDataObj }) => {
   const dispatch = useDispatch();
   const searchRef = useRef();
-  const fetchRef = useRef();
+  const fetchRef = useRef(false);
   const { control, setValue, watch, reset } = useForm({
     defaultValues: {
       search: '',
@@ -75,7 +75,9 @@ const CreateInvoiceServicesSideModal = ({ invType, invoiceDataObj }) => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    // handleList(tabvalue === 0 ? 'Service' : 'Package');
+    if (invoiceDataObj?.patient_type) {
+      handleList(tabvalue === 0 ? 'Service' : 'Package');
+    }
   }, []);
 
   const handleSearch = debounceFunc((newValue) => {
@@ -98,13 +100,13 @@ const CreateInvoiceServicesSideModal = ({ invType, invoiceDataObj }) => {
 
   const handlePageChange = (page) => {
     body.start_point = page - 1;
-    handleList(tabvalue === 0 ? 'Service' : 'Package');
+    // handleList(tabvalue === 0 ? 'Service' : 'Package');
   };
 
   const handlePerRowsChange = (newPerPage, page) => {
     body.start_point = 0;
     body.limit = newPerPage;
-    handleList(tabvalue === 0 ? 'Service' : 'Package');
+    // handleList(tabvalue === 0 ? 'Service' : 'Package');
     setRowsPerPage(newPerPage);
   };
 
@@ -116,6 +118,7 @@ const CreateInvoiceServicesSideModal = ({ invType, invoiceDataObj }) => {
     body.sub_classification_id = null;
     body.page = 0;
     body.rowsPerPage = 10;
+    handleList(newValue === 0 ? 'Service' : 'Package');
   };
 
   const handleAddItem = () => {

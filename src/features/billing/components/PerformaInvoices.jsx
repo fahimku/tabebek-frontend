@@ -302,7 +302,7 @@ const PerformaInvoices = () => {
       <Box sx={invoiceWrapper}>
         <TitleWrapper>
           <HeadTitle>
-            {t('performa invoices')}
+            {t('Proforma invoices')}
             <PermissionsGate access={billing_performa_invoice?.add}>
               <IconButton
                 sx={{

@@ -10,6 +10,7 @@ import { Stack } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { useDispatch } from 'react-redux';
 import { GetPatientAptLogs } from '../../config/PatientApi';
+import { fSplitString } from 'src/utils/formatString';
 
 const PatientApptActivityLogs = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -39,8 +40,6 @@ const PatientApptActivityLogs = ({ selectedItem }) => {
           '.MuiTimelineContent-root': {
             fontSize: '14px',
             padding: '0px 16px',
-            // paddingTop: '0',
-            // paddingBottom: '0',
           },
           '.MuiTimelineDot-root': {
             margin: '2px 0',
@@ -48,12 +47,50 @@ const PatientApptActivityLogs = ({ selectedItem }) => {
         }}
       >
         {logData?.map((item) => {
-          var userName = `${item?.user_information?.name || ''}: ` || '';
-          var msg = item?.message ? `${item?.message}, ` : '';
-          //   var isComment = item?.comment ? `${item?.comment} ` : '';
+          var userName = `${item?.user_information?.name || 'Rizwan Ullah'}: ` || '';
+          var msg = item?.message ? `${item?.message}: ` : '';
           var logDate = `${getDateFormate(new Date(item?.action_date))}, `;
           var logTime = `${new Date(item?.action_date).toLocaleTimeString()}.`;
-          var logString = `${userName} ${msg} ${logDate} ${logTime}`;
+          var logString = ``;
+
+          if (item?.message === 'Appointment Created') {
+            logString = `${msg} with Appointment Id: ${item?.appointment_id}, ${logDate} ${logTime}`;
+          }
+
+          if (item?.message === 'Invoice Created') {
+            var invString = item?.draft_number
+              ? `Draft No.: ${item?.draft_number}`
+              : `Receipt No.: ${item?.performa_number || item?.invoice_number}`;
+            logString = `${item?.actual_type} ${msg} with ${invString}, ${logDate} ${logTime}`;
+          }
+
+          if (item?.message === 'Receipt Created') {
+            var reciptString = item?.draft_number
+              ? `Draft No.: ${item?.draft_number}`
+              : `Receipt No.: ${item?.receipt_number}`;
+            logString = `${msg} with ${reciptString}, ${logDate} ${logTime}`;
+          }
+
+          if (item?.message === 'Bulk Created') {
+            logString = `${msg} ${logDate} ${logTime}`;
+          }
+
+          if (item?.message === 'Activity Log' && item?.properties) {
+            var newString = `Changed from `;
+
+            Object.entries(item?.properties?.old).forEach(([key1, value1]) => {
+              Object.entries(item?.properties?.attributes).forEach(([key2, value2]) => {
+                if (key1 === key2) {
+                  newString += `${fSplitString(key1, '_')}: ${value1 || '" "'} to ${fSplitString(key2, '_')}: ${
+                    value2 || '" "'
+                  }`;
+                }
+              });
+            });
+
+            // logString = `${userName} ${msg} ${newString}, ${logDate} ${logTime}`;
+            logString = `${msg} ${newString}, ${logDate} ${logTime}`;
+          }
 
           return (
             <TimelineItem key={item?.id}>
@@ -61,10 +98,22 @@ const PatientApptActivityLogs = ({ selectedItem }) => {
                 <TimelineDot variant="outlined" color="primary" />
                 <TimelineConnector />
               </TimelineSeparator>
-
               <TimelineContent>
                 {logString}
-                {/* {isComment && (
+                {/* <p>{`${logDate} ${logTime}`}</p> */}
+              </TimelineContent>
+            </TimelineItem>
+          );
+        })}
+      </Timeline>
+    </>
+  );
+};
+
+export default PatientApptActivityLogs;
+{
+  //   var isComment = item?.comment ? `${item?.comment} ` : '';
+  /* {isComment && (
                   <Stack
                     direction="row"
                     spacing={1}
@@ -81,14 +130,5 @@ const PatientApptActivityLogs = ({ selectedItem }) => {
                   >
                     {isComment || ''}
                   </Stack>
-                )} */}
-              </TimelineContent>
-            </TimelineItem>
-          );
-        })}
-      </Timeline>
-    </>
-  );
-};
-
-export default PatientApptActivityLogs;
+                )} */
+}

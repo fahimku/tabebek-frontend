@@ -20,7 +20,7 @@ import {
 
 const AllPackages = ({ tabvalue }) => {
   const dispatch = useDispatch();
-  const fetchRef = useRef();
+  const fetchRef = useRef(false);
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       search: '',
@@ -71,27 +71,27 @@ const AllPackages = ({ tabvalue }) => {
   };
 
   useEffect(() => {
-    if (tabvalue === 3) {
-      if (fetchRef.current) return;
-      fetchRef.current = true;
-      setPage1(0);
-      setRowsPerPage1(10);
-      const body = {
-        patient_id: appointmentData?.patient_id,
-        bill_type: appointmentData?.patient_type,
-        start_point: 0,
-        limit: 10,
-        type: 'Package',
-        search: '',
-        classification_id: '',
-        sub_classification_id: '',
-        service_type_id: {},
-        sub_specialty_id: {},
-        practitioner_id: appointmentData?.staff_id?.id,
-        unique_id: aptUniqueId,
-      };
-      dispatch(BillServicePackages(body));
-    }
+    // if (tabvalue === 3) {
+    // if (fetchRef.current) return;
+    // fetchRef.current = true;
+    setPage1(0);
+    setRowsPerPage1(10);
+    const body = {
+      patient_id: appointmentData?.patient_id,
+      bill_type: appointmentData?.patient_type,
+      start_point: 0,
+      limit: 10,
+      type: 'Package',
+      search: '',
+      classification_id: '',
+      sub_classification_id: '',
+      service_type_id: {},
+      sub_specialty_id: {},
+      practitioner_id: appointmentData?.staff_id?.id,
+      unique_id: aptUniqueId,
+    };
+    dispatch(BillServicePackages(body));
+    // }
   }, []);
 
   const handlePage1 = (newValue) => {

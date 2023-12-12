@@ -27,16 +27,16 @@ const DashboardMain = () => {
 
   const [loading, setLoading] = useState(false);
 
-  // useEffect(() => {
-  //   setLoading(true);
-  //   if (fetchRef.current) return;
-  //   fetchRef.current = true;
-  //   dispatch(GetDashboardOverview())
-  //     .unwrap()
-  //     .then(({ data }) => {
-  //       setLoading(false);
-  //     });
-  // }, []);
+  useEffect(() => {
+    setLoading(true);
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    dispatch(GetDashboardOverview())
+      .unwrap()
+      .then(({ data }) => {
+        setLoading(false);
+      });
+  }, []);
 
   return (
     <>

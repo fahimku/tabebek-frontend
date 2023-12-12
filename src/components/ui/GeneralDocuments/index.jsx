@@ -1,4 +1,4 @@
-import { Grid, TableCell, TableRow, TextField, Typography } from '@mui/material';
+import { Grid, IconButton, TableCell, TableRow, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import moment from 'moment';
 import React, { useState, useEffect } from 'react';
@@ -155,10 +155,11 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
       <Grid item xs={12} md={6}>
         <MuiTextField
           name="title"
-          label={t('title')}
+          label={t('Title')}
+          isRequired={true}
           control={control}
           rules={{
-            required: false,
+            required: true,
           }}
         />
       </Grid>
@@ -231,7 +232,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
           <>
             <MuiTable headlist={docTitles}>
               {documentsList?.data?.map((item) => (
-                <TableRow key={item?.id}>
+                <TableRow hover key={item?.id}>
                   <TableCell>{item?.title}</TableCell>
                   {isCompType ? (
                     <>
@@ -241,19 +242,21 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
                   ) : (
                     ''
                   )}
-                  <TableCell align="center">
-                    <MuiIcon
-                      statusImage={
-                        <DeleteIcon
-                          onClick={() => {
-                            setActionId(item?.id);
-                            setOpenDelete(true);
-                          }}
-                        />
-                      }
-                    />
-                    <MuiIcon statusImage={<BorderColorIcon onClick={() => handleUpdateDoc(item)} />} />
-                    <MuiIcon statusImage={<SystemUpdateAltIcon onClick={() => dispatch(DownloadDocument(item))} />} />
+                  <TableCell textAlign="center">
+                    <IconButton
+                      onClick={() => {
+                        setActionId(item?.id);
+                        setOpenDelete(true);
+                      }}
+                    >
+                      <DeleteIcon />
+                    </IconButton>
+                    <IconButton onClick={() => handleUpdateDoc(item)}>
+                      <BorderColorIcon />
+                    </IconButton>
+                    <IconButton onClick={() => dispatch(DownloadDocument(item))}>
+                      <SystemUpdateAltIcon />
+                    </IconButton>
                   </TableCell>
                 </TableRow>
               ))}

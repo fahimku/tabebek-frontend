@@ -1,6 +1,6 @@
 import { Table, TableContainer, TableBody, TableCell, TableHead, TableRow, Paper } from '@mui/material';
 import React, { useState } from 'react';
-import { customTable, iconStyle, tableCellIcons } from '../../comapny-profile/profile.style';
+import { customTable, iconStyle } from '../../comapny-profile/profile.style';
 import AddIcon from '@mui/icons-material/Add';
 // import MuiBreadCrumbs from "../../shared/shared-components/MuiBreadCrumbs";
 import { useDispatch, useSelector } from 'react-redux';
@@ -74,10 +74,10 @@ const Roles = () => {
               </TableHead>
               <TableBody>
                 {rolesList?.data?.map((item) => (
-                  <TableRow key={item.id}>
+                  <TableRow hover key={item.id}>
                     <TableCell>{item.role}</TableCell>
                     <TableCell>{item.userCount}</TableCell>
-                    <TableCell sx={tableCellIcons}>
+                    <TableCell>
                       <DeleteIcon
                         sx={iconStyle}
                         onClick={() => {

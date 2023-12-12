@@ -69,12 +69,6 @@ const customInput = {
   },
 };
 
-const tableCellIcons = {
-  display: 'flex',
-  justifyContent: 'center',
-  alignItems: 'center',
-};
-
 const iconStyle = {
   fontSize: '20px',
   fill: primary.main,
@@ -210,7 +204,6 @@ export {
   tableMain,
   smallModal,
   customTable,
-  tableCellIcons,
   iconStyle,
   cancelIconStyle,
   subTitle,

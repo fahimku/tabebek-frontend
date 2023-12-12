@@ -6,7 +6,6 @@ import {
   customTable,
   iconStyle,
   modalMain,
-  tableCellIcons,
   title,
 } from '../../../comapny-profile/profile.style';
 import Table from '@mui/material/Table';
@@ -264,7 +263,7 @@ const PublicHolidayModal = ({ open, close }) => {
                       <TableCell>{item.description}</TableCell>
                       <TableCell>{item.start_date}</TableCell>
                       <TableCell>{item.end_date}</TableCell>
-                      <TableCell sx={tableCellIcons}>
+                      <TableCell>
                         <DeleteIcon
                           sx={iconStyle}
                           onClick={() => {
