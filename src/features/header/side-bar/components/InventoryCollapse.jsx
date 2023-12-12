@@ -60,7 +60,7 @@ const InventoryCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
       {drawerOpen ? (
         <Collapse in={open} timeout="auto" unmountOnExit>
           <List component="div" disablePadding>
-            <ListItemButton
+            {/* <ListItemButton
               sx={{ pl: 5 }}
               selected={subModuleName === 'products' && moduleName === 'Inventory'}
               onClick={() => {
@@ -77,10 +77,9 @@ const InventoryCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
                 }}
               >
                 {bull}
-                {/* <Avatar src="/assets/icons/navbar/ic_products.svg" sx={{ width: 1, height: 1, borderRadius: '0' }} /> */}
               </ListItemIcon>
               <ListItemText primary="Products" />
-            </ListItemButton>
+            </ListItemButton> */}
 
             <PermissionsGate access={services?.view}>
               <ListItemButton
@@ -100,7 +99,6 @@ const InventoryCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
                   }}
                 >
                   {bull}
-                  {/* <Avatar src="/assets/icons/navbar/ic_services.svg" sx={{ width: 1, height: 1, borderRadius: '0' }} /> */}
                 </ListItemIcon>
                 <ListItemText primary="Services" />
               </ListItemButton>

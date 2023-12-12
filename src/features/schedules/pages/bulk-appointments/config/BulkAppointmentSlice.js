@@ -93,7 +93,7 @@ const BulkAppointmentSlice = createSlice({
           if (
             t1 >= toSeconds(breakTime?.start_time) &&
             t1 < toSeconds(breakTime?.end_time) &&
-            payload?.doctor?.roster?.available_status
+            !payload?.doctor?.roster?.available_status
           ) {
             newObj.status = true;
           }
@@ -144,7 +144,7 @@ const BulkAppointmentSlice = createSlice({
             if (
               t1 >= toSeconds(breakTime?.start_time) &&
               t1 < toSeconds(breakTime?.end_time) &&
-              payload?.doctor?.roster?.available_status
+              !payload?.doctor?.roster?.available_status
             ) {
               newObj.status = true;
               if (t1 === toSeconds(mainStartTime?.start_time)) {
@@ -187,12 +187,12 @@ const BulkAppointmentSlice = createSlice({
               if (
                 t1 >= toSeconds(breakTime?.start_time) &&
                 t1 < toSeconds(breakTime?.end_time) &&
-                item?.roster_info?.roster?.available_status
+                !item?.roster_info?.roster?.available_status
               ) {
                 newObj.status = true;
                 if (t1 === toSeconds(mainStartTime?.start_time)) {
                   mainStartTime.status = true;
-                  console.log('1');
+                  // console.log('1');
                 }
               }
             });
@@ -208,19 +208,19 @@ const BulkAppointmentSlice = createSlice({
 
             if (newSeconds1 > timeListLastIndex) {
               mainStartTime.status = true;
-              console.log('2');
+              // console.log('2');
             } else {
               mainStartTime.start_time = checkEndTime?.slice(0, 5);
               var checkListForStatus = newArr?.find((i) => toSeconds(i?.start_time) === totalSeconds);
               mainStartTime.status = checkListForStatus?.status;
               mainEndTime = newEndTime;
               checkEndTime = newEndTime;
-              console.log('3');
+              // console.log('3');
             }
           } else {
             checkDate = item?.date;
             checkEndTime = payload?.endTime;
-            console.log('4');
+            // console.log('4');
           }
 
           arr.push({
@@ -257,7 +257,7 @@ const BulkAppointmentSlice = createSlice({
               if (
                 t1 >= toSeconds(breakTime?.start_time) &&
                 t1 < toSeconds(breakTime?.end_time) &&
-                doctorInfo?.roster_info?.roster?.available_status
+                !doctorInfo?.roster_info?.roster?.available_status
               ) {
                 newObj.status = true;
               }

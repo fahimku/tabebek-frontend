@@ -242,7 +242,7 @@ const GeneralDocuments = ({ type, idFromCom, compType, name }) => {
                   ) : (
                     ''
                   )}
-                  <TableCell align="center">
+                  <TableCell textAlign="center">
                     <IconButton
                       onClick={() => {
                         setActionId(item?.id);

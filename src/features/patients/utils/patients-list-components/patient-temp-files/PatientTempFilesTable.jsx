@@ -22,9 +22,7 @@ const PatientTempFilesTable = ({
       sortable: false,
       omit: false,
       width: '30%',
-      selector: (row) => {
-        `${row?.patient_temp_mrn} - ${row?.name || ''}`;
-      },
+      selector: (row) => `${row?.patient_temp_mrn} - ${row?.name || ''}`,
     },
     {
       name: 'Gender',

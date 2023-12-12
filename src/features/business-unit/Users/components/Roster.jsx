@@ -13,7 +13,7 @@ import {
   Typography,
   Box,
 } from '@mui/material';
-import { customTable, iconStyle, tableCellIcons } from '../../../comapny-profile/profile.style';
+import { customTable, iconStyle } from '../../../comapny-profile/profile.style';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   AddAssistance,

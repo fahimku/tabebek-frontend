@@ -15,6 +15,7 @@ import { TableTextField } from '../../../../../Inventory/styles';
 import { toast } from 'react-toastify';
 import MuiToggle from '../../../../../../components/ui/MuiToggle';
 import MuiModal from 'src/components/ui/MuiModal';
+import AddIcon from '@mui/icons-material/Add';
 
 const SaveBilling = () => {
   const dispatch = useDispatch();
@@ -183,17 +184,16 @@ const SaveBilling = () => {
         </Grid>
         <Grid item xs={12} md={6} align="right">
           {appointment_services?.view && appointment_services?.add && (
-            // <MuiSubmitBtn
-            //   text="Add Item"
-            //   type="button"
-            //   width="5rem"
-            //   height="2rem"
-            //   textSize="16px"
-            //   startIcon={<AddIcon />}
-            //   onClick={() => handleAddserviceBtn()}
-            // />
-
-            <MuiSubmitBtn text="Add Item" type="button" onClick={() => handleAddserviceBtn()} />
+            <MuiSubmitBtn
+              text="Add Item"
+              variant="contained"
+              type="button"
+              width="7rem"
+              height="2.3rem"
+              // textSize="16px"
+              startIcon={<AddIcon />}
+              onClick={() => handleAddserviceBtn()}
+            />
           )}
         </Grid>
         <Grid item xs={12}>

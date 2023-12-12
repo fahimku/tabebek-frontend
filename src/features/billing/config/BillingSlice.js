@@ -702,6 +702,7 @@ const BillingSlice = createSlice({
         state.isLoop = 0;
         var advanceAmt = parseFloat(payload.creditAmount);
         var paidAmt = parseFloat(payload.paidAmount);
+        // console.log({ paidAmt, advanceAmt });
 
         arr.map((item, index) => {
           if (item.checkbox_status) {
@@ -715,25 +716,34 @@ const BillingSlice = createSlice({
             if (advanceAmt >= pendingAmt) {
               advanceTotal += pendingAmt;
               advanceAmt = advanceAmt - pendingAmt;
+              // console.log(1);
             } else if (advanceAmt > 0 && pendingAmt >= advanceAmt) {
               var balance = pendingAmt - advanceAmt;
               advanceTotal += advanceAmt;
               advanceAmt = 0;
+              // console.log(2);
               if (paidAmt > 0 && paidAmt <= balance) {
                 paidTotal += paidAmt;
                 paidAmt = 0;
+                // console.log(3);
               } else if (paidAmt > balance) {
                 paidTotal += balance;
                 paidAmt = paidAmt - balance;
+                // console.log(4);
               } else {
                 paidTotal += 0;
+                // console.log(5);
               }
             } else if (pendingAmt >= paidAmt) {
               paidTotal += paidAmt;
               paidAmt = 0;
+              // console.log({ loop: 6, pendingAmt, paidAmt });
             } else {
               paidTotal += pendingAmt;
-              paidAmt = (Math.round((paidAmt - pendingAmt) * 10 * 2) / 10) * 2;
+              paidAmt = paidAmt - pendingAmt;
+              // console.log((Math.round((paidAmt - pendingAmt) * 10 * 2) / 10) * 2);
+              // console.log({ loop: 7, pendingAmt, paidAmt });
+              //  (Math.round((paidAmt - pendingAmt) * 10 * 2) / 10) * 2;
             }
             arr[index].advance_amount = advanceTotal;
             arr[index].paid_amount = paidTotal;

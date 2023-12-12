@@ -587,7 +587,7 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
               list={bulkSlotTimeList || []}
               isOptionEqualToValue={(option, value) => option.start_time === value.start_time}
               getOptionLabel={(option) => option?.start_time || ''}
-              getOptionDisabled={(option) => option?.status === false}
+              getOptionDisabled={(option) => option?.status}
               changehandler={(newValue) => handleStartTime(newValue)}
               control={control}
               rules={{

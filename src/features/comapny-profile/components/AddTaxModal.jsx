@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect } from 'react';
 import {
   Button,
   FormControl,
@@ -13,64 +13,51 @@ import {
   Box,
   FormControlLabel,
   Checkbox,
-} from "@mui/material";
-import {
-  cancelIconStyle,
-  customInput,
-  customTable,
-  iconStyle,
-  modalMain,
-  tableCellIcons,
-  title,
-} from "../profile.style";
-import Table from "@mui/material/Table";
-import TableBody from "@mui/material/TableBody";
-import TableCell from "@mui/material/TableCell";
-import TableContainer from "@mui/material/TableContainer";
-import TableHead from "@mui/material/TableHead";
-import TableRow from "@mui/material/TableRow";
-import Paper from "@mui/material/Paper";
-import { useDispatch, useSelector } from "react-redux";
-import FlipCameraAndroidIcon from "@mui/icons-material/FlipCameraAndroid";
-import {
-  AddTaxApplied,
-  DeleteTaxApplied,
-  GetTaxApplied,
-  UpdateTaxApplied,
-} from "../config/CompanyProfileApi";
-import BorderColorIcon from "@mui/icons-material/BorderColor";
-import DeleteIcon from "@mui/icons-material/Delete";
-import CancelIcon from "@mui/icons-material/Cancel";
-import { toast } from "react-toastify";
-import MuiModal from "../../../components/ui/MuiModal";
-import NoData from "../../../components/ui/NoData";
-import { t } from "i18next";
-import { country_list } from "../../../services/shared/SharedObjects";
+} from '@mui/material';
+import { cancelIconStyle, customInput, customTable, iconStyle, modalMain, title } from '../profile.style';
+import Table from '@mui/material/Table';
+import TableBody from '@mui/material/TableBody';
+import TableCell from '@mui/material/TableCell';
+import TableContainer from '@mui/material/TableContainer';
+import TableHead from '@mui/material/TableHead';
+import TableRow from '@mui/material/TableRow';
+import Paper from '@mui/material/Paper';
+import { useDispatch, useSelector } from 'react-redux';
+import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
+import { AddTaxApplied, DeleteTaxApplied, GetTaxApplied, UpdateTaxApplied } from '../config/CompanyProfileApi';
+import BorderColorIcon from '@mui/icons-material/BorderColor';
+import DeleteIcon from '@mui/icons-material/Delete';
+import CancelIcon from '@mui/icons-material/Cancel';
+import { toast } from 'react-toastify';
+import MuiModal from '../../../components/ui/MuiModal';
+import NoData from '../../../components/ui/NoData';
+import { t } from 'i18next';
+import { country_list } from '../../../services/shared/SharedObjects';
 
 const AddTaxModal = ({ open, close }) => {
   const dispatch = useDispatch();
   const { taxAppliedList } = useSelector((state) => state.CompanyProfileSlice);
 
   const [taxMode, setTaxMode] = useState(null);
-  const [actionId, setActionId] = useState("");
+  const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [addTaxObj, setAddTaxObj] = useState({
-    precentage: "",
-    description: "",
+    precentage: '',
+    description: '',
     exclude_nationality: [],
-    account_type: "",
+    account_type: '',
     is_inclusive: false,
   });
 
   const handleChange = (e) => {
     const { name, value } = e.target;
     /^\s/.test(value)
-      ? (value = "")
-      : name === "precentage"
+      ? (value = '')
+      : name === 'precentage'
       ? value <= 100
         ? setAddTaxObj({ ...addTaxObj, [name]: value })
-        : toast.warning("please enter with in 100 percent tax number")
+        : toast.warning('please enter with in 100 percent tax number')
       : setAddTaxObj({ ...addTaxObj, [name]: value });
   };
 
@@ -79,10 +66,10 @@ const AddTaxModal = ({ open, close }) => {
       dispatch(DeleteTaxApplied(actionId)).then(() => {
         dispatch(GetTaxApplied());
         setAddTaxObj({
-          precentage: "",
-          description: "",
+          precentage: '',
+          description: '',
           exclude_nationality: [],
-          account_type: "",
+          account_type: '',
         });
         setIsConfirm(false);
         setOpenDelete(false);
@@ -91,11 +78,7 @@ const AddTaxModal = ({ open, close }) => {
   }, [isConfirm]);
 
   const handleTax = () => {
-    if (
-      addTaxObj.precentage !== "" &&
-      addTaxObj.description !== "" &&
-      addTaxObj.account_type !== ""
-    ) {
+    if (addTaxObj.precentage !== '' && addTaxObj.description !== '' && addTaxObj.account_type !== '') {
       if (taxMode !== null) {
         dispatch(
           UpdateTaxApplied({
@@ -105,27 +88,27 @@ const AddTaxModal = ({ open, close }) => {
         ).then(() => {
           dispatch(GetTaxApplied());
           setAddTaxObj({
-            precentage: "",
-            description: "",
+            precentage: '',
+            description: '',
             exclude_nationality: [],
-            account_type: "",
+            account_type: '',
           });
           setTaxMode(null);
         });
       } else {
         dispatch(AddTaxApplied(addTaxObj)).then(() => {
           setAddTaxObj({
-            precentage: "",
-            description: "",
+            precentage: '',
+            description: '',
             exclude_nationality: [],
-            account_type: "",
+            account_type: '',
           });
           dispatch(GetTaxApplied());
           setTaxMode(null);
         });
       }
     } else {
-      toast.warning("please fill all fields");
+      toast.warning('please fill all fields');
     }
   };
 
@@ -146,7 +129,7 @@ const AddTaxModal = ({ open, close }) => {
       aria-labelledby="modal-modal-title"
       aria-describedby="modal-modal-description"
       sx={{
-        overflowY: "scroll",
+        overflowY: 'scroll',
       }}
     >
       <Box sx={modalMain}>
@@ -155,10 +138,10 @@ const AddTaxModal = ({ open, close }) => {
           onClick={() => {
             close();
             setAddTaxObj({
-              precentage: "",
-              description: "",
+              precentage: '',
+              description: '',
               exclude_nationality: [],
-              account_type: "",
+              account_type: '',
             });
           }}
         />
@@ -166,12 +149,12 @@ const AddTaxModal = ({ open, close }) => {
           container
           spacing={2}
           sx={{
-            marginBottom: "2rem",
+            marginBottom: '2rem',
           }}
         >
           <Grid item xs={12}>
             <Typography variant="h5" sx={title}>
-              {t("add_tax")}
+              {t('add_tax')}
             </Typography>
           </Grid>
           <Grid item xs={12} lg={4}>
@@ -179,7 +162,7 @@ const AddTaxModal = ({ open, close }) => {
               fullWidth
               focused
               sx={customInput}
-              label={t("tax_description")}
+              label={t('tax_description')}
               variant="outlined"
               size="small"
               name="description"
@@ -191,9 +174,9 @@ const AddTaxModal = ({ open, close }) => {
             <TextField
               fullWidth
               focused
-              inputProps={{ inputMode: "numeric", pattern: "[0-9]*" }}
+              inputProps={{ inputMode: 'numeric', pattern: '[0-9]*' }}
               sx={customInput}
-              label={t("tax_percentage")}
+              label={t('tax_percentage')}
               variant="outlined"
               size="small"
               name="precentage"
@@ -203,19 +186,19 @@ const AddTaxModal = ({ open, close }) => {
           </Grid>
           <Grid item xs={12} lg={4}>
             <FormControl sx={customInput} focused fullWidth>
-              <InputLabel id="account">{t("account")}</InputLabel>
+              <InputLabel id="account">{t('account')}</InputLabel>
               <Select
                 labelId="account"
-                label={t("account")}
+                label={t('account')}
                 size="small"
                 name="account_type"
-                defaultValue={addTaxObj.account_type | ""}
+                defaultValue={addTaxObj.account_type | ''}
                 value={addTaxObj.account_type}
                 onChange={handleChange}
               >
                 <MenuItem
                   sx={{
-                    justifyContent: "center",
+                    justifyContent: 'center',
                   }}
                   value={20}
                 >
@@ -246,10 +229,10 @@ const AddTaxModal = ({ open, close }) => {
                 <TextField
                   {...params}
                   focused
-                  label={t("exclude_nationality")}
+                  label={t('exclude_nationality')}
                   inputProps={{
                     ...params.inputProps,
-                    autoComplete: "new-password",
+                    autoComplete: 'new-password',
                   }}
                 />
               )}
@@ -257,7 +240,7 @@ const AddTaxModal = ({ open, close }) => {
           </Grid>
           <Grid item xs={12} md={4}>
             <FormControlLabel
-              label={t("is_inclusive")}
+              label={t('is_inclusive')}
               control={
                 <Checkbox
                   size="sm"
@@ -277,37 +260,37 @@ const AddTaxModal = ({ open, close }) => {
               variant="contained"
               size="small"
               sx={{
-                fontSize: "12px",
-                height: "40px",
-                marginRight: { xs: "0", md: "1rem" },
-                width: { xs: "100%", md: "8rem" },
-                float: "left",
+                fontSize: '12px',
+                height: '40px',
+                marginRight: { xs: '0', md: '1rem' },
+                width: { xs: '100%', md: '8rem' },
+                float: 'left',
               }}
               onClick={handleTax}
             >
-              {taxMode ? t("update") : t("save")}
+              {taxMode ? t('update') : t('save')}
             </Button>
             <Button
               variant="contained"
               sx={{
-                fontSize: "12px",
-                height: "40px",
-                width: { xs: "100%", md: "8rem" },
-                float: "left",
-                backgroundColor: "#FF706F",
+                fontSize: '12px',
+                height: '40px',
+                width: { xs: '100%', md: '8rem' },
+                float: 'left',
+                backgroundColor: '#FF706F',
               }}
               endIcon={<FlipCameraAndroidIcon />}
               onClick={() => {
                 setAddTaxObj({
-                  precentage: "",
-                  description: "",
-                  exclude_nationality: "",
-                  account_type: "",
+                  precentage: '',
+                  description: '',
+                  exclude_nationality: '',
+                  account_type: '',
                 });
                 setTaxMode(null);
               }}
             >
-              {t("reset")}
+              {t('reset')}
             </Button>
           </Grid>
         </Grid>
@@ -317,11 +300,11 @@ const AddTaxModal = ({ open, close }) => {
               <Table aria-label="simple table">
                 <TableHead>
                   <TableRow>
-                    <TableCell>{t("tax_description")}</TableCell>
-                    <TableCell>{t("tax_percentage")}</TableCell>
-                    <TableCell>{t("account")}</TableCell>
-                    <TableCell>{t("exclude_nationality")}</TableCell>
-                    <TableCell align="center">{t("action")}</TableCell>
+                    <TableCell>{t('tax_description')}</TableCell>
+                    <TableCell>{t('tax_percentage')}</TableCell>
+                    <TableCell>{t('account')}</TableCell>
+                    <TableCell>{t('exclude_nationality')}</TableCell>
+                    <TableCell align="center">{t('action')}</TableCell>
                   </TableRow>
                 </TableHead>
                 <TableBody>
@@ -336,7 +319,7 @@ const AddTaxModal = ({ open, close }) => {
                           {exValue?.label}
                         </TableCell>
                       ))} */}
-                      <TableCell sx={tableCellIcons}>
+                      <TableCell>
                         <DeleteIcon
                           sx={iconStyle}
                           onClick={() => {
@@ -344,10 +327,7 @@ const AddTaxModal = ({ open, close }) => {
                             setOpenDelete(true);
                           }}
                         />
-                        <BorderColorIcon
-                          sx={iconStyle}
-                          onClick={() => handleUpdateTax(item)}
-                        />
+                        <BorderColorIcon sx={iconStyle} onClick={() => handleUpdateTax(item)} />
                       </TableCell>
                     </TableRow>
                   ))}
@@ -358,11 +338,7 @@ const AddTaxModal = ({ open, close }) => {
         ) : (
           <NoData value="Taxes" />
         )}
-        <MuiModal
-          open={openDelete}
-          close={() => setOpenDelete(false)}
-          isdelete={setIsConfirm}
-        >
+        <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
           Do you want to remove?
         </MuiModal>
       </Box>

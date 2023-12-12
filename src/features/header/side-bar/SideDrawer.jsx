@@ -241,12 +241,12 @@ export default function MiniDrawer() {
       icon: policyOutline,
       role: insurance?.view,
     },
-    {
-      name: t('Gen. Settings'),
-      to: '/tabebek-settings',
-      icon: displaySettingsOutline,
-      role: insurance?.view,
-    },
+    // {
+    //   name: t('Gen. Settings'),
+    //   to: '/tabebek-settings',
+    //   icon: displaySettingsOutline,
+    //   role: insurance?.view,
+    // },
   ];
   return (
     <>
@@ -511,11 +511,11 @@ export default function MiniDrawer() {
             </ListItem>
           </PermissionsGate> */}
 
-          <PermissionsGate access={inventory?.view}>
+          {/* <PermissionsGate access={inventory?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <AccountCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
-          </PermissionsGate>
+          </PermissionsGate> */}
 
           <PermissionsGate access={inventory?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>

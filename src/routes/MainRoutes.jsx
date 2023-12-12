@@ -176,7 +176,6 @@ import AddEditJournal from 'src/features/accounts/pages/journal-entry/AddEditJou
 import { ConsentSignatureForm } from 'src/components/_external-pages/consent-form';
 import AccountDashboard from 'src/features/accounts/pages/AccountDashboard';
 
-
 const MainRoutes = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();

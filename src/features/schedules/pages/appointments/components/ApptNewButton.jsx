@@ -41,7 +41,7 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
             Appointment
           </MenuItem>
         )}
-        {patient?.add && <MenuItem onClick={() => navigate('/patient/create')}>patient</MenuItem>}
+        {patient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Patient</MenuItem>}
         {/* {patient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Invoice</MenuItem>} */}
       </DropDown>
 

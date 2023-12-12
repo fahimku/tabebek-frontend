@@ -115,7 +115,7 @@ const InsuranceMain = () => {
           <Grid item xs={6} md={3}>
             <MuiTextField
               name="search"
-              label={t('search')}
+              label={t('Search')}
               required={false}
               control={control}
               rules={{
@@ -132,7 +132,7 @@ const InsuranceMain = () => {
                 required: false,
               }}
             >
-              <MenuItem value="No Select">no select</MenuItem>
+              <MenuItem value="">Choose</MenuItem>
               {corporateTypeList?.map((item) => (
                 <MenuItem value={item?.title}>{item.title}</MenuItem>
               ))}

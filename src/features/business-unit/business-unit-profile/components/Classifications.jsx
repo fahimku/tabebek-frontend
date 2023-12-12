@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Button, TextField, Grid, Typography } from '@mui/material';
-import { customInput, customTable, iconStyle, tableCellIcons } from '../../../comapny-profile/profile.style';
+import { customInput, iconStyle } from '../../../comapny-profile/profile.style';
 import DeleteIcon from '@mui/icons-material/Delete';
 import BorderColorIcon from '@mui/icons-material/BorderColor';
 import Table from '@mui/material/Table';

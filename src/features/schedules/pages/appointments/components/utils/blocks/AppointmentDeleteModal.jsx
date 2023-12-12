@@ -92,7 +92,7 @@ const AppointmentDeleteModal = ({ open, close }) => {
       >
         <Grid item xs={12}>
           <MuiAutoComplete
-            label="reason"
+            label="Reason"
             name="delete_reason"
             placeholder="select reason"
             isRequired={true}
@@ -114,7 +114,7 @@ const AppointmentDeleteModal = ({ open, close }) => {
         </Grid>
         <Grid item xs={12}>
           <MuiTextField
-            label={t('comment')}
+            label={t('Comment')}
             name="delete_comments"
             multiline={true}
             isRequired={isComment}
@@ -126,7 +126,7 @@ const AppointmentDeleteModal = ({ open, close }) => {
           />
         </Grid>
         <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn text="save" />
+          <MuiSubmitBtn variant="contained" text="save" />
         </Grid>
       </Grid>
     </MuiDialog>

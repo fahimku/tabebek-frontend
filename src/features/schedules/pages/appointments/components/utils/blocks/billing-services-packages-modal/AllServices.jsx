@@ -20,7 +20,7 @@ import {
 
 const AllServices = ({ tabvalue }) => {
   const dispatch = useDispatch();
-  const fetchRef = useRef();
+  const fetchRef = useRef(false);
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       search: '',
@@ -30,7 +30,7 @@ const AllServices = ({ tabvalue }) => {
   });
   const { serviceClassificationList, serviceSubClassificationList } = useSelector((state) => state.ServiceSlice);
   const { billServicePackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
-  // console.log(billServicePackagesList);
+  console.log(billServicePackagesList);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -71,27 +71,27 @@ const AllServices = ({ tabvalue }) => {
   };
 
   useEffect(() => {
-    if (tabvalue === 2) {
-      if (fetchRef.current) return;
-      fetchRef.current = true;
-      setPage1(0);
-      setRowsPerPage1(10);
-      const body = {
-        patient_id: appointmentData?.patient_id,
-        bill_type: appointmentData?.patient_type,
-        start_point: 0,
-        limit: 10,
-        type: 'Service',
-        search: '',
-        classification_id: '',
-        sub_classification_id: '',
-        service_type_id: {},
-        sub_specialty_id: {},
-        practitioner_id: appointmentData?.staff_id?.id,
-        unique_id: aptUniqueId,
-      };
-      dispatch(BillServicePackages(body));
-    }
+    // if (tabvalue === 2) {
+    // if (fetchRef.current) return;
+    // fetchRef.current = true;
+    setPage1(0);
+    setRowsPerPage1(10);
+    const body = {
+      patient_id: appointmentData?.patient_id,
+      bill_type: appointmentData?.patient_type,
+      start_point: 0,
+      limit: 10,
+      type: 'Service',
+      search: '',
+      classification_id: '',
+      sub_classification_id: '',
+      service_type_id: {},
+      sub_specialty_id: {},
+      practitioner_id: appointmentData?.staff_id?.id,
+      unique_id: aptUniqueId,
+    };
+    dispatch(BillServicePackages(body));
+    // }
   }, []);
 
   const handleAdd = (item) => {

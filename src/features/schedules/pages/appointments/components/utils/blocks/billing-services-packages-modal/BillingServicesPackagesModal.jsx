@@ -15,15 +15,15 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
   //   (billServicePackagesList?.allow_service || billServicePackagesList?.allow_package);
   // const isData = billServicePackagesList?.data?.length !== 0;
 
-  const [tabvalue, setTabValue] = useState();
+  const [tabvalue, setTabValue] = useState(pType === 'Cash' ? 0 : 2);
 
-  useEffect(() => {
-    if (pType === 'Cash') {
-      setTabValue(0);
-    } else {
-      setTabValue(2);
-    }
-  }, []);
+  // useEffect(() => {
+  //   if (pType === 'Cash') {
+  //     setTabValue('0');
+  //   } else {
+  //     setTabValue('2');
+  //   }
+  // }, []);
 
   const handleChange = (_, newValue) => {
     setTabValue(newValue);
@@ -40,20 +40,24 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
         </Tabs>
       </Box>
 
-      <TabPanel value={tabvalue} index={0}>
-        <AssignedServices tabvalue={tabvalue} />
-      </TabPanel>
-      <TabPanel value={tabvalue} index={1}>
-        <AssignedPackages tabvalue={tabvalue} />
-      </TabPanel>
+      {pType === 'Cash' && (
+        <TabPanel value={tabvalue} index={0}>
+          <AssignedServices tabvalue={0} />
+        </TabPanel>
+      )}
+      {pType === 'Cash' && (
+        <TabPanel value={tabvalue} index={1}>
+          <AssignedPackages tabvalue={1} />
+        </TabPanel>
+      )}
       {billServicePackagesList?.allow_service && (
         <TabPanel value={tabvalue} index={2}>
-          <AllServices tabvalue={tabvalue} />
+          <AllServices tabvalue={2} />
         </TabPanel>
       )}
       {billServicePackagesList?.allow_package && (
         <TabPanel value={tabvalue} index={3}>
-          <AllPackages tabvalue={tabvalue} />
+          <AllPackages tabvalue={3} />
         </TabPanel>
       )}
     </MuiSideModal>

@@ -111,7 +111,7 @@ const ActiveConsentForms = () => {
       </Grid>
       {menu && (
         <DropDown ddlist={[]} ddWidth="8rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => navigate(`/add-update-consent-forms/${actionId}`)}>Edit</MenuItem>
+          <MenuItem onClick={() => navigate(`/forms/add-update-consent-forms/${actionId}`)}>Edit</MenuItem>
           <MenuItem onClick={() => handleDelete()}>Archive</MenuItem>
         </DropDown>
       )}
