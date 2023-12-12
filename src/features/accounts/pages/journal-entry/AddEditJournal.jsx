@@ -13,13 +13,15 @@ import EntryTable from './pages/EntryTable';
 
 // other imports
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { codeGenerate, getSingleJournal } from './config/JournalApi';
 import GoBack from 'src/components/ui/GoBack';
-import { getSingleJournal } from './config/JournalApi';
+import CustomSwitch from 'src/components/form/CustomSwitch';
 
 export default function AddEditJournal({ isAdd }) {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { editJournalData } = useSelector((state) => state.JournalSlice);
 
   const validationSchema = Yup.object({
     create_date: Yup.date(),
@@ -28,6 +30,7 @@ export default function AddEditJournal({ isAdd }) {
     journal_number: Yup.string(),
     remark: Yup.string(),
     receiptComment: Yup.string(),
+    hasDateAccess: Yup.boolean(),
   });
 
   const formik = useFormik({
@@ -38,6 +41,7 @@ export default function AddEditJournal({ isAdd }) {
       journal_number: '',
       remark: '',
       receiptComment: '',
+      hasDateAccess: true,
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {},
@@ -53,11 +57,18 @@ export default function AddEditJournal({ isAdd }) {
             formik.setFieldValue('create_date', data.posting_date || new Date());
             formik.setFieldValue('business_unit_id', data.business_unit_information || null);
             formik.setFieldValue('reference_number', data.reference_number || '');
-            formik.setFieldValue('journal_number', data.draft_number || ''), //data.journal_number || '');
+            formik.setFieldValue('journal_number', data.journal_number || ''), //data.journal_number || '');
               formik.setFieldValue('receiptComment', data.receiptComment || '');
             formik.setFieldValue('remark', data.remark || '');
+            formik.setFieldValue('hasDateAccess', data.hasDateAccess || false);
           }
         });
+    } else {
+      dispatch(codeGenerate()).then((data) => {
+        if (data.payload.data.success) {
+          formik.setFieldValue('journal_number', data.payload.data.data.code);
+        }
+      });
     }
   }, []);
 
@@ -87,9 +98,17 @@ export default function AddEditJournal({ isAdd }) {
           }}
         >
           <Grid container marginTop spacing={2}>
+            <Grid item xs={12}>
+              <CustomSwitch
+                labelJSX={<Box mb={0.75}>Edit date and time? </Box>}
+                value={formik.values.hasDateAccess}
+                onChange={() => formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess)}
+              />
+            </Grid>
             <Grid item xs={12} md={4}>
               <LocalizationProvider dateAdapter={AdapterDateFns}>
                 <DesktopDatePicker
+                  disabled={!formik.values.hasDateAccess}
                   label={t('Date')}
                   name="create_date"
                   inputFormat="dd-MM-yyyy"
@@ -184,12 +203,6 @@ export default function AddEditJournal({ isAdd }) {
                 onChange={formik.handleChange}
               />
             </Grid>
-            {/* Add other form fields as needed */}
-            {/* <Grid item xs={12} md={12}>
-              <Button type="submit" variant="contained">
-                Submit
-              </Button>
-            </Grid> */}
           </Grid>
         </form>
         {formik.values.business_unit_id ? (
