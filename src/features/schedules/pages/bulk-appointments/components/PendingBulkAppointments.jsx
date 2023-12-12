@@ -44,7 +44,7 @@ const PendingBulkAppointments = ({
   const invNoRef = useRef();
   const aprNoRef = useRef();
   const { bulkAppoinmentList } = useSelector((state) => state.BulkAppointmentSlice);
-  console.log(bulkAppoinmentList);
+  // console.log(bulkAppoinmentList);
 
   const body = {
     status: value,

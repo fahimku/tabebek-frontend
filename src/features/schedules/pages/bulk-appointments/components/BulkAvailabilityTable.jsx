@@ -85,7 +85,6 @@ const TimeChangeList = ({ row, index }) => {
   useEffect(() => {
     setValue('bulk_start_time', row?.start_time);
   }, [row?.start_time]);
-  // console.log(row?.start_time);
 
   const handleTimeChange = (newValue) => {
     dispatch(
@@ -141,22 +140,27 @@ const BulkAvailabilityTable = ({ data, watch }) => {
       .then(({ data }) => {
         if (data?.success) {
           if (data?.data?.length === 0) {
-            dispatch(
-              handleAvailability({
-                check: 'doc',
-                newValue: null,
-                index,
-              })
-            );
+            console.log(1);
+            // dispatch(
+            //   handleAvailability({
+            //     check: 'doc',
+            //     newValue: null,
+            //     index,
+            //   })
+            // );
 
-            dispatch(
-              handleAvailability({
-                check: 'timeList',
-                doctor: null,
-                index,
-              })
-            );
+            // dispatch(
+            //   handleAvailability({
+            //     check: 'timeList',
+            //     doctor: null,
+            //     index,
+            //     duration: row?.duration,
+            //     startTime: row?.start_time,
+            //     endTime: row?.end_time,
+            //   })
+            // );
           } else {
+            console.log(2, row);
             const docObj = data?.data?.find((i) => i?.id === row?.selectedDoc?.id);
             dispatch(
               handleAvailability({

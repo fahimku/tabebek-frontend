@@ -37,14 +37,14 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
         <Typography className="title">Policy Number:</Typography>
         <Typography className="content">{selectedItem?.policy_information?.policy_number || '-'}</Typography>
       </CollapseStyle>
-      {/* <CollapseStyle>
+      <CollapseStyle>
         <Typography className="title">Expiry Date:</Typography>
         <Typography className="content">
           {selectedItem?.policy_information?.expiry_date
             ? getDateFormate(new Date(selectedItem?.policy_information?.expiry_date))
             : '-'}
         </Typography>
-      </CollapseStyle> */}
+      </CollapseStyle>
       <CollapseStyle>
         <Typography className="title">Class:</Typography>
         <Typography className="content">{selectedItem?.invoice_information?.class_info || '-'}</Typography>
@@ -74,15 +74,25 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
         <Typography className="title">Policy Number:</Typography>
         <Typography className="content">{policyInfo?.policy_number || '-'}</Typography>
       </CollapseStyle>
-      {/* <CollapseStyle>
+      <CollapseStyle>
         <Typography className="title">Expiry Date:</Typography>
         <Typography className="content">
-          {policyInfo?.expiry_date ? getDateFormate(new Date(policyInfo?.expiry_date)) : '-'}
+          {selectedItem?.policy_information?.expiry_date
+            ? getDateFormate(new Date(selectedItem?.policy_information?.expiry_date))
+            : '-'}
         </Typography>
-      </CollapseStyle> */}
+      </CollapseStyle>
       <CollapseStyle>
         <Typography className="title">Class:</Typography>
         <Typography className="content">{selectedItem?.invoice_information?.class_info || '-'}</Typography>
+      </CollapseStyle>
+      <CollapseStyle>
+        <Typography className="title">CoInsurance(%):</Typography>
+        <Typography className="content">{selectedItem?.class_information?.coinsurance_patient_share || 0}</Typography>
+      </CollapseStyle>
+      <CollapseStyle>
+        <Typography className="title">CoInsurance(Max) :</Typography>
+        <Typography className="content">{selectedItem?.class_information?.coinsurance_maximum || 0}</Typography>
       </CollapseStyle>
     </Grid>
   );
@@ -113,9 +123,28 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
           backgroundColor: 'rgb(244, 246, 248)',
         }}
       >
+        <Grid item xs={12} md={6} xl={3}>
+          <Typography
+            sx={{
+              padding: '2px 5px',
+              fontSize: '20px',
+              fontWeight: '600',
+              color: '#0da6ae',
+            }}
+          >
+            {selectedItem?.invoice_number
+              ? `Invoice - ${selectedItem?.invoice_number || ''}`
+              : `Draft - ${selectedItem?.draft_number || ''}`}
+          </Typography>
+          {/* <CollapseStyle>
+            <Typography className="content">{selectedItem?.invoice_number || '-'}</Typography>
+          </CollapseStyle> */}
+        </Grid>
         <Grid
           item
           xs={12}
+          md={6}
+          xl={9}
           sx={{
             display: 'flex',
             justifyContent: 'flex-end',
@@ -141,6 +170,7 @@ const InvoiceDetailView = ({ selectedItem, isStatus }) => {
             </>
           )}
         </Grid>
+
         {selectedItem?.invoice_type !== 'Insurance' && selectedItem?.invoice_type !== 'Credit' && (
           <Grid item xs={12} md={6} xl={3}>
             <CollapseStyle>

@@ -175,6 +175,9 @@ import JournalEntryMain from 'src/features/accounts/pages/journal-entry/';
 import AddEditJournal from 'src/features/accounts/pages/journal-entry/AddEditJournal';
 import { ConsentSignatureForm } from 'src/components/_external-pages/consent-form';
 import AccountDashboard from 'src/features/accounts/pages/AccountDashboard';
+import AlrajhiReport from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
+import AppointmentClassesOutlet from 'src/outlet/AppointmentClassesOutlet';
+import AppointmentClasses from 'src/pages/AppointmentClasses';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -410,6 +413,16 @@ const MainRoutes = () => {
           </Route>
         </Route>
 
+        {/* @Appointments Classes */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
+          <Route path="appointment-classes" element={<AppointmentClasses />} />
+          <Route path="appointment-classes" element={<AppointmentClassesOutlet />}>
+            <Route path="create" element={<AddUpdatePatient />} />
+            <Route path="update/:id" element={<AddUpdatePatient />} />
+            <Route path="view/:id" element={<CustomerView />} />
+          </Route>
+        </Route>
+
         {/* @Billing & collections */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.billings} />}>
           <Route path="billings/:id" element={<Billing />} />
@@ -487,6 +500,7 @@ const MainRoutes = () => {
             <Route path="patient-clinic-summary" element={<PatientClinicSummary />} />
             <Route path="Patient-registration-summary" element={<PatientRegistrationSummary />} />
             <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />
+            <Route path="alrajhi-summary" element={<AlrajhiReport />} />
           </Route>
         </Route>
 

@@ -6,10 +6,8 @@ import BorderColorIcon from '@mui/icons-material/BorderColor';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
 import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
 import { useDispatch, useSelector } from 'react-redux';
 import {
@@ -26,7 +24,7 @@ import { useParams } from 'react-router-dom';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { t } from 'i18next';
 import MuiPagination from '../../../../components/form/MuiPagination';
-import { HeadTitle, TableWrapper, TitleWrapper } from '../../../../services/shared/sharedStyle';
+import { TableWrapper } from '../../../../services/shared/sharedStyle';
 import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
 
 const Classifications = () => {

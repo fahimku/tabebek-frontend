@@ -2,7 +2,7 @@ import React from 'react';
 import Card from '@mui/material/Card';
 import CardContent from '@mui/material/CardContent';
 import Typography from '@mui/material/Typography';
-import { List, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
+import { IconButton, List, ListItem, ListItemButton, ListItemIcon, ListItemText } from '@mui/material';
 import { Link } from 'react-router-dom';
 import SummarizeIcon from '@mui/icons-material/Summarize';
 import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
@@ -20,7 +20,10 @@ const ReportListingCard = ({ carditem }) => {
             alignItems: 'center',
           }}
         >
-          <SummarizeIcon /> <span> {carditem?.name}</span>
+          <IconButton>
+            <SummarizeIcon />
+          </IconButton>
+          <span> {carditem?.name}</span>
         </Typography>
         <nav aria-label="main mailbox folders">
           <List>
@@ -31,8 +34,7 @@ const ReportListingCard = ({ carditem }) => {
                     <ListItem disablePadding component={Link} to={item?.to} key={item?.id}>
                       <ListItemButton>
                         <ListItemIcon>
-                          {index + 1}.
-                          {/* <FiberManualRecordIcon /> */}
+                          {index + 1}.{/* <FiberManualRecordIcon /> */}
                         </ListItemIcon>
                         <ListItemText primary={item?.name} />
                       </ListItemButton>
@@ -50,7 +52,9 @@ const ReportListingCard = ({ carditem }) => {
 export default ReportListingCard;
 
 const CardStyle = {
-  //   height: 400,
+  boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+  borderRadius: '10px',
+  backgroundColor: '#fff',
 
   '& .MuiList-root': {
     height: '200px',
@@ -64,11 +68,10 @@ const CardStyle = {
     },
   },
   '& .MuiListItemButton-root': {
-    padding: '0 !important',
-    ':hover': {
-      backgroundColor: 'transparent',
-      color: 'red',
-      //   textDecoration: "underline",
-    },
+    // padding: '0 !important',
+    // ':hover': {
+    //   backgroundColor: 'transparent',
+    //   color: 'red',
+    // },
   },
 };
