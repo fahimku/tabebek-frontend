@@ -23,15 +23,14 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { journalDelete } from '../config/JournalApi';
+import DeleteModal from './DeleteModal';
 
 // import JournalTableAction from './JournalTableAction';
 // import { DeleteEmployee } from 'src/features/dimentions/config/DimentionsApi';
 // import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 // import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
 
-
 const EntryListActions = ({ row, setItem, fetchList }) => {
-
   const [menu, setMenu] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const handleDelete = (row) => {
@@ -71,95 +70,6 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
       )}
       {openDelete && <DeleteModal setShow={setOpenDelete} show={openDelete} row={row} fetchList={fetchList} />}
     </div>
-  );
-};
-
-const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem, fetchList }) => {
-  const { handleSubmit, control, setValue } = useForm();
-
-  const [isComment, setIsComment] = useState(false);
-  const dispatch = useDispatch();
-
-  const handleDeleteWithReason = (data) => {
-    const body = {
-      delete_reason: data?.delete_reason?.title,
-      comment: data?.delete_comments,
-      journal_entry_id: [row?.id],
-    };
-    dispatch(journalDelete(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          fetchList();
-          setValue('delete_reason', { title: '' });
-          setValue('delete_comments', '');
-          setShow(false);
-          toast.success(data.message);
-        }
-      });
-  };
-
-  const deleteReason = [
-    {
-      id: 64,
-      title: 'Duplicate',
-    },
-    {
-      id: 71,
-      title: 'Others',
-    },
-  ];
-
-  return (
-    <>
-      <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
-        <Grid
-          container
-          spacing={2}
-          component="form"
-          marginTop
-          noValidate
-          onSubmit={handleSubmit((data) => handleDeleteWithReason(data))}
-        >
-          <Grid item xs={12}>
-            <MuiAutoComplete
-              label="Delete reason"
-              name="delete_reason"
-              placeholder="select reason"
-              list={deleteReason}
-              getOptionLabel={(option) => option?.title || ''}
-              changehandler={(newValue) => {
-                if (newValue?.title === 'Others') {
-                  setIsComment(true);
-                } else {
-                  setIsComment(false);
-                }
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12}>
-            <MuiTextField
-              label={t('Comment')}
-              name="delete_comments"
-              multiline={true}
-              rows={3}
-              isRequired={isComment}
-              control={control}
-              rules={{
-                required: isComment,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn text="save" />
-          </Grid>
-        </Grid>
-      </MuiDialog>
-    </>
   );
 };
 

@@ -28,14 +28,18 @@ const JournalSlice = createSlice({
       state.tableColumns[action.payload] = !state.tableColumns[action.payload];
     },
     resetReduxSlice(state, _) {
-      console.log('come here', initialState);
-      // state = 'israil';
+      // console.log('come here', initialState);
     },
   },
   extraReducers: {
     ['journal/getAllJournals/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.journalList = data?.data;
+      }
+    },
+    ['journal/approveJournal/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
     ['journal/getSingleJournal/fulfilled']: (state, { payload: { data, status } }) => {
