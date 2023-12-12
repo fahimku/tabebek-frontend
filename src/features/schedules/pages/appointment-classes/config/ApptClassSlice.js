@@ -8,9 +8,9 @@ const ApptClassSlice = createSlice({
   },
   reducers: {
     handleBulkData: (state, { payload }) => {
-      if (payload?.check === 'sp') {
-        state.bulkSubSpecialityList = payload?.data?.sub_specialities;
-      }
+    //   if (payload?.check === 'sp') {
+    //     state.bulkSubSpecialityList = payload?.data?.sub_specialities;
+    //   }
     },
   },
   extraReducers: {
