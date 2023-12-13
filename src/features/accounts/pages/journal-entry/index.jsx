@@ -22,27 +22,11 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
 
 const validationSchema = Yup.object({
-  start_date: Yup.date().test({
-    name: 'start-date',
-    exclusive: true,
-    message: 'Start date must be earlier than end date',
-    test: function (start_date) {
-      const { end_date } = this.parent;
-      return !start_date || !end_date || start_date < end_date;
-    },
-  }),
-  end_date: Yup.date().test({
-    name: 'end-date',
-    exclusive: true,
-    message: 'End date must be later than start date',
-    test: function (end_date) {
-      const { start_date } = this.parent;
-      return !start_date || !end_date || end_date > start_date;
-    },
-  }),
+  start_date: Yup.date(),
+  end_date: Yup.date(),
   entry_number: Yup.string(),
   draft_number: Yup.string(),
-  business_unit_id: Yup.object().required('Business Unit is required'),
+  business_unit_id: Yup.object(),
   entry_status: Yup.string(),
 });
 
@@ -52,7 +36,7 @@ const initialValues = {
   entry_number: '',
   draft_number: '',
   business_unit_id: null,
-  entry_status: '',
+  entry_status: 'All',
 };
 
 const JournalEntryMain = () => {
@@ -75,10 +59,17 @@ const JournalEntryMain = () => {
     },
   });
 
-  const fetchList = (page = 0) => {
+  const fetchList = (page = 0, newPerPage = 10) => {
     setLoading(true);
-    const { data } = { ...formik.values };
-    dispatch(getAllJournals({ ...formik.values, start_point: page, limit: rowsPerPage }))
+    const { entry_status, ...rest } = formik.values;
+    dispatch(
+      getAllJournals({
+        ...rest,
+        entry_status: entry_status === 'All' ? '' : entry_status,
+        start_point: page,
+        limit: newPerPage,
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -89,11 +80,7 @@ const JournalEntryMain = () => {
   };
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
-    setRowsPerPage(newPerPage);
-  }, []);
-
-  const handlePageChange = useCallback((page) => {
-    fetchList(page);
+    fetchList(page, newPerPage);
   }, []);
 
   const debouncedFetchList = useCallback(
@@ -105,15 +92,11 @@ const JournalEntryMain = () => {
 
   useEffect(() => {
     debouncedFetchList();
-  }, [formik.values, debouncedFetchList, rowsPerPage, setRowsPerPage]);
+  }, [formik.values, debouncedFetchList, rowsPerPage]);
 
   useEffect(() => {
-    fetchList();
+    fetchList(0);
   }, []);
-
-  const handleSubmit = (values) => {
-    // Your form submission logic here
-  };
 
   return (
     <>
@@ -153,8 +136,6 @@ const JournalEntryMain = () => {
                     fullWidth
                     size="small"
                     InputLabelProps={{ shrink: true }}
-                    error={formik.touched.start_date && Boolean(formik.errors.start_date)}
-                    helperText={formik.touched.start_date && formik.errors.start_date}
                   />
                 )}
               />
@@ -181,8 +162,6 @@ const JournalEntryMain = () => {
                     fullWidth
                     size="small"
                     InputLabelProps={{ shrink: true }}
-                    error={formik.touched.end_date && Boolean(formik.errors.end_date)}
-                    helperText={formik.touched.end_date && formik.errors.end_date}
                   />
                 )}
               />
@@ -225,8 +204,6 @@ const JournalEntryMain = () => {
                   fullWidth
                   InputLabelProps={{ shrink: true }}
                   label={t('Business Unit')}
-                  error={formik.touched.business_unit_id && Boolean(formik.errors.business_unit_id)}
-                  helperText={formik.touched.business_unit_id && formik.errors.business_unit_id}
                 />
               )}
             />
@@ -237,7 +214,7 @@ const JournalEntryMain = () => {
               // label={t('Entry Status')}
               value={formik.values.entry_status}
               onChange={(e) => {
-                formik.setFieldValue('entry_status', e.target.value === 'All' ? '' : e.target.value);
+                formik.setFieldValue('entry_status', e.target.value);
               }}
               fullWidth
               onBlur={formik.handleBlur}
@@ -252,32 +229,15 @@ const JournalEntryMain = () => {
               ))}
             </Select>
           </Grid>
-          {/*
-              <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-                <MuiSelect
-                  name="entry_status"
-                  label="Entry Status"
-                  changeHandler={(newValue) => handleBillType(newValue)}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                >
-                  <MenuItem value="">All</MenuItem>
-                  {StatusList.map((item) => (
-                    <MenuItem key={item} value={item}>
-                      {item}
-                    </MenuItem>
-                  ))}
-                </MuiSelect>
-              </Grid> */}
         </Grid>
 
         <Box sx={{ mt: '1.5rem' }}>
           <EntryListTable
             totalRows={totalRows}
             setRowsPerPage={setRowsPerPage}
-            handlePageChange={handlePageChange}
+            handlePageChange={(page) => {
+              fetchList(page - 1);
+            }}
             handlePerRowsChange={handlePerRowsChange}
             fetchList={fetchList}
           />

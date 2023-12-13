@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { t } from 'i18next';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
@@ -21,10 +21,12 @@ export default function AddEditJournal({ isAdd }) {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { editJournalData } = useSelector((state) => state.JournalSlice);
+  const [isDraft, setIsDraft] = useState(false);
+  const [editJournalData, setEditJournalData] = useState(null);
 
   const validationSchema = Yup.object({
     create_date: Yup.date(),
+    create_time: Yup.string().matches(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:mm)'),
     business_unit_id: Yup.object(),
     reference_number: Yup.string().required('Reference Number is required'),
     journal_number: Yup.string(),
@@ -36,12 +38,14 @@ export default function AddEditJournal({ isAdd }) {
   const formik = useFormik({
     initialValues: {
       create_date: new Date(),
+      create_time:
+        new Date().getHours().toString().padStart(2, '0') + ':' + new Date().getMinutes().toString().padStart(2, '0'),
       business_unit_id: null,
       reference_number: '',
       journal_number: '',
       remark: '',
       receiptComment: '',
-      hasDateAccess: true,
+      hasDateAccess: false,
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {},
@@ -52,15 +56,16 @@ export default function AddEditJournal({ isAdd }) {
       dispatch(getSingleJournal({ id: id }))
         .unwrap()
         .then(({ data: { data, success } }) => {
-          console.log('data', data);
           if (success) {
             formik.setFieldValue('create_date', data.posting_date || new Date());
+            formik.setFieldValue('create_time', data.create_time || '');
             formik.setFieldValue('business_unit_id', data.business_unit_information || null);
             formik.setFieldValue('reference_number', data.reference_number || '');
-            formik.setFieldValue('journal_number', data.journal_number || ''), //data.journal_number || '');
+            formik.setFieldValue('journal_number', data.draft_number || ''), //data.journal_number || '');
               formik.setFieldValue('receiptComment', data.receiptComment || '');
             formik.setFieldValue('remark', data.remark || '');
             formik.setFieldValue('hasDateAccess', data.hasDateAccess || false);
+            setEditJournalData(data);
           }
         });
     } else {
@@ -102,7 +107,10 @@ export default function AddEditJournal({ isAdd }) {
               <CustomSwitch
                 labelJSX={<Box mb={0.75}>Edit date and time? </Box>}
                 value={formik.values.hasDateAccess}
-                onChange={() => formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess)}
+                onChange={() => {
+                  formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess);
+                  setIsDraft(true);
+                }}
               />
             </Grid>
             <Grid item xs={12} md={4}>
@@ -114,7 +122,10 @@ export default function AddEditJournal({ isAdd }) {
                   inputFormat="dd-MM-yyyy"
                   views={['year', 'month', 'day']}
                   value={formik.values.create_date}
-                  onChange={(newValue) => formik.setFieldValue('create_date', newValue)}
+                  onChange={(newValue) => {
+                    formik.setFieldValue('create_date', newValue);
+                    setIsDraft(true);
+                  }}
                   sx={{
                     '& .css-7w1q46-MuiSvgIcon-root': {
                       // transform: "rotate(180deg)",
@@ -134,6 +145,21 @@ export default function AddEditJournal({ isAdd }) {
               </LocalizationProvider>
             </Grid>
             <Grid item xs={12} md={4}>
+              <TextField
+                label="Time"
+                type="time"
+                disabled={!formik.values.hasDateAccess}
+                variant="outlined"
+                fullWidth
+                size="small"
+                InputLabelProps={{ shrink: true }}
+                name="create_time"
+                value={formik.values.create_time}
+                onChange={formik.handleChange}
+                onBlur={formik.handleBlur}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
               <Autocomplete
                 id="business_unit_id"
                 name="business_unit_id"
@@ -142,7 +168,10 @@ export default function AddEditJournal({ isAdd }) {
                 options={logedinBusinessunitList}
                 getOptionLabel={(option) => option.name}
                 value={formik.values.business_unit_id}
-                onChange={(_, newValue) => formik.setFieldValue('business_unit_id', newValue)}
+                onChange={(_, newValue) => {
+                  formik.setFieldValue('business_unit_id', newValue);
+                  setIsDraft(true);
+                }}
                 renderInput={(params) => (
                   <TextField
                     {...params}
@@ -167,7 +196,10 @@ export default function AddEditJournal({ isAdd }) {
                 value={formik.values.reference_number}
                 id="reference_number"
                 name="reference_number"
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
                 error={formik.touched.reference_number && Boolean(formik.errors.reference_number)}
               />
             </Grid>
@@ -184,7 +216,10 @@ export default function AddEditJournal({ isAdd }) {
                 id="journal_number"
                 name="journal_number"
                 disabled
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
                 error={formik.touched.journal_number && Boolean(formik.errors.journal_number)}
               />
             </Grid>
@@ -200,13 +235,24 @@ export default function AddEditJournal({ isAdd }) {
                 fullWidth
                 id="remark"
                 name="remark"
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
               />
             </Grid>
           </Grid>
         </form>
+
         {formik.values.business_unit_id ? (
-          <EntryTable isAdd={isAdd} formikMain={formik} />
+          <EntryTable
+            isAdd={isAdd}
+            formikMain={formik}
+            isDraft={isDraft}
+            codeGenerate={codeGenerate}
+            setIsDraft={setIsDraft}
+            editJournalData={editJournalData}
+          />
         ) : (
           <Box sx={{ display: 'flex', height: '200px' }}>
             <CircularProgress sx={{ m: 'auto' }} />
