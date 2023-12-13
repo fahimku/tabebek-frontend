@@ -24,6 +24,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { journalDelete } from '../config/JournalApi';
 import DeleteModal from './DeleteModal';
+import ExpandedComponent from './ExpandedComponent';
 
 // import JournalTableAction from './JournalTableAction';
 // import { DeleteEmployee } from 'src/features/dimentions/config/DimentionsApi';
@@ -177,6 +178,8 @@ const EntryListTable = ({
     setSelectedRows(row);
   };
 
+  const ExpandedCmpnt = ({ data }) => <ExpandedComponent selectedItem={data} />;
+
   return (
     <>
       <DataTable
@@ -200,7 +203,7 @@ const EntryListTable = ({
         fixedHeader
         highlightOnHover
         expandableRows
-        //  expandableRowsComponent={ExpandedComponent}
+        expandableRowsComponent={ExpandedCmpnt}
         pointerOnHover
         customStyles={customStyles}
         selectableRows
