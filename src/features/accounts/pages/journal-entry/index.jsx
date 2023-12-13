@@ -1,53 +1,75 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 import Box from '@mui/material/Box';
-
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import Grid from '@mui/material/Grid';
+import { Formik, Field, useFormik } from 'formik';
+import * as Yup from 'yup';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import EntryListTable from './pages/EntryListTable';
 import { getAllJournals } from './config/JournalApi';
 import { useDispatch } from 'react-redux';
-// import DraggableTable from './pages/DraggableTable';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiTextField from '@mui/material/TextField';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { Autocomplete, MenuItem, Select, TextField } from '@mui/material';
+import { debounceFunc, getDateFormate } from 'src/constants/helper';
+import { TitleWrapper, HeadTitle, Wrapper } from 'src/services/shared/sharedStyle';
+import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
+import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
+
+const validationSchema = Yup.object({
+  start_date: Yup.date(),
+  end_date: Yup.date(),
+  entry_number: Yup.string(),
+  draft_number: Yup.string(),
+  business_unit_id: Yup.object(),
+  entry_status: Yup.string(),
+});
+
+const initialValues = {
+  start_date: null,
+  end_date: null,
+  entry_number: '',
+  draft_number: '',
+  business_unit_id: null,
+  entry_status: 'All',
+};
+
 const JournalEntryMain = () => {
   const [totalRows, setTotalRows] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [loading, setLoading] = useState(false);
-
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+  const ref = useRef();
+  const draft_numberRef = useRef();
+  const entry_numberRef = useRef();
 
-  let body = {
-    // draft_number: watch('draft_number'),
-    // entry_number: watch('entry_number'),
-    // business_unit_id: watch('business_unit_id'),
-    // entry_status: watch('entry_status'),
-    start_date: null,
-    end_date: null,
-    start_point: 0,
-    limit: rowsPerPage,
-  };
+  const formik = useFormik({
+    initialValues,
+    validationSchema,
+    onSubmit: (values) => {
+      // Handle form submission here
+      console.log('Form submitted with values:', values);
+    },
+  });
 
-  const handlePageChange = useCallback((page) => {
-    body.start_point = page - 1;
-    dispatch(getAllJournals(body));
-  }, []);
-
-  const fetchList = () => {
+  const fetchList = (page = 0, newPerPage = 10) => {
     setLoading(true);
-    body.draft_number = null;
-    body.entry_number = null;
-    body.business_unit_id = null;
-    body.entry_status = null;
-    body.start_date = null;
-    body.end_date = null;
-    // body.draft_number = watch('draft_number') || null;
-    // body.entry_number = watch('entry_number') || null;
-    // body.business_unit_id = watch('business_unit_id')?.id || null;
-    // body.entry_status = watch('entry_status') || null;
-    // body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
-    // body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
-    dispatch(getAllJournals(body))
+    const { entry_status, ...rest } = formik.values;
+    dispatch(
+      getAllJournals({
+        ...rest,
+        entry_status: entry_status === 'All' ? '' : entry_status,
+        start_point: page,
+        limit: newPerPage,
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -56,39 +78,25 @@ const JournalEntryMain = () => {
         }
       });
   };
+
   const handlePerRowsChange = useCallback((newPerPage, page) => {
-    body.start_point = 0;
-    body.limit = newPerPage;
-    dispatch(getAllJournals(body));
-    setRowsPerPage(newPerPage);
+    fetchList(page, newPerPage);
   }, []);
+
+  const debouncedFetchList = useCallback(
+    debounceFunc(() => {
+      fetchList();
+    }, 1000),
+    [formik.values]
+  );
 
   useEffect(() => {
-    // if (ref.current) return;
-    // ref.current = true;
-    fetchList();
-  }, []);
-  // const handleBillType = (newValue) => {
-  //   body.entry_status = newValue;
-  //   fetchList();
-  // };
-  // const handleEndDate = (newValue) => {
-  //   body.end_date = getDateFormate(newValue);
-  //   fetchList();
-  // };
-  // const BuHandleChange = (newValue) => {
-  //   body.business_unit_id = newValue?.id;
-  //   fetchList();
-  // };
+    debouncedFetchList();
+  }, [formik.values, debouncedFetchList, rowsPerPage]);
 
-  // const handleDraftChange = useCallback(
-  //   debounceFunc((newValue) => {
-  //     draft_numberRef.current = newValue;
-  //     body.draft_number = draft_numberRef.current;
-  //     return fetchList();
-  //   }, 1000),
-  //   []
-  // );
+  useEffect(() => {
+    fetchList(0);
+  }, []);
 
   return (
     <>
@@ -104,16 +112,140 @@ const JournalEntryMain = () => {
           />
         </Wrapper>
       </TitleWrapper>
-      <Box sx={{ mt: '1.5rem' }}>
-        <EntryListTable
-          totalRows={totalRows}
-          setRowsPerPage={setRowsPerPage}
-          handlePageChange={handlePageChange}
-          handlePerRowsChange={handlePerRowsChange}
-          fetchList={fetchList}
-        />
+
+      <Box component={'form'} noValidate onSubmit={formik.handleSubmit}>
+        <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <LocalizationProvider dateAdapter={AdapterDateFns}>
+              <DesktopDatePicker
+                label={t('Start Date')}
+                name="start_date"
+                inputFormat="dd-MM-yyyy"
+                views={['year', 'month', 'day']}
+                value={formik.values.start_date}
+                onChange={(newValue) => formik.setFieldValue('start_date', newValue)}
+                sx={{
+                  '& .css-7w1q46-MuiSvgIcon-root': {
+                    transform: 'scaleX(-1) !important',
+                  },
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    variant="outlined"
+                    fullWidth
+                    size="small"
+                    InputLabelProps={{ shrink: true }}
+                  />
+                )}
+              />
+            </LocalizationProvider>
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <LocalizationProvider dateAdapter={AdapterDateFns}>
+              <DesktopDatePicker
+                label={t('End Date')}
+                name="end_date"
+                inputFormat="dd-MM-yyyy"
+                views={['year', 'month', 'day']}
+                value={formik.values.end_date}
+                onChange={(newValue) => formik.setFieldValue('end_date', newValue)}
+                sx={{
+                  '& .css-7w1q46-MuiSvgIcon-root': {
+                    transform: 'scaleX(-1) !important',
+                  },
+                }}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    variant="outlined"
+                    fullWidth
+                    size="small"
+                    InputLabelProps={{ shrink: true }}
+                  />
+                )}
+              />
+            </LocalizationProvider>
+          </Grid>
+
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <TextField
+              name="entry_number"
+              label={t('Entry Number')}
+              size="small"
+              value={formik.values.entry_number}
+              InputLabelProps={{ shrink: true }}
+              fullWidth
+              onChange={formik.handleChange}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <TextField
+              innerRef={ref}
+              name="draft_number"
+              label={t('Draft No.')}
+              size="small"
+              value={formik.values.draft_number}
+              InputLabelProps={{ shrink: true }}
+              onChange={formik.handleChange}
+              fullWidth
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <Autocomplete
+              name="business_unit_id"
+              size="small"
+              options={logedinBusinessunitList}
+              getOptionLabel={(option) => option.name || ''}
+              onChange={(event, newValue) => formik.setFieldValue('business_unit_id', newValue)}
+              renderInput={(params) => (
+                <TextField
+                  {...params}
+                  fullWidth
+                  InputLabelProps={{ shrink: true }}
+                  label={t('Business Unit')}
+                />
+              )}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <Select
+              name="entry_status"
+              // label={t('Entry Status')}
+              value={formik.values.entry_status}
+              onChange={(e) => {
+                formik.setFieldValue('entry_status', e.target.value);
+              }}
+              fullWidth
+              onBlur={formik.handleBlur}
+              size="small"
+              placeholder={'Entry Status'}
+              // error={formik.touched.entry_status && Boolean(formik.errors.entry_status)}
+            >
+              {StatusList.map((item) => (
+                <MenuItem key={item} value={item}>
+                  {item}
+                </MenuItem>
+              ))}
+            </Select>
+          </Grid>
+        </Grid>
+
+        <Box sx={{ mt: '1.5rem' }}>
+          <EntryListTable
+            totalRows={totalRows}
+            setRowsPerPage={setRowsPerPage}
+            handlePageChange={(page) => {
+              fetchList(page - 1);
+            }}
+            handlePerRowsChange={handlePerRowsChange}
+            fetchList={fetchList}
+          />
+        </Box>
       </Box>
     </>
   );
 };
 export default JournalEntryMain;
+
+const StatusList = ['All', 'Draft', 'Approved'];

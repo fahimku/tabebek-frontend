@@ -2,10 +2,14 @@ import React, { useState, useEffect } from 'react';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useSelector, useDispatch } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
+import Accordion from '@mui/material/Accordion';
+import AccordionSummary from '@mui/material/AccordionSummary';
+import AccordionDetails from '@mui/material/AccordionDetails';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 import {
   TableContainer,
@@ -32,27 +36,32 @@ import SettingsIcon from '@mui/icons-material/Settings';
 
 // functions and helpers importing
 import { accountTableStyle } from 'src/features/accounts/styles';
-import { hideShowTableColumns, resetReduxSlice } from '../config/JournalSlice';
+import { resetReduxSlice } from '../config/JournalSlice';
 import {
   getAllCostCenter,
   addJournal,
   updateJournal,
   getChartOfAccounts,
   getPartyBySearch,
+  approveJournal,
   getDimensionBySearch,
 } from '../config/JournalApi';
 
 // custom component importing
 import MuiDialog from 'src/components/form/MuiDialog';
-const EntryTable = ({ formikMain, isAdd }) => {
+import LogsComponent from './LogsComponent';
+const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
   const [open, setOpen] = useState(false);
+  // const [isDraft, setIsDraft] = useState(false);
+  const [isDraftCount, setIsDraftCount] = useState();
+  const [isPageLoaded, setIsPageLoaded] = useState(false);
   const [isClosePage, setIsClosePage] = useState(false);
   const [clmn, setClmn] = useState(1);
   const { id } = useParams();
 
-  const { accountsList, costCenterList, parties, dimensions, editJournalData } = useSelector(
-    (state) => state.JournalSlice
-  );
+  const { accountsList, costCenterList, parties, dimensions } = useSelector((state) => state.JournalSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -63,7 +72,6 @@ const EntryTable = ({ formikMain, isAdd }) => {
         credit: Yup.number()
           .typeError('Credit must be a number')
           .positive('Credit must be positive')
-          .max(999999.99, 'Credit must be less than 999999.99')
           .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
             const debit = this.parent.debit;
 
@@ -76,7 +84,6 @@ const EntryTable = ({ formikMain, isAdd }) => {
         debit: Yup.number()
           .typeError('Debit must be a number')
           .positive('Debit must be positive')
-          .max(999999.99, 'Debit must be less than 999999.99')
           .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
             const credit = this.parent.credit;
 
@@ -109,10 +116,10 @@ const EntryTable = ({ formikMain, isAdd }) => {
               credit: '',
               debit: '',
               description: '',
-              partyType: '',
+              partyType: 'none',
               party: null,
               costCenter: null,
-              dimensionType: '',
+              dimensionType: 'none',
               dimensions: null,
             },
             {
@@ -120,10 +127,10 @@ const EntryTable = ({ formikMain, isAdd }) => {
               credit: '',
               debit: '',
               description: '',
-              partyType: '',
+              partyType: 'none',
               party: null,
               costCenter: null,
-              dimensionType: '',
+              dimensionType: 'none',
               dimensions: null,
             },
           ]
@@ -142,6 +149,7 @@ const EntryTable = ({ formikMain, isAdd }) => {
           ...(!isAdd && { id }),
           business_unit_id: formikMain.values.business_unit_id.id || '',
           posting_date: formikMain.values.create_date || '',
+          posting_time: formikMain.values.create_time || '',
           reference_number: formikMain.values.reference_number || '',
           remark: formikMain.values.remark || '',
           debit: values.totalDebit || 0,
@@ -155,16 +163,24 @@ const EntryTable = ({ formikMain, isAdd }) => {
               debit: itm?.debit || 0,
               credit: itm?.credit || 0,
               description: itm?.description || '',
-              party_type: itm?.partyType || '',
+              party_type: !itm?.partyType || itm?.partyType === 'none' ? '' : itm?.partyType,
               party_id: itm?.party?.id || '',
               cost_center_id: itm?.costCenter?.id || '',
-              dimension_type: itm?.dimensionType || '',
+              dimension_type: !itm?.dimensionType || itm?.dimensionType === 'none' ? '' : itm?.dimensionType,
               dimension_id: itm?.dimensions?.id || '',
             };
           }),
         };
 
-        dispatch(isAdd ? addJournal(obj) : updateJournal(obj))
+        dispatch(
+          isAdd
+            ? addJournal(obj)
+            : isDraft
+            ? updateJournal(obj)
+            : approveJournal({
+                journal_entry_id: [id],
+              })
+        )
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
@@ -172,6 +188,17 @@ const EntryTable = ({ formikMain, isAdd }) => {
                 navigate('/accounts/journal-entry/');
               }
               formik.resetForm();
+              formikMain.resetForm();
+              dispatch(codeGenerate()).then((data) => {
+                if (data.payload.data.success) {
+                  formikMain.setFieldValue('journal_number', data.payload.data.data.code);
+                }
+
+                formikMain.setFieldValue(
+                  'business_unit_id',
+                  (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
+                );
+              });
             }
           });
       }
@@ -187,19 +214,21 @@ const EntryTable = ({ formikMain, isAdd }) => {
         credit: '',
         debit: '',
         description: '',
-        partyType: 'Select Party',
+        partyType: 'none',
         party: null,
         costCenter: null,
-        dimensionType: '',
+        dimensionType: 'none',
         dimensions: null,
       },
     ]);
+    setIsDraft(true);
   };
 
   const handleRemoveRow = (index) => {
     const updatedRows = [...formik.values.rows];
     updatedRows.splice(index, 1);
     formik.setFieldValue('rows', updatedRows);
+    setIsDraft(true);
   };
   const calculateTotals = () => {
     let totalCredit = 0;
@@ -218,13 +247,6 @@ const EntryTable = ({ formikMain, isAdd }) => {
 
     formik.setFieldValue('totalCredit', totalCredit);
     formik.setFieldValue('totalDebit', totalDebit);
-
-    const difference = totalCredit - totalDebit;
-
-    // if (difference !== 0) {
-    //   console.log('Warning: Credits and debits do not match!');
-    //   return true;
-    // }
   };
 
   // hooks and life cycles
@@ -237,8 +259,6 @@ const EntryTable = ({ formikMain, isAdd }) => {
   }, [formik.values.rows]);
 
   useEffect(() => {
-    // tableColumns: { account, credit, description, debit, costCenter, party, dimension },
-
     dispatch(getAllCostCenter());
     dispatch(
       getChartOfAccounts({
@@ -248,24 +268,61 @@ const EntryTable = ({ formikMain, isAdd }) => {
       })
     ).then(() => {
       if (editJournalData !== null) {
-        const rows =
-          editJournalData.items &&
-          editJournalData.items.length > 0 &&
-          editJournalData.items.map((val) => {
-            return {
+        const partyTypes = [];
+        const dimensionTypes = [];
+        const rows = [];
+
+        if (editJournalData.items && editJournalData.items.length > 0) {
+          for (let i = 0; i < editJournalData.items.length; i++) {
+            const val = editJournalData.items[i];
+
+            let dimentionsValue =
+              val?.dimension_type && val?.dimension_type === 'Department'
+                ? val?.department_information
+                : val?.dimension_type === 'Project'
+                ? val?.project_information
+                : val?.dimension_type === 'Location'
+                ? val.location_information
+                : val.employee_information || '';
+
+            const row = {
               account: val.account_information,
-              debit: val.debit === 0 ? '' : val.debit,
-              credit: val.credit === 0 ? '' : val.credit,
+              debit: val.debit === 0 ? '' : `${val.debit}`,
+              credit: val.credit === 0 ? '' : `${val.credit}`,
               description: val.description || '',
-              partyType: val.party_type || '',
+              partyType: val.party_type || 'none',
               party: val.customer_information || null,
               costCenter: val.cost_center_information || null,
-              dimensionType: val.dimension_type || '',
-              dimensions: val.dimension_id || null,
+              dimensionType: val.dimension_type || 'none',
+              dimensions: dimentionsValue || null,
             };
-          });
 
+            partyTypes.push(val.party_type);
+            dimensionTypes.push(val.dimension_type);
+            rows.push(row);
+          }
+        }
+        // console.log('roewdfded', rows);
         formik.setFieldValue('rows', rows);
+
+        const getParties = new Set(partyTypes);
+        const getDimensions = new Set(dimensionTypes);
+
+        for (const itm of getParties) {
+          if (itm || itm !== 'none') {
+            dispatch(getPartyBySearch({ party: itm }));
+          }
+        }
+        for (const itm of getDimensions) {
+          if (itm || itm !== 'none') {
+            dispatch(
+              getDimensionBySearch({
+                dimensionType: itm,
+                search: formikMain.values.business_unit_id.id,
+              })
+            );
+          }
+        }
       }
     });
   }, []);
@@ -312,13 +369,13 @@ const EntryTable = ({ formikMain, isAdd }) => {
 
     formik.setFieldValue('rows', rows);
   };
-
+  console.log('formik', formik);
   return (
     <>
       <form onSubmit={formik.handleSubmit} style={{ marginTop: '1rem' }}>
         <Paper sx={accountTableStyle}>
           {clmn && (
-            <TableContainer sx={{ maxHeight: 440 }} size="small">
+            <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
               <Table>
                 <TableHead>
                   <TableRow>
@@ -360,221 +417,288 @@ const EntryTable = ({ formikMain, isAdd }) => {
                   <Droppable droppableId="rows">
                     {(provided) => (
                       <TableBody ref={provided.innerRef} {...provided.droppableProps}>
-                        {formik.values.rows.map((row, index) => (
-                          <Draggable key={index} draggableId={index.toString()} index={index}>
-                            {(provided) => (
-                              <TableRow
-                                key={index}
-                                hover
-                                ref={provided.innerRef}
-                                {...provided.draggableProps}
-                                {...provided.dragHandleProps}
-                              >
-                                <TableCell
-                                  style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
-                                  sx={{ fontWeight: 'bold' }}
-                                  align="center"
+                        {formik.values &&
+                          formik.values.rows &&
+                          formik.values.rows.length > 0 &&
+                          formik.values.rows.map((row, index) => (
+                            <Draggable key={index} draggableId={index.toString()} index={index}>
+                              {(provided) => (
+                                <TableRow
+                                  key={index}
+                                  hover
+                                  ref={provided.innerRef}
+                                  {...provided.draggableProps}
+                                  {...provided.dragHandleProps}
                                 >
-                                  {index === 0 ? (
-                                    <IconButton>{/* <DragIndicatorIcon fontSize="small" /> */}</IconButton>
-                                  ) : null}
-                                  {index + 1}
-                                </TableCell>
-                                {isShowColumn('account') && (
                                   <TableCell
                                     style={{
-                                      width: '600px',
-                                      padding: '.25rem .25rem 0 .25rem',
-                                      outline:
-                                        formik.touched.rows?.[index]?.account &&
-                                        Boolean(formik.errors.rows?.[index]?.account)
-                                          ? `1px solid #d32f2f`
-                                          : `0.0625rem solid rgb(231, 231, 231)`,
+                                      border: '0.0625rem solid rgb(231, 231, 231)',
+                                      padding: '0',
                                     }}
+                                    width={80}
+                                    sx={{ fontWeight: 'bold' }}
+                                    align="center"
                                   >
-                                    <Autocomplete
-                                      options={accountsList}
+                                    <Box
                                       sx={{
-                                        fieldset: {
-                                          border: 'none',
-                                        },
-                                      }}
-                                      getOptionLabel={(option) => `${option?.account_code} - ${option?.english_name}`}
-                                      value={row.account}
-                                      onChange={(_, newValue) =>
-                                        formik.setFieldValue(`rows[${index}].account`, newValue)
-                                      }
-                                      renderInput={(params) => (
-                                        <TextField
-                                          {...params}
-                                          variant="outlined"
-                                          size="small"
-                                          error={
-                                            formik.touched.rows?.[index]?.account &&
-                                            Boolean(formik.errors.rows?.[index]?.account)
-                                          }
-                                        />
-                                      )}
-                                    />
-                                  </TableCell>
-                                )}
-                                {isShowColumn('debit') && (
-                                  <TableCell
-                                    style={{
-                                      width: '12.5rem',
-                                      padding: '.25em',
-                                      outline:
-                                        formik.touched.rows?.[index]?.debit &&
-                                        Boolean(formik.errors.rows?.[index]?.debit)
-                                          ? `0.0625rem solid #d32f2f`
-                                          : `0.0625rem solid rgb(231, 231, 231)`,
-                                    }}
-                                  >
-                                    <TextField
-                                      name={`rows[${index}].debit`}
-                                      sx={{
-                                        direction: 'rtl',
-                                        fieldset: {
-                                          border: 'none',
-                                        },
-                                      }}
-                                      variant="outlined"
-                                      fullWidth
-                                      size="small"
-                                      type="number"
-                                      value={formatNumber(row.debit)}
-                                      onChange={(e) => {
-                                        formik.setFieldValue(`rows[${index}].debit`, e.target.value);
-                                        if (formik.values.rows[index].credit !== '') {
-                                          formik.setFieldValue(`rows[${index}].credit`, '');
-                                        }
-                                      }}
-                                      error={
-                                        formik.touched.rows?.[index]?.debit &&
-                                        Boolean(formik.errors.rows?.[index]?.debit)
-                                      }
-                                    />
-                                  </TableCell>
-                                )}
-                                {isShowColumn('credit') && (
-                                  <TableCell
-                                    width={900}
-                                    style={{
-                                      width: '12.5rem',
-                                      padding: '.25em',
-                                      outline:
-                                        formik.touched.rows?.[index]?.credit &&
-                                        Boolean(formik.errors.rows?.[index]?.credit)
-                                          ? `1px solid #d32f2f`
-                                          : `0.0625rem solid rgb(231, 231, 231)`,
-                                    }}
-                                  >
-                                    <TextField
-                                      name={`rows[${index}].credit`}
-                                      variant="outlined"
-                                      fullWidth
-                                      size="small"
-                                      type="number"
-                                      sx={{
-                                        direction: 'rtl',
-                                        fieldset: {
-                                          border: 'none',
-                                        },
-                                      }}
-                                      InputLabelProps={{
-                                        shrink: true,
-                                      }}
-                                      value={formatNumber(row.credit)}
-                                      onChange={(e) => {
-                                        formik.setFieldValue(`rows[${index}].credit`, e.target.value);
-                                        if (formik.values.rows[index].debit !== '') {
-                                          formik.setFieldValue(`rows[${index}].debit`, '');
-                                        }
-                                      }}
-                                      error={
-                                        formik.touched.rows?.[index]?.credit &&
-                                        Boolean(formik.errors.rows?.[index]?.credit)
-                                      }
-                                    />
-                                  </TableCell>
-                                )}
-
-                                {isShowColumn('description') && (
-                                  <TableCell
-                                    style={{
-                                      width: '600px',
-                                      padding: '.25em',
-                                      outline: `0.0625rem solid rgb(231, 231, 231)`,
-                                    }}
-                                  >
-                                    <TextField
-                                      name={`rows[${index}].description`}
-                                      variant="outlined"
-                                      fullWidth
-                                      size="small"
-                                      sx={{
-                                        fieldset: {
-                                          border: 'none',
-                                        },
-                                      }}
-                                      value={row.description}
-                                      onChange={(e) =>
-                                        formik.setFieldValue(`rows[${index}].description`, e.target.value)
-                                      }
-                                      error={
-                                        formik.touched.rows?.[index]?.description &&
-                                        Boolean(formik.errors.rows?.[index]?.description)
-                                      }
-                                    />
-                                  </TableCell>
-                                )}
-                                {isShowColumn('party') && (
-                                  <>
-                                    <TableCell
-                                      style={{
-                                        width: '12.5rem',
-                                        paddingRight: '0 !important',
-                                        padding: '.25rem',
-                                        marginRight: '0 !important',
-                                        outline: `0.0625rem solid rgb(231, 231, 231)`,
+                                        display: 'flex',
+                                        height: '3rem',
+                                        width: '100%',
+                                        justifyContent: 'space-around ',
+                                        alignItems: 'center',
                                       }}
                                     >
-                                      <Select
-                                        fullWidth
+                                      <IconButton
+                                        sx={{
+                                          height: '100%',
+                                          p: '0',
+                                          '&:hover': {
+                                            background: 'none',
+                                            color: '#000 !important',
+                                          },
+                                        }}
+                                      >
+                                        <DragIndicatorIcon fontSize="small" />
+                                      </IconButton>
+                                      <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
+                                    </Box>
+                                  </TableCell>
+                                  {isShowColumn('account') && (
+                                    <TableCell
+                                      style={{
+                                        width: '600px',
+                                        padding: '.25rem .25rem 0 .25rem',
+                                        outline:
+                                          formik.touched.rows?.[index]?.account &&
+                                          Boolean(formik.errors.rows?.[index]?.account)
+                                            ? `1px solid #d32f2f`
+                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                      }}
+                                    >
+                                      <Autocomplete
+                                        options={accountsList}
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
-                                        error={
-                                          formik.touched.rows?.[index]?.partyType &&
-                                          Boolean(formik.errors.rows?.[index]?.partyType)
-                                        }
-                                        name={`rows[${index}].partyType`}
-                                        value={row.partyType}
-                                        onChange={(e) => {
-                                          formik.setFieldValue(`rows[${index}].partyType`, e.target.value);
-                                          if (parties[e.target.value.toLowerCase()].length === 0) {
-                                            dispatch(getPartyBySearch({ party: e.target.value }));
-                                          }
-                                          if (
-                                            formik.values.rows[index].party &&
-                                            Object.keys(formik.values.rows[index].party).length > 0
-                                          ) {
-                                            formik.setFieldValue(`rows[${index}].party`, null);
-                                          }
+                                        getOptionLabel={(option) => `${option?.account_code} - ${option?.english_name}`}
+                                        value={row.account}
+                                        onChange={(_, newValue) => {
+                                          formik.setFieldValue(`rows[${index}].account`, newValue);
+                                          setIsDraft(true);
+                                        }}
+                                        renderInput={(params) => (
+                                          <TextField
+                                            {...params}
+                                            variant="outlined"
+                                            size="small"
+                                            error={
+                                              formik.touched.rows?.[index]?.account &&
+                                              Boolean(formik.errors.rows?.[index]?.account)
+                                            }
+                                          />
+                                        )}
+                                      />
+                                    </TableCell>
+                                  )}
+                                  {isShowColumn('debit') && (
+                                    <TableCell
+                                      style={{
+                                        width: '12.5rem',
+                                        padding: '.25em',
+                                        outline:
+                                          formik.touched.rows?.[index]?.debit &&
+                                          Boolean(formik.errors.rows?.[index]?.debit)
+                                            ? `0.0625rem solid #d32f2f`
+                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                      }}
+                                    >
+                                      <TextField
+                                        name={`rows[${index}].debit`}
+                                        sx={{
+                                          direction: 'rtl',
+                                          fieldset: {
+                                            border: 'none',
+                                          },
                                         }}
                                         variant="outlined"
+                                        fullWidth
                                         size="small"
-                                      >
-                                        <MenuItem disabled value="Select Party">
-                                          Select Party
-                                        </MenuItem>
-                                        <MenuItem value="Customer">Customer</MenuItem>
-                                        <MenuItem value="Vendors">Vendors</MenuItem>
-                                        <MenuItem value="Employee">Employee</MenuItem>
-                                      </Select>
+                                        type="text"
+                                        value={row.debit.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
+                                        onChange={(e) => {
+                                          e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                                          formik.setFieldValue(`rows[${index}].debit`, e.target.value);
+                                          setIsDraft(true);
+                                          if (formik.values.rows[index].credit !== '') {
+                                            formik.setFieldValue(`rows[${index}].credit`, '');
+                                          }
+                                        }}
+                                        error={
+                                          formik.touched.rows?.[index]?.debit &&
+                                          Boolean(formik.errors.rows?.[index]?.debit)
+                                        }
+                                      />
                                     </TableCell>
+                                  )}
+                                  {isShowColumn('credit') && (
+                                    <TableCell
+                                      width={900}
+                                      style={{
+                                        width: '12.5rem',
+                                        padding: '.25em',
+                                        outline:
+                                          formik.touched.rows?.[index]?.credit &&
+                                          Boolean(formik.errors.rows?.[index]?.credit)
+                                            ? `1px solid #d32f2f`
+                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                      }}
+                                    >
+                                      <TextField
+                                        name={`rows[${index}].credit`}
+                                        variant="outlined"
+                                        fullWidth
+                                        size="small"
+                                        type="text"
+                                        sx={{
+                                          direction: 'rtl',
+                                          fieldset: {
+                                            border: 'none',
+                                          },
+                                        }}
+                                        InputLabelProps={{
+                                          shrink: true,
+                                        }}
+                                        value={row.credit.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
+                                        onChange={(e) => {
+                                          e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                                          formik.setFieldValue(`rows[${index}].credit`, e.target.value);
+                                          setIsDraft(true);
+                                          if (formik.values.rows[index].debit !== '') {
+                                            formik.setFieldValue(`rows[${index}].debit`, '');
+                                          }
+                                        }}
+                                        error={
+                                          formik.touched.rows?.[index]?.credit &&
+                                          Boolean(formik.errors.rows?.[index]?.credit)
+                                        }
+                                      />
+                                    </TableCell>
+                                  )}
+
+                                  {isShowColumn('description') && (
+                                    <TableCell
+                                      style={{
+                                        width: '600px',
+                                        padding: '.25em',
+                                        outline: `0.0625rem solid rgb(231, 231, 231)`,
+                                      }}
+                                    >
+                                      <TextField
+                                        name={`rows[${index}].description`}
+                                        variant="outlined"
+                                        fullWidth
+                                        size="small"
+                                        sx={{
+                                          fieldset: {
+                                            border: 'none',
+                                          },
+                                        }}
+                                        value={row.description}
+                                        onChange={(e) => {
+                                          formik.setFieldValue(`rows[${index}].description`, e.target.value);
+                                          setIsDraft(true);
+                                        }}
+                                        error={
+                                          formik.touched.rows?.[index]?.description &&
+                                          Boolean(formik.errors.rows?.[index]?.description)
+                                        }
+                                      />
+                                    </TableCell>
+                                  )}
+                                  {isShowColumn('party') && (
+                                    <>
+                                      <TableCell
+                                        style={{
+                                          width: '12.5rem',
+                                          paddingRight: '0 !important',
+                                          padding: '.25rem',
+                                          marginRight: '0 !important',
+                                          outline: `0.0625rem solid rgb(231, 231, 231)`,
+                                        }}
+                                      >
+                                        <Select
+                                          fullWidth
+                                          sx={{
+                                            fieldset: {
+                                              border: 'none',
+                                            },
+                                          }}
+                                          error={
+                                            formik.touched.rows?.[index]?.partyType &&
+                                            Boolean(formik.errors.rows?.[index]?.partyType)
+                                          }
+                                          name={`rows[${index}].partyType`}
+                                          value={row.partyType}
+                                          onChange={(e) => {
+                                            formik.setFieldValue(`rows[${index}].partyType`, e.target.value);
+                                            setIsDraft(true);
+                                            if (e.target.value === 'none') {
+                                              return formik.setFieldValue(`rows[${index}].party`, null);
+                                            }
+                                            if (parties[e.target.value.toLowerCase()].length === 0) {
+                                              dispatch(getPartyBySearch({ party: e.target.value }));
+                                            }
+                                            if (
+                                              formik.values.rows[index].party &&
+                                              Object.keys(formik.values.rows[index].party).length > 0
+                                            ) {
+                                              formik.setFieldValue(`rows[${index}].party`, null);
+                                            }
+                                          }}
+                                          variant="outlined"
+                                          size="small"
+                                        >
+                                          <MenuItem value="none"> Chose </MenuItem>
+                                          <MenuItem value="Customer">Customer</MenuItem>
+                                          <MenuItem value="Vendors">Vendors</MenuItem>
+                                          <MenuItem value="Employee">Employee</MenuItem>
+                                        </Select>
+                                      </TableCell>
+                                      <TableCell
+                                        style={{
+                                          width: '37.5rem',
+                                          padding: '.25rem .25rem 0 .25rem',
+                                          border: '0.0625rem solid rgb(231, 231, 231)',
+                                        }}
+                                      >
+                                        <Autocomplete
+                                          sx={{
+                                            fieldset: {
+                                              border: 'none',
+                                            },
+                                          }}
+                                          options={
+                                            (formik?.values?.rows[index]?.partyType &&
+                                              parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
+                                            []
+                                          }
+                                          getOptionLabel={(option) => option.customer_code + ' - ' + option.name}
+                                          disabled={formik.values.rows[index].partyType === 'none'}
+                                          value={row.party}
+                                          onChange={(_, newValue) => {
+                                            formik.setFieldValue(`rows[${index}].party`, newValue);
+                                            setIsDraft(true);
+                                          }}
+                                          renderInput={(params) => (
+                                            <TextField {...params} variant="outlined" size="small" />
+                                          )}
+                                        />
+                                      </TableCell>
+                                    </>
+                                  )}
+                                  {isShowColumn('costCenter') && (
                                     <TableCell
                                       style={{
                                         width: '37.5rem',
@@ -588,522 +712,145 @@ const EntryTable = ({ formikMain, isAdd }) => {
                                             border: 'none',
                                           },
                                         }}
-                                        options={
-                                          (formik?.values?.rows[index]?.partyType &&
-                                            parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
-                                          []
-                                        }
-                                        getOptionLabel={(option) => option.customer_code + ' - ' + option.name}
-                                        disabled={formik.values.rows[index].partyType === 'Select Party'}
-                                        value={row.party}
-                                        onChange={(_, newValue) =>
-                                          formik.setFieldValue(`rows[${index}].party`, newValue)
-                                        }
-                                        renderInput={(params) => (
-                                          <TextField {...params} variant="outlined" size="small" />
-                                        )}
-                                      />
-                                    </TableCell>
-                                  </>
-                                )}
-                                {isShowColumn('costCenter') && (
-                                  <TableCell
-                                    style={{
-                                      width: '37.5rem',
-                                      padding: '.25rem .25rem 0 .25rem',
-                                      border: '0.0625rem solid rgb(231, 231, 231)',
-                                    }}
-                                  >
-                                    <Autocomplete
-                                      sx={{
-                                        fieldset: {
-                                          border: 'none',
-                                        },
-                                      }}
-                                      options={costCenterList}
-                                      getOptionLabel={(option) => `${option?.cost_center_name}`}
-                                      value={row.costCenter}
-                                      onChange={(_, newValue) =>
-                                        formik.setFieldValue(`rows[${index}].costCenter`, newValue)
-                                      }
-                                      renderInput={(params) => (
-                                        <TextField
-                                          {...params}
-                                          variant="outlined"
-                                          size="small"
-                                          error={
-                                            formik.touched.rows?.[index]?.costCenter &&
-                                            Boolean(formik.errors.rows?.[index]?.costCenter)
-                                          }
-                                        />
-                                      )}
-                                    />
-                                  </TableCell>
-                                )}
-                                {isShowColumn('dimension') && (
-                                  <>
-                                    <TableCell
-                                      style={{
-                                        width: '12.5rem',
-                                        padding: '.25rem .25rem 0 .25rem',
-                                        border: '0.0625rem solid rgb(231, 231, 231)',
-                                      }}
-                                    >
-                                      <Select
-                                        sx={{
-                                          fieldset: {
-                                            border: 'none',
-                                          },
+                                        options={costCenterList}
+                                        getOptionLabel={(option) => `${option?.cost_center_name}`}
+                                        value={row.costCenter}
+                                        onChange={(_, newValue) => {
+                                          formik.setFieldValue(`rows[${index}].costCenter`, newValue);
+                                          setIsDraft(true);
                                         }}
-                                        error={
-                                          formik.touched.rows?.[index]?.dimensionType &&
-                                          Boolean(formik.errors.rows?.[index]?.dimensionType)
-                                        }
-                                        name={`rows[${index}].dimensionType`}
-                                        value={row.dimensionType}
-                                        onChange={(e) => {
-                                          formik.setFieldValue(`rows[${index}].dimensionType`, e.target.value);
-                                          if (dimensions[e.target.value.toLowerCase()].length === 0) {
-                                            dispatch(
-                                              getDimensionBySearch({
-                                                dimensionType: e.target.value,
-                                                search: formikMain.values.business_unit_id.id,
-                                              })
-                                            );
-                                          }
-                                          if (
-                                            formik.values.rows[index].dimensions &&
-                                            Object.keys(formik.values.rows[index].dimensions).length > 0
-                                          ) {
-                                            formik.setFieldValue(`rows[${index}].dimensions`, null);
-                                          }
-                                        }}
-                                        variant="outlined"
-                                        fullWidth
-                                        size="small"
-                                      >
-                                        <MenuItem disabled value="Select Dimension">
-                                          Select Dimension
-                                        </MenuItem>
-                                        <MenuItem value="Department">Department</MenuItem>
-                                        <MenuItem value="Location">Location</MenuItem>
-                                        <MenuItem value="Project">Project</MenuItem>
-                                        <MenuItem value="Employee">Employee</MenuItem>
-                                      </Select>
-                                    </TableCell>
-                                    <TableCell
-                                      style={{
-                                        width: '12.5rem',
-                                        padding: '.25rem .25rem 0 .25rem',
-                                        border: '0.125rem solid rgb(231, 231, 231)',
-                                      }}
-                                    >
-                                      <Autocomplete
-                                        sx={{
-                                          fieldset: {
-                                            border: 'none',
-                                          },
-                                        }}
-                                        options={
-                                          (formik.values.rows[index].dimensionType &&
-                                            dimensions[formik.values.rows[index].dimensionType.toLowerCase()]) ||
-                                          []
-                                        }
-                                        getOptionLabel={(option) => option.code + ' - ' + option.name}
-                                        value={row.dimensions}
-                                        disabled={formik.values.rows[index].dimensionType === 'Select Dimension'}
-                                        onChange={(_, newValue) =>
-                                          formik.setFieldValue(`rows[${index}].dimensions`, newValue)
-                                        }
                                         renderInput={(params) => (
                                           <TextField
                                             {...params}
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.dimensions &&
-                                              Boolean(formik.errors.rows?.[index]?.dimensions)
+                                              formik.touched.rows?.[index]?.costCenter &&
+                                              Boolean(formik.errors.rows?.[index]?.costCenter)
                                             }
                                           />
                                         )}
                                       />
                                     </TableCell>
-                                  </>
-                                )}
-                                <TableCell style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}>
-                                  <IconButton
-                                    disabled={formik.values.rows && formik.values.rows?.length === 1}
-                                    onClick={() => handleRemoveRow(index)}
-                                  >
-                                    <DeleteIcon fontSize="small" />
-                                  </IconButton>
-                                </TableCell>
+                                  )}
+                                  {isShowColumn('dimension') && (
+                                    <>
+                                      <TableCell
+                                        style={{
+                                          width: '12.5rem',
+                                          padding: '.25rem .25rem 0 .25rem',
+                                          border: '0.0625rem solid rgb(231, 231, 231)',
+                                        }}
+                                      >
+                                        <Select
+                                          sx={{
+                                            fieldset: {
+                                              border: 'none',
+                                            },
+                                          }}
+                                          error={
+                                            formik.touched.rows?.[index]?.dimensionType &&
+                                            Boolean(formik.errors.rows?.[index]?.dimensionType)
+                                          }
+                                          name={`rows[${index}].dimensionType`}
+                                          value={row.dimensionType}
+                                          onChange={(e) => {
+                                            formik.setFieldValue(`rows[${index}].dimensionType`, e.target.value);
+                                            setIsDraft(true);
+                                            if (e.target.value === 'none') {
+                                              return formik.setFieldValue(`rows[${index}].dimensions`, null);
+                                            }
+                                            if (dimensions[e.target.value.toLowerCase()].length === 0) {
+                                              dispatch(
+                                                getDimensionBySearch({
+                                                  dimensionType: e.target.value,
+                                                  search: formikMain.values.business_unit_id.id,
+                                                })
+                                              );
+                                            }
+                                            if (
+                                              formik.values.rows[index].dimensions &&
+                                              Object.keys(formik.values.rows[index].dimensions).length > 0
+                                            ) {
+                                              formik.setFieldValue(`rows[${index}].dimensions`, null);
+                                            }
+                                          }}
+                                          variant="outlined"
+                                          fullWidth
+                                          size="small"
+                                        >
+                                          <MenuItem value="none">Chose</MenuItem>
+                                          <MenuItem value="Department">Department</MenuItem>
+                                          <MenuItem value="Location">Location</MenuItem>
+                                          <MenuItem value="Project">Project</MenuItem>
+                                          <MenuItem value="Employee">Employee</MenuItem>
+                                        </Select>
+                                      </TableCell>
+                                      <TableCell
+                                        style={{
+                                          width: '12.5rem',
+                                          padding: '.25rem .25rem 0 .25rem',
+                                          border: '0.125rem solid rgb(231, 231, 231)',
+                                        }}
+                                      >
+                                        <Autocomplete
+                                          sx={{
+                                            fieldset: {
+                                              border: 'none',
+                                            },
+                                          }}
+                                          options={
+                                            (formik.values.rows[index].dimensionType &&
+                                              dimensions[formik.values.rows[index].dimensionType.toLowerCase()]) ||
+                                            []
+                                          }
+                                          defaultValue={row.dimensions}
+                                          getOptionLabel={(option) => option.code + ' - ' + option.name}
+                                          value={row.dimensions}
+                                          disabled={formik.values.rows[index].dimensionType === 'none'}
+                                          onChange={(_, newValue) => {
+                                            formik.setFieldValue(`rows[${index}].dimensions`, newValue);
+                                            setIsDraft(true);
+                                          }}
+                                          renderInput={(params) => (
+                                            <TextField
+                                              {...params}
+                                              variant="outlined"
+                                              size="small"
+                                              error={
+                                                formik.touched.rows?.[index]?.dimensions &&
+                                                Boolean(formik.errors.rows?.[index]?.dimensions)
+                                              }
+                                            />
+                                          )}
+                                        />
+                                      </TableCell>
+                                    </>
+                                  )}
+                                  <TableCell style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}>
+                                    <IconButton
+                                      disabled={formik.values.rows && formik.values.rows?.length === 1}
+                                      onClick={() => handleRemoveRow(index)}
+                                    >
+                                      <DeleteIcon fontSize="small" />
+                                    </IconButton>
+                                  </TableCell>
 
-                                {/* Render your table cells as before */}
-                              </TableRow>
-                            )}
-                          </Draggable>
-                        ))}
+                                  {/* Render your table cells as before */}
+                                </TableRow>
+                              )}
+                            </Draggable>
+                          ))}
                         {provided.placeholder}
                       </TableBody>
                     )}
                   </Droppable>
                 </DragDropContext>
-
-                {/* <TableBody>
-                  {formik.values.rows.map((row, index) => (
-                    <TableRow key={index}>
-                      <TableCell
-                        style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
-                        sx={{ fontWeight: 'bold' }}
-                        align="center"
-                      >
-                        {index + 1}
-                      </TableCell>
-                      {isShowColumn('account') && (
-                        <TableCell
-                          style={{
-                            width: '600px',
-                            padding: '.25rem .25rem 0 .25rem',
-                            outline:
-                              formik.touched.rows?.[index]?.account && Boolean(formik.errors.rows?.[index]?.account)
-                                ? `1px solid #d32f2f`
-                                : `0.0625rem solid rgb(231, 231, 231)`,
-                          }}
-                        >
-                          <Autocomplete
-                            options={accountsList}
-                            sx={{
-                              fieldset: {
-                                border: 'none',
-                              },
-                            }}
-                            getOptionLabel={(option) => `${option?.account_code} - ${option?.english_name}`}
-                            value={row.account}
-                            onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].account`, newValue)}
-                            renderInput={(params) => (
-                              <TextField
-                                {...params}
-                                variant="outlined"
-                                size="small"
-                                error={
-                                  formik.touched.rows?.[index]?.account && Boolean(formik.errors.rows?.[index]?.account)
-                                }
-                              />
-                            )}
-                          />
-                        </TableCell>
-                      )}
-                      {isShowColumn('debit') && (
-                        <TableCell
-                          style={{
-                            width: '12.5rem',
-                            padding: '.25em',
-                            outline:
-                              formik.touched.rows?.[index]?.debit && Boolean(formik.errors.rows?.[index]?.debit)
-                                ? `0.0625rem solid #d32f2f`
-                                : `0.0625rem solid rgb(231, 231, 231)`,
-                          }}
-                        >
-                          <TextField
-                            name={`rows[${index}].debit`}
-                            sx={{
-                              direction: 'rtl',
-                              fieldset: {
-                                border: 'none',
-                              },
-                            }}
-                            variant="outlined"
-                            fullWidth
-                            size="small"
-                            type="number"
-                            value={formatNumber(row.debit)}
-                            onChange={(e) => {
-                              formik.setFieldValue(`rows[${index}].debit`, e.target.value);
-                              if (formik.values.rows[index].credit !== '') {
-                                formik.setFieldValue(`rows[${index}].credit`, '');
-                              }
-                            }}
-                            error={formik.touched.rows?.[index]?.debit && Boolean(formik.errors.rows?.[index]?.debit)}
-                          />
-                        </TableCell>
-                      )}
-                      {isShowColumn('credit') && (
-                        <TableCell
-                          width={900}
-                          style={{
-                            width: '12.5rem',
-                            padding: '.25em',
-                            outline:
-                              formik.touched.rows?.[index]?.credit && Boolean(formik.errors.rows?.[index]?.credit)
-                                ? `1px solid #d32f2f`
-                                : `0.0625rem solid rgb(231, 231, 231)`,
-                          }}
-                        >
-                          <TextField
-                            name={`rows[${index}].credit`}
-                            variant="outlined"
-                            fullWidth
-                            size="small"
-                            type="number"
-                            sx={{
-                              direction: 'rtl',
-                              fieldset: {
-                                border: 'none',
-                              },
-                            }}
-                            InputLabelProps={{
-                              shrink: true,
-                            }}
-                            value={formatNumber(row.credit)}
-                            onChange={(e) => {
-                              formik.setFieldValue(`rows[${index}].credit`, e.target.value);
-                              if (formik.values.rows[index].debit !== '') {
-                                formik.setFieldValue(`rows[${index}].debit`, '');
-                              }
-                            }}
-                            error={formik.touched.rows?.[index]?.credit && Boolean(formik.errors.rows?.[index]?.credit)}
-                          />
-                        </TableCell>
-                      )}
-
-                      {isShowColumn('description') && (
-                        <TableCell
-                          style={{
-                            width: '600px',
-                            padding: '.25em',
-                            outline: `0.0625rem solid rgb(231, 231, 231)`,
-                          }}
-                        >
-                          <TextField
-                            name={`rows[${index}].description`}
-                            variant="outlined"
-                            fullWidth
-                            size="small"
-                            sx={{
-                              fieldset: {
-                                border: 'none',
-                              },
-                            }}
-                            value={row.description}
-                            onChange={(e) => formik.setFieldValue(`rows[${index}].description`, e.target.value)}
-                            error={
-                              formik.touched.rows?.[index]?.description &&
-                              Boolean(formik.errors.rows?.[index]?.description)
-                            }
-                          />
-                        </TableCell>
-                      )}
-                      {isShowColumn('party') && (
-                        <>
-                          <TableCell
-                            style={{
-                              width: '12.5rem',
-                              paddingRight: '0 !important',
-                              padding: '.25rem',
-                              marginRight: '0 !important',
-                              outline: `0.0625rem solid rgb(231, 231, 231)`,
-                            }}
-                          >
-                            <Select
-                              fullWidth
-                              sx={{
-                                fieldset: {
-                                  border: 'none',
-                                },
-                              }}
-                              error={
-                                formik.touched.rows?.[index]?.partyType &&
-                                Boolean(formik.errors.rows?.[index]?.partyType)
-                              }
-                              name={`rows[${index}].partyType`}
-                              value={row.partyType}
-                              onChange={(e) => {
-                                formik.setFieldValue(`rows[${index}].partyType`, e.target.value);
-                                if (parties[e.target.value.toLowerCase()].length === 0) {
-                                  dispatch(getPartyBySearch({ party: e.target.value }));
-                                }
-                                if (
-                                  formik.values.rows[index].party &&
-                                  Object.keys(formik.values.rows[index].party).length > 0
-                                ) {
-                                  formik.setFieldValue(`rows[${index}].party`, null);
-                                }
-                              }}
-                              variant="outlined"
-                              size="small"
-                            >
-                              <MenuItem disabled value="Select Party">
-                                Select Party
-                              </MenuItem>
-                              <MenuItem value="Customer">Customer</MenuItem>
-                              <MenuItem value="Vendors">Vendors</MenuItem>
-                              <MenuItem value="Employee">Employee</MenuItem>
-                            </Select>
-                          </TableCell>
-                          <TableCell
-                            style={{
-                              width: '37.5rem',
-                              padding: '.25rem .25rem 0 .25rem',
-                              border: '0.0625rem solid rgb(231, 231, 231)',
-                            }}
-                          >
-                            <Autocomplete
-                              sx={{
-                                fieldset: {
-                                  border: 'none',
-                                },
-                              }}
-                              options={
-                                (formik?.values?.rows[index]?.partyType &&
-                                  parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
-                                []
-                              }
-                              getOptionLabel={(option) => option.customer_code + ' - ' + option.name}
-                              disabled={formik.values.rows[index].partyType === 'Select Party'}
-                              value={row.party}
-                              onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].party`, newValue)}
-                              renderInput={(params) => <TextField {...params} variant="outlined" size="small" />}
-                            />
-                          </TableCell>
-                        </>
-                      )}
-                      {isShowColumn('costCenter') && (
-                        <TableCell
-                          style={{
-                            width: '37.5rem',
-                            padding: '.25rem .25rem 0 .25rem',
-                            border: '0.0625rem solid rgb(231, 231, 231)',
-                          }}
-                        >
-                          <Autocomplete
-                            sx={{
-                              fieldset: {
-                                border: 'none',
-                              },
-                            }}
-                            options={costCenterList}
-                            getOptionLabel={(option) => `${option?.cost_center_name}`}
-                            value={row.costCenter}
-                            onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].costCenter`, newValue)}
-                            renderInput={(params) => (
-                              <TextField
-                                {...params}
-                                variant="outlined"
-                                size="small"
-                                error={
-                                  formik.touched.rows?.[index]?.costCenter &&
-                                  Boolean(formik.errors.rows?.[index]?.costCenter)
-                                }
-                              />
-                            )}
-                          />
-                        </TableCell>
-                      )}
-                      {isShowColumn('dimension') && (
-                        <>
-                          <TableCell
-                            style={{
-                              width: '12.5rem',
-                              padding: '.25rem .25rem 0 .25rem',
-                              border: '0.0625rem solid rgb(231, 231, 231)',
-                            }}
-                          >
-                            <Select
-                              sx={{
-                                fieldset: {
-                                  border: 'none',
-                                },
-                              }}
-                              error={
-                                formik.touched.rows?.[index]?.dimensionType &&
-                                Boolean(formik.errors.rows?.[index]?.dimensionType)
-                              }
-                              name={`rows[${index}].dimensionType`}
-                              value={row.dimensionType}
-                              onChange={(e) => {
-                                formik.setFieldValue(`rows[${index}].dimensionType`, e.target.value);
-                                if (dimensions[e.target.value.toLowerCase()].length === 0) {
-                                  dispatch(
-                                    getDimensionBySearch({
-                                      dimensionType: e.target.value,
-                                      search: formikMain.values.business_unit_id.id,
-                                    })
-                                  );
-                                }
-                                if (
-                                  formik.values.rows[index].dimensions &&
-                                  Object.keys(formik.values.rows[index].dimensions).length > 0
-                                ) {
-                                  formik.setFieldValue(`rows[${index}].dimensions`, null);
-                                }
-                              }}
-                              variant="outlined"
-                              fullWidth
-                              size="small"
-                            >
-                              <MenuItem disabled value="Select Dimension">
-                                Select Dimension
-                              </MenuItem>
-                              <MenuItem value="Department">Department</MenuItem>
-                              <MenuItem value="Location">Location</MenuItem>
-                              <MenuItem value="Project">Project</MenuItem>
-                              <MenuItem value="Employee">Employee</MenuItem>
-                            </Select>
-                          </TableCell>
-                          <TableCell
-                            style={{
-                              width: '12.5rem',
-                              padding: '.25rem .25rem 0 .25rem',
-                              border: '0.125rem solid rgb(231, 231, 231)',
-                            }}
-                          >
-                            <Autocomplete
-                              sx={{
-                                fieldset: {
-                                  border: 'none',
-                                },
-                              }}
-                              options={
-                                (formik.values.rows[index].dimensionType &&
-                                  dimensions[formik.values.rows[index].dimensionType.toLowerCase()]) ||
-                                []
-                              }
-                              getOptionLabel={(option) => option.code + ' - ' + option.name}
-                              value={row.dimensions}
-                              disabled={formik.values.rows[index].dimensionType === 'Select Dimension'}
-                              onChange={(_, newValue) => formik.setFieldValue(`rows[${index}].dimensions`, newValue)}
-                              renderInput={(params) => (
-                                <TextField
-                                  {...params}
-                                  variant="outlined"
-                                  size="small"
-                                  error={
-                                    formik.touched.rows?.[index]?.dimensions &&
-                                    Boolean(formik.errors.rows?.[index]?.dimensions)
-                                  }
-                                />
-                              )}
-                            />
-                          </TableCell>
-                        </>
-                      )}
-                      <TableCell style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}>
-                        <IconButton
-                          disabled={formik.values.rows && formik.values.rows?.length === 1}
-                          onClick={() => handleRemoveRow(index)}
-                        >
-                          <DeleteIcon fontSize="small" />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </TableBody> */}
               </Table>
             </TableContainer>
           )}
         </Paper>
-        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'end' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Button
             type="button"
             variant="outlined"
@@ -1114,72 +861,112 @@ const EntryTable = ({ formikMain, isAdd }) => {
           >
             <AddIcon sx={{ fontSize: '1.25rem' }} /> Add Row
           </Button>
-          <Box display={'flex'}>
-            <Typography variant="body1" fontWeight={'bold'}>
-              Total Credit :{' '}
-              <Chip
-                sx={{
-                  color: 'rgb(17, 141, 87)',
-                  bgColor: 'rgba(34, 197, 94, 0.16)',
-                  borderRadius: '0.3rem',
-                }}
-                label={formatNumber(formik.values.totalCredit)}
-              />
-            </Typography>
-            <Typography variant="body1" fontWeight={'bold'} ml={3}>
-              Total Debit :{' '}
-              <Chip
-                sx={{
-                  color: 'rgb(17, 141, 87)',
-                  bgColor: 'rgba(34, 197, 94, 0.16)',
-                  borderRadius: '0.3rem',
-                }}
-                label={formatNumber(formik.values.totalDebit)}
-              />
-            </Typography>
+          <Box display={'flex'} flexDirection={'column'} mt={1}>
+            <Box display={'flex'}>
+              <Typography variant="body1" fontWeight={'bold'}>
+                Total Debit :{' '}
+                <Chip
+                  sx={{
+                    color: 'rgb(17, 141, 87)',
+                    bgColor: 'rgba(34, 197, 94, 0.16)',
+                    borderRadius: '0.3rem',
+                  }}
+                  label={formatNumber(formik.values.totalDebit)}
+                />{' '}
+              </Typography>
+              <Typography variant="body1" fontWeight={'bold'} ml={3}>
+                Total Credit :{' '}
+                <Chip
+                  sx={{
+                    color: 'rgb(17, 141, 87)',
+                    bgColor: 'rgba(34, 197, 94, 0.16)',
+                    borderRadius: '0.3rem',
+                  }}
+                  label={formatNumber(formik.values.totalCredit)}
+                />
+              </Typography>
+            </Box>
+            <Box>
+              <Typography variant="body1" fontWeight={'bold'} mt={1}>
+                Difference :{' '}
+                <Chip
+                  sx={{
+                    color: 'rgb(203 0 0 / 87%)',
+                    bgColor: 'rgba(34, 197, 94, 0.16)',
+                    borderRadius: '0.3rem',
+                  }}
+                  label={formatNumber(Math.abs(formik.values.totalCredit - formik.values.totalDebit))}
+                />
+              </Typography>
+            </Box>
           </Box>
         </Box>
-        <Box mt={4}>
-          <TextField
-            name={'comment'}
-            label="Add Comment"
-            variant="outlined"
-            fullWidth
-            size="small"
-            type="text"
-            multiline
-            rows={3}
-            InputLabelProps={{
-              shrink: true,
-            }}
-            value={formik.values.comment}
-            onChange={formik.handleChange}
-          />
+        <Box>
+          <Accordion border={'none'} sx={{ borderRadius: 2, mt: 2, border: '0px solid red' }}>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <Typography>Comments & Logs</Typography>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Box mt={4}>
+                <TextField
+                  name={'comment'}
+                  label="Add Comment"
+                  variant="outlined"
+                  fullWidth
+                  size="small"
+                  type="text"
+                  multiline
+                  rows={3}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                  value={formik.values.comment}
+                  onChange={formik.handleChange}
+                />
+              </Box>
+              <Box sx={{ mt: 2 }}>
+                <LogsComponent data={editJournalData} />
+              </Box>
+            </AccordionDetails>
+          </Accordion>
         </Box>
         <Box width={'100%'} display={'flex'}>
+          <Button
+            // type="submit"
+            onClick={() => {
+              navigate('/accounts/journal-entry/');
+            }}
+            variant="outlined"
+            color="primary"
+            sx={{ mt: '2rem', ml: 'auto', textTransform: 'none' }}
+          >
+            Cancel
+          </Button>
           <Button
             type="submit"
             onClick={() => {
               setIsClosePage(true);
               formikMain.submitForm();
             }}
-            variant="outlined"
-            color="primary"
-            sx={{ mt: '2rem', ml: 'auto' }}
-          >
-            Draft Entry & Close
-          </Button>
-          <Button
-            type="submit"
-            onClick={() => {
-              formikMain.submitForm();
-            }}
             variant="contained"
             color="primary"
-            sx={{ mt: '2rem', ml: '1rem' }}
+            sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
           >
-            Draft Entry
+            {isAdd ? 'Save and Close' : isDraft ? 'Save Entry' : 'Approve Entry'}
           </Button>
+          {isAdd && (
+            <Button
+              type="submit"
+              onClick={() => {
+                formikMain.submitForm();
+              }}
+              variant="contained"
+              color="primary"
+              sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
+            >
+              {'Save as Draft'}
+            </Button>
+          )}
         </Box>
       </form>
 
