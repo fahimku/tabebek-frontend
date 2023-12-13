@@ -1,14 +1,22 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
-export const GetPendingBulkApts = createAsyncThunk('apptClass/GetPendingBulkApts', async (body) => {
-  let result = await AsyncInstance.post(`pending-bulk-appointment`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
+export const GetClassSpeciality = createAsyncThunk(
+  'apptClass/GetClassSpeciality',
+  async (body) =>
+    await AsyncInstance.post(`user-speciality-subSpeciality`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
-  return result;
-});
+export const GetClassDocs = createAsyncThunk(
+  'apptClass/GetClassDocs',
+  async (body) =>
+    await AsyncInstance.post(`practitioner-specific-date-filter`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+//   sub_speciality_id: watch('sub_specialty_id')?.id,
+//   appointment_date: getDateFormate(new Date(row?.date)),
+//   practitioner_id: newValue?.id,

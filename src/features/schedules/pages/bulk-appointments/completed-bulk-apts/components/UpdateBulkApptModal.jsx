@@ -206,6 +206,12 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
     var newSeconds = totalSeconds + durationSeconds;
     var newtime = toHoursAndMinutes(newSeconds);
     setValue('end_time', newtime);
+    dispatch(
+      handleBulkTimeList({
+        doctor: watch('staff_id'),
+        duration: newValue,
+      })
+    );
   };
 
   const handleStartTime = (newValue) => {
@@ -335,9 +341,9 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
         },
       };
 
-      var statusObj = availabilityList?.find((item) => item?.status === 'UnAvailable' || !item?.start_time);
+      var statusObj = availabilityList?.find((item) => item?.status === 'UnAvailable');
       if (availabilityList?.length === 0) toast.error('Please Check Availability.');
-      else if (statusObj?.status) toast.error('Please Check Doctor Availability & Time');
+      else if (statusObj?.status) toast.error('Please Check Doctor Availability.');
       else {
         dispatch(UpdateBulkApt(body))
           .unwrap()
@@ -401,6 +407,7 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
                     handleAvailability({
                       check: 'updateNewList',
                       newValue: singleBulkAptData?.bulkApppoinent,
+                      duration: watch('duration'),
                     })
                   );
                 }
@@ -652,6 +659,14 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
             <MuiSelect
               name="session_per_day"
               label={t('# Sessions Per Day')}
+              changeHandler={(newValue) => {
+                dispatch(
+                  handleBulkTimeList({
+                    doctor: watch('staff_id'),
+                    duration: Number(watch('duration')) * Number(newValue),
+                  })
+                );
+              }}
               control={control}
               rules={{
                 required: true,
