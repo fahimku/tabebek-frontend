@@ -16,7 +16,3 @@ export const GetClassDocs = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
-
-//   sub_speciality_id: watch('sub_specialty_id')?.id,
-//   appointment_date: getDateFormate(new Date(row?.date)),
-//   practitioner_id: newValue?.id,

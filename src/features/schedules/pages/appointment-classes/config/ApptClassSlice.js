@@ -10,21 +10,15 @@ const ApptClassSlice = createSlice({
     apptClassDoctorList: [],
   },
   reducers: {
-    handleBulkData: (state, { payload }) => {
-      //   if (payload?.check === 'sp') {
-      //     state.bulkSubSpecialityList = payload?.data?.sub_specialities;
-      //   }
+    handleSubSpList: (state, { payload }) => {
+      state.apptClassSubSpList = payload;
     },
   },
   extraReducers: {
     ['apptClass/GetClassSpeciality/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptClassSpList = data?.data;
-        var arr1 = [];
-        data?.data?.map((item) => {
-          arr1.push(item?.sub_specialities);
-        });
-        state.apptClassSubSpList = arr1;
+        // state.apptClassSubSpList = data?.data[0]?.sub_specialities;
       }
     },
     ['apptClass/GetClassDocs/fulfilled']: (state, { payload: { data, status } }) => {
@@ -35,6 +29,6 @@ const ApptClassSlice = createSlice({
   },
 });
 
-export const { handleBulkData } = ApptClassSlice.actions;
+export const { handleSubSpList } = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;

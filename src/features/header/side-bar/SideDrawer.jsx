@@ -303,7 +303,7 @@ export default function MiniDrawer() {
             {moduleName}
           </Typography> */}
 
-          <Search>
+          {/* <Search>
             <MuiAutoComplete
               name="search_id"
               label=""
@@ -364,7 +364,8 @@ export default function MiniDrawer() {
                 );
               }}
             />
-            {/* <SearchIconWrapper>
+            </Search> */}
+          {/* <SearchIconWrapper>
               <SearchIcon />
             </SearchIconWrapper>
             <StyledInputBase
@@ -373,7 +374,6 @@ export default function MiniDrawer() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             /> */}
-          </Search>
           <Box sx={{ flexGrow: 1 }} />
 
           <Stack
@@ -511,11 +511,11 @@ export default function MiniDrawer() {
             </ListItem>
           </PermissionsGate> */}
 
-          {/* <PermissionsGate access={inventory?.view}>
+          <PermissionsGate access={inventory?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <AccountCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
-          </PermissionsGate> */}
+          </PermissionsGate>
 
           <PermissionsGate access={inventory?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>

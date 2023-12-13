@@ -13,18 +13,22 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import AssignPatientSideModal from '../components/assign-patient-side-modal';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { GetClassSpeciality } from '../config/ApptClassApi';
+import { GetClassDocs, GetClassSpeciality } from '../config/ApptClassApi';
+import { handleSubSpList } from '../config/ApptClassSlice';
+import { getDateFormate, getToday } from 'src/constants/helper';
+import AssignServicesSideModal from '../components/assign-services-side-modal';
+import AssignedPatients from './assigned-patients';
 
 const AddUpdateApptClass = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { apptClassSpList, apptClassSubSpList } = useSelector((state) => state.ApptClassSlice);
+  const { apptClassSpList, apptClassSubSpList, apptClassDoctorList } = useSelector((state) => state.ApptClassSlice);
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
       name: '',
       other_name: '',
-      start_date: '',
+      start_date: getToday(),
       end_date: '',
       start_time: '',
       end_time: '',
@@ -35,7 +39,7 @@ const AddUpdateApptClass = () => {
       staff_id: '',
     },
   });
-  console.log(apptClassSpList);
+  console.log(apptClassSubSpList);
 
   const [selectedStaff, setSelectedStaff] = useState([]);
 
@@ -111,6 +115,7 @@ const AddUpdateApptClass = () => {
             <MuiDatePicker
               name="start_date"
               label={t('Start Date')}
+              maxDate={watch('end_date')}
               // handleChange={(newValue) => handleStartDate(newValue)}
               inputFormat="dd-MM-yyyy"
               isRequired={true}
@@ -124,6 +129,7 @@ const AddUpdateApptClass = () => {
             <MuiDatePicker
               name="end_date"
               label={t('End Date')}
+              minDate={watch('start_date')}
               // handleChange={(newValue) => handleEndDate(newValue)}
               inputFormat="dd-MM-yyyy"
               isRequired={true}
@@ -165,20 +171,10 @@ const AddUpdateApptClass = () => {
               label={t('Speciality')}
               disableClearable={true}
               list={apptClassSpList}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
               getOptionLabel={(option) => option?.speciality_name || ''}
               changehandler={(newValue) => {
-                // dispatch(
-                //   handleSpSubSpStaff({
-                //     check: 'sp',
-                //     newData: newValue,
-                //   })
-                // );
-                // dispatch(
-                //   handleSpSubSpStaff({
-                //     check: 'doc',
-                //     newData: [],
-                //   })
-                // );
+                dispatch(handleSubSpList(newValue?.sub_specialities));
               }}
               onOpen={() => {
                 const body = {
@@ -198,22 +194,16 @@ const AddUpdateApptClass = () => {
               name="sub_speciality_id"
               label={t('Sub Speciality')}
               disableClearable={true}
-              list={apptClassSubSpList}
+              list={apptClassSubSpList || []}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
               getOptionLabel={(option) => option?.name || ''}
               changehandler={(newValue) => {
-                // dispatch(
-                //   handleSpSubSpStaff({
-                //     check: 'sub',
-                //     newData: newValue,
-                //   })
-                // );
-              }}
-              onOpen={() => {
                 const body = {
-                  user_id: userData?.id,
-                  business_unit_id: userData?.default_login_business_unit_id,
+                  sub_speciality_id: newValue?.id,
+                  appointment_date: watch('start_date') ? getDateFormate(watch('start_date')) : '',
+                  // practitioner_id: newValue?.id,
                 };
-                dispatch(GetClassSpeciality(body));
+                dispatch(GetClassDocs(body));
               }}
               control={control}
               rules={{
@@ -227,7 +217,7 @@ const AddUpdateApptClass = () => {
               sx={insuranceStyle}
               limitTags={1}
               size="small"
-              options={[]}
+              options={apptClassDoctorList || []}
               disableCloseOnSelect={true}
               getOptionLabel={(option) => option?.name || ''}
               value={selectedStaff}
@@ -251,8 +241,11 @@ const AddUpdateApptClass = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <AssignPatientSideModal />
+            <AssignedPatients />
           </Grid>
+          {/* <Grid item xs={12}>
+            <AssignServicesSideModal />
+          </Grid> */}
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn text="Save" variant="contained" />
           </Grid>
