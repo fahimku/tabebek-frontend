@@ -101,14 +101,14 @@ const PatientProfile = () => {
           setValue('patient_mrn', data?.patient_mrn);
           setValue('registration_date', getDateFormate(new Date(data?.registration_date)));
           setValue('salutation', data?.salutation);
-          setValue('first_name', data?.first_name);
-          setValue('middle_name', data?.middle_name);
+          setValue('first_name', data?.first_name || '');
+          setValue('middle_name', data?.middle_name || '');
           setValue('email', data?.email);
           setValue('password', data?.password);
           setValue('id_type', data?.id_type);
           setValue('passport', data?.passport);
           setValue('iqama_id_no', data?.iqama_id_no);
-          setValue('family_name', data?.family_name);
+          setValue('family_name', data?.family_name || '');
           setValue('date_of_birth', data?.date_of_birth);
           setValue('age', data?.age);
           setValue('hijri_date_of_birth', data?.hijri_date_of_birth);

@@ -11,7 +11,7 @@ import MuiTable from '../../../../../../components/ui/MuiTable';
 import NoData from '../../../../../../components/ui/NoData';
 import { getDateFormate, getToday } from '../../../../../../constants/helper';
 import { GetAptBills } from '../../config/AppointmentApi';
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from '../../../../../../components/ui/DropDown';
 
 const BillsList = () => {
@@ -111,7 +111,7 @@ const BillsList = () => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={3} align="right">
+        <Grid item xs={12} md={3}>
           <MuiSubmitBtn text="filter" />
         </Grid>
         <Grid item xs={12}>
@@ -128,7 +128,7 @@ const BillsList = () => {
                     <TableCell>{item?.receipt_amount}</TableCell>
                     <TableCell align="center">
                       <IconButton onClick={(event) => setMenu1(event.currentTarget)}>
-                        <MoreHorizIcon />
+                        <MoreVertIcon />
                       </IconButton>
                     </TableCell>
                   </TableRow>

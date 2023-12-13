@@ -219,7 +219,7 @@ export default function PerformaPrint({ invoice }) {
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Performa Invoice</Text>
+            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Proforma Invoice</Text>
             <Text style={styles.headArabic}>فاتورة الأولية</Text>
           </View>
           <Image source={invoice?.business_unit_image} style={{ height: 70 }} alt="sdfsdg" />
@@ -266,13 +266,13 @@ export default function PerformaPrint({ invoice }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Performa No. / <Text style={styles.titleArabic1}>رقم الفاتورة</Text>
+                Porforma No. / <Text style={styles.titleArabic1}>رقم الفاتورة</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${invoice?.performa_number || '-'}`}</Text>
             </View>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Performa Date / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
+                Porforma Date / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
               </Text>
               <Text style={styles.titleArabic1}>
                 {getDateFormate(new Date(invoice?.create_date || getToday())) || '-'}

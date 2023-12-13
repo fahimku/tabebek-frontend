@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment/moment';
 import { toast } from 'react-toastify';
 import {
@@ -357,6 +357,8 @@ const AppointmentSlice = createSlice({
         state.cheifComplaintList = [];
         state.icdCodeList = [];
         state.searchPatientList = [];
+        state.aptconsentsList = [];
+        state.isConsentApiCall = false;
       }
     },
     openCreateAppointment: (state, action) => {
@@ -396,11 +398,10 @@ const AppointmentSlice = createSlice({
         state.singlePackageServicesList = arr;
         state.invoicePackageServicesList = arr;
       } else if (payload?.check === 'add') {
-        // const index = arr.findIndex((item) => item?.id === payload?.item?.id);
         const index = arr.findIndex(
           (item) =>
             item?.service_code === payload?.item?.service_code &&
-            item?.service_type_information?.title === payload?.item?.service_type_information?.title
+            item?.service_type === payload?.item?.service_type_information?.title
         );
         if (index === -1) {
           if (payload?.listType === 'Package') {

@@ -624,7 +624,6 @@ const AddUpdateDirectInvoice = () => {
                   <Box className="calcvalue">
                     <TableTextField
                       size="small"
-                      type="number"
                       width="100%"
                       height="auto"
                       value={paymentReference}

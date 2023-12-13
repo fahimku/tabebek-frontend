@@ -28,7 +28,9 @@ const PatientFilesTable = ({
       cell: (row) => {
         return (
           <Typography
+            component="p"
             sx={{
+              fontSize: '13px',
               ':hover': {
                 color: (t) => t.palette.primary.main,
                 cursor: 'pointer',

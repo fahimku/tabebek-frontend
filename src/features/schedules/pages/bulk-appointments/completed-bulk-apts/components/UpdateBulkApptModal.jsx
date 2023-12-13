@@ -335,9 +335,9 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
         },
       };
 
-      var statusObj = availabilityList?.find((item) => item?.status === 'UnAvailable');
+      var statusObj = availabilityList?.find((item) => item?.status === 'UnAvailable' || !item?.start_time);
       if (availabilityList?.length === 0) toast.error('Please Check Availability.');
-      else if (statusObj?.status) toast.error('Please Check Doctor Availability.');
+      else if (statusObj?.status) toast.error('Please Check Doctor Availability & Time');
       else {
         dispatch(UpdateBulkApt(body))
           .unwrap()
@@ -587,7 +587,7 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
               list={bulkSlotTimeList || []}
               isOptionEqualToValue={(option, value) => option.start_time === value.start_time}
               getOptionLabel={(option) => option?.start_time || ''}
-              getOptionDisabled={(option) => option?.status === false}
+              getOptionDisabled={(option) => option?.status}
               changehandler={(newValue) => handleStartTime(newValue)}
               control={control}
               rules={{

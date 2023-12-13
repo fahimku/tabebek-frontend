@@ -10,17 +10,19 @@ import BillingDiagnosisCode from './blocks/BillingDiagnosisCode';
 import BillingServicesPackagesModal from './blocks/billing-services-packages-modal/BillingServicesPackagesModal';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { handleBillPackageService, handleConsentApiCall } from '../../config/AppointmentSlice';
-import { GetPatientUsedServices } from '../../config/AppointmentApi';
+import { BillServicePackages, GetPatientUsedServices } from '../../config/AppointmentApi';
 import { TableTextField } from '../../../../../Inventory/styles';
 import { toast } from 'react-toastify';
 import MuiToggle from '../../../../../../components/ui/MuiToggle';
 import MuiModal from 'src/components/ui/MuiModal';
+import AddIcon from '@mui/icons-material/Add';
 
 const SaveBilling = () => {
   const dispatch = useDispatch();
   const {
     singlePackageServicesList,
     appointmentData,
+    aptUniqueId,
     cheifComplaintList,
     icdCodeList,
     patientUsedServicesList,
@@ -101,20 +103,50 @@ const SaveBilling = () => {
     }
   };
 
+  const fetchData = () => {
+    if (appointmentData?.patient_type !== 'Cash') {
+      const body = {
+        patient_id: appointmentData?.patient_id,
+        bill_type: appointmentData?.patient_type,
+        start_point: 0,
+        limit: 10,
+        type: 'Service',
+        search: '',
+        classification_id: '',
+        sub_classification_id: '',
+        service_type_id: {},
+        sub_specialty_id: {},
+        practitioner_id: appointmentData?.staff_id?.id,
+        unique_id: aptUniqueId,
+      };
+      dispatch(BillServicePackages(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setShow(true);
+          } else {
+            toast.warn(data?.message);
+          }
+        });
+    }
+  };
+
   const handleAddserviceBtn = () => {
     if (appointmentData?.patient_type === 'Insurance') {
       if (cheifComplaintList?.length !== 0 && icdCodeList?.length !== 0) {
-        Reset();
+        fetchData();
+        // setShow(true);
       } else {
         toast.warn('Please first fill above data...!');
       }
     } else {
-      Reset();
+      if (appointmentData?.patient_type === 'Credit') {
+        fetchData();
+        // setShow(true);
+      } else {
+        setShow(true);
+      }
     }
-  };
-
-  const Reset = () => {
-    setShow(true);
   };
 
   const usedTitles = [
@@ -152,17 +184,16 @@ const SaveBilling = () => {
         </Grid>
         <Grid item xs={12} md={6} align="right">
           {appointment_services?.view && appointment_services?.add && (
-            // <MuiSubmitBtn
-            //   text="Add Item"
-            //   type="button"
-            //   width="5rem"
-            //   height="2rem"
-            //   textSize="16px"
-            //   startIcon={<AddIcon />}
-            //   onClick={() => handleAddserviceBtn()}
-            // />
-
-            <MuiSubmitBtn text="Add Item" type="button" onClick={() => handleAddserviceBtn()} />
+            <MuiSubmitBtn
+              text="Add Item"
+              variant="contained"
+              type="button"
+              width="7rem"
+              height="2.3rem"
+              // textSize="16px"
+              startIcon={<AddIcon />}
+              onClick={() => handleAddserviceBtn()}
+            />
           )}
         </Grid>
         <Grid item xs={12}>
@@ -245,7 +276,9 @@ const SaveBilling = () => {
           )}
         </Grid>
       </Grid>
-      {show && <BillingServicesPackagesModal open={show} close={() => setShow(false)} />}
+      {show && (
+        <BillingServicesPackagesModal open={show} close={() => setShow(false)} pType={appointmentData?.patient_type} />
+      )}
 
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>

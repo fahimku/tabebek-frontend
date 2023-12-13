@@ -69,6 +69,14 @@ const PerformaTableAccordion = ({ selectedItem }) => {
         <Typography className="title">Class:</Typography>
         <Typography className="content">{selectedItem?.invoice_information?.class_info || '-'}</Typography>
       </CollapseStyle>
+      <CollapseStyle>
+        <Typography className="title">CoInsurance(%):</Typography>
+        <Typography className="content">{selectedItem?.coinsurance_patient_share || 0}</Typography>
+      </CollapseStyle>
+      <CollapseStyle>
+        <Typography className="title">CoInsurance(Max) :</Typography>
+        <Typography className="content">{selectedItem?.coinsurance_max || 0}</Typography>
+      </CollapseStyle>
     </Grid>
   );
 
@@ -116,7 +124,9 @@ const PerformaTableAccordion = ({ selectedItem }) => {
           </CollapseStyle>
         </Grid>
 
-        {(selectedItem?.invoice_type === 'Cash Insurance' || selectedItem?.invoice_type === 'Insurance') &&
+        {(selectedItem?.invoice_type === 'Cash Insurance' ||
+          selectedItem?.invoice_type === 'Insurance Performa' ||
+          selectedItem?.invoice_type === 'Insurance') &&
           (selectedItem?.invoice_status === 'Draft' ? draftIns : approveIns)}
 
         {selectedItem?.invoice_type === 'Cash Insurance' && (
@@ -151,16 +161,37 @@ const PerformaTableAccordion = ({ selectedItem }) => {
         {selectedItem?.invoice_type === 'Cash Credit' && (
           <Grid item xs={12} md={6} xl={3}>
             <CollapseStyle>
-              <Typography className="title">Invoice Number:</Typography>
-              <Typography className="content">{selectedItem?.invoice_number}</Typography>
-            </CollapseStyle>
-            <CollapseStyle>
               <Typography className="title">Credit Company Name:</Typography>
               <Typography className="content">
                 {selectedItem?.invoice_status === 'Draft'
                   ? selectedItem?.credit_company_information?.name
                   : creditInfo?.name || '-'}
               </Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">Invoice Number:</Typography>
+              <Typography className="content">{selectedItem?.invoice_number}</Typography>
+            </CollapseStyle>
+
+            <CollapseStyle>
+              <Typography className="title">Co Insurance:</Typography>
+              <Typography className="content">{selectedItem?.cash_invoice_information?.co_insurance || 0}</Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">Vat On Co Insurance:</Typography>
+              <Typography className="content">
+                {selectedItem?.cash_invoice_information?.vat_on_co_insurance || 0}
+              </Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">Citizen Vat Exemption:</Typography>
+              <Typography className="content">
+                {selectedItem?.cash_invoice_information?.citizen_vat_exemption || 0}
+              </Typography>
+            </CollapseStyle>
+            <CollapseStyle>
+              <Typography className="title">Net Amount:</Typography>
+              <Typography className="content">{selectedItem?.cash_invoice_information?.net_amount || 0}</Typography>
             </CollapseStyle>
           </Grid>
         )}
