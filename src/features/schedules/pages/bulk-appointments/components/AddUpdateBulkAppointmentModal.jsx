@@ -198,6 +198,7 @@ const AddUpdateBulkAppointmentModal = ({ selectedItem, value }) => {
           handleAvailability({
             check: 'timeList',
             newValue: data?.success ? data?.data : [],
+            duration: availabilityList[index].duration,
             index,
           })
         );
@@ -226,6 +227,7 @@ const AddUpdateBulkAppointmentModal = ({ selectedItem, value }) => {
           handleAvailability({
             check: 'timeList',
             newValue: data,
+            duration: selectedDuration,
             index,
           })
         );
@@ -473,6 +475,7 @@ const AddUpdateBulkAppointmentModal = ({ selectedItem, value }) => {
           handleAvailability({
             check: 'timeList',
             newValue: data?.success ? data?.data : [],
+            duration: item?.duration,
             index,
           })
         );

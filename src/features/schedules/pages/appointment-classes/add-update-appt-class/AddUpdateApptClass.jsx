@@ -11,9 +11,15 @@ import AddIcon from '@mui/icons-material/Add';
 import { HeadTitle, TitleWrapper, boxWrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import AssignPatientSideModal from '../components/assign-patient-side-modal';
+import { useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { GetClassSpeciality } from '../config/ApptClassApi';
 
 const AddUpdateApptClass = () => {
+  const dispatch = useDispatch();
   const { id } = useParams();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { apptClassSpList, apptClassSubSpList } = useSelector((state) => state.ApptClassSlice);
   const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
       name: '',
@@ -29,6 +35,7 @@ const AddUpdateApptClass = () => {
       staff_id: '',
     },
   });
+  console.log(apptClassSpList);
 
   const [selectedStaff, setSelectedStaff] = useState([]);
 
@@ -157,7 +164,7 @@ const AddUpdateApptClass = () => {
               name="speciality_id"
               label={t('Speciality')}
               disableClearable={true}
-              list={[]}
+              list={apptClassSpList}
               getOptionLabel={(option) => option?.speciality_name || ''}
               changehandler={(newValue) => {
                 // dispatch(
@@ -173,6 +180,13 @@ const AddUpdateApptClass = () => {
                 //   })
                 // );
               }}
+              onOpen={() => {
+                const body = {
+                  user_id: userData?.id,
+                  business_unit_id: userData?.default_login_business_unit_id,
+                };
+                dispatch(GetClassSpeciality(body));
+              }}
               control={control}
               rules={{
                 required: false,
@@ -184,7 +198,7 @@ const AddUpdateApptClass = () => {
               name="sub_speciality_id"
               label={t('Sub Speciality')}
               disableClearable={true}
-              list={[]}
+              list={apptClassSubSpList}
               getOptionLabel={(option) => option?.name || ''}
               changehandler={(newValue) => {
                 // dispatch(
@@ -193,6 +207,13 @@ const AddUpdateApptClass = () => {
                 //     newData: newValue,
                 //   })
                 // );
+              }}
+              onOpen={() => {
+                const body = {
+                  user_id: userData?.id,
+                  business_unit_id: userData?.default_login_business_unit_id,
+                };
+                dispatch(GetClassSpeciality(body));
               }}
               control={control}
               rules={{
@@ -229,11 +250,11 @@ const AddUpdateApptClass = () => {
               renderInput={(params) => <TextField focused {...params} label="Practitioner" placeholder="Choose" />}
             />
           </Grid>
-          <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn text="Save" variant="contained" />
+          <Grid item xs={12}>
+            <AssignPatientSideModal />
           </Grid>
           <Grid item xs={12} textAlign="right">
-            <AssignPatientSideModal />
+            <MuiSubmitBtn text="Save" variant="contained" />
           </Grid>
         </Grid>
       </Box>

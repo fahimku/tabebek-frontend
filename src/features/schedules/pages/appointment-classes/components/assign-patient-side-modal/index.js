@@ -13,11 +13,11 @@ const AssignPatientSideModal = () => {
         variant="text"
         textSize="1rem"
         marginLeft="0px"
-        width="7rem"
+        width="9rem"
         type="button"
         startIcon={<AddIcon />}
-        text={t('Add Item')}
-        // onClick={() => handleAddItem()}
+        text={t('Assign Patients')}
+        onClick={() => setShow(true)}
       />
       <MuiSideModal open={show} close={() => setShow(false)} title="Patients">
         <AssignPatientTable
