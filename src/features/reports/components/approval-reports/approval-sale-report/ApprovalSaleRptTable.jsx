@@ -110,7 +110,7 @@ const ApprovalSaleRptTable = ({ tableData, filters, loading, totalRows, handlePe
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
         direction="auto"
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         subHeaderAlign="right"
         subHeaderWrap

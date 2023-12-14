@@ -99,7 +99,7 @@ const SaveConsentForms = () => {
             columns={tableColums}
             data={aptconsentsList}
             direction="auto"
-            fixedHeaderScrollHeight="600px"
+            fixedHeaderScrollHeight="75vh"
             responsive
             subHeaderAlign="right"
             subHeaderWrap

@@ -101,7 +101,7 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
         onChangePage={handlePageChange}
         //  defaultSortFieldId={1}
         direction="auto"
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         subHeaderAlign="right"
         subHeaderWrap

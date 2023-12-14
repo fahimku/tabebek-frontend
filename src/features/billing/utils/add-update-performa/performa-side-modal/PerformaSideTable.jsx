@@ -77,7 +77,7 @@ const PerformaSideTable = ({ data, loading }) => {
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
         direction="auto"
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         fixedHeader
         highlightOnHover

@@ -50,20 +50,37 @@ import {
 // custom component importing
 import MuiDialog from 'src/components/form/MuiDialog';
 import LogsComponent from './LogsComponent';
+import MuiModal from 'src/components/ui/MuiModal';
+import { t } from 'i18next';
+
 const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const { accountsList, costCenterList, parties, dimensions } = useSelector((state) => state.JournalSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+
   const [open, setOpen] = useState(false);
   // const [isDraft, setIsDraft] = useState(false);
   const [isDraftCount, setIsDraftCount] = useState();
   const [isPageLoaded, setIsPageLoaded] = useState(false);
   const [isClosePage, setIsClosePage] = useState(false);
   const [clmn, setClmn] = useState(1);
-  const { id } = useParams();
+  const [actionIndex, setActionIndex] = useState(null);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
 
-  const { accountsList, costCenterList, parties, dimensions } = useSelector((state) => state.JournalSlice);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
+  useEffect(() => {
+    if (isConfirm) {
+      const updatedRows = [...formik.values.rows];
+      updatedRows.splice(actionIndex, 1);
+      formik.setFieldValue('rows', updatedRows);
+      setIsDraft(true);
+      setIsConfirm(false);
+      setOpenDelete(false);
+      setActionIndex(null);
+    }
+  }, [isConfirm]);
 
   const validationSchema = Yup.object({
     rows: Yup.array().of(
@@ -225,11 +242,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
   };
 
   const handleRemoveRow = (index) => {
-    const updatedRows = [...formik.values.rows];
-    updatedRows.splice(index, 1);
-    formik.setFieldValue('rows', updatedRows);
-    setIsDraft(true);
+    setActionIndex(index);
+    setOpenDelete(true);
   };
+
   const calculateTotals = () => {
     let totalCredit = 0;
     let totalDebit = 0;
@@ -792,7 +808,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                           fullWidth
                                           size="small"
                                         >
-                                          <MenuItem value="none">Chose</MenuItem>
+                                          <MenuItem value="none">Choose</MenuItem>
                                           <MenuItem value="Department">Department</MenuItem>
                                           <MenuItem value="Location">Location</MenuItem>
                                           <MenuItem value="Project">Project</MenuItem>
@@ -819,7 +835,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                             []
                                           }
                                           defaultValue={row.dimensions}
-                                          getOptionLabel={(option) => option.code + ' - ' + option.name}
+                                          getOptionLabel={(option) => `${option.code || ''} - ${option.name || ''}`}
                                           value={row.dimensions}
                                           disabled={formik.values.rows[index].dimensionType === 'none'}
                                           onChange={(_, newValue) => {
@@ -876,14 +892,14 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             color="primary"
             onClick={handleAddRow}
             size="small"
-            sx={{ mt: '1rem' }}
+            startIcon={<AddIcon sx={{ fontSize: '1.25rem' }} />}
           >
-            <AddIcon sx={{ fontSize: '1.25rem' }} /> Add Row
+            Add Row
           </Button>
           <Box display={'flex'} flexDirection={'column'} mt={1}>
             <Box display={'flex'}>
               <Typography variant="body1" fontWeight={'bold'}>
-                Total Debit :{' '}
+                Total Debit :
                 <Chip
                   sx={{
                     color: 'rgb(17, 141, 87)',
@@ -891,10 +907,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                     borderRadius: '0.3rem',
                   }}
                   label={formatNumber(formik.values.totalDebit)}
-                />{' '}
+                />
               </Typography>
               <Typography variant="body1" fontWeight={'bold'} ml={3}>
-                Total Credit :{' '}
+                Total Credit :
                 <Chip
                   sx={{
                     color: 'rgb(17, 141, 87)',
@@ -907,7 +923,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             </Box>
             <Box>
               <Typography variant="body1" fontWeight={'bold'} mt={1}>
-                Difference :{' '}
+                Difference :
                 <Chip
                   sx={{
                     color: 'rgb(203 0 0 / 87%)',
@@ -920,10 +936,54 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             </Box>
           </Box>
         </Box>
-        <Box>
-          <Accordion border={'none'} sx={{ borderRadius: 2, mt: 2, border: '0px solid red' }}>
+        {/* {editJournalData && editJournalData?.entry_status !== 'Approved' && ( */}
+        <Box width="100%" display="flex">
+          <Button
+            onClick={() => {
+              navigate('/accounts/journal-entry/');
+            }}
+            variant="outlined"
+            color="primary"
+            sx={{ mt: '2rem', ml: 'auto', textTransform: 'none' }}
+          >
+            Cancel
+          </Button>
+          <Button
+            type="submit"
+            onClick={() => {
+              setIsClosePage(true);
+              formikMain.submitForm();
+            }}
+            variant="contained"
+            color="primary"
+            sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
+          >
+            {isAdd ? 'Save and Close' : isDraft ? 'Save Entry' : 'Approve Entry'}
+          </Button>
+          {/* {isAdd && ( */}
+          <Button
+            type="submit"
+            onClick={() => {
+              formikMain.submitForm();
+            }}
+            variant="contained"
+            color="primary"
+            sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
+          >
+            {'Save as Draft'}
+          </Button>
+          {/* )} */}
+        </Box>
+        {/* )} */}
+
+        <Box
+          sx={{
+            marginTop: '1rem',
+          }}
+        >
+          <Accordion>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <Typography>Comments & Logs</Typography>
+              <Typography component="p">Comments & Logs</Typography>
             </AccordionSummary>
             <AccordionDetails>
               {isAdd || editJournalData?.entry_status !== 'Approved' ? (
@@ -951,45 +1011,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             </AccordionDetails>
           </Accordion>
         </Box>
-        {editJournalData && editJournalData?.entry_status !== 'Approved' && (
-          <Box width={'100%'} display={'flex'}>
-            <Button
-              onClick={() => {
-                navigate('/accounts/journal-entry/');
-              }}
-              variant="outlined"
-              color="primary"
-              sx={{ mt: '2rem', ml: 'auto', textTransform: 'none' }}
-            >
-              Cancel
-            </Button>
-            <Button
-              type="submit"
-              onClick={() => {
-                setIsClosePage(true);
-                formikMain.submitForm();
-              }}
-              variant="contained"
-              color="primary"
-              sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
-            >
-              {isAdd ? 'Save and Close' : isDraft ? 'Save Entry' : 'Approve Entry'}
-            </Button>
-            {isAdd && (
-              <Button
-                type="submit"
-                onClick={() => {
-                  formikMain.submitForm();
-                }}
-                variant="contained"
-                color="primary"
-                sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
-              >
-                {'Save as Draft'}
-              </Button>
-            )}
-          </Box>
-        )}
       </form>
 
       {/* column hide show dialog is here */}
@@ -1068,6 +1089,12 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
           />
         </Box>
       </MuiDialog>
+
+      {openDelete && (
+        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };

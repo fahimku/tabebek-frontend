@@ -127,7 +127,7 @@ const PatientAnalysisRptTable = ({ tableData, filters, loading, totalRows, handl
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
         direction="auto"
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         subHeaderAlign="right"
         subHeaderWrap

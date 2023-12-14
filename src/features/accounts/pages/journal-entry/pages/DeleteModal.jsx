@@ -1,28 +1,15 @@
-import React, { useState, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import DataTable from 'react-data-table-component';
-import { useSelector, useDispatch } from 'react-redux';
+import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
-import { IconButton, MenuItem, Typography, Grid } from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-
-import {
-  customStyles,
-  LinearIndeterminate,
-} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-
-import { MoreIcon } from 'src/services/shared/sharedStyle';
-import StatusChip from './StatusChip';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
-import DropDown from 'src/components/ui/DropDown';
+import { Grid } from '@mui/material';
 import MuiDialog from 'src/components/form/MuiDialog';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { journalDelete } from '../config/JournalApi';
+
 const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem, fetchList }) => {
   const { handleSubmit, control, setValue } = useForm();
 
@@ -72,9 +59,10 @@ const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem, f
         >
           <Grid item xs={12}>
             <MuiAutoComplete
-              label="Delete reason"
+              label="Delete Reason"
               name="delete_reason"
               placeholder="select reason"
+              isRequired={true}
               list={deleteReason}
               getOptionLabel={(option) => option?.title || ''}
               changehandler={(newValue) => {
@@ -86,7 +74,7 @@ const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem, f
               }}
               control={control}
               rules={{
-                required: false,
+                required: true,
               }}
             />
           </Grid>
@@ -104,7 +92,7 @@ const DeleteModal = ({ show, row, setShow, setOpenDelete, openDelete, setItem, f
             />
           </Grid>
           <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn text="save" />
+            <MuiSubmitBtn width="6rem" variant="contained" text="Delete" />
           </Grid>
         </Grid>
       </MuiDialog>
