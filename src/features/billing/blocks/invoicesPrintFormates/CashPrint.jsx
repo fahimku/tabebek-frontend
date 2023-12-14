@@ -168,7 +168,7 @@ export default function CashPrint({ invoice }) {
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
 
   return (
-    <Document>
+    <Document> 
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>

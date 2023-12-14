@@ -419,7 +419,7 @@ const MainRoutes = () => {
           <Route path="appointment-classes" element={<AppointmentClasses />} />
           <Route path="appointment-classes" element={<AppointmentClassesOutlet />}>
             <Route path="create" element={<AddUpdateApptClass />} />
-            <Route path="update/:id" element={<AddUpdatePatient />} />
+            <Route path="update/:id" element={<AddUpdateApptClass />} />
             <Route path="view/:id" element={<CustomerView />} />
           </Route>
         </Route>

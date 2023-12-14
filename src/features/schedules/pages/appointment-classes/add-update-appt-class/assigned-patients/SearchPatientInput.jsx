@@ -1,22 +1,28 @@
 import React, { useState, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
-import { Autocomplete, CircularProgress, TextField } from '@mui/material';
+import { Autocomplete, CircularProgress, InputAdornment, TextField } from '@mui/material';
 import { debounceFunc } from 'src/constants/helper';
 import { FindPatient } from 'src/features/billing/config/BillingApi';
+import { handlePatientJson } from '../../config/ApptClassSlice';
 
-const SearchPatientInput = ({ fetchData }) => {
+const SearchPatientInput = ({ row, index }) => {
   const dispatch = useDispatch();
-  const searchRef = useRef();
-  const { invoicePatientList } = useSelector((state) => state.BillingSlice);
-  const [search, setSearch] = useState();
-  const [searchObj, setSearchObj] = useState();
+  const searchRef = useRef('');
+
+  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
+  const [searchList, setSearchList] = useState([]);
 
   const handlePatient = (newValue) => {
     setLoading(false);
-    setSearchObj(newValue);
-    if (fetchData) fetchData(newValue?.id);
+    dispatch(
+      handlePatientJson({
+        check: 'patientData',
+        newObj: newValue,
+        index,
+      })
+    );
   };
 
   //  call debounce callback for search
@@ -32,6 +38,7 @@ const SearchPatientInput = ({ fetchData }) => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              setSearchList(data?.data);
               setLoading(false);
             }
           });
@@ -44,14 +51,13 @@ const SearchPatientInput = ({ fetchData }) => {
     <>
       <Autocomplete
         fullWidth
-        options={invoicePatientList}
+        options={searchList}
         sx={{
           fieldset: {
             border: 'none',
           },
         }}
         getOptionLabel={(option) => option?.name || ''}
-        // getOptionDisabled={getOptionDisabled}
         isOptionEqualToValue={(option, value) => option.id === value.id}
         loading={loading}
         inputValue={search || ''}
@@ -59,43 +65,30 @@ const SearchPatientInput = ({ fetchData }) => {
           searchRef.current = value;
           setSearch(value);
         }}
-        value={searchObj}
+        value={row?.patientData}
         onChange={(_, data) => handlePatient(data)}
-        handleKeyDown={(e) => handlePatientSearch(e)}
-        renderInput={(params) => (
-          <TextField
-            {...params}
-            variant="outlined"
-            size="small"
-            placeholder="search patient by name/ MRN/ Phone/ ID"
-            // error={formik.touched.rows?.[index]?.account && Boolean(formik.errors.rows?.[index]?.account)}
-          />
-        )}
+        renderInput={(params) => {
+          params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
+          params.InputProps.endAdornment = (
+            <>
+              <InputAdornment position="end">
+                {loading && <CircularProgress color="inherit" size={20} />}
+              </InputAdornment>
+              {params.InputProps.endAdornment}
+            </>
+          );
+          return (
+            <TextField
+              {...params}
+              variant="outlined"
+              size="small"
+              placeholder="search patient by name/ MRN/ Phone/ ID"
+            />
+          );
+        }}
       />
     </>
   );
 };
 
 export default SearchPatientInput;
-
-{
-  /* <MuiAutoComplete
-  innerRef={searchRef}
-  name="patient_id"
-  label=""
-  placeholder="search patient by name/ MRN/ Phone/ ID"
-  loading={loading}
-  list={invoicePatientList}
-  isOptionEqualToValue={(option, value) => option.id === value.id}
-  getOptionLabel={(option) => option?.name || ''}
-  inputValue={search}
-  onInputChange={(newValue) => {
-    searchRef.current = newValue;
-    setSearch(newValue);
-  }}
-  handleKeyDown={(e) => handlePatientSearch(e)}
-  value={searchObj}
-  changehandler={(newValue) => handlePatient(newValue)}
-  endIcon={loading && <CircularProgress color="inherit" size={20} />}
-/> */
-}

@@ -303,7 +303,7 @@ export default function MiniDrawer() {
             {moduleName}
           </Typography> */}
 
-          {/* <Search>
+          <Search>
             <MuiAutoComplete
               name="search_id"
               label=""
@@ -364,7 +364,7 @@ export default function MiniDrawer() {
                 );
               }}
             />
-            </Search> */}
+          </Search>
           {/* <SearchIconWrapper>
               <SearchIcon />
             </SearchIconWrapper>

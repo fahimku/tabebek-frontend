@@ -5,28 +5,71 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import { getDateFormate } from 'src/constants/helper';
+import ApptClassTableAction from './ApptClassTableAction';
 
-const ApptClassTable = (tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange) => {
+const ApptClassTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const tableColums = [
     {
-      name: 'Invoice No.',
-      sortable: true,
+      name: 'Name',
+      sortable: false,
       omit: false,
-      // selector: (row) => row?.invoice_number || '-',
+      selector: (row) => row?.name || '-',
+    },
+    {
+      name: 'Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.code || '-',
+    },
+    {
+      name: 'Patient Count',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_count || '-',
+    },
+    {
+      name: 'Service Count',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.session_count || '-',
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      selector: (row) => {
+        var date1 = row?.start_date ? getDateFormate(new Date(row?.start_date)) : '';
+        var date2 = row?.end_date ? getDateFormate(new Date(row?.end_date)) : '';
+        return `${date1 || ''} - ${date2 || ''}` || '-';
+      },
+    },
+    {
+      name: 'Time',
+      sortable: false,
+      omit: false,
+      selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}` || '-',
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.start_time || 'Active',
     },
     {
       name: 'Action',
-      // cell: (row) => 'sdfasdf,',
+      cell: (row) => <ApptClassTableAction row={row} />,
       allowOverflow: true,
       button: true,
     },
   ];
+
   return (
     <>
       <DataTable
-        // title={filters}
+        title={filters}
         columns={tableColums}
-        data={[1,2,3]}
+        data={tableData}
         pagination
         paginationServer
         paginationTotalRows={totalRows}

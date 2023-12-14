@@ -32,13 +32,14 @@ const AddUpdateConsentForm = ({ setMove }) => {
       arabic_content: '',
     },
   });
+  console.log(singleConsentData);
 
   const [error, setError] = useState(false);
 
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    if (id || singleConsentData?.id) {
+    if (singleConsentData?.id || id) {
       dispatch(SingleConsentForm(id))
         .unwrap()
         .then(({ data: { data } }) => {
@@ -66,7 +67,7 @@ const AddUpdateConsentForm = ({ setMove }) => {
     };
     if (watch('english_content') !== '' && watch('arabic_content') !== '') {
       setError(false);
-      if (id) {
+      if (singleConsentData?.id || id) {
         dispatch(UpdateConsentForm(body))
           .unwrap()
           .then(({ data }) => {

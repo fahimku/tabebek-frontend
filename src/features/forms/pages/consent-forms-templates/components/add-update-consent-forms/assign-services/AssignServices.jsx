@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import ConsentServicesForm from './AssignServicesForm';
 import { Box, Grid } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,8 +17,8 @@ const AssignServices = () => {
   useEffect(() => {
     if (dataRef.current) return;
     dataRef.current = true;
-    if (id) {
-      dispatch(ViewConsentServices(id));
+    if (singleConsentData?.id || id) {
+      dispatch(ViewConsentServices(singleConsentData?.id || id));
     }
   }, []);
 

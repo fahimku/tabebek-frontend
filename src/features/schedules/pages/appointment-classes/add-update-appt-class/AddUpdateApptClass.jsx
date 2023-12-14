@@ -7,17 +7,15 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
 import GoBack from 'src/components/ui/GoBack';
-import AddIcon from '@mui/icons-material/Add';
 import { HeadTitle, TitleWrapper, boxWrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import AssignPatientSideModal from '../components/assign-patient-side-modal';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { GetClassDocs, GetClassSpeciality } from '../config/ApptClassApi';
+import { AddApptClass, GetClassDocs, GetClassSpeciality, UpdateApptClass } from '../config/ApptClassApi';
 import { handleSubSpList } from '../config/ApptClassSlice';
 import { getDateFormate, getToday } from 'src/constants/helper';
-import AssignServicesSideModal from '../components/assign-services-side-modal';
-import AssignedPatients from './assigned-patients';
+import AssignedPatients from './assigned-patients/AssignedPatients';
+import AssignedGlobalServices from './assigned-global-services/AssignedGlobalServices';
 
 const AddUpdateApptClass = () => {
   const dispatch = useDispatch();
@@ -39,12 +37,56 @@ const AddUpdateApptClass = () => {
       staff_id: '',
     },
   });
-  console.log(apptClassSubSpList);
+  // console.log(apptClassSubSpList);
 
   const [selectedStaff, setSelectedStaff] = useState([]);
 
   const handleAddAppClass = (data) => {
-    console.log(data);
+    const body = {
+      id,
+      obj: {
+        name: data?.name,
+        other_name: data?.other_name,
+        patient_count: data?.patient_count,
+        session_count: data?.session_count,
+        start_date: data?.start_date,
+        end_date: data?.end_date,
+        start_time: data?.start_time,
+        end_time: data?.end_time,
+        staff_id: data?.staff_id || '',
+        speciality_id: data?.speciality_id?.id || '',
+        sub_speciality_id: data?.sub_speciality_id?.id || '',
+        patients: [21227, 20182, 19907, 19794, 22165],
+        services: [
+          {
+            id: 115,
+            patient_id: '21227,20182, 19907,19794, 22165',
+            type: 'global',
+          },
+          {
+            id: 120,
+            patient_id: '21227,20182',
+            type: 'individual',
+          },
+        ],
+      },
+    };
+
+    if (id) {
+      dispatch(UpdateApptClass(body))
+        ?.unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+          }
+        });
+    } else {
+      dispatch(AddApptClass(body?.obj))
+        ?.unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+          }
+        });
+    }
   };
 
   return (
@@ -60,7 +102,7 @@ const AddUpdateApptClass = () => {
           <Grid item xs={12}>
             <TitleWrapper>
               <HeadTitle>
-                <GoBack to="/accounts" />
+                <GoBack to="/appointment-classes" />
                 {id ? t('Update Class') : t('Add Class')}
               </HeadTitle>
             </TitleWrapper>
@@ -241,13 +283,20 @@ const AddUpdateApptClass = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <AssignedPatients />
+            <TitleWrapper>
+              <HeadTitle>Assigned Patients:</HeadTitle>
+            </TitleWrapper>
           </Grid>
-          {/* <Grid item xs={12}>
-            <AssignServicesSideModal />
-          </Grid> */}
+          <AssignedPatients addPatientCount={watch('patient_count')} />
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>Assigned Global Services:</HeadTitle>
+            </TitleWrapper>
+          </Grid>
+          <AssignedGlobalServices />
           <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn text="Save" variant="contained" />
+            <MuiSubmitBtn variant="outlined" type="button" text="Cancel" />
+            <MuiSubmitBtn variant="contained" text="Save" />
           </Grid>
         </Grid>
       </Box>
