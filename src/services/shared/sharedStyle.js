@@ -17,6 +17,7 @@ import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import { alpha, styled } from '@mui/material/styles';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Link } from 'react-router-dom';
+import DataTable from 'react-data-table-component';
 
 // simple
 export const SvgIconStyle = {
@@ -435,3 +436,51 @@ export const backIconStyle = {
     marginRight: '5px',
   },
 };
+
+export const StyledDataTable = styled(DataTable)`
+  && {
+    .rdt_Table {
+      border: 0.5px solid #eee;
+      border-radius: 5px;
+    }
+    .gUHoGv {
+      border-radius: 5px;
+    }
+
+    .rdt_TableHeader {
+      // border: 0.5px solid #eee;
+      // background-color: #f4f6f8;
+      // font-size: 14px;
+      // fontweight: 600;
+      // color: #000;
+    }
+    .rdt_TableHeadRow {
+      border-bottom: 0.5px solid #eee;
+      border-radius: 5px 5px 0 0;
+      background-color: #f4f6f8;
+      font-size: 14px;
+      font-weight: 600;
+      color: #000;
+    }
+
+    .rdt_TableRow {
+      // border-left: 1px solid #eee;
+      border-bottom: 0.5px solid #eee;
+    }
+
+    .rdt_TableCell {
+      border-right: 0.5px solid #eee;
+      //   padding: 5px;
+    }
+
+    .rdt_TableRow:last-child .rdt_TableCell {
+      border-bottom: none;
+      // border-right: none;
+    }
+
+    .rdt_TableRow:last-child {
+      border-bottom: none;
+      border-radius: 0 0 5px 5px;
+    }
+  }
+`;

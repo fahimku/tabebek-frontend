@@ -1,5 +1,14 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
+import apiInstance from 'src/config/AxiosInstance';
+
+export const GetApptClasses = createAsyncThunk(
+  'apptClass/GetApptClasses',
+  async (body) =>
+    await AsyncInstance.post(`appointment-class`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 export const GetClassSpeciality = createAsyncThunk(
   'apptClass/GetClassSpeciality',
@@ -17,6 +26,36 @@ export const GetClassDocs = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-//   sub_speciality_id: watch('sub_specialty_id')?.id,
-//   appointment_date: getDateFormate(new Date(row?.date)),
-//   practitioner_id: newValue?.id,
+export const AddApptClass = createAsyncThunk(
+  'apptClass/AddApptClass',
+  async (body) =>
+    await AsyncInstance.post(`add-appointment-class`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const UpdateApptClass = createAsyncThunk(
+  'apptClass/UpdateApptClass',
+  async (body) =>
+    await AsyncInstance.post(`update-appointment-class/${body?.id}`, body?.obj)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const ViewApptClass = createAsyncThunk(
+  'apptClass/ViewApptClass',
+  async (id) =>
+    await apiInstance
+      .get(`view-appointment-class/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const DeleteApptClass = createAsyncThunk(
+  'apptClass/DeleteApptClass',
+  async (id) =>
+    await apiInstance
+      .get(`delete-appointment-class/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);

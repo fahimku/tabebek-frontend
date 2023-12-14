@@ -8,23 +8,78 @@ const ApptClassSlice = createSlice({
     apptClassSpList: [],
     apptClassSubSpList: [],
     apptClassDoctorList: [],
+    assignPatientJson: [
+      {
+        patientData: null,
+        serviceData: [],
+      },
+    ],
+    globalServiceList: [],
+    apptClassesList: [],
+    apptSingleObj: null,
   },
   reducers: {
-    handleBulkData: (state, { payload }) => {
-      //   if (payload?.check === 'sp') {
-      //     state.bulkSubSpecialityList = payload?.data?.sub_specialities;
-      //   }
+    handleSubSpList: (state, { payload }) => {
+      state.apptClassSubSpList = payload;
+    },
+    handlePatientJson: (state, { payload }) => {
+      var arr = [...state.assignPatientJson];
+      if (payload.check === 'addPatient') {
+        arr.push({
+          patientData: null,
+          serviceData: [],
+        });
+        state.assignPatientJson = arr;
+      } else if (payload.check === 'patientData') {
+        arr[payload.index].patientData = payload.newObj;
+        state.assignPatientJson = arr;
+      } else if (payload.check === 'patientDelete') {
+        const filterArr = arr?.filter((_, index) => index !== payload?.pIndex);
+        state.assignPatientJson = filterArr;
+      } else if (payload.check === 'addService') {
+        const findIndex = arr.findIndex((i) => i?.patientData?.id === payload?.pId);
+        arr[findIndex].serviceData.push({});
+        state.assignPatientJson = arr;
+      } else if (payload.check === 'serviceData') {
+        arr[payload.index].serviceData = payload.newObj;
+        state.assignPatientJson = arr;
+      } else if (payload.check === 'serviceDelete') {
+        const findIndex = arr.findIndex((i) => i?.patientData?.id === payload?.pId);
+        const filterArr = arr[findIndex].serviceData?.filter((_, index) => index !== payload?.sIndex);
+        arr[findIndex].serviceData = filterArr;
+        state.assignPatientJson = arr;
+      }
+    },
+    handleGlobalServices: (state, { payload }) => {
+      var gArr = [...state.globalServiceList];
+      if (payload.check === 'addService') {
+        gArr.push({});
+        state.globalServiceList = gArr;
+      } else if (payload.check === 'serviceData') {
+        gArr[payload.index] = payload.newObj;
+        state.globalServiceList = gArr;
+      } else if (payload.check === 'serviceDelete') {
+        const filterArr = gArr?.filter((_, index) => index !== payload?.sIndex);
+        state.globalServiceList = filterArr;
+      }
+    },
+    handleAppClasslist: (state, { payload }) => {
+      var cArr = [...state.apptClassesList];
+      if (payload.check === 'delete') {
+        const filterArr = cArr?.filter((i) => i?.id !== payload?.id);
+        state.apptClassesList = filterArr;
+      }
     },
   },
   extraReducers: {
+    ['apptClass/GetApptClasses/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptClassesList = data?.data;
+      }
+    },
     ['apptClass/GetClassSpeciality/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptClassSpList = data?.data;
-        var arr1 = [];
-        data?.data?.map((item) => {
-          arr1.push(item?.sub_specialities);
-        });
-        state.apptClassSubSpList = arr1;
       }
     },
     ['apptClass/GetClassDocs/fulfilled']: (state, { payload: { data, status } }) => {
@@ -32,9 +87,29 @@ const ApptClassSlice = createSlice({
         state.apptClassDoctorList = data?.data;
       }
     },
+    ['apptClass/AddApptClass/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptClass/UpdateApptClass/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptClass/ViewApptClass/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptSingleObj = data?.data;
+      }
+    },
+    ['apptClass/DeleteApptClass/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 
-export const { handleBulkData } = ApptClassSlice.actions;
+export const { handleSubSpList, handlePatientJson, handleGlobalServices, handleAppClasslist } = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;

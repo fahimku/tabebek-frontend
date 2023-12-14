@@ -1,0 +1,94 @@
+import React, { useState, useRef } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { t } from 'i18next';
+import { Autocomplete, CircularProgress, InputAdornment, TextField } from '@mui/material';
+import { debounceFunc } from 'src/constants/helper';
+import { FindPatient } from 'src/features/billing/config/BillingApi';
+import { handlePatientJson } from '../../config/ApptClassSlice';
+
+const SearchPatientInput = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const searchRef = useRef('');
+
+  const [search, setSearch] = useState('');
+  const [loading, setLoading] = useState(false);
+  const [searchList, setSearchList] = useState([]);
+
+  const handlePatient = (newValue) => {
+    setLoading(false);
+    dispatch(
+      handlePatientJson({
+        check: 'patientData',
+        newObj: newValue,
+        index,
+      })
+    );
+  };
+
+  //  call debounce callback for search
+  const handlePatientSearch = React.useCallback(
+    debounceFunc(() => {
+      if (searchRef.current) {
+        setLoading(true);
+        return dispatch(
+          FindPatient({
+            search: searchRef.current,
+          })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setSearchList(data?.data);
+              setLoading(false);
+            }
+          });
+      }
+    }, 1000),
+    []
+  );
+
+  return (
+    <>
+      <Autocomplete
+        fullWidth
+        options={searchList}
+        sx={{
+          fieldset: {
+            border: 'none',
+          },
+        }}
+        getOptionLabel={(option) => option?.name || ''}
+        isOptionEqualToValue={(option, value) => option.id === value.id}
+        loading={loading}
+        inputValue={search || ''}
+        onInputChange={(_, value) => {
+          searchRef.current = value;
+          setSearch(value);
+        }}
+        value={row?.patientData}
+        onChange={(_, data) => handlePatient(data)}
+        renderInput={(params) => {
+          params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
+          params.InputProps.endAdornment = (
+            <>
+              <InputAdornment position="end">
+                {loading && <CircularProgress color="inherit" size={20} />}
+              </InputAdornment>
+              {params.InputProps.endAdornment}
+            </>
+          );
+          return (
+            <TextField
+              {...params}
+              variant="outlined"
+              size="small"
+              placeholder="search patient by name/ MRN/ Phone/ ID"
+            />
+          );
+        }}
+      />
+    </>
+  );
+};
+
+export default SearchPatientInput;

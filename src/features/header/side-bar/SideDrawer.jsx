@@ -364,7 +364,8 @@ export default function MiniDrawer() {
                 );
               }}
             />
-            {/* <SearchIconWrapper>
+          </Search>
+          {/* <SearchIconWrapper>
               <SearchIcon />
             </SearchIconWrapper>
             <StyledInputBase
@@ -373,7 +374,6 @@ export default function MiniDrawer() {
               value={search}
               onChange={(e) => setSearch(e.target.value)}
             /> */}
-          </Search>
           <Box sx={{ flexGrow: 1 }} />
 
           <Stack

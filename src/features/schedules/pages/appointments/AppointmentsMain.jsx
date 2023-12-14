@@ -58,15 +58,14 @@ const AppointmentsMain = () => {
           .unwrap()
           .then(({ data }) => {
             const doctList = data?.data;
-            dispatch(
-              AptInfo({
-                date: getDateFormate(getToday()),
-                day_count: aptFilters?.day_count,
-                speciality_id: spList[0]?.id || '',
-                sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
-                staff_id: [],
-              })
-            );
+            const filterObj = {
+              date: getDateFormate(getToday()),
+              day_count: aptFilters?.day_count,
+              speciality_id: spList[0]?.id || '',
+              sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+              staff_id: [],
+            };
+            dispatch(AptInfo(filterObj));
             dispatch(
               handleAptData({
                 check: '1',
@@ -79,7 +78,7 @@ const AppointmentsMain = () => {
               })
             );
             if (state?.isApptFromPatient) {
-              handleCreateAppointment();
+              handleCreateAppointment(filterObj);
             }
             if (state?.isApptFromPatientEdit) {
               handleEditAppointment(doctList);
@@ -89,23 +88,24 @@ const AppointmentsMain = () => {
       });
   }, []);
 
-  const handleCreateAppointment = () => {
+  const handleCreateAppointment = (filterObj) => {
     dispatch(
       handleAppointmentData({
         check: 'spec',
-        value: aptFilters?.speciality_id,
+        value: filterObj?.speciality_id,
       })
     );
+
     dispatch(
       handleAppointmentData({
         check: 'subspec',
-        value: aptFilters?.sub_speciality_id,
+        value: filterObj?.sub_speciality_id,
       })
     );
     dispatch(
       GetCreateAptStaff({
-        sub_speciality_id: aptFilters?.sub_speciality_id || '',
-        appointment_date: getDateFormate(new Date(aptFilters?.date)),
+        sub_speciality_id: filterObj?.sub_speciality_id || '',
+        appointment_date: filterObj?.date,
       })
     )
       .unwrap()
@@ -159,13 +159,13 @@ const AppointmentsMain = () => {
         dispatch(
           handleAppointmentData({
             check: 'spec',
-            value: aptFilters?.speciality_id,
+            value: data?.speciality_id,
           })
         );
         dispatch(
           handleAppointmentData({
             check: 'subspec',
-            value: aptFilters?.sub_speciality_id,
+            value: data?.sub_speciality_id?.id,
           })
         );
 

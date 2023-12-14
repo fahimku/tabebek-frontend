@@ -66,8 +66,9 @@ const ConsentFormsSlice = createSlice({
     },
   },
   extraReducers: {
-    ['consentforms/CreateConsentForm/fulfilled']: (_, { payload: { status, data } }) => {
+    ['consentforms/CreateConsentForm/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
+        state.singleConsentData = data?.data;
         toast.success(data?.message);
       }
     },
