@@ -112,14 +112,12 @@ const ConsentSignatureForm = () => {
 
   const handleSignSubmit = (data) => {
     const body = {
-      id: hash?.slice(1),
-      obj: {
-        content: null,
-        sign_relation: data?.sign_relation,
-        sign_name: data?.sign_name,
-        sign_mrn: data?.sign_mrn,
-        signature: data?.consentSign,
-      },
+      content: null,
+      sign_relation: data?.sign_relation,
+      sign_name: data?.sign_name,
+      sign_mrn: data?.sign_mrn,
+      signature: data?.consentSign,
+      key: hash?.slice(1),
     };
     dispatch(SaveSignatureConsent(body))
       .unwrap()

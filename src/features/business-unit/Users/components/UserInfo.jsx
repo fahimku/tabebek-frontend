@@ -244,8 +244,8 @@ const UserInfo = ({ newtStep }) => {
                 name="country_id"
                 isRequired={true}
                 list={country_list}
+                isOptionEqualToValue={(option, value) => option.label === value.label}
                 getOptionLabel={(option) => option.label || ''}
-                isOptionEqualToValue={(option, value) => option.title === value.title}
                 control={control}
                 rules={{
                   required: true,

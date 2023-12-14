@@ -17,13 +17,11 @@ const SendMailForm = ({ hashId, send_link }) => {
 
   const handleSubmitMail = (data) => {
     const body = {
-      id: hashId,
-      obj: {
-        type: 'Email',
-        email: data?.send_mail,
-        link: send_link,
-        phone_number: '',
-      },
+      type: 'Email',
+      email: data?.send_mail,
+      link: send_link,
+      phone_number: '',
+      key: hashId,
     };
     dispatch(SendConsentMailSms(body))
       .unwrap()

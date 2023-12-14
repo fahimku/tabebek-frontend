@@ -270,6 +270,12 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
     var newSeconds = totalSeconds + durationSeconds;
     var newtime = toHoursAndMinutes(newSeconds);
     setValue('end_time', newtime);
+    dispatch(
+      handleBulkTimeList({
+        doctor: watch('staff_id'),
+        duration: newValue,
+      })
+    );
   };
 
   const handleStartTime = (newValue) => {
@@ -493,7 +499,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                   );
                   setValue('duration', singleBulkData?.service_duration);
                   setValue('patient_mrn', singleBulkData?.patient_information?.patient_mrn);
-                  setValue('patient_type', singleBulkData?.invoice_type);
+                  setValue('patient_type', isInvoiceType(singleBulkData?.invoice_type));
 
                   setValue('visit_type', singleBulkData?.appointment_information?.visit_type);
                   setValue('service_type', singleBulkData?.appointment_information?.service_type);
@@ -713,6 +719,14 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
             <MuiSelect
               name="session_per_day"
               label={t('# Sessions Per Day')}
+              changeHandler={(newValue) => {
+                dispatch(
+                  handleBulkTimeList({
+                    doctor: watch('staff_id'),
+                    duration: Number(watch('duration')) * Number(newValue),
+                  })
+                );
+              }}
               control={control}
               rules={{
                 required: true,
