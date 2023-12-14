@@ -33,13 +33,6 @@ const LogsComponent = ({ data }) => {
         data?.entry_log &&
         data?.entry_log.length > 0 &&
         data?.entry_log?.map((item) => {
-          // const userName = `${item?.user_information?.name}: `;
-          // const msg = item?.message ? `${item?.message}, ` : '';
-          // const isComment = item?.comment ? `${item?.comment} ` : '';
-          // const logDate = `${getDateFormate(new Date(item?.process_date))}, `;
-          // const logTime = `${new Date(item?.process_date).toLocaleTimeString()}.`;
-          // const logString = `${userName} ${msg} ${logDate} ${logTime}`;
-          console.log('item', item);
           return (
             <TimelineItem key={item?.id}>
               <TimelineSeparator>

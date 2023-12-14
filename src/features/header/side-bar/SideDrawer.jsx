@@ -511,11 +511,11 @@ export default function MiniDrawer() {
             </ListItem>
           </PermissionsGate> */}
 
-          {/* <PermissionsGate access={inventory?.view}>
+          <PermissionsGate access={inventory?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <AccountCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
-          </PermissionsGate> */}
+          </PermissionsGate>
 
           <PermissionsGate access={inventory?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
