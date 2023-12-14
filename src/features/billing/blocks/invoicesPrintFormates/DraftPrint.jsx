@@ -165,7 +165,7 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function DraftPrint({ invoice }) {
-  // console.log(invoice);
+    // console.log(invoice);
   const invType = isInvoiceType(invoice?.invoice_type);
   const buInfo = invoice?.business_unit_information || null;
   const patientInfo = invoice?.patient_information;

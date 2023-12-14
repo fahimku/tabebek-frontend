@@ -84,7 +84,6 @@ export default function AddEditJournal({ isAdd }) {
         (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
       );
   }, [logedinBusinessunitList]);
-
   return (
     <Box>
       <Box marginBottom={4}>
@@ -105,6 +104,7 @@ export default function AddEditJournal({ isAdd }) {
           <Grid container marginTop spacing={2}>
             <Grid item xs={12}>
               <CustomSwitch
+                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                 labelJSX={<Box mb={0.75}>Edit date and time? </Box>}
                 value={formik.values.hasDateAccess}
                 onChange={() => {
@@ -116,7 +116,9 @@ export default function AddEditJournal({ isAdd }) {
             <Grid item xs={12} md={4}>
               <LocalizationProvider dateAdapter={AdapterDateFns}>
                 <DesktopDatePicker
-                  disabled={!formik.values.hasDateAccess}
+                  disabled={
+                    !formik.values.hasDateAccess || (editJournalData && editJournalData?.entry_status === 'Approved')
+                  }
                   label={t('Date')}
                   name="create_date"
                   inputFormat="dd-MM-yyyy"
@@ -148,7 +150,9 @@ export default function AddEditJournal({ isAdd }) {
               <TextField
                 label="Time"
                 type="time"
-                disabled={!formik.values.hasDateAccess}
+                disabled={
+                  !formik.values.hasDateAccess || (editJournalData && editJournalData?.entry_status === 'Approved')
+                }
                 variant="outlined"
                 fullWidth
                 size="small"
@@ -161,6 +165,7 @@ export default function AddEditJournal({ isAdd }) {
             </Grid>
             <Grid item xs={12} md={4}>
               <Autocomplete
+                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                 id="business_unit_id"
                 name="business_unit_id"
                 size={'small'}
@@ -175,6 +180,7 @@ export default function AddEditJournal({ isAdd }) {
                 renderInput={(params) => (
                   <TextField
                     {...params}
+                    disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                     label="Business Unit"
                     variant="outlined"
                     InputLabelProps={{
@@ -192,6 +198,7 @@ export default function AddEditJournal({ isAdd }) {
                   shrink: true,
                 }}
                 size={'small'}
+                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                 fullWidth
                 value={formik.values.reference_number}
                 id="reference_number"
@@ -228,6 +235,7 @@ export default function AddEditJournal({ isAdd }) {
                 label={'Remark'}
                 variant="outlined"
                 value={formik.values.remark}
+                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                 InputLabelProps={{
                   shrink: true,
                 }}

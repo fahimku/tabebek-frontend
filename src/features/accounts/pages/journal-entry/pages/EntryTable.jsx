@@ -302,7 +302,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             rows.push(row);
           }
         }
-        // console.log('roewdfded', rows);
         formik.setFieldValue('rows', rows);
 
         const getParties = new Set(partyTypes);
@@ -369,7 +368,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
 
     formik.setFieldValue('rows', rows);
   };
-  console.log('formik', formik);
   return (
     <>
       <form onSubmit={formik.handleSubmit} style={{ marginTop: '1rem' }}>
@@ -477,6 +475,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                     >
                                       <Autocomplete
                                         options={accountsList}
+                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                         sx={{
                                           fieldset: {
                                             border: 'none',
@@ -493,6 +492,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                             {...params}
                                             variant="outlined"
                                             size="small"
+                                            disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                             error={
                                               formik.touched.rows?.[index]?.account &&
                                               Boolean(formik.errors.rows?.[index]?.account)
@@ -516,6 +516,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                     >
                                       <TextField
                                         name={`rows[${index}].debit`}
+                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                         sx={{
                                           direction: 'rtl',
                                           fieldset: {
@@ -557,6 +558,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                     >
                                       <TextField
                                         name={`rows[${index}].credit`}
+                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                         variant="outlined"
                                         fullWidth
                                         size="small"
@@ -599,6 +601,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                         name={`rows[${index}].description`}
                                         variant="outlined"
                                         fullWidth
+                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                         size="small"
                                         sx={{
                                           fieldset: {
@@ -635,6 +638,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
+                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                           error={
                                             formik.touched.rows?.[index]?.partyType &&
                                             Boolean(formik.errors.rows?.[index]?.partyType)
@@ -679,6 +683,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
+                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                           options={
                                             (formik?.values?.rows[index]?.partyType &&
                                               parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
@@ -692,7 +697,12 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                             setIsDraft(true);
                                           }}
                                           renderInput={(params) => (
-                                            <TextField {...params} variant="outlined" size="small" />
+                                            <TextField
+                                              disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                              {...params}
+                                              variant="outlined"
+                                              size="small"
+                                            />
                                           )}
                                         />
                                       </TableCell>
@@ -707,6 +717,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                       }}
                                     >
                                       <Autocomplete
+                                        disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                         sx={{
                                           fieldset: {
                                             border: 'none',
@@ -721,6 +732,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                         }}
                                         renderInput={(params) => (
                                           <TextField
+                                            disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                             {...params}
                                             variant="outlined"
                                             size="small"
@@ -748,6 +760,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
+                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                           error={
                                             formik.touched.rows?.[index]?.dimensionType &&
                                             Boolean(formik.errors.rows?.[index]?.dimensionType)
@@ -799,6 +812,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
+                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                           options={
                                             (formik.values.rows[index].dimensionType &&
                                               dimensions[formik.values.rows[index].dimensionType.toLowerCase()]) ||
@@ -814,6 +828,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                           }}
                                           renderInput={(params) => (
                                             <TextField
+                                              disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                               {...params}
                                               variant="outlined"
                                               size="small"
@@ -829,7 +844,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                   )}
                                   <TableCell style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}>
                                     <IconButton
-                                      disabled={formik.values.rows && formik.values.rows?.length === 1}
+                                      disabled={
+                                        (formik.values.rows && formik.values.rows?.length === 2) ||
+                                        (editJournalData && editJournalData?.entry_status === 'Approved')
+                                      }
                                       onClick={() => handleRemoveRow(index)}
                                     >
                                       <DeleteIcon fontSize="small" />
@@ -852,6 +870,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
         </Paper>
         <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
           <Button
+            disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
             type="button"
             variant="outlined"
             color="primary"
@@ -907,67 +926,70 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
               <Typography>Comments & Logs</Typography>
             </AccordionSummary>
             <AccordionDetails>
-              <Box mt={4}>
-                <TextField
-                  name={'comment'}
-                  label="Add Comment"
-                  variant="outlined"
-                  fullWidth
-                  size="small"
-                  type="text"
-                  multiline
-                  rows={3}
-                  InputLabelProps={{
-                    shrink: true,
-                  }}
-                  value={formik.values.comment}
-                  onChange={formik.handleChange}
-                />
-              </Box>
+              {isAdd || editJournalData?.entry_status !== 'Approved' ? (
+                <Box mt={4}>
+                  <TextField
+                    name={'comment'}
+                    label="Add Comment"
+                    variant="outlined"
+                    fullWidth
+                    size="small"
+                    type="text"
+                    multiline
+                    rows={3}
+                    InputLabelProps={{
+                      shrink: true,
+                    }}
+                    value={formik.values.comment}
+                    onChange={formik.handleChange}
+                  />
+                </Box>
+              ) : null}
               <Box sx={{ mt: 2 }}>
                 <LogsComponent data={editJournalData} />
               </Box>
             </AccordionDetails>
           </Accordion>
         </Box>
-        <Box width={'100%'} display={'flex'}>
-          <Button
-            // type="submit"
-            onClick={() => {
-              navigate('/accounts/journal-entry/');
-            }}
-            variant="outlined"
-            color="primary"
-            sx={{ mt: '2rem', ml: 'auto', textTransform: 'none' }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            onClick={() => {
-              setIsClosePage(true);
-              formikMain.submitForm();
-            }}
-            variant="contained"
-            color="primary"
-            sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
-          >
-            {isAdd ? 'Save and Close' : isDraft ? 'Save Entry' : 'Approve Entry'}
-          </Button>
-          {isAdd && (
+        {editJournalData && editJournalData?.entry_status !== 'Approved' && (
+          <Box width={'100%'} display={'flex'}>
+            <Button
+              onClick={() => {
+                navigate('/accounts/journal-entry/');
+              }}
+              variant="outlined"
+              color="primary"
+              sx={{ mt: '2rem', ml: 'auto', textTransform: 'none' }}
+            >
+              Cancel
+            </Button>
             <Button
               type="submit"
               onClick={() => {
+                setIsClosePage(true);
                 formikMain.submitForm();
               }}
               variant="contained"
               color="primary"
               sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
             >
-              {'Save as Draft'}
+              {isAdd ? 'Save and Close' : isDraft ? 'Save Entry' : 'Approve Entry'}
             </Button>
-          )}
-        </Box>
+            {isAdd && (
+              <Button
+                type="submit"
+                onClick={() => {
+                  formikMain.submitForm();
+                }}
+                variant="contained"
+                color="primary"
+                sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
+              >
+                {'Save as Draft'}
+              </Button>
+            )}
+          </Box>
+        )}
       </form>
 
       {/* column hide show dialog is here */}
