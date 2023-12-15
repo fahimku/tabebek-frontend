@@ -286,6 +286,7 @@ const AddUpdateCalendar = ({ setFormShow, actionId, setActionId }) => {
               label={t('start_date')}
               name="start_date"
               inputFormat="dd-MM-yyyy"
+              views={['year', 'month', 'day']}
               maxDate={end_date}
               // minDate={end_date}
               value={start_date}
@@ -302,6 +303,7 @@ const AddUpdateCalendar = ({ setFormShow, actionId, setActionId }) => {
               name="end_date"
               // disablePast
               inputFormat="dd-MM-yyyy"
+              views={['year', 'month', 'day']}
               disabled={start_date ? false : true}
               // maxDate={endMax}
               minDate={start_date}

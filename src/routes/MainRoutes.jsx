@@ -180,6 +180,7 @@ import AppointmentClassesOutlet from 'src/outlet/AppointmentClassesOutlet';
 import AppointmentClasses from 'src/pages/AppointmentClasses';
 import Categories from 'src/features/Inventory/pages/categories';
 import UniteTypeMain from 'src/features/Inventory/pages/unite-type';
+import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -421,7 +422,7 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           <Route path="appointment-classes" element={<AppointmentClasses />} />
           <Route path="appointment-classes" element={<AppointmentClassesOutlet />}>
-            <Route path="create" element={<AddUpdatePatient />} />
+            <Route path="create" element={<AddUpdateApptClass />} />
             <Route path="update/:id" element={<AddUpdatePatient />} />
             <Route path="view/:id" element={<CustomerView />} />
           </Route>
