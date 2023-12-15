@@ -4,79 +4,78 @@ import apiInstance from 'src/config/AxiosInstance';
 
 // services Main
 
-export const GetCategories = createAsyncThunk('ProductCategories/GetCategories', async (body) => {
-  let result = await apiInstance
-    .post(`pharmacy-inventory-category`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
+export const getInventoryCategory = createAsyncThunk(
+  'inventory/category',
+  async (body) =>
+    await apiInstance
+      .post(`inventory-category`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 
-  return result;
-});
+export const inventoryGenerateCode = createAsyncThunk(
+  'inventory/parentCategory',
+  async () =>
+    await AsyncInstance.get(`/code-generate/inventory_category_code`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
+export const getInventoryParentCategories = createAsyncThunk(
+  'inventory/parentCategory',
+  async () =>
+    await AsyncInstance.get(`inventory-parent-category`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 
-export const GetParientCategories = createAsyncThunk('ProductCategories/GetParientCategories', async () => {
-  let result = await AsyncInstance.get(`pharmacy-inventory-parent-category`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
+export const addInventoryCategory = createAsyncThunk(
+  'inventory/addCategory',
+  async (body) =>
+    await apiInstance
+      .post(`inventory-category-add`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 
-  return result;
-});
+export const updateInventoryCategory = createAsyncThunk(
+  'inventory/updateCategory',
+  async ({ id, ...body }) =>
+    await apiInstance
+      .post(`inventory-category-update/${id}`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        console.log('come here');
+        return error.response;
+      })
+);
 
-export const AddCategory = createAsyncThunk('ProductCategories/AddCategory', async (body) => {
-  let result = await apiInstance
-    .post(`pharmacy-inventory-category-add`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const UpdateCategory = createAsyncThunk('ProductCategories/UpdateCategory', async (body) => {
-  let result = await apiInstance
-    .post(`pharmacy-inventory-category-update/${body?.id}`, body?.obj)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const DeleteCategory = createAsyncThunk('ProductCategories/DeleteCategory', async (id) => {
-  let result = await apiInstance
-    .get(`pharmacy-inventory-category-delete/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const GetSingleCategory = createAsyncThunk('ProductCategories/GetSingleCategory', async (id) => {
-  let result = await apiInstance
-    .get(`pharmacy-inventory-category-view/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
+export const deleteInventoryCategory = createAsyncThunk(
+  'inventory/deleteCategory',
+  async (id) =>
+    await apiInstance
+      .get(`/inventory-category-delete/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);

@@ -1,58 +1,150 @@
-import { Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiPagination from 'src/components/form/MuiPagination';
-import MuiTable from 'src/components/ui/MuiTable';
-import NoData from 'src/components/ui/NoData';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import { DeleteCategory, GetCategories, GetParientCategories } from './configs/ProductCategoryApi';
-// import AddUpdateProductCategory from './components/AddUpdateProductCategory';
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
-// import DropDown from 'src/components/ui/DropDown';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-// import MuiModal from 'src/components/ui/MuiModal';
-import { handleCategoryList } from './configs/ProductCategorySlice';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
+import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
+import {
+  LinearIndeterminate,
+  customStyles,
+} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { editSingleCategory } from './configs/ProductCategorySlice';
+import { getInventoryCategory, deleteInventoryCategory } from './configs/ProductCategoryApi';
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import DataTable from 'react-data-table-component';
+import DropDown from 'src/components/ui/DropDown';
+import MuiModal from 'src/components/ui/MuiModal';
 import GoBack from 'src/components/ui/GoBack';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddEditCategory from './AddEditCategory';
+import SearchBar from '../../../../components/ui/SearchBar';
 
-const ProductCategoryMain = () => {
+const InventoryCategoryMain = () => {
   const dispatch = useDispatch();
-  const { categoriesList } = useSelector((state) => state.ProductCategorySlice);
-  //   console.log(categoriesList);
-
+  const { inventoryCategories, editSingleCategory: singleCategoryData } = useSelector(
+    (state) => state.InventoryCategoriesSlice
+  );
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [show, setShow] = useState(false);
-  const [menu, setMenu] = useState(null);
-  const [selectedItem, setSelectedItem] = useState(null);
-  const [actionId, setActionId] = useState('');
-  const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState('');
-
-  const body = {
-    start_point: page,
-    limit: rowsPerPage,
-  };
+  const [totalRows, setTotalRows] = useState(0);
+  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [clearedQuery, setClearedQuery] = useState(false);
 
   useEffect(() => {
-    dispatch(GetCategories(body));
+    fetchList();
   }, [page, rowsPerPage]);
 
+  const tableColumns = [
+    {
+      name: 'Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => row.code,
+    },
+    {
+      name: 'Name',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.name,
+    },
+    {
+      name: 'Description',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.description,
+    },
+    {
+      name: 'Parent',
+      sortable: false,
+      omit: false,
+      selector: (row) =>
+        (row?.parent_category_information?.code || '') + ' - ' + (row?.parent_category_information?.name || ''),
+    },
+    {
+      name: 'Action',
+      cell: (row) => <Actions {...{ row }} />,
+      allowOverflow: true,
+      button: true,
+      width: '3.5rem',
+    },
+  ];
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteCategory(actionId)).then(() => {
-        dispatch(
-          handleCategoryList({
-            id: actionId,
-          })
-        );
-        setIsConfirm(false);
-        setOpenDelete(false);
+      dispatch(deleteInventoryCategory(singleCategoryData?.id)).then(({ payload: { status } }) => {
+        if (status) {
+          fetchList();
+          dispatch(editSingleCategory(null));
+          setIsConfirm(false);
+        }
       });
     }
   }, [isConfirm]);
+
+  const Actions = ({ row }) => {
+    const [menu, setMenu] = useState(false);
+    const [openDelete, setOpenDelete] = useState(false);
+
+    return (
+      <div>
+        <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+          <MoreIcon color="primary" />
+        </IconButton>
+        {menu && (
+          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            <MenuItem
+              onClick={() => {
+                dispatch(editSingleCategory(row));
+                setMenu(null);
+                setMode('Edit');
+                setShow(true);
+              }}
+            >
+              <EditOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Edit
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                setOpenDelete(true);
+                dispatch(editSingleCategory(row));
+                setMenu(null);
+              }}
+            >
+              <DeleteOutlineOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Delete
+            </MenuItem>
+          </DropDown>
+        )}
+        {openDelete && (
+          <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+            <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+          </MuiModal>
+        )}
+      </div>
+    );
+  };
+
+  const fetchList = (query = '') => {
+    setLoading(true);
+    dispatch(
+      getInventoryCategory({
+        search: query,
+        start_point: page,
+        limit: rowsPerPage,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+          setTotalRows(data?.total_rows);
+        }
+      });
+  };
 
   return (
     <>
@@ -61,89 +153,99 @@ const ProductCategoryMain = () => {
           <TitleWrapper>
             <HeadTitle>
               <GoBack to="/products" />
-              {t('product Categories')}
+              {t('Categories')}
             </HeadTitle>
             <Wrapper>
-              <MuiSubmitBtn text={t(`new category`)} width="7rem" height="2rem" onClick={() => setShow(true)} />
+              <IconButton
+                sx={{
+                  mt: '0.5625rem',
+                  p: '.62rem',
+                  ml: '0.3125rem',
+                  ':hover': {
+                    backgroundColor: (t) => t.palette.primary.main,
+                    color: (t) => t.palette.common.white,
+                  },
+                }}
+                onClick={() => setIsShowFilter((o) => !o)}
+              >
+                <FilterAltIcon />
+              </IconButton>
+              <IconButton
+                sx={{
+                  mt: '0.5625rem',
+                  p: '.62rem',
+                  ml: '0.3125rem',
+                  ':hover': {
+                    backgroundColor: (t) => t.palette.primary.main,
+                    color: (t) => t.palette.common.white,
+                  },
+                }}
+                onClick={() => setClearedQuery(!clearedQuery)}
+              >
+                <FilterAltOffIcon />
+              </IconButton>
+              <Box mt={1}>
+                <MuiSubmitBtn
+                  text={t(`Add Category`)}
+                  width="8rem"
+                  height="2.5rem"
+                  onClick={() => {
+                    setShow(true);
+                    setMode('Add');
+                  }}
+                />
+              </Box>
             </Wrapper>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12}>
-          {categoriesList?.length !== 0 ? (
-            <>
-              <MuiTable headlist={serviceTitles}>
-                {categoriesList?.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell>{item.category_name}</TableCell>
-                    <TableCell>{item.category_discription}</TableCell>
-                    <TableCell>{item.parent_category}</TableCell>
-                    <TableCell align="center">
-                      <IconButton
-                        onClick={(event) => {
-                          setActionId(item?.id);
-                          setSelectedItem(item);
-                          setMenu(event.currentTarget);
-                        }}
-                      >
-                        <MoreHorizIcon />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </MuiTable>
-              <MuiPagination
-                page={page}
-                rowsPerPage={rowsPerPage}
-                setPage={setPage}
-                setRowsPerPage={setRowsPerPage}
-                label={t('products per page')}
-                count={categoriesList?.length}
-              />
-            </>
-          ) : (
-            <NoData value={t('categories')} />
-          )}
-        </Grid>
       </Grid>
-      {/* {show && (
-        <AddUpdateProductCategory
-          show={show}
-          close={() => setShow(false)}
-          text={selectedItem ? 'update' : 'new'}
-          selectedItem={selectedItem}
+
+      <Box display={isShowFilter ? 'block' : 'none'}>
+        <SearchBar
+          onSearch={(q) => fetchList(q)}
+          clearQuery={clearedQuery}
+          label="Search Categories"
+          sx={{ width: { xs: '100%', sm: '50%', md: '40% ' } }}
         />
-      )}
-      {menu && (
-        <DropDown ddlist={[]} ddWidth="5rem" control={menu} setcontrol={setMenu}>
-          <MenuItem
-            onClick={() => {
-              dispatch(GetParientCategories());
-              setShow(true);
-            }}
-          >
-            edit
-          </MenuItem>
-          <MenuItem
-            onClick={() => {
-              setActionId(selectedItem?.id);
-              setOpenDelete(true);
-              setMenu(null);
-            }}
-          >
-            Delete
-          </MenuItem>
-        </DropDown>
-      )}
-      {openDelete && (
-        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-        </MuiModal>
-      )} */}
-      <AddEditCategory {...{ show, setShow, mode }} />
+      </Box>
+
+      <Box mt={2}>
+        <DataTable
+          // title={filters}
+          columns={tableColumns}
+          data={inventoryCategories}
+          pagination
+          progressPending={loading}
+          paginationComponent={CustomTablePagination}
+          progressComponent={<LinearIndeterminate />}
+          paginationServer
+          paginationTotalRows={totalRows}
+          onChangeRowsPerPage={(newPerPage, _) => {
+            setPage(0);
+            setRowsPerPage(newPerPage);
+          }}
+          onChangePage={(page) => {
+            setPage(page - 1);
+          }}
+          direction="auto"
+          fixedHeaderScrollHeight="600px"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          // expandableRows
+          // expandableRowsComponent={ExpandedCmpnt}
+          pointerOnHover
+          customStyles={customStyles}
+          // selectableRowSelected={rowSelectCritera}
+        />
+      </Box>
+      <AddEditCategory {...{ show, setShow, mode, fetchList, setMode }} />
     </>
   );
 };
 
-export default ProductCategoryMain;
+export default InventoryCategoryMain;
 
 const serviceTitles = ['name', 'description', 'parient category', 'action'];

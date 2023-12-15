@@ -1,13 +1,14 @@
 import React from 'react';
-import { Grid, Paper, Typography, Box } from '@mui/material';
+import { Grid, Typography, Box, IconButton } from '@mui/material';
 import ArrowOutwardIcon from '@mui/icons-material/ArrowOutward';
 import DescriptionIcon from '@mui/icons-material/Description';
-import FiberManualRecordIcon from '@mui/icons-material/FiberManualRecord';
 import { Link } from 'react-router-dom';
+import StarIcon from '@mui/icons-material/Star';
+import StarBorderIcon from '@mui/icons-material/StarBorder';
 
 const data = {
   shortCuts: {
-    title: 'out testing',
+    title: 'Short Cuts',
     data: [
       {
         label: 'Chart of Accounts',
@@ -57,7 +58,7 @@ const data = {
     ],
   },
   reportsAndMasters: {
-    title: 'reportsAndMasters',
+    title: 'Inventory',
     data: [
       {
         label: 'Accounting Masters',
@@ -100,7 +101,7 @@ const data = {
         hasPermission: true,
         child: [
           {
-            title: 'helo',
+            title: 'Unit',
             redirect: 'account',
             hasPermission: true,
           },
@@ -111,7 +112,7 @@ const data = {
         hasPermission: true,
         child: [
           {
-            title: 'helo',
+            title: 'Categories',
             redirect: 'account',
             hasPermission: true,
           },
@@ -122,7 +123,7 @@ const data = {
         hasPermission: true,
         child: [
           {
-            title: 'helo',
+            title: 'Unit Types',
             redirect: 'account',
             hasPermission: true,
           },
@@ -135,7 +136,7 @@ const data = {
 const ModuleDashboard = ({ customJSX }) => {
   return (
     <Box>
-      {/* <>{customJSX}</> */}
+      <>{customJSX}</>
       <Box>
         <Box sx={{ my: '1rem' }}>
           <Typography variant="h5"> {data.shortCuts.title}</Typography>
@@ -244,11 +245,14 @@ const ModuleDashboard = ({ customJSX }) => {
                                     color: '#7f7f7f',
                                   }}
                                 >
-                                  <FiberManualRecordIcon
-                                    sx={{ transform: 'translateY(0.125rem)', fontSize: '0.9rem' }}
-                                    color={'primary'}
-                                  />{' '}
-                                  {val.title}
+                                  <IconButton onClick={() => {}}>
+                                    <StarBorderIcon
+                                      sx={{ transform: 'translateY(0.125rem)', fontSize: '1.2rem' }}
+                                      color={'primary'}
+                                    />
+                                  </IconButton>{' '}
+                                  {val.title}{' '}
+                                  <ArrowOutwardIcon fontSize="1.1rem" color="primary" sx={{ mt: '3.2px' }} />
                                 </Typography>
                                 <Box></Box>
                               </Box>

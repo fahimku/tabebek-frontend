@@ -32,6 +32,7 @@ const InventoryCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
     } else {
       setShowDropDown(e.currentTarget);
     }
+    navigate('/accounts/dashboard')
   };
 
   return (
