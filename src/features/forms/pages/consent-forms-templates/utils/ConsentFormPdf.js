@@ -150,24 +150,38 @@ export default function ConsentFormPdf({ invoice }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم</Text>
               </Text>
-              <Text style={styles.subTitle}>{`Rizwan ullah` || '-'}</Text>
+              <Text style={styles.subTitle}>
+                {`${invoice?.patient_information?.first_name || ''} ${
+                  invoice?.patient_information?.family_name || ''
+                }` || '-'}
+              </Text>
             </View>
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 MRN / <Text style={styles.titleArabic1}>رقم الملف</Text>
               </Text>
-              <Text style={styles.subTitle}>{`1234` || '-'}</Text>
+              <Text style={styles.subTitle}>{`${invoice?.patient_information?.patient_mrn}` || '-'}</Text>
             </View>
 
-            <View style={styles.mtb3}>
+            {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
               </Text>
-              <Text style={styles.subTitle}>{`pakistan` || '-'}</Text>
+              <Text style={styles.subTitle}>{`${invoice?.patient_information?.phone}` || '-'}</Text>
+            </View> */}
+          </View>
+
+          <View style={[styles.col3, { marginTop: 20 }]}>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Phone / <Text style={styles.titleArabic1}>جنسية</Text>
+              </Text>
+              <Text style={styles.subTitle}>{`${invoice?.patient_information?.phone}` || '-'}</Text>
             </View>
           </View>
-          <View style={[styles.col3, { textAlign: 'right', marginTop: 30 }]}>
+
+          <View style={[styles.col3, { marginTop: 30 }]}>
             <Text style={styles.titleEng}>{invoice?.business_unit_information?.name}</Text>
             <Text style={styles.subTitle}>{invoice?.business_unit_information?.address || '-'}</Text>
           </View>
@@ -181,7 +195,7 @@ export default function ConsentFormPdf({ invoice }) {
           </View>
         </View>
 
-        <View style={[styles.gridContainer, { marginTop: 50 }]}>
+        <View style={[styles.gridContainer, { marginTop: 10 }]}>
           <View style={[styles.col8]}>
             <Image source={invoice?.signature || logoname} style={[styles.signImage]} />
             {/* <Text style={[styles.signImage]}></Text> */}
@@ -190,7 +204,7 @@ export default function ConsentFormPdf({ invoice }) {
                 styles.titleArabic1,
                 {
                   paddingTop: 5,
-                  marginTop: 5,
+                  marginTop: 1,
                   borderTop: '1px dotted #000',
                 },
               ]}
@@ -200,24 +214,24 @@ export default function ConsentFormPdf({ invoice }) {
           </View>
         </View>
 
-        <View style={[styles.gridContainer, { marginTop: 50 }]}>
+        <View style={[styles.gridContainer, { marginTop: 10 }]}>
           <View style={[styles.col4]}>
             <Text style={[styles.signature]}>{invoice?.sign_relation}</Text>
             <Text style={[styles.titleArabic1]}>relation</Text>
           </View>
           <View style={[styles.col6]}>
-            <Text style={[styles.signature]}>{invoice?.sign_name}</Text>
+            <Text style={[styles.signature]}>{invoice?.sign_name || '-----'}</Text>
             <Text style={[styles.titleArabic1]}>signature Name</Text>
           </View>
         </View>
-        <View style={[styles.gridContainer, { marginTop: 50 }]}>
+        <View style={[styles.gridContainer, { marginTop: 10 }]}>
           <View style={[styles.col4]}>
-            <Text style={[styles.signature]}>{invoice?.sign_mrn}</Text>
+            <Text style={[styles.signature]}>{invoice?.sign_mrn || '-----'}</Text>
             <Text style={[styles.titleArabic1]}>MRN</Text>
           </View>
           <View style={[styles.col6]}>
             <Text style={[styles.signature]}>
-              {invoice?.created_at ? getDateFormate(new Date(invoice?.created_at)) : '-'}
+              {invoice?.created_at ? getDateFormate(new Date(invoice?.created_at)) : '-----'}
             </Text>
             <Text style={[styles.titleArabic1]}>Date</Text>
           </View>

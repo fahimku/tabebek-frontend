@@ -50,7 +50,9 @@ const InnerTable = ({ tableData }) => {
       subHeaderWrap
       fixedHeader
       highlightOnHover
+      striped
       pointerOnHover
+      dense
       customStyles={customStyles}
     />
   );

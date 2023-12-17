@@ -302,6 +302,7 @@ const BulkAppointmentSlice = createSlice({
             }
             newArr.push(newObj);
           }
+          console.log('123', newArr);
           if (item?.date === checkDate) {
             var totalSeconds = toSeconds(checkEndTime) || '';
             var durationSeconds = toSeconds(`00:${item?.duration}`) || '';
