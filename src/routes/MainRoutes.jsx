@@ -355,8 +355,8 @@ const MainRoutes = () => {
 
         {/* @Products unit types */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
-          <Route path="proeucts-unit-type" element={<ProductUnitTypes />} />
-          <Route path="proeucts-unit-type" element={<ProductUnitTypesOutlet />}></Route>
+          <Route path="products-unit-type" element={<ProductUnitTypes />} />
+          <Route path="products-unit-type" element={<ProductUnitTypesOutlet />}></Route>
         </Route>
 
         {/* @sales */}

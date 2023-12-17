@@ -29,7 +29,7 @@ const Menu1 = () => {
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
           <MenuItem>Stock take</MenuItem>
           <MenuItem>inventory Transfer</MenuItem>
-          <MenuItem onClick={() => navigate('/proeucts-unit-type')}>Unit Types</MenuItem>
+          <MenuItem onClick={() => navigate('/products-unit-type')}>Unit Types</MenuItem>
           <MenuItem
           // onClick={() => setShow1(true)}
           >
