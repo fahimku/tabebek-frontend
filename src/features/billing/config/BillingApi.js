@@ -16,7 +16,7 @@ export const PerformaCustomers = createAsyncThunk('billing/PerformaCustomers', a
 });
 
 export const creditCompaniesInPerforma = createAsyncThunk('billing/creditCompaniesInPerforma', async (type) => {
-  let result = await AsyncInstance.get(`search-insuarnce-company/Credit`)
+  let result = await AsyncInstance.get(`search-insuarnce-company/Creditor`)
     .then(function (response) {
       return response;
     })

@@ -39,6 +39,8 @@ import ApptSettingSlice from 'src/features/tabebek-settings/appointment-settings
 import DimentionsSlice from 'src/features/accounts/pages/dimentions/config/DimentionsSlice';
 import JournalSlice from 'src/features/accounts/pages/journal-entry/config/JournalSlice';
 import ApptClassSlice from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
+import InventoryCategoriesSlice from 'src/features/Inventory/pages/categories/configs/ProductCategorySlice';
+import InventoryUnitTypesSlice from 'src/features/Inventory/pages/unite-type/configs/UniteTypeSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -77,6 +79,8 @@ const reducers = combineReducers({
   DimentionsSlice,
   JournalSlice,
   ApptClassSlice,
+  InventoryCategoriesSlice,
+  InventoryUnitTypesSlice,
 });
 
 const persistConfig = {

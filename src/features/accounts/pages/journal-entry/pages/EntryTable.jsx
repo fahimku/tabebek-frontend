@@ -828,7 +828,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
-                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                           options={
                                             (formik.values.rows[index].dimensionType &&
                                               dimensions[formik.values.rows[index].dimensionType.toLowerCase()]) ||
@@ -837,7 +836,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                           defaultValue={row.dimensions}
                                           getOptionLabel={(option) => `${option.code || ''} - ${option.name || ''}`}
                                           value={row.dimensions}
-                                          disabled={formik.values.rows[index].dimensionType === 'none'}
+                                          disabled={
+                                            (editJournalData && editJournalData?.entry_status === 'Approved') ||
+                                            formik.values.rows[index].dimensionType === 'none'
+                                          }
                                           onChange={(_, newValue) => {
                                             formik.setFieldValue(`rows[${index}].dimensions`, newValue);
                                             setIsDraft(true);
@@ -1011,6 +1013,43 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             </AccordionDetails>
           </Accordion>
         </Box>
+  <Box width={'100%'} display={'flex'}>
+            <Button
+              onClick={() => {
+                navigate('/accounts/journal-entry/');
+              }}
+              variant="outlined"
+              color="primary"
+              sx={{ mt: '2rem', ml: 'auto', textTransform: 'none' }}
+            >
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              onClick={() => {
+                setIsClosePage(true);
+                formikMain.submitForm();
+              }}
+              variant="contained"
+              color="primary"
+              sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
+            >
+              {isAdd ? 'Save and Close' : isDraft ? 'Save Entry' : 'Approve Entry'}
+            </Button>
+            {isAdd && (
+              <Button
+                type="submit"
+                onClick={() => {
+                  formikMain.submitForm();
+                }}
+                variant="contained"
+                color="primary"
+                sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
+              >
+                {'Save as Draft'}
+              </Button>
+            )}
+          </Box>
       </form>
 
       {/* column hide show dialog is here */}
