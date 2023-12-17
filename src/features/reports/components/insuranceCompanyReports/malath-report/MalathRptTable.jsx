@@ -462,7 +462,7 @@ const MalathRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsC
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
         direction="auto"
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         subHeaderAlign="right"
         subHeaderWrap

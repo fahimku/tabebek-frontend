@@ -107,10 +107,10 @@ const AccountCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
 
             <ListItemButton
               sx={{ pl: 5 }}
-              selected={subModuleName === 'dimentions' && moduleName === 'Account'}
+              selected={subModuleName === 'Dimensions' && moduleName === 'Account'}
               onClick={() => {
                 setModuleName('Account');
-                setSubModuleName('dimentions');
+                setSubModuleName('Dimensions');
                 navigate('/accounts/dimentions');
               }}
             >
@@ -123,7 +123,7 @@ const AccountCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
               >
                 {bull}
               </ListItemIcon>
-              <ListItemText primary="Dimentions" />
+              <ListItemText primary="Dimensions" />
             </ListItemButton>
 
             <ListItemButton

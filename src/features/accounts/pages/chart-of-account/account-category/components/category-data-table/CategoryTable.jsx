@@ -68,7 +68,7 @@ const CategoryTable = ({ tableData, filters, setShow, setItem, handleEdit }) => 
         pagination
         paginationComponent={CustomTablePagination}
         progressComponent={<LinearIndeterminate />}
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         subHeaderAlign="right"
         subHeaderWrap

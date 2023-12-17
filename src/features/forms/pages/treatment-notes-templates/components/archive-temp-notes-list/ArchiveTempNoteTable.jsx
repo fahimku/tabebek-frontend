@@ -59,7 +59,7 @@ const ArchiveTempNoteTable = ({
         onChangePage={handlePageChange}
         //  defaultSortFieldId={1}
         direction="auto"
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         subHeaderAlign="right"
         subHeaderWrap

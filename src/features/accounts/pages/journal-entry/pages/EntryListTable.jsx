@@ -2,43 +2,37 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, MenuItem, Typography } from '@mui/material';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import moment from 'moment';
-
-// custom function or styles
+import { IconButton, MenuItem, Typography } from '@mui/material';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
   customStyles,
   LinearIndeterminate,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-
 import { getSingleJournal } from '../config/JournalApi';
-
-// custom components
-import { MoreIcon } from 'src/services/shared/sharedStyle';
 import StatusChip from './StatusChip';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import DropDown from 'src/components/ui/DropDown';
 import DeleteModal from './DeleteModal';
 import ExpandedComponent from './ExpandedComponent';
-import InsurancePrint from 'src/features/billing/blocks/invoicesPrintFormates/InsurancePrint';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import DraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/DraftPrint';
 import ApprovedPrint from './ApprovedPrint';
+import { getDateFormate } from 'src/constants/helper';
+
 const EntryListActions = ({ row, setItem, fetchList }) => {
+  const navigate = useNavigate();
+
   const [menu, setMenu] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
+
   const handleDelete = (row) => {
     setItem(row);
     setOpenDelete(true);
   };
 
-  const navigate = useNavigate();
   return (
     <div>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-        <MoreIcon color="primary" />
+        <MoreVertIcon />
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
@@ -49,7 +43,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
                 setMenu(null);
               }}
             >
-              <EditOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Edit
+              Edit
             </MenuItem>
           ) : null}
           {row && row.entry_status === 'Draft' ? (
@@ -59,7 +53,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
                 setMenu(null);
               }}
             >
-              <DeleteOutlineOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Delete
+              Delete
             </MenuItem>
           ) : null}
         </DropDown>
@@ -132,12 +126,7 @@ const EntryListTable = ({
             setMenu(null);
           }}
         >
-          {' '}
-          {row.entry_status === 'Draft'
-            ? row.draft_number
-            : row.entry_status === 'Approved'
-            ? row.entry_number
-            : ''}{' '}
+          {row.entry_status === 'Draft' ? row.draft_number : row.entry_status === 'Approved' ? row.entry_number : ''}
         </Typography>
       ),
     },
@@ -146,7 +135,7 @@ const EntryListTable = ({
       name: 'Date',
       sortable: false,
       omit: false,
-      selector: (row) => moment(row.create_date, 'DD-MM-YYYY').format('DD-MM-YYYY') || '-',
+      selector: (row) => (row.posting_date ? getDateFormate(new Date(row.posting_date)) : '-'),
     },
     {
       name: 'Debit',
@@ -189,7 +178,6 @@ const EntryListTable = ({
       ),
       allowOverflow: true,
       button: true,
-      width: '3.5rem',
     },
   ];
 
@@ -215,7 +203,7 @@ const EntryListTable = ({
         onChangePage={handlePageChange}
         //  defaultSortFieldId={1}
         direction="auto"
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         subHeaderAlign="right"
         subHeaderWrap

@@ -109,7 +109,7 @@ const CashSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRo
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
         direction="auto"
-        fixedHeaderScrollHeight="600px"
+        fixedHeaderScrollHeight="75vh"
         responsive
         subHeaderAlign="right"
         subHeaderWrap

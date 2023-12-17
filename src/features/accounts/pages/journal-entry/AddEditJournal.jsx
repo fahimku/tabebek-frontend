@@ -4,7 +4,17 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { Grid, TextField, Box, Button, Accordion, Typography, Autocomplete } from '@mui/material';
+import {
+  Grid,
+  TextField,
+  Box,
+  Button,
+  Accordion,
+  Typography,
+  Autocomplete,
+  FormControlLabel,
+  Checkbox,
+} from '@mui/material';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
@@ -101,9 +111,19 @@ export default function AddEditJournal({ isAdd }) {
             formik.handleSubmit(e);
           }}
         >
-          <Grid container marginTop spacing={2}>
+          <Grid container spacing={2}>
             <Grid item xs={12}>
-              <CustomSwitch
+              <FormControlLabel
+                name="isAdmin"
+                label="Edit date and time?"
+                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                control={<Checkbox size="sm" checked={formik.values.hasDateAccess} />}
+                onChange={() => {
+                  formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess);
+                  setIsDraft(true);
+                }}
+              />
+              {/* <CustomSwitch
                 disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                 labelJSX={<Box mb={0.75}>Edit date and time? </Box>}
                 value={formik.values.hasDateAccess}
@@ -111,9 +131,9 @@ export default function AddEditJournal({ isAdd }) {
                   formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess);
                   setIsDraft(true);
                 }}
-              />
+              /> */}
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={6} lg={3}>
               <LocalizationProvider dateAdapter={AdapterDateFns}>
                 <DesktopDatePicker
                   disabled={
@@ -146,7 +166,7 @@ export default function AddEditJournal({ isAdd }) {
                 />
               </LocalizationProvider>
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={6} lg={3}>
               <TextField
                 label="Time"
                 type="time"
@@ -163,7 +183,49 @@ export default function AddEditJournal({ isAdd }) {
                 onBlur={formik.handleBlur}
               />
             </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12} md={6} lg={3}>
+              <TextField
+                label={t('Journal Number')}
+                variant="outlined"
+                value={formik.values.journal_number}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                size={'small'}
+                fullWidth
+                id="journal_number"
+                name="journal_number"
+                disabled
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
+                error={formik.touched.journal_number && Boolean(formik.errors.journal_number)}
+              />
+            </Grid>
+            <Grid item xs={12} md={6} lg={3}>
+              <TextField
+                label="Reference Number"
+                variant="outlined"
+                required
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                size={'small'}
+                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                fullWidth
+                value={formik.values.reference_number}
+                id="reference_number"
+                name="reference_number"
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
+                error={formik.touched.reference_number && Boolean(formik.errors.reference_number)}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6} lg={3}>
               <Autocomplete
                 disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                 id="business_unit_id"
@@ -190,50 +252,13 @@ export default function AddEditJournal({ isAdd }) {
                 )}
               />
             </Grid>
-            <Grid item xs={12} md={4}>
-              <TextField
-                label="Reference Number *"
-                variant="outlined"
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                size={'small'}
-                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
-                fullWidth
-                value={formik.values.reference_number}
-                id="reference_number"
-                name="reference_number"
-                onChange={(e) => {
-                  formik.handleChange(e);
-                  setIsDraft(true);
-                }}
-                error={formik.touched.reference_number && Boolean(formik.errors.reference_number)}
-              />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <TextField
-                label={t('Journal Number')}
-                variant="outlined"
-                value={formik.values.journal_number}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                size={'small'}
-                fullWidth
-                id="journal_number"
-                name="journal_number"
-                disabled
-                onChange={(e) => {
-                  formik.handleChange(e);
-                  setIsDraft(true);
-                }}
-                error={formik.touched.journal_number && Boolean(formik.errors.journal_number)}
-              />
-            </Grid>
-            <Grid item xs={12} md={4}>
+            <Grid item xs={12}>
               <TextField
                 label={'Remark'}
                 variant="outlined"
+                multiline
+                rows={3}
+                type="textarea"
                 value={formik.values.remark}
                 disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                 InputLabelProps={{
