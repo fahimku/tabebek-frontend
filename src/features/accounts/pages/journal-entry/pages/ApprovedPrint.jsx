@@ -350,7 +350,7 @@ export default function ApprovedPrint({ invoice }) {
                     <Text style={styles.titleArabic1}>{item?.credit || 0}</Text>
                   </View>
                   <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.description || '-'}</Text>
+                    <Text style={styles.titleArabic1}>{item?.descgityription || '-'}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.party_type || '-'}</Text>

@@ -179,6 +179,7 @@ import AlrajhiReport from 'src/features/reports/components/insuranceCompanyRepor
 import AppointmentClassesOutlet from 'src/outlet/AppointmentClassesOutlet';
 import AppointmentClasses from 'src/pages/AppointmentClasses';
 import Categories from 'src/features/Inventory/pages/categories';
+import UniteTypeMain from 'src/features/Inventory/pages/unite-type';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 
 const MainRoutes = () => {
@@ -328,6 +329,7 @@ const MainRoutes = () => {
               <Route path="shared-list/update/:id" element={<AddUpdateSharedPackages />} />
             </Route>
             <Route path="categories" element={<Categories />} />
+            <Route path="unite-types" element={<UniteTypeMain />} />
           </Route>
         </Route>
 

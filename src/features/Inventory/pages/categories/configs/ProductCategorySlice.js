@@ -1,66 +1,45 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
-const ProductCategorySlice = createSlice({
-  name: 'ProductCategories',
+const InventoryCategoriesSlice = createSlice({
+  name: 'InventoryCategories',
   initialState: {
-    categoriesList: [],
-    parientCategoriesList: [],
-    singleCategory: {},
+    inventoryCategories: [],
+    inventoryParentCategoriesList: [],
+    editSingleCategory: {},
   },
   reducers: {
-    handleCategoryList: (state, { payload }) => {
-      const { check, item } = payload;
-      if (check === 'add') {
-        state.categoriesList = [...state.categoriesList, item];
-      } else if (check === 'update') {
-        let arr = [...state.categoriesList];
-        arr.forEach((value, index) => {
-          if (value?.id === item?.id) {
-            arr[index] = item;
-          }
-        });
-        state.categoriesList = [...state.categoriesList, item];
-      } else {
-        var arr = state.categoriesList?.filter((item) => item?.id !== payload.id);
-        state.categoriesList = arr === undefined ? [] : arr;
-      }
+    editSingleCategory: (state, { payload }) => {
+      state.editSingleCategory = payload;
     },
   },
   extraReducers: {
-    ['ProductCategories/GetCategories/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.categoriesList = data?.data;
-      }
-    },
-    ['ProductCategories/GetParientCategories/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.parientCategoriesList = data?.data;
-      }
-    },
-    ['ProductCategories/AddCategory/fulfilled']: (_, { payload: { data, status } }) => {
+    ['inventory/addCategory/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
     },
-    ['ProductCategories/UpdateCategory/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data?.message);
+    ['inventory/updateCategory/fulfilled']: (state, action) => {
+      if (action.payload.status === 200) {
+        toast.success(action.payload.data?.message);
+        state.inventoryCategories = state?.inventoryCategories.map((val) =>
+          val.id === action.meta.arg.id ? action.meta.arg : val
+        );
       }
     },
-    ['ProductCategories/DeleteCategory/fulfilled']: (_, { payload: { data, status } }) => {
+    ['inventory/category/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        state.inventoryCategories = data?.data;
       }
     },
-    ['ProductCategories/GetSingleCategory/fulfilled']: (state, { payload: { data, status } }) => {
+    ['inventory/deleteCategory/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.singleCategory = data?.data;
+        toast.success(data?.message);
       }
     },
   },
 });
 
-export const { handleCategoryList } = ProductCategorySlice.actions;
+export const { editSingleCategory } = InventoryCategoriesSlice.actions;
 
-export default ProductCategorySlice.reducer;
+export default InventoryCategoriesSlice.reducer;

@@ -812,7 +812,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
-                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                           options={
                                             (formik.values.rows[index].dimensionType &&
                                               dimensions[formik.values.rows[index].dimensionType.toLowerCase()]) ||
@@ -821,7 +820,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                           defaultValue={row.dimensions}
                                           getOptionLabel={(option) => option.code + ' - ' + option.name}
                                           value={row.dimensions}
-                                          disabled={formik.values.rows[index].dimensionType === 'none'}
+                                          disabled={
+                                            (editJournalData && editJournalData?.entry_status === 'Approved') ||
+                                            formik.values.rows[index].dimensionType === 'none'
+                                          }
                                           onChange={(_, newValue) => {
                                             formik.setFieldValue(`rows[${index}].dimensions`, newValue);
                                             setIsDraft(true);
@@ -951,7 +953,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             </AccordionDetails>
           </Accordion>
         </Box>
-        {editJournalData && editJournalData?.entry_status !== 'Approved' && (
+        {/* {isAdd && editJournalData && editJournalData?.entry_status !== 'Approved' && ( */}
           <Box width={'100%'} display={'flex'}>
             <Button
               onClick={() => {
@@ -989,7 +991,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
               </Button>
             )}
           </Box>
-        )}
+        {/* )} */}
       </form>
 
       {/* column hide show dialog is here */}
