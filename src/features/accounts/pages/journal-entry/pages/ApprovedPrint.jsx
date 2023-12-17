@@ -282,7 +282,6 @@ export default function ApprovedPrint({ invoice }) {
                   <Text style={styles.titleArabic1}>
                     {`${item?.customer_information?.customer_code || '-'} ${item?.customer_information?.name || ''}`}
                   </Text>
-                  </View>
                 </View>
               </View>
             ))}

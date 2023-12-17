@@ -292,7 +292,7 @@ const BulkAppointmentSlice = createSlice({
                   newObj.status = true;
                   if (t1 === toSeconds(mainStartTime?.start_time)) {
                     mainStartTime.status = true;
-                    console.log('1');
+                    // console.log('1');
                   }
                 }
               });
@@ -302,31 +302,31 @@ const BulkAppointmentSlice = createSlice({
             }
             newArr.push(newObj);
           }
-          console.log('123', newArr);
           if (item?.date === checkDate) {
             var totalSeconds = toSeconds(checkEndTime) || '';
             var durationSeconds = toSeconds(`00:${item?.duration}`) || '';
             var newSeconds1 = totalSeconds + durationSeconds;
             var newEndTime = toHoursAndMinutes(newSeconds1) || '';
             var timeListLastIndex = toSeconds(newArr[newArr?.length - 1]?.start_time);
+            // console.log({ date: item?.date, checkDate, checkEndTime, newSeconds1, timeListLastIndex });
 
             if (newSeconds1 > timeListLastIndex) {
               mainStartTime.status = true;
-              console.log('2');
+              // console.log('2');
             } else {
               mainStartTime.start_time = checkEndTime?.slice(0, 5);
               var checkListForStatus = newArr?.find((i) => toSeconds(i?.start_time) === totalSeconds);
-              mainStartTime.status = checkListForStatus?.status === 'Available' ? false : true;
+              mainStartTime.status = checkListForStatus?.status ? true : false;
               mainEndTime = newEndTime;
               checkEndTime = newEndTime;
-              console.log('3');
+              // console.log('3');
             }
           } else {
             checkDate = item?.date;
             checkEndTime = item?.end_time;
-            console.log('4');
+            // console.log('4');
           }
-          console.log(mainStartTime);
+          // console.log(mainStartTime);
 
           arr.push({
             selectedDoc: doctorInfo,

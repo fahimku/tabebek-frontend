@@ -220,33 +220,6 @@ const ModuleDashboard = ({ customJSX }) => {
                         <StarBorderIcon color={'primary'} />
                         <Typography variant="p">{val.title}</Typography>
                       </Box>
-                      {/* <Box
-                        style={{
-                          padding: '0 .5rem',
-                          width: 'calc(100% - 1rem)',
-                          display: '-webkit-box',
-                          webkitBoxOrient: 'vertical',
-                          webkitLineClamp: '1',
-                          overflow: 'hidden',
-                          margin: '.5rem 0 .5rem 1rem',
-                        }}
-                        component={'li'}
-                      >
-                        <Typography
-                          fontSize={'1.1rem'}
-                          variant="div"
-                          sx={{
-                            color: '#7f7f7f',
-                          }}
-                        >
-                          <StarBorderIcon
-                            sx={{ transform: 'translateY(0.125rem)', fontSize: '1.2rem' }}
-                            color={'primary'}
-                          />
-                          {val.title}
-                        </Typography>
-                        <Box></Box>
-                      </Box> */}
                     </Link>
                   ) : (
                     <></>

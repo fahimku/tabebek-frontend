@@ -8,7 +8,11 @@ import { ApptConfirmationTemplatesDelete } from '../../config/ApptSettingApi';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useEffect } from 'react';
 import { t } from 'i18next';
-import { handleApptConfirmationSettingList } from '../../config/ApptSettingSlice';
+import {
+  handleApptConfirmFormEdit,
+  handleApptConfirmationSettingList,
+  handleApptFormType,
+} from '../../config/ApptSettingSlice';
 
 const ApptConfirmationTableAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -31,6 +35,11 @@ const ApptConfirmationTableAction = ({ row }) => {
     setMenu(event.currentTarget);
   };
 
+  const handleEdit = () => {
+    dispatch(handleApptFormType(row?.type));
+    dispatch(handleApptConfirmFormEdit(row));
+  };
+
   const handleDelete = () => {
     setOpenDelete(true);
     setMenu(null);
@@ -51,11 +60,7 @@ const ApptConfirmationTableAction = ({ row }) => {
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem
-            // onClick={() => handleEdit()}
-            >
-              Edit
-            </MenuItem>
+            <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
             <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
           </DropDown>
         )}

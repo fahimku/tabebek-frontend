@@ -16,24 +16,24 @@ import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
 import { Avatar, Divider, Stack, Tooltip } from '@mui/material';
 import { logoFirstLatter, orgLogo } from '../../../constants/icons';
-import InventoryCollapse from './components/InventoryCollapse';
+// import InventoryCollapse from './components/InventoryCollapse';
 import SalesCollapse from './components/SalesCollapse.jsx';
-import PurchaseCollapse from './components/PurchaseCollapse';
+// import PurchaseCollapse from './components/PurchaseCollapse';
 import SettingsCollapse from './components/SettingsCollapse';
-import { Search } from './TopBar';
+// import { Search } from './TopBar';
 import ProfileDropDown from '../components/ProfileDropDown';
 import { useLocation, useNavigate } from 'react-router-dom';
-import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
+// import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
 import { urlList } from '../../../constants/static';
 import LanguagePopover from './LanguagePopover';
-import NotificationsPopover from './NotificationsPopover';
+// import NotificationsPopover from './NotificationsPopover';
 import { alpha } from '@material-ui/core';
 import i18next, { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { GetLogedinBusinessUnits } from '../config/HeaderApi';
+// import { GetLogedinBusinessUnits } from '../config/HeaderApi';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
-import match from 'autosuggest-highlight/match';
-import parse from 'autosuggest-highlight/parse';
+// import match from 'autosuggest-highlight/match';
+// import parse from 'autosuggest-highlight/parse';
 // import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 // import IntegrationsCollapse from './components/IntegrationsCollapse';
 import { Icon } from '@iconify/react';
@@ -47,7 +47,8 @@ import policyOutline from '@iconify/icons-material-symbols/policy-outline';
 import reportOutline from '@iconify/icons-material-symbols/report-outline';
 import formsAddOnRounded from '@iconify/icons-material-symbols/forms-add-on-rounded';
 import displaySettingsOutline from '@iconify/icons-material-symbols/display-settings-outline';
-import AccountCollapse from './components/AccountCollapse';
+// import AccountCollapse from './components/AccountCollapse';
+import inventoryIcon from '@iconify/icons-material-symbols/inventory';
 
 export const drawerWidth = 220;
 
@@ -246,6 +247,18 @@ export default function MiniDrawer() {
       to: '/tabebek-settings',
       icon: displaySettingsOutline,
       role: insurance?.view,
+    },
+    {
+      name: t('Accounts'),
+      to: '/accounts',
+      icon: accountBalanceOutline,
+      role: inventory?.view,
+    },
+    {
+      name: t('Inventory'),
+      to: '/services',
+      icon: inventoryIcon,
+      role: inventory?.view,
     },
   ];
   return (
@@ -460,9 +473,6 @@ export default function MiniDrawer() {
           sx={{
             overflowX: 'hidden',
             overflowY: 'auto',
-            // '&:hover': {
-            //   overflow: 'scroll',
-            // },
           }}
         >
           {MenuList.map((item) => {
@@ -511,17 +521,17 @@ export default function MiniDrawer() {
             </ListItem>
           </PermissionsGate> */}
 
-          <PermissionsGate access={inventory?.view}>
+          {/* <PermissionsGate access={inventory?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <AccountCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
-          </PermissionsGate>
+          </PermissionsGate> */}
 
-          <PermissionsGate access={inventory?.view}>
+          {/* <PermissionsGate access={inventory?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <InventoryCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
-          </PermissionsGate>
+          </PermissionsGate> */}
 
           <PermissionsGate access={sales?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
@@ -574,10 +584,6 @@ export default function MiniDrawer() {
                     }}
                   >
                     <Icon icon={reportOutline} width={24} height={24} />
-                    {/* <Avatar
-                      src="/assets/icons/navbar/ic_reports.svg"
-                      sx={{ width: '18px', height: 1, borderRadius: '0' }}
-                    /> */}
                   </ListItemIcon>
                   <ListItemText primary="Reports" sx={{ opacity: open ? 1 : 0 }} />
                 </ListItemButton>
@@ -611,49 +617,12 @@ export default function MiniDrawer() {
                     }}
                   >
                     <Icon icon={formsAddOnRounded} width={24} height={24} />
-                    {/* <Avatar
-                      src="/assets/icons/navbar/ic_bills.svg"
-                      sx={{ width: '18px', height: 1, borderRadius: '0' }}
-                    /> */}
                   </ListItemIcon>
                   <ListItemText primary={t('forms')} sx={{ opacity: open ? 1 : 0 }} />
                 </ListItemButton>
               </Tooltip>
             </ListItem>
           </PermissionsGate>
-
-          {/* <PermissionsGate access={forms_module?.view}>
-            <ListItem
-              disablePadding
-              sx={{ display: 'block' }}
-              onClick={() => {
-                setModuleName('Gen. Setting');
-                navigate('/tabebek-settings');
-              }}
-            >
-              <Tooltip placement="right" title={open ? '' : 'Gen. Setting'}>
-                <ListItemButton
-                  selected={moduleName === 'Gen. Setting'}
-                  sx={{
-                    minHeight: 48,
-                    justifyContent: open ? 'initial' : 'center',
-                    px: 2.5,
-                  }}
-                >
-                  <ListItemIcon
-                    sx={{
-                      minWidth: 0,
-                      mr: open ? 3 : 'auto',
-                      width: 22,
-                    }}
-                  >
-                    <Icon icon={formsAddOnRounded} width={24} height={24} />
-                  </ListItemIcon>
-                  <ListItemText primary={t('Gen. Setting')} sx={{ opacity: open ? 1 : 0 }} />
-                </ListItemButton>
-              </Tooltip>
-            </ListItem>
-          </PermissionsGate> */}
         </List>
       </Drawer>
       <ProfileDropDown control={anchorEl} setcontrol={setAnchorEl} />

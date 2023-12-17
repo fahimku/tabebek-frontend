@@ -181,6 +181,7 @@ import AppointmentClasses from 'src/pages/AppointmentClasses';
 import Categories from 'src/features/Inventory/pages/categories';
 import UniteTypeMain from 'src/features/Inventory/pages/unite-type';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
+import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -560,6 +561,7 @@ const MainRoutes = () => {
           {/* accounts module */}
           <Route path="accounts" element={<Accounts />} />
           <Route path="accounts" element={<AccountOutlet />}>
+            <Route path="chart-of-account" element={<ChartOfAccount />} />
             <Route path="accounts-levels" element={<AccountLevels />} />
             <Route path="accounts-category" element={<AccountsCategory />} />
             <Route path="cost-center" element={<AccountCostCenter />} />

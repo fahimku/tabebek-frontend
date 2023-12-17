@@ -5,8 +5,6 @@ import TimelineSeparator from '@mui/lab/TimelineSeparator';
 import TimelineConnector from '@mui/lab/TimelineConnector';
 import TimelineContent from '@mui/lab/TimelineContent';
 import TimelineDot from '@mui/lab/TimelineDot';
-import { useSelector } from 'react-redux';
-import { Stack } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { useDispatch } from 'react-redux';
 import { GetPatientAptLogs } from '../../config/PatientApi';
@@ -16,7 +14,6 @@ const PatientApptActivityLogs = ({ selectedItem }) => {
   const dispatch = useDispatch();
 
   const [logData, setLogData] = React.useState([]);
-  console.log(logData);
 
   React.useEffect(() => {
     dispatch(GetPatientAptLogs(selectedItem?.id))

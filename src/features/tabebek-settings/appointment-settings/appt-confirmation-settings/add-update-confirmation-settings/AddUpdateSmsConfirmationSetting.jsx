@@ -11,24 +11,13 @@ import { QuillEditor } from 'src/components/form/editor';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { HeadTitle, TitleWrapper, backIconStyle, insuranceStyle } from 'src/services/shared/sharedStyle';
-import { CreateApptConfirmationTemplate } from '../../config/ApptSettingApi';
+import { CreateApptConfirmationTemplate, UpdateApptConfirmationTemplate } from '../../config/ApptSettingApi';
 import i18n from 'src/i18n/i18n';
 import { GetReportBUApi } from 'src/features/reports/config/ReportsApi';
-import { handleApptFormType } from '../../config/ApptSettingSlice';
+import { handleApptConfirmFormEdit, handleApptFormType } from '../../config/ApptSettingSlice';
+import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
 
-const Tags = (tagValue, getTagProps) =>
-  tagValue?.map((option, index) => {
-    return (
-      <>
-        <Chip {...getTagProps({ index })} label={option} />
-        {/* {tagValue?.length > 1 ? `+${tagValue?.length - 1}..` : null} */}
-      </>
-    );
-  });
-
-const InputField = (params) => <TextField focused {...params} label="" placeholder="" />;
-
-const AddUpdateSmsConfirmationSetting = () => {
+const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef(false);
   const { control, watch, setValue } = useForm({
@@ -50,12 +39,29 @@ const AddUpdateSmsConfirmationSetting = () => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleFormData } = useSelector((state) => state.ApptSettingSlice);
 
   const [branchList, setBranchList] = useState([]);
   const [selectedBranches, setSelectedBranches] = useState([]);
-  const [list, setList] = useState(['Appointment Reminder']);
-  const [quillText, setQuillText] = useState('');
+  const [quillEmailContent, setQuillEmailContent] = useState('');
+  const [contentString, setContentString] = useState('');
   //   console.log(list);
+
+  useEffect(() => {
+    if (singleFormData?.id) {
+      setValue('temp_name', singleFormData?.name);
+      setSelectedBranches([
+        {
+          id: singleFormData?.business_unit_id,
+          name: singleFormData?.businessUnit,
+          status: 0,
+          color: '',
+        },
+      ]);
+      setValue('appointment_status', singleFormData?.status);
+      setQuillEmailContent(singleFormData?.message);
+    }
+  }, []);
 
   useEffect(() => {
     if (dataFetchRef.current) return;
@@ -71,33 +77,13 @@ const AddUpdateSmsConfirmationSetting = () => {
     }
   }, []);
 
-  const handleSubChange = (newValue, type) => {
-    setList([...list, `${type}.${newValue}`]);
-  };
-
   const handleContentChange = (newValue, type) => {
-    const emailMsgFormateId = document.getElementById('email-msg-area').children[0].children[0].children[0];
-    emailMsgFormateId.innerHTML += `<span
-     style="
-         color: #006b8a;
-         display: inline-block;
-         line-height: 1.375rem;
-         text-decoration: inherit;
-         position: relative;
-         padding: 0 0.25rem;
-          "
-     class="node-variable" contenteditable="false">${type}.${newValue}</span> `;
-    console.log(emailMsgFormateId);
-
-    setQuillText(emailMsgFormateId);
+    setContentString(` <span>{{ $${newValue} }}</span> `);
+    // setContentString(` <span>$${type}.${newValue}</span> `);
   };
 
-  const handleReminderList = (e, newValue) => {
-    setList(newValue);
-  };
-
-  const handleQuillChange = (html) => {
-    setQuillText(html);
+  const handleEmailContent = (html) => {
+    setQuillEmailContent(html);
   };
 
   const handleConfirmationTemplate = () => {
@@ -106,23 +92,44 @@ const AddUpdateSmsConfirmationSetting = () => {
       arr2.push(item?.id);
     });
     const body = {
-      name: watch('temp_name'),
-      status: watch('appointment_status'),
-      subject: list?.toString(),
-      message: quillText,
-      type: 'Sms',
-      template_type: 'Appointment',
-      business_unit_id: arr2?.toString(),
+      id: singleFormData?.id,
+      obj: {
+        name: watch('temp_name'),
+        status: watch('appointment_status'),
+        subject: '',
+        message: quillEmailContent,
+        type: 'SMS',
+        template_type: 'Appointment',
+        business_unit_id: arr2?.toString(),
+      },
     };
-    dispatch(CreateApptConfirmationTemplate(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(handleApptFormType(''));
-          setList([]);
-          setQuillText('');
-        }
-      });
+    if (singleFormData?.id) {
+      dispatch(UpdateApptConfirmationTemplate(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            handleReset();
+          }
+        });
+    } else {
+      dispatch(CreateApptConfirmationTemplate(body?.obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            handleReset();
+          }
+        });
+    }
+  };
+
+  const handleReset = () => {
+    dispatch(handleApptFormType(''));
+    setQuillEmailContent('');
+    setSelectedBranches([]);
+    setValue('appointment_status', '');
+    dispatch(handleApptConfirmFormEdit(null));
   };
 
   return (
@@ -133,16 +140,10 @@ const AddUpdateSmsConfirmationSetting = () => {
             <Grid item xs={12}>
               <TitleWrapper>
                 <HeadTitle>
-                  <Typography
-                    component="span"
-                    sx={backIconStyle}
-                    onClick={() => {
-                      dispatch(handleApptFormType(''));
-                    }}
-                  >
+                  <Typography component="span" sx={backIconStyle} onClick={() => handleReset()}>
                     {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
                   </Typography>
-                  New SMS Template
+                  {singleFormData?.id ? 'Update SMS Template' : 'New SMS Template'}
                 </HeadTitle>
               </TitleWrapper>
             </Grid>
@@ -150,9 +151,10 @@ const AddUpdateSmsConfirmationSetting = () => {
               <MuiTextField
                 name="temp_name"
                 label={t('Template Name')}
+                isRequired={true}
                 control={control}
                 rules={{
-                  required: false,
+                  required: true,
                 }}
               />
             </Grid>
@@ -184,11 +186,13 @@ const AddUpdateSmsConfirmationSetting = () => {
               <MuiSelect
                 name="appointment_status"
                 label="Appointment Status"
+                isRequired={true}
                 control={control}
                 rules={{
-                  required: false,
+                  required: true,
                 }}
               >
+                <MenuItem value="Choose">Choose</MenuItem>
                 {reminderPeriodList.map((item) => (
                   <MenuItem key={item} value={item}>
                     {item}
@@ -206,74 +210,6 @@ const AddUpdateSmsConfirmationSetting = () => {
                 }}
               />
             </Grid> */}
-
-            <Grid item xs={12}>
-              <Typography
-                variant="h6"
-                component="div"
-                sx={{
-                  color: (t) => t.palette.primary.main,
-                }}
-              >
-                SMS Subject
-              </Typography>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Appointment')}>
-                <MenuItem value="">Appointment</MenuItem>
-                {apptSbjList?.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Patient')}>
-                <MenuItem value="">Patient</MenuItem>
-                {patientSbjList?.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Practitioner')}>
-                <MenuItem value="">Practitioner</MenuItem>
-                {practitionerSbjList.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect label="" value="" changeHandler={(newValue) => handleSubChange(newValue, 'Business')}>
-                <MenuItem value="">Business</MenuItem>
-                {businessSbjList.map((item) => (
-                  <MenuItem key={item} value={item}>
-                    {item}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-
-            <Grid item xs={12}>
-              <Autocomplete
-                multiple
-                sx={listStyle}
-                size="small"
-                options={[]}
-                open={false}
-                disablePortal={true}
-                value={list}
-                onChange={(e, newValue) => handleReminderList(e, newValue)}
-                renderTags={Tags}
-                getOptionLabel={(option) => option || ''}
-                renderInput={InputField}
-              />
-            </Grid>
 
             <Grid item xs={12}>
               <Typography
@@ -338,13 +274,10 @@ const AddUpdateSmsConfirmationSetting = () => {
             </Grid>
             <Grid item xs={12}>
               {/* <LabelStyle>Arabic Content</LabelStyle> */}
-              <QuillEditor
-                id="email-msg-formate"
-                quillId="email-msg-area"
-                //   dirClass=""
-                value={quillText}
-                onChange={(html) => handleQuillChange(html)}
-                // error={error}
+              <TextSelectionQuillEditor
+                value={quillEmailContent}
+                onChange={handleEmailContent}
+                customString={contentString}
               />
             </Grid>
             {/* <Grid item xs={12}>
@@ -358,7 +291,7 @@ const AddUpdateSmsConfirmationSetting = () => {
               />
             </Grid> */}
             <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn variant="contained" text="Create" onClick={() => handleConfirmationTemplate()} />
+              <MuiSubmitBtn variant="contained" text="Save" onClick={() => handleConfirmationTemplate()} />
             </Grid>
           </Grid>
         </Grid>
@@ -381,115 +314,158 @@ export const appointmentStatusList = [
 const reminderPeriodList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show', 'Walk In'];
 const apptSbjList = [
   'Date',
-  'DateShort',
   'StartTime',
-  'StartTimeWithZone',
   'StartTime24h',
-  'StartTime24hWithZone',
   'EndTime',
-  'EndTimeWithZone',
   'EndTime24h',
-  'EndTime24hWithZone',
   'Type',
+  // 'DateShort',
+  // 'StartTimeWithZone',
+  // 'StartTime24hWithZone',
+  // 'EndTimeWithZone',
+  // 'EndTime24hWithZone',
 ];
 const patientSbjList = [
   'FullName',
-  'PreferredFullName',
   'Title',
   'FirstName',
-  'PreferredFirstName',
-  'LastName',
+  'MiddleName',
+  'FamilyName',
   'DateOfBirth',
-  'Pronoun',
-  'they',
-  'them',
-  'their',
-  'theirs',
-  'themselves',
-  'Occupation',
+
+  // 'PreferredFullName',
+  // 'PreferredFirstName',
+  // 'LastName',
+  // 'Pronoun',
+  // 'they',
+  // 'them',
+  // 'their',
+  // 'theirs',
+  // 'themselves',
+  // 'Occupation',
 ];
-const practitionerSbjList = ['FullName', 'FullNameWithTitle', 'Title', 'FirstName', 'LastName', 'Designation'];
+const practitionerSbjList = ['FullName', 'Title', 'FirstName', 'LastName', 'Designation'];
+// const practitionerSbjList = ['FullName', 'FullNameWithTitle', 'Title', 'FirstName', 'LastName', 'Designation'];
 const businessSbjList = ['Name', 'Address1', 'Address2', 'City', 'State', 'PostCode', 'Country'];
+// const businessSbjList = ['Name', 'Address1', 'Address2', 'City', 'State', 'PostCode', 'Country'];
 const apptContentList = [
   'Date',
-  'DateShort',
   'StartTime',
-  'StartTimeWithZone',
   'StartTime24h',
-  'StartTime24hWithZone',
   'EndTime',
-  'EndTimeWithZone',
   'EndTime24h',
-  'EndTime24hWithZone',
   'Type',
   'CancellationLink',
   'TelehealthLink',
 ];
+// const apptContentList = [
+//   'Date',
+//   'DateShort',
+//   'StartTime',
+//   'StartTimeWithZone',
+//   'StartTime24h',
+//   'StartTime24hWithZone',
+//   'EndTime',
+//   'EndTimeWithZone',
+//   'EndTime24h',
+//   'EndTime24hWithZone',
+//   'Type',
+//   'CancellationLink',
+//   'TelehealthLink',
+// ];
 const patientContentList = [
   'FullName',
-  'PreferredFullName',
   'Title',
   'FirstName',
-  'PreferredFirstName',
-  'LastName',
+  'MiddleName',
+  'FamilyName',
   'MobileNumber',
-  'FaxNumber',
-  'OtherNumber',
   'Email',
-  'Address1',
-  'Address2',
-  'Address3',
-  'City',
-  'PostCode',
-  'State',
+  'Address',
   'Country',
   'DateOfBirth',
   'CurrentAge',
   'Sex',
-  'GenderIdentity',
-  'Pronoun',
-  'they',
-  'them',
-  'their',
-  'theirs',
-  'themselves',
-  'Occupation',
   'EmergencyContact',
-  'ReferralType',
   'ReferredBy',
-  'ReferralExtraInfo',
-  'Notes',
   'FirstAppointmentDate',
   'FirstAppointmentTime',
-  'FirstAppointmentTimeWithZone',
   'FirstAppointmentTime24h',
-  'FirstAppointmentTime24hWithZone',
   'MostRecentAppointmentDate',
   'MostRecentAppointmentTime',
-  'MostRecentAppointmentTimeWithZone',
   'MostRecentAppointmentTime24h',
-  'MostRecentAppointmentTime24hWithZone',
   'NextAppointmentDate',
   'NextAppointmentTime',
-  'NextAppointmentTimeWithZone',
   'NextAppointmentTime24h',
-  'NextAppointmentTime24hWithZone',
 ];
-const practitionerContentList = [
-  'FullName',
-  'FullNameWithTitle',
-  'Title',
-  'FirstName',
-  'LastName',
-  'Designation',
-  'Description',
-  'Email',
-  'MobileNumber',
-  'HomeNumber',
-  'WorkNumber',
-  'FaxNumber',
-  'OtherNumber',
-];
+// const patientContentList = [
+//   'FullName',
+//   'PreferredFullName',
+//   'Title',
+//   'FirstName',
+//   'PreferredFirstName',
+//   'LastName',
+//   'MobileNumber',
+//   'FaxNumber',
+//   'OtherNumber',
+//   'Email',
+//   'Address1',
+//   'Address2',
+//   'Address3',
+//   'City',
+//   'PostCode',
+//   'State',
+//   'Country',
+//   'DateOfBirth',
+//   'CurrentAge',
+//   'Sex',
+//   'GenderIdentity',
+//   'Pronoun',
+//   'they',
+//   'them',
+//   'their',
+//   'theirs',
+//   'themselves',
+//   'Occupation',
+//   'EmergencyContact',
+//   'ReferralType',
+//   'ReferredBy',
+//   'ReferralExtraInfo',
+//   'Notes',
+//   'FirstAppointmentDate',
+//   'FirstAppointmentTime',
+//   'FirstAppointmentTimeWithZone',
+//   'FirstAppointmentTime24h',
+//   'FirstAppointmentTime24hWithZone',
+//   'MostRecentAppointmentDate',
+//   'MostRecentAppointmentTime',
+//   'MostRecentAppointmentTimeWithZone',
+//   'MostRecentAppointmentTime24h',
+//   'MostRecentAppointmentTime24hWithZone',
+//   'NextAppointmentDate',
+//   'NextAppointmentTime',
+//   'NextAppointmentTimeWithZone',
+//   'NextAppointmentTime24h',
+//   'NextAppointmentTime24hWithZone',
+// ];
+
+const practitionerContentList = ['FullName', 'Title', 'FirstName', 'LastName', 'Designation', 'Email', 'MobileNumber'];
+
+// const practitionerContentList = [
+//   'FullName',
+//   'FullNameWithTitle',
+//   'Title',
+//   'FirstName',
+//   'LastName',
+//   'Designation',
+//   'Description',
+//   'Email',
+//   'MobileNumber',
+//   'HomeNumber',
+//   'WorkNumber',
+//   'FaxNumber',
+//   'OtherNumber',
+// ];
 const businessContentList = [
   'Name',
   'FullAddress',
@@ -506,34 +482,18 @@ const businessContentList = [
   'AdditionalInformation',
 ];
 
-{
-  /* <Typography
-            variant="h6"
-            component="div"
-            sx={{
-              color: (t) => t.palette.primary.main,
-            }}
-          >
-            Send reminder 1 day(s) before appointment
-          </Typography> */
-}
-const listStyle = {
-  '.MuiAutocomplete-endAdornment': {
-    display: 'none',
-  },
-
-  '& .MuiAutocomplete-tag': {
-    height: '100%',
-    fontSize: '12px !important',
-    // maxWidth: '70px !important',
-    '& .MuiChip-deleteIcon': {
-      fontSize: '15px !important',
-    },
-    '.MuiChip-deleteIcon': {
-      display: 'none',
-    },
-    '.MuiAutocomplete-noOptions': {
-      display: 'none',
-    },
-  },
-};
+// const businessContentList = [
+//   'Name',
+//   'FullAddress',
+//   'Address1',
+//   'Address2',
+//   'City',
+//   'State',
+//   'PostCode',
+//   'Country',
+//   'RegistrationName',
+//   'RegistrationValue',
+//   'WebsiteAddress',
+//   'ContactInformation',
+//   'AdditionalInformation',
+// ];
