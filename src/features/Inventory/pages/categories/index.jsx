@@ -243,7 +243,7 @@ const InventoryCategoryMain = () => {
                 fullWidth
                 placeholder="choose"
                 InputLabelProps={{ shrink: true }}
-                label={t('Business Unit')}
+                label={t('Category')}
               />
             )}
           />
