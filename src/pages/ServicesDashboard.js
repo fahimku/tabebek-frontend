@@ -57,22 +57,22 @@ const ServicesDashboard = () => {
             // },
           ],
         },
-        {
-          label: 'Settings',
-          hasPermission: services?.view,
-          child: [
-            {
-              title: 'Categories',
-              redirect: '/services/categories',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Unit Types',
-              redirect: '/services/unite-types',
-              hasPermission: services?.view,
-            },
-          ],
-        },
+        // {
+        //   label: 'Settings',
+        //   hasPermission: services?.view,
+        //   child: [
+        //     {
+        //       title: 'Categories',
+        //       redirect: '/services/categories',
+        //       hasPermission: services?.view,
+        //     },
+        //     {
+        //       title: 'Unit Types',
+        //       redirect: '/services/unite-types',
+        //       hasPermission: services?.view,
+        //     },
+        //   ],
+        // },
       ],
     },
   };

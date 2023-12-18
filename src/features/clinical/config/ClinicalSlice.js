@@ -313,8 +313,7 @@ const ClinicalSlice = createSlice({
       if (payload.type === 'empty') {
         state.singleTreatmentNoteObj = payload?.singleObj;
         state.singleNoteId = null;
-      }
-      if (payload.type === 'edit') {
+      } else if (payload.type === 'edit') {
         state.singleTreatmentNoteObj = payload?.singleObj;
         state.singleNoteId = payload?.id;
       }

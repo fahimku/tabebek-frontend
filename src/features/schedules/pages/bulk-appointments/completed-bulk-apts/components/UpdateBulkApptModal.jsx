@@ -195,7 +195,7 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
             );
           }
 
-          handleCheckAvailability();
+          // handleCheckAvailability();
         }
       });
   };

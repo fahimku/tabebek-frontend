@@ -72,6 +72,7 @@ const EntryListTable = ({
   fetchList,
   setRowsPerPage,
 }) => {
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { journalList } = useSelector((state) => state.JournalSlice);
   const [selectedRows, setSelectedRows] = useState([]);
 
@@ -171,7 +172,7 @@ const EntryListTable = ({
       cell: (row) => (
         <>
           <InvoiceToolbar handleOpen={() => handleDraftPreview(row?.id)}>
-            <ApprovedPrint invoice={printAbleInvoice} />
+            <ApprovedPrint invoice={printAbleInvoice} userName={userData?.name} />
           </InvoiceToolbar>
           <EntryListActions {...{ row, setItem, fetchList }} />
         </>

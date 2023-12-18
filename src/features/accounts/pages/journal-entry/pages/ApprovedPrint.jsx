@@ -5,6 +5,7 @@ import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper'
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import { logoname } from 'src/constants/images';
 import { fNumber } from 'src/utils/formatNumber';
+import { useSelector } from 'react-redux';
 // utils
 
 const styles = StyleSheet.create({
@@ -167,10 +168,9 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function ApprovedPrint({ invoice }) {
-  console.log('invoice ==', invoice);
-
+export default function ApprovedPrint({ invoice, userName }) {
   const isDraftLabel = invoice?.entry_status === 'Approved' ? 'Entry' : 'Draft';
+  // const isDraftLabelArabic = invoice?.entry_status === 'Approved' ? 'Entry' : 'Draft';
   const isDraftNumber = invoice?.entry_status === 'Approved' ? invoice?.entry_number : invoice?.draft_number;
 
   return (
@@ -181,15 +181,15 @@ export default function ApprovedPrint({ invoice }) {
             <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Journal Entry</Text>
             <Text style={styles.headArabic}>فاتورة مسودة</Text>
           </View>
-          {/* <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" /> */}
-          <Image source={logoname} style={{ height: 70 }} alt="sdfsdg" />
+          <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="business_unit_image" />
+          {/* <Image source={logoname} style={{ height: 70 }} alt="sdfsdg" /> */}
         </View>
 
         <View style={[styles.gridContainer, { marginTop: 10 }]}>
           <View style={styles.col3}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Date / <Text style={styles.titleArabic1}>اسم </Text>
+                Date / <Text style={styles.titleArabic1}>تاريخ </Text>
               </Text>
               <Text style={styles.titleArabic1}>
                 {invoice?.posting_date ? getDateFormate(new Date(invoice?.posting_date)) : '-'}
@@ -198,7 +198,7 @@ export default function ApprovedPrint({ invoice }) {
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Time <Text style={styles.titleArabic1}>رقم الملف </Text>
+                Time <Text style={styles.titleArabic1}> الوقت </Text>
               </Text>
               <Text style={styles.titleArabic1}>{invoice?.posting_time || '-'}</Text>
             </View>
@@ -206,7 +206,7 @@ export default function ApprovedPrint({ invoice }) {
           <View style={styles.col3}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                {isDraftLabel} No. / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
+                {isDraftLabel} No. / <Text style={styles.titleArabic1}>{isDraftLabel}</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${isDraftNumber || '-'}`}</Text>
             </View>
@@ -235,6 +235,10 @@ export default function ApprovedPrint({ invoice }) {
                 <Text style={styles.subtitle2}>Account</Text>
                 <Text style={styles.titleArabic1}>الكود</Text>
               </View>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Description</Text>
+                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+              </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Debit</Text>
                 <Text style={styles.titleArabic1}> وصف الخدمات</Text>
@@ -242,10 +246,6 @@ export default function ApprovedPrint({ invoice }) {
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>credit</Text>
                 <Text style={styles.titleArabic1}> العدد</Text>
-              </View>
-              <View style={[styles.tableCell_3, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Description</Text>
-                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Party Type</Text>
@@ -266,14 +266,14 @@ export default function ApprovedPrint({ invoice }) {
                     {item?.account_information?.account_code + ' - ' + item?.account_information?.english_name || '-'}
                   </Text>
                 </View>
+                <View style={[styles.tableCell_3, styles.tableBorder]}>
+                  <Text style={styles.titleArabic1}>{item?.description || '-'}</Text>
+                </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{fNumber(item?.debit || 0)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{fNumber(item?.credit || 0)}</Text>
-                </View>
-                <View style={[styles.tableCell_3, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.description || '-'}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{item?.party_type || '-'}</Text>
@@ -320,14 +320,24 @@ export default function ApprovedPrint({ invoice }) {
           <Text style={styles.titleEng1}>
             Remarks / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
           </Text>
-          <Text style={styles.titleArabic1}>{`${
-            't is a long established fact that a reader will be distracted by the readable content of a page when looking at its layout. The point of using Lorem Ipsum is that it has a more-or-less normal distribution of letters, as opposed to u' ||
-            '-'
-          }`}</Text>
+          <Text style={styles.titleArabic1}>{invoice?.remark || '-'}</Text>
+        </View>
+
+        <View style={[styles.tableCell_8, { marginTop: 10 }]}>
+          <Text style={styles.titleEng1}>Status/ سيب يبي</Text>
+          {invoice?.entry_log?.map((invLog) => {
+            var logDate = `${getDateFormate(new Date(invLog?.process_date))}`;
+            var logTime = `${new Date(invLog?.process_date).toLocaleTimeString()}`;
+
+            var logStr = `${invLog?.user_information?.name}:  ${invLog?.message}, ${logDate}, ${logTime}.`;
+
+            return <Text style={styles.titleArabic1}>{logStr}</Text>;
+          })}
         </View>
 
         <Text style={styles.createdBy} fixed>
-          {`Created by: ${invoice?.created_information?.name || '-'} ${invoice?.create_date} `}
+          {`Printed by: ${userName || '-'} ${new Date().toLocaleString()} `}
+          {/* {`Printed by: ${invoice?.created_information?.name || '-'} ${invoice?.create_date} `} */}
         </Text>
         <Text
           style={styles.pageNumber}

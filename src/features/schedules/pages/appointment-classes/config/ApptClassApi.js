@@ -59,3 +59,16 @@ export const DeleteApptClass = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+
+
+export const GetClassApptSpSubSp = createAsyncThunk('bulkApt/GetClassApptSpSubSp', async (id) => {
+  let result = await AsyncInstance.get(`bulk-speciality-doctor-list/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

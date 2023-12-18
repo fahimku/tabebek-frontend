@@ -1,5 +1,6 @@
 import {
   Autocomplete,
+  Box,
   Checkbox,
   Chip,
   FormControlLabel,
@@ -12,7 +13,7 @@ import {
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import NoData from 'src/components/ui/NoData';
 import MuiTable from 'src/components/ui/MuiTable';
 import { t } from 'i18next';
@@ -161,196 +162,198 @@ const PatientClinicSummary = () => {
 
   return (
     <>
-      <Grid
-        container
-        spacing={2}
-        component="form"
-        noValidate
-        onSubmit={handleSubmit((data) => hanldeFilters(data))}
-        onReset={() => handleReset()}
-      >
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>
-              <GoBack to="/reports" />
-              Patient Clinic Note Summary
-            </HeadTitle>
-            <Wrapper>
-              <IconButton onClick={(event) => setShow(event.currentTarget)}>
-                <MoreIcon />
-              </IconButton>
+      <Box sx={boxWrapper}>
+        <Grid
+          container
+          spacing={2}
+          component="form"
+          noValidate
+          onSubmit={handleSubmit((data) => hanldeFilters(data))}
+          onReset={() => handleReset()}
+        >
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>
+                <GoBack to="/reports" />
+                Patient Clinic Note Summary
+              </HeadTitle>
+              <Wrapper>
+                <IconButton onClick={(event) => setShow(event.currentTarget)}>
+                  <MoreIcon />
+                </IconButton>
 
-              {/* menu */}
-              <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-                <MenuItem>export as pdf</MenuItem>
-                <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
-              </DropDown>
-            </Wrapper>
-          </TitleWrapper>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiAutoComplete
-            name="branch"
-            label={t('branch')}
-            disableClearable={true}
-            list={reportBUList}
-            getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
-            changehandler={(newValue) => {
-              dispatch(GetBuSpSubSpAndStaff(newValue?.id))
-                .unwrap()
-                .then(({ data: { data } }) => {
-                  dispatch(
-                    handleSpSubSpStaff({
-                      check: 'sp',
-                      newData: data[0],
-                    })
-                  );
-                });
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiAutoComplete
-            name="speciality_id"
-            label={t('speciality')}
-            disableClearable={true}
-            list={reportSpecialityList}
-            getOptionLabel={(option) => option?.speciality_name || reportSpecialityList[0]?.speciality_name || ''}
-            changehandler={(newValue) => {
-              dispatch(
-                handleSpSubSpStaff({
-                  check: 'sp',
-                  newData: newValue,
-                })
-              );
-              dispatch(
-                handleSpSubSpStaff({
-                  check: 'doc',
-                  newData: [],
-                })
-              );
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiAutoComplete
-            name="sub_speciality_id"
-            label={t('sub speciality')}
-            disableClearable={true}
-            list={reportSubSpecialityList || []}
-            getOptionLabel={(option) => option?.name || reportSubSpecialityList[0]?.name || ''}
-            changehandler={(newValue) => {
-              dispatch(
-                handleSpSubSpStaff({
-                  check: 'sub',
-                  newData: newValue,
-                })
-              );
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <Autocomplete
-            multiple
-            sx={insuranceStyle}
-            limitTags={1}
-            size="small"
-            options={reportDoctorList || []}
-            disableCloseOnSelect={true}
-            getOptionLabel={(option) => option?.name || ''}
-            value={selectedStaff}
-            onChange={(_, newValue) => {
-              dispatch(
-                handleSpSubSpStaff({
-                  check: 'doc',
-                  newData: newValue,
-                })
-              );
-            }}
-            renderTags={(tagValue, getTagProps) =>
-              tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
-            }
-            renderOption={(props, option, { selected }) => (
-              <li {...props}>
-                <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
-              </li>
+                {/* menu */}
+                <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+                  <MenuItem>Export as PDF</MenuItem>
+                  <MenuItem onClick={() => downloadExcel()}>Export as Excel</MenuItem>
+                </DropDown>
+              </Wrapper>
+            </TitleWrapper>
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiAutoComplete
+              name="branch"
+              label={t('Branch')}
+              disableClearable={true}
+              list={reportBUList}
+              getOptionLabel={(option) => option?.name || reportBUList[0]?.name || ''}
+              changehandler={(newValue) => {
+                dispatch(GetBuSpSubSpAndStaff(newValue?.id))
+                  .unwrap()
+                  .then(({ data: { data } }) => {
+                    dispatch(
+                      handleSpSubSpStaff({
+                        check: 'sp',
+                        newData: data[0],
+                      })
+                    );
+                  });
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiAutoComplete
+              name="speciality_id"
+              label={t('Speciality')}
+              disableClearable={true}
+              list={reportSpecialityList}
+              getOptionLabel={(option) => option?.speciality_name || reportSpecialityList[0]?.speciality_name || ''}
+              changehandler={(newValue) => {
+                dispatch(
+                  handleSpSubSpStaff({
+                    check: 'sp',
+                    newData: newValue,
+                  })
+                );
+                dispatch(
+                  handleSpSubSpStaff({
+                    check: 'doc',
+                    newData: [],
+                  })
+                );
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiAutoComplete
+              name="sub_speciality_id"
+              label={t('Sub Speciality')}
+              disableClearable={true}
+              list={reportSubSpecialityList || []}
+              getOptionLabel={(option) => option?.name || reportSubSpecialityList[0]?.name || ''}
+              changehandler={(newValue) => {
+                dispatch(
+                  handleSpSubSpStaff({
+                    check: 'sub',
+                    newData: newValue,
+                  })
+                );
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <Autocomplete
+              multiple
+              sx={insuranceStyle}
+              limitTags={1}
+              size="small"
+              options={reportDoctorList || []}
+              disableCloseOnSelect={true}
+              getOptionLabel={(option) => option?.name || ''}
+              value={selectedStaff}
+              onChange={(_, newValue) => {
+                dispatch(
+                  handleSpSubSpStaff({
+                    check: 'doc',
+                    newData: newValue,
+                  })
+                );
+              }}
+              renderTags={(tagValue, getTagProps) =>
+                tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
+              }
+              renderOption={(props, option, { selected }) => (
+                <li {...props}>
+                  <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+                </li>
+              )}
+              renderInput={(params) => (
+                <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
+              )}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiDatePicker
+              name="start_date"
+              label={t('start_date')}
+              maxDate={watch('end_date')}
+              inputFormat="dd-MM-yyyy"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiDatePicker
+              name="end_date"
+              label={t('End Date')}
+              minDate={watch('start_date')}
+              inputFormat="dd-MM-yyyy"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiSubmitBtn marginLeft="0px" text={t('filter')} />
+          </Grid>
+          <Grid item xs={12}>
+            {patientClinicReportList?.total_rows !== 0 ? (
+              <>
+                <MuiTable headlist={headTitles}>
+                  {patientClinicReportList?.data?.map((item) => (
+                    <TableRow key={item?.id}>
+                      <TableCell>{item?.staff_information?.name}</TableCell>
+                      <TableCell>{item?.appointment_information?.speciality}</TableCell>
+                      <TableCell>{item?.patient_information?.patient_mrn}</TableCell>
+                      <TableCell>{item?.patient_information?.first_name}</TableCell>
+                      <TableCell>{item?.appointment_information?.visit_time}</TableCell>
+                      <TableCell>{item?.appointment_information?.visit_id}</TableCell>
+                      <TableCell>{item?.diagnosis}</TableCell>
+                      <TableCell>{item?.chiefcomplaint}</TableCell>
+                      <TableCell>{item?.template_note?.length !== 0 ? 'Yes' : 'No'}</TableCell>
+                    </TableRow>
+                  ))}
+                </MuiTable>
+                <MuiPagination
+                  page={page1}
+                  rowsPerPage={rowsPerPage1}
+                  setPage={setPage1}
+                  setRowsPerPage={setRowsPerPage1}
+                  label={t('Patient Clinic Note Reports Per Page')}
+                  count={patientClinicReportList?.total_rows}
+                />
+              </>
+            ) : (
+              <NoData value={t('summary')} />
             )}
-            renderInput={(params) => (
-              <TextField focused {...params} label="practitioner" placeholder="Select multiple.." />
-            )}
-          />
+          </Grid>
         </Grid>
-        <Grid item xs={6} md={3}>
-          <MuiDatePicker
-            name="start_date"
-            label={t('start_date')}
-            maxDate={watch('end_date')}
-            inputFormat="dd-MM-yyyy"
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={3}>
-          <MuiDatePicker
-            name="end_date"
-            label={t('End Date')}
-            minDate={watch('start_date')}
-            inputFormat="dd-MM-yyyy"
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiSubmitBtn text={t('filter')} />
-        </Grid>
-        <Grid item xs={12}>
-          {patientClinicReportList?.total_rows !== 0 ? (
-            <>
-              <MuiTable headlist={headTitles}>
-                {patientClinicReportList?.data?.map((item) => (
-                  <TableRow key={item?.id}>
-                    <TableCell>{item?.staff_information?.name}</TableCell>
-                    <TableCell>{item?.appointment_information?.speciality}</TableCell>
-                    <TableCell>{item?.patient_information?.patient_mrn}</TableCell>
-                    <TableCell>{item?.patient_information?.first_name}</TableCell>
-                    <TableCell>{item?.appointment_information?.visit_time}</TableCell>
-                    <TableCell>{item?.appointment_information?.visit_id}</TableCell>
-                    <TableCell>{item?.diagnosis}</TableCell>
-                    <TableCell>{item?.chiefcomplaint}</TableCell>
-                    <TableCell>{item?.clinic_note}</TableCell>
-                  </TableRow>
-                ))}
-              </MuiTable>
-              <MuiPagination
-                page={page1}
-                rowsPerPage={rowsPerPage1}
-                setPage={setPage1}
-                setRowsPerPage={setRowsPerPage1}
-                label={t('Patient Clinic Note Reports Per Page')}
-                count={patientClinicReportList?.total_rows}
-              />
-            </>
-          ) : (
-            <NoData value={t('summary')} />
-          )}
-        </Grid>
-      </Grid>
+      </Box>
     </>
   );
 };
