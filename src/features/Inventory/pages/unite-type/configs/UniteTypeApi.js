@@ -17,6 +17,17 @@ export const getInventoryUnitTypes = createAsyncThunk(
       })
 );
 
+export const getGlobalInventoryUnitTypes = createAsyncThunk(
+  'inventory/globalUnitTypes',
+  async () =>
+    await AsyncInstance.get(`global-inventory-unit-type`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 export const getInventoryParentCategories = createAsyncThunk(
   'inventory/parentCategory',
   async () =>
