@@ -21,6 +21,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import SearchBar from '../../../../components/ui/SearchBar';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import i18n from 'src/i18n/i18n';
 
 const UniteTypeMain = () => {
   const dispatch = useDispatch();
@@ -46,19 +47,19 @@ const UniteTypeMain = () => {
       name: 'Unit Type',
       sortable: false,
       omit: false,
-      selector: (row) => row?.unit_type,
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic'],
     },
     {
       name: 'Representation',
       sortable: false,
       omit: false,
-      selector: (row) => row?.representation,
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'representation' : 'representation_arabic'],
     },
     {
       name: 'Unit Kind',
       sortable: false,
       omit: false,
-      selector: (row) => row?.unit_kind,
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'unit_kind' : 'unit_kind_arabic'],
     },
     {
       name: 'Action',

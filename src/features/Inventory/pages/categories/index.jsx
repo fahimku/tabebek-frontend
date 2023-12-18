@@ -1,8 +1,10 @@
-import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -12,7 +14,11 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { editSingleCategory } from './configs/ProductCategorySlice';
-import { getInventoryCategory, deleteInventoryCategory } from './configs/ProductCategoryApi';
+import {
+  getInventoryCategory,
+  deleteInventoryCategory,
+  getInventoryParentCategories,
+} from './configs/ProductCategoryApi';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import DataTable from 'react-data-table-component';
 import DropDown from 'src/components/ui/DropDown';
@@ -21,6 +27,7 @@ import GoBack from 'src/components/ui/GoBack';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddEditCategory from './AddEditCategory';
 import SearchBar from '../../../../components/ui/SearchBar';
+import i18n from 'src/i18n/i18n';
 
 const InventoryCategoryMain = () => {
   const dispatch = useDispatch();
@@ -36,10 +43,20 @@ const InventoryCategoryMain = () => {
   const [totalRows, setTotalRows] = useState(0);
   const [isShowFilter, setIsShowFilter] = useState(false);
   const [clearedQuery, setClearedQuery] = useState(false);
+  const [parentCatList, setParentCatList] = useState([]);
+
+  const formik = useFormik({
+    initialValues: {
+      parent_category_id: null,
+    },
+    validationSchema: Yup.object({
+      parent_category_id: Yup.mixed().nullable().label('Parent Category'),
+    }),
+  });
 
   useEffect(() => {
     fetchList();
-  }, [page, rowsPerPage]);
+  }, [page, rowsPerPage, formik.values.parent_category_id]);
 
   const tableColumns = [
     {
@@ -52,13 +69,13 @@ const InventoryCategoryMain = () => {
       name: 'Name',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name,
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'name' : 'other_name'],
     },
     {
       name: 'Description',
       sortable: false,
       omit: false,
-      selector: (row) => row?.description,
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'description' : 'other_description'],
     },
     {
       name: 'Parent',
@@ -135,6 +152,7 @@ const InventoryCategoryMain = () => {
         search: query,
         start_point: page,
         limit: rowsPerPage,
+        parent_category_id: formik.values.parent_category_id?.id || '',
       })
     )
       .unwrap()
@@ -144,7 +162,16 @@ const InventoryCategoryMain = () => {
           setTotalRows(data?.total_rows);
         }
       });
+    dispatch(getInventoryParentCategories())
+      .unwrap()
+      .then(({ data: { data, success } }) => {
+        if (success) {
+          setParentCatList(data);
+        }
+      });
   };
+
+  console.log('fori', formik);
 
   return (
     <>
@@ -180,7 +207,10 @@ const InventoryCategoryMain = () => {
                     color: (t) => t.palette.common.white,
                   },
                 }}
-                onClick={() => setClearedQuery(!clearedQuery)}
+                onClick={() => {
+                  formik.setFieldValue('parent_category_id', null);
+                  setClearedQuery(!clearedQuery);
+                }}
               >
                 <FilterAltOffIcon />
               </IconButton>
@@ -200,13 +230,35 @@ const InventoryCategoryMain = () => {
         </Grid>
       </Grid>
 
-      <Box display={isShowFilter ? 'block' : 'none'}>
-        <SearchBar
-          onSearch={(q) => fetchList(q)}
-          clearQuery={clearedQuery}
-          label="Search Categories"
-          sx={{ width: { xs: '100%', sm: '50%', md: '40% ' } }}
-        />
+      <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', justifyContent: 'space-between', mt: 2 }}>
+        <Box sx={{ width: '48%' }}>
+          <SearchBar
+            onSearch={(q) => fetchList(q)}
+            clearQuery={clearedQuery}
+            label="Search Categories"
+            sx={{ width: { xs: '100%' } }}
+          />
+        </Box>
+        <Box sx={{ width: '48%' }}>
+          <Autocomplete
+            name="parent_category_id"
+            size="small"
+            options={parentCatList || []}
+            getOptionLabel={(option) => option.name || ''}
+            value={formik.values.parent_category_id || ''}
+            onChange={(event, newValue) => formik.setFieldValue('parent_category_id', newValue)}
+            renderInput={(params) => (
+              <TextField
+                {...params}
+                fullWidth
+                placeholder="choose"
+                value={formik.values.parent_category_id || ''}
+                InputLabelProps={{ shrink: true }}
+                label={t('Category')}
+              />
+            )}
+          />
+        </Box>
       </Box>
 
       <Box mt={2}>

@@ -1,37 +1,41 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
+import { Autocomplete, Button, Grid, TextField } from '@mui/material';
+import { addInventoryUniteType, getGlobalInventoryUnitTypes, updateInventoryUnitType } from './configs/UniteTypeApi';
 import MuiDialog from 'src/components/form/MuiDialog';
-import { addInventoryUniteType, updateInventoryCategory, updateInventoryUnitType } from './configs/UniteTypeApi';
-import { Button, Grid, TextField } from '@mui/material';
 import { editSingleInventoryUnitTypes } from './configs/UniteTypeSlice';
-import { useSelector, useDispatch } from 'react-redux';
+import i18n from 'src/i18n/i18n';
 
 const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
   const { t } = useTranslation();
   const dispatch = useDispatch();
-  const { editSingleInventoryUnitTypes: singleUniteType } = useSelector((s) => s.InventoryUnitTypesSlice);
+  const { globalInventoryUnitType, editSingleInventoryUnitTypes: singleUniteType } = useSelector(
+    (s) => s.InventoryUnitTypesSlice
+  );
+
   const validationSchema = Yup.object({
     unit_type: Yup.string().required('English Unite Type is required'),
     unit_type_arabic: Yup.string().required('Arabic Unite Type is required'),
-    unit_kind: Yup.string().required('English Unite Type is required'),
-    unit_kind_arabic: Yup.string().required('English Unite Type is required'),
+    unit_kind: Yup.mixed().required('Unit Kind is required'),
     representation: Yup.string().required('English Unite Type is required'),
     representation_arabic: Yup.string().required('English Unite Type is required'),
   });
 
   const formik = useFormik({
     initialValues: {
-      unit_kind_arabic: '',
       unit_type: '',
       unit_type_arabic: '',
       representation: '',
       representation_arabic: '',
-      unit_kind: '',
+      unit_kind: null,
     },
     validationSchema,
-    onSubmit: (values) => {
+    onSubmit: ({ unit_kind, ...values }) => {
+      values.unit_kind = unit_kind.title;
+      values.unit_kind_arabic = unit_kind.arabic_title;
       dispatch(
         mode === 'Add' ? addInventoryUniteType(values) : updateInventoryUnitType({ id: singleUniteType.id, ...values })
       )
@@ -48,15 +52,20 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
 
   useEffect(() => {
     if (mode === 'Edit') {
-      console.log('singleUniteType', singleUniteType);
-      formik.setFieldValue('unit_kind_arabic', singleUniteType?.unit_kind_arabic || '');
-      formik.setFieldValue('unit_kind', singleUniteType?.unit_kind || '');
+      formik.setFieldValue(
+        'unit_kind',
+        { title: singleUniteType?.unit_kind, arabic_title: singleUniteType?.unit_kind_arabic } || null
+      );
       formik.setFieldValue('representation_arabic', singleUniteType?.representation_arabic || '');
       formik.setFieldValue('representation', singleUniteType?.representation || '');
       formik.setFieldValue('unit_type', singleUniteType?.unit_type || '');
       formik.setFieldValue('unit_type_arabic', singleUniteType?.unit_type_arabic || '');
     }
   }, [singleUniteType]);
+
+  useEffect(() => {
+    dispatch(getGlobalInventoryUnitTypes());
+  }, [mode]);
 
   return (
     <MuiDialog
@@ -68,7 +77,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
       }}
       open={show}
       title={mode === 'Add' ? t('Add Unit Type') : t('Edit Unit Type')}
-      size="md"
+      size="sm"
     >
       <form onSubmit={formik.handleSubmit}>
         <Grid container spacing={2} mt={0.05}>
@@ -124,32 +133,31 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               onChange={formik.handleChange}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
+          <Grid item xs={12}>
+            <Autocomplete
               size="small"
-              label="English Unit Kind"
-              variant="outlined"
+              id="parent_id"
+              options={globalInventoryUnitType || []}
+              getOptionLabel={(option) => option[i18n.dir() === 'ltr' ? 'title' : 'arabic_title']}
               fullWidth
-              name="unit_kind"
-              error={formik.touched.unit_kind && Boolean(formik.errors.unit_kind)}
+              onChange={(e, value) => formik.setFieldValue('unit_kind', value)}
               value={formik.values.unit_kind}
-              onChange={formik.handleChange}
-              InputLabelProps={{ shrink: true }}
+              renderInput={(params) => (
+                <TextField
+                  placeholder="chose"
+                  size="small"
+                  {...params}
+                  label="Unit Kind"
+                  variant="outlined"
+                  error={formik.touched.unit_kind && Boolean(formik.errors.unit_kind)}
+                  InputLabelProps={{
+                    shrink: true,
+                  }}
+                />
+              )}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <TextField
-              size="small"
-              label="Arabic Unit Kind"
-              variant="outlined"
-              fullWidth
-              name="unit_kind_arabic"
-              InputLabelProps={{ shrink: true }}
-              value={formik.values.unit_kind_arabic}
-              error={formik.touched.unit_kind_arabic && Boolean(formik.errors.unit_kind_arabic)}
-              onChange={formik.handleChange}
-            />
-          </Grid>
+
           <Grid item xs={12} display={'flex'} justifyContent={'end'}>
             <Button type="submit" variant="contained" color="primary">
               {t('save')}
