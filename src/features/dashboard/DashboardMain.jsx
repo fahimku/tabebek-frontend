@@ -14,7 +14,7 @@ import AnalyticsBugReports from './components/dashboard-main/AnalyticsBugReports
 import { useDispatch, useSelector } from 'react-redux';
 import { GetDashboardOverview } from './config/DashboardApi';
 import { useRef } from 'react';
-import AdapterJalali from './HijriDatePicker';
+// import AdapterJalali from './HijriDatePicker';
 // import Demo from 'src/components/form/Demo/Demo';
 // import TestUse from 'src/fireBase/TestUse';
 // import AnalyticsTasks from './components/dashboard-main/AnalyticsTasks';
@@ -43,7 +43,7 @@ const DashboardMain = () => {
     <>
       {/* <Demo /> */}
       {/* <TestUse /> */}
-      <AdapterJalali />
+      {/* <AdapterJalali /> */}
       <Box sx={{ pb: 3 }}>
         <Typography variant="h6" fontWeight={600}>
           Hi, Welcome back

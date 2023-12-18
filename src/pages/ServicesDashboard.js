@@ -26,11 +26,11 @@ const ServicesDashboard = () => {
           redirect: '/services/packages/list',
           hasPermission: packages?.view,
         },
-        {
-          label: 'Products',
-          redirect: '',
-          hasPermission: services?.view,
-        },
+        // {
+        //   label: 'Products',
+        //   redirect: '',
+        //   hasPermission: services?.view,
+        // },
       ],
     },
     reportsAndMasters: {
@@ -50,11 +50,11 @@ const ServicesDashboard = () => {
               redirect: '/services/packages/list',
               hasPermission: packages?.view,
             },
-            {
-              title: 'Products',
-              redirect: '',
-              hasPermission: services?.view,
-            },
+            // {
+            //   title: 'Products',
+            //   redirect: '',
+            //   hasPermission: services?.view,
+            // },
           ],
         },
         {
@@ -68,7 +68,7 @@ const ServicesDashboard = () => {
             },
             {
               title: 'Unit Types',
-              redirect: '/products-unit-type',
+              redirect: '/services/unite-types',
               hasPermission: services?.view,
             },
           ],

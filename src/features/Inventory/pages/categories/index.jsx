@@ -152,7 +152,7 @@ const InventoryCategoryMain = () => {
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>
-              <GoBack to="/products" />
+              <GoBack to="/services" />
               {t('Categories')}
             </HeadTitle>
             <Wrapper>
