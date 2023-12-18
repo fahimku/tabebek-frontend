@@ -1,16 +1,17 @@
 import React, { useState, useEffect } from 'react';
-import { useFormik } from 'formik';
-import * as Yup from 'yup';
-import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
+import { useSelector, useDispatch } from 'react-redux';
+import * as Yup from 'yup';
+import { useFormik } from 'formik';
 import { toast } from 'react-toastify';
+import { t } from 'i18next';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
+
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import Accordion from '@mui/material/Accordion';
 import AccordionSummary from '@mui/material/AccordionSummary';
 import AccordionDetails from '@mui/material/AccordionDetails';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-
 import {
   TableContainer,
   Table,
@@ -51,7 +52,6 @@ import {
 import MuiDialog from 'src/components/form/MuiDialog';
 import LogsComponent from './LogsComponent';
 import MuiModal from 'src/components/ui/MuiModal';
-import { t } from 'i18next';
 
 const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
   const dispatch = useDispatch();
@@ -61,9 +61,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   const [open, setOpen] = useState(false);
-  // const [isDraft, setIsDraft] = useState(false);
-  const [isDraftCount, setIsDraftCount] = useState();
-  const [isPageLoaded, setIsPageLoaded] = useState(false);
   const [isClosePage, setIsClosePage] = useState(false);
   const [clmn, setClmn] = useState(1);
   const [actionIndex, setActionIndex] = useState(null);
@@ -112,11 +109,31 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
           }),
         description: Yup.string(),
         partyType: Yup.string(),
-        party: Yup.object().nullable(),
+        party: Yup.object()
+          .nullable()
+          .test('partyRequired', 'Party is required when Party Type is selected', function (value) {
+            const partyType = this.parent.partyType;
+
+            if (partyType !== 'none' && !value) {
+              return false; // Fail validation if partyType is selected and party is not provided
+            }
+
+            return true;
+          }),
         costCenter: Yup.object().nullable(),
-        dimensionType: Yup.string(),
         comment: Yup.string(),
-        dimensions: Yup.object().nullable(),
+        dimensionType: Yup.string(),
+        dimensions: Yup.object()
+          .nullable()
+          .test('dimensionsRequired', 'dimensions is required when dimension Type is selected', function (value) {
+            const dimensionType = this.parent.dimensionType;
+
+            if (dimensionType !== 'none' && !value) {
+              return false; // Fail validation if dimensionType is selected and dimensions is not provided
+            }
+
+            return true;
+          }),
       })
     ),
     totalCredit: Yup.number(),
@@ -240,6 +257,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
     ]);
     setIsDraft(true);
   };
+
+  console.log('formik', formik);
 
   const handleRemoveRow = (index) => {
     setActionIndex(index);
@@ -381,8 +400,16 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
     const rows = Array.from(formik.values.rows);
     const [movedRow] = rows.splice(result.source.index, 1);
     rows.splice(result.destination.index, 0, movedRow);
-
-    formik.setFieldValue('rows', rows);
+  };
+  const isShowButtonBar = () => {
+    if (isAdd) {
+      return true;
+    } else {
+      if (editJournalData && editJournalData?.entry_status !== 'Approved') {
+        return true;
+      }
+      return false;
+    }
   };
   return (
     <>
@@ -415,7 +442,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                     {isShowColumn('dimension') && (
                       <TableCell style={{ width: '37.5rem', padding: '0' }}>Dimension</TableCell>
                     )}
-                    <TableCell>
+                    <TableCell align="center" width={20}>
                       <IconButton
                         onClick={() => {
                           setOpen(!open);
@@ -690,7 +717,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                         style={{
                                           width: '37.5rem',
                                           padding: '.25rem .25rem 0 .25rem',
-                                          border: '0.0625rem solid rgb(231, 231, 231)',
+                                          outline:
+                                            formik.touched.rows?.[index]?.party &&
+                                            Boolean(formik.errors.rows?.[index]?.party)
+                                              ? `0.0625rem solid #d32f2f`
+                                              : `0.0625rem solid rgb(231, 231, 231)`,
                                         }}
                                       >
                                         <Autocomplete
@@ -699,14 +730,16 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
-                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
                                           options={
                                             (formik?.values?.rows[index]?.partyType &&
                                               parties[formik?.values?.rows[index]?.partyType.toLowerCase()]) ||
                                             []
                                           }
                                           getOptionLabel={(option) => option.customer_code + ' - ' + option.name}
-                                          disabled={formik.values.rows[index].partyType === 'none'}
+                                          disabled={
+                                            (editJournalData && editJournalData?.entry_status === 'Approved') ||
+                                            formik.values.rows[index].partyType === 'none'
+                                          }
                                           value={row.party}
                                           onChange={(_, newValue) => {
                                             formik.setFieldValue(`rows[${index}].party`, newValue);
@@ -718,6 +751,10 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               {...params}
                                               variant="outlined"
                                               size="small"
+                                              error={
+                                                formik.touched.rows?.[index]?.party &&
+                                                Boolean(formik.errors.rows?.[index]?.party)
+                                              }
                                             />
                                           )}
                                         />
@@ -819,7 +856,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                         style={{
                                           width: '12.5rem',
                                           padding: '.25rem .25rem 0 .25rem',
-                                          border: '0.125rem solid rgb(231, 231, 231)',
+                                          outline:
+                                            formik.touched.rows?.[index]?.dimensions &&
+                                            Boolean(formik.errors.rows?.[index]?.dimensions)
+                                              ? `0.0625rem solid #d32f2f`
+                                              : `0.0625rem solid rgb(231, 231, 231)`,
                                         }}
                                       >
                                         <Autocomplete
@@ -860,7 +901,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                       </TableCell>
                                     </>
                                   )}
-                                  <TableCell style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}>
+                                  <TableCell
+                                    align="center"
+                                    style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
+                                    width={20}
+                                  >
                                     <IconButton
                                       disabled={
                                         (formik.values.rows && formik.values.rows?.length === 2) ||
@@ -938,45 +983,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             </Box>
           </Box>
         </Box>
-        {/* {editJournalData && editJournalData?.entry_status !== 'Approved' && ( */}
-        <Box width="100%" display="flex">
-          <Button
-            onClick={() => {
-              navigate('/accounts/journal-entry/');
-            }}
-            variant="outlined"
-            color="primary"
-            sx={{ mt: '2rem', ml: 'auto', textTransform: 'none' }}
-          >
-            Cancel
-          </Button>
-          <Button
-            type="submit"
-            onClick={() => {
-              setIsClosePage(true);
-              formikMain.submitForm();
-            }}
-            variant="contained"
-            color="primary"
-            sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
-          >
-            {isAdd ? 'Save and Close' : isDraft ? 'Save Entry' : 'Approve Entry'}
-          </Button>
-          {/* {isAdd && ( */}
-          <Button
-            type="submit"
-            onClick={() => {
-              formikMain.submitForm();
-            }}
-            variant="contained"
-            color="primary"
-            sx={{ mt: '2rem', ml: '1rem', textTransform: 'none' }}
-          >
-            {'Save as Draft'}
-          </Button>
-          {/* )} */}
-        </Box>
-        {/* )} */}
 
         <Box
           sx={{
@@ -1013,7 +1019,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             </AccordionDetails>
           </Accordion>
         </Box>
-  <Box width={'100%'} display={'flex'}>
+        {isShowButtonBar() && (
+          <Box width="100%" display="flex">
             <Button
               onClick={() => {
                 navigate('/accounts/journal-entry/');
@@ -1050,6 +1057,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
               </Button>
             )}
           </Box>
+        )}
       </form>
 
       {/* column hide show dialog is here */}

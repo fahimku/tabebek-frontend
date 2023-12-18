@@ -330,6 +330,7 @@ const MainRoutes = () => {
             </Route>
             <Route path="categories" element={<Categories />} />
             <Route path="unite-types" element={<UniteTypeMain />} />
+            <Route path="dashboard" element={<AccountDashboard />} />
           </Route>
         </Route>
 
@@ -568,7 +569,7 @@ const MainRoutes = () => {
             <Route path="journal-entry" element={<JournalEntryMain />} />
             <Route path="journal-entry/add" element={<AddEditJournal isAdd={true} />} />
             <Route path="journal-entry/:id" element={<AddEditJournal isAdd={false} />} />
-            <Route path="dashboard" element={<AccountDashboard />} />
+            {/* <Route path="dashboard" element={<AccountDashboard />} /> */}
           </Route>
 
           {/* tabebek setting */}
