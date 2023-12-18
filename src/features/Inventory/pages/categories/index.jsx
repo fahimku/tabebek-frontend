@@ -4,6 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { useFormik } from 'formik';
+import * as Yup from 'yup';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
@@ -48,6 +49,9 @@ const InventoryCategoryMain = () => {
     initialValues: {
       parent_category_id: null,
     },
+    validationSchema: Yup.object({
+      parent_category_id: Yup.mixed().nullable().label('Parent Category'),
+    }),
   });
 
   useEffect(() => {
@@ -167,6 +171,8 @@ const InventoryCategoryMain = () => {
       });
   };
 
+  console.log('fori', formik);
+
   return (
     <>
       <Grid container spacing={2}>
@@ -201,7 +207,10 @@ const InventoryCategoryMain = () => {
                     color: (t) => t.palette.common.white,
                   },
                 }}
-                onClick={() => setClearedQuery(!clearedQuery)}
+                onClick={() => {
+                  formik.setFieldValue('parent_category_id', null);
+                  setClearedQuery(!clearedQuery);
+                }}
               >
                 <FilterAltOffIcon />
               </IconButton>
@@ -234,14 +243,16 @@ const InventoryCategoryMain = () => {
           <Autocomplete
             name="parent_category_id"
             size="small"
-            options={parentCatList}
+            options={parentCatList || []}
             getOptionLabel={(option) => option.name || ''}
+            value={formik.values.parent_category_id || ''}
             onChange={(event, newValue) => formik.setFieldValue('parent_category_id', newValue)}
             renderInput={(params) => (
               <TextField
                 {...params}
                 fullWidth
                 placeholder="choose"
+                value={formik.values.parent_category_id || ''}
                 InputLabelProps={{ shrink: true }}
                 label={t('Category')}
               />
