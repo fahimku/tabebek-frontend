@@ -19,7 +19,7 @@ import AddUpdateSmsConfirmationSetting from './add-update-confirmation-settings/
 const ApptConfirmationSettingMain = () => {
   const dispatch = useDispatch();
   const searchRef = useRef();
-  const fetchRef = useRef();
+  const fetchRef = useRef(false);
   const { control, watch, setValue } = useForm({
     defaultValues: {
       search: '',
@@ -100,7 +100,7 @@ const ApptConfirmationSettingMain = () => {
 
   const filters = (
     <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Grid item xs={12} sx={6} md={6} lg={4}>
         <MuiTextField
           innerRef={searchRef}
           name="search"
@@ -113,7 +113,7 @@ const ApptConfirmationSettingMain = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Grid item xs={12} sx={6} md={6} lg={4}>
         <MuiSelect
           name="type"
           label="Type"
@@ -131,7 +131,7 @@ const ApptConfirmationSettingMain = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Grid item xs={12} sx={6} md={6} lg={4}>
         <MuiSelect
           name="temp_type"
           label="Template Type"
@@ -155,40 +155,40 @@ const ApptConfirmationSettingMain = () => {
   return (
     <>
       {isConfirmType === 'Email' ? (
-        <AddUpdateEmailConfirmationSetting />
-      ) : isConfirmType === 'Sms' ? (
-        <AddUpdateSmsConfirmationSetting />
+        <AddUpdateEmailConfirmationSetting fetchList={fetchList} />
+      ) : isConfirmType === 'SMS' ? (
+        <AddUpdateSmsConfirmationSetting fetchList={fetchList} />
       ) : (
-        <AddUpdateEmailConfirmationSetting />
-        // <>
-        //   <TitleWrapper>
-        //     <HeadTitle></HeadTitle>
-        //     <Wrapper>
-        //       {/* <IconButton
-        //       sx={{
-        //         marginLeft: '5px',
-        //         ':hover': {
-        //           backgroundColor: (t) => t.palette.primary.main,
-        //           color: (t) => t.palette.common.white,
-        //         },
-        //       }}
-        //       onClick={() => setIsShow(!isShow)}
-        //     >
-        //       <FilterAltIcon />
-        //     </IconButton> */}
-        //       <ApptConfirmationMenu />
-        //     </Wrapper>
-        //   </TitleWrapper>
-        //   <ApptConfirmationSettingTable
-        //     tableData={ApptConfirmationTemplatesList}
-        //     filters={isShow ? filters : ''}
-        //     loading={loading}
-        //     totalRows={totalRows}
-        //     handlePerRowsChange={handlePerRowsChange}
-        //     handlePageChange={handlePageChange}
-        //     fetchList={fetchList}
-        //   />
-        // </>
+        <>
+          {/* <AddUpdateEmailConfirmationSetting /> */}
+          <TitleWrapper>
+            <HeadTitle></HeadTitle>
+            <Wrapper>
+              {/* <IconButton
+              sx={{
+                marginLeft: '5px',
+                ':hover': {
+                  backgroundColor: (t) => t.palette.primary.main,
+                  color: (t) => t.palette.common.white,
+                },
+              }}
+              onClick={() => setIsShow(!isShow)}
+            >
+              <FilterAltIcon />
+            </IconButton> */}
+              <ApptConfirmationMenu />
+            </Wrapper>
+          </TitleWrapper>
+          <ApptConfirmationSettingTable
+            tableData={ApptConfirmationTemplatesList}
+            filters={isShow ? filters : ''}
+            loading={loading}
+            totalRows={totalRows}
+            handlePerRowsChange={handlePerRowsChange}
+            handlePageChange={handlePageChange}
+            fetchList={fetchList}
+          />
+        </>
       )}
     </>
   );

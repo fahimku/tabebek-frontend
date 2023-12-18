@@ -145,7 +145,7 @@ const UniteTypeMain = () => {
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>
-              <GoBack to="/products" />
+              <GoBack to="/services" />
               {t('Unite Types')}
             </HeadTitle>
             <Wrapper>

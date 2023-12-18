@@ -6,10 +6,14 @@ const ApptSettingSlice = createSlice({
   initialState: {
     ApptConfirmationTemplatesList: [],
     isConfirmType: '',
+    singleFormData: null,
   },
   reducers: {
     handleApptFormType: (state, { payload }) => {
       state.isConfirmType = payload;
+    },
+    handleApptConfirmFormEdit: (state, { payload }) => {
+      state.singleFormData = payload;
     },
     handleApptConfirmationSettingList: (state, { payload }) => {
       const arr = state.ApptConfirmationTemplatesList.filter((item) => item?.id !== payload);
@@ -18,6 +22,11 @@ const ApptSettingSlice = createSlice({
   },
   extraReducers: {
     ['apptsettings/CreateApptConfirmationTemplate/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['apptsettings/UpdateApptConfirmationTemplate/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
@@ -35,6 +44,7 @@ const ApptSettingSlice = createSlice({
   },
 });
 
-export const { handleApptFormType, handleApptConfirmationSettingList } = ApptSettingSlice.actions;
+export const { handleApptFormType, handleApptConfirmFormEdit, handleApptConfirmationSettingList } =
+  ApptSettingSlice.actions;
 
 export default ApptSettingSlice.reducer;

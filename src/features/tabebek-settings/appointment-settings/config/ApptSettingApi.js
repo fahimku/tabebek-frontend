@@ -12,6 +12,15 @@ export const CreateApptConfirmationTemplate = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const UpdateApptConfirmationTemplate = createAsyncThunk(
+  'apptsettings/UpdateApptConfirmationTemplate',
+  async (body) =>
+    await apiInstance
+      .post(`update-reminder-template/${body?.id}`, body?.obj)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 export const GetApptConfirmationTemplates = createAsyncThunk(
   'apptsettings/GetApptConfirmationTemplates',
   async (body) =>

@@ -329,6 +329,9 @@ const BillingSlice = createSlice({
         */
         const arr = [...state.invoiceViewObj.services];
         var citizenVatExp = parseFloat(state.invoiceViewObj?.cash_invoice_information?.citizen_vat_exemption);
+        var citizenVatExpCredit = parseFloat(
+          state.invoiceViewObj?.credit_invoice_information?.vat_exemption_credit_receivable
+        );
         var coInsurancePatientShare = parseFloat(state.invoiceViewObj?.coinsurance_patient_share) || 0;
         var coInsuranceMax = parseFloat(state.invoiceViewObj?.coinsurance_max) || 0;
         var net_credit_receivable = 0;
@@ -348,28 +351,29 @@ const BillingSlice = createSlice({
         } = invoiceCreditServicesCalc(arr, coInsurancePatientShare, coInsuranceMax);
 
         var newWithVat = totalPatientShare + totalPatientVat;
-        var citizenVat = citizenVatExp > 0 ? totalPatientVat : 0;
-        var citizenVatCreditCompany = citizenVatExp > 0 ? totalCreditReceivableVat : 0;
+        var citizenVat = citizenVatExp > 0 || citizenVatExpCredit > 0 ? totalPatientVat : 0;
+        var citizenVatCreditCompany = citizenVatExp > 0 || citizenVatExpCredit > 0 ? totalCreditReceivableVat : 0;
         var totalNetAmount = parseFloat(newWithVat) - parseFloat(citizenVat);
         var value1 = totalCreditReceivableVat - citizenVatCreditCompany;
         net_credit_receivable = parseFloat(totalCreditReceivable) + parseFloat(value1);
-        // console.log({
-        //   newArr,
-        //   totalGrossAmount,
-        //   totalDiscountAmount,
-        //   totalBeforeVat,
-        //   totalVatAmount,
-        //   totalPatientShare,
-        //   totalPatientVat,
-        //   totalCreditReceivable,
-        //   totalCreditReceivableVat,
-        //   newWithVat,
-        //   citizenVat,
-        //   citizenVatCreditCompany,
-        //   totalNetAmount,
-        //   value1,
-        //   net_credit_receivable,
-        // });
+        console.log({
+          newArr,
+          citizenVatExp,
+          totalGrossAmount,
+          totalDiscountAmount,
+          totalBeforeVat,
+          totalVatAmount,
+          totalPatientShare,
+          totalPatientVat,
+          totalCreditReceivable,
+          totalCreditReceivableVat,
+          newWithVat,
+          citizenVat,
+          citizenVatCreditCompany,
+          totalNetAmount,
+          value1,
+          net_credit_receivable,
+        });
 
         state.invoiceViewObj = {
           ...state.invoiceViewObj,

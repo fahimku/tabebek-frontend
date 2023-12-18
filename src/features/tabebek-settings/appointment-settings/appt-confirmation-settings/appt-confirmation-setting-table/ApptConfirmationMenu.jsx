@@ -54,7 +54,7 @@ const ApptConfirmationMenu = () => {
         <MenuItem
           disableRipple
           onClick={() => {
-            dispatch(handleApptFormType('Sms'));
+            dispatch(handleApptFormType('SMS'));
           }}
         >
           <AddIcon />
