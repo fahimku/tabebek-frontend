@@ -30,7 +30,8 @@ const PatientFilesTable = ({
           <Typography
             component="p"
             sx={{
-              fontSize: '13px',
+              fontSize: '14px',
+              fontWeight: '600',
               ':hover': {
                 color: (t) => t.palette.primary.main,
                 cursor: 'pointer',

@@ -278,7 +278,7 @@ const PatientProgressNoteHistory = () => {
   );
   return (
     <>
-      <MuiSubmitBtn text="Patient Notes History" width="11rem" onClick={() => handleOpen()} />
+      <MuiSubmitBtn text="Notes History" width="7.3rem" height="2.2rem" onClick={() => handleOpen()} />
       <MuiSideModal open={open} close={() => setOpen(false)} title="Patient Notes History">
         <PatientTNoteHistoryTable
           tableData={patientTemplateNotesList}
@@ -287,6 +287,7 @@ const PatientProgressNoteHistory = () => {
           totalRows={totalRows}
           handlePageChange={handlePageChange}
           handlePerRowsChange={handlePerRowsChange}
+          setOpen={setOpen}
         />
       </MuiSideModal>
     </>

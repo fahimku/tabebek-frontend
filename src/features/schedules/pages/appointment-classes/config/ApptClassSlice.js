@@ -17,6 +17,10 @@ const ApptClassSlice = createSlice({
     globalServiceList: [],
     apptClassesList: [],
     apptSingleObj: null,
+    openClassAppt: false,
+    classApptSpecialityList: [],
+    classApptSubSpecialityList: [],
+    classApptDocList: [],
   },
   reducers: {
     handleSubSpList: (state, { payload }) => {
@@ -70,6 +74,21 @@ const ApptClassSlice = createSlice({
         state.apptClassesList = filterArr;
       }
     },
+    handleClassApptModal: (state, { payload }) => {
+      state.openClassAppt = payload;
+    },
+    handleSpsList: (state, { payload }) => {
+      var arr = [...state.classApptSpecialityList];
+      if (payload.check === 'add') {
+        state.classApptSubSpecialityList = arr[0]?.sub_specialities;
+      } else {
+        arr?.map((item) => {
+          if (item?.id === payload?.spId) {
+            state.classApptSubSpecialityList = item?.sub_specialities;
+          }
+        });
+      }
+    },
   },
   extraReducers: {
     ['apptClass/GetApptClasses/fulfilled']: (state, { payload: { data, status } }) => {
@@ -107,9 +126,21 @@ const ApptClassSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['apptClass/GetClassApptSpSubSp/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.classApptSpecialityList = data?.data;
+      }
+    },
   },
 });
 
-export const { handleSubSpList, handlePatientJson, handleGlobalServices, handleAppClasslist } = ApptClassSlice.actions;
+export const {
+  handleSubSpList,
+  handlePatientJson,
+  handleGlobalServices,
+  handleAppClasslist,
+  handleClassApptModal,
+  handleSpsList,
+} = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;

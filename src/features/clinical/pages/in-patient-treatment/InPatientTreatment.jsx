@@ -69,6 +69,7 @@ const InPatientTreatment = () => {
   const [active, setActive] = useState('vital-signs');
   const [show, setShow] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
+  const [prevNote, setPrevNote] = useState(null);
   const [tempObj, setTempObj] = useState(null);
   const [isDraft, setIsDraft] = useState(false);
   // console.log({ singleTreatmentNoteObj, selectedTemplate });
@@ -211,6 +212,7 @@ const InPatientTreatment = () => {
       dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
       setSelectedTemplate(null);
       setTempObj(null);
+      setPrevNote(null);
       reset();
     });
   };
@@ -328,6 +330,8 @@ const InPatientTreatment = () => {
                 reset={reset}
                 selectedTemplate={selectedTemplate}
                 setSelectedTemplate={setSelectedTemplate}
+                prevNote={prevNote}
+                setPrevNote={setPrevNote}
                 tempObj={tempObj}
                 setTempObj={setTempObj}
                 setIsDraft={setIsDraft}
