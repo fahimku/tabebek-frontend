@@ -41,6 +41,7 @@ import JournalSlice from 'src/features/accounts/pages/journal-entry/config/Journ
 import ApptClassSlice from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 import InventoryCategoriesSlice from 'src/features/Inventory/pages/categories/configs/ProductCategorySlice';
 import InventoryUnitTypesSlice from 'src/features/Inventory/pages/unite-type/configs/UniteTypeSlice';
+import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs/ProductCategorySlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -81,6 +82,7 @@ const reducers = combineReducers({
   ApptClassSlice,
   InventoryCategoriesSlice,
   InventoryUnitTypesSlice,
+  InventoryProductsSlice,
 });
 
 const persistConfig = {
