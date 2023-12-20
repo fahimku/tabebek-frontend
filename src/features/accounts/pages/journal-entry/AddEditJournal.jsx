@@ -68,7 +68,7 @@ export default function AddEditJournal({ isAdd }) {
         .then(({ data: { data, success } }) => {
           if (success) {
             formik.setFieldValue('create_date', data.posting_date || new Date());
-            formik.setFieldValue('create_time', data.create_time || '');
+            formik.setFieldValue('create_time', data.posting_time || '');
             formik.setFieldValue('business_unit_id', data.business_unit_information || null);
             formik.setFieldValue('reference_number', data.reference_number || '');
             formik.setFieldValue('journal_number', data.draft_number || ''), //data.journal_number || '');

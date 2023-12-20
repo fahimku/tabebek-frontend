@@ -16,8 +16,8 @@ export const getAllCostCenter = createAsyncThunk(
 
 export const getChartOfAccounts = createAsyncThunk(
   'journal/chartOfAccounts',
-  async (body) =>
-    await AsyncInstance.post(`chart-of-account`, body)
+  async () =>
+    await AsyncInstance.get(`child-chart-account`) //child-chart-account
       .then((response) => {
         return response;
       })
@@ -136,7 +136,6 @@ export const journalDelete = createAsyncThunk(
 //       return error.response;
 //     });
 // });
-
 
 export const codeGenerate = createAsyncThunk('codGenerate/journalEntry', async () => {
   let result = await apiInstance
