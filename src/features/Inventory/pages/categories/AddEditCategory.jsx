@@ -19,6 +19,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
   const dispatch = useDispatch();
   const [parentCatList, setParentCatList] = useState([]);
   const { editSingleCategory: singleCategory } = useSelector((s) => s.InventoryCategoriesSlice);
+
   const validationSchema = Yup.object({
     parent_id: Yup.mixed().nullable().label('Parent Category'),
     code: Yup.string(),
@@ -112,6 +113,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               value={formik.values.parent_id}
               renderInput={(params) => (
                 <TextField
+                  placeholder="chose"
                   size="small"
                   {...params}
                   label="Parent Category"
@@ -135,7 +137,7 @@ const AddEditCategory = ({ setShow, show, mode, fetchList, setMode }) => {
               value={formik.values.code}
               onChange={formik.handleChange}
             />
-          </Grid>
+          </Grid> 
           <Grid item xs={12} sm={6}>
             <TextField
               size="small"

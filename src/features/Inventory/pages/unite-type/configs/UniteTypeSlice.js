@@ -5,6 +5,7 @@ const InventoryUnitTypesSlice = createSlice({
   name: 'InventoryUnitTypes',
   initialState: {
     inventoryUnitTypes: [],
+    globalInventoryUnitType: [],
     editSingleInventoryUnitTypes: {},
   },
   reducers: {
@@ -16,6 +17,11 @@ const InventoryUnitTypesSlice = createSlice({
     ['inventory/addUniteType/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
+      }
+    },
+    ['inventory/globalUnitTypes/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.globalInventoryUnitType = data.data;
       }
     },
     ['inventory/updateUnitType/fulfilled']: (state, action) => {
