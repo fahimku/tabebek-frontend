@@ -53,6 +53,7 @@ const PatientAssignServices = ({ selectedItem }) => {
     dispatch(
       handlePatientJson({
         check: 'serviceData',
+        pId: selectedItem?.patientData?.id,
         newObj: data,
         index,
       })

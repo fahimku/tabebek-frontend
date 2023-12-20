@@ -21,7 +21,23 @@ export const GetClassSpeciality = createAsyncThunk(
 export const GetClassDocs = createAsyncThunk(
   'apptClass/GetClassDocs',
   async (body) =>
-    await AsyncInstance.post(`practitioner-specific-date-filter`, body)
+    await AsyncInstance.post(`appointment-practitioner-filter`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetBUTiming = createAsyncThunk(
+  'apptClass/GetBUTiming',
+  async (body) =>
+    await AsyncInstance.post(`business-unit-timeing`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const ApptClassServiceSearch = createAsyncThunk(
+  'apptClass/ApptClassServiceSearch',
+  async (body) =>
+    await AsyncInstance.post(`class-services`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -60,8 +76,7 @@ export const DeleteApptClass = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-
-export const GetClassApptSpSubSp = createAsyncThunk('bulkApt/GetClassApptSpSubSp', async (id) => {
+export const GetClassApptSpSubSp = createAsyncThunk('apptClass/GetClassApptSpSubSp', async (id) => {
   let result = await AsyncInstance.get(`bulk-speciality-doctor-list/${id}`)
     .then((response) => {
       return response;

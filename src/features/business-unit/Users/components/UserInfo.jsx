@@ -23,7 +23,7 @@ import MuiSelect from '../../../../components/form/MuiSelect';
 import { useForm } from 'react-hook-form';
 import { t } from 'i18next';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
-import { BtnWrapper, HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
 import { LogoDiv } from '../../styles';
 import GeneralDocuments from '../../../../components/ui/GeneralDocuments';
 import { country_list } from '../../../../services/shared/SharedObjects';
@@ -40,6 +40,11 @@ const UserInfo = ({ newtStep }) => {
       gender: '',
       password: '',
       contractual_hour: '',
+      country_id: '',
+      role_id: {
+        id: '',
+        role: '',
+      },
     },
   });
   const { id } = useParams();
@@ -238,11 +243,12 @@ const UserInfo = ({ newtStep }) => {
                 </MuiTextField>
               </Grid>
             )}
+            {console.log(watch('country_id'))}
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
                 label={t('Nationality')}
                 name="country_id"
-                isRequired={true}
+                isRequired={!watch('country_id')?.label}
                 list={country_list}
                 isOptionEqualToValue={(option, value) => option.label === value.label}
                 getOptionLabel={(option) => option.label || ''}

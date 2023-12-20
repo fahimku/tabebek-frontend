@@ -53,6 +53,7 @@ const ApptClassTableAction = ({ row }) => {
 
   const handleClassAppt = () => {
     setShow(true);
+    setMenu(null);
   };
 
   return (
@@ -73,7 +74,7 @@ const ApptClassTableAction = ({ row }) => {
         </MuiModal>
       )}
 
-      <AddUpdateClassAppointment open={show} close={() => setShow(false)} />
+      {show && <AddUpdateClassAppointment open={show} close={() => setShow(false)} row={row} />}
     </>
   );
 };

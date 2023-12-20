@@ -1,6 +1,6 @@
 import { Grid, MenuItem } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
@@ -9,10 +9,13 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { getToday } from 'src/constants/helper';
+import { getToday, toSeconds } from 'src/constants/helper';
+import { GetClassApptSpSubSp } from '../config/ApptClassApi';
+import { handleDocList, handleSubSpList } from '../config/ApptClassSlice';
 
-const ClassApptDetails = () => {
+const ClassApptDetails = ({ row }) => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const { control, setValue, watch, reset } = useForm({
     defaultValues: {
       speciality_id: null,
@@ -21,8 +24,9 @@ const ClassApptDetails = () => {
       date: getToday(),
       session_per_day: 1,
       session_interval: 'Day',
-      duration: '',
       start_time: '',
+      duration: '',
+      end_time: '',
       expiry_date: null,
     },
   });
@@ -30,7 +34,45 @@ const ClassApptDetails = () => {
     (state) => state.ApptClassSlice
   );
   const { userData } = useSelector((state) => state.AuthSlice);
-  console.log(userData);
+  console.log(row);
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const findSpValue = data?.data?.find((i) => i?.id === row?.speciality_information?.id);
+          dispatch(handleSubSpList(findSpValue?.sub_specialities));
+          const findSubValue = findSpValue?.sub_specialities?.find(
+            (i) => i?.id === row?.sub_speciality_information?.id
+          );
+          const findDocValue = findSubValue?.doctorInfo?.find((i) => i?.id === row?.staff_id?.id);
+          setValue('speciality_id', findSpValue);
+          setValue('sub_specialty_id', findSubValue);
+          setValue('staff_id', findDocValue);
+          setValue('start_time', row?.start_time);
+          setValue('end_time', row?.end_time);
+
+          var t1 = toSeconds(row?.start_time);
+          var t2 = toSeconds(row?.end_time);
+          setValue('duration', (t2 - t1) * 60);
+        }
+      });
+  }, []);
+
+  const handleSpOpen = () => {
+    dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id));
+  };
+
+  const handleClassApptSp = (newValue) => {
+    dispatch(handleSubSpList(newValue?.sub_specialities));
+  };
+
+  const handleClassApptSubSp = (newValue) => {
+    dispatch(handleDocList(newValue?.doctorInfo));
+  };
 
   return (
     <>
@@ -43,7 +85,8 @@ const ClassApptDetails = () => {
             list={classApptSpecialityList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.speciality_name || ''}
-            // changehandler={(newValue) => handleBulkSp(newValue)}
+            changehandler={(newValue) => handleClassApptSp(newValue)}
+            onOpen={() => handleSpOpen()}
             control={control}
             rules={{
               required: false,
@@ -58,7 +101,7 @@ const ClassApptDetails = () => {
             list={classApptSubSpecialityList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}
-            // changehandler={(newValue) => handleBulkSubSp(newValue)}
+            changehandler={(newValue) => handleClassApptSubSp(newValue)}
             control={control}
             rules={{
               required: false,

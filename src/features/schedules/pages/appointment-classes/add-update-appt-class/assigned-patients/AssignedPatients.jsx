@@ -44,4 +44,4 @@ const AssignedPatients = ({ addPatientCount }) => {
   );
 };
 
-export default AssignedPatients;
+export default React.memo(AssignedPatients);

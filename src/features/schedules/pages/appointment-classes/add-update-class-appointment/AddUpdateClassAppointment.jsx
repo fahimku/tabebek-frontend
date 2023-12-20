@@ -8,7 +8,7 @@ import ClassApptPatients from './ClassApptPatients';
 import ClassApptDetails from './ClassApptDetails';
 import ClassApptServices from './ClassApptServices';
 
-const AddUpdateClassAppointment = ({ open, close }) => {
+const AddUpdateClassAppointment = ({ open, close, row }) => {
   const dispatch = useDispatch();
   //   const { openClassAppt } = useSelector((state) => state.ApptClassSlice);
 
@@ -22,7 +22,7 @@ const AddUpdateClassAppointment = ({ open, close }) => {
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,
-      TabPanel: <ClassApptDetails />,
+      TabPanel: <ClassApptDetails row={row} />,
     },
     {
       Tab: <Tab label="Services" value={1} />,
