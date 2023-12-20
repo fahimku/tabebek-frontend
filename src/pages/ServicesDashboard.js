@@ -28,7 +28,7 @@ const ServicesDashboard = () => {
         },
         {
           label: 'Products',
-          redirect: '',
+          redirect: '/services/products',
           hasPermission: services?.view,
         },
       ],
@@ -52,7 +52,7 @@ const ServicesDashboard = () => {
             },
             {
               title: 'Products',
-              redirect: '',
+              redirect: '/services/products',
               hasPermission: services?.view,
             },
           ],

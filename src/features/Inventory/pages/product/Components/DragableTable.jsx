@@ -85,19 +85,41 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
 
   // custom functions
   const handleAddRow = () => {
-    formik.setFieldValue('rows', [
-      ...formik.values.rows,
-      {
-        unit_purchase_price: '',
-        number: '',
-        unit_selling_price: '',
-        of_unit: null,
-        unit_of: null,
-        barcode: '',
-        purchase_price_includes_vat: false,
-        selling_price_includes_vat: false,
-      },
-    ]);
+    const rows = formik.values.rows;
+
+    // Check if any existing row has at least one empty column
+    const hasEmptyColumn = rows.some((row) => {
+      return (
+        !row.unit_purchase_price ||
+        !row.number ||
+        !row.unit_selling_price ||
+        !row.of_unit ||
+        !row.unit_of ||
+        !row.barcode ||
+        row.purchase_price_includes_vat === undefined ||
+        row.selling_price_includes_vat === undefined
+      );
+    });
+
+    if (hasEmptyColumn) {
+      // Log a message
+      toast.warning('Please fill all rows.');
+    } else {
+      // Add a new row
+      formik.setFieldValue('rows', [
+        ...rows,
+        {
+          unit_purchase_price: '',
+          number: '',
+          unit_selling_price: '',
+          of_unit: null,
+          unit_of: null,
+          barcode: '',
+          purchase_price_includes_vat: false,
+          selling_price_includes_vat: false,
+        },
+      ]);
+    }
   };
 
   const handleRemoveRow = (index) => {
@@ -217,7 +239,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                 >
                                   <Autocomplete
                                     options={inventoryUnitTypes || []}
-                                    disable={true}
+                                    disabled={!Boolean(unitType)}
                                     sx={{
                                       fieldset: {
                                         border: 'none',
@@ -226,19 +248,19 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     getOptionLabel={(option) =>
                                       `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                     }
-                                    value={row.of_unit}
-                                    onChange={(_, newValue) => {
-                                      formik.setFieldValue(`rows[${index}].of_unit`, newValue);
-                                    }}
+                                    value={formik.values.rows?.[index]?.unit_of}
                                     getOptionDisabled={(option) => option.id === unitType.id}
+                                    onChange={(event, newValue) => {
+                                      formik.setFieldValue(`rows[${index}].unit_of`, newValue);
+                                    }}
                                     renderInput={(params) => (
                                       <TextField
                                         {...params}
                                         variant="outlined"
                                         size="small"
                                         error={
-                                          formik.touched.rows?.[index]?.of_unit &&
-                                          Boolean(formik.errors.rows?.[index]?.of_unit)
+                                          formik.touched.rows?.[index]?.unit_of &&
+                                          Boolean(formik.errors.rows?.[index]?.unit_of)
                                         }
                                       />
                                     )}
@@ -286,19 +308,26 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                   style={{
                                     width: '12.5rem',
                                     padding: '.25em',
-                                    outline:
-                                      formik.touched.rows?.[index]?.credit &&
-                                      Boolean(formik.errors.rows?.[index]?.credit)
-                                        ? `1px solid #d32f2f`
-                                        : `0.0625rem solid rgb(231, 231, 231)`,
+                                    outline: `0.0625rem solid rgb(231, 231, 231)`,
                                   }}
-                                ></TableCell>
+                                  textAlign={'center'}
+                                >
+                                  <Box p={1}>
+                                    {unitType
+                                      ? `${i18n.dir() === 'ltr' ? unitType?.unit_type : unitType?.unit_type_arabic}`
+                                      : '-'}
+                                  </Box>
+                                </TableCell>
 
                                 <TableCell
                                   style={{
                                     width: '12.5rem',
                                     padding: '.25em',
-                                    outline: `0.0625rem solid rgb(231, 231, 231)`,
+                                    outline:
+                                      formik.touched.rows?.[index]?.unit_purchase_price &&
+                                      Boolean(formik.errors.rows?.[index]?.unit_purchase_price)
+                                        ? `1px solid #d32f2f`
+                                        : `0.0625rem solid rgb(231, 231, 231)`,
                                   }}
                                 >
                                   <TextField
@@ -321,10 +350,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].unit_purchase_price`, e.target.value);
                                     }}
-                                    error={
-                                      formik.touched.rows?.[index]?.unit_purchase_price &&
-                                      Boolean(formik.errors.rows?.[index]?.unit_purchase_price)
-                                    }
                                   />
                                 </TableCell>
 
@@ -343,6 +368,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                       <Checkbox
                                         name={`rows[${index}].purchase_price_includes_vat`}
                                         color="primary"
+                                        size="small"
                                         checked={formik.values.rows[index]?.purchase_price_includes_vat || false}
                                         onChange={(e) => {
                                           formik.setFieldValue(
@@ -359,7 +385,8 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     width: '12.5rem',
                                     padding: '.25rem .25rem 0 .25rem',
                                     outline:
-                                      formik.touched.rows?.[index]?.party && Boolean(formik.errors.rows?.[index]?.party)
+                                      formik.touched.rows?.[index]?.unit_selling_price &&
+                                      Boolean(formik.errors.rows?.[index]?.unit_selling_price)
                                         ? `0.0625rem solid #d32f2f`
                                         : `0.0625rem solid rgb(231, 231, 231)`,
                                   }}
@@ -404,6 +431,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                       <Checkbox
                                         name={`rows[${index}].selling_price_includes_vat`}
                                         color="primary"
+                                        size="small"
                                         checked={formik.values.rows[index]?.selling_price_includes_vat || false}
                                         onChange={(e) => {
                                           formik.setFieldValue(
@@ -420,7 +448,11 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                   style={{
                                     width: '12.5rem',
                                     padding: '.25rem .25rem 0 .25rem',
-                                    border: '0.0625rem solid rgb(231, 231, 231)',
+                                    outline:
+                                      formik.touched.rows?.[index]?.barcode &&
+                                      Boolean(formik.errors.rows?.[index]?.barcode)
+                                        ? `1px solid #d32f2f`
+                                        : `0.0625rem solid rgb(231, 231, 231)`,
                                   }}
                                 >
                                   <TextField
@@ -451,13 +483,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                   style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
                                   width={20}
                                 >
-                                  <IconButton
-                                    disabled={
-                                      (formik.values.rows && formik.values.rows?.length === 2) ||
-                                      (editJournalData && editJournalData?.entry_status === 'Approved')
-                                    }
-                                    onClick={() => handleRemoveRow(index)}
-                                  >
+                                  <IconButton onClick={() => handleRemoveRow(index)}>
                                     <DeleteIcon fontSize="small" />
                                   </IconButton>
                                 </TableCell>

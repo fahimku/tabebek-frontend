@@ -20,14 +20,21 @@ import {
   Typography,
   TextField,
   IconButton,
+  FormControlLabel,
+  Checkbox,
+  FormControl,
+  InputLabel,
+  Select,
+  MenuItem,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
   categoriesList,
-  addInventoryCategory,
+  addProduct,
   updateInventoryCategory,
   unitTypesList,
   businessUnitTaxList,
+  viewProduct,
 } from './configs/ProductCategoryApi';
 import { editSingleCategory } from './configs/ProductCategorySlice';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
@@ -39,8 +46,8 @@ import SellAndBuyProductComponent from './Components/SellAndBuyProductComponent'
 import { randomFixedInteger } from 'src/constants/helper';
 import i18n from 'src/i18n/i18n';
 
-const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
-  const { id } = useParams();
+const AddEditProduct = ({ setShow, show, mode, fetchList }) => {
+  const { id: productID } = useParams();
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [parentCatList, setParentCatList] = useState([]);
@@ -53,7 +60,7 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
   } = useSelector((s) => s.InventoryProductsSlice);
 
   const initialValues = {
-    product_sky: '',
+    product_sku: '',
     product_name: '',
     product_other_name: '',
     generic_name: '',
@@ -63,20 +70,25 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
     valuation_method: '',
     tax: null,
     description: '',
-    product_logo: [],
+    product_logos: [],
     buying_price: '',
     is_buying_product: false,
     selling_price: '',
     selling_account: null,
+    cogs_account: null,
     buying_account: null,
     is_selling_product: false,
     selling_price_include_VAT: false,
     buying_price_include_VAT: false,
     POS_product: false,
+    inventory_item: false,
+    mininum_item_level: '',
+    mininum_order_level: '',
+    product_type: 'Product',
   };
 
   const validationSchema = Yup.object({
-    product_sky: Yup.string().required('Product SKU is required'),
+    product_sku: Yup.string().required('Product SKU is required'),
     product_name: Yup.string().required('Product Name is required'),
     product_other_name: Yup.string().required('Product Other Name Name is required'),
     generic_name: Yup.string().required('Generic Name is required'),
@@ -85,45 +97,161 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
     unit_type: Yup.object().required('Unit Type is required'),
     valuation_method: Yup.string().required('Valuation Method is required'),
     tax: Yup.object().nullable().required('Tax is required'),
-    selling_account: Yup.object().nullable().required('selling_account is required'),
-    buying_account: Yup.object().nullable().required('buying_account is required'),
-    buying_price: Yup.string().required('field is required'),
-    product_logo: Yup.array().of(Yup.mixed()),
+    selling_account: Yup.object().nullable(),
+    cogs_account: Yup.object().nullable(),
+    buying_account: Yup.object().nullable(),
+    buying_price: Yup.string().test({
+      test: function (value) {
+        // 'this' refers to the Yup context
+        const isBuyingProduct = this.parent.is_buying_product;
+
+        // If is_buying_product is true, buying_price must be provided
+        return isBuyingProduct ? !!value : true;
+      },
+      message: 'Buying Price is required when buying product',
+    }),
+    product_logos: Yup.array().of(Yup.mixed()),
     is_buying_product: Yup.boolean(),
-    selling_price: Yup.string().required('field is required'),
     is_selling_product: Yup.boolean(),
+    selling_price: Yup.string().test({
+      test: function (value) {
+        // 'this' refers to the Yup context
+        const isSellingProduct = this.parent.is_selling_product;
+
+        // If is_selling_product is true, selling_price must be provided
+        return isSellingProduct ? !!value : true;
+      },
+      message: 'Selling Price is required when selling product',
+    }),
     selling_price_include_VAT: Yup.boolean(),
     buying_price_include_VAT: Yup.boolean(),
     POS_product: Yup.boolean(),
+    inventory_item: Yup.boolean(),
+    product_type: Yup.string(),
   });
   const formik = useFormik({
     initialValues,
     validationSchema,
     onSubmit: (values) => {
-      if (values.parent_id) values.parent_id = values.parent_id.id;
-      dispatch(
-        mode === 'Add' ? addInventoryCategory(values) : updateInventoryCategory({ id: singleCategory?.id, ...values })
-      )
-        .unwrap()
-        .then(({ data: { success } }) => {
-          if (success) {
-            mode === 'Add' && fetchList();
-            setShow(!show);
-            formik.resetForm();
+      if (formikTable.isValid) {
+        let images = [];
+        if (images.length > 0) {
+          for (const logo of product_logos) {
+            fileToBase64(logo)
+              .then((base64String) => {
+                console.log('base64String', base64String);
+                images.push(base64String);
+              })
+              .catch((error) => {
+                console.error('Error converting file to base64:', error);
+              });
           }
-        });
+        }
+        console.log('images', images);
+        const obj = {
+          barcode: barCodeValue,
+          product_sku: values?.product_sku,
+          product_name: values?.product_name,
+          other_name: values?.product_other_name,
+          generic_name: values?.generic_name,
+          sfda_code: values?.sfda_code,
+          category_id: values?.product_category?.id,
+          unit_type_id: values?.unit_type?.id,
+          valuation_method: values?.valuation_method,
+          tax_id: values?.tax?.id,
+          mininum_item_level: values?.mininum_item_level,
+          mininum_order_level: values?.mininum_order_level,
+          inventory_item: values?.inventory_item,
+          selling_product: values?.is_selling_product,
+          selling_price: values?.selling_price,
+          seles_account: values?.selling_account.value || '',
+          purchase_account: values.inventory_item
+            ? !values?.buying_account
+              ? ''
+              : values?.buying_account?.value?.value
+            : '',
+          // cogs_account: !values.inventory_item ? values?.cogs_account.value?.value : '',
+          cogs_account: '',
+          buying_product: values?.is_buying_product,
+          buying_price: values?.buying_price,
+          buying_include_vat: values?.buying_price_include_VAT,
+          selling_include_vat: values?.selling_price_include_VAT,
+          product_type: values?.product_type, //'Product', 'Consumable', 'Finish Product'
+          description: values?.description,
+          pos_product: values?.POS_product,
+          status: productID ? 'Draft' : 'Draft',
+          product_image: '',
+          barcode_image: '',
+          product_variation: formikTable.values.rows.map(
+            ({
+              unit_purchase_price,
+              number,
+              unit_selling_price,
+              of_unit,
+              unit_of,
+              barcode,
+              purchase_price_includes_vat,
+              selling_price_includes_vat,
+              id,
+            }) => {
+              return {
+                id: id || '',
+                unit_of_id: of_unit?.id || '',
+                number,
+                of_unit_id: values?.unit_type?.id,
+                unit_purchase_price,
+                purchase_price_include_vat: purchase_price_includes_vat,
+                unit_selling_price,
+                selling_price_include_vat: selling_price_includes_vat,
+                barcode,
+              };
+            }
+          ),
+          product_recipe: [],
+        };
+        dispatch(!productID ? addProduct(obj) : updateInventoryCategory({ id: singleCategory?.id, ...values }))
+          .unwrap()
+          .then(({ data: { success } }) => {
+            if (success) {
+              formik.resetForm();
+            }
+          });
+      }
     },
   });
+
+  function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => {
+        // The result attribute contains the base64 data
+        const base64String = reader.result.split(',')[1];
+        resolve(base64String);
+      };
+
+      reader.onerror = (error) => {
+        reject(error);
+      };
+
+      // Read the file as a data URL, which will result in a base64 string
+      reader.readAsDataURL(file);
+    });
+  }
 
   const validationSchemaTable = Yup.object({
     rows: Yup.array().of(
       Yup.object().shape({
-        unit_of: Yup.object().required('Unit Of is required'),
-        of_unit: Yup.string(),
-        barcode: Yup.string().required('Barcode Of is required'),
-        unit_purchase_price: Yup.string().required('unit purchase price is required'),
-        selling_price_includes_vat: Yup.string().required('selling purchase price is required'),
-        number: Yup.number().typeError('number must be a number').positive('number must be positive'),
+        unit_of: Yup.object().required('field is required'),
+        of_unit: Yup.object(),
+        barcode: Yup.string().required('field is required'),
+        unit_purchase_price: Yup.string().required('field is required'),
+        unit_selling_price: Yup.string().required('field is required'),
+        selling_price_includes_vat: Yup.string().required('field is required'),
+        number: Yup.number()
+          .typeError('number must be a number')
+          .positive('number must be positive')
+          .required('field is required'),
         purchase_price_includes_vat: Yup.boolean(),
         selling_price_includes_vat: Yup.boolean(),
       })
@@ -143,82 +271,10 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
           purchase_price_includes_vat: false,
           selling_price_includes_vat: false,
         },
-        {
-          unit_purchase_price: '',
-          unit_selling_price: '',
-          number: '',
-          of_unit: null,
-          unit_of: null,
-          barcode: '',
-          purchase_price_includes_vat: false,
-          selling_price_includes_vat: false,
-        },
       ],
     },
     validationSchema: validationSchemaTable,
-    onSubmit: (values) => {
-      if (Number(values.totalCredit) !== Number(values.totalDebit)) {
-        return toast.warning("Credit and Debit aren't equal!");
-      }
-      // if (formikMain.isValid) {
-      //   const obj = {
-      //     ...(!isAdd && { id }),
-      //     business_unit_id: formikMain.values.business_unit_id.id || '',
-      //     posting_date: formikMain.values.create_date || '',
-      //     posting_time: formikMain.values.create_time || '',
-      //     reference_number: formikMain.values.reference_number || '',
-      //     remark: formikMain.values.remark || '',
-      //     debit: values.totalDebit || 0,
-      //     credit: values.totalDebit || 0,
-      //     difference: 0,
-      //     comment: values.comment || '',
-      //     activity_log: '',
-      //     items: values.rows.map((itm) => {
-      //       return {
-      //         account_id: itm?.account.id || '',
-      //         debit: itm?.debit || 0,
-      //         credit: itm?.credit || 0,
-      //         description: itm?.description || '',
-      //         party_type: !itm?.partyType || itm?.partyType === 'none' ? '' : itm?.partyType,
-      //         party_id: itm?.party?.id || '',
-      //         cost_center_id: itm?.costCenter?.id || '',
-      //         dimension_type: !itm?.dimensionType || itm?.dimensionType === 'none' ? '' : itm?.dimensionType,
-      //         dimension_id: itm?.dimensions?.id || '',
-      //       };
-      //     }),
-      //   };
-
-      //   // dispatch(
-      //   //   isAdd
-      //   //     ? addJournal(obj)
-      //   //     : isDraft
-      //   //     ? updateJourna(obj)
-      //   //     : approveJournal({
-      //   //         journal_entry_id: [id],
-      //   //       })
-      //   // )
-      //   //   .unwrap()
-      //   //   .then(({ data }) => {
-      //   //     if (data?.success) {
-      //   //       if (isClosePage) {
-      //   //         navigate('/accounts/journal-entry/');
-      //   //       }
-      //   //       formik.resetForm();
-      //   //       formikMain.resetForm();
-      //   //       dispatch(codeGenerate()).then((data) => {
-      //   //         if (data.payload.data.success) {
-      //   //           formikMain.setFieldValue('journal_number', data.payload.data.data.code);
-      //   //         }
-
-      //   //         formikMain.setFieldValue(
-      //   //           'business_unit_id',
-      //   //           (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
-      //   //         );
-      //   //       });
-      //   //     }
-      //   //   });
-      // }
-    },
+    onSubmit: (values) => {},
   });
 
   const onDrop = useCallback(
@@ -229,7 +285,7 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
         preview: URL.createObjectURL(file),
       }));
 
-      formik.setFieldValue('product_logo', [...formik.values.product_logo, ...files]);
+      formik.setFieldValue('product_logos', [...formik.values.product_logos, ...files]);
     },
     [formik]
   );
@@ -237,24 +293,6 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
     onDrop,
     accept: 'image/*',
   });
-
-  const productCategories = [
-    { id: 1, name: 'Category 1' },
-    { id: 2, name: 'Category 2' },
-    // Add more categories as needed
-  ];
-
-  const unitTypes = [
-    { id: 1, name: 'Unit Type 1' },
-    { id: 2, name: 'Unit Type 2' },
-    // Add more unit types as needed
-  ];
-
-  const taxes = [
-    { id: 1, name: 'Tax 1' },
-    { id: 2, name: 'Tax 2' },
-    // Add more taxes as needed
-  ];
 
   useEffect(() => {
     if (mode === 'Add') {
@@ -282,10 +320,13 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
     dispatch(categoriesList());
     dispatch(unitTypesList());
     dispatch(businessUnitTaxList());
+    if (productID) {
+      dispatch(viewProduct(productID));
+    }
   }, []);
 
   useEffect(() => {
-    if (mode === 'Edit') {
+    if (productID) {
       formik.setFieldValue('parent_id', singleCategory?.parent_category_information || null);
       formik.setFieldValue('code', singleCategory?.code || '0');
       formik.setFieldValue('name', singleCategory?.name || '');
@@ -296,12 +337,12 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
   }, [singleCategory]);
 
   const removeImage = (indexToRemove) => {
-    const updatedImages = formik.values.product_logo.filter((_, index) => index !== indexToRemove);
-    formik.setFieldValue('product_logo', updatedImages);
+    const updatedImages = formik.values.product_logos.filter((_, index) => index !== indexToRemove);
+    formik.setFieldValue('product_logos', updatedImages);
   };
 
   const removeAllImages = () => {
-    formik.setFieldValue('product_logo', []);
+    formik.setFieldValue('product_logos', []);
   };
 
   return (
@@ -313,28 +354,48 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
               <Grid item xs={12} pb={2}>
                 <TitleWrapper>
                   <HeadTitle>
-                    <GoBack to="/products" />
-                    {id ? t('update product') : t('add product')}
+                    <GoBack to="/services/products" />
+                    {productID ? t('update product') : t('add product')}
                   </HeadTitle>
                 </TitleWrapper>
               </Grid>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={4}>
+                  <FormControl fullWidth variant="outlined">
+                    <InputLabel htmlFor="product_type">Product Type</InputLabel>
+                    <Select
+                      InputLabelProps={{ shrink: true }}
+                      id="product_type"
+                      name="product_type"
+                      size="small"
+                      label="Product Type"
+                      value={formik.values.product_type}
+                      onChange={formik.handleChange}
+                      onBlur={formik.handleBlur}
+                      error={formik.touched.product_type && Boolean(formik.errors.product_type)}
+                    >
+                      <MenuItem value="Product">Product</MenuItem>
+                      <MenuItem value="Consumable">Consumable</MenuItem>
+                      <MenuItem value="Finish Product">Finish Product</MenuItem>
+                    </Select>
+                  </FormControl>
+                </Grid>
+                <Grid item xs={12} md={4}>
                   <TextField
                     size="small"
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    id="product_sky"
-                    name="product_sky"
+                    id="product_sku"
+                    name="product_sku"
                     label="Product SKU"
-                    value={formik.values.product_sky}
+                    value={formik.values.product_sku}
                     onChange={formik.handleChange}
-                    error={formik.touched.product_sky && Boolean(formik.errors.product_sky)}
+                    error={formik.touched.product_sku && Boolean(formik.errors.product_sku)}
                     InputProps={{
                       endAdornment: (
                         <RefreshIcon
                           onClick={() => {
-                            formik.setFieldValue('product_sky', randomFixedInteger(12));
+                            formik.setFieldValue('product_sku', randomFixedInteger(12));
                           }}
                         />
                       ),
@@ -406,6 +467,7 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
                     size="small"
                     renderInput={(params) => (
                       <TextField
+                        placeholder="chose"
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
@@ -422,11 +484,24 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
                     name="unit_type"
                     options={inventoryUnitTypes}
                     getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`}
-                    onChange={(event, newValue) => formik.setFieldValue('unit_type', newValue)}
+                    onChange={(event, newValue) => {
+                      formik.setFieldValue('unit_type', newValue);
+                      formikTable.setFieldValue(
+                        'rows',
+                        formikTable.values.rows &&
+                          formikTable.values.rows?.length > 0 &&
+                          formikTable.values.rows.map((row) => {
+                            row.of_unit = newValue;
+                            row.unit_of = null;
+                            return row;
+                          })
+                      );
+                    }}
                     value={formik.values.unit_type}
                     size="small"
                     renderInput={(params) => (
                       <TextField
+                        placeholder="chose"
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
@@ -438,16 +513,25 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
                   />
                 </Grid>
                 <Grid item xs={12} md={4}>
-                  <TextField
-                    size="small"
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                    id="valuation_method"
-                    name="valuation_method"
-                    label="Valuation Method"
+                  <Autocomplete
+                    id="tax"
+                    name="tax"
+                    options={['FIFO', 'Average', 'LIFO']}
+                    getOptionLabel={(option) => option}
+                    onChange={(event, newValue) => formik.setFieldValue('valuation_method', newValue)}
                     value={formik.values.valuation_method}
-                    onChange={formik.handleChange}
-                    error={formik.touched.valuation_method && Boolean(formik.errors.valuation_method)}
+                    size="small"
+                    renderInput={(params) => (
+                      <TextField
+                        placeholder="chose"
+                        size="small"
+                        {...params}
+                        InputLabelProps={{ shrink: true }}
+                        fullWidth
+                        label="Valuation Method"
+                        error={formik.touched.valuation_method && Boolean(formik.errors.valuation_method)}
+                      />
+                    )}
                   />
                 </Grid>
                 <Grid item xs={12} md={4}>
@@ -461,6 +545,7 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
                     size="small"
                     renderInput={(params) => (
                       <TextField
+                        placeholder="chose"
                         size="small"
                         {...params}
                         InputLabelProps={{ shrink: true }}
@@ -469,6 +554,38 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
                         error={formik.touched.tax && Boolean(formik.errors.tax)}
                       />
                     )}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={4}>
+                  <TextField
+                    size="small"
+                    InputLabelProps={{ shrink: true }}
+                    fullWidth
+                    id="mininum_item_level"
+                    name="mininum_item_level"
+                    label="Minimum Item Level"
+                    value={formik.values.mininum_item_level.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
+                    onChange={(e) => {
+                      e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                      formik.setFieldValue(`mininum_item_level`, e.target.value);
+                    }}
+                    error={formik.touched.mininum_item_level && Boolean(formik.errors.mininum_item_level)}
+                  />
+                </Grid>
+                <Grid item xs={12} sm={4}>
+                  <TextField
+                    size="small"
+                    InputLabelProps={{ shrink: true }}
+                    fullWidth
+                    id="mininum_order_level"
+                    name="mininum_order_level"
+                    label="Minimum Order Level"
+                    value={formik.values.mininum_order_level.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
+                    onChange={(e) => {
+                      e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                      formik.setFieldValue(`mininum_order_level`, e.target.value);
+                    }}
+                    error={formik.touched.mininum_order_level && Boolean(formik.errors.mininum_order_level)}
                   />
                 </Grid>
                 <Grid item xs={12}>
@@ -497,6 +614,29 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
             <Grid item xs={12}>
               <DragableTable formik={formikTable} unitType={formik.values.unit_type} />
             </Grid>
+
+            <Grid item xs={12}>
+              <FormControlLabel
+                control={
+                  <Checkbox
+                    size="small"
+                    name={'is_selling_product'}
+                    color="primary"
+                    checked={formik.values.inventory_item || false}
+                    onChange={(e) => {
+                      formik.setFieldValue(`inventory_item`, e.target.checked);
+
+                      if (e.target.checked) {
+                        formik.setFieldValue(`is_buying_product`, e.target.checked);
+                        formik.setFieldValue(`is_selling_product`, e.target.checked);
+                      }
+                    }}
+                  />
+                }
+                label={`Inventory Item`}
+              />
+            </Grid>
+
             <Grid item xs={12}>
               <SellAndBuyProductComponent {...{ formik }} />
             </Grid>
@@ -508,7 +648,7 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
                 <AccordionDetails>
                   <Grid item xs={12} pb={0}>
                     <TitleWrapper>
-                      <HeadTitle>{t('Product Image')}</HeadTitle>
+                      <HeadTitle>{t('Attachment')}</HeadTitle>
                     </TitleWrapper>
                   </Grid>
                   <Box sx={{ borderRadius: '0', width: '100%' }}>
@@ -544,8 +684,8 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
                       </Box>
                     </div>
                     <Box mt={2} display={'flex'} flexWrap={'nowrap'}>
-                      {formik?.values?.product_logo.length > 0 &&
-                        formik?.values?.product_logo?.map((logo, index) => (
+                      {formik?.values?.product_logos.length > 0 &&
+                        formik?.values?.product_logos?.map((logo, index) => (
                           <Box
                             key={index}
                             sx={{
@@ -584,7 +724,7 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
                           </Box>
                         ))}
                     </Box>
-                    {formik?.values?.product_logo.length > 0 && (
+                    {formik?.values?.product_logos.length > 0 && (
                       <Button variant="outlined" color="secondary" sx={{ mt: 2 }} onClick={removeAllImages}>
                         Remove All
                       </Button>
@@ -595,7 +735,14 @@ const AddEditProduct = ({ setShow, show, mode, fetchList, setMode }) => {
             </Grid>
 
             <Grid item xs={12} pt={2}>
-              <Button type="submit" variant="contained" color="primary">
+              <Button
+                type="submit"
+                variant="contained"
+                color="primary"
+                onClick={() => {
+                  formikTable.handleSubmit();
+                }}
+              >
                 Submit
               </Button>
             </Grid>
