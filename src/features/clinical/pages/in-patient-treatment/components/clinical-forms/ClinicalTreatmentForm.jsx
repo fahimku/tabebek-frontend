@@ -3,6 +3,7 @@ import { CircularProgress, Grid, IconButton, Skeleton } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import {
+  GetPrevTreatmentNote,
   GetSingleTreatmentNote,
   GetTreatmentNotes,
   SingleAptClinicView,
@@ -37,9 +38,9 @@ const ClinicalTreatmentForm = ({
   const tempSearchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
   const { SingleAptClinicObj, treatmentNotesList, singleTreatmentNoteObj, templateNoteSearchList, singleNoteId } =
     useSelector((state) => state.ClinicalSlice);
-  // console.log(treatmentNotesList);
 
   const [loading, setLoading] = useState(false);
   const [tempLoading, setTempLoading] = useState(false);
@@ -99,8 +100,6 @@ const ClinicalTreatmentForm = ({
   );
 
   const handleTempObj = (newValue) => {
-    const findObj = treatmentNotesList?.find((i) => i?.template_note_id === newValue?.template_note_id);
-    setPrevNote(findObj);
     setTempObj(newValue);
     setLoading(true);
     if (newValue?.id) {
@@ -110,6 +109,19 @@ const ClinicalTreatmentForm = ({
         .then(({ data: { data } }) => {
           setSelectedTemplate(data?.content);
           setLoading(false);
+          dispatch(
+            GetPrevTreatmentNote({
+              treatmentNoteId: data?.template_note_id,
+              patientId: patientId,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                console.log(data?.data);
+                setPrevNote(data?.data);
+              }
+            });
         });
     }
   };

@@ -212,3 +212,15 @@ export const GetTreatmentNotes = createAsyncThunk('clinical/GetTreatmentNotes', 
 
   return result;
 });
+
+export const GetPrevTreatmentNote = createAsyncThunk('clinical/GetPrevTreatmentNote', async (body) => {
+  let result = await AsyncInstance.get(`patient-previous-template-note/${body?.treatmentNoteId}/${body?.patientId}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

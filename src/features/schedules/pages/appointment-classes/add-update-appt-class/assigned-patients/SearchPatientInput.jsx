@@ -51,6 +51,8 @@ const SearchPatientInput = ({ row, index }) => {
     <>
       <Autocomplete
         fullWidth
+        ref={searchRef}
+        disableClearable={true}
         options={searchList}
         sx={{
           fieldset: {

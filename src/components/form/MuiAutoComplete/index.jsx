@@ -43,6 +43,7 @@ const MuiAutoComplete = ({
           <Autocomplete
             {...field}
             size="small"
+            id={`autocomplete-${name}`}
             inputref={ref || null}
             options={list}
             disableClearable={disableClearable}

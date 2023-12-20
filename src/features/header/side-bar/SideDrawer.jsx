@@ -242,18 +242,18 @@ export default function MiniDrawer() {
       icon: policyOutline,
       role: insurance?.view,
     },
-    // {
-    //   name: t('Gen. Settings'),
-    //   to: '/tabebek-settings',
-    //   icon: displaySettingsOutline,
-    //   role: insurance?.view,
-    // },
-    // {
-    //   name: t('Accounts'),
-    //   to: '/accounts',
-    //   icon: accountBalanceOutline,
-    //   role: inventory?.view,
-    // },
+    {
+      name: t('Gen. Settings'),
+      to: '/tabebek-settings',
+      icon: displaySettingsOutline,
+      role: insurance?.view,
+    },
+    {
+      name: t('Accounts'),
+      to: '/accounts',
+      icon: accountBalanceOutline,
+      role: inventory?.view,
+    },
     {
       name: t('Inventory'),
       to: '/services',
