@@ -1,4 +1,18 @@
-import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import {
+  Tab,
+  Autocomplete,
+  Tabs,
+  Box,
+  Grid,
+  IconButton,
+  MenuItem,
+  TextField,
+  Typography,
+  Select,
+  InputLabel,
+  FormControl,
+  Button,
+} from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
@@ -7,152 +21,72 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import {
-  LinearIndeterminate,
-  customStyles,
-} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { editSingleCategory } from './configs/ProductCategorySlice';
 import {
-  getInventoryCategory,
-  deleteInventoryCategory,
   getInventoryParentCategories,
+  unitTypesList,
+  categoriesList,
+  getInventoryProductList,
 } from './configs/ProductCategoryApi';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
-import DataTable from 'react-data-table-component';
-import DropDown from 'src/components/ui/DropDown';
-import MuiModal from 'src/components/ui/MuiModal';
 import GoBack from 'src/components/ui/GoBack';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import AddEditCategory from './AddEditProduct';
 import SearchBar from '../../../../components/ui/SearchBar';
 import i18n from 'src/i18n/i18n';
+import ActiveTable from './Components/Tables/ActiveTable';
+import ArchivedTable from './Components/Tables/ArchivedTable';
+import { useNavigate } from 'react-router-dom';
 
-const InventoryCategoryMain = () => {
+const InventoryProductMain = () => {
   const dispatch = useDispatch();
-  const { inventoryCategories, editSingleCategory: singleCategoryData } = useSelector(
-    (state) => state.InventoryCategoriesSlice
-  );
+  const { inventoryCategories, inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
   const [page, setPage] = useState(0);
   const [rowsPerPage, setRowsPerPage] = useState(10);
-  const [show, setShow] = useState(false);
-  const [isConfirm, setIsConfirm] = useState(false);
   const [loading, setLoading] = useState(false);
-  const [mode, setMode] = useState('');
   const [totalRows, setTotalRows] = useState(0);
   const [isShowFilter, setIsShowFilter] = useState(false);
   const [clearedQuery, setClearedQuery] = useState(false);
   const [parentCatList, setParentCatList] = useState([]);
+  const [value, setValue] = useState(0);
+
+  const navigate = useNavigate();
+
+  const handleChange = (_, newValue) => {
+    setValue(newValue);
+  };
 
   const formik = useFormik({
     initialValues: {
-      parent_category_id: null,
+      category_id: null,
+      unit_type_id: null,
+      product_type: 'Product',
     },
     validationSchema: Yup.object({
-      parent_category_id: Yup.mixed().nullable().label('Parent Category'),
+      category_id: Yup.mixed().nullable(),
+      unit_type_id: Yup.mixed().nullable(),
+      product_type: Yup.string(),
     }),
   });
 
   useEffect(() => {
     fetchList();
-  }, [page, rowsPerPage, formik.values.parent_category_id]);
+  }, [page, rowsPerPage, formik.values, value]);
 
-  const tableColumns = [
-    {
-      name: 'Code',
-      sortable: false,
-      omit: false,
-      selector: (row) => row.code,
-    },
-    {
-      name: 'Name',
-      sortable: false,
-      omit: false,
-      selector: (row) => row[i18n.dir() === 'ltr' ? 'name' : 'other_name'],
-    },
-    {
-      name: 'Description',
-      sortable: false,
-      omit: false,
-      selector: (row) => row[i18n.dir() === 'ltr' ? 'description' : 'other_description'],
-    },
-    {
-      name: 'Parent',
-      sortable: false,
-      omit: false,
-      selector: (row) =>
-        (row?.parent_category_information?.code || '') + ' - ' + (row?.parent_category_information?.name || ''),
-    },
-    {
-      name: 'Action',
-      cell: (row) => <Actions {...{ row }} />,
-      allowOverflow: true,
-      button: true,
-      width: '3.5rem',
-    },
-  ];
   useEffect(() => {
-    if (isConfirm) {
-      dispatch(deleteInventoryCategory(singleCategoryData?.id)).then(({ payload: { status } }) => {
-        if (status) {
-          fetchList();
-          dispatch(editSingleCategory(null));
-          setIsConfirm(false);
-        }
-      });
-    }
-  }, [isConfirm]);
-
-  const Actions = ({ row }) => {
-    const [menu, setMenu] = useState(false);
-    const [openDelete, setOpenDelete] = useState(false);
-
-    return (
-      <div>
-        <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-          <MoreIcon color="primary" />
-        </IconButton>
-        {menu && (
-          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            <MenuItem
-              onClick={() => {
-                dispatch(editSingleCategory(row));
-                setMenu(null);
-                setMode('Edit');
-                setShow(true);
-              }}
-            >
-              <EditOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Edit
-            </MenuItem>
-            <MenuItem
-              onClick={() => {
-                setOpenDelete(true);
-                dispatch(editSingleCategory(row));
-                setMenu(null);
-              }}
-            >
-              <DeleteOutlineOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Delete
-            </MenuItem>
-          </DropDown>
-        )}
-        {openDelete && (
-          <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-            <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-          </MuiModal>
-        )}
-      </div>
-    );
-  };
+    dispatch(categoriesList());
+    dispatch(unitTypesList());
+  }, []);
 
   const fetchList = (query = '') => {
     setLoading(true);
     dispatch(
-      getInventoryCategory({
+      getInventoryProductList({
         search: query,
         start_point: page,
         limit: rowsPerPage,
-        parent_category_id: formik.values.parent_category_id?.id || '',
+        product_type: formik?.values?.product_type,
+        type: value === 0 ? 'Active' : 'Archived',
+        category_id: formik.values.category_id?.id || '',
+        unit_type_id: formik.values.unit_type_id?.id || '',
       })
     )
       .unwrap()
@@ -171,8 +105,6 @@ const InventoryCategoryMain = () => {
       });
   };
 
-  console.log('fori', formik);
-
   return (
     <>
       <Grid container spacing={2}>
@@ -180,7 +112,7 @@ const InventoryCategoryMain = () => {
           <TitleWrapper>
             <HeadTitle>
               <GoBack to="/services" />
-              {t('Categories')}
+              {t('Products')}
             </HeadTitle>
             <Wrapper>
               <IconButton
@@ -208,7 +140,7 @@ const InventoryCategoryMain = () => {
                   },
                 }}
                 onClick={() => {
-                  formik.setFieldValue('parent_category_id', null);
+                  formik.resetForm();
                   setClearedQuery(!clearedQuery);
                 }}
               >
@@ -216,12 +148,11 @@ const InventoryCategoryMain = () => {
               </IconButton>
               <Box mt={1}>
                 <MuiSubmitBtn
-                  text={t(`Add Category`)}
-                  width="8rem"
-                  height="2.5rem"
+                  text={t(`Add`)}
+                  width="5rem"
+                  height="2rem"
                   onClick={() => {
-                    setShow(true);
-                    setMode('Add');
+                    navigate('/services/product-add');
                   }}
                 />
               </Box>
@@ -231,73 +162,109 @@ const InventoryCategoryMain = () => {
       </Grid>
 
       <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', justifyContent: 'space-between', mt: 2 }}>
-        <Box sx={{ width: '48%' }}>
-          <SearchBar
-            onSearch={(q) => fetchList(q)}
-            clearQuery={clearedQuery}
-            label="Search Categories"
-            sx={{ width: { xs: '100%' } }}
-          />
-        </Box>
-        <Box sx={{ width: '48%' }}>
-          <Autocomplete
-            name="parent_category_id"
-            size="small"
-            options={parentCatList || []}
-            getOptionLabel={(option) => option.name || ''}
-            value={formik.values.parent_category_id || ''}
-            onChange={(event, newValue) => formik.setFieldValue('parent_category_id', newValue)}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                fullWidth
-                placeholder="choose"
-                value={formik.values.parent_category_id || ''}
-                InputLabelProps={{ shrink: true }}
-                label={t('Category')}
-              />
-            )}
-          />
-        </Box>
+        <Grid container spacing={2}>
+          <Grid item xs={12} sm={4}>
+            <SearchBar
+              onSearch={(q) => fetchList(q)}
+              clearQuery={clearedQuery}
+              label="Search Products"
+              sx={{ width: { xs: '100%' } }}
+            />
+          </Grid>
+          <Grid item xs={12} sm={8}>
+            <Grid container spacing={2}>
+              <Grid item spacing={2} sm={4} xs={12}>
+                <Autocomplete
+                  id="category_id"
+                  name="category_id"
+                  options={inventoryCategories}
+                  getOptionLabel={(option) =>
+                    `${option.code} - ${i18n.dir() === 'ltr' ? option.name : option.other_name}`
+                  }
+                  onChange={(event, newValue) => formik.setFieldValue('category_id', newValue)}
+                  value={formik.values.category_id}
+                  size="small"
+                  renderInput={(params) => (
+                    <TextField
+                      placeholder="chose"
+                      size="small"
+                      {...params}
+                      InputLabelProps={{ shrink: true }}
+                      fullWidth
+                      label="Product Category"
+                      error={formik.touched.category_id && Boolean(formik.errors.category_id)}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid item spacing={2} sm={4} xs={12}>
+                <Autocomplete
+                  id="unit_type_id"
+                  name="unit_type_id"
+                  options={inventoryUnitTypes}
+                  getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`}
+                  onChange={(event, newValue) => {
+                    formik.setFieldValue('unit_type_id', newValue);
+                  }}
+                  value={formik.values.unit_type_id}
+                  size="small"
+                  renderInput={(params) => (
+                    <TextField
+                      placeholder="chose"
+                      size="small"
+                      {...params}
+                      InputLabelProps={{ shrink: true }}
+                      fullWidth
+                      label="Unit Type"
+                      error={formik.touched.unit_type_id && Boolean(formik.errors.unit_type_id)}
+                    />
+                  )}
+                />
+              </Grid>
+              <Grid item spacing={2} sm={4} xs={12}>
+                <FormControl fullWidth variant="outlined" sx={{ mb: 2 }}>
+                  <InputLabel htmlFor="product_type">Product Type</InputLabel>
+                  <Select
+                    id="product_type"
+                    name="product_type"
+                    label="Product Type"
+                    size="small"
+                    InputLabelProps={{ shrink: true }}
+                    value={formik.values.product_type}
+                    onChange={formik.handleChange}
+                    onBlur={formik.handleBlur}
+                    error={formik.touched.product_type && Boolean(formik.errors.product_type)}
+                  >
+                    <MenuItem value="Product">Product</MenuItem>
+                    <MenuItem value="Consumable">Consumable</MenuItem>
+                    <MenuItem value="Finish Product">Finish Product</MenuItem>
+                  </Select>
+                </FormControl>
+              </Grid>
+            </Grid>
+          </Grid>
+        </Grid>
       </Box>
-
-      <Box mt={2}>
-        <DataTable
-          // title={filters}
-          columns={tableColumns}
-          data={inventoryCategories}
-          pagination
-          progressPending={loading}
-          paginationComponent={CustomTablePagination}
-          progressComponent={<LinearIndeterminate />}
-          paginationServer
-          paginationTotalRows={totalRows}
-          onChangeRowsPerPage={(newPerPage, _) => {
-            setPage(0);
-            setRowsPerPage(newPerPage);
-          }}
-          onChangePage={(page) => {
-            setPage(page - 1);
-          }}
-          direction="auto"
-          fixedHeaderScrollHeight="600px"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          // expandableRows
-          // expandableRowsComponent={ExpandedCmpnt}
-          pointerOnHover
-          customStyles={customStyles}
-          // selectableRowSelected={rowSelectCritera}
-        />
+      <Box sx={{ width: '100%' }}>
+        <Tabs value={value} onChange={handleChange}>
+          <Tab label="Active" />
+          <Tab label="Archived" />
+        </Tabs>
+        <Typography sx={{ p: 2 }} component="div">
+          {value === 0 && (
+            <Box mt={2}>
+              <ActiveTable {...{ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }} />
+            </Box>
+          )}
+          {value === 1 && (
+            <Box mt={2}>
+              <ArchivedTable {...{ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }} />
+            </Box>
+          )}
+        </Typography>
       </Box>
-      <AddEditCategory {...{ show, setShow, mode, fetchList, setMode }} />
     </>
   );
 };
 
-export default InventoryCategoryMain;
-
-const serviceTitles = ['name', 'description', 'parient category', 'action'];
+export default InventoryProductMain;

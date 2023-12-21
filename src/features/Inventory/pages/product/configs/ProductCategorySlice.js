@@ -8,7 +8,7 @@ const InventoryProductsSlice = createSlice({
     inventoryUnitTypes: [],
     inventoryProducts: [],
     inventoryBusinessUnitTax: [],
-    editSingleCategory: {},
+    singleProduct: null,
   },
   reducers: {
     editSingleCategory: (state, { payload }) => {
@@ -16,9 +16,19 @@ const InventoryProductsSlice = createSlice({
     },
   },
   extraReducers: {
-    ['inventory/addCategory/fulfilled']: (state, { payload: { data, status } }) => {
+    ['inventory/addProduct/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
+      }
+    },
+    ['inventory/deleteProduct/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['inventory/productList/fulfilled']: (state, action) => {
+      if (action.payload.status === 200) {
+        state.inventoryProducts = action.payload.data.data;
       }
     },
     ['inventory/categoriesList/fulfilled']: (state, action) => {
@@ -41,9 +51,10 @@ const InventoryProductsSlice = createSlice({
         state.inventoryCategories = data?.data;
       }
     },
-    ['inventory/deleteCategory/fulfilled']: (state, { payload: { data, status } }) => {
+
+    ['inventory/singleProduct/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        toast.success(data?.message);
+        state.singleProduct = data?.data;
       }
     },
   },

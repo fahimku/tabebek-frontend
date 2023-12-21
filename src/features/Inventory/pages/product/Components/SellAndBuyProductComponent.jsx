@@ -15,6 +15,7 @@ export default function SellAndBuyProductComponent({ formik }) {
             <FormControlLabel
               control={
                 <Checkbox
+                  size="small"
                   name={'is_selling_product'}
                   color="primary"
                   checked={formik.values.is_selling_product || false}
@@ -26,7 +27,7 @@ export default function SellAndBuyProductComponent({ formik }) {
               label={`Selling The Product`}
             />
           </Grid>
-          {!formik.values.is_selling_product && (
+          {formik.values.is_selling_product ? (
             <>
               <Grid item xs={12} sm={6}>
                 <TextField
@@ -66,8 +67,8 @@ export default function SellAndBuyProductComponent({ formik }) {
                     <TextField
                       {...params}
                       InputLabelProps={{ shrink: true }}
-                      label="Select an Option"
-                      error={formik.touched.selling_account && Boolean(formik.errors.selling_account)}
+                      label="Sales Account"
+                      placeholder="chose"
                     />
                   )}
                 />
@@ -77,6 +78,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                 <FormControlLabel
                   control={
                     <Checkbox
+                      size="small"
                       name={'buying_price_include_VAT'}
                       color="primary"
                       checked={formik.values.buying_price_include_VAT || false}
@@ -92,6 +94,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                 <FormControlLabel
                   control={
                     <Checkbox
+                      size="small"
                       name={'POS_product'}
                       color="primary"
                       checked={formik.values.POS_product || false}
@@ -104,6 +107,8 @@ export default function SellAndBuyProductComponent({ formik }) {
                 />
               </Grid>
             </>
+          ) : (
+            <></>
           )}
         </Grid>
       </Grid>
@@ -114,6 +119,7 @@ export default function SellAndBuyProductComponent({ formik }) {
             <FormControlLabel
               control={
                 <Checkbox
+                  size="small"
                   name={'is_buying_product'}
                   color="primary"
                   checked={formik.values.is_buying_product || false}
@@ -125,12 +131,12 @@ export default function SellAndBuyProductComponent({ formik }) {
               label={`Buying The Product`}
             />
           </Grid>
-          {!formik.values.is_buying_product && (
+          {formik.values.is_buying_product ? (
             <>
               <Grid item xs={12} sm={6}>
                 <TextField
                   name={`buying_price`}
-                  label={'Selling Price'}
+                  label={'Buying Price'}
                   sx={{
                     direction: 'rtl',
                   }}
@@ -151,22 +157,23 @@ export default function SellAndBuyProductComponent({ formik }) {
               </Grid>
               <Grid item xs={12} sm={6}>
                 <Autocomplete
-                  id="buying_account"
-                  name="buying_account"
+                  id={!formik.values.inventory_item ? 'buying_account' : 'cogs_account'}
+                  name={!formik.values.inventory_item ? 'buying_account' : 'cogs_account'}
                   options={accounts}
                   size="small"
                   InputLabelProps={{ shrink: true }}
                   getOptionLabel={(option) => option.label}
-                  value={formik.values.buying_account}
-                  onChange={(_, newValue) => formik.setFieldValue('buying_account', newValue)}
+                  value={formik.values[!formik.values.inventory_item ? 'buying_account' : 'cogs_account']}
+                  onChange={(_, newValue) =>
+                    formik.setFieldValue(!formik.values.inventory_item ? 'buying_account' : 'cogs_account', newValue)
+                  }
                   onBlur={formik.handleBlur}
-                  isInvalid={formik.touched.buying_account && Boolean(formik.errors.buying_account)}
                   renderInput={(params) => (
                     <TextField
                       {...params}
                       InputLabelProps={{ shrink: true }}
-                      label="Select an Option"
-                      error={formik.touched.buying_account && Boolean(formik.errors.buying_account)}
+                      label={!formik.values.inventory_item ? 'Purchase Account' : 'COGS Account'}
+                      placeholder="chose"
                     />
                   )}
                 />
@@ -176,6 +183,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                 <FormControlLabel
                   control={
                     <Checkbox
+                      size="small"
                       name={'selling_price_include_VAT'}
                       color="primary"
                       checked={formik.values.selling_price_include_VAT || false}
@@ -188,6 +196,8 @@ export default function SellAndBuyProductComponent({ formik }) {
                 />
               </Grid>
             </>
+          ) : (
+            <></>
           )}
         </Grid>
       </Grid>

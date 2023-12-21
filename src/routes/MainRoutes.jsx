@@ -181,6 +181,7 @@ import AppointmentClasses from 'src/pages/AppointmentClasses';
 import Categories from 'src/features/Inventory/pages/categories';
 import UniteTypeMain from 'src/features/Inventory/pages/unite-type';
 import AddEditProduct from 'src/features/Inventory/pages/product/AddEditProduct';
+import InventoryProductMain from 'src/features/Inventory/pages/product/';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 
@@ -333,6 +334,8 @@ const MainRoutes = () => {
             <Route path="categories" element={<Categories />} />
             <Route path="unite-types" element={<UniteTypeMain />} />
             <Route path="product-add" element={<AddEditProduct />} />
+            <Route path="product-edit/:id" element={<AddEditProduct />} />
+            <Route path="products" element={<InventoryProductMain />} />
             <Route path="dashboard" element={<AccountDashboard />} />
           </Route>
         </Route>

@@ -16,6 +16,18 @@ export const getInventoryCategory = createAsyncThunk(
         return error.response;
       })
 );
+export const getInventoryProductList = createAsyncThunk(
+  'inventory/productList',
+  async (body) =>
+    await apiInstance
+      .post(`product-list`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 
 export const businessUnitTaxList = createAsyncThunk(
   'inventory/businessUnitTax',
@@ -63,11 +75,11 @@ export const getInventoryParentCategories = createAsyncThunk(
       })
 );
 
-export const addInventoryCategory = createAsyncThunk(
-  'inventory/addCategory',
+export const addProduct = createAsyncThunk(
+  'inventory/addProduct',
   async (body) =>
     await apiInstance
-      .post(`inventory-category-add`, body)
+      .post(`add-product`, body)
       .then((response) => {
         return response;
       })
@@ -95,6 +107,43 @@ export const deleteInventoryCategory = createAsyncThunk(
   async (id) =>
     await apiInstance
       .get(`/inventory-category-delete/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
+
+export const deleteProduct = createAsyncThunk(
+  'inventory/deleteProduct',
+  async ({ id, type }) =>
+    await apiInstance
+      .get(`delete-product/${id}/${type == 0 ? 'delete' : 'forceDelete'}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
+export const restoreProduct = createAsyncThunk(
+  'inventory/restoreProduct',
+  async (id) =>
+    await apiInstance
+      .get(`restore-product/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
+export const viewProduct = createAsyncThunk(
+  'inventory/viewProduct',
+  async (id) =>
+    await apiInstance
+      .get(`view-product/${id}`)
       .then((response) => {
         return response;
       })
