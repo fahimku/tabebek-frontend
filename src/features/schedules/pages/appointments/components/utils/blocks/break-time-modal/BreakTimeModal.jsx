@@ -8,7 +8,7 @@ const BreakTimeModal = ({ open, close }) => {
   const [isEdit, setIsEdit] = useState(false);
   return (
     <>
-      <MuiDialog open={open} close={close} title="Break Time" size="md" height="37rem">
+      <MuiDialog open={open} close={close} title="" size="md" height="37rem">
         {isEdit ? <AddUpdateBreakTime setIsEdit={setIsEdit} /> : <BreakTimeListing setIsEdit={setIsEdit} />}
       </MuiDialog>
     </>

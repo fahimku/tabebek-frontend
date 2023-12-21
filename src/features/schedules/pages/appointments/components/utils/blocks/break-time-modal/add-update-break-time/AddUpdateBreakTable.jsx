@@ -1,17 +1,83 @@
-import { Autocomplete, IconButton, TextField } from '@mui/material';
-import React, { useCallback } from 'react';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { Box, IconButton } from '@mui/material';
+import React, { useState } from 'react';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
-import { handleApptBreakTime } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { useSelector } from 'react-redux';
+import { handleDocBreakTimeList } from '../config/DocBreakTimeSlice';
+
+const BreakStartTime = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const { breakTimeTableList } = useSelector((state) => state?.DocBreakTimeSlice);
+  const [search, setSearch] = useState('');
+
+  const handleStartTime = (newValue) => {
+    dispatch(
+      handleDocBreakTimeList({
+        check: 'startTime',
+        value: newValue,
+        index,
+      })
+    );
+  };
+  return (
+    <Box sx={inputStyle}>
+      <MuiAutoComplete
+        label=""
+        disableClearable={true}
+        list={breakTimeTableList || []}
+        //   disabled={!watch('sub_speciality_id')}
+        isOptionEqualToValue={(option, value) => option.time === value.time}
+        getOptionLabel={(option) => option?.time || ''}
+        inputValue={search}
+        onInputChange={(newValue) => setSearch(newValue)}
+        value={row?.start_time}
+        changehandler={(newValue) => handleStartTime(newValue)}
+      />
+    </Box>
+  );
+};
+
+const BreakEndTime = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const { breakTimeTableList } = useSelector((state) => state?.DocBreakTimeSlice);
+  const [search, setSearch] = useState('');
+
+  const handleEndTime = (newValue) => {
+    dispatch(
+      handleDocBreakTimeList({
+        check: 'endTime',
+        value: newValue,
+        index,
+      })
+    );
+  };
+  return (
+    <Box sx={inputStyle}>
+      <MuiAutoComplete
+        label=""
+        disableClearable={true}
+        list={breakTimeTableList || []}
+        //   disabled={!watch('sub_speciality_id')}
+        isOptionEqualToValue={(option, value) => option.time === value.time}
+        getOptionLabel={(option) => option?.time || ''}
+        inputValue={search}
+        onInputChange={(newValue) => setSearch(newValue)}
+        value={row?.end_time}
+        changehandler={(newValue) => handleEndTime(newValue)}
+      />
+    </Box>
+  );
+};
 
 const BreakTimeAction = ({ index }) => {
   const dispatch = useDispatch();
   const handleDeleteBreakTime = () => {
     dispatch(
-      handleApptBreakTime({
+      handleDocBreakTimeList({
         check: 'del',
         index,
       })
@@ -27,69 +93,43 @@ const BreakTimeAction = ({ index }) => {
 };
 
 const AddUpdateBreakTable = ({ data }) => {
+  const dispatch = useDispatch();
   const tableColums = [
     {
       name: 'Start Time',
       sortable: false,
-      minWidth: '30%',
-      cell: (row, index) => (
-        <>
-          <Autocomplete
-            fullWidth
-            disableClearable={true}
-            options={[]}
-            sx={{
-              fieldset: {
-                border: 'none',
-              },
-            }}
-            renderInput={(params) => {
-              return <TextField {...params} variant="outlined" size="small" placeholder="Choose" />;
-            }}
-          />
-          {/* <MuiAutoComplete
-            name="start_time"
-            label={t('Start Time')}
-            disableClearable={true}
-            isRequired={true}
-            list={[]}
-            isOptionEqualToValue={(option, value) => option?.time === value?.time}
-            getOptionLabel={(option) => option?.time || ''}
-          /> */}
-        </>
-      ),
-      selector: (row) => row?.patientData?.name || '-',
+      minWidth: '7rem',
+      cell: (row, index) => <BreakStartTime row={row} index={index} />,
+      selector: (row) => row?.start_time?.start_time || '-',
     },
     {
       name: 'End Time',
       sortable: false,
+      minWidth: '7rem',
+      cell: (row, index) => <BreakEndTime row={row} index={index} />,
+      selector: (row) => row?.end_time?.end_time || '-',
+    },
+    {
+      name: 'Reason',
+      sortable: false,
+      minWidth: '10rem',
       cell: (row, index) => (
-        <>
-          <Autocomplete
-            fullWidth
-            disableClearable={true}
-            options={[]}
-            sx={{
-              fieldset: {
-                border: 'none',
-              },
-            }}
-            renderInput={(params) => {
-              return <TextField {...params} variant="outlined" size="small" placeholder="Choose" />;
+        <Box sx={inputStyle}>
+          <MuiTextField
+            label=""
+            inputValue={row?.reason}
+            changehandler={(newValue) => {
+              dispatch(
+                handleDocBreakTimeList({
+                  check: 'breakReason',
+                  value: newValue,
+                  index,
+                })
+              );
             }}
           />
-          {/* <MuiAutoComplete
-            name="end_time"
-            label={t('End Time')}
-            isRequired={true}
-            disableClearable={true}
-            list={[]}
-            isOptionEqualToValue={(option, value) => option?.time === value?.time}
-            getOptionLabel={(option) => option?.time || ''}
-          /> */}
-        </>
+        </Box>
       ),
-      selector: (row) => row?.patientData?.iqama_id_no || '-',
     },
     {
       name: 'Action',
@@ -118,3 +158,10 @@ const AddUpdateBreakTable = ({ data }) => {
 };
 
 export default AddUpdateBreakTable;
+
+const inputStyle = {
+  width: '100%',
+  fieldset: {
+    border: 'none',
+  },
+};

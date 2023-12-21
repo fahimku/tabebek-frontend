@@ -88,7 +88,7 @@ const SearchPatientInput = ({ row, index }) => {
               {...params}
               variant="outlined"
               size="small"
-              placeholder="search patient by name/ MRN/ Phone/ ID"
+              placeholder="Search patient by name/ MRN/ Phone/ ID"
             />
           );
         }}

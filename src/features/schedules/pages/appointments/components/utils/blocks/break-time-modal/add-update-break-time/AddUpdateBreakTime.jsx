@@ -13,13 +13,15 @@ import { GetClassDocs, GetClassSpeciality } from 'src/features/schedules/pages/a
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import AddIcon from '@mui/icons-material/Add';
-import { handleApptBreakTime } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import { toast } from 'react-toastify';
+import { getDateFormate, getToday } from 'src/constants/helper';
+import { handleDocBreakTimeList } from '../config/DocBreakTimeSlice';
+import { AddDocBreakTime } from '../config/DocBreakTimeApi';
 
 const AddUpdateBreakTime = ({ setIsEdit }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { selectedBreakTime } = useSelector((state) => state?.AppointmentSlice);
+  const { selectedBreakTime } = useSelector((state) => state?.DocBreakTimeSlice);
   const {
     handleSubmit,
     control,
@@ -31,6 +33,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     formState: { errors },
   } = useForm({
     defaultValues: {
+      speciality_id: '',
+      sub_speciality_id: '',
       start_time: '',
       end_time: '',
       staff_id: '',
@@ -40,7 +44,6 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   const [spList, setSpList] = useState([]);
   const [subSpList, setSubSpList] = useState([]);
   const [docList, setDocList] = useState([]);
-  console.log(subSpList);
 
   const handleSpChange = (newValue) => {
     setValue('sub_speciality_id', null);
@@ -51,7 +54,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     setValue('staff_id', null);
     const body = {
       sub_speciality_id: newValue?.id,
-      appointment_date: watch('start_date') ? getDateFormate(watch('start_date')) : '',
+      appointment_date: getDateFormate(getToday()),
     };
     dispatch(GetClassDocs(body))
       .unwrap()
@@ -63,10 +66,15 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   };
 
   const handleStaffChange = (newValue) => {
-    console.log(newValue);
+    // console.log(newValue);
+    clearErrors('staff_id');
+    if (!newValue) {
+      dispatch(handleDocBreakTimeList());
+    }
   };
 
   const handleGoBack = () => {
+    handleReset();
     setIsEdit(false);
   };
 
@@ -86,25 +94,74 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const handleAddMore = () => {
     if (!watch('staff_id')?.id) setError('staff_id', true);
-    // toast.warn('please select doctor first');
-    else
+    else {
       dispatch(
-        handleApptBreakTime({
+        handleDocBreakTimeList({
           check: 'add',
-          obj: {},
+          obj: {
+            start_time: null,
+            end_time: null,
+            reason: '',
+          },
         })
       );
+
+      dispatch(
+        handleDocBreakTimeList({
+          check: 'timeList',
+          doctor: watch('staff_id'),
+        })
+      );
+    }
+  };
+
+  const handleAddBreak = (data) => {
+    var arr = selectedBreakTime?.map((i) => ({
+      start_time: i?.start_time?.time,
+      end_time: i?.end_time?.time,
+      reason: i?.reason,
+    }));
+    const body = {
+      user_id: data?.staff_id?.id,
+      speciality_id: data?.speciality_id?.id,
+      sub_speciality_id: data?.sub_speciality_id?.id,
+      break_date: getDateFormate(getToday()),
+      break_time: arr,
+    };
+    // console.log({ body, data, selectedBreakTime });
+
+    dispatch(AddDocBreakTime(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          handleReset();
+        }
+      });
+  };
+
+  const handleReset = () => {
+    reset();
+    dispatch(handleDocBreakTimeList());
+    setIsEdit(false);
   };
 
   return (
     <>
-      <Grid container spacing={2} marginBottom={2}>
+      <Grid
+        container
+        spacing={2}
+        marginTop
+        component="form"
+        noValidate
+        onSubmit={handleSubmit((data) => handleAddBreak(data))}
+      >
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>
               <Typography component="span" sx={backIconStyle} onClick={() => handleGoBack()}>
                 {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
               </Typography>
+              Add Break Time
             </HeadTitle>
           </TitleWrapper>
         </Grid>
@@ -113,6 +170,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           <MuiAutoComplete
             name="speciality_id"
             label={t('Speciality')}
+            isRequired={true}
             list={spList}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(option) => option?.speciality_name || ''}
@@ -120,13 +178,14 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             onOpen={() => handleSpOpen()}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
         <Grid item xs={12} md={4}>
           <MuiAutoComplete
             name="sub_speciality_id"
+            isRequired={true}
             label={t('Sub Speciality')}
             list={subSpList || []}
             disabled={!watch('speciality_id')}
@@ -135,7 +194,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             changehandler={(newValue) => handleSubSpChange(newValue)}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
@@ -143,6 +202,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           <MuiAutoComplete
             name="staff_id"
             label={t('Practitioner')}
+            isRequired={true}
             list={docList || []}
             disabled={!watch('sub_speciality_id')}
             isOptionEqualToValue={(option, value) => option.id === value.id}
@@ -150,12 +210,12 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             changehandler={(newValue) => handleStaffChange(newValue)}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
         <Grid item xs={12}>
-          <AddUpdateBreakTable data={selectedBreakTime} docObj={watch('staff_id')} />
+          <AddUpdateBreakTable data={selectedBreakTime} docId={watch('staff_id')?.id} control={control} />
         </Grid>
         <Grid item xs={12} md={4} lg={3}>
           <MuiSubmitBtn
@@ -170,7 +230,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           />
         </Grid>
         <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => setIsEdit(false)} />
+          <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleReset()} />
           <MuiSubmitBtn variant="contained" type="submit" text={t('Save')} />
         </Grid>
       </Grid>

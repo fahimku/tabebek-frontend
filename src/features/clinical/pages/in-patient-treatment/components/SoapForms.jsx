@@ -41,12 +41,17 @@ const SoapForms = ({ setIsDraft }) => {
     );
   };
 
+  //   subjective_soap
+  // objective_soap
+  // assessment_soap
+  // plan_soap
+
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} md={6}>
         <MuiTextField
-          name="past_medical_history"
-          label={t('Past Medical History')}
+          name="subjective_soap"
+          label={t('Subjective')}
           multiline={true}
           rows={3}
           inputValue={medicalHistory?.past_medical_history}
@@ -57,8 +62,8 @@ const SoapForms = ({ setIsDraft }) => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
-          name="past_surgical_history"
-          label={t('Past Surgical History')}
+          name="objective_soap"
+          label={t('Objective')}
           multiline={true}
           rows={3}
           inputValue={medicalHistory?.past_surgical_history}
@@ -69,8 +74,8 @@ const SoapForms = ({ setIsDraft }) => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
-          name="birth_history"
-          label={t('Past Birth History')}
+          name="assessment_soap"
+          label={t('Assessment')}
           multiline={true}
           rows={3}
           inputValue={medicalHistory?.birth_history}
@@ -81,25 +86,13 @@ const SoapForms = ({ setIsDraft }) => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
-          name="vaccination_history"
-          label={t('Past Vaccination History')}
+          name="plan_soap"
+          label={t('Plan')}
           multiline={true}
           rows={3}
           inputValue={medicalHistory?.vaccination_history}
           changehandler={(newValue) => {
             handleChange(newValue, 'vaccination_history');
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} md={6}>
-        <MuiTextField
-          name="past_dental_history"
-          label={t('Past dental History')}
-          multiline={true}
-          rows={3}
-          inputValue={medicalHistory?.past_dental_history}
-          changehandler={(newValue) => {
-            handleChange(newValue, 'past_dental_history');
           }}
         />
       </Grid>

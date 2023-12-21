@@ -228,7 +228,7 @@ const SearchAppointmentModal = ({ close }) => {
             <MuiAutoComplete
               name="patient_id"
               label={t('patient_name')}
-              placeholder="search patient by name/ MRN/ Phone/ ID"
+              placeholder="Search patient by name/ MRN/ Phone/ ID"
               list={aptPatientsList}
               getOptionLabel={(option) => option?.name || ''}
               onInputChange={(newValue) => handlePatientSearch(newValue)}

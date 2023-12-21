@@ -1,34 +1,142 @@
-import React, { useCallback } from 'react';
+import { Box, IconButton, MenuItem, Typography } from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDown from 'src/components/ui/DropDown';
+import { DeleteDocBreakTime } from '../config/DocBreakTimeApi';
+import { useDispatch } from 'react-redux';
+import MuiModal from 'src/components/ui/MuiModal';
+import { t } from 'i18next';
 
-const BreakTimeTable = ({ data }) => {
+const DocBreakTimeTable = ({ selectedItem }) => {
   const tableColums = [
     {
-      name: 'Patient',
+      name: 'Start Time',
       sortable: false,
-      minWidth: '30%',
-      //   cell: (row, index) => <SearchPatientInput row={row} index={index} />,
-      selector: (row) => row?.patientData?.name || '-',
+      cell: (row) => row?.start_time || '-',
+      selector: (row) => row?.start_time || '-',
     },
     {
-      name: 'ID',
+      name: 'End Time',
       sortable: false,
-      selector: (row) => row?.patientData?.iqama_id_no || '-',
+      cell: (row) => row?.end_time || '-',
+      selector: (row) => row?.end_time || '-',
+    },
+    {
+      name: 'Reason',
+      sortable: false,
+      cell: (row) => row?.reason || '-',
+      selector: (row) => row?.reason || '-',
+    },
+  ];
+
+  return (
+    <>
+      <Box
+        sx={{
+          padding: '1rem',
+        }}
+      >
+        <StyledDataTable
+          title=""
+          columns={tableColums}
+          data={selectedItem?.break_time}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          dense
+          highlightOnHover
+          pointerOnHover
+        />
+      </Box>
+    </>
+  );
+};
+
+const BreakTimeTableAction = ({ row, fetchList }) => {
+  const dispatch = useDispatch();
+
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [menu, setMenu] = useState(null);
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(DeleteDocBreakTime(row?.id)).then(() => {
+        // handleReset();
+        fetchList();
+      });
+    }
+  }, [isConfirm]);
+
+  const handleMenu = (event) => {
+    setMenu(event.currentTarget);
+  };
+
+  const handleEdit = () => {
+    setMenu(null);
+  };
+  const handleDelete = () => {
+    setOpenDelete(true);
+    setMenu(null);
+  };
+  return (
+    <>
+      <IconButton onClick={(event) => handleMenu(event)}>
+        <MoreVertIcon />
+      </IconButton>
+      {menu && (
+        <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+          <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+        </DropDown>
+      )}
+
+      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+      </MuiModal>
+    </>
+  );
+};
+
+const BreakTimeTable = ({ tableData, fetchList }) => {
+  const tableColums = [
+    {
+      name: 'Speciality',
+      sortable: false,
+      cell: (row) => row?.speciality_information?.name || '-',
+      selector: (row) => row?.speciality_information?.name || '-',
+    },
+    {
+      name: 'Sub Speciality',
+      sortable: false,
+      cell: (row) => row?.speciality_information?.name || '-',
+      selector: (row) => row?.speciality_information?.name || '-',
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      cell: (row) => row?.user_information?.name || '-',
+      selector: (row) => row?.user_information?.name || '-',
     },
     {
       name: 'Action',
-      //   cell: (_, index) => <AssignedPatientsTableAction index={index} />,
+      cell: (row) => <BreakTimeTableAction row={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },
   ];
+
+  const ExpandedComponent = ({ data }) => <DocBreakTimeTable selectedItem={data} />;
 
   return (
     <>
       <StyledDataTable
         title=""
         columns={tableColums}
-        data={data}
+        data={tableData}
         direction="auto"
         responsive
         subHeaderAlign="right"
@@ -36,6 +144,8 @@ const BreakTimeTable = ({ data }) => {
         fixedHeader
         highlightOnHover
         pointerOnHover
+        expandableRows
+        expandableRowsComponent={ExpandedComponent}
       />
     </>
   );

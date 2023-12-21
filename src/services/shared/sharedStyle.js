@@ -449,6 +449,9 @@ export const StyledDataTable = styled(DataTable)`
     .cTsUPQ {
       border-radius: 5px;
     }
+    .dCdWgW {
+      border-bottom: 0.5px solid #eee;
+    }
 
     .rdt_TableHeader {
       // border: 0.5px solid #eee;
