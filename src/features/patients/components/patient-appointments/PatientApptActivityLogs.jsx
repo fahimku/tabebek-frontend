@@ -44,32 +44,32 @@ const PatientApptActivityLogs = ({ selectedItem }) => {
         }}
       >
         {logData?.map((item) => {
-          var userName = `${item?.user_information?.name || 'Rizwan Ullah'}: ` || '';
+          var userName = `${item?.created_information?.name || ''}: ` || '';
           var msg = item?.message ? `${item?.message}: ` : '';
           var logDate = `${getDateFormate(new Date(item?.action_date))}, `;
           var logTime = `${new Date(item?.action_date).toLocaleTimeString()}.`;
           var logString = ``;
 
           if (item?.message === 'Appointment Created') {
-            logString = `${msg} with Appointment Id: ${item?.appointment_id}, ${logDate} ${logTime}`;
+            logString = `${userName} ${msg} with Appointment Id: ${item?.appointment_id}, ${logDate} ${logTime}`;
           }
 
           if (item?.message === 'Invoice Created') {
             var invString = item?.draft_number
               ? `Draft No.: ${item?.draft_number}`
               : `Receipt No.: ${item?.performa_number || item?.invoice_number}`;
-            logString = `${item?.actual_type} ${msg} with ${invString}, ${logDate} ${logTime}`;
+            logString = `${userName} ${item?.actual_type} ${msg} with ${invString}, ${logDate} ${logTime}`;
           }
 
           if (item?.message === 'Receipt Created') {
             var reciptString = item?.draft_number
               ? `Draft No.: ${item?.draft_number}`
               : `Receipt No.: ${item?.receipt_number}`;
-            logString = `${msg} with ${reciptString}, ${logDate} ${logTime}`;
+            logString = `${userName} ${msg} with ${reciptString}, ${logDate} ${logTime}`;
           }
 
           if (item?.message === 'Bulk Created') {
-            logString = `${msg} ${logDate} ${logTime}`;
+            logString = `${userName} ${msg} ${logDate} ${logTime}`;
           }
 
           if (item?.message === 'Activity Log' && item?.properties) {
@@ -85,8 +85,8 @@ const PatientApptActivityLogs = ({ selectedItem }) => {
               });
             });
 
-            // logString = `${userName} ${msg} ${newString}, ${logDate} ${logTime}`;
-            logString = `${msg} ${newString}, ${logDate} ${logTime}`;
+            logString = `${userName} ${msg} ${newString}, ${logDate} ${logTime}`;
+            // logString = `${msg} ${newString}, ${logDate} ${logTime}`;
           }
 
           return (

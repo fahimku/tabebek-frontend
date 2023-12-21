@@ -1,4 +1,4 @@
-import { Grid, TableCell, TableRow } from '@mui/material';
+import { Grid, IconButton, MenuItem, TableCell, TableRow } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -13,6 +13,10 @@ import { useParams } from 'react-router-dom';
 import AddUpdateOpeningBalance from '../utils/patient-financial-info-modals/AddUpdateOpeningBalance';
 import { HeadTitle, TitleWrapper, Wrapper } from '../../../services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import AddIcon from '@mui/icons-material/Add';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDown from 'src/components/ui/DropDown';
+import TransferBalanceModal from './transfer-balance-modal/TransferBalanceModal';
 
 const PatientFinancialInfo = () => {
   const dispatch = useDispatch();
@@ -35,6 +39,8 @@ const PatientFinancialInfo = () => {
   // const [showDropDown, setShowDropDown] = useState(null);
   const [showOpeningPopup, setShowOpeningPopup] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [menu, setMenu] = useState(null);
+  const [show, setShow] = useState(false);
 
   const body = {
     patient_id: id,
@@ -75,6 +81,11 @@ const PatientFinancialInfo = () => {
     fetchList();
   };
 
+  const handleTransferBalance = () => {
+    setShow(true);
+    setMenu(null);
+  };
+
   return (
     <>
       <Grid container spacing={2} marginBottom>
@@ -85,7 +96,19 @@ const PatientFinancialInfo = () => {
               {t('Financial Information')}
             </HeadTitle>
             <Wrapper>
-              <MuiSubmitBtn text="Add" onClick={() => setShowOpeningPopup(true)} />
+              <MuiSubmitBtn
+                text="new"
+                type="button"
+                width="5rem"
+                height="2rem"
+                textSize="16px"
+                startIcon={<AddIcon />}
+                onClick={() => setShowOpeningPopup(true)}
+              />
+
+              <IconButton onClick={(event) => setMenu(event?.currentTarget)}>
+                <MoreVertIcon />
+              </IconButton>
             </Wrapper>
           </TitleWrapper>
         </Grid>
@@ -177,6 +200,20 @@ const PatientFinancialInfo = () => {
         <MenuItem>somethiing</MenuItem>
       </DropDown> */}
       <AddUpdateOpeningBalance open={showOpeningPopup} close={() => setShowOpeningPopup(false)} />
+
+      {menu && (
+        <DropDown ddlist={[]} ddWidth="9rem" control={menu} setcontrol={setMenu}>
+          <MenuItem onClick={() => handleTransferBalance()}>Transfer Balance</MenuItem>
+        </DropDown>
+      )}
+
+      {show && (
+        <TransferBalanceModal
+          open={show}
+          close={() => setShow(false)}
+          selectedPatientBalance={patientFinantialInfoList[patientFinantialInfoList?.length - 1]}
+        />
+      )}
     </>
   );
 };

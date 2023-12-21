@@ -67,15 +67,15 @@ const AssignedGlobalServices = () => {
       minWidth: '30%',
       cell: (row, index) => <SearchServiceInput handleData={(data) => handleService(data, index)} row={row} />,
     },
-    {
-      name: 'Desc.',
-      sortable: false,
-      omit: false,
-      selector: (row) =>
-        row?.service_description_english
-          ? row?.service_description_english
-          : row?.service_information?.service_description_english || '-',
-    },
+    // {
+    //   name: 'Desc.',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) =>
+    //     row?.service_description_english
+    //       ? row?.service_description_english
+    //       : row?.service_information?.service_description_english || '-',
+    // },
     {
       name: 'Qty',
       sortable: false,
@@ -146,13 +146,14 @@ const AssignedGlobalServices = () => {
       </Grid>
       <Grid item xs={12}>
         <MuiSubmitBtn
-          variant="text"
+          variant="contained"
           textSize="1rem"
           marginLeft="0px"
-          width="9rem"
+          width="6rem"
+          height="2.3rem"
           type="button"
           startIcon={<AddIcon />}
-          text={t('Add Service')}
+          text={t('Service')}
           onClick={() => handleAddService()}
         />
       </Grid>

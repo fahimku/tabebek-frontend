@@ -47,7 +47,7 @@ const SearchInvoicePatient = ({ fetchData }) => {
         innerRef={searchRef}
         name="patient_id"
         label="Patient"
-        placeholder="search patient by name/ MRN/ Phone/ ID"
+        placeholder="Search patient by name/ MRN/ Phone/ ID"
         loading={loading}
         list={invoicePatientList}
         isOptionEqualToValue={(option, value) => option.id === value.id}

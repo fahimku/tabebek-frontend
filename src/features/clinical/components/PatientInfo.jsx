@@ -1,4 +1,4 @@
-import { Avatar, Collapse } from '@mui/material';
+import { Collapse } from '@mui/material';
 import { Box } from '@mui/system';
 import { t } from 'i18next';
 import React from 'react';
@@ -8,6 +8,7 @@ import { SubTitle } from '../../../services/shared/sharedStyle';
 import { PatientBasicInfo } from '../../patients/styles';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
+import { getDateFormate } from 'src/constants/helper';
 
 const PatientInfo = () => {
   const [isCollapse, setIsCollapse] = useState(false);
@@ -21,11 +22,11 @@ const PatientInfo = () => {
           onClick={() => setIsCollapse(!isCollapse)}
           // onMouseOver={() => setIsCollapse(!isCollapse)}
         >
-          <Avatar
+          {/* <Avatar
             src={
               SingleAptClinicObj?.gender === 'Male' ? '/assets/avatars/avatar_12.jpg' : '/assets/avatars/avatar_11.jpg'
             }
-          />
+          /> */}
           <Box className="wrapper">
             <SubTitle>
               <span>{t('Name')}</span>
@@ -67,21 +68,6 @@ const PatientInfo = () => {
             </Box>
             <Box className="wrapper">
               <SubTitle>
-                <span>{t('Gender')}</span> : {SingleAptClinicObj?.gender || '-'}
-              </SubTitle>
-            </Box>
-            <Box className="wrapper">
-              <SubTitle>
-                <span>{t('Nationality')}</span> : {SingleAptClinicObj?.country_name || '-'}
-              </SubTitle>
-            </Box>
-            <Box className="wrapper">
-              <SubTitle>
-                <span>{t('Mobile Number')}</span> : {SingleAptClinicObj?.phone || '-'}
-              </SubTitle>
-            </Box>
-            <Box className="wrapper">
-              <SubTitle>
                 <span>{SingleAptClinicObj?.id_type}</span> : {SingleAptClinicObj?.iqama_id_no || '-'}
               </SubTitle>
             </Box>
@@ -93,7 +79,11 @@ const PatientInfo = () => {
             <Box className="wrapper">
               <SubTitle>
                 <span>{t('Date & Time')}</span> :{' '}
-                {SingleAptClinicObj?.appointment_date & SingleAptClinicObj?.start_time || '-'}
+                {`${
+                  SingleAptClinicObj?.appointment_date
+                    ? getDateFormate(new Date(SingleAptClinicObj?.appointment_date))
+                    : ''
+                } ${SingleAptClinicObj?.start_time || ''}` || '-'}
               </SubTitle>
             </Box>
             <Box className="wrapper">
@@ -101,27 +91,11 @@ const PatientInfo = () => {
                 <span>{t('Visit Type')}</span> : {SingleAptClinicObj?.visit_type || '-'}
               </SubTitle>
             </Box>
-            <Box className="wrapper">
+            {/* <Box className="wrapper">
               <SubTitle>
                 <span>{t('Referred By')}</span> : {SingleAptClinicObj?.referred_by || '-'}
               </SubTitle>
-            </Box>
-            {/* <Box className="wrapper">
-            <SubTitle>{t("Insurance")}</SubTitle>
-            <TitleValue>{SingleAptClinicObj?.patient_mrn || "-"}</TitleValue>
-          </Box>
-          <Box className="wrapper">
-            <SubTitle>{t("Policy Name")}</SubTitle>
-            <TitleValue>{SingleAptClinicObj?.patient_mrn || "-"}</TitleValue>
-          </Box>
-          <Box className="wrapper">
-            <SubTitle>{t("Policy Number")}</SubTitle>
-            <TitleValue>{SingleAptClinicObj?.patient_mrn || "-"}</TitleValue>
-          </Box>
-          <Box className="wrapper">
-            <SubTitle>{t("class")}</SubTitle>
-            <TitleValue>{SingleAptClinicObj?.patient_mrn || "-"}</TitleValue>
-          </Box> */}
+            </Box> */}
           </Box>
         </Collapse>
       </PatientBasicInfo>

@@ -271,7 +271,7 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
                 label={t('patient_name')}
                 disabled={viewOnly}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                placeholder="search patient by name/ MRN/ Phone/ ID"
+                placeholder="Search patient by name/ MRN/ Phone/ ID"
                 list={searchPatientList}
                 getOptionLabel={(option) => option?.name || ''}
                 onInputChange={(newValue) => {

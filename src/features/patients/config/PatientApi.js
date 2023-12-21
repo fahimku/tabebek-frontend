@@ -284,3 +284,30 @@ export const PrintPatientConsent = createAsyncThunk('patient/PrintPatientConsent
 
   return result;
 });
+
+export const PatientOtpBalanceTransfer = createAsyncThunk('patient/PatientOtpBalanceTransfer', async (body) => {
+  let result = await AsyncInstance.post(`send-otp-transfer-balance`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientVerifyOtpBalanceTransfer = createAsyncThunk(
+  'patient/PatientVerifyOtpBalanceTransfer',
+  async (body) => {
+    let result = await AsyncInstance.post(`verify-otp-transfer-balance`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);

@@ -42,7 +42,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
   };
 
   const mainContent = (
-    <Grid container spacing={2} marginBottom={2}>
+    <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} md={6}>
         <MuiTextField
           name="past_medical_history"

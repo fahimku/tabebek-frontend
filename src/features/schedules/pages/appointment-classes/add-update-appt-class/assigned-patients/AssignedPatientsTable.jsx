@@ -18,16 +18,11 @@ const AssignedPatientsTable = ({ data }) => {
       sortable: false,
       selector: (row) => row?.patientData?.iqama_id_no || '-',
     },
-    {
-      name: 'Phone',
-      sortable: false,
-      selector: (row) => row?.patientData?.phone || '-',
-    },
-    {
-      name: 'Bill Type',
-      sortable: false,
-      selector: (row) => row?.patientData?.bill_type || '-',
-    },
+    // {
+    //   name: 'Phone',
+    //   sortable: false,
+    //   selector: (row) => row?.patientData?.phone || '-',
+    // },
     {
       name: 'Action',
       cell: (_, index) => <AssignedPatientsTableAction index={index} />,

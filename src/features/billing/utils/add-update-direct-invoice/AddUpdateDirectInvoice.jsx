@@ -393,7 +393,7 @@ const AddUpdateDirectInvoice = () => {
                 name="patient_id"
                 label={t('patient_name')}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                placeholder="search patient by name/ MRN/ Phone/ ID"
+                placeholder="Search patient by name/ MRN/ Phone/ ID"
                 list={patientList}
                 getOptionLabel={(option) => option?.name || ''}
                 onInputChange={(newValue) => {

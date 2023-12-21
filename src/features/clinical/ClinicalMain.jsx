@@ -30,6 +30,12 @@ const checkAptColor = (status) => {
       return '#17a2b8';
     case 'Visited':
       return '#BC8F8F';
+    case 'Cancelled':
+      return '#CD0202';
+    case 'Completed':
+      return '#12ac3e';
+    case 'No Show':
+      return '#483D8B';
     default:
       return '#FFC0CB';
   }
@@ -166,41 +172,28 @@ const ClinicalMain = () => {
       });
   };
 
-  const statusDropDown = (
-    <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
-      <MenuItem
-        sx={{
-          fontSize: '14px !important',
-          width: '6rem',
-          backgroundColor: selectedItem?.appointment_status === 'Scheduled' ? '#17a2b8' : '',
-          color: selectedItem?.appointment_status === 'Scheduled' ? '#fff' : '#000',
-          '&:hover': {
-            backgroundColor: selectedItem?.appointment_status === 'Scheduled' ? '#17a2b8' : '',
-            color: selectedItem?.appointment_status === 'Scheduled' ? '#fff' : '#000',
-          },
-        }}
-        onClick={() => handleStatus('Scheduled')}
-      >
-        Scheduled
-      </MenuItem>
-      <MenuItem
-        sx={{
-          fontSize: '14px !important',
-          width: '6rem',
-          backgroundColor: selectedItem?.appointment_status === 'Visited' ? '#BC8F8F' : '',
-          color: selectedItem?.appointment_status === 'Visited' ? '#fff' : '#000',
-          '&:hover': {
-            backgroundColor: selectedItem?.appointment_status === 'Visited' ? '#BC8F8F' : '',
-            color: selectedItem?.appointment_status === 'Visited' ? '#fff' : '#000',
-          },
-        }}
-        onClick={() => handleStatus('Visited')}
-      >
-        Visited
-      </MenuItem>
-    </DropDown>
-  );
-
+  const statusArr = [
+    {
+      title: 'Scheduled',
+      bgColor: '#17a2b8',
+    },
+    {
+      title: 'Visited',
+      bgColor: '#BC8F8F',
+    },
+    {
+      title: 'Cancelled',
+      bgColor: '#CD0202',
+    },
+    {
+      title: 'Completed',
+      bgColor: '#12ac3e',
+    },
+    {
+      title: 'No Show',
+      bgColor: '#483D8B',
+    },
+  ];
   return (
     <>
       <Grid container spacing={2} marginTop>
@@ -262,6 +255,8 @@ const ClinicalMain = () => {
                     <TableCell>{item?.appointment_date}</TableCell>
                     <TableCell
                       sx={{
+                        fontSize: '14px',
+                        fontWeight: '600',
                         ':hover': {
                           color: (t) => t.palette.primary.main,
                           cursor: 'pointer',
@@ -275,16 +270,6 @@ const ClinicalMain = () => {
                       {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${
                         item?.patient_information?.family_name || ''
                       } ` || '-'}
-                      {/* <Tooltip
-                      placement="left"
-                      title={clinical_section_module?.view ? 'move to patient file' : "You don't have file permission"}
-                    >
-                      <span>
-                        {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${
-                          item?.patient_information?.family_name || ''
-                        } ` || '-'}
-                      </span>
-                    </Tooltip> */}
                     </TableCell>
                     <TableCell>{item?.patient_information?.gender}</TableCell>
                     <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
@@ -320,16 +305,9 @@ const ClinicalMain = () => {
                         {item?.appointment_status}
                       </Button>
                     </TableCell>
-                    {/* <TableCell>{item?.visit_id}</TableCell> */}
-                    {/* <TableCell>{item?.visit_time?.slice(10, 20)}</TableCell> */}
                     <TableCell>{item?.appointment_time}</TableCell>
                     <TableCell>{item?.duration}</TableCell>
                     <TableCell>{item?.visit_type}</TableCell>
-                    {/* <TableCell align="center">
-                      {clinical_section_module?.view && (
-                        <Link to={`patient-view/${item?.id}/${item?.patient_id}#vital-signs`}>view</Link>
-                      )}
-                    </TableCell> */}
                   </TableRow>
                 ))}
               </MuiTable>
@@ -347,7 +325,27 @@ const ClinicalMain = () => {
           )}
         </Grid>
       </Grid>
-      {statusDropDown}
+      {/* {statusDropDown} */}
+
+      <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
+        {statusArr?.map((item) => (
+          <MenuItem
+            sx={{
+              fontSize: '14px !important',
+              width: '6rem',
+              color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
+              backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
+              '&:hover': {
+                backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
+                color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
+              },
+            }}
+            onClick={() => handleStatus(item?.title)}
+          >
+            {item?.title}
+          </MenuItem>
+        ))}
+      </DropDown>
       <Box mt={3}></Box>
     </>
   );
@@ -430,4 +428,84 @@ const tableHead = [
             </Box>
           </PatientHistoryBox>
         </Grid> */
+}
+{
+  /* <Tooltip
+                      placement="left"
+                      title={clinical_section_module?.view ? 'move to patient file' : "You don't have file permission"}
+                    >
+                      <span>
+                        {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${
+                          item?.patient_information?.family_name || ''
+                        } ` || '-'}
+                      </span>
+                    </Tooltip> */
+}
+{
+  /* <TableCell>{item?.visit_id}</TableCell> */
+}
+{
+  /* <TableCell>{item?.visit_time?.slice(10, 20)}</TableCell> */
+}
+{
+  /* <TableCell align="center">
+                      {clinical_section_module?.view && (
+                        <Link to={`patient-view/${item?.id}/${item?.patient_id}#vital-signs`}>view</Link>
+                      )}
+                    </TableCell> */
+}
+
+// const statusDropDown = (
+//   <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
+//     {statusArr?.map((item) => (
+//       <MenuItem
+//         sx={{
+//           fontSize: '14px !important',
+//           width: '6rem',
+//           color: selectedItem?.appointment_status === item?.name ? '#fff' : '#000',
+//           backgroundColor: selectedItem?.appointment_status === item?.name ? item?.bgColor : '',
+//           '&:hover': {
+//             backgroundColor: selectedItem?.appointment_status === item?.name ? item?.bgColor : '',
+//             color: selectedItem?.appointment_status === item?.name ? '#fff' : '#000',
+//           },
+//         }}
+//         onClick={() => handleStatus(item?.name)}
+//       >
+//         {item?.name}
+//       </MenuItem>
+//     ))}
+//   </DropDown>
+// );
+
+{
+  /* <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: selectedItem?.appointment_status === 'Scheduled' ? '#17a2b8' : '',
+          color: selectedItem?.appointment_status === 'Scheduled' ? '#fff' : '#000',
+          '&:hover': {
+            backgroundColor: selectedItem?.appointment_status === 'Scheduled' ? '#17a2b8' : '',
+            color: selectedItem?.appointment_status === 'Scheduled' ? '#fff' : '#000',
+          },
+        }}
+        onClick={() => handleStatus('Scheduled')}
+      >
+        Scheduled
+      </MenuItem>
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: selectedItem?.appointment_status === 'Visited' ? '#BC8F8F' : '',
+          color: selectedItem?.appointment_status === 'Visited' ? '#fff' : '#000',
+          '&:hover': {
+            backgroundColor: selectedItem?.appointment_status === 'Visited' ? '#BC8F8F' : '',
+            color: selectedItem?.appointment_status === 'Visited' ? '#fff' : '#000',
+          },
+        }}
+        onClick={() => handleStatus('Visited')}
+      >
+        Visited
+      </MenuItem> */
 }

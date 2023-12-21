@@ -33,7 +33,7 @@ const responseErrorHandler = (error) => {
     error.response.status === 404 ||
     error.response.status === 422
   ) {
-    toast.error(error.response.data.message);
+    toast.error(error?.response?.data?.message);
   }
 
   return Promise.reject(error);
@@ -43,7 +43,7 @@ apiInstance.interceptors.request.use(
   (config) => {
     document.getElementById('overlay').style.display = 'flex';
     // const bearerToken = sessionStorage.getItem('bearerToken');
-    const bearerToken = store.getState().AuthSlice.userData.accessToken;
+    const bearerToken = store?.getState()?.AuthSlice?.userData?.accessToken;
     if (bearerToken) {
       config.headers.Authorization = `Bearer ${bearerToken}`;
     }

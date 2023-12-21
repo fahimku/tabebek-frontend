@@ -29,13 +29,14 @@ const AssignedPatients = ({ addPatientCount }) => {
       {assignPatientJson?.length < Number(addPatientCount) && (
         <Grid item xs={12}>
           <MuiSubmitBtn
-            variant="text"
+            variant="contained"
             textSize="1rem"
             marginLeft="0px"
-            width="9rem"
+            width="6rem"
+            height="2.3rem"
             type="button"
             startIcon={<AddIcon />}
-            text={t('Add Patient')}
+            text={t('Patient')}
             onClick={() => handleAddRow()}
           />
         </Grid>
