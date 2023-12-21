@@ -23,6 +23,7 @@ import { CreateAptNotes, GetTreatmentNotes } from '../../config/ClinicalApi';
 import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatmentForm';
 import InPatientDrawer from './InPatientDrawer';
 import InpatientSideList from './InpatientSideList';
+import SoapForms from './components/SoapForms';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -258,6 +259,11 @@ const InPatientTreatment = () => {
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
     },
+    {
+      title: 'Soap Notes',
+      to: 'soap-notes',
+      role: clinical_treatment_forms_module?.view,
+    },
   ];
 
   return (
@@ -337,6 +343,7 @@ const InPatientTreatment = () => {
                 setIsDraft={setIsDraft}
               />
             )}
+            {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
           </Box>
         </Grid>
       </Grid>

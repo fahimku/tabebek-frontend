@@ -10,6 +10,7 @@ import { useDispatch } from 'react-redux';
 import { ExportFile } from 'src/services/shared/SharedApi';
 import { useSelector } from 'react-redux';
 import { useState } from 'react';
+import BreakTimeModal from './utils/blocks/break-time-modal/BreakTimeModal';
 
 const ApptLinksDropdown = ({ setIsTempPatient, setTempAptData }) => {
   const dispatch = useDispatch();
@@ -17,7 +18,8 @@ const ApptLinksDropdown = ({ setIsTempPatient, setTempAptData }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_import, appointment_export } = roleHasPermissionList;
 
-  const [show, setShow] = useState(false);
+  const [show, setShow] = useState(null);
+  const [openBreak, setOpenBreak] = useState(false);
   const [importShow, setImportShow] = useState(false);
 
   return (
@@ -34,11 +36,20 @@ const ApptLinksDropdown = ({ setIsTempPatient, setTempAptData }) => {
         <MenuItem onClick={() => navigate('/bulk-appointment')}>Bulk Appointments</MenuItem>
         {/* online appointment request */}
         <OnlineAptRequest setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} />
-        <SearchAppointmentModal close={() => setShow(false)} />
+        <SearchAppointmentModal close={() => setShow(null)} />
+        <MenuItem
+          onClick={() => {
+            setOpenBreak(true);
+            setShow(null);
+          }}
+        >
+          Break Time
+        </MenuItem>
       </DropDown>
       {importShow && (
         <ImportModal open={importShow} close={() => setImportShow(false)} name="appointments" type="appointment" />
       )}
+      {openBreak && <BreakTimeModal open={openBreak} close={() => setOpenBreak(false)} />}
     </>
   );
 };

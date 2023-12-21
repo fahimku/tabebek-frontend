@@ -87,7 +87,7 @@ export const SubTitle = styled(Typography)(({ theme }) => ({
   fontWeight: '500',
   // marginBottom: '4px',
   textTransform: 'capitalize',
-  color: theme.palette.primary.main,
+  // color: theme.palette.primary.main,
   span: {
     color: theme.palette.primary.main,
   },
@@ -444,6 +444,9 @@ export const StyledDataTable = styled(DataTable)`
       border-radius: 5px;
     }
     .gUHoGv {
+      border-radius: 5px;
+    }
+    .cTsUPQ {
       border-radius: 5px;
     }
 

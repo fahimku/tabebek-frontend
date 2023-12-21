@@ -1,0 +1,112 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Grid } from '@mui/material';
+import { t } from 'i18next';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
+import { handleClinicalReset, handleMedicalHistory } from 'src/features/clinical/config/ClinicalSlice';
+import { GetClinicalMedicalhistory } from 'src/features/clinical/config/ClinicalApi';
+import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
+
+const SoapForms = ({ setIsDraft }) => {
+  const dispatch = useDispatch();
+  const dataFetchRef = useRef();
+  const { pathname } = useLocation();
+  const aptId = pathname?.split('/')[3];
+  const { medicalHistory } = useSelector((state) => state.ClinicalSlice);
+
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (dataFetchRef.current) return;
+    dataFetchRef.current = true;
+    dispatch(handleClinicalReset());
+    setLoading(true);
+    dispatch(GetClinicalMedicalhistory(aptId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+        }
+      });
+  }, []);
+
+  const handleChange = (newValue, name) => {
+    setIsDraft(true);
+    dispatch(
+      handleMedicalHistory({
+        newValue,
+        name,
+      })
+    );
+  };
+
+  const mainContent = (
+    <Grid container spacing={2} marginTop={2}>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="past_medical_history"
+          label={t('Past Medical History')}
+          multiline={true}
+          rows={3}
+          inputValue={medicalHistory?.past_medical_history}
+          changehandler={(newValue) => {
+            handleChange(newValue, 'past_medical_history');
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="past_surgical_history"
+          label={t('Past Surgical History')}
+          multiline={true}
+          rows={3}
+          inputValue={medicalHistory?.past_surgical_history}
+          changehandler={(newValue) => {
+            handleChange(newValue, 'past_surgical_history');
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="birth_history"
+          label={t('Past Birth History')}
+          multiline={true}
+          rows={3}
+          inputValue={medicalHistory?.birth_history}
+          changehandler={(newValue) => {
+            handleChange(newValue, 'birth_history');
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="vaccination_history"
+          label={t('Past Vaccination History')}
+          multiline={true}
+          rows={3}
+          inputValue={medicalHistory?.vaccination_history}
+          changehandler={(newValue) => {
+            handleChange(newValue, 'vaccination_history');
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          name="past_dental_history"
+          label={t('Past dental History')}
+          multiline={true}
+          rows={3}
+          inputValue={medicalHistory?.past_dental_history}
+          changehandler={(newValue) => {
+            handleChange(newValue, 'past_dental_history');
+          }}
+        />
+      </Grid>
+    </Grid>
+  );
+
+  return loading ? <MedicalHistorySkeleton /> : mainContent;
+};
+
+export default SoapForms;

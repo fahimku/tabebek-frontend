@@ -137,7 +137,8 @@ const PatientAssignServices = ({ selectedItem }) => {
   return (
     <Box
       sx={{
-        margin: '1rem',
+        padding: '1rem',
+        border: '.5px solid #eee',
       }}
     >
       <Grid container spacing={2}>
@@ -150,20 +151,21 @@ const PatientAssignServices = ({ selectedItem }) => {
             subHeaderAlign="right"
             subHeaderWrap
             fixedHeader
+            dense
             highlightOnHover
             pointerOnHover
-            customStyles={customStyles}
           />
         </Grid>
         <Grid item xs={12}>
           <MuiSubmitBtn
-            variant="text"
+            variant="outlined"
             textSize="1rem"
             marginLeft="0px"
-            width="9rem"
+            width="6rem"
+            height="2.3rem"
             type="button"
             startIcon={<AddIcon />}
-            text={t('Add Service')}
+            text={t('Service')}
             onClick={() => handleAddService()}
           />
         </Grid>

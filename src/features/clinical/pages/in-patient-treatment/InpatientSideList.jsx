@@ -57,6 +57,11 @@ const InpatientSideList = ({ active, handleClick }) => {
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
     },
+    {
+      title: 'Soap Notes',
+      to: 'soap-notes',
+      role: clinical_treatment_forms_module?.view,
+    },
   ];
 
   return (

@@ -59,7 +59,11 @@ const SearchPatientInput = ({ row, index }) => {
             border: 'none',
           },
         }}
-        getOptionLabel={(option) => option?.name || ''}
+        getOptionLabel={(option) =>
+          `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+            option?.family_name || ''
+          }` || ''
+        }
         isOptionEqualToValue={(option, value) => option.id === value.id}
         loading={loading}
         inputValue={search || ''}

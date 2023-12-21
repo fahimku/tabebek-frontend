@@ -427,3 +427,31 @@ export const SendConsentMailSms = createAsyncThunk('appointment/SendConsentMailS
     .then((response) => response)
     .catch((error) => error.response);
 });
+
+export const GetDocBreakTime = createAsyncThunk('appointment/GetDocBreakTime', async (body) => {
+  return await apiInstance
+    .post(`user-temp-break`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const AddDocBreakTime = createAsyncThunk('appointment/AddDocBreakTime', async (body) => {
+  return await apiInstance
+    .post(`add-user-temp-break`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const UpdateBreakTime = createAsyncThunk('appointment/UpdateBreakTime', async (body) => {
+  return await apiInstance
+    .post(`update-user-temp-break/${body?.id}`, body?.obj)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const DeleteDocBreakTime = createAsyncThunk('appointment/DeleteDocBreakTime', async (id) => {
+  return await apiInstance
+    .get(`delete-user-temp-break/${id}`)
+    .then((response) => response)
+    .catch((error) => error.response);
+});

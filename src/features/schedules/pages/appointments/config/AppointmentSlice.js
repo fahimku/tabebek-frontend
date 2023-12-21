@@ -144,6 +144,8 @@ const AppointmentSlice = createSlice({
     aptconsentsList: [],
     aptUniqueId: null,
     isConsentApiCall: false,
+    selectedBreakTime: [{}],
+    docBreakTimeList: [],
   },
   reducers: {
     handleConsentApiCall: (state, { payload }) => {
@@ -553,6 +555,16 @@ const AppointmentSlice = createSlice({
       //   state.appointmentData.end_time = '';
       // }
     },
+    handleApptBreakTime: (state, { payload }) => {
+      if (payload.check === 'add') {
+        var arr = [...state.selectedBreakTime];
+        arr.push(payload?.obj);
+        state.selectedBreakTime = arr;
+      } else if (payload.check === 'del') {
+        var arr = state.selectedBreakTime?.filter((_, index) => index !== payload?.index);
+        state.selectedBreakTime = arr;
+      }
+    },
   },
   extraReducers: {
     ['appointment/AptInfo/fulfilled']: (state, { payload: { data, status } }) => {
@@ -772,6 +784,26 @@ const AppointmentSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['appointment/GetDocBreakTime/fulfilled']: (_, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.docBreakTimeList = data?.data;
+      }
+    },
+    ['appointment/AddDocBreakTime/fulfilled']: (_, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['appointment/UpdateBreakTime/fulfilled']: (_, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['appointment/DeleteDocBreakTime/fulfilled']: (_, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
@@ -792,6 +824,7 @@ export const {
   handleAptList,
   handleAptTimeList,
   handleSubSpecList,
+  handleApptBreakTime,
 } = AppointmentSlice.actions;
 
 export default AppointmentSlice.reducer;
