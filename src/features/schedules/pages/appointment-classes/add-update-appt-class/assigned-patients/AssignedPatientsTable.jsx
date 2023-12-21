@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import SearchPatientInput from './SearchPatientInput';
 import PatientAssignServices from './PatientAssignServices';
 import AssignedPatientsTableAction from './AssignedPatientsTableAction';
@@ -36,7 +36,7 @@ const AssignedPatientsTable = ({ data }) => {
     },
   ];
 
-  const ExpandedComponent = ({ data }) => <PatientAssignServices selectedItem={data} />;
+  const ExpandedComponent = useCallback(({ data }) => <PatientAssignServices selectedItem={data} />, []);
 
   return (
     <>

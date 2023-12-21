@@ -8,11 +8,13 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
 import { handleAppClasslist } from '../config/ApptClassSlice';
+import AddUpdateClassAppointment from '../add-update-class-appointment/AddUpdateClassAppointment';
 
 const ApptClassTableAction = ({ row }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
+  const [show, setShow] = useState(false);
   const [menu, setMenu] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -49,14 +51,20 @@ const ApptClassTableAction = ({ row }) => {
     setMenu(null);
   };
 
+  const handleClassAppt = () => {
+    setShow(true);
+    setMenu(null);
+  };
+
   return (
     <>
       <IconButton onClick={(event) => handleMenu(event)}>
         <MoreVertIcon />
       </IconButton>
       {menu && (
-        <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+        <DropDown ddlist={[]} ddWidth="10rem" control={menu} setcontrol={setMenu}>
           <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+          <MenuItem onClick={() => handleClassAppt()}>Appointment</MenuItem>
           <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
         </DropDown>
       )}
@@ -65,6 +73,8 @@ const ApptClassTableAction = ({ row }) => {
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
         </MuiModal>
       )}
+
+      {show && <AddUpdateClassAppointment open={show} close={() => setShow(false)} row={row} />}
     </>
   );
 };

@@ -16,6 +16,7 @@ const PatientTNoteHistoryTable = ({
   totalRows,
   handlePageChange,
   handlePerRowsChange,
+  setOpen,
 }) => {
   const tableColums = [
     {
@@ -40,22 +41,6 @@ const PatientTNoteHistoryTable = ({
       omit: false,
       selector: (row) => getDateFormate(new Date(row?.appointment_date)),
     },
-    // {
-    //   name: 'Branch',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => (
-    //     <Tooltip placement="left" title={row?.business_unit_information?.name || ''}>
-    //       <span>{row?.business_unit_information?.name || ''}</span>
-    //     </Tooltip>
-    //   ),
-    // },
-    // {
-    //   name: 'Speciality',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.speciality_information?.speciality_name,
-    // },
     {
       name: 'Practitioner',
       sortable: false,
@@ -66,18 +51,6 @@ const PatientTNoteHistoryTable = ({
         </Tooltip>
       ),
     },
-    // {
-    //   name: 'Start Time',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.start_time,
-    // },
-    // {
-    //   name: 'End Time',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.end_time,
-    // },
     {
       name: 'Status',
       sortable: false,
@@ -106,7 +79,7 @@ const PatientTNoteHistoryTable = ({
     },
     {
       name: 'Action',
-      cell: (row) => <PatientTNoteHistoryAction size="small" singleNote={row} />,
+      cell: (row) => <PatientTNoteHistoryAction size="small" singleNote={row} setOpen={setOpen} />,
       allowOverflow: true,
     },
   ];

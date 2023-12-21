@@ -89,6 +89,7 @@ const ClinicalSlice = createSlice({
     singleTreatmentNoteObj: {},
     treatmentNotesList: [],
     singleNoteId: null,
+    prevTreatmentNoteObj: null,
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
@@ -313,8 +314,7 @@ const ClinicalSlice = createSlice({
       if (payload.type === 'empty') {
         state.singleTreatmentNoteObj = payload?.singleObj;
         state.singleNoteId = null;
-      }
-      if (payload.type === 'edit') {
+      } else if (payload.type === 'edit') {
         state.singleTreatmentNoteObj = payload?.singleObj;
         state.singleNoteId = payload?.id;
       }
@@ -480,6 +480,11 @@ const ClinicalSlice = createSlice({
     ['clinical/GetTreatmentNotes/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.treatmentNotesList = data?.data;
+      }
+    },
+    ['clinical/GetPrevTreatmentNote/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.prevTreatmentNoteObj = data?.data;
       }
     },
   },
