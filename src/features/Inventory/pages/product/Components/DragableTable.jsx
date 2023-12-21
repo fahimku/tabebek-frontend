@@ -66,12 +66,11 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-
   useEffect(() => {
     if (isConfirm) {
       const updatedRows = [...formik.values.rows];
       updatedRows.splice(actionIndex, 1);
-      formik.setFieldValue('rows', updatedRows);
+      formik.setFieldValue('rows', Array.isArray(updatedRows) ? updatedRows : []);
       setIsConfirm(false);
       setOpenDelete(false);
       setActionIndex(null);
@@ -88,21 +87,24 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
     const rows = formik.values.rows;
 
     // Check if any existing row has at least one empty column
-    const hasEmptyColumn = rows.some((row) => {
-      return (
-        !row.unit_purchase_price ||
-        !row.number ||
-        !row.unit_selling_price ||
-        !row.of_unit ||
-        !row.unit_of ||
-        !row.barcode ||
-        row.purchase_price_includes_vat === undefined ||
-        row.selling_price_includes_vat === undefined
-      );
-    });
+    const hasEmptyColumn =
+      rows &&
+      rows.length > 0 &&
+      rows.some((row) => {
+        return (
+          !row.unit_purchase_price ||
+          !row.number ||
+          !row.unit_selling_price ||
+          !row.of_unit ||
+          !row.unit_of ||
+          !row.barcode ||
+          row.purchase_price_includes_vat === undefined ||
+          row.selling_price_includes_vat === undefined
+        );
+      });
 
     if (hasEmptyColumn) {
-      // Log a message
+      // show a message
       toast.warning('Please fill all rows.');
     } else {
       // Add a new row
@@ -312,6 +314,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                   }}
                                   textAlign={'center'}
                                 >
+                                  
                                   <Box p={1}>
                                     {unitType
                                       ? `${i18n.dir() === 'ltr' ? unitType?.unit_type : unitType?.unit_type_arabic}`

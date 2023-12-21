@@ -1,5 +1,5 @@
 import React, { useEffect, useState, useCallback } from 'react';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 import { useFormik } from 'formik';
@@ -46,18 +46,21 @@ import SellAndBuyProductComponent from './Components/SellAndBuyProductComponent'
 import { randomFixedInteger } from 'src/constants/helper';
 import i18n from 'src/i18n/i18n';
 
-const AddEditProduct = ({ setShow, show, mode, fetchList }) => {
+const AddEditProduct = ({ show, mode }) => {
   const { id: productID } = useParams();
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [parentCatList, setParentCatList] = useState([]);
   const [barCodeValue, setBarCodeValue] = useState(null);
+  const [isRedirect, setIsRedirect] = useState(false);
+
   const {
     inventoryCategories,
     inventoryUnitTypes,
     inventoryBusinessUnitTax,
     editSingleCategory: singleCategory,
   } = useSelector((s) => s.InventoryProductsSlice);
+  const navigate = useNavigate();
 
   const initialValues = {
     product_sku: '',
@@ -132,22 +135,33 @@ const AddEditProduct = ({ setShow, show, mode, fetchList }) => {
   const formik = useFormik({
     initialValues,
     validationSchema,
-    onSubmit: (values) => {
+    onSubmit: async (values) => {
       if (formikTable.isValid) {
-        let images = [];
-        if (images.length > 0) {
-          for (const logo of product_logos) {
-            fileToBase64(logo)
-              .then((base64String) => {
-                console.log('base64String', base64String);
-                images.push(base64String);
-              })
-              .catch((error) => {
-                console.error('Error converting file to base64:', error);
+        const convertFilesToBase64 = async (filesWithUrl) => {
+          try {
+            const base64Promises = filesWithUrl.map(async (fileObject) => {
+              const base64String = await new Promise((resolve) => {
+                const reader = new FileReader();
+                reader.onloadend = () => resolve(reader.result.split(',')[1]);
+                reader.readAsDataURL(fileObject.file);
               });
+              return base64String;
+            });
+
+            return await Promise.all(base64Promises);
+
+            // If you need to do something with the base64Strings array, you can do it here
+          } catch (error) {
+            console.error('Error converting files to base64:', error);
           }
-        }
-        console.log('images', images);
+        };
+
+        let barcodeBase64 = '';
+        let svg = document.getElementById('barcodeId')?.children[0].outerHTML;
+        convertSvgToBase64(svg, (base64String) => {
+          console.log('heolo', base64String);
+        });
+
         const obj = {
           barcode: barCodeValue,
           product_sku: values?.product_sku,
@@ -164,8 +178,8 @@ const AddEditProduct = ({ setShow, show, mode, fetchList }) => {
           inventory_item: values?.inventory_item,
           selling_product: values?.is_selling_product,
           selling_price: values?.selling_price,
-          seles_account: values?.selling_account.value || '',
-          purchase_account: values.inventory_item
+          seles_account: values?.selling_account?.value || '',
+          purchase_account: values?.inventory_item
             ? !values?.buying_account
               ? ''
               : values?.buying_account?.value?.value
@@ -180,8 +194,9 @@ const AddEditProduct = ({ setShow, show, mode, fetchList }) => {
           description: values?.description,
           pos_product: values?.POS_product,
           status: productID ? 'Draft' : 'Draft',
+          // product_image: await convertFilesToBase64(values.product_logos),
           product_image: '',
-          barcode_image: '',
+          barcode_image: barcodeBase64,
           product_variation: formikTable.values.rows.map(
             ({
               unit_purchase_price,
@@ -209,41 +224,38 @@ const AddEditProduct = ({ setShow, show, mode, fetchList }) => {
           ),
           product_recipe: [],
         };
+
+        console.log('obj --', obj);
+
         dispatch(!productID ? addProduct(obj) : updateInventoryCategory({ id: singleCategory?.id, ...values }))
           .unwrap()
           .then(({ data: { success } }) => {
             if (success) {
+              if (isRedirect) {
+                return navigate('/services/products');
+              }
               formik.resetForm();
+              formikTable.resetForm();
+              setBarCodeValue(randomFixedInteger(16));
             }
           });
       }
     },
   });
 
-  function fileToBase64(file) {
-    return new Promise((resolve, reject) => {
+  const fileToBase64 = (file) => {
+    new Promise((resolve, reject) => {
       const reader = new FileReader();
-
-      reader.onload = () => {
-        // The result attribute contains the base64 data
-        const base64String = reader.result.split(',')[1];
-        resolve(base64String);
-      };
-
-      reader.onerror = (error) => {
-        reject(error);
-      };
-
-      // Read the file as a data URL, which will result in a base64 string
+      reader.onloadend = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = reject;
       reader.readAsDataURL(file);
     });
-  }
-
+  };
   const validationSchemaTable = Yup.object({
     rows: Yup.array().of(
       Yup.object().shape({
         unit_of: Yup.object().required('field is required'),
-        of_unit: Yup.object(),
+        of_unit: Yup.object().nullable(),
         barcode: Yup.string().required('field is required'),
         unit_purchase_price: Yup.string().required('field is required'),
         unit_selling_price: Yup.string().required('field is required'),
@@ -344,6 +356,22 @@ const AddEditProduct = ({ setShow, show, mode, fetchList }) => {
   const removeAllImages = () => {
     formik.setFieldValue('product_logos', []);
   };
+
+  console.log('formik -->', formik, formikTable);
+
+  function convertSvgToBase64(svgString, callback) {
+    // Create a Blob from the SVG string
+    const blob = new Blob([svgString], { type: 'image/svg+xml' });
+
+    // Read the Blob as Data URL
+    const reader = new FileReader();
+    reader.onloadend = () => {
+      if (typeof callback === 'function') {
+        callback(reader.result);
+      }
+    };
+    reader.readAsDataURL(blob);
+  }
 
   return (
     <>
@@ -734,17 +762,42 @@ const AddEditProduct = ({ setShow, show, mode, fetchList }) => {
               </Accordion>
             </Grid>
 
-            <Grid item xs={12} pt={2}>
+            <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
               <Button
+                sx={{ textTransform: 'none' }}
+                variant="outlined"
+                color="primary"
+                onClick={() => {
+                  navigate('/services/products');
+                }}
+              >
+                Cancel
+              </Button>
+              <Button
+                sx={{ textTransform: 'none', ml: 1 }}
                 type="submit"
                 variant="contained"
                 color="primary"
                 onClick={() => {
+                  setIsRedirect(true);
                   formikTable.handleSubmit();
                 }}
               >
-                Submit
+                {productID ? 'Save' : 'Save And Close'}
               </Button>
+              {!productID && (
+                <Button
+                  sx={{ textTransform: 'none', ml: 1 }}
+                  type="submit"
+                  variant="contained"
+                  color="primary"
+                  onClick={() => {
+                    formikTable.handleSubmit();
+                  }}
+                >
+                  Save
+                </Button>
+              )}
             </Grid>
           </Grid>
         </form>
