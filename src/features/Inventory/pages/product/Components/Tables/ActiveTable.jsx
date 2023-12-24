@@ -126,7 +126,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     return (
       <div>
         <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-          <MoreIcon color="primary" />
+          <MoreIcon />
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
@@ -136,7 +136,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
                 setMenu(null);
               }}
             >
-              <EditOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Edit
+              Edit
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -145,7 +145,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
                 setMenu(null);
               }}
             >
-              <DeleteOutlineOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Delete
+              Delete
             </MenuItem>
           </DropDown>
         )}

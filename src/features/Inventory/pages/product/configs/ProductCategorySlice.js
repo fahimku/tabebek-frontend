@@ -8,11 +8,12 @@ const InventoryProductsSlice = createSlice({
     inventoryUnitTypes: [],
     inventoryProducts: [],
     inventoryBusinessUnitTax: [],
+    recipeProductList: [],
     singleProduct: null,
   },
   reducers: {
-    editSingleCategory: (state, { payload }) => {
-      state.editSingleCategory = payload;
+    clearRecipeProductList: (state) => {
+      state.recipeProductList = [];
     },
   },
   extraReducers: {
@@ -51,15 +52,19 @@ const InventoryProductsSlice = createSlice({
         state.inventoryCategories = data?.data;
       }
     },
-
-    ['inventory/singleProduct/fulfilled']: (state, { payload: { data, status } }) => {
+    ['inventory/viewProduct/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleProduct = data?.data;
+      }
+    },
+    ['inventory/recipeProductList/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.recipeProductList = data?.data;
       }
     },
   },
 });
 
-export const { editSingleCategory } = InventoryProductsSlice.actions;
+export const { clearRecipeProductList } = InventoryProductsSlice.actions;
 
 export default InventoryProductsSlice.reducer;

@@ -69,8 +69,15 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
   useEffect(() => {
     if (isConfirm) {
       const updatedRows = [...formik.values.rows];
-      updatedRows.splice(actionIndex, 1);
-      formik.setFieldValue('rows', Array.isArray(updatedRows) ? updatedRows : []);
+
+      if (updatedRows.length === 1) {
+        formik.setFieldValue('rows', []);
+      } else {
+        updatedRows.splice(actionIndex, 1);
+        formik.setFieldValue('rows', updatedRows);
+      }
+
+      // Reset state variables
       setIsConfirm(false);
       setOpenDelete(false);
       setActionIndex(null);
@@ -91,6 +98,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
+
         return (
           !row.unit_purchase_price ||
           !row.number ||
@@ -102,7 +110,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
           row.selling_price_includes_vat === undefined
         );
       });
-
+    console.log("hasEmptyColum", rows, unitType);
     if (hasEmptyColumn) {
       // show a message
       toast.warning('Please fill all rows.');
@@ -114,7 +122,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
           unit_purchase_price: '',
           number: '',
           unit_selling_price: '',
-          of_unit: null,
+          of_unit: unitType,
           unit_of: null,
           barcode: '',
           purchase_price_includes_vat: false,
@@ -137,6 +145,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
     const rows = Array.from(formik.values.rows);
     const [movedRow] = rows.splice(result.source.index, 1);
     rows.splice(result.destination.index, 0, movedRow);
+    formik.setFieldValue('rows', rows);
   };
 
   return (
@@ -148,23 +157,14 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
               <TableHead>
                 <TableRow>
                   <TableCell>No</TableCell>
-
                   <TableCell style={{ width: '31.25rem', padding: '0' }}> Unit Of</TableCell>
-
                   <TableCell style={{ width: '6.25rem', padding: '0' }}>Number</TableCell>
-
                   <TableCell style={{ width: '18.75rem', padding: '0' }}>Of Unit </TableCell>
-
                   <TableCell style={{ width: '12.5rem', padding: '0' }}>Unit Purchase Price</TableCell>
-
                   <TableCell style={{ width: '12.5rem', padding: '0' }}>Purchase Price Includes Vat</TableCell>
-
                   <TableCell style={{ width: '12.5rem', padding: '0' }}>Unit Selling Price</TableCell>
-
                   <TableCell style={{ width: '15.625rem', padding: '0' }}>Selling Price Includes Vat</TableCell>
-
                   <TableCell style={{ width: '12.5rem', padding: '0' }}> Barcode</TableCell>
-
                   <TableCell align="center" width={20}>
                     <IconButton
                       onClick={() => {
@@ -314,7 +314,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                   }}
                                   textAlign={'center'}
                                 >
-                                  
                                   <Box p={1}>
                                     {unitType
                                       ? `${i18n.dir() === 'ltr' ? unitType?.unit_type : unitType?.unit_type_arabic}`
