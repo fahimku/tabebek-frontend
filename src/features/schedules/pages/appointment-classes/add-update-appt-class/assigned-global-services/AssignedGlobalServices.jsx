@@ -50,13 +50,13 @@ const AssignedGlobalServices = () => {
   const { globalServiceList } = useSelector((state) => state.ApptClassSlice);
 
   const handleService = (data, index) => {
-    // dispatch(
-    //   handlePatientJson({
-    //     check: 'serviceData',
-    //     newObj: data,
-    //     index,
-    //   })
-    // );
+    dispatch(
+      handleGlobalServices({
+        check: 'serviceData',
+        newObj: data,
+        index,
+      })
+    );
   };
 
   const tableColums = [

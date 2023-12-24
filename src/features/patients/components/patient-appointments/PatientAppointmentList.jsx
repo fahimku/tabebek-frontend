@@ -82,7 +82,7 @@ const PatientAppointmentList = () => {
 
     body.business_unit_id = watch('business_unit_id')?.id;
     body.speciality_id = watch('speciality_id')?.id;
-    body.sub_speciality_id = [watch('sub_speciality_id')?.id] || [reportSubSpecialityList[0]?.id] || [];
+    body.sub_speciality_id = [watch('sub_speciality_id')?.id] || [];
     body.staff_id = docIds;
     body.appointment_status = watch('appointment_status');
     body.bill_type = watch('bill_type');
@@ -111,7 +111,7 @@ const PatientAppointmentList = () => {
           dispatch(GetBuSpSubSpAndStaff(data?.data[0]?.id))
             .unwrap()
             .then(({ data: { data } }) => {
-              setValue('sub_speciality_id', data[0]?.sub_specialities[0]);
+              // setValue('sub_speciality_id', data[0]?.sub_specialities[0]);
               dispatch(
                 handleSpSubSpStaff({
                   check: 'sp',
@@ -186,7 +186,8 @@ const PatientAppointmentList = () => {
           label={t('Speciality')}
           disableClearable={true}
           list={reportSpecialityList}
-          getOptionLabel={(option) => option?.speciality_name || reportSpecialityList[0]?.speciality_name || ''}
+          getOptionLabel={(option) => option?.speciality_name || ''}
+          // || reportSpecialityList[0]?.speciality_name
           changehandler={(newValue) => {
             setValue('sub_speciality_id', '');
             dispatch(
@@ -213,8 +214,10 @@ const PatientAppointmentList = () => {
           name="sub_speciality_id"
           label={t('Sub Speciality')}
           disableClearable={true}
+          disabled={!watch('speciality_id')?.id}
           list={reportSubSpecialityList || []}
-          getOptionLabel={(option) => option?.name || reportSubSpecialityList[0]?.name || ''}
+          getOptionLabel={(option) => option?.name || ''}
+          // || reportSubSpecialityList[0]?.name
           changehandler={(newValue) => {
             dispatch(
               handleSpSubSpStaff({

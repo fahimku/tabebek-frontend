@@ -3,6 +3,7 @@ import { CircularProgress, Grid, IconButton, Skeleton } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import {
+  GetPrevTreatmentNote,
   GetSingleTreatmentNote,
   GetTreatmentNotes,
   SingleAptClinicView,
@@ -18,6 +19,8 @@ import { useLocation } from 'react-router-dom';
 import AddPatientTreatmentNote from 'src/features/patients/utils/patient-treatmentnotes/add-update-patient-treatment-note/AddPatientTreatmentNote';
 import TreatmentCard from './TreatmentCard';
 import PatientProgressNoteHistory from './patient-progress-notes-history/PatientProgressNoteHistory';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -26,6 +29,8 @@ const ClinicalTreatmentForm = ({
   setSelectedTemplate,
   tempObj,
   setTempObj,
+  prevNote,
+  setPrevNote,
   setIsDraft,
 }) => {
   const dispatch = useDispatch();
@@ -33,14 +38,13 @@ const ClinicalTreatmentForm = ({
   const tempSearchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
   const { SingleAptClinicObj, treatmentNotesList, singleTreatmentNoteObj, templateNoteSearchList, singleNoteId } =
     useSelector((state) => state.ClinicalSlice);
-    console.log(treatmentNotesList)
 
   const [loading, setLoading] = useState(false);
   const [tempLoading, setTempLoading] = useState(false);
   const [tempSearch, setTempSearch] = useState('');
-  // const [tempObj, setTempObj] = useState(null);
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -105,6 +109,19 @@ const ClinicalTreatmentForm = ({
         .then(({ data: { data } }) => {
           setSelectedTemplate(data?.content);
           setLoading(false);
+          dispatch(
+            GetPrevTreatmentNote({
+              treatmentNoteId: data?.template_note_id,
+              patientId: patientId,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                console.log(data?.data);
+                setPrevNote(data?.data);
+              }
+            });
         });
     }
   };
@@ -113,6 +130,7 @@ const ClinicalTreatmentForm = ({
     dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
     setTempSearch('');
     setTempObj(null);
+    setPrevNote(null);
     setSelectedTemplate(null);
     dispatch(GetTreatmentNotes(aptId));
     dispatch(
@@ -123,6 +141,14 @@ const ClinicalTreatmentForm = ({
         staff_id: SingleAptClinicObj?.staff_id,
       })
     );
+  };
+
+  const handleCopyPrevious = () => {
+    setLoading(true);
+    setSelectedTemplate(prevNote?.content?.sections);
+    setTimeout(() => {
+      setLoading(false);
+    }, 1000);
   };
 
   const skeletonView = [1, 2, 3, 4]?.map((item) => (
@@ -155,7 +181,7 @@ const ClinicalTreatmentForm = ({
             <Grid item xs={12}>
               <TitleWrapper>
                 <HeadTitle>
-                  {t(singleNoteId ? 'update note' : 'add new note')}
+                  {t(singleNoteId ? 'update note' : 'add note')}
                   <IconButton onClick={() => handleRefresh()}>
                     <RefreshIcon />
                   </IconButton>
@@ -165,32 +191,47 @@ const ClinicalTreatmentForm = ({
                 </Wrapper>
               </TitleWrapper>
             </Grid>
-            <Grid item xs={12} marginBottom={2}>
-              {singleNoteId ? (
+            {singleNoteId ? (
+              <Grid item xs={12} marginBottom={2}>
                 <MuiTextField label="" inputValue={singleTreatmentNoteObj?.template_informaion?.name} disabled={true} />
-              ) : (
-                <MuiAutoComplete
-                  innerRef={tempSearchRef}
-                  name="search_template"
-                  label="Select Template"
-                  placeholder="search..."
-                  loading={tempLoading}
-                  disableClearable={true}
-                  list={templateNoteSearchList}
-                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  getOptionLabel={(option) => option?.name || option?.id || ''}
-                  inputValue={tempSearch}
-                  onInputChange={(newValue) => {
-                    tempSearchRef.current = newValue;
-                    setTempSearch(newValue);
-                  }}
-                  handleKeyDown={(e) => handleTemplateSearch(e)}
-                  value={tempObj}
-                  changehandler={(newValue) => handleTempObj(newValue)}
-                  endIcon={tempLoading && <CircularProgress color="inherit" size={20} />}
-                />
-              )}
-            </Grid>
+              </Grid>
+            ) : (
+              <>
+                <Grid item xs={12} marginBottom={2}>
+                  <MuiAutoComplete
+                    innerRef={tempSearchRef}
+                    name="search_template"
+                    label="Select Template"
+                    placeholder="search..."
+                    loading={tempLoading}
+                    disableClearable={true}
+                    list={templateNoteSearchList}
+                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option?.name || option?.id || ''}
+                    inputValue={tempSearch}
+                    onInputChange={(newValue) => {
+                      tempSearchRef.current = newValue;
+                      setTempSearch(newValue);
+                    }}
+                    handleKeyDown={(e) => handleTemplateSearch(e)}
+                    value={tempObj}
+                    changehandler={(newValue) => handleTempObj(newValue)}
+                    endIcon={tempLoading && <CircularProgress color="inherit" size={20} />}
+                  />
+                </Grid>
+                {prevNote?.id && (
+                  <Grid item xs={12} marginBottom={2}>
+                    <MuiSubmitBtn
+                      text="Copy Previous Note"
+                      width="11rem"
+                      marginLeft="0px"
+                      startIcon={<ContentCopyIcon />}
+                      onClick={() => handleCopyPrevious()}
+                    />
+                  </Grid>
+                )}
+              </>
+            )}
             <Grid
               item
               xs={12}
