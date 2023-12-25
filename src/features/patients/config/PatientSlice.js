@@ -195,14 +195,14 @@ const PatientSlice = createSlice({
         state.patientConsentsList = data?.data;
       }
     },
-    ['patient/PatientOtpBalanceTransfer/fulfilled']: (state, { payload: { data, status } }) => {
+    ['patient/PatientOtpBalanceTransfer/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        state.patientConsentsList = data?.data;
+        toast.success(data?.message);
       }
     },
-    ['patient/PatientVerifyOtpBalanceTransfer/fulfilled']: (state, { payload: { data, status } }) => {
+    ['patient/PatientVerifyOtpBalanceTransfer/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        state.patientConsentsList = data?.data;
+        toast.success(data?.message);
       }
     },
   },

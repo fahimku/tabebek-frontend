@@ -58,6 +58,7 @@ const ReceiptSideModal = ({ patientData }) => {
     },
     service_type_id: {},
     sub_specialty_id: {},
+    practitioner_id: '',
   };
 
   const handleList = (type) => {
@@ -117,7 +118,7 @@ const ReceiptSideModal = ({ patientData }) => {
     body.sub_classification_id = null;
     body.page = 0;
     body.rowsPerPage = 10;
-    handleList(tabvalue === 0 ? 'Service' : 'Package');
+    handleList(newValue === 0 ? 'Service' : 'Package');
   };
 
   const handleAddItem = () => {

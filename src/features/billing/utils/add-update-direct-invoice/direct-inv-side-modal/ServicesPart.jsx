@@ -9,14 +9,26 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { handleDirectInvTable } from '../config/DirectInvoiceSlice';
+import { useParams } from 'react-router-dom';
+import { handleInvActivityLogs } from 'src/features/billing/config/BillingSlice';
 
 const ServicesPart = ({ data, filters, handlePerRowsChange, handlePageChange, totalRows, loading }) => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { invoice_add_service } = roleHasPermissionList;
 
   const handleAdd = (item) => {
     if (invoice_add_service?.add) {
+      if (id) {
+        dispatch(
+          handleInvActivityLogs({
+            check: 'addUpdate',
+            id: `service_added_id`,
+            newLog: `New Service ${item?.service_description_english} added`,
+          })
+        );
+      }
       dispatch(
         handleDirectInvTable({
           check: 'add',

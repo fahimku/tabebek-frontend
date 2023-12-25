@@ -31,7 +31,12 @@ import {
   ReceiptDraft,
   SingleReceipt,
 } from '../../../config/BillingApi';
-import { handleAdvanceReceiptList, handleNewReceipt, handleReceiptStatus } from '../../../config/BillingSlice';
+import {
+  handleAdvanceReceiptList,
+  handleInvActivityLogs,
+  handleNewReceipt,
+  handleReceiptStatus,
+} from '../../../config/BillingSlice';
 import { handleBillPackageService } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import { GetBusinessUnitStaff } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { toast } from 'react-toastify';
@@ -72,7 +77,9 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
     },
   });
 
-  const { searchPatientList, advanceReceiptList, receiptStatus } = useSelector((state) => state.BillingSlice);
+  const { searchPatientList, advanceReceiptList, receiptStatus, singleReceiptObj, invActivityLogArr } = useSelector(
+    (state) => state.BillingSlice
+  );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_advance_payment, billing_approve_advance_payment, billing_delete_advance_payment } =
     roleHasPermissionList;
@@ -81,7 +88,6 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
   const [showSplitModal, setShowSplitModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [buStaffList, setBUStaffList] = useState([]);
-  // console.log(advanceReceiptList);
 
   useEffect(() => {
     if (id) {
@@ -90,7 +96,7 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
         .then(({ data: { data } }) => {
           var dateSplit = data?.create_date?.split(' ');
           patientRef.current = data?.patient_information;
-          setValue('patient_id', data?.patient_information[0]);
+          setValue('patient_id', data?.patient_information);
           setValue('staff_id', data?.staff_information);
           setValue('posting_date', dateSplit[0]);
           setValue('posting_time', dateSplit[1]);
@@ -148,11 +154,32 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
         check: 'empty',
       })
     );
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `patient_Name_id`,
+          newLog: `Patient changed from ${singleReceiptObj?.patient_information?.first_name || ''} to ${
+            newValue?.first_name || ''
+          }.`,
+        })
+      );
+    }
     handleChangeToDraftStatus();
   };
 
   const handleReceiptAmount = (newValue) => {
     setValue('receipt_amount', newValue);
+
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `receipt_Name_id`,
+          newLog: `Receipt Amount changed from ${singleReceiptObj?.receipt_amount || ''} to ${newValue || ''}.`,
+        })
+      );
+    }
     if (watch('payment_method') === 'Split Payment') {
       setValue('payment_method', '');
       setValue('sp_1', '');
@@ -164,7 +191,13 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
   };
 
   const handleAddUpdateReceipt = (data) => {
+    var activity_log = [];
     var newArr = [];
+
+    invActivityLogArr?.map((item) => {
+      activity_log.push(item?.newLog);
+    });
+
     advanceReceiptList?.map((item) => {
       if (item?.service_code) {
         newArr.push({
@@ -201,7 +234,7 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
         insurance_credit_id: '',
         bill_type: watch('patient_id')?.bill_type || '',
         comment: watch('receiptComment') || '',
-        activity_log: [],
+        activity_log: activity_log,
         allocated_amount: '',
         unallocated_amount: '',
       },
@@ -244,11 +277,25 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
 
   const handleReset = () => {
     setValue('receipt_amount', 0);
+    dispatch(
+      handleInvActivityLogs({
+        check: 'stash',
+      })
+    );
     navigate('/billings/3');
     reset();
   };
 
   const handlePaymentType = (newValue) => {
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `payment_method_Name_id`,
+          newLog: `Payment Method changed from ${singleReceiptObj?.payment_method || ''} to ${newValue || ''}.`,
+        })
+      );
+    }
     handleChangeToDraftStatus();
     if (newValue === 'Split Payment') setShowSplitModal(true);
   };
@@ -272,7 +319,7 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
                 disabled={viewOnly}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 placeholder="Search patient by name/ MRN/ Phone/ ID"
-                list={searchPatientList}
+                list={searchPatientList || []}
                 getOptionLabel={(option) => option?.name || ''}
                 onInputChange={(newValue) => {
                   patientRef.current = newValue;
@@ -294,7 +341,20 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
                 disabled={viewOnly}
                 list={buStaffList}
                 getOptionLabel={(option) => option?.name || ''}
-                changehandler={() => handleChangeToDraftStatus()}
+                changehandler={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `staff_Name_id`,
+                        newLog: `Practitioner changed from ${singleReceiptObj?.staff_information?.name || ''} to ${
+                          newValue?.name || ''
+                        }.`,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 onOpen={() => {
                   if (buStaffList?.length === 0) {
                     dispatch(GetBusinessUnitStaff())
@@ -330,7 +390,20 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
                 label={t('Date')}
                 readOnly={!watch('show_time_date') || viewOnly}
                 inputFormat="dd-MM-yyyy"
-                handleChange={() => handleChangeToDraftStatus()}
+                handleChange={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `date_Name_id`,
+                        newLog: `Created Date changed from ${
+                          singleReceiptObj?.create_date ? getDateFormate(new Date(singleReceiptObj?.create_date)) : ''
+                        } to ${getDateFormate(newValue) || ''}.`,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -344,7 +417,20 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
                 type="time"
                 disabled={!watch('show_time_date') || viewOnly}
                 required={false}
-                changehandler={() => handleChangeToDraftStatus()}
+                changehandler={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `time_Name_id`,
+                        newLog: `Created Time changed from ${singleReceiptObj?.receipt_time || ''} to ${
+                          newValue || ''
+                        }.`,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -391,7 +477,21 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
                 label={t('Reference Id')}
                 disabled={viewOnly}
                 required={false}
-                changehandler={() => handleChangeToDraftStatus()}
+                changehandler={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `payment_transaction_Name_id`,
+                        newLog: `Reference ID changed from ${singleReceiptObj?.payment_transaction_id || ''} to ${
+                          newValue || ''
+                        }.`,
+                      })
+                    );
+                  }
+
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -418,15 +518,26 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
                   <TableCell align="center">
                     <IconButton
                       disabled={viewOnly}
-                      onClick={() =>
+                      onClick={() => {
+                        if (id) {
+                          dispatch(
+                            handleInvActivityLogs({
+                              check: 'addUpdate',
+                              id: `delete_service_id`,
+                              newLog: item?.service_description_english
+                                ? `Service ${item?.service_description_english} Deleted`
+                                : `Package ${item?.package_description_english} Deleted`,
+                            })
+                          );
+                        }
                         dispatch(
                           handleAdvanceReceiptList({
                             check: 'remove',
                             item,
                             listType: item?.service_code ? 'Service' : 'Package',
                           })
-                        )
-                      }
+                        );
+                      }}
                     >
                       <DeleteIcon />
                     </IconButton>

@@ -1230,7 +1230,7 @@ const BillingSlice = createSlice({
       if (status === 200) {
         state.singleReceiptObj = data?.data;
         state.pendingInvoiceList = data?.data?.receipt_invoice;
-        state.searchPatientList = data?.data?.patient_information;
+        state.searchPatientList = [data?.data?.patient_information];
         var modArr = [];
         data?.data?.advance_service?.map((item) => {
           if (item?.service_information) {

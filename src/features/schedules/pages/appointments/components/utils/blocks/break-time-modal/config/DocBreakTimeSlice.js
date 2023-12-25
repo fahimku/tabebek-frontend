@@ -35,6 +35,7 @@ const DocBreakTimeSlice = createSlice({
     selectedBreakTime: [],
     breakTimeTableList: [],
     docBreakTimeList: [],
+    docBreakTimeObj: {},
   },
   reducers: {
     handleDocBreakTimeList: (state, { payload }) => {
@@ -70,6 +71,9 @@ const DocBreakTimeSlice = createSlice({
         state.selectedBreakTime = [];
       }
     },
+    handleUpdateDocBreakTime: (state, { payload }) => {
+      state.docBreakTimeObj = payload?.breakObj;
+    },
   },
   extraReducers: {
     ['docBreakTime/GetDocBreakTime/fulfilled']: (state, { payload: { status, data } }) => {
@@ -95,6 +99,6 @@ const DocBreakTimeSlice = createSlice({
   },
 });
 
-export const { handleSubSpecList, handleDocBreakTimeList } = DocBreakTimeSlice.actions;
+export const { handleSubSpecList, handleDocBreakTimeList, handleUpdateDocBreakTime } = DocBreakTimeSlice.actions;
 
 export default DocBreakTimeSlice.reducer;

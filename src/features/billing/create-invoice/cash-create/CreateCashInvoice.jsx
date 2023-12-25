@@ -398,12 +398,6 @@ const CreateCashInvoice = () => {
                 setInvoiceComment(newValue);
               }}
             />
-            {/* <Accordion>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-                <Typography>Comments & Logs</Typography>
-              </AccordionSummary>
-              <AccordionDetails></AccordionDetails>
-            </Accordion> */}
           </Grid>
         </Grid>
       </Box>
@@ -425,7 +419,7 @@ const CreateCashInvoice = () => {
 export default CreateCashInvoice;
 
 export const moveForwardStyle = {
-  width: '8rem',
+  width: '9rem',
   height: '2.5rem',
   textSize: '13px',
   textTransform: 'capitalize',

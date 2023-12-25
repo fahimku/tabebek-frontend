@@ -91,6 +91,7 @@ const BreakTimeListing = ({ setIsEdit }) => {
           <BreakTimeTable
             filters={filters}
             tableData={docBreakTimeList}
+            setIsEdit={setIsEdit}
             loading={loading}
             totalRows={totalRows}
             handlePerRowsChange={handlePerRowsChange}

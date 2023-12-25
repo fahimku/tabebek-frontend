@@ -2,6 +2,7 @@ import axios from 'axios';
 import { toast } from 'react-toastify';
 import store from '../services/store';
 import { baseUrl } from './baseUrl';
+import { getErrorMessageByStatusCode } from 'src/utils/getErrorMessageByStatusCode';
 
 export const apiInstance = axios.create({
   baseURL: baseUrl,
@@ -19,22 +20,12 @@ const responseSuccessHandler = (response) => {
 
 const responseErrorHandler = (error) => {
   document.getElementById('overlay').style.display = 'none';
-  console.log(error, 'err in response');
 
   if (!navigator.onLine) {
-    toast.error('Request failed, Please check your network connection!');
+    toast.error("It seems there's an issue with your internet connection. Please check your network and try again.");
   }
-  if (
-    // (error && error.response) ||
-    (error.response.status > 404 && error.response.status !== 422) ||
-    error.response.status === 400 ||
-    error.response.status === 401 ||
-    error.response.status === 403 ||
-    error.response.status === 404 ||
-    error.response.status === 422
-  ) {
-    toast.error(error?.response?.data?.message);
-  }
+  const errorObject = getErrorMessageByStatusCode(error);
+  toast.error(errorObject?.message);
 
   return Promise.reject(error);
 };
