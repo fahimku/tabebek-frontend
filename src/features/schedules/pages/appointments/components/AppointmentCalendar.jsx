@@ -226,7 +226,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                       );
                     }
 
-                    console.log(findTwo);
+                    // console.log(findTwo);
 
                     var statusCheck =
                       toSeconds(docItem?.roster?.start_time) <= toSeconds(item) &&

@@ -167,7 +167,11 @@ const UpdateInsuranceInvoice = () => {
   };
 
   const updateInvoice = () => {
+    var activity_log = [];
     var newArr = [];
+    invActivityLogArr?.map((item) => {
+      activity_log.push(item?.newLog);
+    });
     invoiceViewObj?.services?.map((item) => {
       newArr.push({
         id: item?.selectType === 'new' ? '' : item?.id,
@@ -236,7 +240,7 @@ const UpdateInsuranceInvoice = () => {
         coInsurance: invoiceViewObj?.class_information?.coinsurance_patient_share,
         coInsuranceMax: invoiceViewObj?.class_information?.coinsurance_maximum,
         comment: invoiceComment || '',
-        activity_log: invActivityLogArr,
+        activity_log: activity_log,
         cash_customer_id: invoiceViewObj?.cash_customer?.id,
         ins_credit_customer_id: invoiceViewObj?.insurance_company_information?.customer_id,
       },

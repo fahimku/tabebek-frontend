@@ -8,9 +8,12 @@ import { toast } from 'react-toastify';
 import { getFixedAmount } from 'src/constants/helper';
 import { customStyles } from '../../blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handleDirectInvTable } from './config/DirectInvoiceSlice';
+import { useParams } from 'react-router-dom';
+import { handleInvActivityLogs } from '../../config/BillingSlice';
 
 const DirectInvoiceTable = ({ setCreditAmt, directInvoiceObj }) => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   const { userData } = useSelector((state) => state.AuthSlice);
   // const { directInvoiceObj } = useSelector((state) => state.DirectInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -23,6 +26,16 @@ const DirectInvoiceTable = ({ setCreditAmt, directInvoiceObj }) => {
 
   const handleQty = (e, index) => {
     const { value } = e.target;
+
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `qty_${index}`,
+          newLog: `Changed service ${directInvoiceObj?.services[index]?.service_code} value of Qty from ${directInvoiceObj?.services[index]?.quantity} to ${value}`,
+        })
+      );
+    }
 
     dispatch(
       handleDirectInvTable({
@@ -57,6 +70,16 @@ const DirectInvoiceTable = ({ setCreditAmt, directInvoiceObj }) => {
           index,
           newValue: value,
           item,
+        })
+      );
+    }
+
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `disc_${index}`,
+          newLog: `Changed service ${directInvoiceObj?.services[index]?.service_code} value of discount(%) from ${directInvoiceObj?.services[index]?.discount} to ${value}`,
         })
       );
     }
@@ -98,6 +121,16 @@ const DirectInvoiceTable = ({ setCreditAmt, directInvoiceObj }) => {
         })
       );
     }
+
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `disc_amt_${index}`,
+          newLog: `Changed service ${directInvoiceObj?.services[index]?.service_code} value of discount(amt) from ${directInvoiceObj?.services[index]?.discount_amount} to ${value}`,
+        })
+      );
+    }
     dispatch(
       handleDirectInvTable({
         check: 'cashEdit',
@@ -120,6 +153,16 @@ const DirectInvoiceTable = ({ setCreditAmt, directInvoiceObj }) => {
           check: 'cashEdit',
         })
       );
+
+      if (id) {
+        dispatch(
+          handleInvActivityLogs({
+            check: 'addUpdate',
+            id: `delete_${row?.newId}`,
+            newLog: `service ${row?.service_code} Deleted.`,
+          })
+        );
+      }
     }
   };
 

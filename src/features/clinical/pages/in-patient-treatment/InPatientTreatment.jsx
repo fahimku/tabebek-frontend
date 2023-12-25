@@ -36,6 +36,7 @@ const InPatientTreatment = () => {
     vitalSignsList,
     allergies,
     medicalHistory,
+    soapNoteObj,
     chief_complaints,
     body_sites,
     hpi_remarks,
@@ -177,6 +178,31 @@ const InPatientTreatment = () => {
           }
         : null;
 
+    const subjective_soap =
+      soapNoteObj?.subjective_soap !== null
+        ? {
+            title: soapNoteObj?.subjective_soap,
+          }
+        : null;
+    const objective_soap =
+      soapNoteObj?.objective_soap !== null
+        ? {
+            title: soapNoteObj?.objective_soap,
+          }
+        : null;
+    const assessment_soap =
+      soapNoteObj?.assessment_soap !== null
+        ? {
+            title: soapNoteObj?.assessment_soap,
+          }
+        : null;
+    const plan_soap =
+      soapNoteObj?.plan_soap !== null
+        ? {
+            title: soapNoteObj?.plan_soap,
+          }
+        : null;
+
     const body = {
       appointment_id: aptId,
       patient_id: patientId,
@@ -192,6 +218,10 @@ const InPatientTreatment = () => {
       birth_history,
       vaccination_history,
       past_dental_history,
+      subjective_soap,
+      objective_soap,
+      assessment_soap,
+      plan_soap,
       presenting_complaint: chief_complaints,
       body_sites,
       hpi_remarks: hpi_remarks?.title !== '' ? hpi_remarks : null,

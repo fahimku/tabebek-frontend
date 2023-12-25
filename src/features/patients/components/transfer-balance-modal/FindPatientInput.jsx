@@ -42,6 +42,13 @@ const FindPatientInput = ({ name, label, setPatient, control }) => {
     []
   );
 
+  const handlePatientName = (option) =>
+    option
+      ? `${option?.patient_mrn || ''} ${option?.first_name || ''} ${option?.middle_name || ''} ${
+          option?.family_name || ''
+        }`
+      : '';
+
   return (
     <>
       <MuiAutoComplete
@@ -53,11 +60,7 @@ const FindPatientInput = ({ name, label, setPatient, control }) => {
         loading={loading}
         list={searchList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
-        getOptionLabel={(option) =>
-          `${option?.patient_mrn || ''} ${option?.first_name || ''} ${option?.middle_name || ''} ${
-            option?.family_name || ''
-          }`
-        }
+        getOptionLabel={(option) => handlePatientName(option)}
         inputValue={search || ''}
         onInputChange={(newValue) => {
           searchRef.current = newValue;

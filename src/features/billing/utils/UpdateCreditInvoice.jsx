@@ -112,6 +112,7 @@ const UpdateCreditInvoice = () => {
         reciptAmt = finalAmt - finalCreditAmount;
         setCreditAmt(finalCreditAmount);
         setReceiptAmt(reciptAmt);
+        console.log("1")
         dispatch(
           handleInvActivityLogs({
             check: 'addUpdate',
@@ -128,6 +129,7 @@ const UpdateCreditInvoice = () => {
         reciptAmt = finalAmt - finalCreditAmount;
         setCreditAmt(finalCreditAmount);
         setReceiptAmt(reciptAmt);
+        console.log("2")
         dispatch(
           handleInvActivityLogs({
             check: 'addUpdate',
@@ -139,6 +141,7 @@ const UpdateCreditInvoice = () => {
     } else {
       setCreditAmt(0);
       setReceiptAmt(finalAmt);
+      console.log("3")
       dispatch(
         handleInvActivityLogs({
           check: 'addUpdate',

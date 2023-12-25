@@ -52,8 +52,9 @@ const DirectInvoiceSideModal = ({ patientData }) => {
     sub_classification_id: watch('sub_classification_id'),
     patient_id: {
       id: patientData?.id,
-      bill_type: patientData?.bill_type,
+      bill_type: patientData?.bill_type || 'Cash',
     },
+    practitioner_id: '',
     service_type_id: {},
     sub_specialty_id: {},
   };

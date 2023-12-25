@@ -1,10 +1,9 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, Grid, Typography } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Grid, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../components/form/MuiTextField';
-import { HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
 import { useNavigate, useParams } from 'react-router-dom';
 import MuiDatePicker from '../../../../components/form/MuiDatePicker';
 import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
@@ -17,12 +16,10 @@ import {
   PerformaCustomers,
   ViewPerformaTaxInvoice,
 } from '../../config/BillingApi';
-import GoBack from '../../../../components/ui/GoBack';
-import { handlePerformaInvoice, handlePerformaStatus } from '../../config/BillingSlice';
+import { handleInvActivityLogs, handlePerformaInvoice, handlePerformaStatus } from '../../config/BillingSlice';
 import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { useForm } from 'react-hook-form';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import { invoiceWrapper } from '../../components/Invoices';
 import DeleteIcon from '@mui/icons-material/Delete';
 import PerformaCustomerView from './PerformaCustomerView';
 import PerformaSideModal from './performa-side-modal/PerformaSideModal';
@@ -54,9 +51,11 @@ const AddupdatePerformaInvoice = () => {
     PerformaInvIdsArr,
     PerformaInvoiceTotal,
     performaStatus,
+    invActivityLogArr,
   } = useSelector((state) => state?.BillingSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
+  // console.log(singlePerformInvoice);
 
   const [filteredList, setFilteredList] = useState([]);
 
@@ -134,10 +133,24 @@ const AddupdatePerformaInvoice = () => {
         check: 'clear_table',
       })
     );
+
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `clear_list`,
+          newLog: `Performa Invoice List Cleared`,
+        })
+      );
+    }
   };
 
   const handlePerformaDraft = (data) => {
+    const activity_log = [];
     const customerType = data?.customer_id?.company_type;
+    invActivityLogArr?.map((item) => {
+      activity_log.push(item?.newLog);
+    });
 
     if (id) {
       const prevArr = singlePerformInvoice?.invoice_ids.filter((item) => !PerformaInvIdsArr.includes(item));
@@ -176,7 +189,7 @@ const AddupdatePerformaInvoice = () => {
           vat_on_insurance_credit_receivable: PerformaInvoiceTotal?.vat_on_insurance_credit_receivable,
           vat_exemption_insurance_credit_receivable: PerformaInvoiceTotal?.vat_exemption_insurance_credit_receivable,
           net_insurance_credit_receivable: PerformaInvoiceTotal?.net_insurance_credit_receivable,
-          activity_log: [],
+          activity_log: activity_log,
           cash_customer_id: '',
           ins_credit_customer_id: data?.customer_id?.customer_id || '',
         },
@@ -185,6 +198,11 @@ const AddupdatePerformaInvoice = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(
+              handleInvActivityLogs({
+                check: 'stash',
+              })
+            );
             navigate('/billings/1');
           }
         });
@@ -267,6 +285,15 @@ const AddupdatePerformaInvoice = () => {
                 getOptionLabel={(option) => option?.name || ''}
                 changehandler={(newValue) => {
                   handleChangeToDraftStatus();
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `customer_Name_id`,
+                        newLog: `Customer Changed from ${singlePerformInvoice?.insurance_company_information?.name} to ${newValue?.name} `,
+                      })
+                    );
+                  }
                   handleCustomer(newValue);
                   dispatch(
                     handlePerformaInvoice({
@@ -299,7 +326,22 @@ const AddupdatePerformaInvoice = () => {
                 label={t('Date')}
                 readOnly={!watch('show_time_date')}
                 inputFormat="dd-MM-yyyy"
-                handleChange={() => handleChangeToDraftStatus()}
+                handleChange={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `date_Name_id`,
+                        newLog: `Created Date Changed from ${
+                          singlePerformInvoice?.create_date
+                            ? getDateFormate(new Date(singlePerformInvoice?.create_date))
+                            : ''
+                        } to ${getDateFormate(newValue)} `,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -313,7 +355,18 @@ const AddupdatePerformaInvoice = () => {
                 type="time"
                 disabled={!watch('show_time_date')}
                 required={false}
-                changehandler={() => handleChangeToDraftStatus()}
+                changehandler={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `time_Name_id`,
+                        newLog: `Created Time Changed from ${singlePerformInvoice?.posting_time || ''} to ${newValue} `,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,

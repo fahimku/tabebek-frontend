@@ -10,15 +10,27 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { handleDirectInvTable } from '../config/DirectInvoiceSlice';
+import { useParams } from 'react-router-dom';
+import { handleInvActivityLogs } from 'src/features/billing/config/BillingSlice';
 
 const PackagesPart = ({ data, filters, handlePerRowsChange, handlePageChange, totalRows, loading, patientData }) => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   const { directInvoiceObj } = useSelector((state) => state.CreateInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { invoice_add_package } = roleHasPermissionList;
 
   const handleAdd = (item) => {
     if (invoice_add_package?.add) {
+      if (id) {
+        dispatch(
+          handleInvActivityLogs({
+            check: 'addUpdate',
+            id: `package_added_id`,
+            newLog: `New Package ${item?.package_description_english} added`,
+          })
+        );
+      }
       const body = {
         patient_id: {
           id: patientData?.id,

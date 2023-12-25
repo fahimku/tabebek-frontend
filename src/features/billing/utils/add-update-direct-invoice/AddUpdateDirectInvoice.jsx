@@ -18,33 +18,32 @@ import MuiDatePicker from '../../../../components/form/MuiDatePicker';
 import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  ApproveInvoice,
-  CreatePerformaTaxInvoice,
+  // ApproveInvoice,
+  // CreatePerformaTaxInvoice,
   EditInvoiceInDraft,
   GetPaidByCreditCompany,
   GetSearchPatients,
-  ViewPerformaTaxInvoice,
+  // ViewPerformaTaxInvoice,
 } from '../../config/BillingApi';
 import { currentTime, debounceFunc, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import { useForm } from 'react-hook-form';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import DeleteIcon from '@mui/icons-material/Delete';
 import DirectInvoiceView from './DirectInvoiceView';
 import DirectInvoiceTable from './DirectInvoiceTable';
 import DirectInvoiceActivityLogs from './DirectInvoiceActivityLogs';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 import DirectInvoiceSideModal from './direct-inv-side-modal/DirectInvoiceSideModal';
-import { InvoiceBox } from '../../styles';
 import { TableTextField } from 'src/features/Inventory/styles';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { paymentMethodsList } from 'src/services/shared/SharedObjects';
-import { calcWrapper } from '../../create-invoice/cash-create/CreateCashInvoice';
+import { calcWrapper, moveForwardStyle } from '../../create-invoice/cash-create/CreateCashInvoice';
 import InvioceSplitPaymentModal from '../../create-invoice/InvioceSplitPaymentModal';
 import { handleDirectInvTable, handleDirectInvoiceStatus } from './config/DirectInvoiceSlice';
 import { ApproveDirectInvoice, CreateDirectInvoice, SingleDirectInvoiceView } from './config/DirectInvoiceApi';
 import { toast } from 'react-toastify';
 import NoData from 'src/components/ui/NoData';
+import { handleInvActivityLogs } from '../../config/BillingSlice';
 
 const AddUpdateDirectInvoice = () => {
   const dispatch = useDispatch();
@@ -66,7 +65,7 @@ const AddUpdateDirectInvoice = () => {
   const { directInvoiceObj, directInvoiceStatus } = useSelector((state) => state?.DirectInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
-  // console.log(directInvoiceObj);
+  console.log(directInvoiceObj);
 
   const [patientList, setPatientList] = useState([]);
   const [loading, setLoading] = useState(false);
@@ -102,7 +101,12 @@ const AddUpdateDirectInvoice = () => {
           setValue('posting_date', dateSplit[0]);
           setValue('posting_time', dateSplit[1]);
           setValue('direct_inv_code', data?.draft_number);
-          setValue('patient_id', data?.patient_information);
+          setValue('patient_id', {
+            ...data?.patient_information,
+            name: `${data?.patient_information?.patient_mrn || ''} ${data?.patient_information?.first_name || ''} ${
+              data?.patient_information?.family_name || ''
+            }`,
+          });
           var newAdvance =
             parseFloat(data?.advance_balance) - parseFloat(data?.cash_invoice_information?.credit_applied);
           if (data?.coinsurance_by_information) {
@@ -187,6 +191,16 @@ const AddUpdateDirectInvoice = () => {
 
   const handlePatient = (newValue) => {
     // handleChangeToDraftStatus();
+
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `patient_Name_id`,
+          newLog: `Patient Changed from ${directInvoiceObj?.patient_information?.first_name} to ${newValue?.first_name} `,
+        })
+      );
+    }
     setValue('patient_id', newValue);
   };
 
@@ -208,6 +222,15 @@ const AddUpdateDirectInvoice = () => {
         reciptAmt = finalAmt - finalCreditAmount;
         setCreditAmt(finalCreditAmount);
         setReceiptAmt(reciptAmt);
+        if (id) {
+          dispatch(
+            handleInvActivityLogs({
+              check: 'addUpdate',
+              id: `use_credit`,
+              newLog: `New Credit used ${finalCreditAmount} and receipt amount is ${creditAmt} `,
+            })
+          );
+        }
       } else {
         if (val > availableAmt) {
           finalCreditAmount = availableAmt;
@@ -217,10 +240,28 @@ const AddUpdateDirectInvoice = () => {
         reciptAmt = finalAmt - finalCreditAmount;
         setCreditAmt(finalCreditAmount);
         setReceiptAmt(reciptAmt);
+        if (id) {
+          dispatch(
+            handleInvActivityLogs({
+              check: 'addUpdate',
+              id: `use_credit`,
+              newLog: `credit used ${finalCreditAmount} and receipt amount is ${creditAmt} `,
+            })
+          );
+        }
       }
     } else {
       setCreditAmt(0);
       setReceiptAmt(finalAmt);
+      if (id) {
+        dispatch(
+          handleInvActivityLogs({
+            check: 'addUpdate',
+            id: `use_credit`,
+            newLog: `credit used ${finalCreditAmount} and receipt amount is ${creditAmt} `,
+          })
+        );
+      }
     }
   };
 
@@ -229,9 +270,15 @@ const AddUpdateDirectInvoice = () => {
     var arr2 = [];
     directInvoiceObj?.services?.map((item) => {
       if (item?.checkbox_status) {
-        arr1.push(item);
+        arr1.push({
+          ...item,
+          classification: item?.classification_information?.name,
+        });
       } else {
-        arr2.push(item);
+        arr2.push({
+          ...item,
+          classification: item?.classification_information?.name,
+        });
       }
     });
 
@@ -265,6 +312,7 @@ const AddUpdateDirectInvoice = () => {
           invoice_service: arr1,
           comment: watch('directInvComment') || '',
           activity_log: [],
+          cash_customer_id: '',
         },
       };
       // console.log(body);
@@ -323,6 +371,7 @@ const AddUpdateDirectInvoice = () => {
         billing: arr2,
         invoice_information: invInfoObj,
         comment: watch('directInvComment') || '',
+        cash_customer_id: '',
       };
       dispatch(CreateDirectInvoice(body))
         .unwrap()
@@ -427,7 +476,20 @@ const AddUpdateDirectInvoice = () => {
                 label={t('Date')}
                 readOnly={!watch('show_time_date')}
                 inputFormat="dd-MM-yyyy"
-                handleChange={() => handleChangeToDraftStatus()}
+                handleChange={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `date_Name_id`,
+                        newLog: `Created Date Changed from ${
+                          directInvoiceObj?.posting_date ? getDateFormate(new Date(directInvoiceObj?.posting_date)) : ''
+                        } to ${getDateFormate(newValue)} `,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -441,7 +503,18 @@ const AddUpdateDirectInvoice = () => {
                 type="time"
                 disabled={!watch('show_time_date')}
                 required={false}
-                changehandler={() => handleChangeToDraftStatus()}
+                changehandler={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `time_Name_id`,
+                        newLog: `Created Time Changed from ${directInvoiceObj?.posting_time} to ${newValue} `,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -549,6 +622,15 @@ const AddUpdateDirectInvoice = () => {
                   value={paidByCreditCompanyObj}
                   changehandler={(newValue) => {
                     setPaidByCreditCompanyObj(newValue);
+                    if (id) {
+                      dispatch(
+                        handleInvActivityLogs({
+                          check: 'addUpdate',
+                          id: `credit_company_paid`,
+                          newLog: `Credit Company changed from ${directInvoiceObj?.credit_company_information?.name} to ${newValue?.name}.`,
+                        })
+                      );
+                    }
                   }}
                 />
               </Box>
@@ -588,6 +670,14 @@ const AddUpdateDirectInvoice = () => {
                             });
                             setPaymentMethod('');
                           }
+
+                          dispatch(
+                            handleInvActivityLogs({
+                              check: 'addUpdate',
+                              id: `receipt_amount`,
+                              newLog: `Receipt amount changed from ${directInvoiceObj?.receipt_amount} to ${value}.`,
+                            })
+                          );
                         }
                       }}
                     />
@@ -603,6 +693,15 @@ const AddUpdateDirectInvoice = () => {
                       changeHandler={(newValue) => {
                         handleChangeToDraftStatus();
                         setPaymentMethod(newValue);
+                        if (id) {
+                          dispatch(
+                            handleInvActivityLogs({
+                              check: 'addUpdate',
+                              id: `payment_method`,
+                              newLog: `Payment Method changed from ${directInvoiceObj?.cash_invoice_information?.payment_method} to ${newValue}.`,
+                            })
+                          );
+                        }
                       }}
                     >
                       <MenuItem value="">Choose</MenuItem>
@@ -631,6 +730,15 @@ const AddUpdateDirectInvoice = () => {
                         e.preventDefault();
                         handleChangeToDraftStatus();
                         setPaymentReference(e.target.value);
+                        if (id) {
+                          dispatch(
+                            handleInvActivityLogs({
+                              check: 'addUpdate',
+                              id: `payment_ref`,
+                              newLog: `Payment reference ${e.target.value}`,
+                            })
+                          );
+                        }
                       }}
                     />
                   </Box>
@@ -645,6 +753,7 @@ const AddUpdateDirectInvoice = () => {
             <MuiSubmitBtn
               type="button"
               variant="contained"
+              width="9rem"
               text="Save as approve"
               onClick={() => handlePerformaApprove()}
             />
@@ -653,6 +762,7 @@ const AddUpdateDirectInvoice = () => {
               <MuiSubmitBtn
                 type="submit"
                 variant="contained"
+                width="9rem"
                 disabled={!watch('patient_id')?.id || directInvoiceObj?.services?.length === 0}
                 text="save as draft"
               />
