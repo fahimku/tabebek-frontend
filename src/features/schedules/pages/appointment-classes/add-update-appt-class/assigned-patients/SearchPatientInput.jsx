@@ -59,7 +59,11 @@ const SearchPatientInput = ({ row, index }) => {
             border: 'none',
           },
         }}
-        getOptionLabel={(option) => option?.name || ''}
+        getOptionLabel={(option) =>
+          `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+            option?.family_name || ''
+          }` || ''
+        }
         isOptionEqualToValue={(option, value) => option.id === value.id}
         loading={loading}
         inputValue={search || ''}
@@ -84,7 +88,7 @@ const SearchPatientInput = ({ row, index }) => {
               {...params}
               variant="outlined"
               size="small"
-              placeholder="search patient by name/ MRN/ Phone/ ID"
+              placeholder="Search patient by name/ MRN/ Phone/ ID"
             />
           );
         }}

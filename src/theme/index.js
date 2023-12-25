@@ -17,7 +17,7 @@ export default createTheme({
       // light: '#A2CBF4',
     },
     secondary: {
-      lighter: '#ffc4d1',
+      lighter: '#fff2f3',
       light: '#ff8895',
       main: '#fe506a',
       dark: '#ff0044',

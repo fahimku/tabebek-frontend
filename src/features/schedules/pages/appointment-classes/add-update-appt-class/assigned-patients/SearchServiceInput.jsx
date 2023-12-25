@@ -61,7 +61,9 @@ const SearchServiceInput = ({ row, handleData }) => {
             border: 'none',
           },
         }}
-        getOptionLabel={(option) => option?.service_code || ''}
+        getOptionLabel={(option) =>
+          `${option?.service_code || ''} - ${option?.service_description_english || ''}` || ''
+        }
         isOptionEqualToValue={(option, value) => option.id === value.id}
         loading={loading}
         inputValue={search || ''}
@@ -81,7 +83,7 @@ const SearchServiceInput = ({ row, handleData }) => {
               {params.InputProps.endAdornment}
             </>
           );
-          return <TextField {...params} variant="outlined" size="small" placeholder="search Service" />;
+          return <TextField {...params} variant="outlined" size="small" placeholder="Search Service" />;
         }}
       />
     </>

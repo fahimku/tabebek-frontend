@@ -370,7 +370,7 @@ const AddupdateCreditNote = () => {
                   disabled={viewOnly}
                   isRequired={true}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  placeholder="search patient by name/ MRN/ Phone/ ID"
+                  placeholder="Search patient by name/ MRN/ Phone/ ID"
                   list={searchPatientList}
                   getOptionLabel={(option) => option?.name || ''}
                   onInputChange={(newValue) => {

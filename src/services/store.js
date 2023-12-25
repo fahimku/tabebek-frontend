@@ -42,6 +42,7 @@ import ApptClassSlice from 'src/features/schedules/pages/appointment-classes/con
 import InventoryCategoriesSlice from 'src/features/Inventory/pages/categories/configs/ProductCategorySlice';
 import InventoryUnitTypesSlice from 'src/features/Inventory/pages/unite-type/configs/UniteTypeSlice';
 import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs/ProductCategorySlice';
+import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/components/utils/blocks/break-time-modal/config/DocBreakTimeSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -83,6 +84,7 @@ const reducers = combineReducers({
   InventoryCategoriesSlice,
   InventoryUnitTypesSlice,
   InventoryProductsSlice,
+  DocBreakTimeSlice,
 });
 
 const persistConfig = {

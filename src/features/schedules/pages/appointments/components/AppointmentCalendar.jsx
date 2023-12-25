@@ -211,18 +211,28 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                       (filterItem) =>
                         filterItem?.staff_id === docItem?.id && toSeconds(filterItem?.start_time) === toSeconds(item)
                     );
+                    var findOne = null;
+                    var findTwo = null;
+                    if (docItem?.roster?.available_status) {
+                      findOne = docItem?.break_time?.find(
+                        (breakTime) =>
+                          toSeconds(item) >= toSeconds(breakTime?.start_time) &&
+                          toSeconds(item) < toSeconds(breakTime?.end_time)
+                      );
+                      findTwo = docItem?.temp_break?.find(
+                        (tempBreak) =>
+                          toSeconds(item) >= toSeconds(tempBreak?.start_time) &&
+                          toSeconds(item) < toSeconds(tempBreak?.end_time)
+                      );
+                    }
 
-                    var findOne = docItem?.break_time?.find(
-                      (breakTime) =>
-                        toSeconds(item) >= toSeconds(breakTime?.start_time) &&
-                        toSeconds(item) < toSeconds(breakTime?.end_time)
-                    );
+                    console.log(findTwo);
 
                     var statusCheck =
                       toSeconds(docItem?.roster?.start_time) <= toSeconds(item) &&
                       toSeconds(docItem?.roster?.end_time) >= toSeconds(item) &&
-                      docItem?.roster?.available_status &&
-                      !findOne?.start_time;
+                      !findOne?.start_time &&
+                      !findTwo?.start_time;
                     return (
                       <TableCell
                         key={`${docItem?.id}_${item}`}

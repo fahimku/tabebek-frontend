@@ -1,8 +1,8 @@
 import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -11,14 +11,24 @@ import { HeadTitle, TitleWrapper, boxWrapper, insuranceStyle } from 'src/service
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { AddApptClass, GetBUTiming, GetClassDocs, GetClassSpeciality, UpdateApptClass } from '../config/ApptClassApi';
+import {
+  AddApptClass,
+  GetBUTiming,
+  GetClassDocs,
+  GetClassSpeciality,
+  UpdateApptClass,
+  ViewApptClass,
+} from '../config/ApptClassApi';
 import { handleClassApptFormData, handleClassApptTime, handleSubSpList } from '../config/ApptClassSlice';
 import { getDateFormate, getToday, toSeconds } from 'src/constants/helper';
 import AssignedPatients from './assigned-patients/AssignedPatients';
 import AssignedGlobalServices from './assigned-global-services/AssignedGlobalServices';
+import { removeDuplicates } from 'src/utils/removeDuplicateValue';
 
 const AddUpdateApptClass = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const fetchRef = useRef(false);
   const { id } = useParams();
   const { userData } = useSelector((state) => state.AuthSlice);
   const {
@@ -53,6 +63,41 @@ const AddUpdateApptClass = () => {
       staff_id: '',
     },
   });
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if (id) {
+      dispatch(ViewApptClass(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const dataObj = data?.data;
+            setValue('name', dataObj?.name);
+            setValue('other_name', dataObj?.other_name);
+            setValue('start_date', dataObj?.start_date);
+            setValue('end_date', dataObj?.end_date);
+            setValue('start_time', {
+              time: dataObj?.start_time,
+              status: false,
+            });
+            setValue('end_time', {
+              time: dataObj?.end_time,
+              status: false,
+            });
+            setValue('patient_count', dataObj?.patient_count);
+            setValue('session_count', dataObj?.session_count);
+            setValue('speciality_id', {
+              id: dataObj?.speciality_information?.id,
+              speciality_name: dataObj?.speciality_information?.name,
+            });
+            setValue('sub_speciality_id', dataObj?.sub_speciality_information);
+            setValue('staff_id', dataObj?.staff_id);
+            console.log(data);
+          }
+        });
+    }
+  }, []);
 
   const handleStartTimeOpen = () => {
     if (!watch('end_date')) setError('end_date', true);
@@ -91,15 +136,31 @@ const AddUpdateApptClass = () => {
     var serviceArr = [];
     assignPatientJson?.forEach((item) => {
       patientArr.push(item?.patientData?.id);
+      item?.serviceData?.map((sItem) => {
+        var pArr = [];
+        assignPatientJson?.map((i) =>
+          i?.serviceData?.map((s) => {
+            if (s?.id === sItem?.id) {
+              pArr.push(i?.patientData?.id);
+            }
+          })
+        );
+        serviceArr.push({
+          id: sItem?.id,
+          patient_id: pArr?.toString(),
+          type: 'individual',
+        });
+      });
     });
 
-    // globalServiceList?.forEach((item) => {
-    //   serviceArr.push({
-    //     id: 115,
-    //     patient_id: assignPatientJson?.map((i) => i?.serviceDate?.id === item?.id).toString(),
-    //     type: 'global',
-    //   });
-    // });
+    globalServiceList?.forEach((gItem) => {
+      serviceArr.push({
+        id: gItem?.id,
+        patient_id: assignPatientJson?.map((i) => i?.patientData?.id).toString(),
+        type: 'global',
+      });
+    });
+
     const body = {
       id,
       obj: {
@@ -107,34 +168,25 @@ const AddUpdateApptClass = () => {
         other_name: data?.other_name,
         patient_count: data?.patient_count,
         session_count: data?.session_count,
-        start_date: data?.start_date,
-        end_date: data?.end_date,
-        start_time: data?.start_time,
-        end_time: data?.end_time,
+        start_date: getDateFormate(data?.start_date),
+        end_date: getDateFormate(data?.end_date),
+        start_time: data?.start_time?.time,
+        end_time: data?.end_time?.time,
         staff_id: data?.staff_id || '',
         speciality_id: data?.speciality_id?.id || '',
         sub_speciality_id: data?.sub_speciality_id?.id || '',
-        patients: [21227, 20182, 19907, 19794, 22165],
-        services: [
-          {
-            id: 115,
-            patient_id: '21227,20182, 19907,19794, 22165',
-            type: 'global',
-          },
-          {
-            id: 120,
-            patient_id: '21227,20182',
-            type: 'individual',
-          },
-        ],
+        patients: patientArr,
+        services: removeDuplicates(serviceArr),
       },
     };
+    // console.log(body);
 
     if (id) {
       dispatch(UpdateApptClass(body))
         ?.unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            navigate('/appointment-classes');
           }
         });
     } else {
@@ -142,6 +194,7 @@ const AddUpdateApptClass = () => {
         ?.unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            navigate('/appointment-classes');
           }
         });
     }

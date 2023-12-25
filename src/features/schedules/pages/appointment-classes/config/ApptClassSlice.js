@@ -59,7 +59,6 @@ const ApptClassSlice = createSlice({
         state.assignPatientJson = arr;
       } else if (payload.check === 'serviceData') {
         const findIndex = arr.findIndex((i) => i?.patientData?.id === payload?.pId);
-        console.log(findIndex);
         arr[findIndex].serviceData[payload.index] = payload.newObj;
         state.assignPatientJson = arr;
       } else if (payload.check === 'serviceDelete') {
@@ -184,6 +183,37 @@ const ApptClassSlice = createSlice({
     ['apptClass/ViewApptClass/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptSingleObj = data?.data;
+        var mainPatientArr = [];
+        var mainServiceArr = data?.data?.services;
+        var gArr = [];
+        var iArr = [];
+
+        data?.data?.patients?.map((pItem) => {
+          mainPatientArr.push({
+            patientData: pItem,
+            serviceData: [],
+          });
+        });
+
+        data?.data?.services?.forEach((item) => {
+          if (item?.service_type === 'Global') {
+            gArr.push(item);
+          } else {
+            var pArr = item?.patient_id?.split(',');
+            mainPatientArr?.map((pItem) => {
+              var findIndex = pArr?.findIndex((i) => i?.id === pItem?.id);
+              console.log(findIndex);
+              if (findIndex) {
+                state.assignPatientJson[findIndex].serviceData = [
+                  ...state.assignPatientJson[findIndex].serviceData,
+                  item,
+                ];
+              }
+            });
+          }
+        });
+        state.assignPatientJson = mainPatientArr;
+        state.globalServiceList = gArr;
       }
     },
     ['apptClass/DeleteApptClass/fulfilled']: (state, { payload: { data, status } }) => {
