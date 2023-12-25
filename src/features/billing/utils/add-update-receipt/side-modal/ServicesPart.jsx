@@ -5,7 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { LinearIndeterminate, customStyles } from '../../../blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from '../../../blocks/invoice-blocks/invoice-table/CustomTablePagination';
-import { handleAdvanceReceiptList } from 'src/features/billing/config/BillingSlice';
+import { handleAdvanceReceiptList, handleInvActivityLogs } from 'src/features/billing/config/BillingSlice';
 
 const ServicesPart = ({ data, filters, handlePerRowsChange, handlePageChange, totalRows, loading }) => {
   const dispatch = useDispatch();
@@ -14,6 +14,13 @@ const ServicesPart = ({ data, filters, handlePerRowsChange, handlePageChange, to
 
   const handleAdd = (item) => {
     if (invoice_add_service?.add) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `added_service_id`,
+          newLog: `New Service ${item?.service_description_english} Added`,
+        })
+      );
       dispatch(
         handleAdvanceReceiptList({
           check: 'add_receipt_list',

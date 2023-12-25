@@ -6,10 +6,12 @@ import { LinearIndeterminate, customStyles } from '../../../blocks/invoice-block
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { handlePerformaInvoice } from 'src/features/billing/config/BillingSlice';
+import { handleInvActivityLogs, handlePerformaInvoice } from 'src/features/billing/config/BillingSlice';
+import { useParams } from 'react-router-dom';
 
 const PerformaSideTable = ({ data, loading }) => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   const { PerformaInvIdsArr } = useSelector((state) => state?.BillingSlice);
   // console.log(PerformaInvIdsArr);
 
@@ -62,6 +64,15 @@ const PerformaSideTable = ({ data, loading }) => {
           idArr: selectedRows?.map((item) => item?.brach_invoice_id),
         })
       );
+      if (id) {
+        dispatch(
+          handleInvActivityLogs({
+            check: 'addUpdate',
+            id: `list_id`,
+            newLog: `Performa Invoice List Changed`,
+          })
+        );
+      }
     }
   }, []);
 

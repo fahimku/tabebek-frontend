@@ -11,7 +11,7 @@ import { getDateFormate } from 'src/constants/helper';
 
 const DirectInvoiceActivityLogs = () => {
   const { directInvoiceObj } = useSelector((state) => state.DirectInvoiceSlice);
-  // console.log(invActivityLogArr);
+  // console.log(directInvoiceObj);
   return (
     <Timeline
       sx={{

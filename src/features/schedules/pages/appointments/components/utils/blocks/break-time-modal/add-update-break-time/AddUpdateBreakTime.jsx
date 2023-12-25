@@ -1,5 +1,5 @@
 import { Grid, Typography } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
@@ -21,7 +21,7 @@ import { AddDocBreakTime } from '../config/DocBreakTimeApi';
 const AddUpdateBreakTime = ({ setIsEdit }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { selectedBreakTime } = useSelector((state) => state?.DocBreakTimeSlice);
+  const { selectedBreakTime, docBreakTimeObj } = useSelector((state) => state?.DocBreakTimeSlice);
   const {
     handleSubmit,
     control,
@@ -41,9 +41,33 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     },
   });
 
+  console.log(docBreakTimeObj);
+
   const [spList, setSpList] = useState([]);
   const [subSpList, setSubSpList] = useState([]);
   const [docList, setDocList] = useState([]);
+
+  useEffect(() => {
+    const body = {
+      user_id: userData?.id,
+      business_unit_id: userData?.default_login_business_unit_id,
+    };
+    dispatch(GetClassSpeciality(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setSpList(data?.data);
+          var findSpObj = data?.data?.find((i) => i?.id === docBreakTimeObj?.speciality_information?.id);
+          setSubSpList(findSpObj?.sub_specialities);
+          var findSubSpObj = findSpObj?.sub_specialities?.find(
+            (i) => i?.id === docBreakTimeObj?.sub_speciality_information?.id
+          );
+          setValue('speciality_id', findSubSpObj);
+          handleSubSpChange(findSubSpObj);
+          setValue('staff_id', docBreakTimeObj?.user_information);
+        }
+      });
+  }, []);
 
   const handleSpChange = (newValue) => {
     setValue('sub_speciality_id', null);

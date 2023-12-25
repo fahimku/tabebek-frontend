@@ -4,8 +4,8 @@ import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import { handleClinicalReset, handleMedicalHistory } from 'src/features/clinical/config/ClinicalSlice';
-import { GetClinicalMedicalhistory } from 'src/features/clinical/config/ClinicalApi';
+import { handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
+import { GetClinicalSoapNoteHistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 
 const SoapForms = ({ setIsDraft }) => {
@@ -13,7 +13,7 @@ const SoapForms = ({ setIsDraft }) => {
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { medicalHistory } = useSelector((state) => state.ClinicalSlice);
+  const { soapNoteObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
 
@@ -22,7 +22,7 @@ const SoapForms = ({ setIsDraft }) => {
     dataFetchRef.current = true;
     dispatch(handleClinicalReset());
     setLoading(true);
-    dispatch(GetClinicalMedicalhistory(aptId))
+    dispatch(GetClinicalSoapNoteHistory(aptId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -34,17 +34,12 @@ const SoapForms = ({ setIsDraft }) => {
   const handleChange = (newValue, name) => {
     setIsDraft(true);
     dispatch(
-      handleMedicalHistory({
+      handleSoapNote({
         newValue,
         name,
       })
     );
   };
-
-  //   subjective_soap
-  // objective_soap
-  // assessment_soap
-  // plan_soap
 
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
@@ -54,9 +49,9 @@ const SoapForms = ({ setIsDraft }) => {
           label={t('Subjective')}
           multiline={true}
           rows={3}
-          inputValue={medicalHistory?.past_medical_history}
+          inputValue={soapNoteObj?.subjective_soap}
           changehandler={(newValue) => {
-            handleChange(newValue, 'past_medical_history');
+            handleChange(newValue, 'subjective_soap');
           }}
         />
       </Grid>
@@ -66,9 +61,9 @@ const SoapForms = ({ setIsDraft }) => {
           label={t('Objective')}
           multiline={true}
           rows={3}
-          inputValue={medicalHistory?.past_surgical_history}
+          inputValue={soapNoteObj?.objective_soap}
           changehandler={(newValue) => {
-            handleChange(newValue, 'past_surgical_history');
+            handleChange(newValue, 'objective_soap');
           }}
         />
       </Grid>
@@ -78,9 +73,9 @@ const SoapForms = ({ setIsDraft }) => {
           label={t('Assessment')}
           multiline={true}
           rows={3}
-          inputValue={medicalHistory?.birth_history}
+          inputValue={soapNoteObj?.assessment_soap}
           changehandler={(newValue) => {
-            handleChange(newValue, 'birth_history');
+            handleChange(newValue, 'assessment_soap');
           }}
         />
       </Grid>
@@ -90,9 +85,9 @@ const SoapForms = ({ setIsDraft }) => {
           label={t('Plan')}
           multiline={true}
           rows={3}
-          inputValue={medicalHistory?.vaccination_history}
+          inputValue={soapNoteObj?.plan_soap}
           changehandler={(newValue) => {
-            handleChange(newValue, 'vaccination_history');
+            handleChange(newValue, 'plan_soap');
           }}
         />
       </Grid>

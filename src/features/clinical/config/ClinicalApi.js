@@ -70,6 +70,14 @@ export const GetClinicalMedicalhistory = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const GetClinicalSoapNoteHistory = createAsyncThunk(
+  'clinical/GetClinicalSoapNoteHistory',
+  async (id) =>
+    await AsyncInstance.get(`appointment-soap-history/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 export const GetClinicalPresentComplaint = createAsyncThunk(
   'clinical/GetClinicalPresentComplaint',
   async (id) =>

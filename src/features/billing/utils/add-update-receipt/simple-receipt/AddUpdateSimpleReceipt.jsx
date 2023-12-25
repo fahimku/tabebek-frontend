@@ -34,6 +34,7 @@ import {
 } from '../../../config/BillingApi';
 import {
   handleAllCheckBox,
+  handleInvActivityLogs,
   handleNewReceipt,
   handleReceiptCalculations,
   handleReceiptStatus,
@@ -86,6 +87,8 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
     pendingTotal,
     isLoop,
     receiptStatus,
+    singleReceiptObj,
+    invActivityLogArr,
   } = useSelector((state) => state.BillingSlice);
   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -250,12 +253,35 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
   };
 
   const handlePatient = (newValue) => {
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `patient_Name_id`,
+          newLog: `Patient changed from ${singleReceiptObj?.patient_information?.first_name || ''} to ${
+            newValue?.first_name || ''
+          }.`,
+        })
+      );
+    }
     handleChangeToDraftStatus();
     handleCalc(newValue, watch('customer_id'));
   };
 
   const handleCustomers = (newValue) => {
     handleChangeToDraftStatus();
+
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `customer_Name_id`,
+          newLog: `Customer changed from ${singleReceiptObj?.customer_information?.name || ''} to ${
+            newValue?.name || ''
+          }.`,
+        })
+      );
+    }
     handleCalc(watch('patient_id'), newValue);
   };
 
@@ -271,6 +297,15 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
       x = y >= 0 ? y : 0;
     }
     setValue('receipt_amount', newValue);
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `receipt_Name_id`,
+          newLog: `Receipt Amount changed from ${singleReceiptObj?.receipt_amount || ''} to ${newValue || ''}`,
+        })
+      );
+    }
     if (watch('payment_method') === 'Split Payment') {
       setValue('payment_method', '');
       setValue('sp_1', '');
@@ -363,6 +398,12 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
 
   const handleAddUpdateReceipt = (data) => {
     var newArr = [];
+    var activity_log = [];
+
+    invActivityLogArr?.map((item) => {
+      activity_log.push(item?.newLog);
+    });
+
     pendingInvoiceList?.map((item) => {
       if (item?.checkbox_status && (item?.paid_amount > 0 || item?.advance_amount > 0)) {
         newArr.push({
@@ -377,7 +418,7 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
       }
     });
     var totalAmt = Number(watch('receipt_amount')) + Number(watch('use_credit'));
-    console.log(totalAmt, isLoop);
+    // console.log(totalAmt, isLoop);
 
     const body = {
       id,
@@ -401,7 +442,7 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
 
         bill_type: watch('patient_id')?.bill_type || '',
         comment: watch('receiptComment') || '',
-        activity_log: [],
+        activity_log: activity_log,
         allocated_amount: '',
         unallocated_amount: totalAmt > isLoop ? totalAmt - isLoop : 0,
       },
@@ -460,6 +501,11 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
         check: 'emptyTable',
       })
     );
+    dispatch(
+      handleInvActivityLogs({
+        check: 'stash',
+      })
+    );
     navigate('/billings/3');
     reset();
   };
@@ -496,6 +542,15 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
 
   const handlePaymentType = (newValue) => {
     handleChangeToDraftStatus();
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `payment_method_Name_id`,
+          newLog: `Payment Method changed from ${singleReceiptObj?.payment_method || ''} to ${newValue || ''}`,
+        })
+      );
+    }
     if (newValue === 'Cash') setValue('payment_transaction_id', '');
     if (newValue === 'Split Payment') setShowSplitModal(true);
   };
@@ -631,7 +686,20 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
                 label={t('Date')}
                 readOnly={!watch('show_time_date') || viewOnly}
                 inputFormat="dd-MM-yyyy"
-                handleChange={() => handleChangeToDraftStatus()}
+                handleChange={() => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `date_Name_id`,
+                        newLog: `Created Date changed from ${
+                          singleReceiptObj?.create_date ? getDateFormate(new Date(singleReceiptObj?.create_date)) : ''
+                        } to ${getDateFormate(newValue) || ''}`,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -645,7 +713,20 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
                 type="time"
                 disabled={!watch('show_time_date') || viewOnly}
                 required={false}
-                changehandler={() => handleChangeToDraftStatus()}
+                changehandler={() => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `time_Name_id`,
+                        newLog: `Created Time changed from ${singleReceiptObj?.receipt_time || ''} to ${
+                          newValue || ''
+                        }`,
+                      })
+                    );
+                  }
+                  handleChangeToDraftStatus();
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -711,6 +792,17 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
                 disabled={viewOnly}
                 required={false}
                 changehandler={(newValue) => {
+                  if (id) {
+                    dispatch(
+                      handleInvActivityLogs({
+                        check: 'addUpdate',
+                        id: `payment_transaction_Name_id`,
+                        newLog: `Reference ID changed from ${singleReceiptObj?.payment_transaction_id || ''} to ${
+                          newValue || ''
+                        }`,
+                      })
+                    );
+                  }
                   if (watch('payment_method') !== 'Cash') {
                     setValue('payment_transaction_id', newValue?.trim());
                   } else {

@@ -3,15 +3,26 @@ import React from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTable from 'src/components/ui/MuiTable';
 import { TableTextField } from 'src/features/Inventory/styles';
-import { handlePerformaInvoice, handlePerformaStatus } from '../../config/BillingSlice';
+import { handleInvActivityLogs, handlePerformaInvoice, handlePerformaStatus } from '../../config/BillingSlice';
 import NoData from 'src/components/ui/NoData';
 import { getFixedAmount } from 'src/constants/helper';
+import { useParams } from 'react-router-dom';
 
 const PerformaInvoicesTable = () => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   const { PerformaCalcItemsList } = useSelector((state) => state?.BillingSlice);
 
-  const handleDisc = (e, index) => {
+  const handleDisc = (e, index, desc) => {
+    if (id) {
+      dispatch(
+        handleInvActivityLogs({
+          check: 'addUpdate',
+          id: `desc_id`,
+          newLog: `Performa Invoice Description Changed from ${desc || ''} to ${e.target.value} `,
+        })
+      );
+    }
     dispatch(handlePerformaStatus(true));
     dispatch(
       handlePerformaInvoice({
@@ -36,7 +47,7 @@ const PerformaInvoicesTable = () => {
                     type="text"
                     width="100%"
                     value={item?.service_description_english}
-                    onChange={(e) => handleDisc(e, index)}
+                    onChange={(e) => handleDisc(e, index, item?.service_description_english)}
                   />
                 </TableCell>
                 <TableCell>{item?.quantity}</TableCell>

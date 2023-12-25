@@ -1,5 +1,5 @@
 import { Box, IconButton, MenuItem, Typography } from '@mui/material';
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
@@ -7,6 +7,9 @@ import { DeleteDocBreakTime } from '../config/DocBreakTimeApi';
 import { useDispatch } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
+import DataTable from 'react-data-table-component';
+import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { handleUpdateDocBreakTime } from '../config/DocBreakTimeSlice';
 
 const DocBreakTimeTable = ({ selectedItem }) => {
   const tableColums = [
@@ -55,7 +58,7 @@ const DocBreakTimeTable = ({ selectedItem }) => {
   );
 };
 
-const BreakTimeTableAction = ({ row, fetchList }) => {
+const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
   const dispatch = useDispatch();
 
   const [openDelete, setOpenDelete] = useState(false);
@@ -77,6 +80,12 @@ const BreakTimeTableAction = ({ row, fetchList }) => {
 
   const handleEdit = () => {
     setMenu(null);
+    setIsEdit(true);
+    dispatch(
+      handleUpdateDocBreakTime({
+        breakObj: row,
+      })
+    );
   };
   const handleDelete = () => {
     setOpenDelete(true);
@@ -101,8 +110,14 @@ const BreakTimeTableAction = ({ row, fetchList }) => {
   );
 };
 
-const BreakTimeTable = ({ tableData, fetchList }) => {
+const BreakTimeTable = ({ tableData, fetchList, setIsEdit }) => {
   const tableColums = [
+    {
+      name: 'Practitioner',
+      sortable: false,
+      cell: (row) => row?.user_information?.name || '-',
+      selector: (row) => row?.user_information?.name || '-',
+    },
     {
       name: 'Speciality',
       sortable: false,
@@ -123,7 +138,7 @@ const BreakTimeTable = ({ tableData, fetchList }) => {
     },
     {
       name: 'Action',
-      cell: (row) => <BreakTimeTableAction row={row} fetchList={fetchList} />,
+      cell: (row) => <BreakTimeTableAction row={row} fetchList={fetchList} setIsEdit={setIsEdit} />,
       allowOverflow: true,
       button: true,
     },
@@ -133,7 +148,7 @@ const BreakTimeTable = ({ tableData, fetchList }) => {
 
   return (
     <>
-      <StyledDataTable
+      <DataTable
         title=""
         columns={tableColums}
         data={tableData}
@@ -146,6 +161,7 @@ const BreakTimeTable = ({ tableData, fetchList }) => {
         pointerOnHover
         expandableRows
         expandableRowsComponent={ExpandedComponent}
+        customStyles={customStyles}
       />
     </>
   );

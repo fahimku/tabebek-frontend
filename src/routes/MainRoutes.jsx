@@ -189,31 +189,36 @@ const MainRoutes = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const dataFetchedRef = useRef();
-  const token = sessionStorage.getItem('bearerToken');
+  // const token = sessionStorage.getItem('bearerToken');
+  const token = localStorage.getItem('bearerToken');
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { pathname } = useLocation();
-  // console.log(pathname);
+  // console.log({ pathname, token, userData });
 
   // console.log(roleHasPermissionList);
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
+    // console.log(userData, logedinBusinessunitList);
     if (userData?.id && logedinBusinessunitList?.length === 0) {
-      dispatch(GetLogedinBusinessUnits(userData?.id));
+      dispatch(GetLogedinBusinessUnits(userData?.id))
+        .unwrap()
+        .then((data) => {
+          // console.log(data);
+        });
     }
   }, []);
 
-  // useEffect(() => {
-  //   if (!token) {
-  //     navigate('/');
-  //   } else if (pathname === '/') {
-  //     navigate('/dashboard');
-  //   } else {
-  //     navigate(pathname);
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (!token) {
+      navigate('/auth/sign-in');
+    }
+    if (pathname === '/auth/sign-in' && token) {
+      navigate('/dashboard');
+    }
+  }, [pathname]);
 
   return (
     <>
@@ -223,7 +228,7 @@ const MainRoutes = () => {
         <Route path="/" element={<LandingPage />} />
       </Route> */}
 
-        <Route path="/" element={<Authentication />} />
+        {/* <Route path="/" element={<Authentication />} /> */}
 
         {/* pdf */}
         <Route path="view-preauth/:id" element={<MyDocument />} />
@@ -586,7 +591,8 @@ const MainRoutes = () => {
           </Route>
         </Route>
         {/* others */}
-        <Route path="*" element={<PageNotFound />} />
+        <Route path="*" element={<Navigate to="/dashboard" />} />
+        {/* <Route path="*" element={<PageNotFound />} /> */}
         {/* <Route path="/unauthorized" element={<Unauthorized />} /> */}
       </Routes>
     </>

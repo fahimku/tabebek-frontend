@@ -45,6 +45,7 @@ const ClinicalSlice = createSlice({
       vaccination_history: null,
       past_dental_history: null,
     },
+    soapNoteObj: { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null },
     body_sites: [],
     chief_complaints: [],
     provisional_diagnosis: [],
@@ -133,6 +134,7 @@ const ClinicalSlice = createSlice({
         vaccination_history: null,
         past_dental_history: null,
       };
+      state.soapNoteObj = { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null };
       state.chief_complaints = [];
       state.provisional_diagnosis = [];
       state.hpi_remarks = {
@@ -200,6 +202,10 @@ const ClinicalSlice = createSlice({
     handleMedicalHistory: (state, { payload }) => {
       const { name, newValue, type } = payload;
       state.medicalHistory = { ...state.medicalHistory, [name]: newValue };
+    },
+    handleSoapNote: (state, { payload }) => {
+      const { name, newValue, type } = payload;
+      state.soapNoteObj = { ...state.soapNoteObj, [name]: newValue };
     },
     handleCheifComplaints: (state, { payload }) => {
       const { type, title } = payload;
@@ -377,6 +383,17 @@ const ClinicalSlice = createSlice({
       }
     },
 
+    ['clinical/GetClinicalSoapNoteHistory/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.soapNoteObj = {
+          subjective_soap: data?.data?.subjective_soap?.title,
+          past_surgical_history: data?.data?.objective_soap?.title,
+          assessment_soap: data?.data?.assessment_soap?.title,
+          plan_soap: data?.data?.plan_soap?.title,
+        };
+      }
+    },
+
     ['clinical/GetClinicalPresentComplaint/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         const { body_sites, hpi_remarks, present_illness, presenting_complaint, provisional_diagnosis } = data?.data;
@@ -495,6 +512,7 @@ export const {
   handleVitalSigns,
   handleAllergies,
   handleMedicalHistory,
+  handleSoapNote,
   handleCheifComplaints,
   handleDiagonisisCode,
   handleHpiRemarks,

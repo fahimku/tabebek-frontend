@@ -19,7 +19,7 @@ const AuthSlice = createSlice({
       // persistStore.flush();
     },
     handleFireBaseData: (state, { payload }) => {
-      console.log(payload?.notification)
+      console.log(payload?.notification);
       state.fireBaseData = payload?.notification;
     },
   },
@@ -41,20 +41,13 @@ const AuthSlice = createSlice({
         toast.success(data?.data?.message);
       }
     },
-    ['auth/UserSignIn/fulfilled']: (
-      state,
-      {
-        payload: {
-          data: { data, message },
-          status,
-        },
-      }
-    ) => {
+    ['auth/UserSignIn/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.isEmail = false;
-        state.userData = data;
-        sessionStorage.setItem('bearerToken', data?.accessToken);
-        toast.success(message);
+        state.userData = data?.data;
+        // sessionStorage.setItem('bearerToken', data?.data?.accessToken);
+        localStorage.setItem('bearerToken', data?.data?.accessToken);
+        toast.success(data?.message);
       }
     },
     ['auth/ForgotPasswordApi/fulfilled']: (_, { payload: { data, status } }) => {

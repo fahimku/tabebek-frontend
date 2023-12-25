@@ -11,7 +11,7 @@ import { getDateFormate } from 'src/constants/helper';
 
 const PerformaActivityLogs = () => {
   const { singlePerformInvoice } = useSelector((state) => state.BillingSlice);
-  // console.log(invActivityLogArr);
+  // console.log(singlePerformInvoice);
   return (
     <Timeline
       sx={{
@@ -33,7 +33,8 @@ const PerformaActivityLogs = () => {
         },
       }}
     >
-      {singlePerformInvoice?.performa_log?.map((item) => {
+      {singlePerformInvoice?.invoice_log?.map((item) => {
+        const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';
         var isComment = item?.comment ? `${item?.comment} ` : '';
@@ -41,34 +42,52 @@ const PerformaActivityLogs = () => {
         var logTime = `${new Date(item?.process_date).toLocaleTimeString()}.`;
         var logString = `${userName} ${msg} ${logDate} ${logTime}`;
         return (
-          <TimelineItem key={item?.id}>
-            <TimelineSeparator>
-              <TimelineDot variant="outlined" color="primary" />
-              <TimelineConnector />
-            </TimelineSeparator>
-            <TimelineContent>
-              {logString}
+          <>
+            {activityLogJson?.map((activityItem) => {
+              var activityString = `${userName} ${activityItem || ''}.`;
+              return (
+                activityItem && (
+                  <>
+                    <TimelineItem key={item?.id}>
+                      <TimelineSeparator>
+                        <TimelineDot variant="outlined" color="primary" />
+                        <TimelineConnector />
+                      </TimelineSeparator>
+                      <TimelineContent>{activityString}</TimelineContent>
+                    </TimelineItem>
+                  </>
+                )
+              );
+            })}
+            <TimelineItem key={item?.id}>
+              <TimelineSeparator>
+                <TimelineDot variant="outlined" color="primary" />
+                <TimelineConnector />
+              </TimelineSeparator>
+              <TimelineContent>
+                {logString}
 
-              {isComment && (
-                <Stack
-                  direction="row"
-                  spacing={1}
-                  sx={{
-                    marginLeft: '1rem',
-                    marginTop: '5px',
-                    marginBottom: '5px',
-                    width: '50%',
-                    color: 'rgb(17, 141, 87)',
-                    backgroundColor: 'rgba(34, 197, 94, 0.16)',
-                    borderRadius: '5px',
-                    padding: '5px',
-                  }}
-                >
-                  {isComment || ''}
-                </Stack>
-              )}
-            </TimelineContent>
-          </TimelineItem>
+                {isComment && (
+                  <Stack
+                    direction="row"
+                    spacing={1}
+                    sx={{
+                      marginLeft: '1rem',
+                      marginTop: '5px',
+                      marginBottom: '5px',
+                      width: '50%',
+                      color: 'rgb(17, 141, 87)',
+                      backgroundColor: 'rgba(34, 197, 94, 0.16)',
+                      borderRadius: '5px',
+                      padding: '5px',
+                    }}
+                  >
+                    {isComment || ''}
+                  </Stack>
+                )}
+              </TimelineContent>
+            </TimelineItem>
+          </>
         );
       })}
     </Timeline>

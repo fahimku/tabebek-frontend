@@ -234,7 +234,7 @@ const UpdateCashInvoice = () => {
         invoice_type: invoiceViewObj?.invoice_type,
         invoice_service: sArr,
         comment: invoiceComment || '',
-        activity_log: invActivityLogArr,
+        activity_log: activity_log,
         cash_customer_id: invoiceViewObj?.cash_customer?.id,
         ins_credit_customer_id: paidByCreditCompanyObj?.id || '',
       },
@@ -560,6 +560,7 @@ const UpdateCashInvoice = () => {
                   type="button"
                   id="move_forward"
                   size="medium"
+                  color='primary'
                   sx={moveForwardStyle}
                   onClick={() => {
                     handleInvoiceUpdate();
