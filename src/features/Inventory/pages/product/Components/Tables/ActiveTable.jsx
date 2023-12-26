@@ -1,9 +1,8 @@
 import React, { useEffect, useState } from 'react';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Checkbox, IconButton, MenuItem, Typography } from '@mui/material';
+import SettingsIcon from '@mui/icons-material/Settings';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import {
   LinearIndeterminate,
   customStyles,
@@ -16,95 +15,15 @@ import { MoreIcon } from 'src/services/shared/sharedStyle';
 import DropDown from 'src/components/ui/DropDown';
 import { useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
+import MuiDialog from 'src/components/form/MuiDialog';
 
 export default function ActiveTable({ loading, totalRows, setPage, page, rowsPerPage, setRowsPerPage, fetchList }) {
   const { inventoryProducts } = useSelector((s) => s.InventoryProductsSlice);
   const [isConfirm, setIsConfirm] = useState(false);
   const [deleteID, setDeleteID] = useState('');
+  const [clmn, setClmn] = useState(0);
+  const [open, setOpen] = useState(false);
   const dispatch = useDispatch();
-
-  const tableColumns = [
-    // {
-    //   name: 'Product Code',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row['product_code'] || '-',
-    // },
-    {
-      name: 'SKU',
-      sortable: false,
-      omit: false,
-      selector: (row) => row['product_sku'],
-    },
-    {
-      name: 'Product Name',
-      sortable: false,
-      omit: false,
-      selector: (row) => row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'],
-    },
-    {
-      name: 'Category Name',
-      sortable: false,
-      omit: false,
-      selector: (row) =>
-        row?.category_information
-          ? row?.category_information?.code +
-            ' - ' +
-            row?.category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
-          : '-',
-    },
-    {
-      name: 'Unit Type',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.unit_type_information[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic'],
-    },
-    {
-      name: 'Buying Price',
-      sortable: false,
-      omit: false,
-      selector: (row) => row['buying_price'],
-    },
-    {
-      name: 'Selling Price',
-      sortable: false,
-      omit: false,
-      selector: (row) => row['selling_price'],
-    },
-    {
-      name: 'Qty',
-      sortable: false,
-      omit: false,
-      selector: (row) => row['qty'],
-    },
-
-    {
-      name: 'Bying Price',
-      sortable: false,
-      omit: false,
-      selector: (row) => row['buying_price'],
-    },
-    {
-      name: 'Inventory item',
-      sortable: false,
-      omit: false,
-      selector: (row) => row['buying_price'],
-    },
-    {
-      name: 'POS',
-      sortable: false,
-      omit: false,
-      selector: (row) => row['buying_price'],
-    },
-
-    {
-      name: 'Action',
-      cell: (row) => <Actions {...{ row }} />,
-      allowOverflow: true,
-      button: true,
-      width: '3.5rem',
-    },
-  ];
 
   useEffect(() => {
     if (isConfirm) {
@@ -126,7 +45,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
     return (
       <div>
         <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-          <MoreIcon color="primary" />
+          <MoreIcon />
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
@@ -136,7 +55,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
                 setMenu(null);
               }}
             >
-              <EditOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Edit
+              Edit
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -145,7 +64,7 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
                 setMenu(null);
               }}
             >
-              <DeleteOutlineOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Delete
+              Delete
             </MenuItem>
           </DropDown>
         )}
@@ -157,32 +76,283 @@ export default function ActiveTable({ loading, totalRows, setPage, page, rowsPer
       </div>
     );
   };
+
+  if (!localStorage.getItem('ProductActiveTableColumns')) {
+    localStorage.setItem(
+      'ProductActiveTableColumns',
+      JSON.stringify({
+        productSKU: false,
+        sfdaCode: false,
+        name: false,
+        genericName: false,
+        barcode: false,
+        category: false,
+        productCode: false,
+        unitType: false,
+        buyingPrice: false,
+        sellingPrice: false,
+        qty: false,
+        mininumItemLevel: false,
+        mininumOrderLevel: false,
+        productType: false,
+        valuationMethod: false,
+      })
+    );
+  }
+
+  const isShowColumn = (val) => {
+    const obj = JSON.parse(localStorage.getItem('ProductActiveTableColumns'));
+    return obj[val];
+  };
+
+  const hideShowTableColumns = (val) => {
+    const obj = JSON.parse(localStorage.getItem('ProductActiveTableColumns'));
+    obj[val] = !obj[val];
+    localStorage.setItem('ProductActiveTableColumns', JSON.stringify(obj));
+    setClmn(clmn + 1);
+  };
+
+  const tableColumns = [
+    {
+      name: 'SKU',
+      sortable: false,
+      omit: isShowColumn('productSKU'),
+      selector: (row) => row['product_sku'] || '-',
+    },
+    {
+      name: 'Product Name',
+      sortable: false,
+      omit: isShowColumn('name'),
+      selector: (row) => row[i18n.dir() === 'ltr' ? 'product_name' : 'other_name'] || '-',
+    },
+    {
+      name: 'Generic Name',
+      sortable: false,
+      omit: isShowColumn('genericName'),
+      selector: (row) => row['generic_name'] || '-',
+    },
+    {
+      name: 'Product Code',
+      sortable: false,
+      omit: isShowColumn('productCode'),
+      selector: (row) => row['product_code'] || '-',
+    },
+    {
+      name: 'Category Name',
+      sortable: false,
+      omit: isShowColumn('category'),
+      selector: (row) =>
+        row?.category_information
+          ? row?.category_information?.code +
+            ' - ' +
+            row?.category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']
+          : '-',
+    },
+    {
+      name: 'Unit Type',
+      sortable: false,
+      omit: isShowColumn('unitType'),
+      selector: (row) => row?.unit_type_information[i18n.dir() === 'ltr' ? 'unit_type' : 'unit_type_arabic'] || '-',
+    },
+    {
+      name: 'Buying Price',
+      sortable: false,
+      omit: isShowColumn('buyingPrice'),
+      selector: (row) => row['buying_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
+    },
+    {
+      name: 'Selling Price',
+      sortable: false,
+      omit: isShowColumn('sellingPrice'),
+      selector: (row) => row['selling_price']?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',') || '0',
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      omit: isShowColumn('qty'),
+      selector: (row) => row['qty'] || '0',
+    },
+    {
+      name: 'Minium Item Level',
+      sortable: false,
+      omit: isShowColumn('mininumItemLevel'),
+      selector: (row) => row['mininum_item_level'] || '0',
+    },
+    {
+      name: 'Minium Order Level',
+      sortable: false,
+      omit: isShowColumn('mininumOrderLevel'),
+      selector: (row) => row['mininum_order_level'] || '0',
+    },
+    {
+      name: 'Valuation Method',
+      sortable: false,
+      omit: isShowColumn('valuationMethod'),
+      selector: (row) => row['valuation_method'] || 'testing',
+    },
+    {
+      name: 'Product Type',
+      sortable: false,
+      omit: isShowColumn('productType'),
+      selector: (row) => row['product_type'] || '-',
+    },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      cell: (row) => <Actions {...{ row }} />,
+      allowOverflow: true,
+      button: true,
+      width: '3.5rem',
+    },
+  ];
+
   return (
-    <DataTable
-      columns={tableColumns}
-      data={inventoryProducts}
-      pagination
-      progressPending={loading}
-      paginationComponent={CustomTablePagination}
-      progressComponent={<LinearIndeterminate />}
-      paginationServer
-      paginationTotalRows={totalRows}
-      onChangeRowsPerPage={(newPerPage, _) => {
-        setPage(0);
-        setRowsPerPage(newPerPage);
-      }}
-      onChangePage={(page) => {
-        setPage(page - 1);
-      }}
-      direction="auto"
-      fixedHeaderScrollHeight="600px"
-      responsive
-      subHeaderAlign="right"
-      subHeaderWrap
-      fixedHeader
-      highlightOnHover
-      pointerOnHover
-      customStyles={customStyles}
-    />
+    <>
+      {clmn !== -1 && (
+        <DataTable
+          columns={tableColumns}
+          data={inventoryProducts}
+          pagination
+          progressPending={loading}
+          paginationComponent={CustomTablePagination}
+          progressComponent={<LinearIndeterminate />}
+          paginationServer
+          paginationTotalRows={totalRows}
+          onChangeRowsPerPage={(newPerPage, _) => {
+            setPage(0);
+            setRowsPerPage(newPerPage);
+          }}
+          onChangePage={(page) => {
+            setPage(page - 1);
+          }}
+          direction="auto"
+          fixedHeaderScrollHeight="600px"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      )}
+      <MuiDialog
+        open={open}
+        title="Manage Table Columns"
+        close={() => {
+          setOpen(!open);
+        }}
+        size="xs"
+      >
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Barcode</Typography>
+          <Checkbox
+            checked={!isShowColumn('barcode')}
+            onChange={() => {
+              hideShowTableColumns('barcode');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Category</Typography>
+          <Checkbox
+            checked={!isShowColumn('category')}
+            onChange={() => {
+              hideShowTableColumns('category');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Product Code</Typography>
+          <Checkbox
+            checked={!isShowColumn('productCode')}
+            onChange={() => {
+              hideShowTableColumns('productCode');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Unit Type</Typography>
+          <Checkbox
+            checked={!isShowColumn('unitType')}
+            onChange={() => {
+              hideShowTableColumns('unitType');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Buying Price</Typography>
+          <Checkbox
+            checked={!isShowColumn('buyingPrice')}
+            onChange={() => {
+              hideShowTableColumns('buyingPrice');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Selling Price</Typography>
+          <Checkbox
+            checked={!isShowColumn('sellingPrice')}
+            onChange={() => {
+              hideShowTableColumns('sellingPrice');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Qty</Typography>
+          <Checkbox
+            checked={!isShowColumn('qty')}
+            onChange={() => {
+              hideShowTableColumns('qty');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Minium Item Level</Typography>
+          <Checkbox
+            checked={!isShowColumn('mininumItemLevel')}
+            onChange={() => {
+              hideShowTableColumns('mininumItemLevel');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Minium Order Level</Typography>
+          <Checkbox
+            checked={!isShowColumn('mininumOrderLevel')}
+            onChange={() => {
+              hideShowTableColumns('mininumOrderLevel');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Product Type</Typography>
+          <Checkbox
+            checked={!isShowColumn('productType')}
+            onChange={() => {
+              hideShowTableColumns('productType');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Valuation Method</Typography>
+          <Checkbox
+            checked={!isShowColumn('valuationMethod')}
+            onChange={() => {
+              hideShowTableColumns('valuationMethod');
+            }}
+          />
+        </Box>
+      </MuiDialog>
+    </>
   );
 }

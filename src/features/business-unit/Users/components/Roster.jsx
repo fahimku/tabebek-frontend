@@ -52,6 +52,7 @@ import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import MuiButton from 'src/components/form/MuiButton';
 import SpecialCaseDialog from './SpecialCaseDialog';
 import RosterRow from './RosterRow';
+import AddIcon from '@mui/icons-material/Add';
 
 const Roster = () => {
   const { id } = useParams();
@@ -66,6 +67,7 @@ const Roster = () => {
     assistanceList,
     rosterList,
     userRoomList,
+    singleRoster,
   } = useSelector((state) => state.UsersSlice);
   // console.log(userBusinessUnitList);
 
@@ -73,6 +75,7 @@ const Roster = () => {
   const [actionId, setActionId] = useState('');
   const [isConfirmDelete, setIsConfirmDelete] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
+  const [addBtn, setAddBtn] = useState(true);
 
   const [start_date, setStart_date] = useState(getToday());
   const [end_date, setEnd_date] = useState(getToday());
@@ -159,6 +162,7 @@ const Roster = () => {
     dispatch(SingleViewRoster(selectedId))
       .unwrap()
       .then(({ data: { data } }) => {
+        dispatch(GetRosterClinicTiming(data?.business_unit_infromation?.id)); // added now
         setBusiness_unit_id(data?.business_unit_infromation);
         setClinic_timing_id(data?.clinic_timing_information);
         setStart_date(data?.clinic_timing_information.start_date);
@@ -211,14 +215,16 @@ const Roster = () => {
     if (rosterMode !== null) {
       return dispatch(UpdateRoster(body)).then(() => {
         handleReset();
+        // setAddBtn(true);
       });
     }
     return dispatch(AddAssistance(body)).then(() => {
       handleReset();
+      setAddBtn(true);
     });
   };
 
-  const handleCreateRoster = ([clinic_timing_id] = data) => {
+  const handleCreateRoster = ([clinic_timing_id] = data, rosters = null) => {
     dispatch(
       HandleClinicalRoster({
         user_id: singleUserData?.id || id,
@@ -226,57 +232,67 @@ const Roster = () => {
         clinic_timing_id: clinic_timing_id?.id,
         start_date: start_date,
         end_date: end_date,
-        roster: [
-          {
-            day: 'Sunday',
-            available_status: true,
-            start_time: clinic_timing_id?.start_time,
-            end_time: clinic_timing_id?.end_time,
-            break_time: [],
-          },
-          {
-            day: 'Monday',
-            available_status: true,
-            start_time: clinic_timing_id?.start_time,
-            end_time: clinic_timing_id?.end_time,
-            break_time: [],
-          },
-          {
-            day: 'Tuesday',
-            available_status: true,
-            start_time: clinic_timing_id?.start_time,
-            end_time: clinic_timing_id?.end_time,
-            break_time: [],
-          },
-          {
-            day: 'Wednesday',
-            available_status: true,
-            start_time: clinic_timing_id?.start_time,
-            end_time: clinic_timing_id?.end_time,
-            break_time: [],
-          },
-          {
-            day: 'Thursday',
-            available_status: true,
-            start_time: clinic_timing_id?.start_time,
-            end_time: clinic_timing_id?.end_time,
-            break_time: [],
-          },
-          {
-            day: 'Friday',
-            available_status: false,
-            start_time: clinic_timing_id?.start_time,
-            end_time: clinic_timing_id?.end_time,
-            break_time: [],
-          },
-          {
-            day: 'Saturday',
-            available_status: false,
-            start_time: clinic_timing_id?.start_time,
-            end_time: clinic_timing_id?.end_time,
-            break_time: [],
-          },
-        ],
+        roster:
+          rosters !== null
+            ? rosters
+            : [
+                {
+                  id: '',
+                  day: 'Sunday',
+                  available_status: true,
+                  start_time: clinic_timing_id?.start_time,
+                  end_time: clinic_timing_id?.end_time,
+                  break_time: [],
+                },
+                {
+                  id: '',
+                  day: 'Monday',
+                  available_status: true,
+                  start_time: clinic_timing_id?.start_time,
+                  end_time: clinic_timing_id?.end_time,
+                  break_time: [],
+                },
+                {
+                  id: '',
+                  day: 'Tuesday',
+                  available_status: true,
+                  start_time: clinic_timing_id?.start_time,
+                  end_time: clinic_timing_id?.end_time,
+                  break_time: [],
+                },
+                {
+                  id: '',
+                  day: 'Wednesday',
+                  available_status: true,
+                  start_time: clinic_timing_id?.start_time,
+                  end_time: clinic_timing_id?.end_time,
+                  break_time: [],
+                },
+                {
+                  id: '',
+                  day: 'Thursday',
+                  available_status: true,
+                  start_time: clinic_timing_id?.start_time,
+                  end_time: clinic_timing_id?.end_time,
+                  break_time: [],
+                },
+                {
+                  id: '',
+                  day: 'Friday',
+                  available_status: false,
+                  start_time: clinic_timing_id?.start_time,
+                  end_time: clinic_timing_id?.end_time,
+                  break_time: [],
+                },
+                {
+                  id: '',
+                  day: 'Saturday',
+                  available_status: false,
+                  start_time: clinic_timing_id?.start_time,
+                  end_time: clinic_timing_id?.end_time,
+                  break_time: [],
+                },
+              ],
         custom_roster: [],
       })
     );
@@ -284,150 +300,183 @@ const Roster = () => {
 
   return (
     <>
-      <Grid container spacing={2} marginBottom marginTop>
-        <Grid item xs={12} lg={4}>
-          <MuiMultiSelect
-            list={userBusinessUnitList}
-            label={t('business_unit')}
-            disableClearable={true}
-            value={business_unit_id || userBusinessUnitList[0]}
-            defaultValue={business_unit_id || userBusinessUnitList[0]}
-            getOptionLabel={(option) => option?.name || ''}
-            handleChange={(value) => {
-              setBusiness_unit_id(value);
-              dispatch(HandleClinicalRoster({ name: 'roster', value: [] }));
-              dispatch(GetRosterClinicTiming(value.id))
-                .unwrap()
-                .then(({ data: { data } }) => {
-                  // setClinic_timing_id(data[0]);
-                  // setStart_date(new Date(data[0]?.start_date));
-                  // setEnd_date(new Date(data[0]?.end_date));
-                  handleCreateRoster(data);
-                });
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} lg={4}>
-          <MuiMultiSelect
-            list={RosterClinicTimingList}
-            label={t('clinical_timings')}
-            disableClearable={true}
-            value={clinic_timing_id}
-            // defaultValue={clinic_timing_id}
-            getOptionLabel={(option) => option?.description || ''}
-            handleChange={(value) => {
-              setClinic_timing_id(value);
-              setStart_date(value?.start_date);
-              setEnd_date(value?.end_date);
-              handleCreateRoster([value]);
-            }}
-          />
-        </Grid>
-
-        {clinic_timing_id?.start_date && clinic_timing_id?.end_date && (
+      <Grid container spacing={addBtn ? 0 : 2} marginBottom marginTop>
+        {addBtn ? (
+          <Grid item xs={12} display={'flex'} justifyContent={'end'} mb={2}>
+            <Button
+              variant="outlined"
+              onClick={() => setAddBtn(false)}
+              startIcon={<AddIcon sx={{ fontSize: '1.25rem' }} />}
+            >
+              New
+            </Button>
+          </Grid>
+        ) : (
           <>
-            <Grid item xs={12} lg={2}>
-              <MuiDatePicker
-                name="account_start_date"
-                label={t('start_date')}
-                minDate={clinic_timing_id?.start_date}
-                maxDate={clinic_timing_id?.end_date}
-                inputFormat="dd-MM-yyyy"
-                value={clinic_timing_id?.start_date}
-                handleChange={(newValue) => setStart_date(newValue)}
+            <Grid item xs={12} lg={4}>
+              <MuiMultiSelect
+                list={userBusinessUnitList}
+                label={t('business_unit')}
+                disableClearable={true}
+                value={business_unit_id || userBusinessUnitList[0]}
+                defaultValue={business_unit_id || userBusinessUnitList[0]}
+                getOptionLabel={(option) => option?.name || ''}
+                handleChange={(value) => {
+                  setBusiness_unit_id(value);
+                  dispatch(HandleClinicalRoster({ name: 'roster', value: [] }));
+                  dispatch(GetRosterClinicTiming(value.id))
+                    .unwrap()
+                    .then(({ data: { data } }) => {
+                      // setClinic_timing_id(data[0]);
+                      // setStart_date(new Date(data[0]?.start_date));
+                      // setEnd_date(new Date(data[0]?.end_date));
+                      handleCreateRoster(data);
+                    });
+                }}
               />
             </Grid>
-            <Grid item xs={12} lg={2}>
-              <MuiDatePicker
-                name="account_closure_date"
-                label={t('end_date')}
-                minDate={clinic_timing_id?.start_date}
-                maxDate={clinic_timing_id?.end_date}
-                inputFormat="dd-MM-yyyy"
-                value={clinic_timing_id?.end_date}
-                handleChange={(newValue) => setEnd_date(newValue)}
+            <Grid item xs={12} lg={4}>
+              <MuiMultiSelect
+                list={RosterClinicTimingList}
+                label={t('clinical_timings')}
+                disableClearable={true}
+                value={clinic_timing_id}
+                // defaultValue={clinic_timing_id}
+                getOptionLabel={(option) => option?.description || ''}
+                handleChange={(value) => {
+                  setClinic_timing_id(value);
+                  setStart_date(value?.start_date);
+                  setEnd_date(value?.end_date);
+                  handleCreateRoster(
+                    [value],
+                    singleRoster &&
+                      singleRoster?.roster &&
+                      singleRoster?.roster.length > 0 &&
+                      singleRoster?.roster.map((val) => {
+                        return {
+                          id: val.id,
+                          day: val.day,
+                          available_status: val.day === 'Saturday' || val.day === 'Friday' ? false : true,
+                          start_time: value?.start_time,
+                          end_time: value?.end_time,
+                          break_time: [],
+                        };
+                      })
+                  );
+                }}
               />
             </Grid>
-          </>
-        )}
 
-        <Grid item xs={12} lg={2}>
-          <MuiCheckBox
-            label={t('allow_appointment_in_break')}
-            name="allow_appointment_in_break"
-            changehandler={(value) => setAppointmentBreak(value)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        {Object.keys(clinic_timing_id).length > 0 && (
-          <>
-            {singleClinicRoster.roster?.length !== 0 && (
-              <Grid item xs={12} lg={2}>
-                <MuiButton
-                  variant="contained"
-                  text={t('add special timings')}
-                  sx={{ my: 0, textTransform: 'capitalize' }}
-                  onClick={() => {
-                    setOpenSpecialTimingsDialog(true);
-                  }}
-                />
-              </Grid>
+            {clinic_timing_id?.start_date && clinic_timing_id?.end_date && (
+              <>
+                <Grid item xs={12} lg={2}>
+                  <MuiDatePicker
+                    name="account_start_date"
+                    label={t('start_date')}
+                    minDate={clinic_timing_id?.start_date}
+                    maxDate={clinic_timing_id?.end_date}
+                    inputFormat="dd-MM-yyyy"
+                    value={clinic_timing_id?.start_date}
+                    handleChange={(newValue) => setStart_date(newValue)}
+                  />
+                </Grid>
+                <Grid item xs={12} lg={2}>
+                  <MuiDatePicker
+                    name="account_closure_date"
+                    label={t('end_date')}
+                    minDate={clinic_timing_id?.start_date}
+                    maxDate={clinic_timing_id?.end_date}
+                    inputFormat="dd-MM-yyyy"
+                    value={clinic_timing_id?.end_date}
+                    handleChange={(newValue) => setEnd_date(newValue)}
+                  />
+                </Grid>
+              </>
             )}
-            <Grid item xs={12}>
-              {singleClinicRoster.roster?.length !== 0 ? (
-                <TableContainer sx={customTable} component={Paper}>
-                  <Table aria-label="simple table">
-                    <TableHead>
-                      <TableRow>
-                        {/* <TableCell /> */}
-                        <TableCell>{t('days')}</TableCell>
-                        <TableCell align="center">{t('available')}</TableCell>
-                        <TableCell align="center">{t('avail_start_time')}</TableCell>
-                        <TableCell align="center">{t('avail_end_time')}</TableCell>
-                        <TableCell align="center">{t('break_times')}</TableCell>
-                      </TableRow>
-                    </TableHead>
-                    <TableBody>
-                      {singleClinicRoster.roster?.map((item, index) => (
-                        <RosterRow
-                          index={index}
-                          key={item.day}
-                          item={item}
-                          handleStartEndDate={handleStartEndDate}
-                          assistanceList={assistanceList}
-                          appointmentBreak={appointmentBreak}
-                          userRoomList={userRoomList}
-                          customRoster={singleClinicRoster.custom_roster}
-                          handleAssistance={handleAssistance}
-                          setBannedDates={setBannedDates}
-                          setBannedTimes={setBannedTimes}
-                        />
-                      ))}
-                    </TableBody>
-                  </Table>
-                </TableContainer>
-              ) : (
-                <NoData value={t('roster')} />
-              )}
-            </Grid>
-            <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn
-                variant="contained"
-                text={rosterMode !== null ? t('update') : t('save')}
-                onClick={() => handleRoster()}
-              />
 
-              <MuiSubmitBtn
-                variant="contained"
-                text={t('reset')}
-                bgColor="#FF706F"
-                endIcon={<FlipCameraAndroidIcon />}
-                onClick={() => handleReset()}
+            <Grid item xs={12} lg={2}>
+              <MuiCheckBox
+                label={t('allow_appointment_in_break')}
+                name="allow_appointment_in_break"
+                changehandler={(value) => setAppointmentBreak(value)}
+                control={control}
+                rules={{
+                  required: false,
+                }}
               />
             </Grid>
+            {Object.keys(clinic_timing_id).length > 0 && (
+              <>
+                {singleClinicRoster.roster?.length !== 0 && (
+                  <Grid item xs={12} lg={2}>
+                    <MuiButton
+                      variant="contained"
+                      text={t('add special timings')}
+                      sx={{ my: 0, textTransform: 'capitalize' }}
+                      onClick={() => {
+                        setOpenSpecialTimingsDialog(true);
+                      }}
+                    />
+                  </Grid>
+                )}
+                <Grid item xs={12}>
+                  {singleClinicRoster.roster?.length !== 0 ? (
+                    <TableContainer sx={customTable} component={Paper}>
+                      <Table aria-label="simple table">
+                        <TableHead>
+                          <TableRow>
+                            {/* <TableCell /> */}
+                            <TableCell>{t('days')}</TableCell>
+                            <TableCell align="center">{t('available')}</TableCell>
+                            <TableCell align="center">{t('avail_start_time')}</TableCell>
+                            <TableCell align="center">{t('avail_end_time')}</TableCell>
+                            <TableCell align="center">{t('break_times')}</TableCell>
+                          </TableRow>
+                        </TableHead>
+                        <TableBody>
+                          {singleClinicRoster.roster?.map((item, index) => (
+                            <RosterRow
+                              index={index}
+                              key={item.day}
+                              item={item}
+                              clinic_timing_id={clinic_timing_id}
+                              handleStartEndDate={handleStartEndDate}
+                              assistanceList={assistanceList}
+                              appointmentBreak={appointmentBreak}
+                              userRoomList={userRoomList}
+                              customRoster={singleClinicRoster.custom_roster}
+                              handleAssistance={handleAssistance}
+                              setBannedDates={setBannedDates}
+                              setBannedTimes={setBannedTimes}
+                            />
+                          ))}
+                        </TableBody>
+                      </Table>
+                    </TableContainer>
+                  ) : (
+                    <NoData value={t('roster')} />
+                  )}
+                </Grid>
+                <Grid item xs={12} textAlign="right">
+                  <MuiSubmitBtn
+                    variant="contained"
+                    text={rosterMode !== null ? t('update') : t('save')}
+                    onClick={() => handleRoster()}
+                  />
+
+                  <MuiSubmitBtn
+                    variant="contained"
+                    text={t('reset')}
+                    bgColor="#FF706F"
+                    endIcon={<FlipCameraAndroidIcon />}
+                    onClick={() => {
+                      handleReset();
+                      setAddBtn(true);
+                    }}
+                  />
+                </Grid>
+              </>
+            )}
           </>
         )}
 
@@ -441,7 +490,13 @@ const Roster = () => {
                   <TableCell>{moment(item.start_date).format('dddd DD-MM-yyyy')}</TableCell>
                   <TableCell>{moment(item.end_date).format('dddd DD-MM-yyyy')}</TableCell>
                   <TableCell>
-                    <BorderColorIcon sx={iconStyle} onClick={() => handleUpdateRosterView(item?.id)} />
+                    <BorderColorIcon
+                      sx={iconStyle}
+                      onClick={() => {
+                        handleUpdateRosterView(item?.id);
+                        setAddBtn(false);
+                      }}
+                    />
                     <DeleteIcon
                       sx={iconStyle}
                       onClick={() => {

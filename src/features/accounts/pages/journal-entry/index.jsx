@@ -20,6 +20,7 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
 import AddIcon from '@mui/icons-material/Add';
+import GoBack from 'src/components/ui/GoBack';
 
 const validationSchema = Yup.object({
   start_date: Yup.date(),
@@ -102,6 +103,7 @@ const JournalEntryMain = () => {
     <>
       <Box sx={boxWrapper}>
         <TitleWrapper>
+          <GoBack to="/accounts" />
           <HeadTitle>{t('Journal Entry')}</HeadTitle>
           <Wrapper>
             <IconButton

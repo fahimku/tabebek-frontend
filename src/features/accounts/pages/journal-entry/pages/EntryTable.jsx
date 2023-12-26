@@ -400,6 +400,8 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
     const rows = Array.from(formik.values.rows);
     const [movedRow] = rows.splice(result.source.index, 1);
     rows.splice(result.destination.index, 0, movedRow);
+
+    formik.setFieldValue('rows', rows);
   };
   const isShowButtonBar = () => {
     if (isAdd) {

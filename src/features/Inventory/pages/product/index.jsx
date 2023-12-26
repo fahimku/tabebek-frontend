@@ -13,10 +13,11 @@ import {
   FormControl,
   Button,
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
@@ -106,7 +107,7 @@ const InventoryProductMain = () => {
   };
 
   return (
-    <>
+    <Box sx={boxWrapper}>
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
@@ -118,7 +119,7 @@ const InventoryProductMain = () => {
               <IconButton
                 sx={{
                   mt: '0.5625rem',
-                  p: '.62rem',
+                  p: '.45rem',
                   ml: '0.3125rem',
                   ':hover': {
                     backgroundColor: (t) => t.palette.primary.main,
@@ -132,7 +133,7 @@ const InventoryProductMain = () => {
               <IconButton
                 sx={{
                   mt: '0.5625rem',
-                  p: '.62rem',
+                  p: '.45rem',
                   ml: '0.3125rem',
                   ':hover': {
                     backgroundColor: (t) => t.palette.primary.main,
@@ -147,14 +148,17 @@ const InventoryProductMain = () => {
                 <FilterAltOffIcon />
               </IconButton>
               <Box mt={1}>
-                <MuiSubmitBtn
-                  text={t(`Add`)}
-                  width="5rem"
-                  height="2rem"
+                <Button
+                  variant="outlined"
+                  sx={{ width: '5rem', height: '2rem', ml: 1 }}
+                  size={'small'}
+                  startIcon={<AddIcon />}
                   onClick={() => {
                     navigate('/services/product-add');
                   }}
-                />
+                >
+                  New
+                </Button>
               </Box>
             </Wrapper>
           </TitleWrapper>
@@ -263,7 +267,7 @@ const InventoryProductMain = () => {
           )}
         </Typography>
       </Box>
-    </>
+    </Box>
   );
 };
 
