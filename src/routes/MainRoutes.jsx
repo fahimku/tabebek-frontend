@@ -180,7 +180,7 @@ import AppointmentClassesOutlet from 'src/outlet/AppointmentClassesOutlet';
 import AppointmentClasses from 'src/pages/AppointmentClasses';
 import Categories from 'src/features/Inventory/pages/categories';
 import UniteTypeMain from 'src/features/Inventory/pages/unite-type';
-import AddEditProduct from 'src/features/Inventory/pages/product/AddEditProduct/';
+import AddEditProduct from 'src/features/Inventory/pages/product/AddEditProduct/index';
 import InventoryProductMain from 'src/features/Inventory/pages/product/';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';

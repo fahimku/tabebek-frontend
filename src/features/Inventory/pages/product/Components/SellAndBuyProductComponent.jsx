@@ -1,12 +1,16 @@
 import { Autocomplete, Checkbox, FormControlLabel, Grid, TextField } from '@mui/material';
-import React from 'react';
-
-const accounts = [
-  { value: 'Account1', label: 'Account 1' },
-  { value: 'Account2', label: 'Account 2' },
-];
+import React, { useEffect } from 'react';
+import { useDispatch } from 'react-redux';
+import { useSelector } from 'react-redux';
+import { getAccounts } from '../configs/ProductCategoryApi';
+import i18next from 'i18next';
 
 export default function SellAndBuyProductComponent({ formik }) {
+  const { accountsList } = useSelector((s) => s.InventoryProductsSlice);
+  const dispatch = useDispatch();
+  useEffect(() => {
+    if (accountsList.length === 0) dispatch(getAccounts());
+  }, []);
   return (
     <Grid container spacing={2}>
       <Grid item xs={12} md={6}>
@@ -56,8 +60,10 @@ export default function SellAndBuyProductComponent({ formik }) {
                   InputLabelProps={{ shrink: true }}
                   id="selling_account"
                   name="selling_account"
-                  options={accounts}
-                  getOptionLabel={(option) => option.label}
+                  options={accountsList}
+                  getOptionLabel={(option) =>
+                    `${option.account_code} - ${i18next.dir() === 'rtl' ? option.arabic_name : option.english_name}`
+                  }
                   value={formik.values.selling_account}
                   onChange={(_, newValue) => formik.setFieldValue('selling_account', newValue)}
                   onBlur={formik.handleBlur}
@@ -78,8 +84,10 @@ export default function SellAndBuyProductComponent({ formik }) {
                   InputLabelProps={{ shrink: true }}
                   id="cogs_account"
                   name="cogs_account"
-                  options={accounts}
-                  getOptionLabel={(option) => option.label}
+                  options={accountsList}
+                  getOptionLabel={(option) =>
+                    `${option.account_code} - ${i18next.dir() === 'rtl' ? option.arabic_name : option.english_name}`
+                  }
                   value={formik.values.cogs_account}
                   onChange={(_, newValue) => formik.setFieldValue('cogs_account', newValue)}
                   onBlur={formik.handleBlur}
@@ -184,12 +192,14 @@ export default function SellAndBuyProductComponent({ formik }) {
                   <Autocomplete
                     id={'buying_account'}
                     name={'buying_account'}
-                    options={accounts}
+                    options={accountsList}
                     size="small"
                     InputLabelProps={{ shrink: true }}
-                    getOptionLabel={(option) => option.label}
+                    getOptionLabel={(option) =>
+                      `${option.account_code} - ${i18next.dir() === 'rtl' ? option.arabic_name : option.english_name}`
+                    }
                     value={formik.values.buying_account}
-                    onChange={(_, newValue) => formik.setFieldValue('buying_account')}
+                    onChange={(_, newValue) => formik.setFieldValue('buying_account', newValue)}
                     onBlur={formik.handleBlur}
                     renderInput={(params) => (
                       <TextField

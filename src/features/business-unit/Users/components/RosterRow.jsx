@@ -57,10 +57,11 @@ const RosterRow = ({
   customRoster,
   setBannedDates,
   setBannedTimes,
+  clinic_timing_id,
 }) => {
   const dispatch = useDispatch();
+  console.log('clinic_timing_id', clinic_timing_id);
 
-  const [open, setOpen] = useState(false);
   const [isConfirmDelete, setIsConfirmDelete] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [customRosterRow, setCustomRosterRow] = useState({});
@@ -170,9 +171,12 @@ const RosterRow = ({
         </TableCell>
         <TableCell align="center">
           <Box display={'flex'} justifyContent={'center'} width={'100%'}>
+            {/* {console.log('clinic_timing_id.start_time', item.start_time , clinic_timing_id.start_time)} */}
             <CustomTimeField
               startTime={item.start_time}
               endTime={item.end_time}
+              specialCase={clinic_timing_id}
+              isSpecialCase={true}
               defaultSelectedTime={item.start_time}
               timeDifference={5}
               item={item}
@@ -187,6 +191,8 @@ const RosterRow = ({
               startTime={item.start_time}
               endTime={item.end_time}
               defaultSelectedTime={item.end_time}
+              specialCase={clinic_timing_id}
+              isSpecialCase={true}
               timeDifference={5}
               item={item}
               name={'end_time'}

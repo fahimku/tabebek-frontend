@@ -70,6 +70,8 @@ export default function TimeAutocomplete({
   name,
   disabledTimeSlots,
   isStartTime,
+  isSpecialCase,
+  specialCase,
   sx, // Pass isStartTime as a prop
 }) {
   const [selectedTime, setSelectedTime] = useState(
@@ -91,8 +93,8 @@ export default function TimeAutocomplete({
   useEffect(() => {
     setTimeOptions(
       generateTimeOptions(
-        startTime,
-        endTime,
+        isSpecialCase ? specialCase.start_time : startTime,
+        isSpecialCase ? specialCase.end_time : endTime,
         timeDifference,
         disabledTimeSlots ? disabledTimeSlots : [],
         isStartTime,

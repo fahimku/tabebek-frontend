@@ -9,6 +9,7 @@ const InventoryProductsSlice = createSlice({
     inventoryProducts: [],
     inventoryBusinessUnitTax: [],
     recipeProductList: [],
+    accountsList: [],
     singleProduct: null,
   },
   reducers: {
@@ -17,6 +18,11 @@ const InventoryProductsSlice = createSlice({
     },
   },
   extraReducers: {
+    ['inventory/productAccounts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.accountsList = data?.data;
+      }
+    },
     ['inventory/addProduct/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);

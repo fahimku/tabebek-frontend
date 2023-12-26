@@ -272,7 +272,6 @@ const FinishProductTable = ({ formik }) => {
                                   <TextField
                                     name={`rows[${index}].qty`}
                                     sx={{
-                                      direction: 'rtl',
                                       fieldset: {
                                         border: 'none',
                                       },
@@ -281,7 +280,7 @@ const FinishProductTable = ({ formik }) => {
                                     fullWidth
                                     size="small"
                                     type="text"
-                                    value={row.qty.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
+                                    value={row?.qty}
                                     onChange={(e) => {
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].qty`, e.target.value);

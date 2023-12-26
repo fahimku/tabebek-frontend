@@ -54,15 +54,25 @@ export const addProduct = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-export const updateInventoryCategory = createAsyncThunk(
-  'inventory/updateCategory',
+export const updateProduct = createAsyncThunk(
+  'inventory/updateProduct',
   async ({ id, ...body }) =>
     await apiInstance
-      .post(`inventory-category-update/${id}`, body)
+      .post(`update-product/${id}`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
-
+export const getAccounts = createAsyncThunk(
+  'inventory/productAccounts',
+  async () =>
+    await AsyncInstance.get(`child-chart-account`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      })
+);
 export const deleteProduct = createAsyncThunk(
   'inventory/deleteProduct',
   async ({ id, type }) =>

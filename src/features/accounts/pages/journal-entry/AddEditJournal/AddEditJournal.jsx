@@ -4,28 +4,17 @@ import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import { useSelector, useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import {
-  Grid,
-  TextField,
-  Box,
-  Button,
-  Accordion,
-  Typography,
-  Autocomplete,
-  FormControlLabel,
-  Checkbox,
-} from '@mui/material';
+import { Grid, TextField, Box, Autocomplete, FormControlLabel, Checkbox } from '@mui/material';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
 import CircularProgress from '@mui/material/CircularProgress';
-import EntryTable from './pages/EntryTable';
+import EntryTable from '../pages/EntryTable';
 
 // other imports
-import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { codeGenerate, getSingleJournal } from './config/JournalApi';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { codeGenerate, getSingleJournal } from '../config/JournalApi';
 import GoBack from 'src/components/ui/GoBack';
-import CustomSwitch from 'src/components/form/CustomSwitch';
 
 export default function AddEditJournal({ isAdd }) {
   const dispatch = useDispatch();
@@ -85,7 +74,7 @@ export default function AddEditJournal({ isAdd }) {
         }
       });
     }
-  }, []);
+  }, [id]);
 
   useEffect(() => {
     if (isAdd)
@@ -103,7 +92,7 @@ export default function AddEditJournal({ isAdd }) {
         </TitleWrapper>
       </Box>
 
-      <Box sx={boxWrapper}>
+      <Box>
         <form
           noValidate
           onSubmit={(e) => {
@@ -123,15 +112,6 @@ export default function AddEditJournal({ isAdd }) {
                   setIsDraft(true);
                 }}
               />
-              {/* <CustomSwitch
-                disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
-                labelJSX={<Box mb={0.75}>Edit date and time? </Box>}
-                value={formik.values.hasDateAccess}
-                onChange={() => {
-                  formik.setFieldValue('hasDateAccess', !formik.values.hasDateAccess);
-                  setIsDraft(true);
-                }}
-              /> */}
             </Grid>
             <Grid item xs={12} md={6} lg={3}>
               <LocalizationProvider dateAdapter={AdapterDateFns}>

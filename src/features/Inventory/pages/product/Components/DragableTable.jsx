@@ -98,19 +98,15 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
-
         return (
           !row.unit_purchase_price ||
           !row.number ||
           !row.unit_selling_price ||
           !row.of_unit ||
           !row.unit_of ||
-          !row.barcode ||
-          row.purchase_price_includes_vat === undefined ||
-          row.selling_price_includes_vat === undefined
+          !row.barcode
         );
       });
-    console.log("hasEmptyColum", rows, unitType);
     if (hasEmptyColumn) {
       // show a message
       toast.warning('Please fill all rows.');

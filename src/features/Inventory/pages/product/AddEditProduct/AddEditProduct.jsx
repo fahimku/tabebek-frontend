@@ -33,12 +33,12 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
   categoriesList,
   addProduct,
-  updateInventoryCategory,
   unitTypesList,
   businessUnitTaxList,
   viewProduct,
+  updateProduct,
 } from '../configs/ProductCategoryApi';
-import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import BarCode from '../../products/components/utils/BarCode';
 import DragableTable from '../Components/DragableTable';
@@ -54,9 +54,8 @@ const AddEditProduct = () => {
   const [barCodeValue, setBarCodeValue] = useState(null);
   const [isRedirect, setIsRedirect] = useState(false);
 
-  const { inventoryCategories, inventoryUnitTypes, inventoryBusinessUnitTax, singleProduct } = useSelector(
-    (s) => s.InventoryProductsSlice
-  );
+  const { inventoryCategories, inventoryUnitTypes, accountsList, inventoryBusinessUnitTax, singleProduct } =
+    useSelector((s) => s.InventoryProductsSlice);
   const navigate = useNavigate();
 
   // main formik start here
@@ -179,14 +178,9 @@ const AddEditProduct = () => {
           inventory_item: values?.inventory_item,
           selling_product: values?.is_selling_product,
           selling_price: values?.selling_price,
-          seles_account: values?.selling_account?.value || '',
-          purchase_account: values?.inventory_item
-            ? !values?.buying_account
-              ? ''
-              : values?.buying_account?.value?.value
-            : '',
-          // cogs_account: !values.inventory_item ? values?.cogs_account.value?.value : '',
-          cogs_account: '',
+          seles_account: values?.selling_account?.id || '',
+          purchase_account: values?.buying_account?.id || '',
+          cogs_account: values?.cogs_account?.id || '',
           buying_product: values?.is_buying_product,
           buying_price: values?.buying_price,
           buying_include_vat: values?.buying_price_include_VAT,
@@ -235,9 +229,7 @@ const AddEditProduct = () => {
                 }),
         };
 
-        console.log('obj --', obj, !productID);
-
-        dispatch(!productID ? addProduct(obj) : updateInventoryCategory({ id: productID, ...values }))
+        dispatch(!productID ? addProduct(obj) : updateProduct({ id: productID, ...obj }))
           .unwrap()
           .then(({ data: { success } }) => {
             if (success) {
@@ -382,14 +374,6 @@ const AddEditProduct = () => {
       }
     });
   };
-  const fileToBase64 = (file) => {
-    new Promise((resolve, reject) => {
-      const reader = new FileReader();
-      reader.onloadend = () => resolve(reader.result.split(',')[1]);
-      reader.onerror = reject;
-      reader.readAsDataURL(file);
-    });
-  };
 
   // life cycles are here
 
@@ -424,6 +408,7 @@ const AddEditProduct = () => {
 
   useEffect(() => {
     if (productID && singleProduct !== null) {
+      setBarCodeValue(singleProduct?.barcode || '');
       formik.setFieldValue('product_sku', singleProduct?.product_sku || '');
       formik.setFieldValue('product_name', singleProduct?.product_name || '');
       formik.setFieldValue('product_other_name', singleProduct?.other_name || '');
@@ -431,28 +416,12 @@ const AddEditProduct = () => {
       formik.setFieldValue('sfda_code', singleProduct?.sfda_code || '');
       formik.setFieldValue('valuation_method', singleProduct?.valuation_method || '');
       formik.setFieldValue('description', singleProduct?.description || '');
-      // formik.setFieldValue('buying_price', singleProduct?.buying_price || '');
-      // formik.setFieldValue('selling_price', singleProduct?.selling_price || '');
-      formik.setFieldValue('buying_price', '');
-      formik.setFieldValue('selling_price', '');
+      formik.setFieldValue('buying_price', singleProduct?.buying_price?.toString() || '');
+      formik.setFieldValue('selling_price', singleProduct?.selling_price?.toString() || '');
       formik.setFieldValue('is_buying_product', singleProduct?.buying_product || false);
-      formik.setFieldValue(
-        'selling_account',
-        singleProduct?.seles_account
-          ? { value: singleProduct?.seles_account, label: singleProduct?.seles_account }
-          : null
-      );
-      formik.setFieldValue(
-        'cogs_account',
-        singleProduct?.cogs_account ? { value: singleProduct?.cogs_account, label: singleProduct?.cogs_account } : null
-      );
-      formik.setFieldValue(
-        'buying_account',
-        singleProduct?.purchase_account
-          ? { value: singleProduct?.purchase_account, label: singleProduct?.purchase_account }
-          : null
-      );
-
+      formik.setFieldValue('selling_account', singleProduct?.sale_account_information || null);
+      formik.setFieldValue('cogs_account', singleProduct?.cogs_account_information || null);
+      formik.setFieldValue('buying_account', singleProduct?.purchase_account_information || null);
       formik.setFieldValue('is_selling_product', singleProduct?.selling_product || false);
       formik.setFieldValue('selling_price_include_VAT', singleProduct?.selling_include_vat || false);
       formik.setFieldValue('buying_price_include_VAT', singleProduct?.buying_include_vat || false);
@@ -464,11 +433,71 @@ const AddEditProduct = () => {
       formik.setFieldValue('product_category', singleProduct?.category_information || nul);
       formik.setFieldValue('unit_type', singleProduct?.unit_type_information || null);
       formik.setFieldValue('tax', singleProduct?.tax_information || null);
-      formik.setFieldValue('product_logos', singleProduct?.product_logos || '');
+      formik.setFieldValue(
+        'product_logos',
+        singleProduct?.product_image
+          ? singleProduct?.product_image?.length &&
+              singleProduct?.product_image.map((file) => {
+                return {
+                  file,
+                  preview: file,
+                };
+              })
+          : []
+      );
+
+      // formikTable start
+      formikTable.setFieldValue(
+        'rows',
+        (singleProduct &&
+          singleProduct?.product_variation.length > 0 &&
+          singleProduct.product_variation.map(
+            ({
+              barcode,
+              number,
+              id,
+              unit_selling_price,
+              unit_purchase_price,
+              unit_of_information,
+              of_unit_information,
+              selling_price_include_vat,
+              purchase_price_include_vat,
+            }) => {
+              return {
+                id,
+                unit_purchase_price: unit_purchase_price.toString(),
+                number: number.toString() || '',
+                unit_selling_price: unit_selling_price.toString() || '',
+                of_unit: of_unit_information || null,
+                barcode,
+                unit_of: unit_of_information,
+                purchase_price_includes_vat: purchase_price_include_vat,
+                selling_price_includes_vat: selling_price_include_vat,
+              };
+            }
+          )) ||
+          []
+      );
+
+      // formikTable start
+      formikFinishTable.setFieldValue(
+        'rows',
+        (singleProduct &&
+          singleProduct?.product_recipe?.length > 0 &&
+          singleProduct?.product_recipe.map(({ id, product_information, unit_id, qty, unit_information }) => {
+            return {
+              id,
+              product_id: product_information,
+              unit_id: unit_information,
+              qty,
+            };
+          })) ||
+          []
+      );
     }
   }, [singleProduct]);
 
-  console.log('formik -->', formik, '==formikTable==', formikTable, '==formikFinishTable==', formikFinishTable);
+  // console.log('formik -->', formik, '==formikTable==', formikTable, '==formikFinishTable==', formikFinishTable);
   return (
     <form onSubmit={formik.handleSubmit}>
       <Grid container spacing={2}>
@@ -835,8 +864,7 @@ const AddEditProduct = () => {
                           marginRight: '1rem', // Add margin between logos
                         }}
                       >
-                        {logo.file.type.startsWith('image/') ? (
-                          // Display image if the file is an image
+                        {typeof logo.file === 'String' ? (
                           <Avatar
                             src={logo.preview}
                             sx={{
@@ -847,35 +875,51 @@ const AddEditProduct = () => {
                             }}
                           />
                         ) : (
-                          // Display PDF icon/text if the file is a PDF
-                          <Box
-                            sx={{
-                              m: 'auto',
-                              width: '100%',
-                              height: '100%',
-                              display: 'flex',
-                              alignItems: 'center',
-                              justifyContent: 'space-evenly',
-                              flexDirection: 'column',
-                            }}
-                          >
-                            <InsertDriveFileIcon fontSize="large" />
-                            <Typography
-                              variant="caption"
-                              component={'p'}
-                              sx={{
-                                px: 1,
-                                width: '100%',
-                                display: '-webkit-box',
-                                WebkitBoxOrient: 'vertical',
-                                WebkitLineClamp: '1',
-                                overflow: 'hidden',
-                              }}
-                            >
-                              {logo.file.name}
-                            </Typography>
-                          </Box>
+                          <>
+                            {logo?.file?.type?.startsWith('image/') ? (
+                              // Display image if the file is an image
+                              <Avatar
+                                src={logo.preview}
+                                sx={{
+                                  m: 'auto',
+                                  borderRadius: '0',
+                                  width: '100%',
+                                  height: 'auto',
+                                }}
+                              />
+                            ) : (
+                              // Display PDF icon/text if the file is a PDF
+                              <Box
+                                sx={{
+                                  m: 'auto',
+                                  width: '100%',
+                                  height: '100%',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'space-evenly',
+                                  flexDirection: 'column',
+                                }}
+                              >
+                                <InsertDriveFileIcon fontSize="large" />
+                                <Typography
+                                  variant="caption"
+                                  component={'p'}
+                                  sx={{
+                                    px: 1,
+                                    width: '100%',
+                                    display: '-webkit-box',
+                                    WebkitBoxOrient: 'vertical',
+                                    WebkitLineClamp: '1',
+                                    overflow: 'hidden',
+                                  }}
+                                >
+                                  {logo.file.name}
+                                </Typography>
+                              </Box>
+                            )}
+                          </>
                         )}
+
                         <IconButton
                           sx={{
                             position: 'absolute',
