@@ -195,7 +195,7 @@ const ChartOfAccountsTable = () => {
       {/* <ChartOfAccountsFilter data={data} expandAll={expandAll} setData={setData} setExpandAll={setExpandAll} /> */}
       <Grid item xs={12}>
         <Paper sx={accountTableStyle}>
-          <TableContainer   size="small">
+          <TableContainer size="small">
             <Table stickyHeader aria-label="sticky table">
               <TableHead>
                 <TableRow>

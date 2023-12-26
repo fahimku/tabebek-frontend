@@ -33,7 +33,7 @@ const ClassificationSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['classification/DeleteClassifications/fulfilled']: (_, { payload: { data, status } }) => {
+    ['classification/DeleteClassifications/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
