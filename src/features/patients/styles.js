@@ -90,9 +90,8 @@ export const MedicalApprovalwrapper = styled(Box)(({ theme }) => ({
 }));
 
 export const PatientBasicInfo = styled(Box)(({ theme, height, justifyContent }) => ({
-  boxShadow: '0px 0 1px #d8d8d8',
+  boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
   backgroundColor: theme.palette.common.white,
-  padding: '10px',
   overflow: 'hidden',
   // display: 'flex',
   // justifyContent: 'space-between',
@@ -109,6 +108,7 @@ export const PatientBasicInfo = styled(Box)(({ theme, height, justifyContent }) 
     position: 'relative',
     display: 'flex',
     justifyContent: justifyContent,
+    padding: '10px',
     alignItems: 'center',
     flexWrap: 'wrap',
     cursor: 'pointer',
@@ -130,12 +130,12 @@ export const PatientBasicInfo = styled(Box)(({ theme, height, justifyContent }) 
   },
   '& .lowerPart': {
     display: 'flex',
-    justifyContent: 'space-between',
+    justifyContent: 'flex-start',
     alignItems: 'center',
     flexWrap: 'wrap',
     marginTop: '10px',
-    '& .wrapper': {
-      width: { xs: '5rem', md: '20rem' },
+    '.wrapper': {
+      width: { xs: '10rem', md: '20rem' },
     },
   },
 }));

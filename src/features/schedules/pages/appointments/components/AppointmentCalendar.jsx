@@ -1,4 +1,4 @@
-import { Paper, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Typography } from '@mui/material';
+import { Paper, Skeleton, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
 import React, { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { getDateFormate, toSeconds } from '../../../../../constants/helper';
@@ -7,6 +7,7 @@ import { AppointmentCalendarWrapper } from '../../../styles';
 import AppointmentHeadCard from '../components/AppointmentHeadCard';
 import AppointmentPatientCard from '../components/AppointmentPatientCard';
 import { GetCreateAptStaff } from '../config/AppointmentApi';
+import Fade from '@mui/material/Fade';
 import {
   handleAppointmentData,
   handleAptTimeList,
@@ -234,44 +235,58 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                       !findOne?.start_time &&
                       !findTwo?.start_time;
                     return (
-                      <TableCell
-                        key={`${docItem?.id}_${item}`}
-                        id={`${docItem?.id}_${item}`}
-                        sx={{
-                          position: 'relative',
-                          background: statusCheck ? '#fff' : linerStruc,
-                          cursor: statusCheck ? 'pointer' : 'not-allowed',
-                          border: 'none !important',
-                          borderTop: (t) =>
-                            isBorder ? `1px dotted ${t.palette.gray.light} !important` : 'none !important',
-                          borderRight: (t) => `1px dotted ${t.palette.gray.light} !important`,
-                        }}
-                        onClick={() => {
-                          if (document.getElementById(`${docItem?.id}_${item}`).innerHTML === '') {
-                            if (appointment?.add) {
-                              handleAppointFromCalendar(docItem, statusCheck, item);
-                            } else {
-                              toast.warn("you don't have add appointment access.");
-                            }
-                          }
-                        }}
+                      <Tooltip
+                        title={findOne?.reason || findTwo?.reason}
+                        arrow
+                        TransitionComponent={Fade}
+                        TransitionProps={{ timeout: 600 }}
+                        followCursor
                       >
-                        {aptArrr?.map((aptItem, aptIndex) => {
-                          var timediff = toSeconds(aptItem?.start_time) - toSeconds(item);
-                          var docAppointments = aptArrr?.length;
-                          return (
-                            <AppointmentPatientCard
-                              key={aptItem?.patient_id}
-                              patientAppointment={aptItem}
-                              top={timediff / 60}
-                              left={
-                                aptIndex === 1 ? (docAppointments === 3 ? '66.5' : '51') : aptIndex === 2 ? '33.2' : '0'
+                        <TableCell
+                          key={`${docItem?.id}_${item}`}
+                          id={`${docItem?.id}_${item}`}
+                          sx={{
+                            position: 'relative',
+                            background: statusCheck ? '#fff' : linerStruc,
+                            cursor: statusCheck ? 'pointer' : 'not-allowed',
+                            border: 'none !important',
+                            borderTop: (t) =>
+                              isBorder ? `1px dotted ${t.palette.gray.light} !important` : 'none !important',
+                            borderRight: (t) => `1px dotted ${t.palette.gray.light} !important`,
+                          }}
+                          onClick={() => {
+                            if (document.getElementById(`${docItem?.id}_${item}`).innerHTML === '') {
+                              if (appointment?.add) {
+                                handleAppointFromCalendar(docItem, statusCheck, item);
+                              } else {
+                                toast.warn("you don't have add appointment access.");
                               }
-                              width={100 / docAppointments}
-                            />
-                          );
-                        })}
-                      </TableCell>
+                            }
+                          }}
+                        >
+                          {aptArrr?.map((aptItem, aptIndex) => {
+                            var timediff = toSeconds(aptItem?.start_time) - toSeconds(item);
+                            var docAppointments = aptArrr?.length;
+                            return (
+                              <AppointmentPatientCard
+                                key={aptItem?.patient_id}
+                                patientAppointment={aptItem}
+                                top={timediff / 60}
+                                left={
+                                  aptIndex === 1
+                                    ? docAppointments === 3
+                                      ? '66.5'
+                                      : '51'
+                                    : aptIndex === 2
+                                    ? '33.2'
+                                    : '0'
+                                }
+                                width={100 / docAppointments}
+                              />
+                            );
+                          })}
+                        </TableCell>
+                      </Tooltip>
                     );
                   })}
                 </TableRow>

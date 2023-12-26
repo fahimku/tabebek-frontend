@@ -21,6 +21,7 @@ import TreatmentCard from './TreatmentCard';
 import PatientProgressNoteHistory from './patient-progress-notes-history/PatientProgressNoteHistory';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import AddUpdateTreatmentServices from './treatment-notes-services/AddUpdateTreatmentServices';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -175,9 +176,9 @@ const ClinicalTreatmentForm = ({
 
   return (
     <>
-      <Grid container spacing={2} marginTop>
+      <Grid container spacing={2}>
         <Grid item xs={12} md={7} xl={8}>
-          <Grid container sx={treatmentFormStyle} marginTop={0} spacing={1}>
+          <Grid container sx={treatmentFormStyle} spacing={1}>
             <Grid item xs={12}>
               <TitleWrapper>
                 <HeadTitle>
@@ -220,7 +221,7 @@ const ClinicalTreatmentForm = ({
                   />
                 </Grid>
                 {prevNote?.id && (
-                  <Grid item xs={12} marginBottom={2}>
+                  <Grid item xs={12}>
                     <MuiSubmitBtn
                       text="Copy Previous Note"
                       width="11rem"
@@ -235,13 +236,14 @@ const ClinicalTreatmentForm = ({
             <Grid
               item
               xs={12}
-              paddingRight={1}
               sx={{
                 height: '75vh',
                 overflow: 'scroll',
                 marginBottom: '1rem',
               }}
             >
+              {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
+              <AddUpdateTreatmentServices />
               {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
             </Grid>
           </Grid>

@@ -57,7 +57,7 @@ const ChangePasswordModal = ({ open, close }) => {
           <Grid item xs={12}>
             <MuiTextField
               name="old_password"
-              label="old Password"
+              label="Old Password"
               type={isOldPassword ? "password" : "text"}
               control={control}
               rules={{
@@ -81,7 +81,7 @@ const ChangePasswordModal = ({ open, close }) => {
           <Grid item xs={12}>
             <MuiTextField
               name="new_password"
-              label="new Password"
+              label="New Password"
               type={isPassword ? "password" : "text"}
               control={control}
               rules={{

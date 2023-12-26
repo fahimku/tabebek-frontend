@@ -1,9 +1,10 @@
-import { Box, Divider, List, ListItem, ListItemButton, ListItemText } from '@mui/material';
+import { List, ListItem, ListItemText } from '@mui/material';
 import React from 'react';
 import { useSelector } from 'react-redux';
+import { ListSideBarStyle, ListSimpleStyle } from 'src/features/tabebek-settings/styles';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 
-const InpatientSideList = ({ active, handleClick }) => {
+const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const {
     clinical_vital_signs_module,
@@ -70,24 +71,24 @@ const InpatientSideList = ({ active, handleClick }) => {
         {patientTreatmentList?.map(({ title, to, role }, index) => (
           <span key={index + to}>
             <PermissionsGate access={role}>
-              <ListItem disablePadding>
-                <ListItemButton
-                  selected={to === active ? true : false}
-                  sx={{
-                    backgroundColor: to === active ? '#f2f2f2 !important' : '#fff',
-                    borderLeft: to === active ? '4px solid #786AB8 !important' : '#fff',
-                    padding: '5px',
-                  }}
-                  onClick={() => handleClick(to)}
-                >
-                  <ListItemText primary={title} />
-                </ListItemButton>
-              </ListItem>
-              <Divider
+              <ListItem
+                disablePadding
                 sx={{
-                  borderColor: 'rgb(184 184 184 / 12%)',
+                  paddingBottom: '1px !important',
                 }}
-              />
+              >
+                {isSideBar ? (
+                  <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
+                    {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
+                    <ListItemText primary={title} />
+                  </ListSideBarStyle>
+                ) : (
+                  <ListSimpleStyle selected={to === active} onClick={() => handleClick(to)}>
+                    {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
+                    <ListItemText primary={title} />
+                  </ListSimpleStyle>
+                )}
+              </ListItem>
             </PermissionsGate>
           </span>
         ))}
