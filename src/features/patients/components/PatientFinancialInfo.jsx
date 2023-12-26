@@ -29,7 +29,6 @@ const PatientFinancialInfo = () => {
       business_unit_id: null,
     },
   });
-
   const { patientFinantialInfoList, buInPatientList } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   let debitTotal = 0;
@@ -199,7 +198,7 @@ const PatientFinancialInfo = () => {
       {/* <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
         <MenuItem>somethiing</MenuItem>
       </DropDown> */}
-      <AddUpdateOpeningBalance open={showOpeningPopup} close={() => setShowOpeningPopup(false)} />
+      <AddUpdateOpeningBalance open={showOpeningPopup} close={() => setShowOpeningPopup(false)} fetchList={fetchList} />
 
       {menu && (
         <DropDown ddlist={[]} ddWidth="9rem" control={menu} setcontrol={setMenu}>
@@ -207,13 +206,7 @@ const PatientFinancialInfo = () => {
         </DropDown>
       )}
 
-      {show && (
-        <TransferBalanceModal
-          open={show}
-          close={() => setShow(false)}
-          selectedPatientBalance={patientFinantialInfoList[patientFinantialInfoList?.length - 1]}
-        />
-      )}
+      {show && <TransferBalanceModal open={show} close={() => setShow(false)} fetchList={fetchList} />}
     </>
   );
 };

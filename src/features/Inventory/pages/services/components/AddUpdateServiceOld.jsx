@@ -9,7 +9,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import GoBack from 'src/components/ui/GoBack';
 import { t } from 'i18next';
 
-const AddUpdateService = () => {
+const AddUpdateServiceOld = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -59,4 +59,4 @@ const AddUpdateService = () => {
   );
 };
 
-export default AddUpdateService;
+export default AddUpdateServiceOld;

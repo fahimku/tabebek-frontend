@@ -1,9 +1,8 @@
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -14,7 +13,7 @@ import { PatientOtpBalanceTransfer } from '../../config/PatientApi';
 import { useParams } from 'react-router-dom';
 import { LoadingButton } from '@mui/lab';
 
-const TransferBalanceModal = ({ open, close, selectedPatientBalance }) => {
+const TransferBalanceModal = ({ open, close, fetchList }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch, setError, clearErrors } = useForm({
@@ -23,25 +22,27 @@ const TransferBalanceModal = ({ open, close, selectedPatientBalance }) => {
       to_patient_id: '',
     },
   });
-  const { singlePatientView } = useSelector((state) => state.PatientSlice);
-  // console.log(selectedPatientBalance);
+  const { singlePatientView, patientTransferAmt } = useSelector((state) => state.PatientSlice);
 
   const [patient, setPatient] = useState(null);
-  const [advanceBalance, setAdvanceBalance] = useState(500);
   const [showOtp, setShowOtp] = useState(false);
   const [loading, setLoading] = useState(false);
 
+  // useEffect(() => {
+  //   var isPresent = selectedPatientBalance?.balance?.indexOf('(') > -1;
+  //   if (isPresent)
+  //     setAdvanceBalance(selectedPatientBalance?.balance?.slice(1, selectedPatientBalance?.balance?.length - 1));
+  //   else setAdvanceBalance(0);
+  // }, [selectedPatientBalance]);
+
   const handleAmount = (newValue) => {
-    var remainBalance = 500 - Number(newValue);
-    if (Number(newValue) <= 500) {
-      setAdvanceBalance(remainBalance);
+    if (Number(newValue) <= patientTransferAmt) {
       setValue('amount', newValue);
       clearErrors('amount');
     }
   };
 
   const handleSendOtp = (data) => {
-    console.log(data);
     setLoading(true);
     if (data?.amount > 0) {
       const body = {
@@ -125,7 +126,7 @@ const TransferBalanceModal = ({ open, close, selectedPatientBalance }) => {
                 required: true,
               }}
             >
-              <Box className="balanceBox">{`Out of SAR.${advanceBalance}`}</Box>
+              <Box className="balanceBox">{`Out of SAR.${patientTransferAmt}`}</Box>
             </MuiTextField>
           </Grid>
           <Grid item xs={12} textAlign="right">
@@ -160,6 +161,7 @@ const TransferBalanceModal = ({ open, close, selectedPatientBalance }) => {
           closeParent={close}
           sPatientID={watch('to_patient_id')?.id}
           sAmount={watch('amount')}
+          fetchList={fetchList}
         />
       )}
     </>

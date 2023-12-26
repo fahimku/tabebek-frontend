@@ -1,8 +1,8 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { toast } from "react-toastify";
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
 
 const ServiceSlice = createSlice({
-  name: "services",
+  name: 'services',
   initialState: {
     isServiceClone: null,
     servicetypeList: [],
@@ -24,16 +24,14 @@ const ServiceSlice = createSlice({
     },
     handleSharedServiceStatus: (state, action) => {
       // let arr = [...state.sharedServiceTableList?.data];
-      if (action.payload !== "checkbox") {
+      if (action.payload !== 'checkbox') {
         state.sharedServiceTableList?.data?.map((item, index) => {
           if (item.id === action.payload?.item?.id) {
-            state.sharedServiceTableList.data[index].status =
-              action.payload.value;
+            state.sharedServiceTableList.data[index].status = action.payload.value;
           }
         });
       }
-      if (action.payload !== "allchecked") {
-        
+      if (action.payload !== 'allchecked') {
       } else {
         state.sharedServiceTableList = [];
       }
@@ -52,28 +50,17 @@ const ServiceSlice = createSlice({
     // },
   },
   extraReducers: {
-    ["services/ServiceType/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/ServiceType/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.servicetypeList = data?.data;
       }
     },
-    ["services/BUServiceClassification/fulfilled"]: (
-      state,
-      {
-        payload: {
-          data: { data },
-          status,
-        },
-      }
-    ) => {
+    ['services/BUServiceClassification/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.serviceClassificationList = data;
+        state.serviceClassificationList = data?.data;
       }
     },
-    ["services/BUServiceSubClassification/fulfilled"]: (
+    ['services/BUServiceSubClassification/fulfilled']: (
       state,
       {
         payload: {
@@ -86,7 +73,7 @@ const ServiceSlice = createSlice({
         state.serviceSubClassificationList = data;
       }
     },
-    ["services/BusinessUnitTax/fulfilled"]: (
+    ['services/BusinessUnitTax/fulfilled']: (
       state,
       {
         payload: {
@@ -99,31 +86,22 @@ const ServiceSlice = createSlice({
         state.businessUnitTaxList = data;
       }
     },
-    ["services/GetServices/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/GetServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.servicesList = data;
       }
     },
-    ["services/AddServices/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/AddServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["services/UpdateServices/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/UpdateServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["services/ViewSingleService/fulfilled"]: (
+    ['services/ViewSingleService/fulfilled']: (
       state,
       {
         payload: {
@@ -136,24 +114,18 @@ const ServiceSlice = createSlice({
         state.singleService = data;
       }
     },
-    ["services/DeleteService/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/DeleteService/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["services/RestoreSoftDelete/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/RestoreSoftDelete/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
     // shared services slices
-    ["services/GetSharedOtherBusinessUnit/fulfilled"]: (
+    ['services/GetSharedOtherBusinessUnit/fulfilled']: (
       state,
       {
         payload: {
@@ -166,7 +138,7 @@ const ServiceSlice = createSlice({
         state.sharedOtherBusinessUnitList = data;
       }
     },
-    ["services/SearchSharedServices/fulfilled"]: (
+    ['services/SearchSharedServices/fulfilled']: (
       state,
       {
         payload: {
@@ -179,39 +151,27 @@ const ServiceSlice = createSlice({
         state.sharedServicesList = data;
       }
     },
-    ["services/GetSharedServices/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/GetSharedServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.sharedServicesList = data;
       }
     },
-    ["services/AddSharedServices/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/AddSharedServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
     },
-    ["services/UpdateSharedServices/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/UpdateSharedServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
     },
-    ["services/DeleteSharedServices/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/DeleteSharedServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
     },
-    ["services/ViewSingleSharedService/fulfilled"]: (
+    ['services/ViewSingleSharedService/fulfilled']: (
       state,
       {
         payload: {
@@ -224,23 +184,17 @@ const ServiceSlice = createSlice({
         state.singleShareService = data;
       }
     },
-    ["services/RestoreSharedService/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/RestoreSharedService/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.sharedServicesList = data;
       }
     },
-    ["services/SharedServiceTable/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['services/SharedServiceTable/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.sharedServiceTableList = data;
       }
     },
-    ["services/SharedBUClassification/fulfilled"]: (
+    ['services/SharedBUClassification/fulfilled']: (
       state,
       {
         payload: {
@@ -253,7 +207,7 @@ const ServiceSlice = createSlice({
         state.sharedClassficationList = data;
       }
     },
-    ["services/SharedBUSubClassification/fulfilled"]: (
+    ['services/SharedBUSubClassification/fulfilled']: (
       state,
       {
         payload: {
@@ -269,10 +223,6 @@ const ServiceSlice = createSlice({
   },
 });
 
-export const {
-  handleServiceClone,
-  handleSharedServiceStatus,
-  handleSharedSelectedServices,
-} = ServiceSlice.actions;
+export const { handleServiceClone, handleSharedServiceStatus, handleSharedSelectedServices } = ServiceSlice.actions;
 
 export default ServiceSlice.reducer;

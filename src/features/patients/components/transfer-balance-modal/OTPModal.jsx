@@ -10,7 +10,7 @@ import { PatientOtpBalanceTransfer, PatientVerifyOtpBalanceTransfer } from '../.
 import { useParams } from 'react-router-dom';
 import { LoadingButton } from '@mui/lab';
 
-const OTPModal = ({ open, close, sPatientID, sAmount, closeParent }) => {
+const OTPModal = ({ open, close, sPatientID, sAmount, closeParent, fetchList }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { singlePatientView } = useSelector((state) => state.PatientSlice);
@@ -38,8 +38,8 @@ const OTPModal = ({ open, close, sPatientID, sAmount, closeParent }) => {
       .unwrap()
       .then((data) => {
         setVLoading(false);
-        console.log(data);
         if (data?.data?.success) {
+          fetchList();
           closeParent();
           close();
         }

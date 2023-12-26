@@ -490,3 +490,11 @@ export const StyledDataTable = styled(DataTable)`
     }
   }
 `;
+
+export const tabBox = {
+  borderBottom: 1,
+  borderColor: 'divider',
+  '& .MuiTab-root': {
+    textTransform: 'capitalize',
+  },
+};

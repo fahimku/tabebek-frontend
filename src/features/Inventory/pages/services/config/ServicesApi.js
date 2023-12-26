@@ -23,7 +23,7 @@ export const ServiceType = createAsyncThunk('services/ServiceType', async () => 
 });
 
 export const BUServiceClassification = createAsyncThunk('services/BUServiceClassification', async () => {
-  let result = await AsyncInstance.get(`business_unit_classifications`)
+  let result = await AsyncInstance.get(`inventory-classification`)
     .then((response) => {
       return response;
     })
@@ -60,7 +60,7 @@ export const BusinessUnitTax = createAsyncThunk('services/BusinessUnitTax', asyn
 
 export const GetServices = createAsyncThunk('services/GetServices', async (body) => {
   let result = await apiInstance
-    .post(`service-list`, body)
+    .post(`inventory-services`, body)
     .then((response) => {
       return response;
     })
@@ -73,7 +73,7 @@ export const GetServices = createAsyncThunk('services/GetServices', async (body)
 
 export const AddServices = createAsyncThunk('services/AddServices', async (body) => {
   let result = await apiInstance
-    .post(`add-service`, body)
+    .post(`add-inventory-service`, body)
     .then((response) => {
       return response;
     })
@@ -86,7 +86,7 @@ export const AddServices = createAsyncThunk('services/AddServices', async (body)
 
 export const UpdateServices = createAsyncThunk('services/UpdateServices', async (body) => {
   let result = await apiInstance
-    .post(`update-service/${body.id}`, body.data)
+    .post(`update-inventory-service/${body.id}`, body.data)
     .then((response) => {
       return response;
     })
@@ -99,7 +99,7 @@ export const UpdateServices = createAsyncThunk('services/UpdateServices', async 
 
 export const ViewSingleService = createAsyncThunk('services/ViewSingleService', async (id) => {
   let result = await apiInstance
-    .get(`view-service/${id}`)
+    .get(`view-inventory-service/${id}`)
     .then((response) => {
       return response;
     })
@@ -112,7 +112,7 @@ export const ViewSingleService = createAsyncThunk('services/ViewSingleService', 
 
 export const DeleteService = createAsyncThunk('services/DeleteService', async (body) => {
   let result = await apiInstance
-    .get(`delete-service/${body.actionId}/${body.type}`)
+    .get(`delete-inventory-service/${body.actionId}/${body.type}`)
     .then((response) => {
       return response;
     })

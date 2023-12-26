@@ -42,7 +42,7 @@ import ReminderProfile from '../features/comapny-profile/components/ReminderProf
 // inventory import
 import InventoryDashboard from '../pages/InventoryDashboard';
 import ServicesMain from '../features/Inventory/pages/services/ServicesMain';
-import AddUpdateService from '../features/Inventory/pages/services/components/AddUpdateService';
+import AddUpdateService from 'src/features/Inventory/pages/services/add-update-services/AddUpdateService';
 import SharedServices from '../features/Inventory/pages/services/components/SharedServices';
 import AddUpdateSharedService from '../features/Inventory/pages/services/components/AddUpdateSharedService';
 import { useDispatch, useSelector } from 'react-redux';
@@ -348,8 +348,8 @@ const MainRoutes = () => {
           <Route path="services" element={<InventoryDashboard />} />
           <Route path="services" element={<ServicesOutlet />}>
             <Route path="list" element={<ServicesMain />} />
-            <Route path="list/create" element={<AddUpdateService />} />
-            <Route path="list/update/:id" element={<AddUpdateService />} />
+            <Route path="create" element={<AddUpdateService />} />
+            <Route path="update/:id" element={<AddUpdateService />} />
             <Route path="list/shared-list" element={<SharedServices />} />
             <Route path="list/shared-list/create" element={<AddUpdateSharedService />} />
             <Route path="list/shared-list/update/:id" element={<AddUpdateSharedService />} />
