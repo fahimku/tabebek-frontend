@@ -4,6 +4,6 @@
     "module": "commonjs",
     "baseUrl": "."
   },
-  "include": ["src/**/*", "src/features/Inventory/pages/product/Components/Tables/.jsx"],
+  "include": ["src/**/*"],
   "exclude": ["node_modules"]
 }
