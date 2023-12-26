@@ -48,7 +48,7 @@ const SignIn = () => {
       .unwrap()
       .then(({ data }) => {
         accessToken = data?.data?.accessToken;
-        console.log(data);
+        // console.log(data);
         if (data?.success) {
           navigate('/dashboard');
           dispatch(GetLogedinBusinessUnits(data?.data?.id))

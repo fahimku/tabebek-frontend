@@ -187,6 +187,9 @@ import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOf
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
 import SpecialityMain from 'src/features/specialities';
 import AddUpdateSpeciality from 'src/features/specialities/add-update-speciality/AddUpdateSpeciality';
+import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
+import ClassificationMain from 'src/features/Classifications';
+import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -320,6 +323,26 @@ const MainRoutes = () => {
           <Route path="reminder-profile" element={<ReminderProfile />} />
         </Route>
 
+        {/* @services classifications */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.services} />}>
+          <Route path="classifications" element={<ClassificationMain />} />
+          <Route path="classifications" element={<ClassificationOutlet />}>
+            <Route path="list" element={<ClassificationMain />} />
+            <Route path="create" element={<AddUpdateClassification />} />
+            <Route path="update/:id" element={<AddUpdateClassification />} />
+          </Route>
+        </Route>
+
+        {/* @services speciality */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.services} />}>
+          <Route path="speciality" element={<SpecialityMain />} />
+          <Route path="speciality" element={<SpecialityOutlet />}>
+            <Route path="list" element={<SpecialityMain />} />
+            <Route path="create" element={<AddUpdateSpeciality />} />
+            <Route path="update/:id" element={<AddUpdateSpeciality />} />
+          </Route>
+        </Route>
+
         {/* @services */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.services} />}>
           <Route path="services" element={<InventoryDashboard />} />
@@ -330,17 +353,6 @@ const MainRoutes = () => {
             <Route path="list/shared-list" element={<SharedServices />} />
             <Route path="list/shared-list/create" element={<AddUpdateSharedService />} />
             <Route path="list/shared-list/update/:id" element={<AddUpdateSharedService />} />
-
-            {/* @services classifications */}
-            <Route path="classifications" element={<PackagesOutlet />}>
-              <Route path="list" element={<PackagesMain />} />
-            </Route>
-            {/* @services speciality */}
-            <Route path="speciality" element={<SpecialityOutlet />}>
-              <Route path="list" element={<SpecialityMain />} />
-              <Route path="create" element={<AddUpdateSpeciality />} />
-              <Route path="update/:id" element={<AddUpdateSpeciality />} />
-            </Route>
 
             {/* @packages */}
             <Route path="packages" element={<PackagesOutlet />}>

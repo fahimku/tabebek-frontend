@@ -29,7 +29,7 @@ const AddUpdateSpeciality = () => {
         <Grid container spacing={2} >
           <Grid item xs={12}>
             <TitleWrapper>
-              <GoBack to="/services/speciality" />
+              <GoBack to="/speciality" />
               <HeadTitle>{t('Specialities')}</HeadTitle>
             </TitleWrapper>
           </Grid>
