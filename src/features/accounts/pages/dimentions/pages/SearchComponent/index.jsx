@@ -27,8 +27,8 @@ const SearchInput = ({ data, onSearch, sx, setExpandedRows, placeholder }) => {
     items.forEach((item) => {
       // Check if the item matches the search term
       if (
-        item.name.toLowerCase().includes(term.toLowerCase()) ||
-        item.code.toLowerCase().includes(term.toLowerCase())
+        item.name.toString().toLowerCase().includes(term.toLowerCase()) ||
+        item.code.toString().toLowerCase().includes(term.toLowerCase())
       ) {
         results.push(item);
       }

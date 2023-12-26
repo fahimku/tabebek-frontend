@@ -24,7 +24,7 @@ export const businessUnitTaxList = createAsyncThunk(
 export const categoriesList = createAsyncThunk(
   'inventory/categoriesList',
   async () =>
-    await AsyncInstance.get(`inventory-category-list`)
+    await AsyncInstance.get(`child-inventory-category`)
       .then((response) => response)
       .catch((error) => error.response)
 );
