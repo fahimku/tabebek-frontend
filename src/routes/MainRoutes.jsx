@@ -184,6 +184,9 @@ import AddEditProduct from 'src/features/Inventory/pages/product/AddEditProduct/
 import InventoryProductMain from 'src/features/Inventory/pages/product/';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
+import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
+import SpecialityMain from 'src/features/specialities';
+import AddUpdateSpeciality from 'src/features/specialities/add-update-speciality/AddUpdateSpeciality';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -327,6 +330,18 @@ const MainRoutes = () => {
             <Route path="list/shared-list" element={<SharedServices />} />
             <Route path="list/shared-list/create" element={<AddUpdateSharedService />} />
             <Route path="list/shared-list/update/:id" element={<AddUpdateSharedService />} />
+
+            {/* @services classifications */}
+            <Route path="classifications" element={<PackagesOutlet />}>
+              <Route path="list" element={<PackagesMain />} />
+            </Route>
+            {/* @services speciality */}
+            <Route path="speciality" element={<SpecialityOutlet />}>
+              <Route path="list" element={<SpecialityMain />} />
+              <Route path="create" element={<AddUpdateSpeciality />} />
+              <Route path="update/:id" element={<AddUpdateSpeciality />} />
+            </Route>
+
             {/* @packages */}
             <Route path="packages" element={<PackagesOutlet />}>
               <Route path="list" element={<PackagesMain />} />
