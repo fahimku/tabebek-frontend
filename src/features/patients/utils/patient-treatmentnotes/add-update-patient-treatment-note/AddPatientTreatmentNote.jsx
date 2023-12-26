@@ -60,9 +60,10 @@ const AddPatientTreatmentNote = ({ index, sectionCard, sectionContent, setSectio
 
 export default AddPatientTreatmentNote;
 
-const sectionAccStyle = {
-  marginBottom: '.5rem',
+export const sectionAccStyle = {
   backgroundColor: 'white',
+  width: '99%',
+  margin: '.5rem auto !important',
   borderRadius: '5px',
   '.summaryStyle': {
     fontSize: { xs: '12px', lg: '16px' },

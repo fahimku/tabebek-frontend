@@ -83,6 +83,7 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
     setIsEdit(true);
     dispatch(
       handleUpdateDocBreakTime({
+        check: 'edit',
         breakObj: row,
       })
     );

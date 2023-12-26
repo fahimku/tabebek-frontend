@@ -15,8 +15,8 @@ import { useSelector } from 'react-redux';
 import AddIcon from '@mui/icons-material/Add';
 import { toast } from 'react-toastify';
 import { getDateFormate, getToday } from 'src/constants/helper';
-import { handleDocBreakTimeList } from '../config/DocBreakTimeSlice';
-import { AddDocBreakTime } from '../config/DocBreakTimeApi';
+import { handleDocBreakTimeList, handleUpdateDocBreakTime } from '../config/DocBreakTimeSlice';
+import { AddDocBreakTime, UpdateBreakTime } from '../config/DocBreakTimeApi';
 
 const AddUpdateBreakTime = ({ setIsEdit }) => {
   const dispatch = useDispatch();
@@ -41,32 +41,75 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     },
   });
 
-  console.log(docBreakTimeObj);
+  // console.log(selectedBreakTime);
 
   const [spList, setSpList] = useState([]);
   const [subSpList, setSubSpList] = useState([]);
   const [docList, setDocList] = useState([]);
 
   useEffect(() => {
-    const body = {
-      user_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id,
-    };
-    dispatch(GetClassSpeciality(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setSpList(data?.data);
-          var findSpObj = data?.data?.find((i) => i?.id === docBreakTimeObj?.speciality_information?.id);
-          setSubSpList(findSpObj?.sub_specialities);
-          var findSubSpObj = findSpObj?.sub_specialities?.find(
-            (i) => i?.id === docBreakTimeObj?.sub_speciality_information?.id
-          );
-          setValue('speciality_id', findSubSpObj);
-          handleSubSpChange(findSubSpObj);
-          setValue('staff_id', docBreakTimeObj?.user_information);
-        }
-      });
+    if (docBreakTimeObj?.id) {
+      const body = {
+        user_id: userData?.id,
+        business_unit_id: userData?.default_login_business_unit_id,
+      };
+      dispatch(GetClassSpeciality(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            // speciality list and input
+            setSpList(data?.data);
+            var findSpObj = data?.data?.find((i) => i?.id === docBreakTimeObj?.speciality_information?.id);
+            setValue('speciality_id', findSpObj);
+            // sub speciality list and input
+            setSubSpList(findSpObj?.sub_specialities);
+            var findSubSpObj = findSpObj?.sub_specialities?.find(
+              (i) => i?.id === docBreakTimeObj?.sub_speciality_information?.id
+            );
+            setValue('sub_speciality_id', findSubSpObj);
+            // staff input
+            const body = {
+              sub_speciality_id: findSubSpObj?.id,
+              appointment_date: getDateFormate(getToday()),
+            };
+            dispatch(GetClassDocs(body))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  var findDocObj = data?.data?.find((i) => i?.id === docBreakTimeObj?.user_information?.id);
+                  setDocList(data?.data);
+                  setValue('staff_id', findDocObj);
+                  // break time list
+                  dispatch(
+                    handleDocBreakTimeList({
+                      check: 'timeList',
+                      doctor: findDocObj,
+                    })
+                  );
+                }
+              });
+
+            docBreakTimeObj?.break_time?.map((bItem) => {
+              dispatch(
+                handleDocBreakTimeList({
+                  check: 'add',
+                  obj: {
+                    ...bItem,
+                    start_time: {
+                      time: bItem?.start_time?.slice(0, 5),
+                      status: false,
+                    },
+                    end_time: {
+                      time: bItem?.end_time?.slice(0, 5),
+                      status: false,
+                    },
+                  },
+                })
+              );
+            });
+          }
+        });
+    }
   }, []);
 
   const handleSpChange = (newValue) => {
@@ -117,7 +160,10 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   };
 
   const handleAddMore = () => {
-    if (!watch('staff_id')?.id) setError('staff_id', true);
+    const lastOne = selectedBreakTime[selectedBreakTime?.length - 1];
+    if (lastOne && (!lastOne?.start_time || !lastOne?.end_time || !lastOne?.reason))
+      toast.warn('Please fill previous first.');
+    else if (!watch('staff_id')?.id) setError('staff_id', true);
     else {
       dispatch(
         handleDocBreakTimeList({
@@ -146,27 +192,41 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       reason: i?.reason,
     }));
     const body = {
-      user_id: data?.staff_id?.id,
-      speciality_id: data?.speciality_id?.id,
-      sub_speciality_id: data?.sub_speciality_id?.id,
-      break_date: getDateFormate(getToday()),
-      break_time: arr,
+      id: docBreakTimeObj?.id,
+      obj: {
+        user_id: data?.staff_id?.id,
+        speciality_id: data?.speciality_id?.id,
+        sub_speciality_id: data?.sub_speciality_id?.id,
+        break_date: getDateFormate(getToday()),
+        break_time: arr,
+      },
     };
     // console.log({ body, data, selectedBreakTime });
 
-    dispatch(AddDocBreakTime(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          handleReset();
-        }
-      });
+    if (docBreakTimeObj?.id) {
+      dispatch(UpdateBreakTime(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            handleReset();
+          }
+        });
+    } else {
+      dispatch(AddDocBreakTime(body?.obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            handleReset();
+          }
+        });
+    }
   };
 
   const handleReset = () => {
     reset();
     dispatch(handleDocBreakTimeList());
     setIsEdit(false);
+    dispatch(handleUpdateDocBreakTime());
   };
 
   return (
@@ -185,7 +245,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
               <Typography component="span" sx={backIconStyle} onClick={() => handleGoBack()}>
                 {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
               </Typography>
-              Add Break Time
+              {docBreakTimeObj?.id ? 'Update Break Time' : 'Add Break Time'}
             </HeadTitle>
           </TitleWrapper>
         </Grid>

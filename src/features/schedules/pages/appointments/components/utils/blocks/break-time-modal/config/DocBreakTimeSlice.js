@@ -12,13 +12,15 @@ const handleTimeList = (docObj) => {
     var t1Time = toHoursAndMinutes(t1);
     var newObj = {
       time: t1Time?.slice(0, 5),
-      status: true,
+      status: false,
     };
 
     if (docObj?.roster?.available_status) {
       docObj?.break_time?.map((breakTime) => {
         if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
           newObj.status = false;
+        } else {
+          newObj.status = true;
         }
       });
     } else {
@@ -72,7 +74,11 @@ const DocBreakTimeSlice = createSlice({
       }
     },
     handleUpdateDocBreakTime: (state, { payload }) => {
-      state.docBreakTimeObj = payload?.breakObj;
+      if (payload?.check === 'edit') {
+        state.docBreakTimeObj = payload?.breakObj;
+      } else {
+        state.docBreakTimeObj = {};
+      }
     },
   },
   extraReducers: {

@@ -1,18 +1,47 @@
 import { Box, IconButton } from '@mui/material';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
 import { handleDocBreakTimeList } from '../config/DocBreakTimeSlice';
+import { toSeconds } from 'src/constants/helper';
+
+const listFunc = (lastOne, list, check) => {
+  var timeList = [];
+  if (!lastOne) return list;
+  else if (list?.length !== 0) {
+    list?.map((bItem) => {
+      var newObj = {
+        time: bItem?.time,
+        status: bItem?.status,
+      };
+      if (toSeconds(`${lastOne}:00`) <= toSeconds(`${bItem?.time}:00`) && check === 'open') {
+        newObj.status = bItem?.status;
+      } else if (toSeconds(`${lastOne}:00`) >= toSeconds(`${bItem?.time}:00`) && check === 'inner') {
+        newObj.status = bItem?.status;
+      } else {
+        newObj.status = true;
+      }
+      timeList.push(newObj);
+    });
+    return timeList;
+  }
+};
 
 const BreakStartTime = ({ row, index }) => {
   const dispatch = useDispatch();
-  const { breakTimeTableList } = useSelector((state) => state?.DocBreakTimeSlice);
+  const { breakTimeTableList, selectedBreakTime } = useSelector((state) => state?.DocBreakTimeSlice);
+
   const [search, setSearch] = useState('');
+  const [timeList, setTimeList] = useState([]);
+
+  const lastOne = selectedBreakTime[index - 1];
+  useEffect(() => {
+    setTimeList(listFunc(lastOne?.end_time?.time, breakTimeTableList, 'open'));
+  }, [selectedBreakTime]);
 
   const handleStartTime = (newValue) => {
     dispatch(
@@ -28,14 +57,19 @@ const BreakStartTime = ({ row, index }) => {
       <MuiAutoComplete
         label=""
         disableClearable={true}
-        list={breakTimeTableList || []}
-        //   disabled={!watch('sub_speciality_id')}
+        list={timeList || []}
+        getOptionDisabled={(option) => option.status}
         isOptionEqualToValue={(option, value) => option.time === value.time}
         getOptionLabel={(option) => option?.time || ''}
         inputValue={search}
         onInputChange={(newValue) => setSearch(newValue)}
         value={row?.start_time}
         changehandler={(newValue) => handleStartTime(newValue)}
+        onOpen={() => {
+          if (row?.end_time?.time) {
+            setTimeList(listFunc(row?.end_time?.time, breakTimeTableList, 'inner'));
+          }
+        }}
       />
     </Box>
   );
@@ -45,6 +79,22 @@ const BreakEndTime = ({ row, index }) => {
   const dispatch = useDispatch();
   const { breakTimeTableList } = useSelector((state) => state?.DocBreakTimeSlice);
   const [search, setSearch] = useState('');
+
+  var timeList = [];
+  if (breakTimeTableList?.length !== 0) {
+    breakTimeTableList?.map((bItem) => {
+      var newObj = {
+        time: bItem?.time,
+        status: bItem?.status,
+      };
+      if (toSeconds(`${row?.start_time?.time}:00`) <= toSeconds(`${bItem?.time}:00`)) {
+        newObj.status = false;
+      } else {
+        newObj.status = true;
+      }
+      timeList.push(newObj);
+    });
+  }
 
   const handleEndTime = (newValue) => {
     dispatch(
@@ -60,8 +110,8 @@ const BreakEndTime = ({ row, index }) => {
       <MuiAutoComplete
         label=""
         disableClearable={true}
-        list={breakTimeTableList || []}
-        //   disabled={!watch('sub_speciality_id')}
+        list={timeList || []}
+        getOptionDisabled={(option) => option.status}
         isOptionEqualToValue={(option, value) => option.time === value.time}
         getOptionLabel={(option) => option?.time || ''}
         inputValue={search}

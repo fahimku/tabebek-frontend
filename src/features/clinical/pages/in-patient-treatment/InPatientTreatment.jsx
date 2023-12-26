@@ -24,6 +24,7 @@ import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatment
 import InPatientDrawer from './InPatientDrawer';
 import InpatientSideList from './InpatientSideList';
 import SoapForms from './components/SoapForms';
+import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -92,6 +93,14 @@ const InPatientTreatment = () => {
 
   const handleSave = (status) => {
     var vitalArr = [];
+    var newArr = [];
+    selectedServicesPackages?.map((item) => {
+      newArr.push({
+        ...item,
+        service_type: item?.service_type_information?.title || item?.type,
+        classification: item?.classification_information?.name || item?.classification,
+      });
+    });
 
     const isEmpty = Object.values(vital_sign).some((x) => x !== null && x !== '');
     if (isEmpty) {
@@ -145,7 +154,7 @@ const InPatientTreatment = () => {
       });
     }
 
-    console.log({ tempArr, singleTreatmentNoteObj, treatmentNotesList, selectedTemplate });
+    // console.log({ tempArr, singleTreatmentNoteObj, treatmentNotesList, selectedTemplate });
 
     const past_medical_history =
       medicalHistory?.past_medical_history !== null
@@ -228,7 +237,7 @@ const InPatientTreatment = () => {
       present_illness,
       provisional_diagnosis,
       final_diagnosis,
-      cash_billing: selectedServicesPackages,
+      cash_billing: newArr,
       template_note: tempArr || [],
     };
 
@@ -310,7 +319,7 @@ const InPatientTreatment = () => {
                 }}
               >
                 <InPatientDrawer patientTreatmentList={patientTreatmentList}>
-                  <InpatientSideList active={active} handleClick={handleClick} />
+                  <InpatientSideList active={active} handleClick={handleClick} isSideBar={true} />
                 </InPatientDrawer>
               </Box>
             </HeadTitle>
@@ -340,18 +349,16 @@ const InPatientTreatment = () => {
           item
           xs={12}
           md={3}
-          lg={2}
-          xl={2}
           sx={{
             display: { xs: 'none', lg: 'block' },
           }}
         >
-          <Box sx={ListWrapper}>
-            <InpatientSideList active={active} handleClick={handleClick} />
+          <Box sx={reportTableWrapper}>
+            <InpatientSideList active={active} handleClick={handleClick} isSideBar={false} />
           </Box>
         </Grid>
-        <Grid item xs={12} lg={10} xl={10}>
-          <Box sx={ListDisplay}>
+        <Grid item xs={12} lg={9}>
+          <Box sx={reportTableWrapper}>
             {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
             {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
             {active === 'history-and-examination' && <HistoryAndExamination setIsDraft={setIsDraft} />}
@@ -400,32 +407,6 @@ const list = [
     to: '#',
   },
 ];
-
-const ListWrapper = {
-  height: { xs: 'auto', md: '80vh' },
-  overflow: 'scroll',
-  width: '100%',
-  borderRadius: '5px',
-  bgcolor: '#fff !important',
-  margin: 'auto',
-  boxShadow:
-    'rgba(95, 116, 141, 0.03) 0px 2px 1px -1px, rgba(95, 116, 141, 0.04) 0px 1px 1px 0px, rgba(95, 116, 141, 0.08) 0px 1px 3px 0px',
-  '& .MuiListItemText-root': {
-    margin: '0 !important',
-  },
-};
-
-const ListDisplay = {
-  width: '100%',
-  borderRadius: '5px',
-  bgcolor: '#fff !important',
-  margin: 'auto',
-  padding: '12px',
-  boxShadow:
-    'rgba(95, 116, 141, 0.03) 0px 2px 1px -1px, rgba(95, 116, 141, 0.04) 0px 1px 1px 0px, rgba(95, 116, 141, 0.08) 0px 1px 3px 0px',
-  height: { xs: 'auto', md: '80vh' },
-  overflow: 'scroll',
-};
 
 {
   /* {active === 'history' && <History />} */

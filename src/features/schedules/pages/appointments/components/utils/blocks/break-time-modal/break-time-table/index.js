@@ -6,14 +6,14 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { handleDocBreakTimeList } from '../config/DocBreakTimeSlice';
+import { handleDocBreakTimeList, handleUpdateDocBreakTime } from '../config/DocBreakTimeSlice';
 import { GetDocBreakTime } from '../config/DocBreakTimeApi';
 
 const BreakTimeListing = ({ setIsEdit }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { docBreakTimeList } = useSelector((state) => state.DocBreakTimeSlice);
-  console.log(docBreakTimeList);
+  // console.log(docBreakTimeList);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -66,6 +66,7 @@ const BreakTimeListing = ({ setIsEdit }) => {
 
   const handleNewBreakTime = () => {
     dispatch(handleDocBreakTimeList());
+    dispatch(handleUpdateDocBreakTime());
     setIsEdit(true);
   };
   return (

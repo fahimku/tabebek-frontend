@@ -45,6 +45,7 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
       id: SingleAptClinicObj?.id,
       bill_type: SingleAptClinicObj?.patient_type,
     },
+    practitioner_id: '',
     service_type_id: {},
     sub_specialty_id: {},
   };
@@ -126,7 +127,7 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
             /> */}
           </Box>
         ) : (
-          <NoData value={t('services')} />
+          <NoData value={t('packages')} />
         )}
       </>
     );
