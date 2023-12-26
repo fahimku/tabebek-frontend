@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TextField, Typography, Grid, Modal, Box, Button, TablePagination } from '@mui/material';
+import { TextField, Typography, Grid, Modal, Box, Button, TablePagination, IconButton } from '@mui/material';
 import {
   cancelIconStyle,
   customInput,
@@ -32,6 +32,7 @@ import { useParams } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import NoData from '../../../../components/ui/NoData';
 import MuiModal from '../../../../components/ui/MuiModal';
+import MuiDialog from 'src/components/form/MuiDialog';
 
 const AddSubClassificationModal = ({ open, close, parent_id }) => {
   const dispatch = useDispatch();
@@ -131,117 +132,111 @@ const AddSubClassificationModal = ({ open, close, parent_id }) => {
   };
 
   return (
-    <Modal open={open} aria-labelledby="modal-modal-title" aria-describedby="modal-modal-description">
-      <Box sx={modalMain}>
-        <CancelIcon sx={cancelIconStyle} onClick={() => close()} />
-        <Grid
-          container
-          spacing={5}
-          sx={{
-            marginBottom: '3rem',
-          }}
-        >
-          <Grid item xs={12}>
-            <Typography variant="h5" sx={title}>
-              Add Sub-Classifications
-            </Typography>
-          </Grid>
-          <Grid item xs={12} lg={6}>
-            <TextField
-              fullWidth
-              focused
-              sx={customInput}
-              label="Sub Clasification"
-              variant="outlined"
-              size="small"
-              value={subclassificationName}
-              onChange={(e) => setSubclassificationName(e.target.value)}
-            />
-          </Grid>
-          <Grid item xs={12} lg={6}>
-            <Button
-              variant="contained"
-              sx={{
-                fontSize: '12px',
-                marginRight: { xs: '0', md: '1rem' },
-                marginBottom: { xs: '1rem', md: '0' },
-                height: '40px',
-                width: { xs: '100%', md: '8rem' },
-              }}
-              onClick={handleClassification}
-            >
-              {updateItem ? 'UPDATE' : 'SAVE'}
-            </Button>
-            <Button
-              variant="contained"
-              sx={{
-                fontSize: '12px',
-                height: '40px',
-                width: { xs: '100%', md: '8rem' },
-                backgroundColor: '#FF706F',
-              }}
-              endIcon={<FlipCameraAndroidIcon />}
-              onClick={() => {
-                setSubclassificationName('');
-                setUpdateItem('');
-              }}
-            >
-              Reset
-            </Button>
-          </Grid>
+    <MuiDialog open={open} close={close} title="Add Sub-Classifications" size="md">
+      <Grid container spacing={2} marginTop>
+        <Grid item xs={12} lg={6}>
+          <TextField
+            fullWidth
+            focused
+            sx={customInput}
+            label="Sub Clasification"
+            variant="outlined"
+            size="small"
+            value={subclassificationName}
+            onChange={(e) => setSubclassificationName(e.target.value)}
+          />
         </Grid>
-        {subClassificationsList?.total_rows !== 0 ? (
-          <>
-            <TableContainer sx={customTable} component={Paper}>
-              <Table aria-label="simple table">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Sub Classification</TableCell>
-                    <TableCell align="center">Action</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {subClassificationsList?.data?.map((item) => (
-                    <TableRow key={item.id}>
-                      <TableCell>{item.name}</TableCell>
-                      <TableCell>
-                        <BorderColorIcon
-                          sx={iconStyle}
-                          onClick={() => {
-                            setUpdateItem(item);
-                            setSubclassificationName(item.name);
-                          }}
-                        />
-                        <DeleteIcon
-                          sx={iconStyle}
-                          onClick={() => {
-                            setActionId(item.id);
-                            setOpenDelete(true);
-                          }}
-                        />
-                      </TableCell>
+        <Grid item xs={12} lg={6}>
+          <Button
+            variant="contained"
+            sx={{
+              fontSize: '12px',
+              marginRight: { xs: '0', md: '1rem' },
+              marginBottom: { xs: '1rem', md: '0' },
+              height: '40px',
+              width: { xs: '100%', md: '8rem' },
+            }}
+            onClick={handleClassification}
+          >
+            {updateItem ? 'UPDATE' : 'SAVE'}
+          </Button>
+          <Button
+            variant="outlined"
+            sx={{
+              fontSize: '12px',
+              height: '40px',
+              width: { xs: '100%', md: '8rem' },
+              // backgroundColor: '#FF706F',
+            }}
+            endIcon={<FlipCameraAndroidIcon />}
+            onClick={() => {
+              setSubclassificationName('');
+              setUpdateItem('');
+            }}
+          >
+            Reset
+          </Button>
+        </Grid>
+        <Grid item xs={12}>
+          {subClassificationsList?.total_rows !== 0 ? (
+            <>
+              <TableContainer sx={customTable} component={Paper}>
+                <Table aria-label="simple table">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Sub Classification</TableCell>
+                      <TableCell align="center">Action</TableCell>
                     </TableRow>
-                  ))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-            <TablePagination
-              component="div"
-              sx={paginationStyle}
-              rowsPerPageOptions={[10, 25, 50, 100]}
-              count={subClassificationsList?.total_rows}
-              page={page}
-              onPageChange={handleChangePage}
-              rowsPerPage={rowsPerPage}
-              onRowsPerPageChange={handleChangeRowsPerPage}
-            />
-          </>
-        ) : (
-          <NoData value="Classification" />
-        )}
-        <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}></MuiModal>
-      </Box>
-    </Modal>
+                  </TableHead>
+                  <TableBody>
+                    {subClassificationsList?.data?.map((item) => (
+                      <TableRow hover key={item.id}>
+                        <TableCell>{item.name}</TableCell>
+                        <TableCell
+                          sx={{
+                            textAlign: 'center',
+                          }}
+                        >
+                          <IconButton
+                            onClick={() => {
+                              setUpdateItem(item);
+                              setSubclassificationName(item.name);
+                            }}
+                          >
+                            <BorderColorIcon />
+                          </IconButton>
+                          <IconButton
+                            onClick={() => {
+                              setActionId(item.id);
+                              setOpenDelete(true);
+                            }}
+                          >
+                            <DeleteIcon />
+                          </IconButton>
+                        </TableCell>
+                      </TableRow>
+                    ))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+              <TablePagination
+                component="div"
+                sx={paginationStyle}
+                rowsPerPageOptions={[10, 25, 50, 100]}
+                count={subClassificationsList?.total_rows}
+                page={page}
+                onPageChange={handleChangePage}
+                rowsPerPage={rowsPerPage}
+                onRowsPerPageChange={handleChangeRowsPerPage}
+              />
+            </>
+          ) : (
+            <NoData value="Classification" />
+          )}
+        </Grid>
+      </Grid>
+      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}></MuiModal>
+    </MuiDialog>
   );
 };
 

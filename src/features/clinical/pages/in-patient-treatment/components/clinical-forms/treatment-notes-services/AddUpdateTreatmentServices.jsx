@@ -34,7 +34,7 @@ const AddUpdateTreatmentServices = ({ open, close }) => {
       staff_id: '',
     },
   });
-  console.log(SingleAptClinicObj);
+  //   console.log(SingleAptClinicObj);
 
   const [isExpand, setIsExpand] = useState(true);
   const [show, setShow] = useState(false);
