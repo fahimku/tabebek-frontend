@@ -1,97 +1,310 @@
-import React from 'react';
-import { useForm } from 'react-hook-form';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { Box, Grid } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
+import {
+  Box,
+  Grid,
+  IconButton,
+  Typography,
+  Paper,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+} from '@mui/material';
 import { t } from 'i18next';
-import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { toast } from 'react-toastify';
 import GoBack from 'src/components/ui/GoBack';
-import { useParams } from 'react-router-dom';
-import MuiTextField from 'src/components/form/MuiTextField';
-import SubClassificationTable from './SubClassificationTable';
+import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
+import Button from '@mui/material/Button';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { accountTableStyle } from 'src/features/accounts/styles';
+import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import MuiModal from 'src/components/ui/MuiModal';
+import { useDispatch } from 'react-redux';
+import { AddClassification, GetClassifications } from '../config/ClassificationApi';
+import MuiDialog from 'src/components/form/MuiDialog';
 
-const AddUpdateClassification = () => {
-  const { id } = useParams();
-  const { handleSubmit, control, setValue, watch } = useForm({
-    defaultValues: {
-      name: null,
-      other_name: '',
+const validationSchema = Yup.object().shape({
+  name: Yup.string().required(t('Name is required')),
+  other_name: Yup.string().required(t('Other Name is required')),
+  sub_classification: Yup.array().of(
+    Yup.object().shape({
+      name: Yup.string().required(t('Sub Name is required')),
+      other_name: Yup.string().required(t('Sub Other Name is required')),
+    })
+  ),
+});
+
+const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) => {
+  const [actionIndex, setActionIndex] = useState(null);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+
+  const dispatch = useDispatch();
+
+  const initialValues = {
+    name: '',
+    other_name: '',
+    sub_classification: [{ name: '', other_name: '' }],
+  };
+
+  const hasDuplicates = (array) => {
+    return new Set(array).size !== array.length;
+  };
+
+  const formik = useFormik({
+    initialValues,
+    validationSchema,
+    onSubmit: (values) => {
+      const subNames =
+        values?.sub_classification &&
+        values?.sub_classification?.length > 0 &&
+        values.sub_classification.map((item) => item.name);
+      const subOtherNames =
+        values?.sub_classification &&
+        values?.sub_classification?.length > 0 &&
+        values?.sub_classification?.map((item) => item.other_name);
+
+      const hasDuplicateName = hasDuplicates(subNames);
+      const hasDuplicateOtherName = hasDuplicates(subOtherNames);
+
+      if (hasDuplicateName || hasDuplicateOtherName) {
+        return toast.error('Duplicate values found in Sub Classification array.');
+      }
+
+      dispatch(AddClassification(values)).then(({ payload: { status } }) => {
+        if (status) {
+          setShow(!show);
+          setMode('');
+          // dispatch(editSingleCategory(null));
+          formik.resetForm();
+          dispatch(GetClassifications());
+        }
+      });
     },
   });
 
+  const handleAddSubClassification = () => {
+    const sub_classification = formik.values.sub_classification;
 
-  const handleAddSubClassification =()=>{
+    // Check if any existing subClassification has at least one empty field
+    const hasEmptyField =
+      sub_classification &&
+      sub_classification.length > 0 &&
+      sub_classification.some((sub) => {
+        return !sub.name || !sub.other_name;
+      });
 
-  }
+    if (hasEmptyField) {
+      // show a message
+      toast.warning('Please fill all Sub Classification.');
+    } else {
+      // Add a new subClassification
+      formik.setFieldValue('sub_classification', [...sub_classification, { name: '', other_name: '' }]);
+    }
+  };
+
+  const handleRemoveRow = (index) => {
+    if (!formik.values.sub_classification[index].name && !formik.values.sub_classification[index].other_name) {
+      const updatedRows = [...formik.values.sub_classification];
+
+      if (updatedRows.length === 1) {
+        formik.setFieldValue('sub_classification', []);
+      } else {
+        updatedRows.splice(index, 1);
+        formik.setFieldValue('sub_classification', updatedRows);
+      }
+    } else {
+      setActionIndex(index);
+      setOpenDelete(true);
+    }
+  };
+
+  useEffect(() => {
+    if (isConfirm) {
+      const updatedRows = [...formik.values.sub_classification];
+
+      if (updatedRows.length === 1) {
+        formik.setFieldValue('sub_classification', []);
+      } else {
+        updatedRows.splice(actionIndex, 1);
+        formik.setFieldValue('sub_classification', updatedRows);
+      }
+
+      // Reset state variables
+      setIsConfirm(false);
+      setOpenDelete(false);
+      setActionIndex(null);
+    }
+  }, [isConfirm]);
 
   return (
     <>
-      <Box sx={boxWrapper}>
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <GoBack to="/speciality" />
-              <HeadTitle>{id ? t('update Classificaiton') : t('Add Classificaiton')}</HeadTitle>
-            </TitleWrapper>
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="name"
-              label={t('Name')}
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="other_name"
-              label={t('Other Name')}
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12}>
-            <SubClassificationTable />
-          </Grid>
-          <Grid item xs={12}>
-            <MuiSubmitBtn
-              variant="contained"
-              textSize="1rem"
-              marginLeft="0px"
-              width="12rem"
-              height="2.3rem"
-              type="button"
-              startIcon={<AddIcon />}
-              text={t('Sub Classification')}
-              onClick={() => handleAddSubClassification()}
-            />
-          </Grid>
-          <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn
-              text="Cancel"
-              type="button"
-              // width="5rem"
-              // height="2rem"
-              textSize="16px"
-              // onClick={() => handleReset()}
-            />
-            <MuiSubmitBtn
-              text="Save"
-              variant="contained"
-              // width="5rem"
-              // height="2rem"
-              textSize="16px"
-              // onClick={() => handleSpeciality()}
-            />
-          </Grid>
-        </Grid>
-      </Box>
+      <MuiDialog
+        close={() => {
+          setShow(!show);
+          setMode('');
+          // dispatch(editSingleCategory(null));
+          formik.resetForm();
+        }}
+        open={show}
+        title={mode === 'Add' ? t('Add Classification') : t('Update Classification')}
+        size="md"
+      >
+        <Box>
+          <form onSubmit={formik.handleSubmit}>
+            <Grid container spacing={2} mt={0.1}>
+              <Grid item xs={12} md={4}>
+                <TextField
+                  size="small"
+                  InputLabelProps={{ shrink: true }}
+                  fullWidth
+                  id="name"
+                  name="name"
+                  label="Name"
+                  value={formik.values.name}
+                  onChange={formik.handleChange}
+                  error={formik.touched.name && Boolean(formik.errors.name)}
+                />
+              </Grid>
+              <Grid item xs={12} md={4}>
+                <TextField
+                  fullWidth
+                  size="small"
+                  InputLabelProps={{ shrink: true }}
+                  id="other_name"
+                  name="other_name"
+                  label="Other Name"
+                  value={formik.values.other_name}
+                  onChange={formik.handleChange}
+                  error={formik.touched.other_name && Boolean(formik.errors.other_name)}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <Box>
+                  <TitleWrapper>
+                    <HeadTitle>{t('Sub Classifications')}</HeadTitle>
+                  </TitleWrapper>
+                </Box>
+                <Paper sx={accountTableStyle}>
+                  <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
+                    <Table size="small">
+                      <TableHead>
+                        <TableRow>
+                          <TableCell>No.</TableCell>
+                          <TableCell>Name</TableCell>
+                          <TableCell>Other Name</TableCell>
+                          <TableCell>Action</TableCell>
+                        </TableRow>
+                      </TableHead>
+                      <TableBody>
+                        {formik.values.sub_classification.map((subClassification, index) => (
+                          <TableRow key={index} hover>
+                            <TableCell
+                              width={20}
+                              sx={{
+                                outline: `0.0625rem solid rgb(231, 231, 231)`,
+                              }}
+                            >
+                              {' '}
+                              {index + 1}{' '}
+                            </TableCell>
+                            <TableCell
+                              sx={{
+                                outline:
+                                  formik.touched.sub_classification?.[index]?.name &&
+                                  Boolean(formik.errors.sub_classification?.[index]?.name)
+                                    ? `1px solid #d32f2f`
+                                    : `0.0625rem solid rgb(231, 231, 231)`,
+                              }}
+                            >
+                              <TextField
+                                fullWidth
+                                sx={{
+                                  fieldset: {
+                                    border: 'none',
+                                  },
+                                }}
+                                size="small"
+                                InputLabelProps={{ shrink: true }}
+                                name={`sub_classification[${index}].name`}
+                                value={subClassification.name}
+                                onChange={formik.handleChange}
+                                error={
+                                  formik.touched.sub_classification?.[index]?.name &&
+                                  Boolean(formik.errors.sub_classification?.[index]?.name)
+                                }
+                              />
+                            </TableCell>
+                            <TableCell
+                              sx={{
+                                outline:
+                                  formik.touched.sub_classification?.[index]?.other_name &&
+                                  Boolean(formik.errors.sub_classification?.[index]?.other_name)
+                                    ? `1px solid #d32f2f`
+                                    : `0.0625rem solid rgb(231, 231, 231)`,
+                              }}
+                            >
+                              <TextField
+                                fullWidth
+                                size="small"
+                                sx={{
+                                  fieldset: {
+                                    border: 'none',
+                                  },
+                                }}
+                                InputLabelProps={{ shrink: true }}
+                                name={`sub_classification[${index}].other_name`}
+                                value={subClassification.other_name}
+                                onChange={formik.handleChange}
+                                error={
+                                  formik.touched.sub_classification?.[index]?.other_name &&
+                                  Boolean(formik.errors.sub_classification?.[index]?.other_name)
+                                }
+                              />
+                            </TableCell>
+                            <TableCell
+                              align="center"
+                              style={{ border: '0.0625rem solid rgb(231, 231, 231)' }}
+                              width={20}
+                            >
+                              <IconButton onClick={() => handleRemoveRow(index)}>
+                                <DeleteIcon fontSize="small" />
+                              </IconButton>
+                            </TableCell>
+                          </TableRow>
+                        ))}
+                      </TableBody>
+                    </Table>
+                  </TableContainer>
+                </Paper>
+              </Grid>
+              <Grid item xs={12}>
+                <Button variant="outlined" textSize="1rem" startIcon={<AddIcon />} onClick={handleAddSubClassification}>
+                  {t('Add Row')}
+                </Button>
+              </Grid>
+              <Grid item xs={12} textAlign="right">
+                <Button type="button" variant="outlined" sx={{ mr: 1 }} onClick={formik.handleReset} size="small">
+                  {t('Cancel')}
+                </Button>
+                <Button type="submit" variant="contained" size="small" color="primary">
+                  {t('Save')}
+                </Button>
+              </Grid>
+            </Grid>
+          </form>
+        </Box>
+        {openDelete && (
+          <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+            <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+          </MuiModal>
+        )}
+      </MuiDialog>
     </>
   );
 };
