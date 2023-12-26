@@ -22,7 +22,7 @@ const SpecialityMain = () => {
               height="2rem"
               textSize="16px"
               startIcon={<AddIcon />}
-              onClick={() => navigate('/services/speciality/create')}
+              onClick={() => navigate('/speciality/create')}
             />
           </Wrapper>
         </TitleWrapper>
