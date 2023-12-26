@@ -1,5 +1,5 @@
 import React, { useEffect } from 'react';
-import { Box, CircularProgress, Grid, IconButton, MenuItem, Skeleton, TableCell, TableRow } from '@mui/material';
+import { CircularProgress, Grid, MenuItem } from '@mui/material';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
@@ -9,27 +9,10 @@ import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import MuiTable from 'src/components/ui/MuiTable';
-import DropDown from 'src/components/ui/DropDown';
-import {
-  AptDoctors,
-  AptPatients,
-  GetCodeAndComplaints,
-  SearchAppointment,
-  ViewSingleAppointment,
-} from '../../../config/AppointmentApi';
-import MuiPagination from 'src/components/form/MuiPagination';
-import NoData from 'src/components/ui/NoData';
-import { MoreIcon } from 'src/services/shared/sharedStyle';
+import { AptDoctors, AptPatients, SearchAppointment } from '../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
-import {
-  handleAppointmentData,
-  handleAptBillingList,
-  handleAptTimeList,
-  openCreateAppointment,
-} from '../../../config/AppointmentSlice';
 import { useCallback } from 'react';
+import SearchApptTable from './search-appt-table/SearchApptTable';
 
 const SearchAppointmentModal = ({ close }) => {
   const dispatch = useDispatch();
@@ -42,22 +25,16 @@ const SearchAppointmentModal = ({ close }) => {
       staff_id: '',
     },
   });
-  const { aptDoctorsList, aptPatientsList, searchAppointmentList, createAptStaffList } = useSelector(
-    (state) => state.AppointmentSlice
-  );
+  const { aptDoctorsList, aptPatientsList, searchAppointmentList } = useSelector((state) => state.AppointmentSlice);
 
   const [show, setShow] = useState(false);
-  const [show1, setShow1] = useState(null);
-  const [selectedValue, setSelectedValue] = useState(false);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
-  const [loading, setLoading] = useState(false);
   const [isPatient, setIsPatient] = useState(false);
 
-  const handledropdown = (e, selectedItem) => {
-    setSelectedValue(selectedItem);
-    setShow1(e.currentTarget);
-  };
+  const [loading, setLoading] = useState(false);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalRows, setTotalRows] = useState(0);
 
   const body = {
     start_date: getDateFormate(watch('start_date')),
@@ -71,9 +48,14 @@ const SearchAppointmentModal = ({ close }) => {
 
   const fetchList = useCallback(() => {
     setLoading(true);
-    dispatch(SearchAppointment(body)).then(() => {
-      setLoading(false);
-    });
+    dispatch(SearchAppointment(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+        }
+      });
   }, []);
 
   useEffect(() => {
@@ -125,71 +107,103 @@ const SearchAppointmentModal = ({ close }) => {
     close();
   };
 
-  const handleViewAppointment = () => {
-    setShow1(null);
-    dispatch(ViewSingleAppointment(selectedValue?.id))
-      .unwrap()
-      .then(({ data: { data } }) => {
-        // cheif complaint and icd code list
-        dispatch(GetCodeAndComplaints(selectedValue?.id));
-        const index = createAptStaffList.findIndex((i) => i.id === data?.staff_id?.id);
-        const docObj = createAptStaffList[index];
-        console.log(data);
+  const filters = (
+    <Grid
+      container
+      spacing={2}
+      marginTop
+      marginBottom
+      component="form"
+      noValidate
+      onSubmit={handleSubmit((data) => handleFilter(data))}
+    >
+      <Grid item xs={12} md={6} lg={3}>
+        <MuiAutoComplete
+          name="staff_id"
+          label="Doctors"
+          list={aptDoctorsList}
+          onOpen={() => handleDocList()}
+          getOptionLabel={(option) => option?.name || ''}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3}>
+        <MuiAutoComplete
+          name="patient_id"
+          label={t('patient_name')}
+          placeholder="Search patient by name/ MRN/ Phone/ ID"
+          list={aptPatientsList}
+          getOptionLabel={(option) => option?.name || ''}
+          onInputChange={(newValue) => handlePatientSearch(newValue)}
+          //   changehandler={(newValue) => handlePatient(newValue)}
+          //   handleKeyDown={(e) => handleSearchKeyDown(e)}
+          endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3}>
+        <MuiSelect
+          name="appointment_status"
+          label={t('Appointment Status')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">All</MenuItem>
+          {list.map((item) => (
+            <MenuItem value={item}>{item}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} md={6} lg={3}>
+        <MuiDatePicker
+          name="start_date"
+          label={t('start_date')}
+          inputFormat="dd-MM-yyyy"
+          maxDate={watch('end_date')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3}>
+        <MuiDatePicker
+          name="end_date"
+          label={t('End Date')}
+          inputFormat="dd-MM-yyyy"
+          minDate={watch('start_date')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={2}>
+        <MuiSubmitBtn text="Filter" marginLeft="0px" />
+      </Grid>
+    </Grid>
+  );
 
-        dispatch(
-          handleAppointmentData({
-            check: 'spec',
-            value: data?.speciality_id,
-          })
-        );
-        dispatch(
-          handleAppointmentData({
-            check: 'subspec',
-            value: data?.sub_specialty_id?.id,
-          })
-        );
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    fetchList();
+  }, []);
 
-        dispatch(
-          handleAppointmentData({
-            check: 'doctor',
-            value: docObj,
-          })
-        );
-        dispatch(
-          handleAptTimeList({
-            doctor: docObj,
-          })
-        );
-
-        dispatch(
-          handleAppointmentData({
-            check: 'startTime',
-            value: {
-              status: false,
-              start_time: data?.start_time?.start_time?.slice(0, 5),
-            },
-          })
-        );
-        dispatch(
-          handleAppointmentData({
-            check: 'duration',
-            value: data?.start_time?.duration,
-          })
-        );
-        const billBody = {
-          appointment_id: selectedValue?.id,
-          start_point: 0,
-          limit: 10,
-        };
-        dispatch(GetSingleBillingAppointment(billBody))
-          .unwrap()
-          .then(({ data }) => {
-            dispatch(handleAptBillingList(data?.data));
-          });
-
-        dispatch(openCreateAppointment(true));
-      });
-  };
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    fetchList();
+    setRowsPerPage(newPerPage);
+  }, []);
 
   return (
     <>
@@ -202,130 +216,15 @@ const SearchAppointmentModal = ({ close }) => {
         }}
         title="Appointments List View"
       >
-        <Grid
-          container
-          spacing={2}
-          marginTop
-          marginBottom
-          component="form"
-          noValidate
-          onSubmit={handleSubmit((data) => handleFilter(data))}
-        >
-          <Grid item xs={12} md={6} lg={3}>
-            <MuiAutoComplete
-              name="staff_id"
-              label="Doctors"
-              list={aptDoctorsList}
-              onOpen={() => handleDocList()}
-              getOptionLabel={(option) => option?.name || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={6} lg={3}>
-            <MuiAutoComplete
-              name="patient_id"
-              label={t('patient_name')}
-              placeholder="Search patient by name/ MRN/ Phone/ ID"
-              list={aptPatientsList}
-              getOptionLabel={(option) => option?.name || ''}
-              onInputChange={(newValue) => handlePatientSearch(newValue)}
-              //   changehandler={(newValue) => handlePatient(newValue)}
-              //   handleKeyDown={(e) => handleSearchKeyDown(e)}
-              endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={6} lg={3}>
-            <MuiSelect
-              name="appointment_status"
-              label={t('Appointment Status')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            >
-              <MenuItem value="">All</MenuItem>
-              {list.map((item) => (
-                <MenuItem value={item}>{item}</MenuItem>
-              ))}
-            </MuiSelect>
-          </Grid>
-          <Grid item xs={12} md={6} lg={3}>
-            <MuiDatePicker
-              name="start_date"
-              label={t('start_date')}
-              inputFormat="dd-MM-yyyy"
-              maxDate={watch('end_date')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={6} lg={3}>
-            <MuiDatePicker
-              name="end_date"
-              label={t('End Date')}
-              inputFormat="dd-MM-yyyy"
-              minDate={watch('start_date')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiSubmitBtn text="Filter" marginLeft="0px" />
-          </Grid>
-        </Grid>
-        <Box marginTop={5}>
-          {loading ? (
-            [1, 2, 3, 4, 5]?.map((item) => <Skeleton key={item} variant="text" sx={{ fontSize: '2rem' }} />)
-          ) : searchAppointmentList?.total_rows !== 0 ? (
-            <>
-              <MuiTable headlist={onlineAptTitles}>
-                {searchAppointmentList?.data?.map((item, index) => (
-                  <TableRow key={item?.id}>
-                    <TableCell>{item?.appointment_date || '-'}</TableCell>
-                    <TableCell>{item?.appointment_id || '-'}</TableCell>
-                    <TableCell>{item?.staff_information?.name || '-'}</TableCell>
-                    <TableCell>{item?.appointment_status || '-'}</TableCell>
-                    <TableCell>{`${item?.patient_information?.patient_mrn || ''} - ${
-                      item?.patient_information?.first_name || ''
-                    } ${item?.patient_information?.family_name || ''}`}</TableCell>
-                    <TableCell>{item?.speciality_information?.speciality || '-'}</TableCell>
-                    <TableCell>{`${item?.start_time || '-'} - ${item?.end_time || '-'}`}</TableCell>
-                    <TableCell align="center">
-                      <IconButton onClick={(e) => handledropdown(e, item)}>
-                        <MoreIcon />
-                      </IconButton>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </MuiTable>
-              <MuiPagination
-                page={page1}
-                rowsPerPage={rowsPerPage1}
-                setPage={setPage1}
-                setRowsPerPage={setRowsPerPage1}
-                label={t('Appointments per page')}
-                count={searchAppointmentList?.total_rows}
-              />
-            </>
-          ) : (
-            <NoData value={t('Appointments')} />
-          )}
-        </Box>
-        {/* three dot dropdown */}
-        <DropDown ddlist={[]} control={show1} setcontrol={setShow1}>
-          <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
-        </DropDown>
+        <SearchApptTable
+          tableData={searchAppointmentList?.data}
+          filters={filters}
+          loading={loading}
+          totalRows={totalRows}
+          handlePerRowsChange={handlePerRowsChange}
+          handlePageChange={handlePageChange}
+          fetchList={fetchList}
+        />
       </MuiSideModal>
     </>
   );
@@ -334,5 +233,3 @@ const SearchAppointmentModal = ({ close }) => {
 export default SearchAppointmentModal;
 
 const list = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];
-
-const onlineAptTitles = ['Date', 'Appt. Id', 'Practitioner', 'Appt. Status', 'Patient', 'speciality', 'Time', 'Action'];

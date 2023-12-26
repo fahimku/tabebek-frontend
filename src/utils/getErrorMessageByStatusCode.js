@@ -7,7 +7,7 @@ export function getErrorMessageByStatusCode(error) {
     case 400:
       errorObject = {
         // message: 'Unable to process your request. Please check your Information and try again.',
-        // message: 'Invalid request. Please check your input and try again.',
+        message: 'Invalid request. Please check your Information and try again.',
         // icon: '❌',
       };
       break;

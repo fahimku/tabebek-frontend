@@ -265,6 +265,9 @@ export const customStyles = {
       minHeight: '32px',
     },
   },
+  ctbQuB: {
+    borderRadius: '5px',
+  },
 };
 // {
 //   header: {

@@ -41,6 +41,29 @@ const checkAptColor = (status) => {
   }
 };
 
+export const statusArr = [
+  {
+    title: 'Scheduled',
+    bgColor: '#17a2b8',
+  },
+  {
+    title: 'Visited',
+    bgColor: '#BC8F8F',
+  },
+  {
+    title: 'Cancelled',
+    bgColor: '#CD0202',
+  },
+  {
+    title: 'Completed',
+    bgColor: '#12ac3e',
+  },
+  {
+    title: 'No Show',
+    bgColor: '#483D8B',
+  },
+];
+
 const ClinicalMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -172,28 +195,6 @@ const ClinicalMain = () => {
       });
   };
 
-  const statusArr = [
-    {
-      title: 'Scheduled',
-      bgColor: '#17a2b8',
-    },
-    {
-      title: 'Visited',
-      bgColor: '#BC8F8F',
-    },
-    {
-      title: 'Cancelled',
-      bgColor: '#CD0202',
-    },
-    {
-      title: 'Completed',
-      bgColor: '#12ac3e',
-    },
-    {
-      title: 'No Show',
-      bgColor: '#483D8B',
-    },
-  ];
   return (
     <>
       <Grid container spacing={2} marginTop>
@@ -346,7 +347,6 @@ const ClinicalMain = () => {
           </MenuItem>
         ))}
       </DropDown>
-      <Box mt={3}></Box>
     </>
   );
 };

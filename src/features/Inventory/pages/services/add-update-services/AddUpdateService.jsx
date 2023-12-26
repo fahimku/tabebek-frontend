@@ -1,0 +1,62 @@
+import { Box, Tab, Tabs } from '@mui/material';
+import React, { useEffect } from 'react';
+import { useState } from 'react';
+import { useSelector } from 'react-redux';
+import { useNavigate, useParams } from 'react-router-dom';
+import ServiceDetails from '../blocks/ServiceDetails';
+import { TabPanel } from 'src/components/ui/TabPanel';
+import { HeadTitle, TitleWrapper, tabBox } from 'src/services/shared/sharedStyle';
+import GoBack from 'src/components/ui/GoBack';
+import { t } from 'i18next';
+
+const AddUpdateService = () => {
+  const navigate = useNavigate();
+  const { id } = useParams();
+  const { isServiceClone } = useSelector((state) => state.ServiceSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_service_orders, billing_invoices } = roleHasPermissionList;
+
+  const [value, setValue] = useState(0);
+
+  const handleChange = (_, newValue) => {
+    // navigate(`/billings/${newValue}`);
+    setValue(newValue);
+  };
+
+  const tabs = [
+    {
+      Tab: <Tab label="Details" value={0} />,
+      TabPanel: <ServiceDetails />,
+      isAllow: billing_service_orders?.view,
+    },
+    {
+      Tab: <Tab disabled={!id || !isServiceClone} label="Settings" value={1} />,
+      TabPanel: <>Settings</>,
+      isAllow: billing_invoices?.view,
+    },
+  ];
+
+  return (
+    <>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/services/list" />
+          {id ? t('Update Service') : t('Add Service')}
+        </HeadTitle>
+      </TitleWrapper>
+
+      <Box sx={tabBox}>
+        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
+          {tabs?.map((v) => v.Tab)}
+        </Tabs>
+      </Box>
+      {tabs?.map((v, i) => (
+        <TabPanel value={value} index={i}>
+          {v.TabPanel}
+        </TabPanel>
+      ))}
+    </>
+  );
+};
+
+export default AddUpdateService;

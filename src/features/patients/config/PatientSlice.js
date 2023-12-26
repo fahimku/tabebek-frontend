@@ -25,6 +25,7 @@ const PatientSlice = createSlice({
     singleNoteId: null,
     creditCompanyList: [],
     buInPatientList: [],
+    patientTransferAmt: 0,
   },
   reducers: {
     handleSinglePatientView: (state, { payload }) => {
@@ -143,6 +144,8 @@ const PatientSlice = createSlice({
     ['patient/PatientFinantialInfo/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientFinantialInfoList = data?.data;
+        var tableLastAmt = data?.data[data?.data?.length - 1];
+        state.patientTransferAmt = tableLastAmt?.test_balance;
       }
     },
     ['patient/PatientPackagesApi/fulfilled']: (state, { payload: { data, status } }) => {

@@ -427,3 +427,10 @@ export const SendConsentMailSms = createAsyncThunk('appointment/SendConsentMailS
     .then((response) => response)
     .catch((error) => error.response);
 });
+
+export const MultiApptStatus = createAsyncThunk('appointment/MultiApptStatus', async (body) => {
+  return await apiInstance
+    .post(`multi-appointment-status`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
