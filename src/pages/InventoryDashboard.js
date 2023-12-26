@@ -71,6 +71,16 @@ const InventoryDashboard = () => {
               redirect: '/services/unite-types',
               hasPermission: services?.view,
             },
+            {
+              title: 'Classifications',
+              redirect: '/services/classifications',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Specialities',
+              redirect: '/services/speciality/list',
+              hasPermission: services?.view,
+            },
           ],
         },
         // {
