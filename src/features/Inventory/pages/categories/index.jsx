@@ -1,18 +1,30 @@
-import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import {
+  Autocomplete,
+  Box,
+  Grid,
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  Paper,
+  MenuItem,
+  TextField,
+  Typography,
+  Button,
+} from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
-import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import {
-  LinearIndeterminate,
-  customStyles,
-} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import AddIcon from '@mui/icons-material/Add';
+
 import { editSingleCategory } from './configs/ProductCategorySlice';
 import {
   getInventoryCategory,
@@ -28,6 +40,10 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddEditCategory from './AddEditCategory';
 import SearchBar from '../../../../components/ui/SearchBar';
 import i18n from 'src/i18n/i18n';
+import { accountTableStyle } from 'src/features/accounts/styles';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ChevronRightIcon from '@mui/icons-material/ChevronRight';
+import StaticSearchBar from 'src/components/ui/StaticSearchBar';
 
 const InventoryCategoryMain = () => {
   const dispatch = useDispatch();
@@ -44,6 +60,8 @@ const InventoryCategoryMain = () => {
   const [isShowFilter, setIsShowFilter] = useState(false);
   const [clearedQuery, setClearedQuery] = useState(false);
   const [parentCatList, setParentCatList] = useState([]);
+  const [searchResults, setSearchResults] = useState([]);
+  const [expandedRows, setExpandedRows] = useState({});
 
   const formik = useFormik({
     initialValues: {
@@ -92,6 +110,7 @@ const InventoryCategoryMain = () => {
       width: '3.5rem',
     },
   ];
+
   useEffect(() => {
     if (isConfirm) {
       dispatch(deleteInventoryCategory(singleCategoryData?.id)).then(({ payload: { status } }) => {
@@ -111,7 +130,7 @@ const InventoryCategoryMain = () => {
     return (
       <div>
         <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-          <MoreIcon color="primary" />
+          <MoreIcon />
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
@@ -123,7 +142,7 @@ const InventoryCategoryMain = () => {
                 setShow(true);
               }}
             >
-              <EditOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Edit
+              Edit
             </MenuItem>
             <MenuItem
               onClick={() => {
@@ -132,7 +151,7 @@ const InventoryCategoryMain = () => {
                 setMenu(null);
               }}
             >
-              <DeleteOutlineOutlinedIcon style={{ color: 'gray', paddingRight: '0.3125rem' }} size="sm" /> Delete
+              Delete
             </MenuItem>
           </DropDown>
         )}
@@ -171,10 +190,84 @@ const InventoryCategoryMain = () => {
       });
   };
 
-  console.log('fori', formik);
+  const renderTree = (node, level = 0) => {
+    return (
+      <>
+        <TableRow hover key={node?.id}>
+          <TableCell
+            sx={{
+              paddingLeft: !node?.parent_category_id
+                ? ``
+                : node?.children_recursive?.length !== 0
+                ? `${level * 2}rem !important`
+                : `${level * 2.5}rem !important`,
+              ...((level === 0 || node?.children_recursive?.length > 0) && { fontWeight: 'bold' }),
+              pl: `${level === 0 ? 10 : 35 * level}px !important`,
+            }}
+          >
+            {node?.children_recursive?.length !== 0 && (
+              <IconButton
+                onClick={() => toggleRow(node?.id)}
+                sx={{
+                  padding: '0 !important',
+                }}
+              >
+                {expandedRows[node?.id] ? <ExpandMoreIcon /> : <ChevronRightIcon />}
+              </IconButton>
+            )}
+            {node.code}
+            {' - '}
+            {node.name} {' / '} {node.other_name}
+          </TableCell>
+          <TableCell
+            sx={{
+              ...(level === 0 && { fontWeight: 'bold' }),
+            }}
+          >
+            {level === 0
+              ? 'Parent'
+              : node?.parent_category_information &&
+                node?.parent_category_information[i18n.dir() === 'ltr' ? 'name' : 'other_name']}
+          </TableCell>
+          <TableCell align="center">
+            <Actions row={node} />
+          </TableCell>
+        </TableRow>
+        {expandedRows[node?.id] &&
+          node?.children_recursive &&
+          node?.children_recursive.map((child) => renderTree(child, level + 1))}
+      </>
+    );
+  };
+
+  const toggleRow = (rowId) => {
+    setExpandedRows((prevRows) => ({
+      ...prevRows,
+      [rowId]: !prevRows[rowId],
+    }));
+  };
+
+  const renderData = searchResults.length > 0 ? searchResults : inventoryCategories;
+
+  const handleSearch = (results) => {
+    setSearchResults(results);
+
+    if (results.length > 0) {
+      const updatedRows = { ...expandedRows };
+
+      results.forEach((result) => {
+        const grandparentId = result?.id;
+        if (grandparentId) {
+          updatedRows[grandparentId] = true;
+        }
+      });
+
+      setExpandedRows(updatedRows);
+    }
+  };
 
   return (
-    <>
+    <Box sx={boxWrapper}>
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
@@ -215,54 +308,53 @@ const InventoryCategoryMain = () => {
                 <FilterAltOffIcon />
               </IconButton>
               <Box mt={1}>
-                <MuiSubmitBtn
-                  text={t(`Add Category`)}
-                  width="8rem"
-                  height="2.5rem"
+                <Button
+                  variant="outlined"
+                  startIcon={<AddIcon />}
                   onClick={() => {
                     setShow(true);
                     setMode('Add');
                   }}
-                />
+                >
+                  New
+                </Button>
               </Box>
             </Wrapper>
           </TitleWrapper>
         </Grid>
       </Grid>
 
-      <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', justifyContent: 'space-between', mt: 2 }}>
-        <Box sx={{ width: '48%' }}>
-          <SearchBar
-            onSearch={(q) => fetchList(q)}
-            clearQuery={clearedQuery}
-            label="Search Categories"
-            sx={{ width: { xs: '100%' } }}
-          />
-        </Box>
-        <Box sx={{ width: '48%' }}>
-          <Autocomplete
-            name="parent_category_id"
-            size="small"
-            options={parentCatList || []}
-            getOptionLabel={(option) => option.name || ''}
-            value={formik.values.parent_category_id || ''}
-            onChange={(event, newValue) => formik.setFieldValue('parent_category_id', newValue)}
-            renderInput={(params) => (
-              <TextField
-                {...params}
-                fullWidth
-                placeholder="choose"
-                value={formik.values.parent_category_id || ''}
-                InputLabelProps={{ shrink: true }}
-                label={t('Category')}
-              />
-            )}
-          />
-        </Box>
+      <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', mt: 2 }}>
+        <StaticSearchBar
+          setExpandedRows={setExpandedRows}
+          data={inventoryCategories}
+          onSearch={handleSearch}
+          sx={{ width: '100%', my: '.5rem' }}
+          placeholder={'Search Locations...'}
+        />
       </Box>
 
       <Box mt={2}>
-        <DataTable
+        <Grid item xs={12}>
+          <Paper sx={accountTableStyle}>
+            <TableContainer size="small">
+              <Table stickyHeader aria-label="sticky table">
+                <TableHead>
+                  <TableRow>
+                    <TableCell>Category Name</TableCell>
+                    <TableCell>Parent Category</TableCell>
+                    <TableCell align="center">Actions</TableCell>
+                  </TableRow>
+                </TableHead>
+                <TableBody>
+                  {renderData && renderData.length > 0 && renderData?.map((node) => renderTree(node))}
+                </TableBody>
+              </Table>
+            </TableContainer>
+          </Paper>
+        </Grid>
+
+        {/* <DataTable
           // title={filters}
           columns={tableColumns}
           data={inventoryCategories}
@@ -291,10 +383,10 @@ const InventoryCategoryMain = () => {
           pointerOnHover
           customStyles={customStyles}
           // selectableRowSelected={rowSelectCritera}
-        />
+        /> */}
       </Box>
       <AddEditCategory {...{ show, setShow, mode, fetchList, setMode }} />
-    </>
+    </Box>
   );
 };
 

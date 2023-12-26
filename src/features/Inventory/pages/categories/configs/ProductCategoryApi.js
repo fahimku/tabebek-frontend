@@ -6,15 +6,11 @@ import apiInstance from 'src/config/AxiosInstance';
 
 export const getInventoryCategory = createAsyncThunk(
   'inventory/category',
-  async (body) =>
+  async () =>
     await apiInstance
-      .post(`inventory-category`, body)
-      .then((response) => {
-        return response;
-      })
-      .catch((error) => {
-        return error.response;
-      })
+      .get(`inventory-category-tree-view`)
+      .then((response) => response)
+      .catch((error) => error.response)
 );
 
 export const inventoryGenerateCode = createAsyncThunk(
