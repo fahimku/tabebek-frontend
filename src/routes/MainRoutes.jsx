@@ -40,7 +40,7 @@ import ReminderProfile from '../features/comapny-profile/components/ReminderProf
 // import Users from "../point-of-care/Users/Users";
 
 // inventory import
-import ServicesDashboard from '../pages/ServicesDashboard';
+import InventoryDashboard from '../pages/InventoryDashboard';
 import ServicesMain from '../features/Inventory/pages/services/ServicesMain';
 import AddUpdateService from '../features/Inventory/pages/services/components/AddUpdateService';
 import SharedServices from '../features/Inventory/pages/services/components/SharedServices';
@@ -319,7 +319,7 @@ const MainRoutes = () => {
 
         {/* @services */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.services} />}>
-          <Route path="services" element={<ServicesDashboard />} />
+          <Route path="services" element={<InventoryDashboard />} />
           <Route path="services" element={<ServicesOutlet />}>
             <Route path="list" element={<ServicesMain />} />
             <Route path="list/create" element={<AddUpdateService />} />

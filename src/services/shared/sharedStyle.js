@@ -41,10 +41,10 @@ export const MainContainer = styled(Container)(() => ({
 
 export const ViewPageGrid = styled(Grid)(({ theme }) => ({
   // boxShadow: "0 0 10px rgba(0, 0, 0, 0.16)",
-  marginTop: '2rem',
-  marginBottom: '2rem',
-  padding: '12px',
-  borderRadius: '5px',
+  // marginTop: '2rem',
+  // marginBottom: '2rem',
+  // padding: '12px',
+  // borderRadius: '5px',
 }));
 
 export const Wrapper = styled(Box)(({ theme }) => ({

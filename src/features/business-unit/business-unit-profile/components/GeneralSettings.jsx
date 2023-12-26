@@ -17,6 +17,15 @@ const GeneralSettings = () => {
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       past_time_appointments: '',
+      date_format: '',
+      tax_id_length: '',
+      registration_number_length: '',
+      mobile_number_length: '',
+      auto_logout_time: '',
+      registration_consent_from: '',
+      dispaly_in_online_booking: '',
+      dispaly_address_in_online_bookings: '',
+      send_appointment_reminders: '',
     },
   });
   const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
@@ -77,6 +86,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
+              <MenuItem value="">Choose</MenuItem>
               {dateFormat?.map((item) => (
                 <MenuItem value={item?.id || watch('date_format')}>{item.title}</MenuItem>
               ))}
@@ -121,6 +131,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
+              <MenuItem value="">Choose</MenuItem>
               {autoLogout?.map((item) => (
                 <MenuItem value={item?.id}>{item.title}</MenuItem>
               ))}
@@ -135,6 +146,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             >
+              <MenuItem value="">Choose</MenuItem>
               {pastAppointment?.map((item) => (
                 <MenuItem value={item?.title}>{item.title}</MenuItem>
               ))}
@@ -142,7 +154,7 @@ const GeneralSettings = () => {
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
-              label={t('reg_consent_form')}
+              label={t('Registration Consent Form')}
               name="registration_consent_from"
               control={control}
               rules={{
@@ -150,7 +162,7 @@ const GeneralSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={8}>
+          <Grid item xs={12} md={4}>
             <MuiCheckBox
               name="dispaly_in_online_booking"
               label={t('display_business_online')}
@@ -159,8 +171,8 @@ const GeneralSettings = () => {
                 required: false,
               }}
             />
-          </Grid>
-          <Grid item xs={12} md={8}>
+            {/* </Grid> */}
+            {/* <Grid item xs={12} md={8}> */}
             <MuiCheckBox
               name="dispaly_address_in_online_bookings"
               label={t('display_address_online')}
@@ -169,8 +181,8 @@ const GeneralSettings = () => {
                 required: false,
               }}
             />
-          </Grid>
-          <Grid item xs={12} md={8}>
+            {/* </Grid> */}
+            {/* <Grid item xs={12} md={8}> */}
             <MuiCheckBox
               name="send_appointment_reminders"
               label={t('appointment_reminder')}

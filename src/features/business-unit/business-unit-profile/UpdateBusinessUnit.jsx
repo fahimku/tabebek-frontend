@@ -82,9 +82,7 @@ const UpdateBusinessUnit = () => {
       </Box>
       <Box marginTop={2}>
         <TabPanel value={value} index={0}>
-          <Box sx={boxWrapper}>
-            <BusinessUnitProfile setvalue={setValue} />
-          </Box>
+          <BusinessUnitProfile setvalue={setValue} />
         </TabPanel>
         <TabPanel value={value} index={1}>
           <Box sx={boxWrapper}>
@@ -122,92 +120,6 @@ const UpdateBusinessUnit = () => {
           </Box>
         </TabPanel>
       </Box>
-      {/* <Box sx={businessUnitTabs}>
-        {business_unit_porfile?.edit && (
-          <Button variant={value === 1 ? 'contained' : 'outlined'} sx={tobTabs} onClick={() => setValue(1)}>
-            {t('profile')}
-          </Button>
-        )}
-        {business_unit_general_settings?.edit && (
-          <Button
-            variant={value === 2 ? 'contained' : 'outlined'}
-            sx={tobTabs}
-            disabled={singleBusinessUnitData?.id ? false : true}
-            onClick={() => setValue(2)}
-          >
-            {t('gen_settings')}
-          </Button>
-        )}
-        {business_unit_classification?.edit && (
-          <Button
-            variant={value === 3 ? 'contained' : 'outlined'}
-            sx={tobTabs}
-            disabled={singleBusinessUnitData?.id ? false : true}
-            onClick={() => setValue(3)}
-          >
-            {t('classifications')}
-          </Button>
-        )}
-        {business_unit_speciality?.edit && (
-          <Button
-            variant={value === 4 ? 'contained' : 'outlined'}
-            sx={tobTabs}
-            disabled={singleBusinessUnitData?.id ? false : true}
-            onClick={() => setValue(4)}
-          >
-            {t('speciality')}
-          </Button>
-        )}
-        {business_unit_calendar?.edit && (
-          <Button
-            variant={value === 5 ? 'contained' : 'outlined'}
-            sx={tobTabs}
-            disabled={singleBusinessUnitData?.id ? false : true}
-            onClick={() => setValue(5)}
-          >
-            {t('calendar')}
-          </Button>
-        )}
-        {business_unit_integration?.edit && (
-          <Button
-            variant={value === 6 ? 'contained' : 'outlined'}
-            sx={tobTabs}
-            disabled={singleBusinessUnitData?.id ? false : true}
-            onClick={() => setValue(6)}
-          >
-            {t('integrations')}
-          </Button>
-        )}
-        {business_unit_social_media?.edit && (
-          <Button
-            variant={value === 7 ? 'contained' : 'outlined'}
-            sx={tobTabs}
-            disabled={singleBusinessUnitData?.id ? false : true}
-            onClick={() => setValue(7)}
-          >
-            {t('social_media')}
-          </Button>
-        )}
-        {business_unit_calendar?.edit && (
-          <Button
-            variant={value === 8 ? 'contained' : 'outlined'}
-            sx={tobTabs}
-            disabled={singleBusinessUnitData?.id ? false : true}
-            onClick={() => setValue(8)}
-          >
-            {t('incentives')}
-          </Button>
-        )}
-      </Box>
-
-      {value === 1 && <BusinessUnitProfile setvalue={setValue} />}
-      {value === 2 && <GeneralSettings />}
-      {value === 3 && <Classifications />}
-      {value === 4 && <Speciality />}
-      {value === 5 && <Calender />}
-      {value === 6 && <CompanyIntegrations />}
-      {value === 7 && <SocialMediaLinks />}
-      {value === 8 && <BUIncentives />} */}
     </>
   );
 };

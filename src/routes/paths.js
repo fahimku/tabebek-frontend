@@ -47,7 +47,7 @@ export const PATH_DASHBOARD = {
   clinical: path(ROOTS_DASHBOARD, '/clinical'),
   insurance: path(ROOTS_DASHBOARD, '/insurance'),
   //    <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.services} />}>
-  //    <Route path="services" element={<ServicesDashboard />} />
+  //    <Route path="services" element={<InventoryDashboard />} />
   //    <Route path="services" element={<ServicesOutlet />}>
   //      <Route path="list" element={<ServicesMain />} />
   //      <Route path="list/create" element={<AddUpdateService />} />

@@ -1,8 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Button, TextField, Grid, Typography } from '@mui/material';
-import { customInput, iconStyle } from '../../../comapny-profile/profile.style';
-import DeleteIcon from '@mui/icons-material/Delete';
-import BorderColorIcon from '@mui/icons-material/BorderColor';
+import { Button, TextField, Grid, Typography, IconButton, MenuItem, TableContainer, Paper } from '@mui/material';
+import { customInput, customTable } from '../../../comapny-profile/profile.style';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
@@ -10,6 +8,7 @@ import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
 import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
 import { useDispatch, useSelector } from 'react-redux';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
   AddClassifications,
   DeleteClassification,
@@ -19,13 +18,12 @@ import {
 } from '../config/BusinessUnitApi';
 import NoData from '../../../../components/ui/NoData';
 import AddSubClassificationModal from './AddSubClassificationModal';
-import AddBoxIcon from '@mui/icons-material/AddBox';
 import { useParams } from 'react-router-dom';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { t } from 'i18next';
 import MuiPagination from '../../../../components/form/MuiPagination';
-import { TableWrapper } from '../../../../services/shared/sharedStyle';
 import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
+import DropDown from 'src/components/ui/DropDown';
 
 const Classifications = () => {
   const dispatch = useDispatch();
@@ -44,6 +42,7 @@ const Classifications = () => {
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
+  const [menu, setMenu] = useState(null);
 
   let body = {
     id: singleBusinessUnitData?.id,
@@ -57,7 +56,7 @@ const Classifications = () => {
     if (singleBusinessUnitData?.id) {
       dispatch(GetClassification(body));
     }
-  }, []);
+  }, [page, , rowsPerPage]);
 
   useEffect(() => {
     if (isConfirm) {
@@ -98,35 +97,10 @@ const Classifications = () => {
     }
   };
 
-  const handleChangePage = (event, newPage) => {
-    setPage(newPage);
-    const body = {
-      id: id || singleBusinessUnitData?.id,
-      pagination: {
-        start_point: newPage,
-        limit: rowsPerPage,
-      },
-    };
-    dispatch(GetClassification(body));
-  };
-
-  const handleChangeRowsPerPage = (event) => {
-    setRowsPerPage(parseInt(event.target.value));
-    setPage(0);
-    const body = {
-      id: id || singleBusinessUnitData?.id,
-      pagination: {
-        start_point: page,
-        limit: parseInt(event.target.value),
-      },
-    };
-    dispatch(GetClassification(body));
-  };
-
   return (
     <>
       <PermissionsGate access={business_unit_classification?.edit || business_unit_classification?.add}>
-        <Grid container spacing={2} marginBottom={1} marginTop>
+        <Grid container spacing={2} marginBottom={4} marginTop>
           <Grid item xs={12} md={4}>
             <TextField
               fullWidth
@@ -155,12 +129,12 @@ const Classifications = () => {
               {updateItem ? t('update') : t('save')}
             </Button>
             <Button
-              variant="contained"
+              variant="outlined"
               sx={{
                 fontSize: '12px',
                 height: '40px',
                 width: { xs: '100%', md: '8rem' },
-                backgroundColor: '#FF706F',
+                // backgroundColor: '#FF706F',
               }}
               endIcon={<FlipCameraAndroidIcon />}
               onClick={() => {
@@ -175,7 +149,7 @@ const Classifications = () => {
       </PermissionsGate>
       {classificationsList?.total_rows !== 0 ? (
         <>
-          <TableWrapper>
+          <TableContainer sx={customTable} component={Paper}>
             <Table aria-label="simple table">
               <TableHead>
                 <TableRow>
@@ -190,48 +164,20 @@ const Classifications = () => {
                     <TableCell>{item?.name}</TableCell>
                     <TableCell>{item?.sub_classification}</TableCell>
                     <TableCell align="center">
-                      {business_unit_classification?.add && (
-                        <AddBoxIcon
-                          sx={iconStyle}
-                          onClick={() => {
-                            dispatch(
-                              GetSubClassification({
-                                id: item?.id,
-                                pagination: {
-                                  start_point: page,
-                                  limit: rowsPerPage,
-                                },
-                              })
-                            );
-                            setOpen(true);
-                            setParentId(item?.id);
-                          }}
-                        />
-                      )}
-                      {business_unit_classification?.edit && (
-                        <BorderColorIcon
-                          sx={iconStyle}
-                          onClick={() => {
-                            setUpdateItem(item);
-                            setClassificationName(item?.name);
-                          }}
-                        />
-                      )}
-                      {business_unit_classification?.delete && (
-                        <DeleteIcon
-                          sx={iconStyle}
-                          onClick={() => {
-                            setActionId(item?.id);
-                            setOpenDelete(true);
-                          }}
-                        />
-                      )}
+                      <IconButton
+                        onClick={(event) => {
+                          setUpdateItem(item);
+                          setMenu(event.currentTarget);
+                        }}
+                      >
+                        <MoreVertIcon />
+                      </IconButton>
                     </TableCell>
                   </TableRow>
                 ))}
               </TableBody>
             </Table>
-          </TableWrapper>
+          </TableContainer>
           <MuiPagination
             page={page}
             rowsPerPage={rowsPerPage}
@@ -252,8 +198,79 @@ const Classifications = () => {
           </Typography>
         </MuiModal>
       )}
+
+      {menu && (
+        <DropDown ddlist={[]} ddWidth="11rem" control={menu} setcontrol={setMenu}>
+          {business_unit_classification?.add && (
+            <MenuItem
+              onClick={() => {
+                setMenu(null);
+                setClassificationName(updateItem?.name);
+              }}
+            >
+              Edit
+            </MenuItem>
+          )}
+          {business_unit_classification?.add && (
+            <MenuItem
+              onClick={() => {
+                setMenu(null);
+                dispatch(
+                  GetSubClassification({
+                    id: updateItem?.id,
+                    pagination: {
+                      start_point: page,
+                      limit: rowsPerPage,
+                    },
+                  })
+                );
+                setOpen(true);
+                setParentId(updateItem?.id);
+              }}
+            >
+              Add Sub Classification
+            </MenuItem>
+          )}
+          {business_unit_classification?.add && (
+            <MenuItem
+              onClick={() => {
+                setMenu(null);
+                setActionId(updateItem?.id);
+                setOpenDelete(true);
+              }}
+            >
+              Delete
+            </MenuItem>
+          )}
+        </DropDown>
+      )}
     </>
   );
 };
 
 export default Classifications;
+
+// const handleChangePage = (event, newPage) => {
+//   setPage(newPage);
+//   const body = {
+//     id: id || singleBusinessUnitData?.id,
+//     pagination: {
+//       start_point: newPage,
+//       limit: rowsPerPage,
+//     },
+//   };
+//   dispatch(GetClassification(body));
+// };
+
+// const handleChangeRowsPerPage = (event) => {
+//   setRowsPerPage(parseInt(event.target.value));
+//   setPage(0);
+//   const body = {
+//     id: id || singleBusinessUnitData?.id,
+//     pagination: {
+//       start_point: page,
+//       limit: parseInt(event.target.value),
+//     },
+//   };
+//   dispatch(GetClassification(body));
+// };

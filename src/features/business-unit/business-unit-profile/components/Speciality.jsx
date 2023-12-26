@@ -9,15 +9,12 @@ import {
   FormGroup,
   Typography,
 } from '@mui/material';
-import { customInput, customTable, gridStyle, iconStyle } from '../../../comapny-profile/profile.style';
-
+import { customInput, iconStyle } from '../../../comapny-profile/profile.style';
 import Table from '@mui/material/Table';
 import TableBody from '@mui/material/TableBody';
 import TableCell from '@mui/material/TableCell';
-import TableContainer from '@mui/material/TableContainer';
 import TableHead from '@mui/material/TableHead';
 import TableRow from '@mui/material/TableRow';
-import Paper from '@mui/material/Paper';
 import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
 import DeleteIcon from '@mui/icons-material/Delete';
 import BorderColorIcon from '@mui/icons-material/BorderColor';
@@ -37,8 +34,7 @@ import NoData from '../../../../components/ui/NoData';
 import { toast } from 'react-toastify';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { t } from 'i18next';
-import { HeadTitle, TableWrapper, TitleWrapper } from '../../../../services/shared/sharedStyle';
-import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
+import {TableWrapper } from '../../../../services/shared/sharedStyle';
 import MuiPagination from '../../../../components/form/MuiPagination';
 import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
 
