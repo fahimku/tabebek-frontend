@@ -21,7 +21,6 @@ const ServiceSlice = createSlice({
   reducers: {
     handleServicesTable: (state, { payload }) => {
       var arr = state.servicesList?.data.filter((i) => i?.id !== payload?.sId);
-      console.log(arr, current(state.servicesList?.data), payload?.sId);
       state.servicesList.data = arr;
       state.servicesList.total_rows = state.servicesList.total_rows - 1;
     },

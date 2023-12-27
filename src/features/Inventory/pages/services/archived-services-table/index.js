@@ -1,0 +1,174 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { GetServices } from '../config/ServicesApi';
+import { useDispatch } from 'react-redux';
+import { useForm } from 'react-hook-form';
+import { Grid } from '@mui/material';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { useSelector } from 'react-redux';
+import { t } from 'i18next';
+import ArchivedServicesTable from './ArchivedServicesTable';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+
+const ArchivedServices = () => {
+  const dispatch = useDispatch();
+  const fetchRef = useRef(false);
+  const { servicesList, servicetypeList, serviceClassificationList } = useSelector((state) => state.ServiceSlice);
+  const { control, watch, handleSubmit, setValue } = useForm({
+    defaultValues: {
+      search: '',
+      classification_id: '',
+      sub_classification_id: '',
+      service_type: '',
+      created_by_id: '',
+    },
+  });
+
+  const [loading, setLoading] = useState(false);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalRows, setTotalRows] = useState(0);
+  const [subClassificationList, setSubClassificationList] = useState([]);
+
+  const body = {
+    start_point: 0,
+    limit: 10,
+    type: 'Archived',
+    search: '',
+    classification_id: '',
+    sub_classification_id: '',
+    service_type: '',
+    created_by_id: '',
+  };
+
+  const fetchList = () => {
+    setLoading(true);
+    dispatch(GetServices(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    fetchList();
+  }, []);
+
+  const handleFilters = (data) => {
+    setLoading(true);
+    body.search = data?.search || '';
+    body.classification_id = data?.classification_id?.id || '';
+    body.sub_classification_id = data?.sub_classification_id?.id || '';
+    body.service_type = data?.service_type?.title || '';
+    body.created_by_id = data?.created_by_id || '';
+    dispatch(GetServices(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+        }
+      });
+  };
+
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    fetchList();
+    setRowsPerPage(newPerPage);
+  }, []);
+
+  const filters = (
+    <Grid
+      container
+      spacing={2}
+      marginTop
+      marginBottom
+      component="form"
+      noValidate
+      onSubmit={handleSubmit((data) => handleFilters(data))}
+    >
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="search"
+          label={t('Search')}
+          required={false}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiAutoComplete
+          name="classification_id"
+          label={t('Classification')}
+          list={serviceClassificationList}
+          getOptionLabel={(option) => option?.name || ''}
+          changehandler={(data) => {
+            setValue('sub_classification_id', null);
+            setSubClassificationList(data?.sub_classification);
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiAutoComplete
+          name="sub_classification_id"
+          label={t('Sub Classification')}
+          list={subClassificationList}
+          getOptionLabel={(option) => option?.name || ''}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiAutoComplete
+          name="service_type"
+          label="Service Type"
+          list={servicetypeList}
+          getOptionLabel={(option) => option?.title || ''}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      {/* <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <SearchCreatedBy fetchData={handleCreatedByName} modName="invoice" />
+      </Grid> */}
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSubmitBtn text="Filter" marginLeft="0px" />
+      </Grid>
+    </Grid>
+  );
+  return (
+    <>
+      <ArchivedServicesTable
+        tableData={servicesList?.data}
+        filters={filters}
+        loading={loading}
+        totalRows={totalRows}
+        handlePerRowsChange={handlePerRowsChange}
+        handlePageChange={handlePageChange}
+      />
+    </>
+  );
+};
+
+export default ArchivedServices;

@@ -59,8 +59,7 @@ export const BusinessUnitTax = createAsyncThunk('services/BusinessUnitTax', asyn
 });
 
 export const GetServices = createAsyncThunk('services/GetServices', async (body) => {
-  let result = await apiInstance
-    .post(`inventory-services`, body)
+  let result = await AsyncInstance.post(`inventory-services`, body)
     .then((response) => {
       return response;
     })

@@ -1,27 +1,13 @@
-import React, { useCallback, useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { useSelector } from 'react-redux';
+import React, { useCallback } from 'react';
+import {
+  LinearIndeterminate,
+  customStyles,
+} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ActiveTableAction from './ActiveTableAction';
 import DataTable from 'react-data-table-component';
-import MuiTextField from 'src/components/form/MuiTextField';
-import { Grid } from '@mui/material';
-import { useForm } from 'react-hook-form';
-import { t } from 'i18next';
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 
-const ActiveServicesTable = ({ tableData, filters }) => {
-  const dispatch = useDispatch();
-
-  const handleService = (data, index) => {
-    // dispatch(
-    //   handleGlobalServices({
-    //     check: 'serviceData',
-    //     newObj: data,
-    //     index,
-    //   })
-    // );
-  };
-
+const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const tableColums = [
     {
       name: 'Service Code',
@@ -67,14 +53,6 @@ const ActiveServicesTable = ({ tableData, filters }) => {
     },
   ];
 
-  const handleAddService = () => {
-    // dispatch(
-    //   handleGlobalServices({
-    //     check: 'addService',
-    //   })
-    // );
-  };
-
   const handleRowSelected = useCallback((state) => {
     // dispatch(
     //   handleCreateInvTable({
@@ -95,6 +73,14 @@ const ActiveServicesTable = ({ tableData, filters }) => {
         title={filters}
         columns={tableColums}
         data={tableData}
+        pagination
+        paginationServer
+        paginationTotalRows={totalRows}
+        paginationComponent={CustomTablePagination}
+        progressPending={loading}
+        progressComponent={<LinearIndeterminate />}
+        onChangeRowsPerPage={handlePerRowsChange}
+        onChangePage={handlePageChange}
         direction="auto"
         responsive
         subHeaderAlign="right"
