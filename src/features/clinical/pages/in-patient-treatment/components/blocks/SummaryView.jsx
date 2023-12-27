@@ -10,7 +10,7 @@ import MedicalHistoryView from '../../../medical-records/view-blocks/MedicalHist
 import InvestigationView from '../../../medical-records/view-blocks/InvestigationView';
 import FinalDiagnososView from '../../../medical-records/view-blocks/FinalDiagnososView';
 
-const SummaryView = () => {
+const SummaryView = ({ apptId }) => {
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
@@ -60,32 +60,32 @@ const SummaryView = () => {
         <Grid item xs={12} md={9} xl={10}>
           {active === 'vital-signs' && (
             <Box sx={ListDisplay}>
-              <VitalSignView />
+              <VitalSignView apptId={apptId} />
             </Box>
           )}
           {active === 'allergies' && (
             <Box sx={ListDisplay}>
-              <AllergyView />
+              <AllergyView apptId={apptId} />
             </Box>
           )}
           {active === 'history-and-examination' && (
             <Box sx={ListDisplay}>
-              <MedicalHistoryView />
+              <MedicalHistoryView apptId={apptId} />
             </Box>
           )}
           {active === 'complaint' && (
             <Box sx={ListDisplay}>
-              <CheifComplaintView />
+              <CheifComplaintView apptId={apptId} />
             </Box>
           )}
           {active === 'invest-proced' && (
             <Box sx={ListDisplay}>
-              <InvestigationView />
+              <InvestigationView apptId={apptId} />
             </Box>
           )}
           {active === 'diagnosis' && (
             <Box sx={ListDisplay}>
-              <FinalDiagnososView />
+              <FinalDiagnososView apptId={apptId} />
             </Box>
           )}
         </Grid>

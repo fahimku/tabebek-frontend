@@ -95,52 +95,54 @@ const PatientProfile = () => {
     if (id) {
       dispatch(ViewPatient(id))
         .unwrap()
-        .then(({ data: { data } }) => {
-          setUpdatePatientData(data);
-          dispatch(handlePatienType(data?.bill_type));
-          setValue('patient_mrn', data?.patient_mrn);
-          setValue('registration_date', getDateFormate(new Date(data?.registration_date)));
-          setValue('salutation', data?.salutation);
-          setValue('first_name', data?.first_name || '');
-          setValue('middle_name', data?.middle_name || '');
-          setValue('email', data?.email);
-          setValue('password', data?.password);
-          setValue('id_type', data?.id_type);
-          setValue('passport', data?.passport);
-          setValue('iqama_id_no', data?.iqama_id_no);
-          setValue('family_name', data?.family_name || '');
-          setValue('date_of_birth', data?.date_of_birth);
-          setValue('age', data?.age);
-          setValue('hijri_date_of_birth', data?.hijri_date_of_birth);
-          setValue('bill_type', data?.bill_type);
-          setValue('phone', data?.phone);
-          setValue('religion', data?.religion);
-          setValue('profession', data?.profession);
-          setValue('language', data?.language);
-          setValue('new_born', data?.new_born);
-          setValue('reference_mrn', data?.reference_mrn);
-          setValue('company_id', data?.company_id);
-          setValue('address', data?.address);
-          setValue('marital_status', data?.marital_status);
-          setValue('location', data?.location);
-          setValue('patient_source', data?.patient_source);
-          setValue('referred_by', data?.referred_by);
-          setValue('blood_group', data?.blood_group);
-          setValue('patient_categorie', data?.patient_categorie);
-          setValue('emergency_contact_person', data?.emergency_contact_person);
-          setValue('emergency_contact_no', data?.emergency_contact_no);
-          setValue('emergency_relationship', data?.emergency_relationship);
-          setValue('consulting_doctor_id', data?.consulting_doctor_id);
-          setValue('speciality_id', data?.speciality_id);
-          setValue('country_id', data?.country_id);
-          setValue('gender', data?.gender);
-          setValue('paid_credit_id', data?.paid_credit_id);
-          if (data?.register_type === 'Temporary' && !watch('patient_mrn')) {
-            dispatch(RandomGeneratedCode('patient_mrn'))
-              .unwrap()
-              .then(({ data: { data } }) => {
-                setValue('patient_mrn', data?.code);
-              });
+        .then(({ data: { data, success } }) => {
+          if (success) {
+            setUpdatePatientData(data);
+            dispatch(handlePatienType(data?.bill_type));
+            setValue('patient_mrn', data?.patient_mrn);
+            setValue('registration_date', getDateFormate(new Date(data?.registration_date)));
+            setValue('salutation', data?.salutation);
+            setValue('first_name', data?.first_name || '');
+            setValue('middle_name', data?.middle_name || '');
+            setValue('email', data?.email);
+            setValue('password', data?.password);
+            setValue('id_type', data?.id_type);
+            setValue('passport', data?.passport);
+            setValue('iqama_id_no', data?.iqama_id_no);
+            setValue('family_name', data?.family_name || '');
+            setValue('date_of_birth', data?.date_of_birth);
+            setValue('age', data?.age);
+            setValue('hijri_date_of_birth', data?.hijri_date_of_birth);
+            setValue('bill_type', data?.bill_type);
+            setValue('phone', data?.phone);
+            setValue('religion', data?.religion);
+            setValue('profession', data?.profession);
+            setValue('language', data?.language);
+            setValue('new_born', data?.new_born);
+            setValue('reference_mrn', data?.reference_mrn);
+            setValue('company_id', data?.company_id);
+            setValue('address', data?.address);
+            setValue('marital_status', data?.marital_status);
+            setValue('location', data?.location);
+            setValue('patient_source', data?.patient_source);
+            setValue('referred_by', data?.referred_by);
+            setValue('blood_group', data?.blood_group);
+            setValue('patient_categorie', data?.patient_categorie);
+            setValue('emergency_contact_person', data?.emergency_contact_person);
+            setValue('emergency_contact_no', data?.emergency_contact_no);
+            setValue('emergency_relationship', data?.emergency_relationship);
+            setValue('consulting_doctor_id', data?.consulting_doctor_id);
+            setValue('speciality_id', data?.speciality_id);
+            setValue('country_id', data?.country_id);
+            setValue('gender', data?.gender);
+            setValue('paid_credit_id', data?.paid_credit_id);
+            if (data?.register_type === 'Temporary' && !watch('patient_mrn')) {
+              dispatch(RandomGeneratedCode('patient_mrn'))
+                .unwrap()
+                .then(({ data: { data } }) => {
+                  setValue('patient_mrn', data?.code);
+                });
+            }
           }
         });
     } else {

@@ -105,7 +105,7 @@ const MedicalRecords = () => {
                         }}
                       >
                         <Collapse in={open} timeout="auto" unmountOnExit sx={{ padding: '0' }}>
-                          <SummaryView />
+                          <SummaryView apptId={item?.id} />
                         </Collapse>
                       </TableCell>
                     </TableRow>

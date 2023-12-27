@@ -5,16 +5,16 @@ import { useLocation } from 'react-router-dom';
 import MuiTable from 'src/components/ui/MuiTable';
 import { GetServicesClinicNotes } from 'src/features/clinical/config/ClinicalApi';
 
-const InvestigationView = () => {
+const InvestigationView = ({ apptId }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
+  // const aptId = pathname?.split('/')[3];
   const { selectedServicesPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    dispatch(GetServicesClinicNotes(aptId)).then(() => {
+    dispatch(GetServicesClinicNotes(apptId)).then(() => {
       setLoading(false);
     });
   }, []);

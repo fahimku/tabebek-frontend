@@ -10,10 +10,10 @@ import { getDateFormate } from 'src/constants/helper';
 import { GetClinicalPresentComplaint } from 'src/features/clinical/config/ClinicalApi';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
 
-const CheifComplaintView = () => {
+const CheifComplaintView = ({ apptId }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
+  // const aptId = pathname?.split('/')[3];
   const { chief_complaints, provisional_diagnosis, hpi_remarks, body_sites, present_illness } = useSelector(
     (state) => state.ClinicalSlice
   );
@@ -21,7 +21,7 @@ const CheifComplaintView = () => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    dispatch(GetClinicalPresentComplaint(aptId)).then(() => {
+    dispatch(GetClinicalPresentComplaint(apptId)).then(() => {
       setLoading(false);
     });
   }, []);

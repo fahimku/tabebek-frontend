@@ -82,7 +82,7 @@ const PatientAppointmentList = () => {
 
     body.business_unit_id = watch('business_unit_id')?.id;
     body.speciality_id = watch('speciality_id')?.id;
-    body.sub_speciality_id = [watch('sub_speciality_id')?.id] || [];
+    body.sub_speciality_id = watch('sub_speciality_id')?.id ? [watch('sub_speciality_id')?.id] : [];
     body.staff_id = docIds;
     body.appointment_status = watch('appointment_status');
     body.bill_type = watch('bill_type');

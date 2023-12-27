@@ -7,14 +7,14 @@ import MuiTable from 'src/components/ui/MuiTable';
 import NoData from 'src/components/ui/NoData';
 import { SingleAptClinicVitalSigns } from 'src/features/clinical/config/ClinicalApi';
 
-const VitalSignView = () => {
+const VitalSignView = ({ apptId }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
+  // const aptId = pathname?.split('/')[3];
   const { vitalSignsList } = useSelector((state) => state.ClinicalSlice);
 
   useEffect(() => {
-    dispatch(SingleAptClinicVitalSigns(aptId));
+    dispatch(SingleAptClinicVitalSigns(apptId));
   }, []);
 
   return (
