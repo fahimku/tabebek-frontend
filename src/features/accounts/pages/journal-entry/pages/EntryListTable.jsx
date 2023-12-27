@@ -36,16 +36,15 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {row && row.entry_status === 'Draft' ? (
-            <MenuItem
-              onClick={() => {
-                navigate(`/accounts/journal-entry/${row?.id}`);
-                setMenu(null);
-              }}
-            >
-              Edit
-            </MenuItem>
-          ) : null}
+          <MenuItem
+            onClick={() => {
+              navigate(`/accounts/journal-entry/${row?.id}`);
+              setMenu(null);
+            }}
+          >
+            {row && row.entry_status === 'Draft' ? 'Edit' : 'view'}
+          </MenuItem>
+
           {row && row.entry_status === 'Draft' ? (
             <MenuItem
               onClick={() => {

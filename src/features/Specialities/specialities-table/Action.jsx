@@ -1,0 +1,67 @@
+import { IconButton, Typography, MenuItem } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { GetSpecialities, DeleteSpecialities } from '../config/SpecialitiesApi';
+import MuiModal from 'src/components/ui/MuiModal';
+import { t } from 'i18next';
+import { MoreIcon } from 'src/services/shared/sharedStyle';
+import DropDown from 'src/components/ui/DropDown';
+import { handleEditData } from '../config/SpecialitiesSlice';
+
+const Action = ({ index, data, show, setShow, mode, setMode, loading, setLoading }) => {
+  const dispatch = useDispatch();
+
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [menu, setMenu] = useState(false);
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(DeleteSpecialities(data?.id)).then(() => {
+        dispatch(GetSpecialities());
+      });
+
+      setIsConfirm(false);
+      setOpenDelete(false);
+    }
+  }, [isConfirm]);
+
+  return (
+    <>
+      <div>
+        <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+          <MoreIcon />
+        </IconButton>
+        {menu && (
+          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            <MenuItem
+              onClick={() => {
+                dispatch(handleEditData(data));
+                setMenu(null);
+                setShow(true);
+                setMode('Edit');
+              }}
+            >
+              Edit
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                setOpenDelete(true);
+                setMenu(null);
+              }}
+            >
+              Delete
+            </MenuItem>
+          </DropDown>
+        )}
+        {openDelete && (
+          <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+            <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+          </MuiModal>
+        )}
+      </div>
+    </>
+  );
+};
+export default Action;

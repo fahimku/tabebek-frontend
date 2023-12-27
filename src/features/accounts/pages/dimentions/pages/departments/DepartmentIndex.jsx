@@ -42,7 +42,7 @@ function DepartmentIndex() {
   return (
     <>
       <TitleWrapper>
-        {/* <GoBack to="/accounts" /> */}
+        <GoBack to="/accounts" />
         <HeadTitle>{t('Department')}</HeadTitle>
         <Wrapper>
           <MuiSubmitBtn

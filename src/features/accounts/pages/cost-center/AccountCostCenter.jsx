@@ -35,7 +35,7 @@ const AccountCostCenter = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TitleWrapper>
-              {/* <GoBack to="/accounts" /> */}
+              <GoBack to="/accounts" />
               <HeadTitle>{t('Cost Center')}</HeadTitle>
               <Wrapper>
                 <MuiSubmitBtn

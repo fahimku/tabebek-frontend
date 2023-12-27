@@ -11,6 +11,9 @@ const ClassificationSlice = createSlice({
     handleServiceClone: (state, action) => {
       state.isServiceClone = action.payload;
     },
+    handleEditData: (state, action) => {
+      state.singleClassificationObj = action.payload;
+    },
   },
   extraReducers: {
     ['classification/GetClassifications/fulfilled']: (state, { payload: { data, status } }) => {
@@ -18,19 +21,15 @@ const ClassificationSlice = createSlice({
         state.classificationsList = data?.data;
       }
     },
-    // ['classification/SingleClassification/fulfilled']: (state, { payload: { data, status } }) => {
-    //   if (status === 200) {
-    //     state.singleClassificationObj = data?.data;
-    //   }
-    // },
     ['classification/AddClassification/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
     },
-    ['classification/UpdateClassifications/fulfilled']: (_, { payload: { data, status } }) => {
+    ['classification/UpdateClassifications/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
+        state.singleClassificationObj = null;
       }
     },
     ['classification/DeleteClassifications/fulfilled']: (state, { payload: { data, status } }) => {
@@ -41,6 +40,6 @@ const ClassificationSlice = createSlice({
   },
 });
 
-export const { handleServiceClone } = ClassificationSlice.actions;
+export const { handleServiceClone, handleEditData } = ClassificationSlice.actions;
 
 export default ClassificationSlice.reducer;

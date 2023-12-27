@@ -7,36 +7,49 @@ import {
   TableHead,
   TableRow,
   Paper,
-  Button,
-  Collapse,
   Box,
   Typography,
+  TextField,
 } from '@mui/material';
-import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
-import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import { useSelector } from 'react-redux';
-import { StyledDataTable, boxWrapper } from 'src/services/shared/sharedStyle';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { accountTableStyle } from 'src/features/accounts/styles';
-import AssignedPatientsTableAction from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/assigned-patients/AssignedPatientsTableAction';
-import PatientAssignServices from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/assigned-patients/PatientAssignServices';
-import NoData from 'src/components/ui/NoData';
 import Action from './Action';
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import i18next from 'i18next';
 
-const ClassificationTable = () => {
-  const [openRows, setOpenRows] = useState([]);
+const ClassificationTable = ({
+  show,
+  setShow,
+  mode,
+  setMode,
+  loading,
+  setLoading,
+  isShowFilter,
+  searchTerm,
+  setSearchTerm,
+}) => {
   const { classificationsList } = useSelector((s) => s.ClassificationSlice);
+
+  const filteredList = classificationsList.filter(
+    (item) =>
+      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      (item.sub_classification &&
+        item.sub_classification.some((sub) => sub.name.toLowerCase().includes(searchTerm.toLowerCase())))
+  );
 
   const tableColumns = [
     {
       name: 'Name',
       sortable: false,
       minWidth: '30%',
-      cell: (row) => row.name,
-      selector: (row) => row?.patientData?.name || '-',
+      cell: (row) => row[i18next.dir() === 'ltr' ? 'name' : 'other_name'],
     },
     {
       name: 'Action',
-      cell: (row, index) => <Action index={index} data={row} />,
+      cell: (row, index) => (
+        <Action index={index} data={row} {...{ show, setShow, mode, setMode, loading, setLoading }} />
+      ),
       allowOverflow: true,
       button: true,
     },
@@ -52,7 +65,7 @@ const ClassificationTable = () => {
                 <Table stickyHeader aria-label="sticky table">
                   <TableHead>
                     <TableRow>
-                      <TableCell>Sub Classification Name</TableCell>
+                      <TableCell>Sub Classification</TableCell>
                     </TableRow>
                   </TableHead>
                   <TableBody>
@@ -82,10 +95,24 @@ const ClassificationTable = () => {
 
   return (
     <>
+      <Box sx={{ mb: 2 }} display={isShowFilter ? 'block' : 'none'}>
+        <TextField
+          sx={{ width: { sm: '80%', md: '50%', xs: '100%' } }}
+          label="Search Classifications"
+          fullWidth
+          InputLabelProps={{ shrink: true }}
+          variant="outlined"
+          size="small"
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+        />
+      </Box>
       <StyledDataTable
         title=""
+        paginationComponent={CustomTablePagination}
+        pagination
         columns={tableColumns}
-        data={classificationsList}
+        data={filteredList}
         direction="auto"
         responsive
         subHeaderAlign="right"

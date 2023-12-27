@@ -43,7 +43,7 @@ import InventoryCategoriesSlice from 'src/features/Inventory/pages/categories/co
 import InventoryUnitTypesSlice from 'src/features/Inventory/pages/unite-type/configs/UniteTypeSlice';
 import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs/ProductCategorySlice';
 import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/components/utils/blocks/break-time-modal/config/DocBreakTimeSlice';
-import SpecialitySlice from 'src/features/specialities/config/SpecialitySlice';
+import SpecialitySlice from 'src/features/Specialities/config/SpecialitiesSlice';
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
 
 const reducers = combineReducers({
