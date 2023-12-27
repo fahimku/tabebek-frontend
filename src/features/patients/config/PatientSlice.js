@@ -145,7 +145,7 @@ const PatientSlice = createSlice({
       if (status === 200) {
         state.patientFinantialInfoList = data?.data;
         var tableLastAmt = data?.data[data?.data?.length - 1];
-        state.patientTransferAmt = tableLastAmt?.test_balance;
+        state.patientTransferAmt = tableLastAmt?.test_balance || 0;
       }
     },
     ['patient/PatientPackagesApi/fulfilled']: (state, { payload: { data, status } }) => {
