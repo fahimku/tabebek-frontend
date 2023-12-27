@@ -7,14 +7,14 @@ import MuiTable from 'src/components/ui/MuiTable';
 import NoData from 'src/components/ui/NoData';
 import { GetClinicalAllergies } from 'src/features/clinical/config/ClinicalApi';
 
-const AllergyView = () => {
+const AllergyView = ({ apptId }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
+  // const aptId = pathname?.split('/')[3];
   const { allergies } = useSelector((state) => state.ClinicalSlice);
 
   useEffect(() => {
-    dispatch(GetClinicalAllergies(aptId));
+    dispatch(GetClinicalAllergies(apptId));
     //   .unwrap()
     //   .then(({ data }) => {
     //     if (data?.success) {

@@ -7,14 +7,14 @@ import MuiTable from 'src/components/ui/MuiTable';
 import NoData from 'src/components/ui/NoData';
 import { GetClinicalFinalDiagosis } from 'src/features/clinical/config/ClinicalApi';
 
-const FinalDiagnososView = () => {
+const FinalDiagnososView = ({ apptId }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
+  // const aptId = pathname?.split('/')[3];
   const { final_diagnosis } = useSelector((state) => state.ClinicalSlice);
 
   useEffect(() => {
-    dispatch(GetClinicalFinalDiagosis(aptId)).then(() => {
+    dispatch(GetClinicalFinalDiagosis(apptId)).then(() => {
       setSkeletonLoading(false);
     });
   }, []);

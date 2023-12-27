@@ -722,6 +722,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               )
             }
           >
+            <MenuItem value="">Choose</MenuItem>
             {serviceTypeList.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}

@@ -7,7 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { GetClinicalMedicalhistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../../in-patient-treatment/skeletons/MedicalHistorySkeleton';
 
-const MedicalHistoryView = () => {
+const MedicalHistoryView = ({ apptId }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
@@ -17,7 +17,7 @@ const MedicalHistoryView = () => {
 
   useEffect(() => {
     setLoading(true);
-    dispatch(GetClinicalMedicalhistory(aptId))
+    dispatch(GetClinicalMedicalhistory(apptId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
