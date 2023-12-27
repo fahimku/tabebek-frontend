@@ -16,7 +16,6 @@ import {
 } from '@mui/material';
 import { t } from 'i18next';
 import { toast } from 'react-toastify';
-import GoBack from 'src/components/ui/GoBack';
 import TextField from '@mui/material/TextField';
 import AddIcon from '@mui/icons-material/Add';
 import Button from '@mui/material/Button';
@@ -25,8 +24,10 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useDispatch } from 'react-redux';
-import { AddClassification, GetClassifications } from '../config/ClassificationApi';
+import { AddClassification, GetClassifications, UpdateClassifications } from '../config/ClassificationApi';
 import MuiDialog from 'src/components/form/MuiDialog';
+import { useSelector } from 'react-redux';
+import { handleEditData } from '../config/ClassificationSlice';
 
 const validationSchema = Yup.object().shape({
   name: Yup.string().required(t('Name is required')),
@@ -43,13 +44,15 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const { singleClassificationObj } = useSelector((s) => s.ClassificationSlice);
 
   const dispatch = useDispatch();
 
   const initialValues = {
+    id: '',
     name: '',
     other_name: '',
-    sub_classification: [{ name: '', other_name: '' }],
+    sub_classification: [{ id: '', name: '', other_name: '' }],
   };
 
   const hasDuplicates = (array) => {
@@ -60,27 +63,27 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
     initialValues,
     validationSchema,
     onSubmit: (values) => {
-      const subNames =
-        values?.sub_classification &&
-        values?.sub_classification?.length > 0 &&
-        values.sub_classification.map((item) => item.name);
-      const subOtherNames =
-        values?.sub_classification &&
-        values?.sub_classification?.length > 0 &&
-        values?.sub_classification?.map((item) => item.other_name);
+      if (values.sub_classification && values.sub_classification.length > 0) {
+        const subNames =
+          values?.sub_classification &&
+          values?.sub_classification?.length > 0 &&
+          values.sub_classification.map((item) => item.name);
+        const subOtherNames =
+          values?.sub_classification &&
+          values?.sub_classification?.length > 0 &&
+          values?.sub_classification?.map((item) => item.other_name);
 
-      const hasDuplicateName = hasDuplicates(subNames);
-      const hasDuplicateOtherName = hasDuplicates(subOtherNames);
+        const hasDuplicateName = hasDuplicates(subNames);
+        const hasDuplicateOtherName = hasDuplicates(subOtherNames);
 
-      if (hasDuplicateName || hasDuplicateOtherName) {
-        return toast.error('Duplicate values found in Sub Classification array.');
+        if (hasDuplicateName || hasDuplicateOtherName) {
+          return toast.error('Duplicate values found in Sub Classification array.');
+        }
       }
-
-      dispatch(AddClassification(values)).then(({ payload: { status } }) => {
-        if (status) {
+      dispatch(mode === 'Add' ? AddClassification(values) : UpdateClassifications(values)).then((data) => {
+        if (data.payload.data.success) {
           setShow(!show);
           setMode('');
-          // dispatch(editSingleCategory(null));
           formik.resetForm();
           dispatch(GetClassifications());
         }
@@ -104,7 +107,7 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
       toast.warning('Please fill all Sub Classification.');
     } else {
       // Add a new subClassification
-      formik.setFieldValue('sub_classification', [...sub_classification, { name: '', other_name: '' }]);
+      formik.setFieldValue('sub_classification', [...sub_classification, { id: '', name: '', other_name: '' }]);
     }
   };
 
@@ -141,6 +144,17 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
       setActionIndex(null);
     }
   }, [isConfirm]);
+  console.log('forkimk', formik);
+
+  useEffect(() => {
+    if (singleClassificationObj !== null) {
+      formik.setFieldValue('id', singleClassificationObj?.id);
+      formik.setFieldValue('code', singleClassificationObj?.code);
+      formik.setFieldValue('name', singleClassificationObj?.name);
+      formik.setFieldValue('other_name', singleClassificationObj?.other_name);
+      formik.setFieldValue('sub_classification', singleClassificationObj?.sub_classification);
+    }
+  }, [singleClassificationObj]);
 
   return (
     <>
@@ -148,7 +162,7 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
         close={() => {
           setShow(!show);
           setMode('');
-          // dispatch(editSingleCategory(null));
+          dispatch(handleEditData(null));
           formik.resetForm();
         }}
         open={show}
@@ -289,10 +303,20 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
                 </Button>
               </Grid>
               <Grid item xs={12} textAlign="right">
-                <Button type="button" variant="outlined" sx={{ mr: 1 }} onClick={formik.handleReset} size="small">
+                <Button
+                  type="button"
+                  variant="outlined"
+                  sx={{ mr: 1 }}
+                  onClick={() => {
+                    setShow(!show);
+                    setMode('');
+                    dispatch(handleEditData(null));
+                    formik.resetForm();
+                  }}
+                >
                   {t('Cancel')}
                 </Button>
-                <Button type="submit" variant="contained" size="small" color="primary">
+                <Button type="submit" variant="contained" color="primary">
                   {t('Save')}
                 </Button>
               </Grid>

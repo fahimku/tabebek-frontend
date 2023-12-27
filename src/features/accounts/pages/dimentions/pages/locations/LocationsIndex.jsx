@@ -39,7 +39,7 @@ function LocationsIndex() {
   return (
     <>
       <TitleWrapper>
-        {/* <GoBack to="/accounts" /> */}
+        <GoBack to="/accounts" />
         <HeadTitle>{t('Location')}</HeadTitle>
         <Wrapper>
           <MuiSubmitBtn

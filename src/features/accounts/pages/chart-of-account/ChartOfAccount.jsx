@@ -8,6 +8,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import ChartOfAccountsTable from './components/ChartOfAccountsTable';
 import AddUpdateChartOfAccount from './components/AddUpdateChartOfAccount';
+import GoBack from 'src/components/ui/GoBack';
 
 const ChartOfAccount = () => {
   const navigate = useNavigate();
@@ -20,6 +21,8 @@ const ChartOfAccount = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TitleWrapper>
+              <GoBack to="/accounts" />
+
               <HeadTitle>{t('Chart Of Account')}</HeadTitle>
               <Wrapper>
                 <MuiSubmitBtn

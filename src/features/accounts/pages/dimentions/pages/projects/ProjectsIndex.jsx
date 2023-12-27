@@ -38,7 +38,7 @@ function ProjectsIndex() {
   return (
     <>
       <TitleWrapper>
-        {/* <GoBack to="/accounts" /> */}
+        <GoBack to="/accounts" />
         <HeadTitle>{t('Projects')}</HeadTitle>
         <Wrapper>
           <MuiSubmitBtn

@@ -12,6 +12,7 @@ import ImportFromUsers from './components/ImportFromUsers';
 import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
+import GoBack from 'src/components/ui/GoBack';
 
 const EmployeeMain = () => {
   const dataRef = useRef(false);
@@ -65,6 +66,7 @@ const EmployeeMain = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TitleWrapper>
+              <GoBack to="/accounts" />
               <HeadTitle>{t('Employee')}</HeadTitle>
               <Wrapper>
                 <MuiSubmitBtn
