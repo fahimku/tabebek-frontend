@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const ServiceSlice = createSlice({
@@ -19,6 +19,12 @@ const ServiceSlice = createSlice({
     sharedSubClassficationList: [],
   },
   reducers: {
+    handleServicesTable: (state, { payload }) => {
+      var arr = state.servicesList?.data.filter((i) => i?.id !== payload?.sId);
+      console.log(arr, current(state.servicesList?.data), payload?.sId);
+      state.servicesList.data = arr;
+      state.servicesList.total_rows = state.servicesList.total_rows - 1;
+    },
     handleServiceClone: (state, action) => {
       state.isServiceClone = action.payload;
     },
@@ -223,6 +229,7 @@ const ServiceSlice = createSlice({
   },
 });
 
-export const { handleServiceClone, handleSharedServiceStatus, handleSharedSelectedServices } = ServiceSlice.actions;
+export const { handleServicesTable, handleServiceClone, handleSharedServiceStatus, handleSharedSelectedServices } =
+  ServiceSlice.actions;
 
 export default ServiceSlice.reducer;

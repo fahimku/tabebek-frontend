@@ -1,14 +1,12 @@
 import React, { useEffect, useState } from 'react';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
-import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import { IconButton, MenuItem } from '@mui/material';
+import { IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { DeleteService } from '../config/ServicesApi';
-import { handleServiceClone } from '../config/ServiceSlice';
+import { handleServiceClone, handleServicesTable } from '../config/ServiceSlice';
 import { useNavigate } from 'react-router-dom';
 
 const ActiveTableAction = ({ selectedItem, index }) => {
@@ -27,7 +25,11 @@ const ActiveTableAction = ({ selectedItem, index }) => {
           type: 'delete',
         })
       ).then(() => {
-        // dispatch(GetServices(body));
+        dispatch(
+          handleServicesTable({
+            sId: selectedItem?.id,
+          })
+        );
         setIsConfirm(false);
         setOpenDelete(false);
       });
