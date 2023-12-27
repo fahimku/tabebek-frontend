@@ -1,19 +1,31 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import { t } from 'i18next';
 import { useSelector } from 'react-redux';
 import { HeadTitle, tabBox, TitleWrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
-import ArchivedServicesTable from './archived-services-table/ArchivedServicesTable';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import ActiveServices from './active-services-table';
+import ArchivedServices from './archived-services-table';
+import { useDispatch } from 'react-redux';
+import { BUServiceClassification, ServiceType } from './config/ServicesApi';
+import GoBack from 'src/components/ui/GoBack';
 
 const ServicesMain = () => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const fetchRef = useRef(false);
   const { servicesList } = useSelector((state) => state.ServiceSlice);
   const [value, setValue] = useState(0);
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    dispatch(ServiceType());
+    dispatch(BUServiceClassification());
+  }, []);
 
   const handleChange = (_, newValue) => {
     // navigate(`/dimentions/${newValue}`);
@@ -30,8 +42,8 @@ const ServicesMain = () => {
       TabPanel: <ActiveServices />,
     },
     {
-      Tab: <Tab label={`${t('active')} (${servicesList?.total_archived_service || 0})`} value={1} />,
-      TabPanel: <ArchivedServicesTable />,
+      Tab: <Tab label={`${t('Archived')} (${servicesList?.total_archived_service || 0})`} value={1} />,
+      TabPanel: <ArchivedServices />,
     },
   ];
 
@@ -39,6 +51,7 @@ const ServicesMain = () => {
     <>
       <Box sx={boxWrapper}>
         <TitleWrapper>
+          <GoBack to="/services" />
           <HeadTitle>{t('Services')}</HeadTitle>
           <MuiSubmitBtn
             text="new"

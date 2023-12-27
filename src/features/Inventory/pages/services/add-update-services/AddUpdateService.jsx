@@ -3,11 +3,12 @@ import React, { useEffect } from 'react';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import ServiceDetails from '../blocks/ServiceDetails';
+import ServiceDetails from './ServiceDetails';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { HeadTitle, TitleWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { t } from 'i18next';
+import AssignedBusinessUnits from './AssignedBusinessUnits';
 
 const AddUpdateService = () => {
   const navigate = useNavigate();
@@ -32,6 +33,11 @@ const AddUpdateService = () => {
     {
       Tab: <Tab disabled={!id || !isServiceClone} label="Settings" value={1} />,
       TabPanel: <>Settings</>,
+      isAllow: billing_invoices?.view,
+    },
+    {
+      Tab: <Tab disabled={!id || !isServiceClone} label="Assign Business Units" value={1} />,
+      TabPanel: <AssignedBusinessUnits />,
       isAllow: billing_invoices?.view,
     },
   ];

@@ -38,15 +38,18 @@ const ActiveTableAction = ({ selectedItem, index }) => {
 
   const handleEdit = () => {
     navigate(`/services/update/${selectedItem?.id}`);
+    setMenu(null);
   };
 
   const handleClone = () => {
     dispatch(handleServiceClone(selectedItem?.id));
     navigate(`/services/create`);
+    setMenu(null);
   };
 
   const handleDelete = () => {
     setOpenDelete(true);
+    setMenu(null);
   };
 
   return (

@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import ServiceDetails from '../blocks/ServiceDetails';
+import ServiceDetails from '../add-update-services/ServiceDetails';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';

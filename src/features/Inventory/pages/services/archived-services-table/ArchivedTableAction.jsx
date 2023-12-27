@@ -1,13 +1,13 @@
 import React, { useEffect, useState } from 'react';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
-import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useDispatch } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import { MenuItem } from '@mui/material';
+import { IconButton, MenuItem, Typography } from '@mui/material';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { RestoreSoftDelete } from '../config/ServicesApi';
 
-const ArchivedTableAction = ({ index }) => {
+const ArchivedTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
 
   const [menu, setMenu] = useState(false);
@@ -16,37 +16,42 @@ const ArchivedTableAction = ({ index }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      //   dispatch(
-      //     handleGlobalServices({
-      //       check: 'serviceDelete',
-      //       sIndex: index,
-      //     })
-      //   );
-      setIsConfirm(false);
-      setOpenDelete(false);
+      dispatch(RestoreSoftDelete(selectedItem?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handleServicesTable({
+                sId: selectedItem?.id,
+              })
+            );
+            setIsConfirm(false);
+            setOpenDelete(false);
+          }
+        });
     }
   }, [isConfirm]);
 
-  const handleEdit = () => {};
-  const handleClone = () => {};
-  const handleDelete = () => {};
+  const handleRestore = () => {
+    setMenu(null);
+    setOpenDelete(true);
+  };
+
   return (
     <>
-      <IconButton onClick={() => setMenu(true)}>
-        <DeleteIcon />
+      <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+        <MoreVertIcon />
       </IconButton>
 
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
-          <MenuItem onClick={() => handleClone()}>Clone</MenuItem>
-          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+          <MenuItem onClick={() => handleRestore()}>Restore</MenuItem>
         </DropDown>
       )}
 
       {openDelete && (
         <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+          <Typography align="center">{t('Are you sure you want to Restore?')}</Typography>
         </MuiModal>
       )}
     </>

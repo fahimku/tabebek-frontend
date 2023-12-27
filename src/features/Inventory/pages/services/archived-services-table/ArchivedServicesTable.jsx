@@ -1,82 +1,86 @@
-import React, { useEffect, useState } from 'react';
-import { useDispatch } from 'react-redux';
-import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
-import { useSelector } from 'react-redux';
+import React, { useCallback } from 'react';
+import {
+  LinearIndeterminate,
+  customStyles,
+} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ArchivedTableAction from './ArchivedTableAction';
+import DataTable from 'react-data-table-component';
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 
-const ArchivedServicesTable = () => {
-  const dispatch = useDispatch();
-  const { globalServiceList } = useSelector((state) => state.ApptClassSlice);
-
-  const handleService = (data, index) => {
-    // dispatch(
-    //   handleGlobalServices({
-    //     check: 'serviceData',
-    //     newObj: data,
-    //     index,
-    //   })
-    // );
-  };
-
+const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const tableColums = [
     {
       name: 'Service Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '',
+      selector: (row) => row?.code || '',
     },
     {
-      name: 'Other Code',
+      name: 'Nphies Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '',
+      selector: (row) => row?.nphies_code || '',
     },
     {
       name: 'Service Description',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '',
+      selector: (row) => row?.english_description || '',
     },
     {
       name: 'Service Type',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '',
+      selector: (row) => row?.service_type || '',
     },
     {
       name: 'Classification',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '',
+      selector: (row) => row?.classification_information?.name || '',
     },
     {
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '',
+      selector: (row) => row?.price || '',
     },
     {
       name: 'Action',
-      cell: (_, index) => <ArchivedTableAction index={index} />,
+      cell: (row, index) => <ArchivedTableAction index={index} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },
   ];
 
-  const handleAddService = () => {
+  const handleRowSelected = useCallback((state) => {
     // dispatch(
-    //   handleGlobalServices({
-    //     check: 'addService',
+    //   handleCreateInvTable({
+    //     check: 'checkUnCheckList',
+    //     selectedRows: state.selectedRows,
     //   })
     // );
-  };
+    // dispatch(
+    //   handleCreateInvTable({
+    //     check: 'cashEdit',
+    //   })
+    // );
+  }, []);
 
   return (
     <>
-      <StyledDataTable
+      <DataTable
+        title={filters}
         columns={tableColums}
-        data={globalServiceList}
+        data={tableData}
+        pagination
+        paginationServer
+        paginationTotalRows={totalRows}
+        paginationComponent={CustomTablePagination}
+        progressPending={loading}
+        progressComponent={<LinearIndeterminate />}
+        onChangeRowsPerPage={handlePerRowsChange}
+        onChangePage={handlePageChange}
         direction="auto"
         responsive
         subHeaderAlign="right"
@@ -84,6 +88,10 @@ const ArchivedServicesTable = () => {
         fixedHeader
         highlightOnHover
         pointerOnHover
+        onSelectedRowsChange={handleRowSelected}
+        selectableRows
+        // selectableRowsNoSelectAll={true}
+        // selectableRowSelected={isSelectedRows}
         customStyles={customStyles}
       />
     </>

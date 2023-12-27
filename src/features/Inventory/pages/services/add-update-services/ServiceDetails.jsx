@@ -68,7 +68,6 @@ const ServiceDetails = () => {
         .then(({ data }) => {
           if (data?.success) {
             const dataObj = data?.data;
-            console.log(dataObj);
             if (id) setValue('service_code', dataObj?.code);
             setValue('nphies_code', dataObj?.nphies_code);
             setValue('english_description', dataObj?.english_description);
@@ -85,16 +84,18 @@ const ServiceDetails = () => {
             setValue('no_of_session', dataObj?.no_of_session);
             setValue('commission', dataObj?.commission);
             setValue('special_code', dataObj?.special_code);
-            setValue('service_type', dataObj?.service_type);
             setValue('classification_id', dataObj?.classification_information);
             setValue('sub_classification_id', dataObj?.sub_classification_information);
             setValue('tax_id', dataObj?.tax_information);
             setValue('special_url', dataObj?.special_url);
+
+            var findtype = servicetypeList?.find((i) => i?.title === dataObj?.service_type);
+            setValue('service_type', findtype);
           }
         });
     }
     if (!id) {
-      dispatch(RandomGeneratedCode('cashService'))
+      dispatch(RandomGeneratedCode('inventoryService'))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) setValue('service_code', data?.data?.code);
