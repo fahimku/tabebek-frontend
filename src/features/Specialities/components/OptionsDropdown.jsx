@@ -6,7 +6,7 @@ import ImportModal from 'src/components/ui/ImportModal';
 import { useDispatch } from 'react-redux';
 import { useState } from 'react';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
-import { ImportSpecialities, ExportSpecialities } from '../config/SpecialitiesApi';
+import { ImportSpecialities, GetSpecialities } from '../config/SpecialitiesApi';
 import { handleDownloadXLSX } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
 const optionsDropdown = () => {
@@ -118,6 +118,7 @@ const optionsDropdown = () => {
                       ]),
                     };
                   });
+                  dispatch(GetSpecialities());
                 }
                 if (data?.error_data.length > 0) {
                   setFailedData(() => {
