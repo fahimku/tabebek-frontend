@@ -186,20 +186,7 @@ export const UpdateClassification = createAsyncThunk('businessUnitProfile/Update
 
 // speciality Apis
 
-export const GetSpecialities = createAsyncThunk('businessUnitProfile/GetSpecialities', async (id) => {
-  let result = await apiInstance
-    .get(`get-speciality/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const GetAssignSpecialities = createAsyncThunk('businessUnitProfile/GetAssignSpecialities', async () => {
+export const GetGlobalSpecialities = createAsyncThunk('businessUnitProfile/GetGlobalSpecialities', async () => {
   let result = await apiInstance
     .get(`inventory-speciality`)
     .then((response) => {
@@ -227,9 +214,9 @@ export const GetSubSpecialities = createAsyncThunk('businessUnitProfile/GetSubSp
 
 export const GetBusinessUnitSpecialities = createAsyncThunk(
   'businessUnitProfile/GetBusinessUnitSpecialities',
-  async (body) => {
+  async (id) => {
     let result = await apiInstance
-      .post(`get-business-unit-speciality/${body.id}`, body.pagination)
+      .get(`branch-speciality/${id}`)
       .then((response) => {
         return response;
       })
@@ -241,7 +228,7 @@ export const GetBusinessUnitSpecialities = createAsyncThunk(
   }
 );
 
-export const AddSpeciality = createAsyncThunk('businessUnitProfile/AddSpeciality', async (body) => {
+export const AddBUSpeciality = createAsyncThunk('businessUnitProfile/AddBUSpeciality', async (body) => {
   let result = await apiInstance
     .post(`add-speciality`, body)
     .then((response) => {
@@ -267,7 +254,7 @@ export const GetSingleSpeciality = createAsyncThunk('businessUnitProfile/GetSing
   return result;
 });
 
-export const UpdateSpeciality = createAsyncThunk('businessUnitProfile/UpdateSpeciality', async (body) => {
+export const UpdateBUSpeciality = createAsyncThunk('businessUnitProfile/UpdateBUSpeciality', async (body) => {
   let result = await apiInstance
     .post(`update-speciality/${body?.id}`, body.obj)
     .then((response) => {

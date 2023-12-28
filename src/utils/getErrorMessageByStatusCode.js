@@ -36,7 +36,8 @@ export function getErrorMessageByStatusCode(error) {
 
     case 422:
       errorObject = {
-        message: 'Unable to process your request. Please check your Information and try again.',
+        message: statusMsg,
+        // message: 'Unable to process your request. Please check your Information and try again.',
         // icon: '❌',
       };
       break;

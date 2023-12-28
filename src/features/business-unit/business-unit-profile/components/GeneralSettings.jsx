@@ -171,8 +171,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             />
-            {/* </Grid> */}
-            {/* <Grid item xs={12} md={8}> */}
+            <br />
             <MuiCheckBox
               name="dispaly_address_in_online_bookings"
               label={t('display_address_online')}
@@ -181,8 +180,7 @@ const GeneralSettings = () => {
                 required: false,
               }}
             />
-            {/* </Grid> */}
-            {/* <Grid item xs={12} md={8}> */}
+            <br />
             <MuiCheckBox
               name="send_appointment_reminders"
               label={t('appointment_reminder')}

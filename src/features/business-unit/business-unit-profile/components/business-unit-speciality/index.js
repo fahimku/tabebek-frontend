@@ -1,29 +1,24 @@
 import React, { useEffect, useRef } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { GetClassification } from '../../config/BusinessUnitApi';
+import { GetBusinessUnitSpecialities } from '../../config/BusinessUnitApi';
 import { useParams } from 'react-router-dom';
 import PermissionsGate from '../../../../../routes/permissions/PermissionsGate';
 // import AddUpdateBUSpeciality from './AddUpdateBUSpeciality';
 import BUSpecialityTable from './BUSpecialityTable';
+import AddUpdateBUSpeciality from './AddUpdateBUSpeciality';
 
 const BusinessUnitSpecialities = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const fetchRef = useRef(false);
-  const { classificationsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
+  const { businessUnitSpecialitiesList, singleBusinessUnitData } = useSelector(
+    (state) => state.BusinessUnitProfileSlice
+  );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { business_unit_classification } = roleHasPermissionList;
-
-  const body = {
-    id: id || singleBusinessUnitData?.id,
-    pagination: {
-      start_point: 0,
-      limit: 10,
-    },
-  };
+  const { business_unit_speciality } = roleHasPermissionList;
 
   const fetchData = () => {
-    dispatch(GetClassification(body));
+    dispatch(GetBusinessUnitSpecialities(id || singleBusinessUnitData?.id));
   };
 
   useEffect(() => {
@@ -34,10 +29,10 @@ const BusinessUnitSpecialities = () => {
 
   return (
     <>
-      {/* <PermissionsGate access={business_unit_classification?.edit || business_unit_classification?.add}>
+      <PermissionsGate access={business_unit_speciality?.edit || business_unit_speciality?.add}>
         <AddUpdateBUSpeciality fetchData={fetchData} />
-      </PermissionsGate> */}
-      <BUSpecialityTable tableData={classificationsList} fetchData={fetchData} />
+      </PermissionsGate>
+      <BUSpecialityTable tableData={businessUnitSpecialitiesList} fetchData={fetchData} />
     </>
   );
 };

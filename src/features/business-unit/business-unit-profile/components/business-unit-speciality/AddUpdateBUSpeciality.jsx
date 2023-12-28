@@ -1,15 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { TextField, Grid, Chip, FormControlLabel, Checkbox, Autocomplete } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import { AddClassifications, UpdateClassification } from '../../config/BusinessUnitApi';
+import {
+  AddBUSpeciality,
+  GetClassification,
+  GetGlobalSpecialities,
+  UpdateBUSpeciality,
+} from '../../config/BusinessUnitApi';
 import { useParams } from 'react-router-dom';
 import { t } from 'i18next';
-import { BUServiceClassification } from 'src/features/Inventory/pages/services/config/ServicesApi';
 import { useForm } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
-import { handleBUClassification } from '../../config/BusinessUnitSlice';
+import { handleBUSpeciality } from '../../config/BusinessUnitSlice';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
 
 const Tags = (tagValue, getTagProps) =>
   tagValue?.slice(0, 1)?.map((option, index) => {
@@ -20,6 +25,7 @@ const Tags = (tagValue, getTagProps) =>
       </>
     );
   });
+
 const CustomOptions = (props, option, { selected }) => {
   return (
     <li {...props}>
@@ -33,50 +39,71 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { id } = useParams();
-  const { singleBusinessUnitData, classificationEditObj } = useSelector((state) => state.BusinessUnitProfileSlice);
+  const { singleBusinessUnitData, buSpecialityEditObj } = useSelector((state) => state.BusinessUnitProfileSlice);
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
-      classification_id: '',
+      speciality_id: '',
     },
   });
 
-  const [classificaitonList, setClassificaitonList] = useState([]);
-  const [subclassificaitonList, setSubClassificaitonList] = useState([]);
-  const [selectedSubClassfics, setSelectedSubClassfics] = useState([]);
+  const [specialityList, setSpecialityList] = useState([]);
+  const [subSpecialityList, setSubSpecialityList] = useState([]);
+  const [classificationList, setclassificationList] = useState([]);
+  const [selectedSubSp, setSelectedSubSp] = useState([]);
+
+  console.log({ buSpecialityEditObj });
 
   useEffect(() => {
     handleCancel();
-    dispatch(BUServiceClassification())
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setClassificaitonList(data?.data);
-          if (classificationEditObj?.id) {
-            const findObj = data?.data?.find((i) => i?.id === classificationEditObj?.classification_id);
-            setSubClassificaitonList(findObj?.sub_classification);
-            setSelectedSubClassfics(classificationEditObj?.sub_classification);
-            setValue('classification_id', classificationEditObj?.classification_information);
+    if (id || singleBusinessUnitData?.id) {
+      dispatch(GetGlobalSpecialities())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setSpecialityList(data?.data);
           }
-        }
-      });
-  }, [classificationEditObj]);
+        });
+      dispatch(
+        GetClassification({
+          id: id || singleBusinessUnitData?.id,
+          pagination: {
+            start_point: 0,
+            limit: 10,
+          },
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setclassificationList(data?.data);
+          }
+        });
+    }
+  }, []);
 
-  const handleClassification = (data) => {
+  const handleBuSpeciality = (data) => {
     const body = {
-      id: classificationEditObj?.id,
+      id: buSpecialityEditObj?.id,
       obj: {
-        classification_id: data?.classification_id?.id,
-        sub_classification_id: selectedSubClassfics?.map((i) => i?.id)?.toString(),
         business_unit_id: id || singleBusinessUnitData?.id,
+        speciality_id: data?.speciality_id?.id,
+        sub_speciality_ids: selectedSubSp?.map((i) => i?.id).toString(),
+        classification_id: data?.classification?.id,
+        assign_service_invoice: data?.assign_service_invoice,
+        chief_complaint_required: data?.chief_complaint_required,
+        assessment_required: data?.assessment_required,
+        dental_tab_activity_required: data?.dental_tab_activity_required,
+        triage_tab_required: data?.triage_tab_required,
       },
     };
-    if (classificationEditObj?.id) {
-      dispatch(UpdateClassification(body)).then(() => {
+    console.log(body);
+    if (buSpecialityEditObj?.id) {
+      dispatch(UpdateBUSpeciality(body)).then(() => {
         fetchData();
         handleCancel();
       });
     } else {
-      dispatch(AddClassifications(body?.obj)).then(() => {
+      dispatch(AddBUSpeciality(body?.obj)).then(() => {
         fetchData();
         handleCancel();
       });
@@ -84,13 +111,18 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
   };
 
   const handleCancel = () => {
-    setSelectedSubClassfics([]);
-    setValue('classification_id', '');
+    setSelectedSubSp([]);
+    setValue('speciality_id', null);
     dispatch(
-      handleBUClassification({
+      handleBUSpeciality({
         check: 'stash',
       })
     );
+  };
+
+  const handleSpChange = (newValue) => {
+    setSelectedSubSp([]);
+    setSubSpecialityList(newValue?.sub_speciality);
   };
 
   return (
@@ -102,22 +134,20 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
         marginTop
         component="form"
         noValidate
-        onSubmit={handleSubmit(handleClassification)}
+        onSubmit={handleSubmit(handleBuSpeciality)}
       >
         <Grid item xs={12} md={4}>
           <MuiAutoComplete
-            name="classification_id"
-            label={t('Classification')}
-            list={classificaitonList}
+            name="speciality_id"
+            label={t('Speciality')}
+            isRequired={true}
+            list={specialityList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}
-            changehandler={(data) => {
-              setSelectedSubClassfics([]);
-              setSubClassificaitonList(data?.sub_classification);
-            }}
+            changehandler={(newValue) => handleSpChange(newValue)}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
@@ -127,11 +157,11 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
             sx={insuranceStyle}
             limitTags={1}
             size="small"
-            options={subclassificaitonList || []}
+            options={subSpecialityList || []}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableCloseOnSelect
-            value={selectedSubClassfics}
-            onChange={(e, newValue) => setSelectedSubClassfics(newValue)}
+            value={selectedSubSp}
+            onChange={(e, newValue) => setSelectedSubSp(newValue)}
             renderTags={Tags}
             getOptionLabel={(option) => option?.name}
             renderOption={CustomOptions}
@@ -139,6 +169,66 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
           />
         </Grid>
         <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            name="classification"
+            label={t('Classification')}
+            isRequired={true}
+            list={classificationList}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option?.classification_information?.name || ''}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiCheckBox
+            name="assign_service_invoice"
+            label={t('assign_service_to_invoice')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          <br />
+          <MuiCheckBox
+            name="chief_complaint_required"
+            label={t('chief_complaint')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          <br />
+          <MuiCheckBox
+            name="assessment_required"
+            label={t('assessment_required')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          <br />
+          <MuiCheckBox
+            name="dental_tab_activity_required"
+            label={t('dental_tab_activity_required')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+          <br />
+          <MuiCheckBox
+            name="triage_tab_required"
+            label={t('triage_tab_required')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn
             type="button"
             text={t('Cancel')}
@@ -146,7 +236,7 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
             color="btnColor"
             onClick={() => handleCancel()}
           />
-          <MuiSubmitBtn variant="contained" text={classificationEditObj?.id ? t('Update') : t('Add')} />
+          <MuiSubmitBtn variant="contained" text={buSpecialityEditObj?.id ? t('Update') : t('Add')} />
         </Grid>
       </Grid>
     </>

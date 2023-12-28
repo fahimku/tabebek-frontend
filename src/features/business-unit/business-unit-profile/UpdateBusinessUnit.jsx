@@ -3,7 +3,6 @@ import { Box, Tab, Tabs } from '@mui/material';
 import BusinessUnitProfile from './components/BusinessUnitProfile';
 import GeneralSettings from './components/GeneralSettings';
 import Classifications from './components/business-unit-classificaitons';
-import Speciality from './components/Speciality';
 import Calender from './components/Calender';
 import SocialMediaLinks from './components/SocialMediaLinks';
 import CompanyIntegrations from './components/CompanyIntegrations';
@@ -15,6 +14,7 @@ import BUIncentives from './components/BUIncentives';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
+import BusinessUnitSpecialities from './components/business-unit-speciality';
 
 const UpdateBusinessUnit = () => {
   const dispatch = useDispatch();
@@ -96,7 +96,7 @@ const UpdateBusinessUnit = () => {
         </TabPanel>
         <TabPanel value={value} index={3}>
           <Box sx={boxWrapper}>
-            <Speciality />
+            <BusinessUnitSpecialities />
           </Box>
         </TabPanel>
         <TabPanel value={value} index={4}>

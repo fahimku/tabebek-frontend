@@ -158,7 +158,7 @@ const ServiceDetails = () => {
   const handleReset = () => {
     reset();
     dispatch(handleServiceClone(null));
-    // navigate('/services/list');
+    navigate('/services/list');
   };
 
   const handleServiceCal = (type) => {
@@ -513,7 +513,7 @@ const ServiceDetails = () => {
             />
           </Grid>
           <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn type="button" text={t('Cancel')} color="btnColor" />
+            <MuiSubmitBtn type="button" text={t('Cancel')} color="btnColor" onClick={() => handleReset()} />
             <MuiSubmitBtn variant="contained" text={t('Save')} />
           </Grid>
         </Grid>

@@ -16,7 +16,7 @@ import ServiceSettings from './ServiceSettings';
 const AddUpdateService = () => {
   const navigate = useNavigate();
   const { id } = useParams();
-  const { isServiceClone } = useSelector((state) => state.ServiceSlice);
+  const { isServiceClone, singleService } = useSelector((state) => state.ServiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_service_orders, billing_invoices } = roleHasPermissionList;
 
