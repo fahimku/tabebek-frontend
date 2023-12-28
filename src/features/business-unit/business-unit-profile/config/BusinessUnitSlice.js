@@ -26,6 +26,7 @@ const BusinessUnitProfileSlice = createSlice({
     selectedDoctorsList: [],
     incentivesList: [],
     singleViewIncentiveObj: {},
+    classificationEditObj: null,
   },
   reducers: {
     emptySingleBusinessUnitData: (state, action) => {
@@ -93,6 +94,13 @@ const BusinessUnitProfileSlice = createSlice({
         state.specialityAndUsersList = payload.newList;
       }
     },
+    handleBUClassification: (state, { payload }) => {
+      if (payload.check === 'edit') {
+        state.classificationEditObj = payload.selectedItem;
+      } else if (payload.check === 'stash') {
+        state.classificationEditObj = null;
+      }
+    },
   },
   extraReducers: {
     ['businessUnitProfile/GetBusinessUnitTypes/fulfilled']: (state, { payload: { data, status } }) => {
@@ -145,7 +153,7 @@ const BusinessUnitProfileSlice = createSlice({
     },
     ['businessUnitProfile/GetClassification/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.classificationsList = data;
+        state.classificationsList = data?.data;
       }
     },
     ['businessUnitProfile/GetSubClassification/fulfilled']: (state, { payload: { data, status } }) => {
@@ -335,8 +343,13 @@ const BusinessUnitProfileSlice = createSlice({
   },
 });
 
-export const { emptySingleBusinessUnitData, AddClinicTimingList, FilterDateRangeList, handleSpecialityDoctorList } =
-  BusinessUnitProfileSlice.actions;
+export const {
+  emptySingleBusinessUnitData,
+  AddClinicTimingList,
+  FilterDateRangeList,
+  handleSpecialityDoctorList,
+  handleBUClassification,
+} = BusinessUnitProfileSlice.actions;
 
 export default BusinessUnitProfileSlice.reducer;
 

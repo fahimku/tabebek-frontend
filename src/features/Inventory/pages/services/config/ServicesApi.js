@@ -275,6 +275,68 @@ export const SharedBUSubClassification = createAsyncThunk('services/SharedBUSubC
     .catch((error) => {
       return error.response;
     });
-  console.log(result);
   return result;
 });
+
+export const SubClassificationBranchWise = createAsyncThunk('services/SubClassificationBranchWise', async (id) => {
+  let result = await apiInstance
+    .get(`sub-classification-branch/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const AssignServicesToBranch = createAsyncThunk('services/AssignServicesToBranch', async (body) => {
+  let result = await apiInstance
+    .post(`assign-services-to-branch`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const GetAssignServicesToBranch = createAsyncThunk('services/GetAssignServicesToBranch', async (id) => {
+  let result = await apiInstance
+    .get(`assign-services-branch/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const AssignServicesToConsentForms = createAsyncThunk('services/AssignServicesToConsentForms', async (body) => {
+  let result = await apiInstance
+    .post(`assign-services-to-consent`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+  return result;
+});
+
+export const GetAssignServicesToConsentForms = createAsyncThunk(
+  'services/GetAssignServicesToConsentForms',
+  async (id) => {
+    let result = await apiInstance
+      .get(`assign-services-consent/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);

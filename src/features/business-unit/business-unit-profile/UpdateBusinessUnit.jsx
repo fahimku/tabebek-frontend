@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import BusinessUnitProfile from './components/BusinessUnitProfile';
 import GeneralSettings from './components/GeneralSettings';
-import Classifications from './components/Classifications';
+import Classifications from './components/business-unit-classificaitons';
 import Speciality from './components/Speciality';
 import Calender from './components/Calender';
 import SocialMediaLinks from './components/SocialMediaLinks';

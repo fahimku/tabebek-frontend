@@ -3,12 +3,13 @@ import ActiveServicesTable from './ActiveServicesTable';
 import { GetServices } from '../config/ServicesApi';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
-import { Grid } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 
 const ActiveServices = () => {
   const dispatch = useDispatch();
@@ -161,14 +162,16 @@ const ActiveServices = () => {
 
   return (
     <>
-      <ActiveServicesTable
-        tableData={servicesList?.data}
-        filters={filters}
-        loading={loading}
-        totalRows={totalRows}
-        handlePerRowsChange={handlePerRowsChange}
-        handlePageChange={handlePageChange}
-      />
+      <Box sx={boxWrapper}>
+        <ActiveServicesTable
+          tableData={servicesList?.data}
+          filters={filters}
+          loading={loading}
+          totalRows={totalRows}
+          handlePerRowsChange={handlePerRowsChange}
+          handlePageChange={handlePageChange}
+        />
+      </Box>
     </>
   );
 };

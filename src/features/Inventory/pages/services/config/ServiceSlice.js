@@ -106,17 +106,9 @@ const ServiceSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['services/ViewSingleService/fulfilled']: (
-      state,
-      {
-        payload: {
-          data: { data },
-          status,
-        },
-      }
-    ) => {
+    ['services/ViewSingleService/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.singleService = data;
+        state.singleService = data?.data;
       }
     },
     ['services/DeleteService/fulfilled']: (state, { payload: { data, status } }) => {
@@ -212,17 +204,29 @@ const ServiceSlice = createSlice({
         state.sharedClassficationList = data;
       }
     },
-    ['services/SharedBUSubClassification/fulfilled']: (
-      state,
-      {
-        payload: {
-          data: { data },
-          status,
-        },
-      }
-    ) => {
+    ['services/SharedBUSubClassification/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.sharedSubClassficationList = data;
+        state.sharedSubClassficationList = data?.data;
+      }
+    },
+    ['services/AssignServicesToBranch/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['services/GetAssignServicesToBranch/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.assignedServicesToBranchObj = data?.data;
+      }
+    },
+    ['services/AssignServicesToConsentForms/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['services/GetAssignServicesToConsentForms/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.assignedServicesToBranchObj = data?.data;
       }
     },
   },
