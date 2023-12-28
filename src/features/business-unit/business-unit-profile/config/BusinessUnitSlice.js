@@ -27,6 +27,7 @@ const BusinessUnitProfileSlice = createSlice({
     incentivesList: [],
     singleViewIncentiveObj: {},
     classificationEditObj: null,
+    buSpecialityEditObj: null,
   },
   reducers: {
     handleBUSubSp: (state, { payload }) => {
@@ -104,6 +105,13 @@ const BusinessUnitProfileSlice = createSlice({
         state.classificationEditObj = null;
       }
     },
+    handleBUSpeciality: (state, { payload }) => {
+      if (payload.check === 'edit') {
+        state.buSpecialityEditObj = payload.selectedItem;
+      } else if (payload.check === 'stash') {
+        state.buSpecialityEditObj = null;
+      }
+    },
   },
   extraReducers: {
     ['businessUnitProfile/GetBusinessUnitTypes/fulfilled']: (state, { payload: { data, status } }) => {
@@ -174,13 +182,8 @@ const BusinessUnitProfileSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    // Specialities 
-    ['businessUnitProfile/GetSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.specialitiesList = data?.data;
-      }
-    },
-    ['businessUnitProfile/GetAssignSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
+    // Specialities
+    ['businessUnitProfile/GetGlobalSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.specialitiesList = data?.data;
       }
@@ -192,10 +195,10 @@ const BusinessUnitProfileSlice = createSlice({
     },
     ['businessUnitProfile/GetBusinessUnitSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.businessUnitSpecialitiesList = data;
+        state.businessUnitSpecialitiesList = data?.data;
       }
     },
-    ['businessUnitProfile/AddSpeciality/fulfilled']: (_, { payload: { data, status } }) => {
+    ['businessUnitProfile/AddBUSpeciality/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -205,7 +208,7 @@ const BusinessUnitProfileSlice = createSlice({
         state.singleSpeciality = data?.data;
       }
     },
-    ['businessUnitProfile/UpdateSpeciality/fulfilled']: (_, { payload: { data, status } }) => {
+    ['businessUnitProfile/UpdateBUSpeciality/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -357,6 +360,7 @@ export const {
   FilterDateRangeList,
   handleSpecialityDoctorList,
   handleBUClassification,
+  handleBUSpeciality,
   handleBUSubSp,
 } = BusinessUnitProfileSlice.actions;
 

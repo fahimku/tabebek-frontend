@@ -7,9 +7,9 @@ import { IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import MuiModal from 'src/components/ui/MuiModal';
-import { DeleteClassification } from '../../config/BusinessUnitApi';
+import { DeleteSpeciality } from '../../config/BusinessUnitApi';
 import { useDispatch } from 'react-redux';
-import { handleBUClassification } from '../../config/BusinessUnitSlice';
+import { handleBUSpeciality } from '../../config/BusinessUnitSlice';
 
 const TableAction = ({ selectedItem, fetchData }) => {
   const dispatch = useDispatch();
@@ -19,7 +19,7 @@ const TableAction = ({ selectedItem, fetchData }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteClassification(selectedItem?.id)).then(() => {
+      dispatch(DeleteSpeciality(selectedItem?.id)).then(() => {
         fetchData();
         setIsConfirm(false);
         setOpenDelete(false);
@@ -30,7 +30,7 @@ const TableAction = ({ selectedItem, fetchData }) => {
   const handleEdit = () => {
     setMenu(null);
     dispatch(
-      handleBUClassification({
+      handleBUSpeciality({
         check: 'edit',
         selectedItem,
       })
@@ -66,16 +66,22 @@ const TableAction = ({ selectedItem, fetchData }) => {
 const BUSpecialityTable = ({ tableData, fetchData }) => {
   const tableColums = [
     {
+      name: 'Speciality',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.speciality_name || '-',
+    },
+    {
+      name: 'Sub Speciality',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.sub_specialities?.map((i) => i?.name)?.toString() || '-',
+    },
+    {
       name: 'Classification',
       sortable: false,
       omit: false,
-      selector: (row) => row?.classification_information?.name,
-    },
-    {
-      name: 'Sub Classifications',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.sub_classification?.map((i) => i?.name)?.toString(),
+      selector: (row) => row?.classification?.name || '-',
     },
     {
       name: 'Action',
