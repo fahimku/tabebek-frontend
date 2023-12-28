@@ -25,7 +25,7 @@ import {
   GetBusinessUnitSpecialities,
   GetClassification,
   GetSingleSpeciality,
-  GetSpecialities,
+  GetAssignSpecialities,
   GetSubSpecialities,
   UpdateSpeciality,
 } from '../config/BusinessUnitApi';
@@ -34,7 +34,7 @@ import NoData from '../../../../components/ui/NoData';
 import { toast } from 'react-toastify';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { t } from 'i18next';
-import {TableWrapper } from '../../../../services/shared/sharedStyle';
+import { TableWrapper } from '../../../../services/shared/sharedStyle';
 import MuiPagination from '../../../../components/form/MuiPagination';
 import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
 
@@ -82,7 +82,7 @@ const Speciality = () => {
     if (singleBusinessUnitData?.id) {
       dispatch(GetClassification(body));
       dispatch(GetBusinessUnitSpecialities(body));
-      dispatch(GetSpecialities(id));
+      dispatch(GetAssignSpecialities());
     }
     // dispatch(GetSubSpecialities(specialitiesList[0]?.id));
   }, []);
@@ -306,11 +306,12 @@ const Speciality = () => {
               name="classification"
               size="sm"
               sx={customInput}
-              options={classificationsList?.data || []}
-              getOptionLabel={(option) => option.name || ''}
+              options={classificationsList || []}
+              getOptionLabel={(option) => option?.classification_information?.name || ''}
               defaultValue={specialitiesObj?.classification_id || ''}
               value={specialitiesObj?.classification_id || ''}
               onChange={(e, value) => {
+                console.log(value);
                 setspecialitiesObj({
                   ...specialitiesObj,
                   classification_id: value,

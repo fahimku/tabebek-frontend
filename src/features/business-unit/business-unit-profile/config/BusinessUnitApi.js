@@ -199,6 +199,19 @@ export const GetSpecialities = createAsyncThunk('businessUnitProfile/GetSpeciali
   return result;
 });
 
+export const GetAssignSpecialities = createAsyncThunk('businessUnitProfile/GetAssignSpecialities', async () => {
+  let result = await apiInstance
+    .get(`inventory-speciality`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetSubSpecialities = createAsyncThunk('businessUnitProfile/GetSubSpecialities', async (id) => {
   let result = await apiInstance
     .get(`get-sub-speciality/${id}`)
