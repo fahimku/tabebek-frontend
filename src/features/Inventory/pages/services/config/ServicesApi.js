@@ -22,6 +22,19 @@ export const ServiceType = createAsyncThunk('services/ServiceType', async () => 
   return result;
 });
 
+export const ImportInventoryServices = createAsyncThunk('services/ImportInventoryServices', async (body) => {
+  let result = await apiInstance
+    .post(`import-inventory-services`, { services: body })
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const BUServiceClassification = createAsyncThunk('services/BUServiceClassification', async () => {
   let result = await AsyncInstance.get(`inventory-classification`)
     .then((response) => {

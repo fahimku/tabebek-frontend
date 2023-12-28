@@ -96,6 +96,11 @@ const ServiceSlice = createSlice({
         state.servicesList = data;
       }
     },
+    ['services/ImportInventoryServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
     ['services/AddServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);

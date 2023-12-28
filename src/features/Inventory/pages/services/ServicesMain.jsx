@@ -12,6 +12,7 @@ import ArchivedServices from './archived-services-table';
 import { useDispatch } from 'react-redux';
 import { BUServiceClassification, ServiceType } from './config/ServicesApi';
 import GoBack from 'src/components/ui/GoBack';
+import OptionsDropdown from './components/OptionsDropdown';
 
 const ServicesMain = () => {
   const dispatch = useDispatch();
@@ -61,6 +62,7 @@ const ServicesMain = () => {
           startIcon={<AddIcon />}
           onClick={() => handleNewService()}
         />
+        <OptionsDropdown />
       </TitleWrapper>
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
