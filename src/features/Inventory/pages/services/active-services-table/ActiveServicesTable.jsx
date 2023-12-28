@@ -1,18 +1,27 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useMemo } from 'react';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import ActiveTableAction from './ActiveTableAction';
+import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, Typography, Checkbox } from '@mui/material';
+import { Box, IconButton, Typography, Checkbox, Button } from '@mui/material';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import MuiDialog from 'src/components/form/MuiDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
+import { DeleteMultipleService } from '../config/ServicesApi';
+import ActiveTableAction from './ActiveTableAction';
 
 const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+
+  const dispatch = useDispatch();
+
+  const handleRowSelected = useCallback((state) => {
+    setSelectedRows(state.selectedRows);
+  }, []);
 
   if (!localStorage.getItem('ServicesActiveTableColumns')) {
     localStorage.setItem(
@@ -93,20 +102,25 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
     },
   ];
 
-  const handleRowSelected = useCallback((state) => {
-    // dispatch(
-    //   handleCreateInvTable({
-    //     check: 'checkUnCheckList',
-    //     selectedRows: state.selectedRows,
-    //   })
-    // );
-    // dispatch(
-    //   handleCreateInvTable({
-    //     check: 'cashEdit',
-    //   })
-    // );
-  }, []);
+  const handleDeleteAll = () => {
+    dispatch(
+      DeleteMultipleService({
+        service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+        type: 'delete',
+      })
+    );
+  };
 
+  const contextActions = useMemo(
+    () => (
+      <Box sx={{ width: '10rem' }}>
+        <Button variant="outlined" onClick={handleDeleteAll}>
+          Delete All
+        </Button>
+      </Box>
+    ),
+    [selectedRows]
+  );
   return (
     <>
       {clmn !== -1 && (
@@ -131,9 +145,10 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           pointerOnHover
           onSelectedRowsChange={handleRowSelected}
           selectableRows
+          contextActions={contextActions}
           // selectableRowsNoSelectAll={true}
           // selectableRowSelected={isSelectedRows}
-          customStyles={customStyles}
+          // customStyles={customStyles}
         />
       )}
       <MuiDialog

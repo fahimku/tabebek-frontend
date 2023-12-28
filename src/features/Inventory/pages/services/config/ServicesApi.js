@@ -71,6 +71,18 @@ export const BusinessUnitTax = createAsyncThunk('services/BusinessUnitTax', asyn
   return result;
 });
 
+export const DeleteMultipleService = createAsyncThunk('services/DeleteMultipleService', async (body) => {
+  let result = await AsyncInstance.post(`delete-multiple-inventory-service`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetServices = createAsyncThunk('services/GetServices', async (body) => {
   let result = await AsyncInstance.post(`inventory-services`, body)
     .then((response) => {

@@ -77,7 +77,7 @@ const OptionsDropdown = () => {
                 ],
                 ...(flattenedArray || []),
               ],
-              'ClassificationList'
+              'ServiceList'
             );
           }}
         >

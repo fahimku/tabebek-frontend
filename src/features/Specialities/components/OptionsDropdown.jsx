@@ -2,7 +2,6 @@ import { IconButton, MenuItem } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import React from 'react';
 import DropDown from 'src/components/ui/DropDown';
-import ImportModal from 'src/components/ui/ImportModal';
 import { useDispatch } from 'react-redux';
 import { useState } from 'react';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
