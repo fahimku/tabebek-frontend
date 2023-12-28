@@ -29,6 +29,9 @@ const BusinessUnitProfileSlice = createSlice({
     classificationEditObj: null,
   },
   reducers: {
+    handleBUSubSp: (state, { payload }) => {
+      state.subSpecialitiesList = payload;
+    },
     emptySingleBusinessUnitData: (state, action) => {
       state.singleBusinessUnitData = action.payload;
     },
@@ -171,8 +174,13 @@ const BusinessUnitProfileSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    // Specialities
+    // Specialities 
     ['businessUnitProfile/GetSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.specialitiesList = data?.data;
+      }
+    },
+    ['businessUnitProfile/GetAssignSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.specialitiesList = data?.data;
       }
@@ -349,6 +357,7 @@ export const {
   FilterDateRangeList,
   handleSpecialityDoctorList,
   handleBUClassification,
+  handleBUSubSp,
 } = BusinessUnitProfileSlice.actions;
 
 export default BusinessUnitProfileSlice.reducer;
