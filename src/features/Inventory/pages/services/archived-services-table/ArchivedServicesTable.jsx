@@ -1,18 +1,22 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useState, useMemo } from 'react';
+import { useDispatch } from 'react-redux';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
-import { Box, Typography, IconButton, Checkbox } from '@mui/material';
+import { Box, Typography, IconButton, Checkbox, Button } from '@mui/material';
 import ArchivedTableAction from './ArchivedTableAction';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MuiDialog from 'src/components/form/MuiDialog';
+import { DeleteMultipleService } from '../config/ServicesApi';
 
 const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const dispatch = useDispatch();
 
   if (!localStorage.getItem('ServicesArchiveTableColumns')) {
     localStorage.setItem(
@@ -92,20 +96,28 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
     },
   ];
 
+  const handleDeleteAll = () => {
+    dispatch(
+      DeleteMultipleService({
+        service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+        type: 'forceDelete',
+      })
+    );
+  };
   const handleRowSelected = useCallback((state) => {
-    // dispatch(
-    //   handleCreateInvTable({
-    //     check: 'checkUnCheckList',
-    //     selectedRows: state.selectedRows,
-    //   })
-    // );
-    // dispatch(
-    //   handleCreateInvTable({
-    //     check: 'cashEdit',
-    //   })
-    // );
+    setSelectedRows(state.selectedRows);
   }, []);
 
+  const contextActions = useMemo(
+    () => (
+      <Box sx={{ width: '10rem' }}>
+        <Button variant="outlined" onClick={handleDeleteAll}>
+          Delete All
+        </Button>
+      </Box>
+    ),
+    [selectedRows]
+  );
   return (
     <>
       {clmn !== -1 && (
@@ -130,6 +142,7 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
           pointerOnHover
           onSelectedRowsChange={handleRowSelected}
           selectableRows
+          contextActions={contextActions}
           // selectableRowsNoSelectAll={true}
           // selectableRowSelected={isSelectedRows}
           customStyles={customStyles}
