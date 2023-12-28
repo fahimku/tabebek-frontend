@@ -16,6 +16,11 @@ const ClassificationSlice = createSlice({
     },
   },
   extraReducers: {
+    ['specialities/ImportInventorySpeciality/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['specialities/getSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.specialitiesList = data?.data;
