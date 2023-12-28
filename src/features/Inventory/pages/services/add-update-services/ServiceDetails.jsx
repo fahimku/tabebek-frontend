@@ -59,7 +59,6 @@ const ServiceDetails = () => {
   const [subClassificationList, setSubClassificationList] = useState([]);
 
   useEffect(() => {
-    dispatch(ServiceType());
     dispatch(BUServiceClassification());
     dispatch(BusinessUnitTax());
     if (id || isServiceClone) {
@@ -89,10 +88,18 @@ const ServiceDetails = () => {
             setValue('tax_id', dataObj?.tax_information);
             setValue('special_url', dataObj?.special_url);
 
-            var findtype = servicetypeList?.find((i) => i?.title === dataObj?.service_type);
-            setValue('service_type', findtype);
+            dispatch(ServiceType())
+              ?.unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  var findtype = data?.data?.find((i) => i?.title === dataObj?.service_type);
+                  setValue('service_type', findtype);
+                }
+              });
           }
         });
+    } else {
+      dispatch(ServiceType());
     }
     if (!id) {
       dispatch(RandomGeneratedCode('inventoryService'))
@@ -151,7 +158,7 @@ const ServiceDetails = () => {
   const handleReset = () => {
     reset();
     dispatch(handleServiceClone(null));
-    navigate('/services/list');
+    // navigate('/services/list');
   };
 
   const handleServiceCal = (type) => {
@@ -249,6 +256,7 @@ const ServiceDetails = () => {
               name="service_type"
               label={t('Service Type')}
               isRequired={true}
+              disableClearable={true}
               list={servicetypeList}
               getOptionLabel={(option) => option.title || ''}
               control={control}
@@ -262,6 +270,7 @@ const ServiceDetails = () => {
               name="classification_id"
               label={t('Classification')}
               isRequired={true}
+              disableClearable={true}
               list={serviceClassificationList}
               getOptionLabel={(option) => option.name || ''}
               changehandler={(data) => {
@@ -279,6 +288,7 @@ const ServiceDetails = () => {
               name="sub_classification_id"
               label={t('Sub Classification')}
               isRequired={true}
+              disableClearable={true}
               list={subClassificationList}
               getOptionLabel={(option) => option.name || ''}
               control={control}

@@ -49,31 +49,29 @@ const ServicesMain = () => {
 
   return (
     <>
-      <Box sx={boxWrapper}>
-        <TitleWrapper>
-          <GoBack to="/services" />
-          <HeadTitle>{t('Services')}</HeadTitle>
-          <MuiSubmitBtn
-            text="new"
-            type="button"
-            width="5rem"
-            height="2rem"
-            textSize="16px"
-            startIcon={<AddIcon />}
-            onClick={() => handleNewService()}
-          />
-        </TitleWrapper>
-        <Box sx={tabBox}>
-          <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
-            {tabs?.map((v) => v.Tab)}
-          </Tabs>
-        </Box>
-        {tabs?.map((v, i) => (
-          <TabPanel value={value} index={i}>
-            {v.TabPanel}
-          </TabPanel>
-        ))}
+      <TitleWrapper>
+        <GoBack to="/services" />
+        <HeadTitle>{t('Services')}</HeadTitle>
+        <MuiSubmitBtn
+          text="new"
+          type="button"
+          width="5rem"
+          height="2rem"
+          textSize="16px"
+          startIcon={<AddIcon />}
+          onClick={() => handleNewService()}
+        />
+      </TitleWrapper>
+      <Box sx={tabBox}>
+        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
+          {tabs?.map((v) => v.Tab)}
+        </Tabs>
       </Box>
+      {tabs?.map((v, i) => (
+        <TabPanel value={value} index={i}>
+          {v.TabPanel}
+        </TabPanel>
+      ))}
     </>
   );
 };

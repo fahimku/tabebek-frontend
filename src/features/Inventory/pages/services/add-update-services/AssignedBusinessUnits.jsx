@@ -1,9 +1,437 @@
-import React from 'react'
+import { Box, Grid, IconButton } from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
+import { StyledDataTable, boxWrapper } from 'src/services/shared/sharedStyle';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { useDispatch } from 'react-redux';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { useSelector } from 'react-redux';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import AddIcon from '@mui/icons-material/Add';
+import { t } from 'i18next';
+import {
+  AssignServicesToBranch,
+  BusinessUnitTax,
+  GetAssignServicesToBranch,
+  SubClassificationBranchWise,
+} from '../config/ServicesApi';
+import { useParams } from 'react-router-dom';
+import { getDiscountAmount, getDiscountPercent } from 'src/constants/helper';
+import { toast } from 'react-toastify';
+
+const BranchSelect = ({ row, index, branchList, handleData, data }) => {
+  const [search, setSearch] = useState('');
+  const [newList, setNewList] = useState([]);
+
+  const handleOpen = () => {
+    var list = [];
+    branchList?.map((item) => {
+      const findone = data?.find((i) => i?.business_unit_information?.id === item?.id);
+      if (findone?.business_unit_information?.id) {
+        if (findone?.business_unit_information?.id !== row?.business_unit_information?.id) {
+          list.push({
+            ...item,
+            status: true,
+          });
+        } else {
+          list.push({
+            ...item,
+            status: false,
+          });
+        }
+      } else {
+        list.push({
+          ...item,
+          status: false,
+        });
+      }
+    });
+    setNewList(list);
+  };
+
+  return (
+    <Box sx={inputStyle}>
+      <MuiAutoComplete
+        label=""
+        disableClearable={true}
+        list={newList || []}
+        getOptionDisabled={(option) => option?.status || false}
+        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+        getOptionLabel={(option) => option?.name || ''}
+        inputValue={search}
+        onInputChange={(newValue) => setSearch(newValue)}
+        value={row?.business_unit_information}
+        changehandler={(newValue) =>
+          handleData({
+            check: 'bu',
+            newValue,
+            index,
+          })
+        }
+        onOpen={() => handleOpen()}
+      />
+    </Box>
+  );
+};
+
+const TaxSelect = ({ row, index, handleData, taxList }) => {
+  const [search, setSearch] = useState('');
+
+  return (
+    <Box sx={inputStyle}>
+      <MuiAutoComplete
+        label=""
+        disableClearable={true}
+        list={taxList || []}
+        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+        getOptionLabel={(option) => option?.description || ''}
+        inputValue={search}
+        onInputChange={(newValue) => setSearch(newValue)}
+        value={row?.tax_information}
+        changehandler={(newValue) =>
+          handleData({
+            check: 'tax',
+            newValue,
+            index,
+          })
+        }
+      />
+    </Box>
+  );
+};
 
 const AssignedBusinessUnits = () => {
-  return (
-    <div>AssignedBusinessUnits</div>
-  )
-}
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { singleService } = useSelector((state) => state.ServiceSlice);
 
-export default AssignedBusinessUnits
+  const [data, setData] = useState([]);
+  const [branchList, setbranchList] = useState([]);
+  const [taxList, setTaxList] = useState([]);
+  console.log(singleService);
+
+  useEffect(() => {
+    dispatch(SubClassificationBranchWise(singleService?.sub_classification_id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          var newdata = data?.data;
+          // var demoarr = [
+          //   {
+          //     id: 75,
+          //     name: 'pakist jajni iosdf',
+          //     currency_converter: 3,
+          //   },
+          //   {
+          //     id: 76,
+          //     name: '123 jajni iosdf',
+          //     currency_converter: 3,
+          //   },
+          //   {
+          //     id: 78,
+          //     name: '345fgh iosdf',
+          //     currency_converter: 3,
+          //   },
+          // ];
+          // demoarr?.map((i) => {
+          //   newdata.push(i);
+          // });
+          setbranchList(newdata);
+        }
+      });
+
+    dispatch(BusinessUnitTax())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTaxList(data?.data);
+        }
+      });
+    if (id || singleService?.id) {
+      dispatch(GetAssignServicesToBranch(id || singleService?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setData(data?.data);
+          }
+        });
+    }
+  }, []);
+
+  const handleData = useCallback(
+    (payload) => {
+      const arr = [...data];
+      switch (payload?.check) {
+        case 'bu':
+          arr[payload?.index].business_unit_information = payload?.newValue;
+          break;
+        case 'price':
+          arr[payload?.index].price = payload?.newValue;
+          var newDiscountAmt = getDiscountAmount(arr[payload?.index].discount, 1, payload?.newValue);
+          arr[payload?.index].discount_amount = newDiscountAmt;
+          // qty 1 that's why directly
+          var gAmt = Number(payload?.newValue) - newDiscountAmt;
+          arr[payload?.index].net_amount = gAmt;
+          break;
+        case 'discount':
+          arr[payload?.index].discount = payload?.newValue;
+          var newDiscountAmt = getDiscountAmount(payload?.newValue, 1, arr[payload?.index].price);
+          arr[payload?.index].discount_amount = newDiscountAmt;
+          // qty 1 that's why directly
+          var gAmt = arr[payload?.index].price - newDiscountAmt;
+          arr[payload?.index].net_amount = gAmt;
+          break;
+        case 'disc_amt':
+          arr[payload?.index].discount_amount = payload?.newValue;
+          const newDiscount = getDiscountPercent(payload?.newValue, 1, arr[payload?.index].price);
+          arr[payload?.index].discount = newDiscount;
+          // qty 1 that's why directly
+          var gAmt = arr[payload?.index].price - payload?.newValue;
+          arr[payload?.index].net_amount = gAmt;
+          break;
+        case 'tax':
+          arr[payload?.index].tax_information = payload?.newValue;
+          break;
+        default:
+        // code block
+      }
+      setData(arr);
+    },
+    [data]
+  );
+
+  const handleDeleteRow = (index) => {
+    var newArr = data.filter((_, i) => i !== index);
+    setData(newArr);
+  };
+
+  const tableColums = [
+    {
+      name: 'Branch',
+      sortable: false,
+      minWidth: '30%',
+      cell: (row, index) => (
+        <BranchSelect row={row} index={index} branchList={branchList} handleData={handleData} data={data} />
+      ),
+      selector: (row) => row?.business_unit_information?.name || '-',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      cell: (row, index) => (
+        <MuiTextField
+          label=""
+          type="number"
+          inputValue={row?.price}
+          changehandler={(newValue) => {
+            // if (Number(newValue) < singleService?.price) {
+            handleData({ check: 'price', newValue, index });
+            // } else {
+            //   handleData({ check: 'price', newValue: singleService?.price, index });
+            // }
+          }}
+        />
+      ),
+    },
+    {
+      name: 'Discount',
+      sortable: false,
+      cell: (row, index) => (
+        <MuiTextField
+          label=""
+          type="number"
+          inputValue={row?.discount}
+          changehandler={(newValue) => {
+            if (Number(newValue) <= singleService?.max_discount) {
+              handleData({ check: 'discount', newValue, index });
+            } else {
+              handleData({ check: 'discount', newValue: singleService?.max_discount, index });
+            }
+          }}
+        />
+      ),
+    },
+    {
+      name: 'Disc. Amt.',
+      sortable: false,
+      cell: (row, index) => (
+        <MuiTextField
+          label=""
+          type="number"
+          inputValue={row?.discount_amount}
+          changehandler={(newValue) => {
+            if (Number(newValue) <= singleService?.max_discount_amount) {
+              handleData({ check: 'disc_amt', newValue, index });
+            } else {
+              handleData({ check: 'disc_amt', newValue: singleService?.max_discount_amount, index });
+            }
+          }}
+        />
+      ),
+    },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      selector: (row) => row?.net_amount || '-',
+    },
+    {
+      name: 'Tax',
+      sortable: false,
+      minWidth: '20%',
+      cell: (row, index) => <TaxSelect row={row} index={index} taxList={taxList} handleData={handleData} />,
+    },
+    {
+      name: 'Action',
+      cell: (_, index) => (
+        <IconButton onClick={() => handleDeleteRow(index)}>
+          <DeleteIcon />
+        </IconButton>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const handleAddMore = () => {
+    var lastObj = data[data?.length - 1];
+    if (
+      lastObj?.business_unit_information?.id &&
+      // !lastObj?.price &&
+      // !lastObj?.discount &&
+      // !lastObj?.discount_amount &&
+      // !lastObj?.net_amount &&
+      lastObj?.tax_information?.id
+    ) {
+      setData([
+        ...data,
+        {
+          business_unit_information: null,
+          price: singleService?.price,
+          discount: singleService?.discount,
+          discount_amount: singleService?.discount_amount,
+          net_amount: singleService?.net_amount,
+          tax_information: singleService?.tax_information,
+        },
+      ]);
+    } else {
+      if (data?.length === 0) {
+        setData([
+          ...data,
+          {
+            business_unit_information: null,
+            price: singleService?.price,
+            discount: singleService?.discount,
+            discount_amount: singleService?.discount_amount,
+            net_amount: singleService?.net_amount,
+            tax_information: singleService?.tax_information,
+          },
+        ]);
+      } else {
+        toast.warn('Please fill previous data first.');
+      }
+    }
+  };
+
+  const handleSave = () => {
+    var lastObj = data[data?.length - 1];
+    if (
+      lastObj?.business_unit_information?.id &&
+      // !lastObj?.price &&
+      // !lastObj?.discount &&
+      // !lastObj?.discount_amount &&
+      // !lastObj?.net_amount &&
+      lastObj?.tax_information?.id
+    ) {
+      var arr = [];
+      data?.forEach((i) => {
+        arr.push({
+          business_unit_id: i?.business_unit_information?.id,
+          price: i?.price,
+          discount: i?.discount,
+          discount_amount: i?.discount_amount,
+          net_amount: i?.net_amount,
+          tax_id: i?.tax_information?.id,
+        });
+      });
+      const body = {
+        service_id: id || singleService?.id,
+        branch: arr,
+      };
+      dispatch(AssignServicesToBranch(body));
+    } else {
+      toast.warn('Please fill data first.');
+    }
+  };
+
+  return (
+    <>
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <Box sx={inputStyle}>
+              <StyledDataTable
+                title=""
+                columns={tableColums}
+                data={data}
+                direction="auto"
+                responsive
+                subHeaderAlign="right"
+                subHeaderWrap
+                fixedHeader
+                highlightOnHover
+                pointerOnHover
+              />
+            </Box>
+          </Grid>
+          <Grid item xs={12}>
+            {data?.length < branchList?.length && (
+              <MuiSubmitBtn
+                variant="text"
+                textSize="1rem"
+                marginLeft="0px"
+                width="8rem"
+                type="button"
+                startIcon={<AddIcon />}
+                text={t('Add More')}
+                onClick={() => handleAddMore()}
+              />
+            )}
+          </Grid>
+          <Grid item xs={12} textAlign="right">
+            {/* <MuiSubmitBtn
+              variant="contained"
+              textSize="1rem"
+              marginLeft="0px"
+              width="8rem"
+              type="button"
+              startIcon={<AddIcon />}
+              text={t('Refresh')}
+              onClick={() => handleAddMore()}
+            /> */}
+            <MuiSubmitBtn
+              variant="contained"
+              textSize="1rem"
+              marginLeft="0px"
+              type="button"
+              text={t('Save')}
+              onClick={() => handleSave()}
+            />
+          </Grid>
+        </Grid>
+      </Box>
+    </>
+  );
+};
+
+export default AssignedBusinessUnits;
+
+const inputStyle = {
+  width: '100%',
+  '.MuiOutlinedInput-root': {
+    paddingRight: '0px',
+  },
+
+  fieldset: {
+    border: 'none',
+  },
+};
