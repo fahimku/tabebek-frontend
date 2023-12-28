@@ -7,7 +7,7 @@ import { useDispatch } from 'react-redux';
 import { ExportFile } from 'src/services/shared/SharedApi';
 import { useState } from 'react';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
-import { ImportClassification } from '../config/ClassificationApi';
+import { ImportClassification, GetClassifications } from '../config/ClassificationApi';
 import { useSelector } from 'react-redux';
 import { handleDownloadXLSX } from 'src/constants/helper';
 const optionsDropdown = () => {
@@ -107,6 +107,7 @@ const optionsDropdown = () => {
                       data: data?.success_data?.map(({ name, other_name, message }) => [name, other_name, message]),
                     };
                   });
+                  dispatch(GetClassifications());
                 }
                 if (data?.error_data.length > 0) {
                   setFailedData(() => {

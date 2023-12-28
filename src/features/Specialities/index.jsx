@@ -13,7 +13,6 @@ import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
 import OptionsDropdown from './components/OptionsDropdown';
 
-
 const ClassificationMain = () => {
   const [show, setShow] = useState(false);
   const [mode, setMode] = useState('');

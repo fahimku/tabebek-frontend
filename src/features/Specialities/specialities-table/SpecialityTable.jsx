@@ -33,8 +33,8 @@ const SpecialityTable = ({
 
   const filteredList = specialitiesList.filter(
     (item) =>
-      item.code.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item?.code?.toString().toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item?.name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
       (item.sub_speciality &&
         item.sub_speciality.some((sub) => sub.name.toLowerCase().includes(searchTerm.toLowerCase())))
   );
