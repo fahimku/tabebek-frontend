@@ -72,6 +72,7 @@
     "react-signature-canvas": "^1.0.6",
     "react-simple-star-rating": "^5.1.7",
     "react-slick": "^0.29.0",
+    "xlsx": "0.18.5",
     "react-switch": "^7.0.0",
     "react-to-print": "^2.14.10",
     "react-toastify": "^9.0.8",

@@ -11,6 +11,8 @@ import { GetSpecialities } from './config/SpecialitiesApi';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
+import OptionsDropdown from './components/OptionsDropdown';
+
 
 const ClassificationMain = () => {
   const [show, setShow] = useState(false);
@@ -72,6 +74,9 @@ const ClassificationMain = () => {
                 setMode('Add');
               }}
             />
+            <Box ml={0.5}>
+              <OptionsDropdown />
+            </Box>
           </Wrapper>
         </TitleWrapper>
         <Box sx={{ mt: 2 }}>

@@ -21,6 +21,11 @@ const ClassificationSlice = createSlice({
         state.classificationsList = data?.data;
       }
     },
+    ['classification/ImportInventoryClassification/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['classification/AddClassification/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
