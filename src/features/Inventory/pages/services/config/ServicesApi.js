@@ -22,6 +22,19 @@ export const ServiceType = createAsyncThunk('services/ServiceType', async () => 
   return result;
 });
 
+export const ImportInventoryServices = createAsyncThunk('services/ImportInventoryServices', async (body) => {
+  let result = await apiInstance
+    .post(`import-inventory-services`, { services: body })
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const BUServiceClassification = createAsyncThunk('services/BUServiceClassification', async () => {
   let result = await AsyncInstance.get(`inventory-classification`)
     .then((response) => {
@@ -48,6 +61,18 @@ export const BUServiceSubClassification = createAsyncThunk('services/BUServiceSu
 
 export const BusinessUnitTax = createAsyncThunk('services/BusinessUnitTax', async () => {
   let result = await AsyncInstance.get(`business-unit-tax`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteMultipleService = createAsyncThunk('services/DeleteMultipleService', async (body) => {
+  let result = await AsyncInstance.post(`delete-multiple-inventory-service`, body)
     .then((response) => {
       return response;
     })

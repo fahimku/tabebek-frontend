@@ -2,12 +2,11 @@ import { IconButton, MenuItem } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import React from 'react';
 import DropDown from 'src/components/ui/DropDown';
-import ImportModal from 'src/components/ui/ImportModal';
 import { useDispatch } from 'react-redux';
 import { useState } from 'react';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
 import { ImportSpecialities, GetSpecialities } from '../config/SpecialitiesApi';
-import { handleDownloadXLSX } from 'src/constants/helper';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { useSelector } from 'react-redux';
 const optionsDropdown = () => {
   const [show, setShow] = useState(null);
@@ -59,7 +58,10 @@ const optionsDropdown = () => {
 
             // console.log(flattenedArray);
             await handleDownloadXLSX(
-              [['Speciality Code', 'Speciality Name', 'Speciality Other Name', 'Parent Speciality'], ...flattenedArray],
+              [
+                ['Speciality Code', 'Speciality Name', 'Speciality Other Name', 'Parent Speciality'],
+                ...(flattenedArray || []),
+              ],
               'SpecialityList'
             );
           }}

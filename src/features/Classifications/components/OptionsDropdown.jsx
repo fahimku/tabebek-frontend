@@ -1,16 +1,12 @@
+import { useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
 import { IconButton, MenuItem } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import React from 'react';
-import DropDown from 'src/components/ui/DropDown';
-import ImportModal from 'src/components/ui/ImportModal';
-import { useDispatch } from 'react-redux';
-import { ExportFile } from 'src/services/shared/SharedApi';
-import { useState } from 'react';
-import ImportFileModel from 'src/components/ui/ImportFileModel';
 import { ImportClassification, GetClassifications } from '../config/ClassificationApi';
-import { useSelector } from 'react-redux';
-import { handleDownloadXLSX } from 'src/constants/helper';
-const optionsDropdown = () => {
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import DropDown from 'src/components/ui/DropDown';
+import ImportFileModel from 'src/components/ui/ImportFileModel';
+const OptionsDropdown = () => {
   const [show, setShow] = useState(null);
   const [importShow, setImportShow] = useState(false);
   const [successData, setSuccessData] = useState({ disabled: true, data: [] });
@@ -55,7 +51,10 @@ const optionsDropdown = () => {
 
             // console.log(flattenedArray);
             await handleDownloadXLSX(
-              [['Classification Name', 'Classification Other Name', 'Parent Classification'], ...flattenedArray],
+              [
+                ['Classification Name', 'Classification Other Name', 'Parent Classification'],
+                ...(flattenedArray || []),
+              ],
               'ClassificationList'
             );
           }}
@@ -126,4 +125,4 @@ const optionsDropdown = () => {
   );
 };
 
-export default optionsDropdown;
+export default OptionsDropdown;
