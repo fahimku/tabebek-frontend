@@ -19,6 +19,7 @@ const PackagesSlice = createSlice({
     sharedSubClassficationList: [],
     singlePackageServices: [],
     totalNetAmount: null,
+    SubClasifWiseServicesList: [],
   },
   reducers: {
     handlePackageClone: (state, action) => {
@@ -30,7 +31,10 @@ const PackagesSlice = createSlice({
       if (payload.check === 'add') {
         const index = arr.findIndex((item) => item.id === payload.item.id);
         if (index === -1) {
-          arr.push(payload.item);
+          arr.push({
+            ...payload.item,
+            quantity: 1,
+          });
         } else {
           arr[index].quantity++;
           let total = arr[index].price;
@@ -151,17 +155,9 @@ const PackagesSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['packages/ViewSinglePackage/fulfilled']: (
-      state,
-      {
-        payload: {
-          data: { data },
-          status,
-        },
-      }
-    ) => {
+    ['packages/ViewSinglePackage/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.singlePackage = data;
+        state.singlePackage = data?.data;
       }
     },
     ['packages/DeletePackage/fulfilled']: (state, { payload: { data, status } }) => {
@@ -169,7 +165,22 @@ const PackagesSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['packages/RestorePackageSoftDelete/fulfilled']: (state, { payload: { data, status } }) => {
+    ['packages/RestorePackageSoftDelete/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['packages/SubClassificationWiseServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.SubClasifWiseServicesList = data?.data;
+      }
+    },
+    ['packages/AssignPackageToBranch/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['packages/AssignPackageToConsent/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }

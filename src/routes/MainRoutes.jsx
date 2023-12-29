@@ -49,9 +49,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import Dashboard from '../pages/Dashboard';
 import PackagesOutlet from '../outlet/PackagesOutlet';
 import PackagesMain from '../features/Inventory/pages/packages/PackagesMain';
-import AddUpdatePackages from '../features/Inventory/pages/packages/components/AddUpdatePackages';
-import SharedPackages from '../features/Inventory/pages/packages/components/SharedPackages';
-import AddUpdateSharedPackages from '../features/Inventory/pages/packages/components/AddUpdateSharedPackages';
+import AddUpdatePackage from 'src/features/Inventory/pages/packages/add-update-packages/package-detail/AddUpdatePackage';
 import CustomersOutlet from '../outlet/CustomersOutlet';
 import Customers from '../pages/Customers';
 import AddUpdateCustomer from '../features/sales/pages/customers/components/AddUpdateCustomer';
@@ -183,7 +181,7 @@ import InventoryProductMain from 'src/features/Inventory/pages/product/';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
-import SpecialityMain from 'src/features/Specialities';
+import SpecialityMain from 'src/features/specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
@@ -349,11 +347,8 @@ const MainRoutes = () => {
             {/* @packages */}
             <Route path="packages" element={<PackagesOutlet />}>
               <Route path="list" element={<PackagesMain />} />
-              <Route path="list/create" element={<AddUpdatePackages />} />
-              <Route path="update/:id" element={<AddUpdatePackages />} />
-              <Route path="shared-list" element={<SharedPackages />} />
-              <Route path="shared-list/create" element={<AddUpdateSharedPackages />} />
-              <Route path="shared-list/update/:id" element={<AddUpdateSharedPackages />} />
+              <Route path="list/create" element={<AddUpdatePackage />} />
+              <Route path="update/:id" element={<AddUpdatePackage />} />
             </Route>
             <Route path="categories" element={<Categories />} />
             <Route path="unite-types" element={<UniteTypeMain />} />

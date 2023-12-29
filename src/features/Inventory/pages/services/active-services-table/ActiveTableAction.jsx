@@ -24,15 +24,19 @@ const ActiveTableAction = ({ selectedItem, index }) => {
           actionId: selectedItem?.id,
           type: 'delete',
         })
-      ).then(() => {
-        dispatch(
-          handleServicesTable({
-            sId: selectedItem?.id,
-          })
-        );
-        setIsConfirm(false);
-        setOpenDelete(false);
-      });
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handleServicesTable({
+                sId: selectedItem?.id,
+              })
+            );
+            setIsConfirm(false);
+            setOpenDelete(false);
+          }
+        });
     }
   }, [isConfirm]);
 

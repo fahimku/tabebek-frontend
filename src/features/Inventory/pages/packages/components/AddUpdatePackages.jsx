@@ -11,7 +11,7 @@ import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedSt
 import { AddPackages, UpdatePackages, ViewSinglePackage } from '../config/PackagesApi';
 import { useNavigate, useParams } from 'react-router-dom';
 import { handlePackageClone, handlePackageSingleServices } from '../config/PackagesSlice';
-import AddPackagesModal from './AddPackagesModal';
+import AddPackagesModal from '../add-update-packages/package-detail/ServicesInPackageSideModal';
 import MuiTable from '../../../../../components/ui/MuiTable';
 import NoData from '../../../../../components/ui/NoData';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
@@ -106,19 +106,19 @@ const AddUpdatePackages = () => {
     };
     console.log(body);
     if (singlePackageServices?.length !== 0) {
-      if (id) {
-        dispatch(UpdatePackages(body))
-          .unwrap()
-          .then(({ data: { data } }) => {
-            handleReset(data?.status);
-          });
-      } else {
-        dispatch(AddPackages(body.data))
-          .unwrap()
-          .then(() => {
-            handleReset(data?.status);
-          });
-      }
+      // if (id) {
+      //   dispatch(UpdatePackages(body))
+      //     .unwrap()
+      //     .then(({ data: { data } }) => {
+      //       handleReset(data?.status);
+      //     });
+      // } else {
+      //   dispatch(AddPackages(body.data))
+      //     .unwrap()
+      //     .then(() => {
+      //       handleReset(data?.status);
+      //     });
+      // }
     } else {
       toast.warning('please select atleast one service.');
     }
@@ -458,40 +458,3 @@ const Titles = [
   'total',
   'action',
 ];
-
-// const body = {
-//   id,
-//   data: {
-//     package_code: data?.package_code,
-//     other_code: data?.other_code,
-//     package_description_english: data?.package_description_english,
-//     package_description_arabic: data?.package_description_arabic,
-//     status: data?.status,
-//     gender: data?.applies_to_gender,
-//     price: data?.price,
-//     start_date: start_date,
-//     end_date: end_date,
-//     low_price: data?.low_price,
-//     consent_form: data?.consent_form,
-//     description: data?.description,
-//     classification_id: data?.classification_id,
-//     sub_classification_id: data?.sub_classification_id,
-//     services: singlePackageServices,
-//   },
-// };
-
-// setValue(
-//   "price",
-//   value * item?.price - item.discount
-// );
-
-// dispatch(
-//   handlePackageSingleServices({
-//     check: "total",
-//     newValue: value,
-//     index,
-//   })
-// );
-// setTotalPrice(
-//   value * item?.price - item.discount
-// );

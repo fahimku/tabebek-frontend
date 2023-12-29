@@ -9,6 +9,7 @@ import { GetSocialMedia, UpdateSocialMedia } from '../config/BusinessUnitApi';
 import { t } from 'i18next';
 import { HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
+import AddIcon from '@mui/icons-material/Add';
 
 const SocialMediaLinks = () => {
   const dispatch = useDispatch();
@@ -71,9 +72,18 @@ const SocialMediaLinks = () => {
       <Grid container spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>{t('social_media')}</HeadTitle>
+            <HeadTitle>{t('Social Media Links')}</HeadTitle>
             {roleHasPermissionList?.business_unit_social_media?.add && (
-              <MuiSubmitBtn text={t('add_new')} onClick={() => setFormShow(true)} />
+              <MuiSubmitBtn
+                text="new"
+                type="button"
+                variant="contained"
+                width="5rem"
+                height="2rem"
+                textSize="16px"
+                startIcon={<AddIcon />}
+                onClick={() => setFormShow(true)}
+              />
             )}
           </TitleWrapper>
         </Grid>
@@ -84,7 +94,7 @@ const SocialMediaLinks = () => {
                 fullWidth
                 focused
                 sx={customInput}
-                label={t('facebook_url')}
+                label={t('Facebook')}
                 variant="outlined"
                 size="small"
                 name="facebook_url"
@@ -97,7 +107,7 @@ const SocialMediaLinks = () => {
                 fullWidth
                 focused
                 sx={customInput}
-                label={t('twitter_url')}
+                label={t('Twitter')}
                 variant="outlined"
                 size="small"
                 name="twitter_url"
@@ -110,7 +120,7 @@ const SocialMediaLinks = () => {
                 fullWidth
                 focused
                 sx={customInput}
-                label={t('linkedin_url')}
+                label={t('Linkedin')}
                 variant="outlined"
                 size="small"
                 name="linkedin_url"
@@ -123,7 +133,7 @@ const SocialMediaLinks = () => {
                 fullWidth
                 focused
                 sx={customInput}
-                label={t('google_plus_url')}
+                label={t('Google Plus')}
                 variant="outlined"
                 size="small"
                 name="google_plus_url"
