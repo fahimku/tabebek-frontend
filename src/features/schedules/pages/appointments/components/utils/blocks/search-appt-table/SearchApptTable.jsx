@@ -118,7 +118,7 @@ const SearchApptTable = ({
       </Box>
     );
   }, [status, tableData, selectedRows]);
-
+console.log(totalRows)
   return (
     <>
       <DataTable

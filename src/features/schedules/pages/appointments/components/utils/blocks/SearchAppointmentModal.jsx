@@ -46,8 +46,10 @@ const SearchAppointmentModal = ({ close }) => {
     limit: rowsPerPage1,
   };
 
-  const fetchList = useCallback(() => {
+  const fetchList = () => {
     setLoading(true);
+    body.start_date = getDateFormate(watch('start_date'));
+    body.end_date = getDateFormate(watch('end_date'));
     dispatch(SearchAppointment(body))
       .unwrap()
       .then(({ data }) => {
@@ -56,7 +58,7 @@ const SearchAppointmentModal = ({ close }) => {
           setLoading(false);
         }
       });
-  }, []);
+  };
 
   useEffect(() => {
     show && fetchList();
@@ -96,9 +98,14 @@ const SearchAppointmentModal = ({ close }) => {
     data.limit = 10;
     data.start_date = getDateFormate(data.start_date);
     data.end_date = getDateFormate(data.end_date);
-    dispatch(SearchAppointment(data)).then(() => {
-      setLoading(false);
-    });
+    dispatch(SearchAppointment(data))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+        }
+      });
   };
 
   const handleSearchApt = () => {

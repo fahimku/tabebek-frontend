@@ -1,17 +1,12 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import apiInstance from '../../../../../config/AxiosInstance';
-
-const config = {
-  headers: {
-    'content-type': 'multipart/form-data',
-  },
-};
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 // packages Main
 
 export const GetPackages = createAsyncThunk('packages/GetPackages', async (body) => {
   let result = await apiInstance
-    .post(`package-list`, body)
+    .post(`inventory-package`, body)
     .then((response) => {
       return response;
     })
@@ -24,7 +19,7 @@ export const GetPackages = createAsyncThunk('packages/GetPackages', async (body)
 
 export const AddPackages = createAsyncThunk('packages/AddPackages', async (body) => {
   let result = await apiInstance
-    .post(`add-insuarnce-package`, body)
+    .post(`add-inventory-package`, body)
     .then((response) => {
       return response;
     })
@@ -36,7 +31,8 @@ export const AddPackages = createAsyncThunk('packages/AddPackages', async (body)
 });
 
 export const UpdatePackages = createAsyncThunk('packages/UpdatePackages', async (body) => {
-  var urlType = body?.type === 'insurance' ? `update-insuarnce-package/${body.id}` : `update-package/${body.id}`;
+  var urlType =
+    body?.type === 'insurance' ? `update-insuarnce-package/${body.id}` : `update-inventory-package/${body.id}`;
   let result = await apiInstance
     .post(urlType, body.data)
     .then((response) => {
@@ -51,7 +47,7 @@ export const UpdatePackages = createAsyncThunk('packages/UpdatePackages', async 
 
 export const ViewSinglePackage = createAsyncThunk('packages/ViewSinglePackage', async (id) => {
   let result = await apiInstance
-    .get(`view-package/${id}`)
+    .get(`view-inventory-package/${id}`)
     .then((response) => {
       return response;
     })
@@ -64,7 +60,7 @@ export const ViewSinglePackage = createAsyncThunk('packages/ViewSinglePackage', 
 
 export const DeletePackage = createAsyncThunk('packages/DeletePackage', async (body) => {
   let result = await apiInstance
-    .get(`delete-package/${body.actionId}/${body.type}`)
+    .get(`delete-inventory-package/${body.actionId}/${body.type}`)
     .then((response) => {
       return response;
     })
@@ -77,7 +73,71 @@ export const DeletePackage = createAsyncThunk('packages/DeletePackage', async (b
 
 export const RestorePackageSoftDelete = createAsyncThunk('packages/RestorePackageSoftDelete', async (id) => {
   let result = await apiInstance
-    .get(`restore-package/${id}`)
+    .get(`restore-inventory-package/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SubClassificationWiseServices = createAsyncThunk('packages/SubClassificationWiseServices', async (id) => {
+  let result = await AsyncInstance.get(`sub-classification-services/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AssignPackageToBranch = createAsyncThunk('packages/AssignPackageToBranch', async (body) => {
+  let result = await apiInstance
+    .post(`assign-package-to-branch`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetAssignPackageToBranch = createAsyncThunk('packages/GetAssignPackageToBranch', async (id) => {
+  let result = await apiInstance
+    .get(`assign-package-branch/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AssignPackageToConsent = createAsyncThunk('packages/AssignPackageToConsent', async (body) => {
+  let result = await apiInstance
+    .post(`assign-package-to-consent`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetAssignPackageToConsent = createAsyncThunk('packages/GetAssignPackageToConsent', async (id) => {
+  let result = await apiInstance
+    .get(`assign-package-consent/${id}`)
     .then((response) => {
       return response;
     })

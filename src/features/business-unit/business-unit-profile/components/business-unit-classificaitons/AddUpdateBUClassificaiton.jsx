@@ -108,6 +108,7 @@ const AddUpdateBUClassificaiton = ({ fetchData }) => {
           <MuiAutoComplete
             name="classification_id"
             label={t('Classification')}
+            isRequired={true}
             list={classificaitonList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}
@@ -117,7 +118,7 @@ const AddUpdateBUClassificaiton = ({ fetchData }) => {
             }}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
@@ -139,13 +140,7 @@ const AddUpdateBUClassificaiton = ({ fetchData }) => {
           />
         </Grid>
         <Grid item xs={12} md={4}>
-          <MuiSubmitBtn
-            type="button"
-            text={t('Cancel')}
-            marginLeft="0px"
-            color="btnColor"
-            onClick={() => handleCancel()}
-          />
+          <MuiSubmitBtn type="button" text={t('Cancel')} marginLeft="0px" onClick={() => handleCancel()} />
           <MuiSubmitBtn variant="contained" text={classificationEditObj?.id ? t('Update') : t('Add')} />
         </Grid>
       </Grid>

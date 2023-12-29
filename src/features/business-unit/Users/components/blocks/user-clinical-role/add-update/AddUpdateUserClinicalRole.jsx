@@ -66,6 +66,21 @@ const AddUpdateUserClinicalRole = () => {
       setValue('allow_service', singleClinicalRole?.allow_service);
       setValue('allow_package', singleClinicalRole?.allow_package);
 
+      var arr1 = [];
+      var arr2 = [];
+      var arr3 = [];
+      singleClinicalRole?.speciality_information?.map((item) => {
+        if (item?.checkbox_status) {
+          arr1.push(item);
+          item?.sub_specialities?.map((subItem) => {
+            arr3.push(subItem);
+            if (subItem?.checkbox_status) {
+              arr2.push(subItem);
+            }
+          });
+        }
+      });
+
       dispatch(
         handleClinicalRole({
           check: 'roleBU',
@@ -74,50 +89,43 @@ const AddUpdateUserClinicalRole = () => {
       );
 
       dispatch(
-        GetSpecSubspeciality({
-          user_id: singleUserData?.id || id,
-          business_unit_id: singleClinicalRole?.business_unit_id?.id,
+        handleClinicalRole({
+          check: 'userspList',
+          value: singleClinicalRole?.speciality_information,
         })
-      )
-        .unwrap()
-        .then(({ data: { data } }) => {
-          var arr1 = [];
-          var arr2 = [];
-          data?.map((item) => {
-            if (item?.checkbox_status) {
-              arr1.push(item);
-              item?.sub_specialities?.map((subItem) => {
-                if (subItem?.checkbox_status) {
-                  arr2.push(subItem);
-                }
-              });
-            }
-          });
-          dispatch(
-            handleClinicalRole({
-              check: 'usersp',
-              value: arr1,
-            })
-          );
-          dispatch(
-            handleClinicalRole({
-              check: 'usersubsp',
-              value: arr2,
-            })
-          );
-          dispatch(
-            handleSelectedRoleServices({
-              check: 'updateList',
-              newList: singleClinicalRole?.service_permission,
-            })
-          );
-          dispatch(
-            handleSelectedRolePackages({
-              check: 'updateList',
-              newList: singleClinicalRole?.package_permission,
-            })
-          );
-        });
+      );
+      dispatch(
+        handleClinicalRole({
+          check: 'usersubspList',
+          value: arr3,
+        })
+      );
+
+      dispatch(
+        handleClinicalRole({
+          check: 'usersp',
+          value: arr1,
+        })
+      );
+      dispatch(
+        handleClinicalRole({
+          check: 'usersubsp',
+          value: arr2,
+        })
+      );
+
+      dispatch(
+        handleSelectedRoleServices({
+          check: 'updateList',
+          newList: singleClinicalRole?.service_permission,
+        })
+      );
+      dispatch(
+        handleSelectedRolePackages({
+          check: 'updateList',
+          newList: singleClinicalRole?.package_permission,
+        })
+      );
     }
   }, []);
 
@@ -473,3 +481,49 @@ const AddUpdateUserClinicalRole = () => {
 };
 
 export default AddUpdateUserClinicalRole;
+
+// dispatch(
+//   GetSpecSubspeciality({
+//     user_id: singleUserData?.id || id,
+//     business_unit_id: singleClinicalRole?.business_unit_id?.id,
+//   })
+// )
+//   .unwrap()
+//   .then(({ data: { data } }) => {
+//     var arr1 = [];
+//     var arr2 = [];
+//     data?.map((item) => {
+//       if (item?.checkbox_status) {
+//         arr1.push(item);
+//         item?.sub_specialities?.map((subItem) => {
+//           if (subItem?.checkbox_status) {
+//             arr2.push(subItem);
+//           }
+//         });
+//       }
+//     });
+//     dispatch(
+//       handleClinicalRole({
+//         check: 'usersp',
+//         value: arr1,
+//       })
+//     );
+//     dispatch(
+//       handleClinicalRole({
+//         check: 'usersubsp',
+//         value: arr2,
+//       })
+//     );
+//     dispatch(
+//       handleSelectedRoleServices({
+//         check: 'updateList',
+//         newList: singleClinicalRole?.service_permission,
+//       })
+//     );
+//     dispatch(
+//       handleSelectedRolePackages({
+//         check: 'updateList',
+//         newList: singleClinicalRole?.package_permission,
+//       })
+//     );
+//   });

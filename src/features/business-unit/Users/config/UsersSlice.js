@@ -109,6 +109,10 @@ const UsersSlice = createSlice({
         state.userSubClassificationList = arr1;
       } else if (payload.check === 'usersubclassification') {
         state.selectedUserSubClassification = payload.value;
+      } else if (payload.check === 'userspList') {
+        state.userSpecialitiesList = payload.value;
+      } else if (payload.check === 'usersubspList') {
+        state.userSubSpecialitiesList = payload.value;
       } else if (payload.check === 'reset') {
         state.singleClinicalRole = [];
         state.userSpecialitiesList = [];

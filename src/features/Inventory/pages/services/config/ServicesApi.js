@@ -55,7 +55,6 @@ export const BUServiceSubClassification = createAsyncThunk('services/BUServiceSu
     .catch((error) => {
       return error.response;
     });
-  console.log(result);
   return result;
 });
 

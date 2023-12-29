@@ -6,7 +6,7 @@ import { useParams } from 'react-router-dom';
 import MuiCheckBox from '../../../../components/form/MuiCheckBox';
 import { useForm } from 'react-hook-form';
 import { t } from 'i18next';
-import { BtnWrapper, HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
+import { BtnWrapper } from '../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 
 const QuickSettings = () => {
@@ -31,19 +31,20 @@ const QuickSettings = () => {
       dispatch(GetQuickSettings(singleUserData?.id || id))
         .unwrap()
         .then(({ data: { data } }) => {
-          setValue('see_income', data?.see_income);
-          setValue('allow_status_change', data?.allow_status_change);
-          setValue('make_dimension', data?.make_dimension);
-          setValue('is_practitioner', data?.is_practitioner);
-          setValue('allow_multiple_appointments', data?.allow_multiple_appointments);
-          setValue('is_pos', data?.is_pos);
-          setValue('inventory_request', data?.inventory_request);
-          setValue('is_medical_director', data?.is_medical_director);
+          setValue('see_income', data?.see_income || false);
+          setValue('allow_status_change', data?.allow_status_change || false);
+          setValue('make_dimension', data?.make_dimension || false);
+          setValue('is_practitioner', data?.is_practitioner || false);
+          setValue('allow_multiple_appointments', data?.allow_multiple_appointments || false);
+          setValue('is_pos', data?.is_pos || false);
+          setValue('inventory_request', data?.inventory_request || false);
+          setValue('is_medical_director', data?.is_medical_director || false);
         });
     }
   }, []);
 
   const handleAddQuickSettings = (data) => {
+    console.log(data);
     dispatch(
       AddUpdateQuickSettings({
         user_id: singleUserData?.id || id,
