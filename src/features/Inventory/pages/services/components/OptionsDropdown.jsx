@@ -88,6 +88,8 @@ const OptionsDropdown = () => {
         <ImportFileModel
           downloadFileName={'servicesList'}
           successData={successData}
+          failedFileHeaderArr={['Nphies Code', 'English Description', 'Arabic Description', 'Message']}
+          successFileHeaderArr={['Nphies Code', 'English Description', 'Arabic Description', 'Message']}
           failedData={failedData}
           fileHeaderArr={[
             'Nphies Code',
@@ -179,16 +181,30 @@ const OptionsDropdown = () => {
                   setSuccessData(() => {
                     return {
                       disabled: false,
-                      data: data?.success_data?.map(({ name, other_name, message }) => [name, other_name, message]),
+                      data: data?.success_data?.map(
+                        ({ nphies_code, english_description, arabic_description, message }) => [
+                          nphies_code,
+                          english_description,
+                          arabic_description,
+                          message,
+                        ]
+                      ),
                     };
                   });
-                  //   dispatch(GetClassifications());
+                    dispatch(GetClassifications());
                 }
                 if (data?.error_data.length > 0) {
                   setFailedData(() => {
                     return {
                       disabled: false,
-                      data: data?.error_data?.map(({ name, other_name, message }) => [name, other_name, message]),
+                      data: data?.error_data?.map(
+                        ({ nphies_code, english_description, arabic_description, message }) => [
+                          nphies_code,
+                          english_description,
+                          arabic_description,
+                          message,
+                        ]
+                      ),
                     };
                   });
                 }

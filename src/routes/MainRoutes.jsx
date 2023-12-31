@@ -181,7 +181,7 @@ import InventoryProductMain from 'src/features/Inventory/pages/product/';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
-import SpecialityMain from 'src/features/specialities';
+import SpecialityMain from 'src/features/Specialities/index';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';

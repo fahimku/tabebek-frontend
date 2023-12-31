@@ -1,25 +1,23 @@
-import React from "react";
-import { TableCell, TableRow } from "@mui/material";
-import { t } from "i18next";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import DeleteIcon from "@mui/icons-material/Delete";
-import MuiIcon from "../../../../../../components/ui/MuiIcon";
-import MuiTable from "../../../../../../components/ui/MuiTable";
+import React from 'react';
+import { TableCell, TableRow } from '@mui/material';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import DeleteIcon from '@mui/icons-material/Delete';
+import MuiIcon from '../../../../../../components/ui/MuiIcon';
+import MuiTable from '../../../../../../components/ui/MuiTable';
 // import MuiPagination from "../../../../../../components/form/MuiPagination";
-import NoData from "../../../../../../components/ui/NoData";
-import { HandleInsuranceActiveServicesList } from "../../config/InsuranceSlice";
-import { TableTextField } from "../../../../../Inventory/styles";
+import NoData from '../../../../../../components/ui/NoData';
+import { HandleInsuranceActiveServicesList } from '../../config/InsuranceSlice';
+import { TableTextField } from '../../../../../Inventory/styles';
 
 const InsuranceServiceActiveTable = ({ type }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { insuranceActiveServicesList } = useSelector(
-    (state) => state.InsuranceSlice
-  );
+  const { insuranceActiveServicesList } = useSelector((state) => state.InsuranceSlice);
   //   console.log(insuranceActiveServicesList);
 
   return (
@@ -37,7 +35,7 @@ const InsuranceServiceActiveTable = ({ type }) => {
                     onChange={(e) => {
                       dispatch(
                         HandleInsuranceActiveServicesList({
-                          check: "other_code",
+                          check: 'other_code',
                           newValue: e.target.value,
                           index,
                         })
@@ -55,14 +53,14 @@ const InsuranceServiceActiveTable = ({ type }) => {
                     onChange={(e) => {
                       dispatch(
                         HandleInsuranceActiveServicesList({
-                          check: "price",
+                          check: 'price',
                           newValue: e.target.value,
                           index,
                         })
                       );
                       dispatch(
                         HandleInsuranceActiveServicesList({
-                          check: "discount_amount",
+                          check: 'discount_amount',
                           newValue: (item?.discount / 100) * e.target.value,
                           index,
                         })
@@ -77,14 +75,14 @@ const InsuranceServiceActiveTable = ({ type }) => {
                     onChange={(e) => {
                       dispatch(
                         HandleInsuranceActiveServicesList({
-                          check: "discount_amount",
+                          check: 'discount_amount',
                           newValue: e.target.value,
                           index,
                         })
                       );
                       dispatch(
                         HandleInsuranceActiveServicesList({
-                          check: "discount",
+                          check: 'discount',
                           newValue: (e.target.value / item?.price) * 100,
                           index,
                         })
@@ -99,14 +97,14 @@ const InsuranceServiceActiveTable = ({ type }) => {
                     onChange={(e) => {
                       dispatch(
                         HandleInsuranceActiveServicesList({
-                          check: "discount",
+                          check: 'discount',
                           newValue: e.target.value,
                           index,
                         })
                       );
                       dispatch(
                         HandleInsuranceActiveServicesList({
-                          check: "discount_amount",
+                          check: 'discount_amount',
                           newValue: (e.target.value / 100) * item?.price,
                           index,
                         })
@@ -116,14 +114,11 @@ const InsuranceServiceActiveTable = ({ type }) => {
                 </TableCell>
                 <TableCell
                   sx={{
-                    color: (t) =>
-                      item?.approval
-                        ? t.palette.success.light
-                        : t.palette.error.main,
-                    fontWeight: "bold",
+                    color: (t) => (item?.approval ? t.palette.success.light : t.palette.error.main),
+                    fontWeight: 'bold',
                   }}
                 >
-                  {item?.approval ? "Yes" : "No"}
+                  {item?.approval ? 'Yes' : 'No'}
                 </TableCell>
                 <TableCell align="center">
                   <MuiIcon
@@ -132,7 +127,7 @@ const InsuranceServiceActiveTable = ({ type }) => {
                         onClick={() => {
                           dispatch(
                             HandleInsuranceActiveServicesList({
-                              check: "delete",
+                              check: 'delete',
                               actionId: item?.id,
                             })
                           );
@@ -154,7 +149,7 @@ const InsuranceServiceActiveTable = ({ type }) => {
           /> */}
         </>
       ) : (
-        <NoData value={t("active_insurance_services")} />
+        <NoData value={t('active_insurance_services')} />
       )}
     </>
   );
@@ -163,14 +158,14 @@ const InsuranceServiceActiveTable = ({ type }) => {
 export default InsuranceServiceActiveTable;
 
 const serviceTitles = [
-  "code",
-  "other_code",
-  "description",
-  "type",
-  "classification",
-  "price",
-  "discount_amount",
-  "discoun%",
-  "approval",
-  "action",
+  'code',
+  'other_code',
+  'description',
+  'type',
+  'classification',
+  'price',
+  'discount_amount',
+  'discoun%',
+  'approval',
+  'action',
 ];

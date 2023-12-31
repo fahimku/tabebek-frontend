@@ -4,6 +4,8 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
@@ -50,7 +52,7 @@ const InsuranceServices = () => {
 
   useEffect(() => {
     if (id || viewSingleInsuranceCompany?.id) {
-      dispatch(GetInsuranceActiveServices(body1));
+      dispatch(GetInsuranceActiveServices(id || viewSingleInsuranceCompany?.id));
       dispatch(GetInsuranceArchivedServices(body2));
     }
   }, []);
@@ -71,6 +73,31 @@ const InsuranceServices = () => {
     };
     dispatch(AddUpdateInsuranceServices(body));
   };
+
+  const formik = useFormik({
+    initialValues: {
+      rows: [],
+    },
+    validationSchema: Yup.object({
+      rows: Yup.array().of(
+        Yup.object().shape({
+          unit_of: Yup.object().required('field is required'),
+          of_unit: Yup.object().nullable(),
+          barcode: Yup.string().required('field is required'),
+          unit_purchase_price: Yup.string().required('field is required'),
+          unit_selling_price: Yup.string().required('field is required'),
+          selling_price_includes_vat: Yup.string().required('field is required'),
+          number: Yup.number()
+            .typeError('number must be a number')
+            .positive('number must be positive')
+            .required('field is required'),
+          purchase_price_includes_vat: Yup.boolean(),
+          selling_price_includes_vat: Yup.boolean(),
+        })
+      ),
+    }),
+    onSubmit: (values) => {},
+  });
 
   return (
     <>
