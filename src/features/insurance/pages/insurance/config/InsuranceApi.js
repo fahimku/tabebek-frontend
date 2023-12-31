@@ -42,6 +42,14 @@ export const GetTpa = createAsyncThunk('insurance/GetTpa', async () => {
   return result;
 });
 
+export const SharedServiceTableBU = createAsyncThunk('insurance/SharedServiceTableBU', async ({ id, ...body }) => {
+  let result = await apiInstance
+    .post(`branch-services/${id}`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+
+  return result;
+});
 export const AddInsuranceCompany = createAsyncThunk('insurance/AddInsuranceCompany', async (body) => {
   let result = await apiInstance
     .post(`add-insuarnce-company`, body)
@@ -168,9 +176,9 @@ export const ViewSingleInsuranceClasses = createAsyncThunk('insurance/ViewSingle
 
 // insurance company services APis
 
-export const GetInsuranceActiveServices = createAsyncThunk('insurance/GetInsuranceActiveServices', async (body) => {
+export const GetInsuranceActiveServices = createAsyncThunk('insurance/GetInsuranceActiveServices', async (id) => {
   let result = await apiInstance
-    .post(`get-insuarnce-company-services`, body)
+    .get(`insurance-creditor-services/${id}`)
     .then((response) => response)
     .catch((error) => error.response);
 

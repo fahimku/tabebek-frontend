@@ -1,17 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useSelector, useDispatch } from 'react-redux';
-import * as Yup from 'yup';
-import { useFormik } from 'formik';
 import { toast } from 'react-toastify';
 import { t } from 'i18next';
 import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import Accordion from '@mui/material/Accordion';
-import AccordionSummary from '@mui/material/AccordionSummary';
-import AccordionDetails from '@mui/material/AccordionDetails';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
   TableContainer,
   Table,
@@ -38,27 +32,15 @@ import SettingsIcon from '@mui/icons-material/Settings';
 
 // functions and helpers importing
 import { accountTableStyle } from 'src/features/accounts/styles';
-// import { resetReduxSlice } from '../config/JournalSlice';
-import {
-  getAllCostCenter,
-  addJournal,
-  updateJournal,
-  getChartOfAccounts,
-  getPartyBySearch,
-  approveJournal,
-  getDimensionBySearch,
-} from 'src/features/accounts/config/AccountsApi';
 
 // custom component importing
 import MuiDialog from 'src/components/form/MuiDialog';
-// import LogsComponent from './LogsComponent';
-import MuiModal from 'src/components/ui/MuiModal';
+
 import i18n from 'src/i18n/i18n';
 
 const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { id } = useParams();
 
   const { inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
 

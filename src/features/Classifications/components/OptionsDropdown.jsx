@@ -67,6 +67,8 @@ const OptionsDropdown = () => {
           downloadFileName={'classificationsList'}
           successData={successData}
           failedData={failedData}
+          failedFileHeaderArr={['Classification Name', 'Classification Other Name', 'Message']}
+          successFileHeaderArr={['Classification Name', 'Classification Other Name', 'Message']}
           fileHeaderArr={['Classification Name', 'Classification Other Name', 'Parent Classification']}
           open={importShow}
           close={() => {

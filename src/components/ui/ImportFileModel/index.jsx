@@ -51,6 +51,8 @@ const ImportFileModel = ({
   name,
   getRecords,
   fileHeaderArr,
+  failedFileHeaderArr,
+  successFileHeaderArr,
   downloadFileName,
   successData,
   failedData,
@@ -72,6 +74,8 @@ const ImportFileModel = ({
 
     return true;
   }
+
+  console.log('failedData', failedData)
 
   const handleSubmit = () => {
     if (file !== null) {
@@ -99,7 +103,7 @@ const ImportFileModel = ({
   };
 
   const handleDownload = async (flag) => {
-    const data = [fileHeaderArr, ...(flag ? successData.data : failedData.data)];
+    const data = flag ? [successFileHeaderArr, ...successData.data] : [failedFileHeaderArr, ...failedData.data];
     // Create a workbook
     const workbook = XLSX.utils.book_new();
 

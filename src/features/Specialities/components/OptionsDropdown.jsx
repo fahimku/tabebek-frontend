@@ -75,6 +75,8 @@ const optionsDropdown = () => {
           downloadFileName={'SpecialitiesList'}
           successData={successData}
           failedData={failedData}
+          failedFileHeaderArr={['Speciality Name', 'Speciality Other Name', 'Message']}
+          successFileHeaderArr={['Speciality Name', 'Speciality Other Name', 'Message']}
           fileHeaderArr={['Speciality Code', 'Speciality Name', 'Speciality Other Name', 'Parent Speciality']}
           open={importShow}
           close={() => {
@@ -112,8 +114,7 @@ const optionsDropdown = () => {
                   setSuccessData(() => {
                     return {
                       disabled: false,
-                      data: data?.success_data?.map(({ code, name, other_name, message }) => [
-                        code,
+                      data: data?.success_data?.map(({ name, other_name, message }) => [
                         name,
                         other_name,
                         message,
@@ -126,8 +127,7 @@ const optionsDropdown = () => {
                   setFailedData(() => {
                     return {
                       disabled: false,
-                      data: data?.error_data?.map(({ code, name, other_name, message }) => [
-                        code,
+                      data: data?.error_data?.map(({ name, other_name, message }) => [
                         name,
                         other_name,
                         message,
