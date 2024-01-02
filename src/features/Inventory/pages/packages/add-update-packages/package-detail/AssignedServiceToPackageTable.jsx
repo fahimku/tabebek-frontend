@@ -1,6 +1,6 @@
 import { Box, IconButton } from '@mui/material';
 import React from 'react';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -141,7 +141,7 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
 
   return (
     <>
-      <Box sx={inputStyle}>
+      <Box sx={tableInputStyle}>
         <StyledDataTable
           title=""
           columns={tableColums}
@@ -160,14 +160,3 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
 };
 
 export default AssignedServiceToPackageTable;
-
-const inputStyle = {
-  width: '100%',
-  '.MuiOutlinedInput-root': {
-    paddingRight: '0px',
-  },
-
-  fieldset: {
-    border: 'none',
-  },
-};

@@ -1,11 +1,11 @@
-import { createSlice, current } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 import moment from 'moment/moment';
 import { toast } from 'react-toastify';
 import {
   getDateFormate,
+  getGrossAmount,
+  getNetAmount,
   getToday,
-  getDiscountAmount,
-  getDiscountPercent,
   toHoursAndMinutes,
   toSeconds,
 } from '../../../../../constants/helper';
@@ -30,7 +30,6 @@ const AppointmentSlice = createSlice({
     searchPatientList: [],
     billServicePackagesList: [],
     singlePackageServicesList: [],
-    invoicePackageServicesList: [],
     servicesFromPackagesList: [],
     cheifComplaintList: [],
     icdList: [],
@@ -170,10 +169,6 @@ const AppointmentSlice = createSlice({
     },
     handleAptLoading: (state, { payload }) => {
       state.aptLoading = payload;
-    },
-    handleAptBillingList: (state, { payload }) => {
-      state.singlePackageServicesList = payload;
-      state.invoicePackageServicesList = payload;
     },
     handleStaffDurationList: (state, { payload }) => {
       var durList = [...state.staffdurCopy];
@@ -392,106 +387,115 @@ const AppointmentSlice = createSlice({
       }
     },
     handleBillPackageService: (state, { payload }) => {
-      var arr = [...state.singlePackageServicesList];
       if (payload?.check === 'default') {
+        var arr = [...state?.singlePackageServicesList];
         arr.push(payload?.item);
         state.singlePackageServicesList = arr;
-        state.invoicePackageServicesList = arr;
-      } else if (payload?.check === 'add') {
-        const index = arr.findIndex(
-          (item) =>
-            item?.service_code === payload?.item?.service_code &&
-            item?.service_type === payload?.item?.service_type_information?.title
-        );
-        if (index === -1) {
-          if (payload?.listType === 'Package') {
-            state?.servicesFromPackagesList?.map((packageItem) => {
-              // const index1 = arr.findIndex((item) => item?.id === packageItem?.id);
-              const index1 = arr.findIndex(
-                (item) =>
-                  item?.service_code === packageItem?.service_code &&
-                  item?.type === packageItem?.type &&
-                  item?.package_id === packageItem?.package_id
-              );
-              if (index1 === -1) {
-                arr.push({
-                  ...packageItem,
-                  dummyDisc: packageItem?.discount,
-                  dummyDiscAmt: packageItem?.discount_amount,
-                  service_id: packageItem?.id,
-                  package_id: packageItem?.package_id,
-                  checkbox_status: true,
-                  service_type: 'Package',
-                });
-              } else {
-                arr[index1].quantity = arr[index1].quantity + Number(packageItem?.quantity);
-                const newDiscountAmt = getDiscountAmount(
-                  arr[index1].discount || 0,
-                  arr[index1].quantity,
-                  arr[index1].price || 0
-                );
-
-                arr[index1].discount_amount = newDiscountAmt;
-              }
-            });
-          } else {
-            arr.push({
-              ...payload?.item,
-              dummyDisc: payload?.item?.discount,
-              dummyDiscAmt: payload?.item?.discount_amount,
-              service_id: payload?.item?.id,
-              package_id: payload?.item?.package_id,
-              checkbox_status: true,
-              service_type: 'Service',
-              classification: payload?.item?.classification_information?.name,
-            });
-          }
-        } else {
-          arr[index].quantity++;
-          const newDiscountAmt = getDiscountAmount(arr[index].discount, arr[index].quantity, arr[index].price);
-
-          arr[index].discount_amount = newDiscountAmt;
+      } else if (payload?.check === 'addService') {
+        var arr = [...state?.singlePackageServicesList];
+        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code);
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            package_id: '',
+            type: 'Service',
+          });
         }
+        state.singlePackageServicesList = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.singlePackageServicesList];
+
+        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code);
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+          var sArr = [];
+          state?.servicesFromPackagesList?.map((pService) => {
+            sArr.push({
+              ...pService,
+              id: pService?.id,
+              quantity: Number(pService?.quantity) * arr[pIndex]?.quantity,
+              package_id: payload?.item?.id,
+            });
+          });
+        } else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            package_id: payload?.item?.id,
+            type: 'Package',
+            services: state?.servicesFromPackagesList,
+          });
+        }
+        state.singlePackageServicesList = arr;
+      }
+      // else if (payload?.check === 'addPackage') {
+      //   var arr = [...state?.singlePackageServicesList];
+
+      //   state?.servicesFromPackagesList?.map((pService) => {
+      //     const pIndex = arr.findIndex((item) => item?.code === pService?.code && item?.package_id === pService?.id);
+      //     if (pIndex > -1) arr[pIndex].quantity = arr[pIndex].quantity + Number(pService?.quantity);
+      //     else {
+      //       arr.push({
+      //         ...pService,
+      //         id: pService?.id,
+      //         package_id: payload?.item?.id,
+      //         type: 'Package',
+      //       });
+      //     }
+      //   });
+      //   state.singlePackageServicesList = arr;
+      // }
+      else if (payload?.check === 'qty') {
+        var arr = [...state?.singlePackageServicesList];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        arr[payload?.index].quantity = qtyValue;
+        state.singlePackageServicesList = arr;
+      } else if (payload?.check === 'pkgQty') {
+        var arr = [...state?.singlePackageServicesList];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+        var pPrice = qtyValue * arr[payload?.index].price;
+        arr[payload?.index].quantity = qtyValue;
+        arr[payload?.index].price = pPrice;
+        arr[payload?.index].net_amount = getNetAmount(qtyValue, pPrice);
+        console.log(qtyValue, pPrice);
+
+        var sArr = [];
+        payload?.selectedArr?.map((pService) => {
+          var qty = Number(pService?.quantity) * qtyValue;
+          var newPrice = qty * pService?.price;
+          var gAmt = getNetAmount(qty, newPrice);
+          sArr.push({
+            ...pService,
+            id: pService?.id,
+            quantity: qty,
+            price: newPrice,
+            net_amount: gAmt,
+            package_id: payload?.item?.id,
+          });
+        });
+        arr[payload?.index].services = sArr;
 
         state.singlePackageServicesList = arr;
-        state.invoicePackageServicesList = arr;
       } else if (payload?.check === 'remove') {
-        if (payload?.item?.service_type === 'Consultation') {
+        var arr = [...state?.singlePackageServicesList];
+        if (payload?.item?.type === 'Consultation') {
           state.appointmentData.charge_consultation = false;
         }
-        var newArr = arr?.filter((item) => item?.id !== payload?.item?.id);
+        var newArr = arr?.filter((item) => item?.code !== payload?.item?.code);
 
         state.singlePackageServicesList = newArr;
-        state.invoicePackageServicesList = newArr;
       } else if (payload?.check === 'removeConst') {
+        var arr = [...state?.singlePackageServicesList];
         var newArr = arr?.filter((item) => item?.type !== 'consultation');
 
         state.singlePackageServicesList = newArr;
-        state.invoicePackageServicesList = newArr;
       } else if (payload?.check === 'empty') {
         state.singlePackageServicesList = [];
-        state.invoicePackageServicesList = [];
-      } else if (payload?.check === 'qty') {
-        if (payload?.value > 0) {
-          const newDiscountAmt = getDiscountAmount(payload?.item?.discount, payload?.value, payload?.item.price);
-
-          const newDiscount = getDiscountPercent(newDiscountAmt, payload?.value, payload.item.price);
-
-          arr[payload?.index].discount_amount = newDiscountAmt;
-          arr[payload?.index].discount = newDiscount;
-          arr[payload?.index].quantity = payload?.value;
-        } else {
-          const newDiscountAmt = getDiscountAmount(payload?.item?.discount, 1, payload?.item.price);
-
-          const newDiscount = getDiscountPercent(newDiscountAmt, 1, payload.item.price);
-
-          arr[payload?.index].discount_amount = newDiscountAmt;
-          arr[payload?.index].discount = newDiscount;
-          arr[payload?.index].quantity = 1;
-        }
-
-        state.singlePackageServicesList = arr;
-        state.invoicePackageServicesList = arr;
+      } else if (payload?.check === 'list') {
+        state.singlePackageServicesList = payload?.newList;
       }
     },
     handleAptList: (state, { payload }) => {
@@ -653,14 +657,38 @@ const AppointmentSlice = createSlice({
         // toast.success(data?.message);
       }
     },
-    ['appointment/BillServicePackages/fulfilled']: (state, { payload: { data, status } }) => {
+    ['appointment/ApptServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.billServicePackagesList = data;
+        state.billServicePackagesList = {
+          ...state.billServicePackagesList,
+          data: data?.data,
+        };
       }
     },
-    ['appointment/BillAssignedServicePackages/fulfilled']: (state, { payload: { data, status } }) => {
+    ['appointment/ApptPackages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.billServicePackagesList = data;
+        state.billServicePackagesList = {
+          ...state.billServicePackagesList,
+          data: data?.data,
+        };
+      }
+    },
+    ['appointment/ApptAssignedServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.billServicePackagesList = {
+          allow_package: data?.allow_package,
+          allow_service: data?.allow_service,
+          data: data?.data,
+        };
+      }
+    },
+    ['appointment/ApptAssignedPackages/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.billServicePackagesList = {
+          allow_package: data?.allow_package,
+          allow_service: data?.allow_service,
+          data: data?.data,
+        };
       }
     },
     ['appointment/SingleBillingPackageServices/fulfilled']: (state, { payload: { data, status } }) => {
@@ -785,7 +813,6 @@ export const {
   handleCheifComplaint,
   handleIcdCode,
   handleAppointmentData,
-  handleAptBillingList,
   handleAptUniqueId,
   handleConsentApiCall,
   handleAptData,

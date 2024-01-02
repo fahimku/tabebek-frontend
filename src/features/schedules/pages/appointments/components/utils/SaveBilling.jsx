@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Grid, IconButton, Skeleton, TableCell, TableRow, ToggleButton, Typography } from '@mui/material';
+import { Box, Grid, IconButton, Tab, TableCell, TableRow, Tabs, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
@@ -10,19 +10,22 @@ import BillingDiagnosisCode from './blocks/BillingDiagnosisCode';
 import BillingServicesPackagesModal from './blocks/billing-services-packages-modal/BillingServicesPackagesModal';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { handleBillPackageService, handleConsentApiCall } from '../../config/AppointmentSlice';
-import { BillServicePackages, GetPatientUsedServices } from '../../config/AppointmentApi';
+import { ApptAssignedServices, GetPatientUsedServices } from '../../config/AppointmentApi';
 import { TableTextField } from '../../../../../Inventory/styles';
 import { toast } from 'react-toastify';
-import MuiToggle from '../../../../../../components/ui/MuiToggle';
 import MuiModal from 'src/components/ui/MuiModal';
 import AddIcon from '@mui/icons-material/Add';
+import { tabBox } from 'src/services/shared/sharedStyle';
+import { TabPanel } from 'src/components/ui/TabPanel';
+import ApptBillingNewServicesPackages from './appt-billing/ApptBillingNewServicesPackages';
+import ApptBillingUsedServicesPackages from './appt-billing/ApptBillingUsedServicesPackages';
 
 const SaveBilling = () => {
   const dispatch = useDispatch();
   const {
     singlePackageServicesList,
     appointmentData,
-    aptUniqueId,
+    // aptUniqueId,
     cheifComplaintList,
     icdCodeList,
     patientUsedServicesList,
@@ -30,39 +33,11 @@ const SaveBilling = () => {
   } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_services, appointment_chief_complaints, appointment_diagnosis_code } = roleHasPermissionList;
-  // console.log(patientUsedServicesList);
 
+  // console.log(singlePackageServicesList);
+  const [value, setValue] = useState(0);
   const [show, setShow] = useState(false);
-  const [show1, setShow1] = useState('active');
   const [loading, setLoading] = useState(false);
-
-  const [actionId, setActionId] = useState('');
-  const [isConfirm, setIsConfirm] = useState(false);
-  const [openDelete, setOpenDelete] = useState(false);
-
-  const serviceTitles = [
-    'Service Code',
-    'quantity',
-    'description',
-    'net price',
-    // appointmentData?.patient_type === "Insurance" && "Approval No.",
-    appointmentData?.patient_type === 'Insurance' && 'Approval Status',
-    'action',
-  ];
-
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(handleConsentApiCall(false));
-      dispatch(
-        handleBillPackageService({
-          check: 'remove',
-          item: actionId,
-        })
-      );
-      setIsConfirm(false);
-      setOpenDelete(false);
-    }
-  }, [isConfirm]);
 
   // useEffect(() => {
   //   if (singleAppointment?.id) {
@@ -77,49 +52,19 @@ const SaveBilling = () => {
   //       .unwrap()
   //       .then(({ data: data }) => {
   //         dispatch(GetCodeAndComplaints(singleAppointment?.id));
-  //         dispatch(handleAptBillingList(data?.data));
   //         setLoading(false);
   //       });
   //   }
   // }, []);
 
-  const handleQty = (e, item, index) => {
-    const { value } = e.target;
-    dispatch(
-      handleBillPackageService({
-        check: 'qty',
-        index,
-        item,
-        value,
-      })
-    );
-  };
-
-  const handleUsedServices = () => {
-    if (singleAppointment?.id) {
-      dispatch(GetPatientUsedServices(singleAppointment?.id)).then(() => {
-        setShow1('used');
-      });
-    }
-  };
-
   const fetchData = () => {
     if (appointmentData?.patient_type !== 'Cash') {
       const body = {
-        patient_id: appointmentData?.patient_id,
-        bill_type: appointmentData?.patient_type,
-        start_point: 0,
-        limit: 10,
-        type: 'Service',
-        search: '',
-        classification_id: '',
-        sub_classification_id: '',
-        service_type_id: {},
-        sub_specialty_id: {},
+        specialty_id: appointmentData?.specialty_id,
+        sub_specialty_id: appointmentData?.sub_specialty_id,
         practitioner_id: appointmentData?.staff_id?.id,
-        unique_id: aptUniqueId,
       };
-      dispatch(BillServicePackages(body))
+      dispatch(ApptAssignedServices(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -135,29 +80,24 @@ const SaveBilling = () => {
     if (appointmentData?.patient_type === 'Insurance') {
       if (cheifComplaintList?.length !== 0 && icdCodeList?.length !== 0) {
         fetchData();
-        // setShow(true);
       } else {
         toast.warn('Please first fill above data...!');
       }
     } else {
       if (appointmentData?.patient_type === 'Credit') {
         fetchData();
-        // setShow(true);
       } else {
         setShow(true);
       }
     }
   };
 
-  const usedTitles = [
-    'Invoice',
-    'Service Code',
-    'quantity',
-    'description',
-    'net price',
-    'status',
-    // appointmentData?.patient_type === 'Insurance' && 'Approval Status',
-  ];
+  const handleChange = (_, newValue) => {
+    if (newValue === 1) {
+      dispatch(GetPatientUsedServices(singleAppointment?.id));
+    }
+    setValue(newValue);
+  };
 
   return (
     <>
@@ -168,21 +108,17 @@ const SaveBilling = () => {
         <Grid item xs={12} md={6}>
           {appointment_diagnosis_code?.view && <BillingDiagnosisCode dataloading={loading} />}
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={3.3}>
           {appointment_services?.view && (
-            <MuiToggle>
-              <ToggleButton value="active" onClick={() => setShow1('active')}>
-                {t('New services')}
-              </ToggleButton>
-              {singleAppointment?.id && (
-                <ToggleButton value="used" onClick={() => handleUsedServices()}>
-                  {t('Used services')}
-                </ToggleButton>
-              )}
-            </MuiToggle>
+            <Box sx={tabBox}>
+              <Tabs value={value} onChange={handleChange} aria-label="aptservices">
+                <Tab label="New services" value={0} />
+                <Tab label="Used services" value={1} />
+              </Tabs>
+            </Box>
           )}
         </Grid>
-        <Grid item xs={12} md={6} align="right">
+        <Grid item xs={12} md={8.7} display="flex" justifyContent="flex-end" alignItems="end">
           {appointment_services?.view && appointment_services?.add && (
             <MuiSubmitBtn
               text="Add Item"
@@ -197,7 +133,42 @@ const SaveBilling = () => {
           )}
         </Grid>
         <Grid item xs={12}>
-          {loading ? (
+          {appointment_services?.view && (
+            <>
+              <TabPanel value={value} index={0}>
+                <ApptBillingNewServicesPackages />
+              </TabPanel>
+              <TabPanel value={value} index={1}>
+                <ApptBillingUsedServicesPackages />
+              </TabPanel>
+            </>
+          )}
+        </Grid>
+      </Grid>
+      {show && (
+        <BillingServicesPackagesModal open={show} close={() => setShow(false)} pType={appointmentData?.patient_type} />
+      )}
+    </>
+  );
+};
+
+export default SaveBilling;
+
+// sx={{
+//   color:
+//     item?.approval_status !== undefined
+//       ? item?.approval_status === "In-Process"
+//         ? "blue"
+//         : item?.approval_status === "Reviewed"
+//         ? "yellow"
+//         : item?.approval_status === "Rejected"
+//         ? "red"
+//         : "green"
+//       : "",
+// }}
+
+{
+  /* {loading ? (
             <Skeleton variant="rectangular" height={200} />
           ) : show1 === 'active' && appointment_services?.view ? (
             singlePackageServicesList?.length !== 0 ? (
@@ -208,9 +179,9 @@ const SaveBilling = () => {
                     (appointmentData?.patient_type === 'Insurance' && item?.approval_status === 'Completed');
                   return (
                     <TableRow key={item?.id}>
-                      <TableCell>{item?.service_code}</TableCell>
+                      <TableCell>{item?.code}</TableCell>
                       <TableCell>
-                        {item?.service_type !== 'Consultation' ? (
+                        {item?.type !== 'Consultation' ? (
                           <TableTextField
                             value={Math.round(item?.quantity)}
                             size="small"
@@ -224,7 +195,7 @@ const SaveBilling = () => {
                           item?.quantity
                         )}
                       </TableCell>
-                      <TableCell>{item?.service_description_english}</TableCell>
+                      <TableCell>{item?.english_description}</TableCell>
                       <TableCell>{item?.quantity * item?.price}</TableCell>
                       <TableCell>
                         {appointmentData?.patient_type === 'Insurance' && (item?.approval_status || 'Pending')}
@@ -258,48 +229,91 @@ const SaveBilling = () => {
                         ? item?.performa_number
                         : item?.draft_number}
                     </TableCell>
-                    <TableCell>{item?.service_code}</TableCell>
+                    <TableCell>{item?.code}</TableCell>
                     <TableCell>{item?.quantity}</TableCell>
                     <TableCell>{item?.service_description_english}</TableCell>
                     <TableCell>{item?.net_amount}</TableCell>
                     <TableCell>{item?.invoice_status}</TableCell>
-                    {/* <TableCell>
-                      {appointmentData?.patient_type === 'Insurance' &&
-                        (item?.checkbox_status ? item?.approval_status : item?.approval)}
-                    </TableCell> */}
+                  
                   </TableRow>
                 ))}
               </MuiTable>
             </>
           ) : (
             <NoData value={t('used services')} />
-          )}
-        </Grid>
-      </Grid>
-      {show && (
-        <BillingServicesPackagesModal open={show} close={() => setShow(false)} pType={appointmentData?.patient_type} />
-      )}
-
-      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-        <Typography align="center" fontSize={18}>
-          {t('delete_confirmation_msg')}
-        </Typography>
-      </MuiModal>
-    </>
-  );
-};
-
-export default SaveBilling;
-
-// sx={{
-//   color:
-//     item?.approval_status !== undefined
-//       ? item?.approval_status === "In-Process"
-//         ? "blue"
-//         : item?.approval_status === "Reviewed"
-//         ? "yellow"
-//         : item?.approval_status === "Rejected"
-//         ? "red"
-//         : "green"
-//       : "",
-// }}
+          )} */
+}
+// {singlePackageServicesList?.length !== 0 ? (
+//   <MuiTable headlist={serviceTitles}>
+//     {singlePackageServicesList?.map((item, index) => {
+//       var isDisable =
+//         item?.type === 'Package' ||
+//         (appointmentData?.patient_type === 'Insurance' && item?.approval_status === 'Completed');
+//       return (
+//         <TableRow hover key={item?.id}>
+//           <TableCell>{item?.code}</TableCell>
+//           <TableCell>
+//             {item?.type !== 'Consultation' ? (
+//               <TableTextField
+//                 value={Math.round(item?.quantity)}
+//                 size="small"
+//                 type="number"
+//                 disabled={isDisable}
+//                 isdisable={isDisable}
+//                 // && item?.package_id
+//                 onChange={(e) => handleQty(e, item, index)}
+//               />
+//             ) : (
+//               item?.quantity
+//             )}
+//           </TableCell>
+//           <TableCell>{item?.english_description}</TableCell>
+//           <TableCell>{item?.quantity * item?.price}</TableCell>
+//           <TableCell>
+//             {appointmentData?.patient_type === 'Insurance' && (item?.approval_status || 'Pending')}
+//           </TableCell>
+//           <TableCell align="center">
+//             <IconButton
+//               onClick={() => {
+//                 setActionId(item);
+//                 setOpenDelete(true);
+//               }}
+//             >
+//               <DeleteIcon />
+//             </IconButton>
+//           </TableCell>
+//         </TableRow>
+//       );
+//     })}
+//   </MuiTable>
+// ) : (
+//   <NoData value={t('new services')} />
+// )}
+// {patientUsedServicesList?.length !== 0 ? (
+//   <>
+//     <MuiTable headlist={usedTitles}>
+//       {patientUsedServicesList?.map((item, index) => (
+//         <TableRow hover key={item?.id}>
+//           <TableCell>
+//             {item?.invoice_number
+//               ? item?.invoice_number
+//               : item?.performa_number
+//               ? item?.performa_number
+//               : item?.draft_number}
+//           </TableCell>
+//           <TableCell>{item?.code}</TableCell>
+//           <TableCell>{item?.quantity}</TableCell>
+//           <TableCell>{item?.service_description_english}</TableCell>
+//           <TableCell>{item?.net_amount}</TableCell>
+//           <TableCell>{item?.invoice_status}</TableCell>
+//           <TableCell>
+//           {appointmentData?.patient_type === 'Insurance' &&
+//             (item?.checkbox_status ? item?.approval_status : item?.approval)}
+//         </TableCell>
+//         </TableRow>
+//       ))}
+//     </MuiTable>
+//   </>
+// ) : (
+//   <NoData value={t('used services')} />
+// )}

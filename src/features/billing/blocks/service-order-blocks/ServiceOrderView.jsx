@@ -1,101 +1,121 @@
-import React, { useState } from 'react';
-import { MenuItem, Skeleton, TableCell, TableRow } from '@mui/material';
-import { t } from 'i18next';
+import React, { useEffect, useRef, useState } from 'react';
+import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
-import MuiDialog from 'src/components/form/MuiDialog';
-import MuiTable from 'src/components/ui/MuiTable';
-import NoData from 'src/components/ui/NoData';
 import { GetSingleBillingAppointment } from '../../config/BillingApi';
 import ServiceDeleteDialoag from './ServiceDeleteDialoag';
+import { useSelector } from 'react-redux';
+import DataTable from 'react-data-table-component';
+import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 
-const skeletonView = (
-  <>
-    <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-    <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-    <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-  </>
-);
-
-const ServiceOrderView = ({ selectedItemId, fetchList }) => {
+const ServiceOrderView = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
+  const fetchRef = useRef();
+  const { userData } = useSelector((state) => state.AuthSlice);
 
-  const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serviceList, setServiceList] = useState([]);
-  // console.log(selectedItem);
 
-  const handleViewServices = () => {
+  const fetchServices = () => {
     setLoading(true);
-    setShow(true);
-    dispatch(
-      GetSingleBillingAppointment({
-        appointment_id: selectedItemId,
-      })
-    )
+    const body = {
+      appointment_id: selectedItem?.appointment_id,
+      business_unit_id: userData?.default_login_business_unit_id,
+      bill_type: selectedItem?.bill_type,
+      practitioner_id: selectedItem?.staff_id,
+      patient_id: selectedItem?.patient_id,
+      gender: selectedItem?.patient_information?.gender,
+    };
+    dispatch(GetSingleBillingAppointment(body))
       .unwrap()
-      .then(({ data: { data } }) => {
-        setServiceList(data);
-        setLoading(false);
+      .then(({ data }) => {
+        if (data?.success) {
+          setServiceList(data?.data);
+          setLoading(false);
+        } else {
+          setLoading(false);
+        }
       });
   };
 
-  const handleClose = () => {
-    setShow(false);
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    fetchServices();
+  }, [selectedItem]);
+
+  const handleDelete = (id) => {
+    const newArr = serviceList?.filter((i) => i?.service_order_id !== id);
+    if (newArr?.length > 0) setServiceList(newArr);
+    else fetchList();
   };
+
+  const tableColums = [
+    {
+      name: 'Service Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.code || '-',
+    },
+    {
+      name: 'Desc.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.english_description || '-',
+    },
+    {
+      name: 'Qty.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.quantity || '-',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      omit: false,
+      selector: (row) => Number(row?.quantity) * Number(row?.price) || '-',
+    },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.code || '-',
+    },
+    {
+      name: 'Action',
+      sortable: false,
+      omit: false,
+      button: true,
+      cell: (row) => <ServiceDeleteDialoag serviceid={row?.service_order_id} handleDelete={handleDelete} />,
+    },
+  ];
 
   return (
     <>
-      <MenuItem onClick={() => handleViewServices()}>View</MenuItem>
-      <MuiDialog close={() => handleClose()} open={show} title={t('services')} size="md">
-        {loading ? (
-          skeletonView
-        ) : serviceList?.length !== 0 ? (
-          <>
-            <MuiTable headlist={Titles}>
-              {serviceList?.map((item) => (
-                <TableRow key={item?.id}>
-                  <TableCell>{item?.service_code}</TableCell>
-                  <TableCell>{item?.service_description_english}</TableCell>
-                  <TableCell>{item?.quantity}</TableCell>
-                  <TableCell>{item?.price}</TableCell>
-                  <TableCell>{Number(item?.quantity) * Number(item?.price)}</TableCell>
-                  <TableCell align="center">
-                    <ServiceDeleteDialoag
-                      serviceid={item?.id}
-                      aptid={selectedItemId}
-                      setServiceList={setServiceList}
-                      fetchList={fetchList}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </MuiTable>
-          </>
-        ) : (
-          <NoData value={t('services')} />
-        )}
-      </MuiDialog>
+      <Box
+        sx={{
+          margin: '1rem 3px 0 3px',
+          border: (t) => `1px solid ${t.palette.gray.light}`,
+          borderRadius: '10px',
+        }}
+      >
+        <DataTable
+          columns={tableColums}
+          data={serviceList}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          dense
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </Box>
     </>
   );
 };
 
 export default ServiceOrderView;
-
-const Titles = ['service code', 'description', 'quantity', 'price', 'net price', 'action'];
-
-{
-  /* <MuiTable headlist={Titles}>
-        {serviceList?.map((item) => (
-          <TableRow key={item?.id}>
-            <TableCell>{item?.service_code}</TableCell>
-            <TableCell>{item?.service_description_english}</TableCell>
-            <TableCell>{item?.quantity}</TableCell>
-            <TableCell>{item?.price}</TableCell>
-            <TableCell>{Number(item?.quantity) * Number(item?.price)}</TableCell>
-            <TableCell align="center">
-              <DeleteReasonModal serviceid={item?.id} aptid={selectedItem?.id} setServiceList={setServiceList} />
-            </TableCell>
-          </TableRow>
-        ))}
-      </MuiTable> */
-}

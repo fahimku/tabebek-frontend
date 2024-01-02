@@ -55,7 +55,7 @@ export const AddPerformaInvoice = createAsyncThunk('billing/AddPerformaInvoice',
 // service orders Apis
 
 export const GetServiceOrders = createAsyncThunk('billing/GetServiceOrders', async (body) => {
-  let result = await AsyncInstance.post(`service-order-list`, body)
+  let result = await AsyncInstance.post(`service-orders`, body)
     .then((response) => {
       return response;
     })
@@ -67,7 +67,7 @@ export const GetServiceOrders = createAsyncThunk('billing/GetServiceOrders', asy
 });
 
 export const GetSingleBillingAppointment = createAsyncThunk('billing/GetSingleBillingAppointment', async (body) => {
-  let result = await AsyncInstance.post(`appointment-billing-list`, body)
+  let result = await AsyncInstance.post(`appointment-services`, body)
     .then((response) => {
       return response;
     })
@@ -93,7 +93,7 @@ export const SinglePackageData = createAsyncThunk('billing/SinglePackageData', a
 
 export const DeleteServiceOrder = createAsyncThunk('billing/DeleteServiceOrder', async (body) => {
   let result = await apiInstance
-    .post(`delete-appointment-service-order`, body)
+    .post(`delete-service-order`, body)
     .then((response) => {
       return response;
     })

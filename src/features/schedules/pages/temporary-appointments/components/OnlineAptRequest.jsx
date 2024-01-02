@@ -28,8 +28,8 @@ import {
 } from '../../appointments/config/AppointmentApi';
 import {
   handleAppointmentData,
-  handleAptBillingList,
   handleAptTimeList,
+  handleBillPackageService,
   handleSubSpecList,
   openCreateAppointment,
 } from '../../appointments/config/AppointmentSlice';
@@ -46,6 +46,7 @@ const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
   });
   const { aptSpecialitiesList, createAptStaffList } = useSelector((state) => state.AppointmentSlice);
   const { webAptRequestsList } = useSelector((state) => state.TemporaryAptSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [show, setShow] = useState(null);
   const [show4, setShow4] = useState(false);
@@ -195,7 +196,7 @@ const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
         dispatch(
           handleAppointmentData({
             check: 'spec',
-            value: data?.speciality_id,
+            value: data?.speciality_information?.id,
           })
         );
         dispatch(
@@ -233,14 +234,22 @@ const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
           })
         );
         const billBody = {
-          appointment_id: selectedValue?.appointment_id,
-          start_point: 0,
-          limit: 10,
+          appointment_id: selectedValue?.id,
+          business_unit_id: userData?.default_login_business_unit_id,
+          bill_type: selectedValue?.patient_id?.bill_type,
+          practitioner_id: selectedValue?.staff_id?.id,
+          patient_id: selectedValue?.patient_id?.id,
+          gender: selectedValue?.patient_id?.gender,
         };
         dispatch(GetSingleBillingAppointment(billBody))
           .unwrap()
           .then(({ data }) => {
-            dispatch(handleAptBillingList(data?.data));
+            dispatch(
+              handleBillPackageService({
+                check: 'list',
+                newList: data?.data,
+              })
+            );
           });
 
         dispatch(openCreateAppointment(true));

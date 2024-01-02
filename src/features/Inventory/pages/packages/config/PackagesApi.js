@@ -5,8 +5,7 @@ import AsyncInstance from 'src/config/AsyncAxiosInstance';
 // packages Main
 
 export const GetPackages = createAsyncThunk('packages/GetPackages', async (body) => {
-  let result = await apiInstance
-    .post(`inventory-package`, body)
+  let result = await AsyncInstance.post(`inventory-package`, body)
     .then((response) => {
       return response;
     })

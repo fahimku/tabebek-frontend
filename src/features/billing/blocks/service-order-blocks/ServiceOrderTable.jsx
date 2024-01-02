@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
 import ServiceOrderTableAction from './ServiceOrderTableAction';
 import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
@@ -67,7 +67,10 @@ const ServiceOrderTable = ({
       name: 'Date',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '-'),
+      selector: (row) =>
+        row?.appointment_information?.appointment_date
+          ? getDateFormate(new Date(row?.appointment_information?.appointment_date))
+          : '-',
     },
     {
       name: 'Appt. ID',
@@ -108,7 +111,7 @@ const ServiceOrderTable = ({
       name: 'Bill Type',
       sortable: false,
       omit: false,
-      selector: (row) => row?.patient_type,
+      selector: (row) => row?.bill_type,
       style: {
         minWidth: '0 !important',
       },
@@ -131,7 +134,10 @@ const ServiceOrderTable = ({
     },
   ];
 
-  const ExpandedComponent = ({ data }) => <ServiceOrderAccordion selectedItem={data} />;
+  const ExpandedComponent = useCallback(
+    ({ data }) => <ServiceOrderAccordion selectedItem={data} fetchList={fetchList} />,
+    [tableData]
+  );
 
   return (
     <>

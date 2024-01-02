@@ -60,7 +60,6 @@ const ServiceDetails = () => {
 
   useEffect(() => {
     dispatch(BUServiceClassification());
-    dispatch(BusinessUnitTax());
     if (id || isServiceClone) {
       dispatch(ViewSingleService(id || isServiceClone))
         .unwrap()
@@ -85,8 +84,16 @@ const ServiceDetails = () => {
             setValue('special_code', dataObj?.special_code);
             setValue('classification_id', dataObj?.classification_information);
             setValue('sub_classification_id', dataObj?.sub_classification_information);
-            setValue('tax_id', dataObj?.tax_information);
             setValue('special_url', dataObj?.special_url);
+
+            dispatch(BusinessUnitTax())
+              ?.unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  var findTax = data?.data?.find((i) => i?.id === dataObj?.tax_information?.id);
+                  setValue('tax_id', findTax);
+                }
+              });
 
             dispatch(ServiceType())
               ?.unwrap()
@@ -100,6 +107,7 @@ const ServiceDetails = () => {
         });
     } else {
       dispatch(ServiceType());
+      dispatch(BusinessUnitTax());
     }
     if (!id) {
       dispatch(RandomGeneratedCode('inventoryService'))
@@ -141,7 +149,8 @@ const ServiceDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            handleReset();
+            // handleReset();
+            dispatch(handleServiceClone(null));
           }
         });
     } else {

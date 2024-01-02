@@ -6,6 +6,7 @@ import {
 import ActiveTableAction from './ActiveTableAction';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import { getDateFormate } from 'src/constants/helper';
 
 const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const tableColums = [
@@ -25,19 +26,19 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
       name: 'Description',
       sortable: false,
       omit: false,
-      selector: (row) => row?.package_description_english || '',
+      selector: (row) => row?.english_description || '',
     },
     {
       name: 'Start Date',
       sortable: false,
       omit: false,
-      selector: (row) => row?.start_date || '',
+      selector: (row) => (row?.start_date ? getDateFormate(new Date(row?.start_date)) : ''),
     },
     {
       name: 'End Date',
       sortable: false,
       omit: false,
-      selector: (row) => row?.end_date || '',
+      selector: (row) => (row?.end_date ? getDateFormate(new Date(row?.end_date)) : ''),
     },
     {
       name: 'Classification',

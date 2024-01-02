@@ -108,7 +108,8 @@ const AssignedBusinessUnits = () => {
   const [data, setData] = useState([]);
   const [branchList, setbranchList] = useState([]);
   const [taxList, setTaxList] = useState([]);
-  console.log(singleService);
+  // console.log(singleService);
+  var findTax = null;
 
   useEffect(() => {
     dispatch(SubClassificationBranchWise(singleService?.sub_classification_id))
@@ -145,6 +146,7 @@ const AssignedBusinessUnits = () => {
       .then(({ data }) => {
         if (data?.success) {
           setTaxList(data?.data);
+          findTax = data?.data?.find((i) => i?.id === singleService?.tax_information?.id);
         }
       });
     if (id || singleService?.id) {
@@ -152,7 +154,21 @@ const AssignedBusinessUnits = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            setData(data?.data);
+            if (data?.data?.length > 0) {
+              setData(data?.data);
+            } else {
+              setData([
+                ...data?.data,
+                {
+                  business_unit_information: null,
+                  price: singleService?.price,
+                  discount: singleService?.discount,
+                  discount_amount: singleService?.discount_amount,
+                  net_amount: singleService?.net_amount,
+                  tax_information: findTax,
+                },
+              ]);
+            }
           }
         });
     }
@@ -294,6 +310,8 @@ const AssignedBusinessUnits = () => {
 
   const handleAddMore = () => {
     var lastObj = data[data?.length - 1];
+    // var findTax = taxList?.find((i) => i?.id === singleService?.tax_information?.id);
+    // console.log(findTax);
     if (
       lastObj?.business_unit_information?.id &&
       // !lastObj?.price &&
@@ -310,7 +328,7 @@ const AssignedBusinessUnits = () => {
           discount: singleService?.discount,
           discount_amount: singleService?.discount_amount,
           net_amount: singleService?.net_amount,
-          tax_information: singleService?.tax_information,
+          tax_information: findTax,
         },
       ]);
     } else {
@@ -323,7 +341,7 @@ const AssignedBusinessUnits = () => {
             discount: singleService?.discount,
             discount_amount: singleService?.discount_amount,
             net_amount: singleService?.net_amount,
-            tax_information: singleService?.tax_information,
+            tax_information: findTax,
           },
         ]);
       } else {

@@ -7,10 +7,10 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { DeleteServiceOrder, GetSingleBillingAppointment } from '../../config/BillingApi';
+import { DeleteServiceOrder } from '../../config/BillingApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
-const ServiceDeleteDialoag = ({ serviceid, aptid, setServiceList, fetchList }) => {
+const ServiceDeleteDialoag = ({ serviceid, handleDelete }) => {
   const dispatch = useDispatch();
   const { handleSubmit, control, setValue } = useForm();
 
@@ -19,28 +19,17 @@ const ServiceDeleteDialoag = ({ serviceid, aptid, setServiceList, fetchList }) =
 
   const handleDeleteWithReason = (data) => {
     const body = {
-      appointment_id: aptid,
       delete_reason: data?.delete_reason?.title,
-      delete_comments: data?.delete_comments,
-      service_id: serviceid,
+      delete_comment: data?.delete_comment,
+      id: serviceid,
     };
     dispatch(DeleteServiceOrder(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          //   fetchList();
-
-          dispatch(
-            GetSingleBillingAppointment({
-              appointment_id: aptid,
-            })
-          )
-            .unwrap()
-            .then(({ data: { data } }) => {
-              setServiceList(data);
-            });
+          handleDelete(serviceid);
           setValue('delete_reason', { title: '' });
-          setValue('delete_comments', '');
+          setValue('delete_comment', '');
           setShow(false);
         }
       });
@@ -84,7 +73,7 @@ const ServiceDeleteDialoag = ({ serviceid, aptid, setServiceList, fetchList }) =
           <Grid item xs={12}>
             <MuiTextField
               label={t('Comment')}
-              name="delete_comments"
+              name="delete_comment"
               multiline={true}
               rows={3}
               isRequired={isComment}

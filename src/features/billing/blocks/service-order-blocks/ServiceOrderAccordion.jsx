@@ -2,8 +2,12 @@ import React from 'react';
 import { Grid, Typography } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { CollapseStyle } from 'src/services/shared/sharedStyle';
+import ServiceOrderView from './ServiceOrderView';
+import { useSelector } from 'react-redux';
 
-const ServiceOrderAccordion = ({ selectedItem }) => {
+const ServiceOrderAccordion = ({ selectedItem, fetchList }) => {
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_service_orders } = roleHasPermissionList;
   return (
     <>
       <Grid
@@ -32,7 +36,7 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Bill Type:</Typography>
-            <Typography className="content">{selectedItem?.patient_type || '-'}</Typography>
+            <Typography className="content">{selectedItem?.bill_type || '-'}</Typography>
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Appointment Id:</Typography>
@@ -51,7 +55,7 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
             <Typography className="content">{selectedItem?.approved_information?.name || '-'}</Typography>
           </CollapseStyle> */}
         </Grid>
-        {selectedItem?.patient_type === 'Insurance' && (
+        {selectedItem?.bill_type === 'Insurance' && (
           <Grid item xs={12} md={6} xl={3}>
             <CollapseStyle>
               <Typography className="title">Insurance Company:</Typography>
@@ -99,7 +103,7 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
             </CollapseStyle>
           </Grid>
         )}
-        {selectedItem?.patient_type === 'Credit' && (
+        {selectedItem?.bill_type === 'Credit' && (
           <Grid item xs={12} md={6} xl={3}>
             <CollapseStyle>
               <Typography className="title">Credit Company Name:</Typography>
@@ -109,6 +113,9 @@ const ServiceOrderAccordion = ({ selectedItem }) => {
             </CollapseStyle>
           </Grid>
         )}
+        <Grid item xs={12}>
+          {billing_service_orders?.view && <ServiceOrderView selectedItem={selectedItem} fetchList={fetchList} />}
+        </Grid>
       </Grid>
     </>
   );

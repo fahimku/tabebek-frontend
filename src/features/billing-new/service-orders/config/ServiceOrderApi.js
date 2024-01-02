@@ -1,0 +1,57 @@
+import { createAsyncThunk } from '@reduxjs/toolkit';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
+import apiInstance from 'src/config/AxiosInstance';
+
+// service orders Apis
+
+export const GetServiceOrders = createAsyncThunk('serviceorder/GetServiceOrders', async (body) => {
+  let result = await AsyncInstance.post(`service-orders`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSingleBillingAppointment = createAsyncThunk(
+  'serviceorder/GetSingleBillingAppointment',
+  async (body) => {
+    let result = await AsyncInstance.post(`appointment-services`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+
+export const DeleteServiceOrder = createAsyncThunk('serviceorder/DeleteServiceOrder', async (body) => {
+  let result = await apiInstance
+    .post(`delete-service-order`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSearchInvoicePatient = createAsyncThunk('serviceorder/GetSearchInvoicePatient', async (body) => {
+  let result = await AsyncInstance.post(`search-patient`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

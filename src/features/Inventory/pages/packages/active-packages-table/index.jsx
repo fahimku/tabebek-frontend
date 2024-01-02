@@ -10,6 +10,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import ActivePackagesTable from './ActivePackagesTable';
 import { GetPackages } from '../config/PackagesApi';
+import { BUServiceClassification, ServiceType } from '../../services/config/ServicesApi';
 
 const ActivePackages = () => {
   const dispatch = useDispatch();
@@ -28,6 +29,8 @@ const ActivePackages = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
+  const [serviceTypeList, setServiceTypeList] = useState([]);
+  const [classficList, setClassficList] = useState([]);
   const [subClassificationList, setSubClassificationList] = useState([]);
 
   const body = {
@@ -56,6 +59,22 @@ const ActivePackages = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
+
+    dispatch(BUServiceClassification())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setClassficList(data?.data);
+        }
+      });
+
+    dispatch(ServiceType())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setServiceTypeList(data?.data);
+        }
+      });
     fetchList();
   }, []);
 
@@ -111,11 +130,11 @@ const ActivePackages = () => {
           }}
         />
       </Grid>
-      {/* <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="classification_id"
           label={t('Classification')}
-          list={serviceClassificationList}
+          list={classficList}
           getOptionLabel={(option) => option?.name || ''}
           changehandler={(data) => {
             setValue('sub_classification_id', null);
@@ -143,14 +162,14 @@ const ActivePackages = () => {
         <MuiAutoComplete
           name="service_type"
           label="Service Type"
-          list={servicetypeList}
+          list={serviceTypeList}
           getOptionLabel={(option) => option?.title || ''}
           control={control}
           rules={{
             required: false,
           }}
         />
-      </Grid> */}
+      </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiSubmitBtn text="Filter" marginLeft="0px" />
       </Grid>

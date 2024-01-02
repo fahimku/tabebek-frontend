@@ -54,34 +54,45 @@ const PackageDetails = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (id || isPackageClone) {
-      dispatch(BUServiceClassification());
       dispatch(ViewSinglePackage(id || isPackageClone))
         .unwrap()
-        .then(({ data: { data } }) => {
-          // console.log(data);
-          setValue('package_code', data?.code);
-          setValue('nphies_code', data?.nphies_code);
-          setValue('english_description', data?.english_description);
-          setValue('arabic_description', data?.arabic_description);
-          setValue('status', data?.status ? 'Enabled' : 'Disabled');
-          setValue('price', data?.price);
-          setValue('discount', data?.discount);
-          setValue('low_price', data?.low_price);
-          setValue('consent_form', data?.consent_form);
-          setValue('classification_id', data?.classification_information);
-          setValue('sub_classification_id', data?.classification_information);
-          setValue('note', data?.note);
-          setValue('note', data?.note);
-          setValue('gender', data?.gender);
-          setValue('start_date', new Date(data?.start_date));
-          setValue('end_date', new Date(data?.end_date));
+        .then(({ data }) => {
+          if (data?.success) {
+            const dataObj = data?.data;
+            // console.log(data);
+            setValue('package_code', dataObj?.code);
+            setValue('nphies_code', dataObj?.nphies_code);
+            setValue('english_description', dataObj?.english_description);
+            setValue('arabic_description', dataObj?.arabic_description);
+            setValue('status', dataObj?.status ? 'Enabled' : 'Disabled');
+            setValue('price', dataObj?.price);
+            setValue('discount', dataObj?.discount);
+            setValue('low_price', dataObj?.low_price);
+            setValue('consent_form', dataObj?.consent_form);
+            setValue('note', dataObj?.note);
+            setValue('note', dataObj?.note);
+            setValue('gender', dataObj?.gender);
+            setValue('start_date', new Date(dataObj?.start_date));
+            setValue('end_date', new Date(dataObj?.end_date));
 
-          dispatch(
-            handlePackageSingleServices({
-              check: 'update',
-              item: data.services,
-            })
-          );
+            dispatch(BUServiceClassification())
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  var findClassification = data?.data?.find((i) => i?.id === dataObj?.classification_id);
+                  setValue('classification_id', findClassification);
+                  setSubClassificationList(findClassification?.sub_classification);
+                  setValue('sub_classification_id', dataObj?.sub_classification_information);
+                }
+              });
+
+            dispatch(
+              handlePackageSingleServices({
+                check: 'update',
+                item: dataObj.services,
+              })
+            );
+          }
         });
     }
 
@@ -125,7 +136,7 @@ const PackageDetails = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              handleReset();
+              // handleReset();
             }
           });
       } else {
@@ -222,6 +233,11 @@ const PackageDetails = () => {
               changehandler={(data) => {
                 setValue('sub_classification_id', {});
                 setSubClassificationList(data?.sub_classification);
+                dispatch(
+                  handlePackageSingleServices({
+                    check: 'reset',
+                  })
+                );
               }}
               // onOpen={() => {
               //   dispatch(BUServiceClassification());
@@ -243,6 +259,11 @@ const PackageDetails = () => {
               changehandler={(newValue) => {
                 if (newValue) {
                   clearErrors('sub_classification_id');
+                  dispatch(
+                    handlePackageSingleServices({
+                      check: 'reset',
+                    })
+                  );
                 }
               }}
               getOptionLabel={(option) => option?.name || ''}

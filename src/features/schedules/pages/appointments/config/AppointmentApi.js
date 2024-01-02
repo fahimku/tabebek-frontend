@@ -194,9 +194,9 @@ export const AppointmentConsCharges = createAsyncThunk('appointment/AppointmentC
   return result;
 });
 
-export const BillServicePackages = createAsyncThunk('appointment/BillServicePackages', async (body) => {
+export const ApptServices = createAsyncThunk('appointment/ApptServices', async (body) => {
   let result = await apiInstance
-    .post(`appointment-package-service-list`, body)
+    .post(`branch-services/${body?.buId}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -207,9 +207,35 @@ export const BillServicePackages = createAsyncThunk('appointment/BillServicePack
   return result;
 });
 
-export const BillAssignedServicePackages = createAsyncThunk('appointment/BillAssignedServicePackages', async (body) => {
+export const ApptPackages = createAsyncThunk('appointment/ApptPackages', async (body) => {
   let result = await apiInstance
-    .post(`assigend-service-package-list`, body)
+    .post(`branch-packages/${body?.buId}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApptAssignedServices = createAsyncThunk('appointment/ApptAssignedServices', async (body) => {
+  let result = await apiInstance
+    .post(`practitioner-assign-services`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApptAssignedPackages = createAsyncThunk('appointment/ApptAssignedPackages', async (body) => {
+  let result = await apiInstance
+    .post(`practitioner-assign-packages`, body)
     .then((response) => {
       return response;
     })
@@ -224,7 +250,7 @@ export const SingleBillingPackageServices = createAsyncThunk(
   'appointment/SingleBillingPackageServices',
   async (body) => {
     let result = await apiInstance
-      .post(`appointment-package-services`, body)
+      .post(`branch-package-services`, body)
       .then((response) => {
         return response;
       })

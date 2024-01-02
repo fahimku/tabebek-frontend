@@ -127,9 +127,8 @@ export const AddClassifications = createAsyncThunk('businessUnitProfile/AddClass
   return result;
 });
 
-export const GetClassification = createAsyncThunk('businessUnitProfile/GetClassification', async (body) => {
-  let result = await apiInstance
-    .post(`get-classification/${body.id}`, body.pagination)
+export const GetClassification = createAsyncThunk('businessUnitProfile/GetClassification', async (id) => {
+  let result = await AsyncInstance.get(`get-classification/${id}`)
     .then((response) => {
       return response;
     })

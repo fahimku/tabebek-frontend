@@ -46,7 +46,7 @@ const MuiTextField = (props) => {
           >
             <InputLabel htmlFor={`input-${name}`}>{label}</InputLabel>
             <OutlinedInput
-              id={`input-${name}`}
+              id={`${name}`}
               size="small"
               disabled={disabled}
               readOnly={readOnly || false}

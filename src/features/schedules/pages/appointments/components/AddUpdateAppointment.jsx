@@ -122,7 +122,7 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
       const newArr = singlePackageServicesList?.map((item) => {
         return {
           id: item?.id,
-          service_id: item?.service_id,
+          service_id: item?.id,
           type: item?.type,
           signed_status: item?.signed_status || false,
         };

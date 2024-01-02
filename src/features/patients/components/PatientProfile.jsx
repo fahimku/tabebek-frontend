@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Grid, MenuItem } from '@mui/material';
+import { Box, FormControl, Grid, InputAdornment, InputLabel, MenuItem, OutlinedInput } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -24,7 +24,7 @@ import { SearchPatient } from '../../schedules/pages/appointments/config/Appoint
 import { handleAppointmentData } from '../../schedules/pages/appointments/config/AppointmentSlice';
 import { country_list } from '../../../services/shared/SharedObjects';
 import { useRef } from 'react';
-// import PatientHijriCalendar from '../utils/PatientHijriCalendar';
+import hijriDate from 'hijri-date';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -81,6 +81,8 @@ const PatientProfile = () => {
   const { patientInsuranceObj, singlePatientView, creditCompanyList } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { patient_basic_Information } = roleHasPermissionList;
+  var hijriInput = document.getElementById('calender');
+  if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth;
 
   // const [logoShow, setLogoShow] = useState(null);
   // const [logoObj, setLogoObj] = useState(null);
@@ -112,7 +114,8 @@ const PatientProfile = () => {
             setValue('family_name', data?.family_name || '');
             setValue('date_of_birth', data?.date_of_birth);
             setValue('age', data?.age);
-            setValue('hijri_date_of_birth', data?.hijri_date_of_birth);
+            // setValue('hijri_date_of_birth', data?.hijri_date_of_birth);
+            if (hijriInput) hijriInput.value = data?.hijri_date_of_birth;
             setValue('bill_type', data?.bill_type);
             setValue('phone', data?.phone);
             setValue('religion', data?.religion);
@@ -173,6 +176,14 @@ const PatientProfile = () => {
     const { age, ageInHijri } = ageCalculator(newValue);
     setValue('age', `${age?.years} year, ${age?.months} month, ${age?.days} days. `);
     setValue('hijri_date_of_birth', `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`);
+    hijriInput.value = `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`;
+  };
+
+  const handleHijriDate = () => {
+    var newone = hijriInput?.value?.split('-');
+    var newdate = new hijriDate(Number(newone[2]), Number(newone[1]), Number(newone[0]));
+    const dayGreg = newdate.toGregorian();
+    setValue('date_of_birth', dayGreg);
   };
 
   const handleIqamaId = (newValue) => {
@@ -207,6 +218,8 @@ const PatientProfile = () => {
     data.patient_source = watch('patient_source')?.title || '';
     data.paid_credit_id = watch('paid_credit_id')?.id || null;
     data.registration_date = id ? '' : getDateFormate(getToday());
+    data.hijri_date_of_birth = hijriInput?.value;
+    data.date_of_birth = getDateFormate(data?.date_of_birth);
     if (type === 'Insurance') {
       const { selectedInsurance, selectedPolicy, selectedClass, memberId } = patientInsuranceObj;
       data.insurance_company_id = selectedInsurance;
@@ -384,6 +397,7 @@ const PatientProfile = () => {
                   required: true,
                 }}
               >
+                <MenuItem value="">Choose</MenuItem>
                 {titlesList?.map((item) => (
                   <MenuItem value={item}>{item}</MenuItem>
                 ))}
@@ -439,6 +453,7 @@ const PatientProfile = () => {
                   required: true,
                 }}
               >
+                <MenuItem value="">Choose</MenuItem>
                 {idTypeList?.map((item) => (
                   <MenuItem value={item}>{t(item)}</MenuItem>
                 ))}
@@ -484,6 +499,7 @@ const PatientProfile = () => {
                   required: true,
                 }}
               >
+                <MenuItem value="">Choose</MenuItem>
                 {genderList?.map((item) => (
                   <MenuItem value={item}>{item}</MenuItem>
                 ))}
@@ -505,16 +521,39 @@ const PatientProfile = () => {
               />
             </Grid>
             <Grid item xs={12} md={3}>
-              {/* <PatientHijriCalendar /> */}
-              <MuiTextField
-                label={t('hijri_date_of_birth')}
-                name="hijri_date_of_birth"
-                disabled={true}
-                control={control}
-                rules={{
-                  required: false,
+              <Box
+                sx={{
+                  '.MuiSvgIcon-root': {
+                    fontSize: '1.3rem',
+                  },
                 }}
-              />
+              >
+                <FormControl focused fullWidth variant="outlined">
+                  <InputLabel htmlFor="hijri_date_of_birth">{t('hijri_date_of_birth')}</InputLabel>
+                  <OutlinedInput
+                    id="calender"
+                    label={t('hijri_date_of_birth')}
+                    size="small"
+                    // endAdornment={
+                    //   <InputAdornment position="end">
+                    //     <EventIcon id="calender" />
+                    //   </InputAdornment>
+                    // }
+                    // value={inputValue || field.value}
+                    onChange={(e) => {
+                      // console.log(e.target.value);
+                    }}
+                  />
+                </FormControl>
+                <datepicker-hijri
+                  placeholder="dd-mm-yyyy"
+                  reference="calender"
+                  placement="bottom"
+                  date-format="iDD-iMM-iYYYY"
+                  // selected-date="1441/02/01"
+                  onClick={() => handleHijriDate()}
+                ></datepicker-hijri>
+              </Box>
             </Grid>
             <Grid item xs={12} md={3}>
               <MuiTextField
@@ -551,6 +590,7 @@ const PatientProfile = () => {
                   required: true,
                 }}
               >
+                <MenuItem value="">Choose</MenuItem>
                 {billTypeList?.map((item) => (
                   <MenuItem value={item} onClick={(e) => handleBillType(e.target.innerText)}>
                     {t(item)}
@@ -568,6 +608,7 @@ const PatientProfile = () => {
                   required: false,
                 }}
               >
+                <MenuItem value="">Choose</MenuItem>
                 {religionList?.map((item) => (
                   <MenuItem value={item}>{t(item)}</MenuItem>
                 ))}
@@ -661,6 +702,7 @@ const PatientProfile = () => {
                   required: false,
                 }}
               >
+                <MenuItem value="">Choose</MenuItem>
                 {marriedList?.map((item) => (
                   <MenuItem value={item}>{t(item)}</MenuItem>
                 ))}
@@ -671,7 +713,7 @@ const PatientProfile = () => {
                 label={t('Location')}
                 name="location"
                 isRequired={false}
-                placeholder="select..."
+                placeholder="Choose"
                 list={locationList}
                 isOptionEqualToValue={(option, value) => option === value}
                 getOptionLabel={(option) => option || ''}
@@ -795,6 +837,7 @@ const PatientProfile = () => {
                   required: false,
                 }}
               >
+                <MenuItem value="">Choose</MenuItem>
                 {bloodGroupList?.map((item) => (
                   <MenuItem value={item}>{t(item)}</MenuItem>
                 ))}
@@ -905,3 +948,23 @@ const patientCategoriesList = ['vip', 'vvip'];
 const languagesList = ['Arabic', 'English', 'Urdu', 'Hindi', 'Malyalm'];
 
 const locationList = ['Dammam', 'Khubar', 'Al-hasa', 'Jubail', 'Qatif'];
+
+{
+  /* <input
+                  type="text"
+                  id="calender"
+                  style={{
+                    width: '100%',
+                    height: '2.5rem',
+                    border: '1px solid #c9c9c9',
+                    borderRadius: '4px',
+                    outline: 'none',
+                    paddingLeft: '14px',
+                    paddingRight: '14px',
+                  }}
+                  onFocus={() => {
+                    console.log(document.getElementById('calender'));
+                  }}
+                  onChange={() => {}}
+                /> */
+}
