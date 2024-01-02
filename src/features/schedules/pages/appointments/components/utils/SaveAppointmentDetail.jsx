@@ -307,6 +307,18 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   // };
 
   const handleAppointment = () => {
+    var sArr = [];
+    singlePackageServicesList?.map((i) => {
+      sArr.push({
+        id: i?.id,
+        quantity: i?.quantity,
+        type: i?.type,
+        package_id: i?.package_id,
+        approval: 'No',
+        allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+      });
+    });
+
     const data1 = { ...appointmentData };
 
     data1.duration = appointmentData?.duration;
@@ -319,7 +331,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
 
     data1.diagnosis = icdCodeList;
     data1.chief_complaints = cheifComplaintList;
-    data1.billing = singlePackageServicesList;
+    data1.billing = sArr;
     data1.visit_id = singleAppointment?.visit_id;
     data1.request_id = tempAptData?.id;
     data1.appointment_unique_id = aptUniqueId;

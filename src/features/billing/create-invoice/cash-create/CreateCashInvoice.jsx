@@ -16,7 +16,6 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { toast } from 'react-toastify';
 import { useRef } from 'react';
-import InvoiceDetailView from '../../blocks/invoice-blocks/InvoiceDetailView';
 import { paymentMethodsList } from 'src/services/shared/SharedObjects';
 import InvioceSplitPaymentModal from '../InvioceSplitPaymentModal';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -26,8 +25,7 @@ const CreateCashInvoice = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef();
-  const { hash } = useLocation();
-  const hashID = hash?.split('#')[1];
+  const { state } = useLocation();
   const { invoiceDataObj } = useSelector((state) => state.CreateInvoiceSlice);
   const { creditCompaniesList } = useSelector((state) => state.BillingSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -48,13 +46,12 @@ const CreateCashInvoice = () => {
     sp_2: '',
     sp_2_amt: '',
   });
-  // console.log(invoiceDataObj);
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if (hashID) {
-      dispatch(CreateSOInvoice(hashID))
+    if (state?.invBody) {
+      dispatch(CreateSOInvoice(state?.invBody))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {

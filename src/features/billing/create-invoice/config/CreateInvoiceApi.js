@@ -4,8 +4,8 @@ import apiInstance from 'src/config/AxiosInstance';
 
 // create performa Apis
 
-export const CreateSOInvoice = createAsyncThunk('createinvoice/CreateSOInvoice', async (id) => {
-  let result = await AsyncInstance.get(`create-service-order-invoice/${id}`)
+export const CreateSOInvoice = createAsyncThunk('createinvoice/CreateSOInvoice', async (body) => {
+  let result = await AsyncInstance.post(`service-order-invoice-create`, body)
     .then((response) => {
       return response;
     })

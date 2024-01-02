@@ -44,7 +44,7 @@ const root = ReactDom.createRoot(document.getElementById('root'));
 
 root.render(
   <Suspense fallback={loadingMarkup}>
-    {/* <React.StrictMode> */}
+    <React.StrictMode>
       <BrowserRouter>
         <Provider {...{ store }}>
           <PersistGate loading={null} persistor={persistor}>
@@ -54,7 +54,7 @@ root.render(
           </PersistGate>
         </Provider>
       </BrowserRouter>
-    {/* </React.StrictMode> */}
+    </React.StrictMode>
   </Suspense>
 );
 

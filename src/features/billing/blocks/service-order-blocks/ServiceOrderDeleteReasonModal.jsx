@@ -9,7 +9,7 @@ import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import { DeleteServiceOrder } from '../../config/BillingApi';
 
-const ServiceOrderDeleteReasonModal = ({ serviceid, aptid, fetchList }) => {
+const ServiceOrderDeleteReasonModal = ({ selectedId, aptid, fetchList }) => {
   const dispatch = useDispatch();
   const { handleSubmit, control, setValue } = useForm();
 
@@ -18,10 +18,10 @@ const ServiceOrderDeleteReasonModal = ({ serviceid, aptid, fetchList }) => {
 
   const handleDeleteWithReason = (data) => {
     const body = {
-      appointment_id: aptid,
       delete_reason: data?.delete_reason?.title,
-      delete_comments: data?.delete_comments,
-      service_id: serviceid,
+      delete_comment: data?.delete_comment,
+      id: selectedId,
+      appointment_id: aptid,
     };
     dispatch(DeleteServiceOrder(body))
       .unwrap()
@@ -29,7 +29,7 @@ const ServiceOrderDeleteReasonModal = ({ serviceid, aptid, fetchList }) => {
         if (data?.success) {
           fetchList();
           setValue('delete_reason', { title: '' });
-          setValue('delete_comments', '');
+          setValue('delete_comment', '');
           setShow(false);
         }
       });
@@ -71,7 +71,7 @@ const ServiceOrderDeleteReasonModal = ({ serviceid, aptid, fetchList }) => {
           <Grid item xs={12}>
             <MuiTextField
               label={t('Comment')}
-              name="delete_comments"
+              name="delete_comment"
               multiline={true}
               rows={3}
               isRequired={isComment}

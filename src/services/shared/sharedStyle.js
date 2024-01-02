@@ -437,6 +437,17 @@ export const backIconStyle = {
   },
 };
 
+export const tableInputStyle = {
+  width: '100%',
+  '.MuiOutlinedInput-root': {
+    paddingRight: '0px',
+  },
+
+  fieldset: {
+    border: 'none',
+  },
+};
+
 export const StyledDataTable = styled(DataTable)`
   && {
     .rdt_Table {
@@ -499,5 +510,36 @@ export const tabBox = {
   borderColor: 'divider',
   '& .MuiTab-root': {
     textTransform: 'capitalize',
+  },
+};
+
+export const dataTableStyle = {
+  header: {
+    style: {
+      display: 'block',
+      overflow: 'scroll',
+      paddingLeft: '0 !important',
+      paddingRight: '0 !important',
+      paddingBottom: '10px !important',
+    },
+  },
+  headRow: {
+    style: {
+      borderTopStyle: 'solid',
+      borderTopWidth: '0px',
+      borderColor: '#fff',
+      backgroundColor: '#F4F6F8',
+      color: '#000',
+      minHeight: '52px',
+      borderRadius: '10px 10px 0 0',
+      fontWeight: '600',
+      fontSize: '14px',
+    },
+    denseStyle: {
+      minHeight: '32px',
+    },
+  },
+  ctbQuB: {
+    borderRadius: '5px',
   },
 };

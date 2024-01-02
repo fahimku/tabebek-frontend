@@ -13,9 +13,7 @@ import ServiceOrderTable from '../blocks/service-order-blocks/ServiceOrderTable'
 import SearchInvoicePatient from '../blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import { useRef } from 'react';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SearchCreatedBy from '../blocks/SearchCreatedBy';
 
 const ServiceOrders = () => {
@@ -31,6 +29,7 @@ const ServiceOrders = () => {
       start_date: null,
       end_date: null,
       created_by_id: '',
+      staff_id: '',
     },
   });
   const { serviceOrderList } = useSelector((state) => state.BillingSlice);
@@ -47,6 +46,7 @@ const ServiceOrders = () => {
     search: watch('search'),
     bill_type: watch('bill_type'),
     patient_id: watch('patient_id'),
+    staff_id: watch('staff_id'),
     start_date: null,
     end_date: null,
     created_by_id: watch('created_by_id'),
@@ -69,6 +69,8 @@ const ServiceOrders = () => {
         if (data?.success) {
           setLoading(false);
           setTotalRows(data?.total_rows);
+        } else {
+          setLoading(false);
         }
       });
   }, []);

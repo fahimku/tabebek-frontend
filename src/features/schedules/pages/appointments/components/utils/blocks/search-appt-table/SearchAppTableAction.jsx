@@ -5,8 +5,8 @@ import DropDown from 'src/components/ui/DropDown';
 import { GetCodeAndComplaints, ViewSingleAppointment } from '../../../../config/AppointmentApi';
 import {
   handleAppointmentData,
-  handleAptBillingList,
   handleAptTimeList,
+  handleBillPackageService,
   openCreateAppointment,
 } from '../../../../config/AppointmentSlice';
 import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
@@ -16,6 +16,7 @@ import { useSelector } from 'react-redux';
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const { createAptStaffList } = useSelector((state) => state.AppointmentSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
 
@@ -32,7 +33,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         dispatch(
           handleAppointmentData({
             check: 'spec',
-            value: data?.speciality_id,
+            value: data?.speciality_information?.id,
           })
         );
         dispatch(
@@ -71,13 +72,21 @@ const SearchAppTableAction = ({ selectedItem }) => {
         );
         const billBody = {
           appointment_id: selectedItem?.id,
-          start_point: 0,
-          limit: 10,
+          business_unit_id: userData?.default_login_business_unit_id,
+          bill_type: selectedItem?.patient_id?.bill_type,
+          practitioner_id: selectedItem?.staff_id?.id,
+          patient_id: selectedItem?.patient_id?.id,
+          gender: selectedItem?.patient_id?.gender,
         };
         dispatch(GetSingleBillingAppointment(billBody))
           .unwrap()
           .then(({ data }) => {
-            dispatch(handleAptBillingList(data?.data));
+            dispatch(
+              handleBillPackageService({
+                check: 'list',
+                newList: data?.data,
+              })
+            );
           });
 
         dispatch(openCreateAppointment(true));

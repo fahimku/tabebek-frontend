@@ -8,9 +8,9 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   handleAppointmentData,
-  handleAptBillingList,
   handleAptList,
   handleAptTimeList,
+  handleBillPackageService,
   openCreateAppointment,
 } from '../config/AppointmentSlice';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
@@ -43,7 +43,7 @@ const checkAptColor = (status) => {
 
 const PatientCard = ({ patientData }) => {
   const dispatch = useDispatch();
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { createAptStaffList, aptFilters } = useSelector((state) => state.AppointmentSlice);
   const { patient_id, first_name, gender, family_name } = patientData?.patient_information;
   const patientName = `${first_name === null ? '' : first_name} ${family_name === null ? '' : family_name}`;
@@ -80,7 +80,7 @@ const PatientCard = ({ patientData }) => {
         dispatch(
           handleAppointmentData({
             check: 'spec',
-            value: data?.speciality_id,
+            value: data?.speciality_information?.id,
           })
         );
         dispatch(
@@ -119,13 +119,21 @@ const PatientCard = ({ patientData }) => {
         );
         const billBody = {
           appointment_id: patientData?.id,
-          start_point: 0,
-          limit: 10,
+          business_unit_id: userData?.default_login_business_unit_id,
+          bill_type: patientData?.patient_id?.bill_type,
+          practitioner_id: patientData?.staff_id?.id,
+          patient_id: patientData?.patient_id?.id,
+          gender: patientData?.patient_id?.gender,
         };
         dispatch(GetSingleBillingAppointment(billBody))
           .unwrap()
           .then(({ data }) => {
-            dispatch(handleAptBillingList(data?.data));
+            dispatch(
+              handleBillPackageService({
+                check: 'list',
+                newList: data?.data,
+              })
+            );
           });
 
         dispatch(openCreateAppointment(true));

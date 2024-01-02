@@ -9,10 +9,10 @@ import { Main } from '../../styles';
 import { RandomGeneratedCode } from '../../../../services/shared/SharedApi';
 import {
   handleAppointmentData,
-  handleAptBillingList,
   handleAptData,
   handleAptFilters,
   handleAptTimeList,
+  handleBillPackageService,
   openCreateAppointment,
 } from './config/AppointmentSlice';
 import { useDispatch, useSelector } from 'react-redux';
@@ -35,15 +35,14 @@ const AppointmentsMain = () => {
   const { state } = useLocation();
   const dataFetchedRef = useRef(false);
   const { aptFilters, staffdurationList, staffTimeSlotList } = useSelector((state) => state.AppointmentSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isTempPatient, setIsTempPatient] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
 
-  useEffect(() => {
-    if (dataFetchedRef.current) return;
-    dataFetchedRef.current = true;
+  const handleRefresh = () => {
     setLoading(true);
     dispatch(AptSpecialities(getDateFormate(getToday())))
       .unwrap()
@@ -86,6 +85,13 @@ const AppointmentsMain = () => {
             setLoading(false);
           });
       });
+  };
+
+  useEffect(() => {
+    if (dataFetchedRef.current) return;
+    dataFetchedRef.current = true;
+    console.log(2);
+    handleRefresh();
   }, []);
 
   const handleCreateAppointment = (filterObj) => {
@@ -159,7 +165,7 @@ const AppointmentsMain = () => {
         dispatch(
           handleAppointmentData({
             check: 'spec',
-            value: data?.speciality_id,
+            value: data?.speciality_information?.id,
           })
         );
         dispatch(
@@ -195,14 +201,22 @@ const AppointmentsMain = () => {
 
         const billBody = {
           appointment_id: data?.id,
-          start_point: 0,
-          limit: 10,
+          business_unit_id: userData?.default_login_business_unit_id,
+          bill_type: data?.patient_id?.bill_type,
+          practitioner_id: data?.staff_id?.id,
+          patient_id: data?.patient_id?.id,
+          gender: data?.patient_id?.gender,
         };
 
         dispatch(GetSingleBillingAppointment(billBody))
           .unwrap()
           .then(({ data }) => {
-            dispatch(handleAptBillingList(data?.data));
+            dispatch(
+              handleBillPackageService({
+                check: 'list',
+                newList: data?.data,
+              })
+            );
           });
       });
   };

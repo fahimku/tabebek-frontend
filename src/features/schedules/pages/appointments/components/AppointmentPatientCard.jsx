@@ -5,9 +5,9 @@ import MuiIcon from '../../../../../components/ui/MuiIcon';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 import {
   handleAppointmentData,
-  handleAptBillingList,
   handleAptTimeList,
   handleAptUniqueId,
+  handleBillPackageService,
   openCreateAppointment,
 } from '../config/AppointmentSlice';
 import { useDispatch, useSelector } from 'react-redux';
@@ -51,7 +51,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
     bulk_count,
   } = patientAppointment;
   const { createAptStaffList, aptFilters } = useSelector((state) => state.AppointmentSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment } = roleHasPermissionList;
   const { patient_id, first_name, gender, family_name } = patient_information;
   const patientName = `${first_name === null ? '' : first_name}  ${family_name === null ? '' : family_name}`;
@@ -75,7 +75,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           dispatch(
             handleAppointmentData({
               check: 'spec',
-              value: data?.speciality_id,
+              value: data?.speciality_information?.id,
             })
           );
           dispatch(
@@ -113,14 +113,22 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           );
           const billBody = {
             appointment_id: data?.id,
-            start_point: 0,
-            limit: 10,
+            business_unit_id: userData?.default_login_business_unit_id,
+            bill_type: data?.patient_id?.bill_type,
+            practitioner_id: data?.staff_id?.id,
+            patient_id: data?.patient_id?.id,
+            gender: data?.patient_id?.gender,
           };
 
           dispatch(GetSingleBillingAppointment(billBody))
             .unwrap()
             .then(({ data }) => {
-              dispatch(handleAptBillingList(data?.data));
+              dispatch(
+                handleBillPackageService({
+                  check: 'list',
+                  newList: data?.data,
+                })
+              );
             });
         });
     }

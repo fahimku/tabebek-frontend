@@ -125,9 +125,9 @@ import UpdateCreditInvoice from 'src/features/billing/utils/UpdateCreditInvoice'
 import UpdateInsuranceInvoice from 'src/features/billing/utils/UpdateInsuranceInvoice';
 import { useRef } from 'react';
 import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
-import CreateCashInvoice from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
-import CreateInsuranceInvoice from 'src/features/billing/create-invoice/insurance-create/CreateInsuranceInvoice';
-import CreateCreditInvoice from 'src/features/billing/create-invoice/credit-create/CreateCreditInvoice';
+import CreateCashInvoice from 'src/features/billing-new/invoices/create-invoice/cash-create/CreateCashInvoice';
+import CreateInsuranceInvoice from 'src/features/billing-new/invoices/create-invoice/insurance-create/CreateInsuranceInvoice';
+import CreateCreditInvoice from 'src/features/billing-new/invoices/create-invoice/credit-create/CreateCreditInvoice';
 import TawuniyaReport from 'src/features/reports/components/insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import BupaReport from 'src/features/reports/components/insuranceCompanyReports/bupa-report/BupaReport';
 import MedgulfReport from 'src/features/reports/components/insuranceCompanyReports/medgulf-report/MedgulfReport';

@@ -61,8 +61,8 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
 
   const filters = (
     <Grid container spacing={2} marginTop>
-      <Grid item xs={12} md={3}>
-        <MuiTextField name="search" label={t('search')} />
+      <Grid item xs={12}>
+        <MuiTextField name="search" label={t('Search')} />
       </Grid>
     </Grid>
   );

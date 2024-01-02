@@ -5,13 +5,11 @@ import { IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import { useNavigate } from 'react-router-dom';
-import ServiceOrderView from './ServiceOrderView';
-// import { SingleAptConsentForms } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 
 const ServiceOrderTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_service_orders, draft_invoice } = roleHasPermissionList;
 
   const [anchorEl, setAnchorEl] = React.useState(null);
@@ -63,17 +61,28 @@ const ServiceOrderTableAction = ({ row, fetchList }) => {
         {draft_invoice?.add && (
           <MenuItem
             onClick={() => {
-              navigate(`/invoice/create-${row?.patient_type?.toLowerCase()}-invoice#${row?.id}`);
+              navigate(`/invoice/create-${row?.bill_type?.toLowerCase()}-invoice#${row?.id}`, {
+                state: {
+                  invBody: {
+                    appointment_id: row?.appointment_id,
+                    business_unit_id: userData?.default_login_business_unit_id,
+                    bill_type: row?.bill_type,
+                    practitioner_id: row?.staff_id,
+                    patient_id: row?.patient_id,
+                    gender: row?.patient_information?.gender,
+                  },
+                },
+              });
+
               // window.open(`/invoice/create-${row?.patient_type?.toLowerCase()}-invoice#${row?.id}`, '_blank');
             }}
           >
             Create Invoice
           </MenuItem>
         )}
-        {billing_service_orders?.view && <ServiceOrderView selectedItemId={row?.id} fetchList={fetchList} />}
         <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem>
         {billing_service_orders?.delete && (
-          <ServiceOrderDeleteReasonModal serviceid="" aptid={row?.id} fetchList={fetchList} />
+          <ServiceOrderDeleteReasonModal selectedId={row?.id} aptid={row?.appointment_id} fetchList={fetchList} />
         )}
       </Menu>
     </div>

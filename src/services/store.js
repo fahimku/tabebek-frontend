@@ -18,6 +18,10 @@ import PolicySlice from '../features/insurance/pages/policies/config/PolicySlice
 import PatientSlice from '../features/patients/config/PatientSlice';
 import AppointmentSlice from '../features/schedules/pages/appointments/config/AppointmentSlice';
 import BillingSlice from '../features/billing/config/BillingSlice';
+import ServiceOrderSlice from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
+import InvoiceSlice from 'src/features/billing-new/invoices/config/InvoiceSlice';
+import CreateInvoiceSlice from 'src/features/billing-new/invoices/create-invoice/config/CreateInvoiceSlice';
+import DirectInvoiceSlice from 'src/features/billing/utils/add-update-direct-invoice/config/DirectInvoiceSlice';
 import BulkAppointmentSlice from '../features/schedules/pages/bulk-appointments/config/BulkAppointmentSlice';
 import ApprovalSlice from '../features/approvals/config/ApprovalSlice';
 import ReportsSlice from '../features/reports/config/ReportsSlice';
@@ -32,9 +36,7 @@ import FormsSlice from 'src/features/forms/config/FormsSlice';
 import DashboardSlice from 'src/features/dashboard/config/DashboardSlice';
 import TemporaryAptSlice from 'src/features/schedules/pages/temporary-appointments/config/TemporaryAptSlice';
 import ConsentFormsSlice from 'src/features/forms/pages/consent-forms-templates/config/ConsentFormsSlice';
-import CreateInvoiceSlice from 'src/features/billing/create-invoice/config/CreateInvoiceSlice';
 import AccountsSlice from 'src/features/accounts/config/AccountsSlice';
-import DirectInvoiceSlice from 'src/features/billing/utils/add-update-direct-invoice/config/DirectInvoiceSlice';
 import ApptSettingSlice from 'src/features/tabebek-settings/appointment-settings/config/ApptSettingSlice';
 import DimentionsSlice from 'src/features/accounts/pages/dimentions/config/DimentionsSlice';
 import JournalSlice from 'src/features/accounts/pages/journal-entry/config/JournalSlice';
@@ -62,6 +64,7 @@ const reducers = combineReducers({
   PatientSlice,
   AppointmentSlice,
   BillingSlice,
+  ServiceOrderSlice,
   BulkAppointmentSlice,
   ApprovalSlice,
   ReportsSlice,
@@ -77,6 +80,7 @@ const reducers = combineReducers({
   TemporaryAptSlice,
   ConsentFormsSlice,
   CreateInvoiceSlice,
+  InvoiceSlice,
   AccountsSlice,
   DirectInvoiceSlice,
   ApptSettingSlice,

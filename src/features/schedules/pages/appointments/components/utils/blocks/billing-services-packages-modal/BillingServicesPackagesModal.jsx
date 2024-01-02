@@ -1,37 +1,99 @@
 import React, { useEffect, useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import MuiSideModal from '../../../../../../../../components/ui/MuiSideModal';
-import { TabPanel, a11yProps } from 'src/components/ui/TabPanel';
+import { TabPanel } from 'src/components/ui/TabPanel';
 import AllServices from './AllServices';
 import AllPackages from './AllPackages';
 import AssignedServices from './AssignedServices';
 import AssignedPackages from './AssignedPackages';
 import { useSelector } from 'react-redux';
+import { tabBox } from 'src/services/shared/sharedStyle';
 
 const BillingServicesPackagesModal = ({ open, close, pType }) => {
   const { billServicePackagesList } = useSelector((state) => state.AppointmentSlice);
-  // const isAllow =
-  //   billServicePackagesList?.data?.length !== 0 &&
-  //   (billServicePackagesList?.allow_service || billServicePackagesList?.allow_package);
-  // const isData = billServicePackagesList?.data?.length !== 0;
+  // console.log(billServicePackagesList);
 
-  const [tabvalue, setTabValue] = useState(pType === 'Cash' ? 0 : 2);
+  const [value, setValue] = useState(0);
 
-  // useEffect(() => {
-  //   if (pType === 'Cash') {
-  //     setTabValue('0');
-  //   } else {
-  //     setTabValue('2');
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (pType === 'Cash' && !billServicePackagesList?.allow_service && !billServicePackagesList?.allow_package) {
+      setValue(2);
+    }
+  }, [billServicePackagesList]);
 
   const handleChange = (_, newValue) => {
-    setTabValue(newValue);
+    setValue(newValue);
   };
+
+  const tabs = [
+    {
+      Tab: (
+        <Tab
+          label="assigned services"
+          sx={{
+            display: pType === 'Cash' ? 'none' : 'block',
+          }}
+          value={0}
+        />
+      ),
+      TabPanel: <AssignedServices />,
+      // isShow: pType === 'Cash',
+    },
+    {
+      Tab: (
+        <Tab
+          label="assigned packages"
+          sx={{
+            display: pType === 'Cash' ? 'none' : 'block',
+          }}
+          value={1}
+        />
+      ),
+      TabPanel: <AssignedPackages />,
+      // isShow: pType === 'Cash',
+    },
+    {
+      Tab: (
+        <Tab
+          label="services"
+          sx={{
+            display: !billServicePackagesList?.allow_service ? 'none' : 'block',
+          }}
+          value={2}
+        />
+      ),
+      TabPanel: <AllServices />,
+      // isShow: billServicePackagesList?.allow_service,
+    },
+    {
+      Tab: (
+        <Tab
+          label="packages"
+          sx={{
+            display: !billServicePackagesList?.allow_package ? 'none' : 'block',
+          }}
+          value={3}
+        />
+      ),
+      TabPanel: <AllPackages />,
+      // isShow: billServicePackagesList?.allow_package,
+    },
+  ];
 
   return (
     <MuiSideModal open={open} close={close} title="services & packages">
-      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+      <Box sx={tabBox}>
+        <Tabs value={value} onChange={handleChange} aria-label="services & packages">
+          {tabs?.map((v) => v.Tab)}
+        </Tabs>
+      </Box>
+      {tabs?.map((v, i) => (
+        <TabPanel value={value} index={i}>
+          {v.TabPanel}
+        </TabPanel>
+      ))}
+
+      {/* <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">
           <Tab disabled={pType !== 'Cash'} label="assigned services" {...a11yProps(0)} />
           <Tab disabled={pType !== 'Cash'} label="assigned packages" {...a11yProps(1)} />
@@ -59,7 +121,7 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
         <TabPanel value={tabvalue} index={3}>
           <AllPackages tabvalue={3} />
         </TabPanel>
-      )}
+      )} */}
     </MuiSideModal>
   );
 };

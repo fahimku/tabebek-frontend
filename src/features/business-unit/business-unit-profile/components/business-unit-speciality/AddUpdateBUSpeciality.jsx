@@ -58,7 +58,7 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
   const [classificationList, setclassificationList] = useState([]);
   const [selectedSubSp, setSelectedSubSp] = useState([]);
 
-  console.log({ buSpecialityEditObj });
+  // console.log({ buSpecialityEditObj });
 
   useEffect(() => {
     if (id || singleBusinessUnitData?.id) {
@@ -69,15 +69,7 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
             setSpecialityList(data?.data);
           }
         });
-      dispatch(
-        GetClassification({
-          id: id || singleBusinessUnitData?.id,
-          pagination: {
-            start_point: 0,
-            limit: 10,
-          },
-        })
-      )
+      dispatch(GetClassification(id || singleBusinessUnitData?.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {

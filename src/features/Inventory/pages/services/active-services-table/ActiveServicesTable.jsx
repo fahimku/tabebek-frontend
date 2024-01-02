@@ -148,7 +148,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           contextActions={contextActions}
           // selectableRowsNoSelectAll={true}
           // selectableRowSelected={isSelectedRows}
-          // customStyles={customStyles}
+          customStyles={customStyles}
         />
       )}
       <MuiDialog
