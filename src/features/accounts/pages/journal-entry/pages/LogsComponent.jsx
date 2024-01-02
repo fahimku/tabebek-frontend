@@ -45,7 +45,17 @@ const LogsComponent = ({ data }) => {
                   {item?.user_information?.name || ''} :{' '}
                   <Typography component={'span'}>
                     {' '}
-                    {item?.message || ''} , <Typography component={'span'}> {item?.process_date || ''} </Typography>{' '}
+                    <Typography
+                      component={'span'}
+                      color={item?.message?.startsWith('D') ? 'rgb(168 168 168)' : 'rgb(17 141 120)'}
+                    >
+                      {' '}
+                      {item?.message?.startsWith('D') ? 'Draft' : 'Approved'}{' '}
+                    </Typography>
+                    {(item?.message?.startsWith('D')
+                      ? item?.message?.replace('Draft ', '')
+                      : item?.message?.replace('Approved ', '')) || ''}{' '}
+                    ,<Typography component={'span'}> {item?.process_date || ''} </Typography>{' '}
                   </Typography>{' '}
                 </Typography>
                 {item?.comment && (
@@ -62,7 +72,7 @@ const LogsComponent = ({ data }) => {
                       borderRadius: '5px',
                       padding: '5px',
                     }}
-                  >
+                  > 
                     {item?.comment || ''}
                   </Stack>
                 )}

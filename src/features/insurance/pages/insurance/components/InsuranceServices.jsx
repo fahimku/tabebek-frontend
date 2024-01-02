@@ -74,6 +74,24 @@ const InsuranceServices = () => {
     dispatch(AddUpdateInsuranceServices(body));
   };
 
+  useEffect(() => {
+
+  }, []);
+  // {
+  //   code: '',
+  //   nafis_code: '',
+  //   other_code: '', // Default code to show
+  //   english_description: '', // Editable
+  //   arabic_description: '', // Editable
+  //   type: '', // Service type
+  //   classification_id: '', // Classification
+  //   price: '', // Editable
+  //   discount_percentage: '', // Editable, depends on maxDiscount          discountAmount: '', // Editable
+  //   service_duration: '', // Editable, in time format
+  //   discount_amount: '',
+  //   approval_status: 'No', // Custom switch, yes/no option
+  // }
+
   const formik = useFormik({
     initialValues: {
       rows: [],
@@ -81,22 +99,25 @@ const InsuranceServices = () => {
     validationSchema: Yup.object({
       rows: Yup.array().of(
         Yup.object().shape({
-          unit_of: Yup.object().required('field is required'),
-          of_unit: Yup.object().nullable(),
-          barcode: Yup.string().required('field is required'),
-          unit_purchase_price: Yup.string().required('field is required'),
-          unit_selling_price: Yup.string().required('field is required'),
-          selling_price_includes_vat: Yup.string().required('field is required'),
-          number: Yup.number()
-            .typeError('number must be a number')
-            .positive('number must be positive')
-            .required('field is required'),
-          purchase_price_includes_vat: Yup.boolean(),
-          selling_price_includes_vat: Yup.boolean(),
+          code: Yup.string().required('Code is required'),
+          nafis_code: Yup.string().required('Nafis Code is required'),
+          other_code: Yup.string().required('Other Code is required'),
+          english_description: Yup.string().required('Description (English) is required'),
+          arabic_description: Yup.string().required('Arabic Description is required'),
+          type: Yup.string().required('Service Type is required'),
+          classification_id: Yup.string().required('Classification is required'),
+          price: Yup.number().required('Price is required'),
+          discount_percentage: Yup.number().required('Discount Percentage is required'),
+          discount_amount: Yup.number().required('Discount Amount is required'),
+          service_duration: Yup.string().required('Service Duration is required'),
+          approval_status: Yup.string().required('Service Duration is required'),
         })
       ),
     }),
-    onSubmit: (values) => {},
+    onSubmit: (values) => {
+      // Your form submission logic here
+      console.log(values);
+    },
   });
 
   return (
@@ -160,7 +181,7 @@ const InsuranceServices = () => {
           </ToggleButton>
         </MuiToggle>
         {insuranceType === 'Active' ? (
-          <InsuranceServiceActiveTable type={insuranceType} />
+          <InsuranceServiceActiveTable type={insuranceType} formik={formik} />
         ) : (
           <InsuranceServiceArchivedTable type={insuranceType} />
         )}

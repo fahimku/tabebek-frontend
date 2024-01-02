@@ -25,7 +25,7 @@ export default function AddEditJournal({ isAdd }) {
 
   const validationSchema = Yup.object({
     create_date: Yup.date(),
-    create_time: Yup.string().matches(/^([01]\d|2[0-3]):([0-5]\d)$/, 'Invalid time format (HH:mm)'),
+    create_time: Yup.string(),
     business_unit_id: Yup.object(),
     reference_number: Yup.string().required('Reference Number is required'),
     journal_number: Yup.string(),

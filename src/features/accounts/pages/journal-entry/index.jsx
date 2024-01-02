@@ -29,6 +29,7 @@ const validationSchema = Yup.object({
   draft_number: Yup.string(),
   business_unit_id: Yup.object(),
   entry_status: Yup.string(),
+  sort_order: Yup.object(),
 });
 
 const initialValues = {
@@ -38,6 +39,10 @@ const initialValues = {
   draft_number: '',
   business_unit_id: null,
   entry_status: 'All',
+  sort_order: {
+    order_by: 'posting_date',
+    order_by_type: 'desc',
+  },
 };
 
 const JournalEntryMain = () => {
@@ -60,12 +65,13 @@ const JournalEntryMain = () => {
   });
 
   const fetchList = (page = 0, newPerPage = 10) => {
-    console.log(page, newPerPage);
     setLoading(true);
-    const { entry_status, ...rest } = formik.values;
+    const { entry_status, sort_order, ...rest } = formik.values;
+    // console.log('rest', rest);
     dispatch(
       getAllJournals({
         ...rest,
+        ...sort_order,
         entry_status: entry_status === 'All' ? '' : entry_status,
         start_point: page,
         limit: newPerPage,
@@ -87,7 +93,7 @@ const JournalEntryMain = () => {
   const debouncedFetchList = useCallback(
     debounceFunc(() => {
       fetchList();
-    }, 1000),
+    }, 500),
     [formik.values]
   );
 
@@ -276,6 +282,9 @@ const JournalEntryMain = () => {
 
           <Box sx={{ mt: '1rem' }}>
             <EntryListTable
+              handleSort={({ fieldName }, sortDirection) => {
+                formik.setFieldValue('sort_order', { order_by: fieldName, order_by_type: sortDirection });
+              }}
               totalRows={totalRows}
               setRowsPerPage={setRowsPerPage}
               handlePageChange={(page) => {

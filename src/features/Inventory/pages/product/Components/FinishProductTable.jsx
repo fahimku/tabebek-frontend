@@ -55,10 +55,6 @@ const FinishProductTable = ({ formik }) => {
     }
   }, [isConfirm]);
 
-  useEffect(() => {
-    if (formik) {
-    }
-  }, []);
 
   // custom functions
   const handleAddRow = () => {
