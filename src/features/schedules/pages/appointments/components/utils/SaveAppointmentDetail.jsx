@@ -309,15 +309,26 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const handleAppointment = () => {
     var sArr = [];
     singlePackageServicesList?.map((i) => {
-      sArr.push({
+      var servicePkgObj = {
         id: i?.id,
         quantity: i?.quantity,
         type: i?.type,
-        package_id: i?.package_id,
         approval: 'No',
         allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
-      });
+        order_type: '',
+      };
+      if (i?.type === 'Service') {
+        servicePkgObj.order_type = i?.service_type;
+      } else {
+        var orderTypeList = i?.services?.map((sI) => sI?.service_type);
+        const uniqueArray = [...new Set(orderTypeList)];
+        servicePkgObj.order_type = uniqueArray?.toString();
+      }
+      sArr.push(servicePkgObj);
     });
+
+    var mainOrderTypeList = sArr?.map((sI) => sI?.order_type);
+    const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
 
     const data1 = { ...appointmentData };
 
@@ -336,11 +347,13 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     data1.request_id = tempAptData?.id;
     data1.appointment_unique_id = aptUniqueId;
     data1.consent_form_service = aptconsentsList;
+    data1.order_type = getUniqueOrderArr?.toString();
 
     const body = {
       id: singleAppointment?.id,
       appointmentObj: data1,
     };
+    // console.log(body);
 
     if (singleAppointment?.id) {
       dispatch(UpdateAppointment(body))

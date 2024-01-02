@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -12,7 +12,6 @@ import { getNetAmount } from 'src/constants/helper';
 
 const InnerPackageServices = ({ selectedItem }) => {
   const { appointmentData } = useSelector((state) => state.AppointmentSlice);
-  console.log(selectedItem);
   const tableColums = [
     {
       name: 'Code',
@@ -32,15 +31,17 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'Price',
       sortable: false,
-      selector: (row) => row?.quantity * row?.price || 0,
+      selector: (row) => row?.price * selectedItem?.quantity || 0,
+    },
+    {
+      name: 'Discount Amt.',
+      sortable: false,
+      selector: (row) => row?.discount_amount * selectedItem?.quantity || 0,
     },
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => {
-        var sNetAmt = getNetAmount(row?.quantity, row?.price, row.discount_amount);
-        return sNetAmt || 0;
-      },
+      selector: (row) => row?.net_amount * selectedItem?.quantity,
     },
     {
       name: 'Approval Status',
@@ -92,18 +93,6 @@ const ApptBillingNewServicesPackages = () => {
         value: newValue,
       })
     );
-    // if (row?.type === 'Service') {
-    // } else {
-    //   dispatch(
-    //     handleBillPackageService({
-    //       check: 'pkgQty',
-    //       index,
-    //       item: row,
-    //       value: newValue,
-    //       selectedArr: row?.services,
-    //     })
-    //   );
-    // }
   };
 
   useEffect(() => {
@@ -121,6 +110,42 @@ const ApptBillingNewServicesPackages = () => {
   }, [isConfirm]);
 
   const IsDisableQty = (row) => appointmentData?.patient_type === 'Insurance' && row?.approval_status === 'Completed';
+
+  const handlePrice = (row) => {
+    if (row?.type === 'Service') {
+      return row?.price * row?.quantity;
+    } else {
+      var newPrice = 0;
+      row?.services?.forEach((i) => {
+        newPrice += i?.price * row?.quantity;
+      });
+      return newPrice;
+    }
+  };
+
+  const handleNetAmount = (row) => {
+    if (row?.type === 'Service') {
+      return row?.quantity * row?.net_amount;
+    } else {
+      var newNetAmt = 0;
+      row?.services?.forEach((i) => {
+        newNetAmt += i?.net_amount * row?.quantity;
+      });
+      return newNetAmt;
+    }
+  };
+
+  const handleDiscount = (row) => {
+    if (row?.type === 'Service') {
+      return row?.quantity * row?.discount_amount;
+    } else {
+      var newDiscAmt = 0;
+      row?.services?.forEach((i) => {
+        newDiscAmt += i?.discount_amount * row?.quantity;
+      });
+      return newDiscAmt;
+    }
+  };
 
   const tableColums = [
     {
@@ -161,15 +186,17 @@ const ApptBillingNewServicesPackages = () => {
     {
       name: 'Price',
       sortable: false,
-      selector: (row) => row?.quantity * row?.price,
+      selector: (row) => handlePrice(row),
+    },
+    {
+      name: 'Discount Amt.',
+      sortable: false,
+      selector: (row) => handleDiscount(row) || 0,
     },
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => {
-        var sNetAmt = getNetAmount(row?.quantity, row?.price, row.discount_amount);
-        return sNetAmt || 0;
-      },
+      selector: (row) => handleNetAmount(row),
     },
     {
       name: 'Approval Status',
@@ -194,10 +221,7 @@ const ApptBillingNewServicesPackages = () => {
     },
   ];
 
-  const ExpandedComponent = useCallback(
-    ({ data }) => <InnerPackageServices selectedItem={data} />,
-    [singlePackageServicesList]
-  );
+  const ExpandedComponent = ({ data }) => <InnerPackageServices selectedItem={data} />;
 
   return (
     <>

@@ -399,85 +399,29 @@ const AppointmentSlice = createSlice({
           arr.push({
             ...payload?.item,
             quantity: 1,
-            package_id: '',
             type: 'Service',
           });
         }
         state.singlePackageServicesList = arr;
       } else if (payload?.check === 'addPackage') {
         var arr = [...state?.singlePackageServicesList];
-
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code);
         if (pIndex > -1) {
           arr[pIndex].quantity++;
-          var sArr = [];
-          state?.servicesFromPackagesList?.map((pService) => {
-            sArr.push({
-              ...pService,
-              id: pService?.id,
-              quantity: Number(pService?.quantity) * arr[pIndex]?.quantity,
-              package_id: payload?.item?.id,
-            });
-          });
         } else {
           arr.push({
             ...payload?.item,
             quantity: 1,
-            package_id: payload?.item?.id,
             type: 'Package',
             services: state?.servicesFromPackagesList,
           });
         }
         state.singlePackageServicesList = arr;
-      }
-      // else if (payload?.check === 'addPackage') {
-      //   var arr = [...state?.singlePackageServicesList];
-
-      //   state?.servicesFromPackagesList?.map((pService) => {
-      //     const pIndex = arr.findIndex((item) => item?.code === pService?.code && item?.package_id === pService?.id);
-      //     if (pIndex > -1) arr[pIndex].quantity = arr[pIndex].quantity + Number(pService?.quantity);
-      //     else {
-      //       arr.push({
-      //         ...pService,
-      //         id: pService?.id,
-      //         package_id: payload?.item?.id,
-      //         type: 'Package',
-      //       });
-      //     }
-      //   });
-      //   state.singlePackageServicesList = arr;
-      // }
-      else if (payload?.check === 'qty') {
+      } else if (payload?.check === 'qty') {
         var arr = [...state?.singlePackageServicesList];
         var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
 
         arr[payload?.index].quantity = qtyValue;
-        state.singlePackageServicesList = arr;
-      } else if (payload?.check === 'pkgQty') {
-        var arr = [...state?.singlePackageServicesList];
-        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
-        var pPrice = qtyValue * arr[payload?.index].price;
-        arr[payload?.index].quantity = qtyValue;
-        arr[payload?.index].price = pPrice;
-        arr[payload?.index].net_amount = getNetAmount(qtyValue, pPrice);
-        console.log(qtyValue, pPrice);
-
-        var sArr = [];
-        payload?.selectedArr?.map((pService) => {
-          var qty = Number(pService?.quantity) * qtyValue;
-          var newPrice = qty * pService?.price;
-          var gAmt = getNetAmount(qty, newPrice);
-          sArr.push({
-            ...pService,
-            id: pService?.id,
-            quantity: qty,
-            price: newPrice,
-            net_amount: gAmt,
-            package_id: payload?.item?.id,
-          });
-        });
-        arr[payload?.index].services = sArr;
-
         state.singlePackageServicesList = arr;
       } else if (payload?.check === 'remove') {
         var arr = [...state?.singlePackageServicesList];
@@ -839,3 +783,44 @@ export default AppointmentSlice.reducer;
 //   });
 // });
 // state.practitionerList = arr;
+
+// else if (payload?.check === 'addPackage') {
+//   var arr = [...state?.singlePackageServicesList];
+
+//   state?.servicesFromPackagesList?.map((pService) => {
+//     const pIndex = arr.findIndex((item) => item?.code === pService?.code && item?.package_id === pService?.id);
+//     if (pIndex > -1) arr[pIndex].quantity = arr[pIndex].quantity + Number(pService?.quantity);
+//     else {
+//       arr.push({
+//         ...pService,
+//         id: pService?.id,
+//         package_id: payload?.item?.id,
+//         type: 'Package',
+//       });
+//     }
+//   });
+//   state.singlePackageServicesList = arr;
+// }
+// else if (payload?.check === 'pkgQty') {
+//   var arr = [...state?.singlePackageServicesList];
+//   var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+//   arr[payload?.index].quantity = qtyValue;
+
+//   var sArr = [];
+//   payload?.selectedArr?.map((pService) => {
+//     var qty = Number(pService?.quantity) * qtyValue;
+//     var newPrice = qtyValue * pService?.price;
+//     var gAmt = getNetAmount(qty, newPrice, pService?.discount_amount);
+//     sArr.push({
+//       ...pService,
+//       id: pService?.id,
+//       quantity: qty,
+//       price: newPrice,
+//       net_amount: gAmt,
+//       package_id: payload?.item?.id,
+//     });
+//   });
+//   arr[payload?.index].services = sArr;
+
+//   state.singlePackageServicesList = arr;
+// }
