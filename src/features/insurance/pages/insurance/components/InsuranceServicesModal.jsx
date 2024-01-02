@@ -17,6 +17,8 @@ import { HandleInsuranceActiveServicesList } from '../config/InsuranceSlice';
 import { SharedServiceTableBU } from '../config/InsuranceApi';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import DataTable from 'react-data-table-component';
+import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
 const InsuranceServicesModal = ({ type, title, open, close }) => {
   const dispatch = useDispatch();
@@ -182,93 +184,92 @@ const InsuranceServicesModal = ({ type, title, open, close }) => {
         </Button>
       </Box>
     ),
-    [selectedRows]
+    []
   );
-
   return (
     <MuiSideModal title={title} open={open} close={() => close()}>
-      <Grid container spacing={2} marginTop component="form" noValidate onSubmit={formik.handleSubmit}>
-        <Grid item xs={12} md={4}>
-          <TextField
-            fullWidth
-            id="search"
-            name="search"
-            label="Search"
-            variant="outlined"
-            size="small"
-            InputLabelProps={{
-              shrink: true,
-            }}
-            value={formik.values.search}
-            onChange={formik.handleChange}
-          />
-        </Grid>
-        <Grid item xs={12} md={4}>
-          <Autocomplete
-            options={serviceClassificationList}
-            getOptionLabel={(option) => option.name || ''}
-            size="small"
-            InputLabelProps={{ shrink: true }}
-            value={formik.values.classification_id}
-            name={'classification_id'}
-            onChange={(_, newValue) => formik.setFieldValue('classification_id', newValue)}
-            renderInput={(params) => (
+      <DataTable
+        title={
+          <Grid container spacing={2} marginTop component="form" noValidate onSubmit={formik.handleSubmit}>
+            <Grid item xs={12} md={4}>
               <TextField
-                {...params}
+                fullWidth
+                id="search"
+                name="search"
+                label="Search"
+                variant="outlined"
                 size="small"
                 InputLabelProps={{
                   shrink: true,
                 }}
-                label={t('classification')}
-                variant="outlined"
-                placeholder="Chose"
+                value={formik.values.search}
+                onChange={formik.handleChange}
               />
-            )}
-          />
-        </Grid>
-        <Grid item xs={12} md={4}>
-          <Autocomplete
-            options={serviceSubClassificationList}
-            getOptionLabel={(option) => option.name || ''}
-            size="small"
-            InputLabelProps={{ shrink: true }}
-            value={formik.values.sub_classification_id}
-            name={'sub_classification_id'}
-            onChange={(_, newValue) => formik.setFieldValue('sub_classification_id', newValue)}
-            renderInput={(params) => (
-              <TextField
-                {...params}
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <Autocomplete
+                options={serviceClassificationList}
+                getOptionLabel={(option) => option.name || ''}
                 size="small"
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                label={t('sub_classification')}
-                variant="outlined"
-                placeholder="Chose"
+                InputLabelProps={{ shrink: true }}
+                value={formik.values.classification_id}
+                name={'classification_id'}
+                onChange={(_, newValue) => formik.setFieldValue('classification_id', newValue)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    size="small"
+                    InputLabelProps={{
+                      shrink: true,
+                    }}
+                    label={t('classification')}
+                    variant="outlined"
+                    placeholder="Chose"
+                  />
+                )}
               />
-            )}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <StyledDataTable
-            title=""
-            paginationComponent={CustomTablePagination}
-            pagination
-            columns={tableColumns}
-            data={displayedData}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            subHeaderWrap
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-            onSelectedRowsChange={handleRowSelected}
-            selectableRows
-            contextActions={contextActions}
-          />
-        </Grid>
-      </Grid>
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <Autocomplete
+                options={serviceSubClassificationList}
+                getOptionLabel={(option) => option.name || ''}
+                size="small"
+                InputLabelProps={{ shrink: true }}
+                value={formik.values.sub_classification_id}
+                name={'sub_classification_id'}
+                onChange={(_, newValue) => formik.setFieldValue('sub_classification_id', newValue)}
+                renderInput={(params) => (
+                  <TextField
+                    {...params}
+                    size="small"
+                    InputLabelProps={{
+                      shrink: true,
+                    }}
+                    label={t('sub_classification')}
+                    variant="outlined"
+                    placeholder="Chose"
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
+        }
+        paginationComponent={CustomTablePagination}
+        pagination
+        columns={tableColumns}
+        data={displayedData}
+        direction="auto"
+        responsive
+        subHeaderAlign="right"
+        subHeaderWrap
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+        onSelectedRowsChange={handleRowSelected}
+        selectableRows
+        contextActions={contextActions}
+        customStyles={customStyles}
+      />
     </MuiSideModal>
   );
 };
