@@ -1,11 +1,10 @@
+import React, { useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
-import React, { useEffect } from 'react';
-import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useParams } from 'react-router-dom';
 import ServiceDetails from './ServiceDetails';
 import { TabPanel } from 'src/components/ui/TabPanel';
-import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { t } from 'i18next';
 import AssignedBusinessUnits from './AssignedBusinessUnits';
@@ -14,7 +13,6 @@ import AssignedConsentForms from './AssignedConsentForms';
 import ServiceSettings from './ServiceSettings';
 
 const AddUpdateService = () => {
-  const navigate = useNavigate();
   const { id } = useParams();
   const { isServiceClone, singleService } = useSelector((state) => state.ServiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -23,7 +21,6 @@ const AddUpdateService = () => {
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
-    // navigate(`/billings/${newValue}`);
     setValue(newValue);
   };
 

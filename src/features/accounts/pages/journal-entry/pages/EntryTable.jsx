@@ -257,14 +257,29 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
     ]);
     setIsDraft(true);
   };
-
-  console.log('formik', formik);
-
   const handleRemoveRow = (index) => {
+    const { account, credit, debit, description, partyType, party, costCenter, dimensionType, dimensions } =
+      formik.values.rows[index];
+
+    if (
+      account === null &&
+      credit === '' &&
+      debit === '' &&
+      description === '' &&
+      partyType === 'none' &&
+      party === null &&
+      costCenter === null &&
+      dimensionType === 'none' &&
+      dimensions === null
+    ) {
+      const updatedRows = [...formik.values.rows];
+      updatedRows.splice(actionIndex, 1);
+      return formik.setFieldValue('rows', updatedRows);
+    }
+
     setActionIndex(index);
     setOpenDelete(true);
   };
-
   const calculateTotals = () => {
     let totalCredit = 0;
     let totalDebit = 0;
@@ -342,19 +357,26 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
         const getParties = new Set(partyTypes);
         const getDimensions = new Set(dimensionTypes);
 
+        console.log('getParties::::', getParties);
+        console.log('getDimensions::::', getDimensions);
+
         for (const itm of getParties) {
-          if (itm || itm !== 'none') {
-            dispatch(getPartyBySearch({ party: itm }));
+          if (itm !== null) {
+            if (itm || itm !== 'none') {
+              dispatch(getPartyBySearch({ party: itm }));
+            }
           }
         }
         for (const itm of getDimensions) {
-          if (itm || itm !== 'none') {
-            dispatch(
-              getDimensionBySearch({
-                dimensionType: itm,
-                search: formikMain.values.business_unit_id.id,
-              })
-            );
+          if (itm !== null) {
+            if (itm || itm !== 'none') {
+              dispatch(
+                getDimensionBySearch({
+                  dimensionType: itm,
+                  search: formikMain.values.business_unit_id.id,
+                })
+              );
+            }
           }
         }
       }
@@ -391,7 +413,6 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
       })
     );
   }
-
   const handleDragEnd = (result) => {
     if (!result.destination) {
       return;
@@ -413,6 +434,11 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
       return false;
     }
   };
+
+  const accountCategoriesToCheck = ['Accounts Receivable', 'Accounts Payable', 'Employees Advances'];
+
+  console.log('formik', formik.errors, formikMain.errors);
+
   return (
     <>
       <form onSubmit={formik.handleSubmit} style={{ marginTop: '1rem' }}>
@@ -531,6 +557,25 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                         onChange={(_, newValue) => {
                                           formik.setFieldValue(`rows[${index}].account`, newValue);
                                           setIsDraft(true);
+                                          if (
+                                            newValue?.account_category_information?.account_category ===
+                                              'Accounts Receivable' ||
+                                            newValue?.account_category_information?.account_category ===
+                                              'Accounts Payable' ||
+                                            newValue?.account_category_information?.account_category ===
+                                              'Employees Advances'
+                                          ) {
+                                            formik.setFieldValue(
+                                              `rows[${index}].partyType`,
+                                              newValue?.account_category_information?.account_category ===
+                                                'Accounts Receivable'
+                                                ? 'Customer'
+                                                : newValue?.account_category_information?.account_category ===
+                                                  'Accounts Payable'
+                                                ? 'Vendors'
+                                                : 'Employee'
+                                            );
+                                          }
                                         }}
                                         renderInput={(params) => (
                                           <TextField
@@ -683,7 +728,13 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                                               border: 'none',
                                             },
                                           }}
-                                          disabled={editJournalData && editJournalData?.entry_status === 'Approved'}
+                                          disabled={
+                                            accountCategoriesToCheck.includes(
+                                              formik.values.rows?.[index]?.account?.account_category_information
+                                                ?.account_category
+                                            ) ||
+                                            (editJournalData && editJournalData?.entry_status === 'Approved')
+                                          }
                                           error={
                                             formik.touched.rows?.[index]?.partyType &&
                                             Boolean(formik.errors.rows?.[index]?.partyType)
@@ -997,7 +1048,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
             </AccordionSummary>
             <AccordionDetails>
               {isAdd || editJournalData?.entry_status !== 'Approved' ? (
-                <Box mt={4}>
+                <Box>
                   <TextField
                     name={'comment'}
                     label="Add Comment"
@@ -1011,13 +1062,18 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                       shrink: true,
                     }}
                     value={formik.values.comment}
-                    onChange={formik.handleChange}
+                    onChange={(e) => {
+                      formik.handleChange(e);
+                      setIsDraft(true);
+                    }}
                   />
                 </Box>
               ) : null}
-              <Box sx={{ mt: 2 }}>
-                <LogsComponent data={editJournalData} />
-              </Box>
+              {!isAdd && (
+                <Box sx={{ mt: isAdd || editJournalData?.entry_status !== 'Approved' ? 1 : -1 }}>
+                  <LogsComponent data={editJournalData} />
+                </Box>
+              )}
             </AccordionDetails>
           </Accordion>
         </Box>

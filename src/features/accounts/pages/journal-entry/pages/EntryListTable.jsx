@@ -2,13 +2,13 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
-import { IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Button, IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
 import {
   customStyles,
   LinearIndeterminate,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { getSingleJournal } from '../config/JournalApi';
 import StatusChip from './StatusChip';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import DropDown from 'src/components/ui/DropDown';
@@ -17,6 +17,8 @@ import ExpandedComponent from './ExpandedComponent';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ApprovedPrint from './ApprovedPrint';
 import { getDateFormate } from 'src/constants/helper';
+import { approveJournal, getSingleJournal, updateJournal } from '../config/JournalApi';
+import MuiDialog from 'src/components/form/MuiDialog';
 
 const EntryListActions = ({ row, setItem, fetchList }) => {
   const navigate = useNavigate();
@@ -69,16 +71,17 @@ const EntryListTable = ({
   handlePageChange,
   handlePerRowsChange,
   fetchList,
+  handleSort,
   setRowsPerPage,
 }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { journalList } = useSelector((state) => state.JournalSlice);
   const [selectedRows, setSelectedRows] = useState([]);
-
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const [menu, setMenu] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
+  const [show, setShow] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [item, setItem] = useState({});
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
@@ -133,20 +136,23 @@ const EntryListTable = ({
 
     {
       name: 'Date',
-      sortable: false,
+      sortable: true,
       omit: false,
+      fieldName: 'posting_date',
       selector: (row) => (row.posting_date ? getDateFormate(new Date(row.posting_date)) : '-'),
     },
     {
       name: 'Debit',
-      sortable: false,
+      sortable: true,
+      fieldName: 'debit',
       omit: false,
       selector: (row) =>
         row?.debit.toLocaleString('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }),
     },
     {
       name: 'Credit',
-      sortable: false,
+      fieldName: 'credit',
+      sortable: true,
       omit: false,
       selector: (row) =>
         row?.credit.toLocaleString('en-US', { style: 'decimal', minimumFractionDigits: 2, maximumFractionDigits: 2 }),
@@ -163,7 +169,18 @@ const EntryListTable = ({
       name: 'Status',
       sortable: false,
       omit: false,
-      cell: (row) => <StatusChip row={row} />,
+      cell: (row) => (
+        <span
+          onClick={() => {
+            if (row.entry_status === 'Draft') {
+              setItem(row);
+              setShow(!show);
+            }
+          }}
+        >
+          <StatusChip row={row} />
+        </span>
+      ),
       selector: (row) => row?.entry_status,
     },
     {
@@ -213,9 +230,52 @@ const EntryListTable = ({
         expandableRowsComponent={ExpandedCmpnt}
         pointerOnHover
         customStyles={customStyles}
-        // selectableRows
+        onSort={handleSort}
         selectableRowSelected={rowSelectCritera}
       />
+
+      <MuiDialog
+        close={() => {
+          setShow(!show);
+        }}
+        open={show}
+        title={'Approve The Entry'}
+        size="xs"
+      >
+        <Typography textAlign={'center'}>
+          <CheckCircleOutlineIcon color="primary" sx={{ fontSize: '3.25rem' }} />
+        </Typography>
+        <Typography fontSize={'1.1rem'} pb={4} pt={2} variant="body1" textAlign={'center'}>
+          Is it okay to mark this entry as approved?
+        </Typography>
+        <Box display={'flex'}>
+          <Button
+            sx={{ ml: 'auto' }}
+            variant="outlined"
+            onClick={() => {
+              setShow(!show);
+              setItem({});
+            }}
+          >
+            Cancel
+          </Button>
+          <Button
+            sx={{ ml: '.5rem' }}
+            variant="contained"
+            onClick={() => {
+              dispatch(approveJournal({ journal_entry_id: [item.id] })).then((data) => {
+                if (data.payload.data.success) {
+                  fetchList();
+                  setShow(!show);
+                  setItem({});
+                }
+              });
+            }}
+          >
+            Approve
+          </Button>
+        </Box>
+      </MuiDialog>
     </>
   );
 };
