@@ -19,7 +19,8 @@ const ServiceOrderView = ({ selectedItem, fetchList }) => {
   const fetchServices = () => {
     setLoading(true);
     const body = {
-      appointment_id: selectedItem?.appointment_id,
+      appointment_id: selectedItem?.appt_class_information?.appointment_id,
+      service_order_id: selectedItem?.id,
       business_unit_id: userData?.default_login_business_unit_id,
       bill_type: selectedItem?.bill_type,
       practitioner_id: selectedItem?.staff_id,
@@ -45,14 +46,14 @@ const ServiceOrderView = ({ selectedItem, fetchList }) => {
   }, [selectedItem]);
 
   const handleDelete = (id) => {
-    const newArr = serviceList?.filter((i) => i?.service_order_id !== id);
+    const newArr = serviceList?.filter((i) => i?.id !== id);
     if (newArr?.length > 0) setServiceList(newArr);
     else fetchList();
   };
 
   const tableColums = [
     {
-      name: 'Service Code',
+      name: 'Code',
       sortable: false,
       omit: false,
       selector: (row) => row?.code || '-',
@@ -86,7 +87,7 @@ const ServiceOrderView = ({ selectedItem, fetchList }) => {
       sortable: false,
       omit: false,
       button: true,
-      cell: (row) => <ServiceDeleteDialoag serviceid={row?.service_order_id} handleDelete={handleDelete} />,
+      cell: (row) => <ServiceDeleteDialoag serviceid={row?.id} handleDelete={handleDelete} />,
     },
   ];
 
@@ -108,7 +109,6 @@ const ServiceOrderView = ({ selectedItem, fetchList }) => {
           responsive
           subHeaderAlign="right"
           subHeaderWrap
-          dense
           fixedHeader
           highlightOnHover
           pointerOnHover

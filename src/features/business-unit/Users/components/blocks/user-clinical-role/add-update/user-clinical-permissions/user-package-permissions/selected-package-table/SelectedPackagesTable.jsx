@@ -1,15 +1,30 @@
 import React, { useCallback } from 'react';
 import IconButton from '@mui/material/IconButton';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { Grid } from '@mui/material';
+import { Box, Grid, MenuItem } from '@mui/material';
 import DataTable from 'react-data-table-component';
 import ChildTable from './ChildTable';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handleSelectedRolePackages } from 'src/features/business-unit/Users/config/UsersSlice';
 import { useDispatch } from 'react-redux';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { useForm } from 'react-hook-form';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { t } from 'i18next';
+import { toast } from 'react-toastify';
+import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { getFixedAmount } from 'src/constants/helper';
 
 const SelectedPackagesTable = ({ tableData }) => {
   const dispatch = useDispatch();
+  const { control, watch, setValue } = useForm({
+    defaultValues: {
+      price: '',
+      discountField: '',
+      discountType: '%',
+    },
+  });
 
   const handleDelete = useCallback((id) => {
     dispatch(
@@ -20,27 +35,66 @@ const SelectedPackagesTable = ({ tableData }) => {
     );
   }, []);
 
+  const handlePkgQty = (newValue, index, row) => {
+    dispatch(
+      handleSelectedRolePackages({
+        check: 'qty',
+        index,
+        newValue,
+        pkgId: row?.id,
+      })
+    );
+  };
+  const handlePNetAmt = useCallback(
+    (row) => {
+      var netAmt = 0;
+      row?.services?.map((i) => {
+        netAmt += i?.net_amount;
+      });
+      return netAmt;
+    },
+    [tableData?.quantity]
+  );
+
   const tableColums = [
     {
       name: 'Package Code',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.package_code ? row?.package_code : row?.package_information?.package_code || '-'),
+      selector: (row) => row?.code || '-',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      selector: (row) =>
-        row?.package_description_english
-          ? row?.package_description_english
-          : row?.package_information?.package_description_english || '-',
+      selector: (row) => row?.english_description || '-',
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      omit: false,
+      cell: (row, index) => (
+        <Box sx={tableInputStyle}>
+          <MuiTextField
+            size="small"
+            type="number"
+            inputValue={Number(getFixedAmount(row?.quantity)).toString()}
+            changehandler={(newValue) => handlePkgQty(newValue, index, row)}
+          />
+        </Box>
+      ),
     },
     {
       name: 'Classification',
       sortable: false,
       omit: false,
       selector: (row) => row?.classification_information?.name || '-',
+    },
+    {
+      name: 'Net  Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.price,
     },
     {
       name: 'Action',
@@ -56,11 +110,95 @@ const SelectedPackagesTable = ({ tableData }) => {
 
   const ExpandedComponent = useCallback(({ data }) => <ChildTable selectedItem={data} />, []);
 
+  const handleFilter = () => {
+    // dispatch(
+    //   handleSelectedRoleServices({
+    //     check: 'applyFilter',
+    //     newPrice: parseFloat(watch('price')) || 0,
+    //     fieldType: watch('discountType'),
+    //     discFieldValue: parseFloat(watch('discountField')) || 0,
+    //   })
+    // );
+  };
+
+  const handleDiscountField = (newValue) => {
+    var value = parseFloat(newValue) || 0;
+    if (watch('discountType') === '%') {
+      if (value > 100) toast.warn('Discount Less than 100');
+      else setValue('discountField', newValue);
+    } else {
+      setValue('discountField', newValue);
+    }
+  };
+
   return (
     <>
       <Grid container spacing={2}>
+        {tableData?.length !== 0 && (
+          <Box
+            sx={{
+              display: 'none',
+            }}
+          >
+            <Grid item xs={12} md={6} lg={3} xl={2} display="flex">
+              <Box
+                sx={{
+                  width: '75%',
+                  '.MuiOutlinedInput-notchedOutline': {
+                    borderRight: 'none !important',
+                    borderRadius: '4px 0 0 4px !important',
+                  },
+                }}
+              >
+                <MuiTextField
+                  label={`Discount${watch('discountType') === '%' ? '(%)' : '(SAR)'}`}
+                  name="discountField"
+                  type="number"
+                  inputValue={watch('discountField')}
+                  changehandler={(newValue) => handleDiscountField(newValue)}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Box>
+              <Box
+                sx={{
+                  width: '25%',
+                  '.MuiOutlinedInput-notchedOutline': {
+                    borderRadius: '0 4px 4px 0 !important',
+                  },
+                }}
+              >
+                <MuiSelect
+                  label=""
+                  name="discountType"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                >
+                  {['%', 'SAR'].map((option) => (
+                    <MenuItem key={option} value={option}>
+                      {option}
+                    </MenuItem>
+                  ))}
+                </MuiSelect>
+              </Box>
+            </Grid>
+            <Grid item xs={12} md={6} lg={3} xl={2}>
+              <MuiSubmitBtn
+                variant="contained"
+                type="button"
+                marginLeft="0"
+                text={t('Apply')}
+                onClick={() => handleFilter()}
+              />
+            </Grid>
+          </Box>
+        )}
         <Grid item xs={12}>
-          <DataTable
+          <StyledDataTable
             columns={tableColums}
             data={tableData}
             direction="auto"
@@ -72,7 +210,6 @@ const SelectedPackagesTable = ({ tableData }) => {
             pointerOnHover
             expandableRows
             expandableRowsComponent={ExpandedComponent}
-            customStyles={customStyles}
           />
         </Grid>
       </Grid>

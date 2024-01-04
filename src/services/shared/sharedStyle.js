@@ -446,6 +446,11 @@ export const tableInputStyle = {
   fieldset: {
     border: 'none',
   },
+  ':hover': {
+    fieldset: {
+      border: 'sdf',
+    },
+  },
 };
 
 export const StyledDataTable = styled(DataTable)`

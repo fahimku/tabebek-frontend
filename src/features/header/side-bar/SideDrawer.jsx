@@ -204,7 +204,7 @@ export default function MiniDrawer() {
       name: t('dashboard'),
       to: '/dashboard',
       icon: dashboardOutlined,
-      role: appointment?.view,
+      role: true,
     },
     {
       name: t('appointments'),

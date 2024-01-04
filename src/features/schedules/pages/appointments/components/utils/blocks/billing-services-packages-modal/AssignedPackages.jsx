@@ -23,7 +23,7 @@ const AssignedPackages = () => {
   // console.log(billServicePackagesList);
 
   const body = {
-    gender: appointmentData?.gender || '',
+    gender: appointmentData?.patient_id?.gender || '',
     specialty_id: appointmentData?.specialty_id,
     sub_specialty_id: appointmentData?.sub_specialty_id,
     practitioner_id: appointmentData?.staff_id?.id,
@@ -43,8 +43,9 @@ const AssignedPackages = () => {
   const handleAdd = (item) => {
     dispatch(handleConsentApiCall(false));
     const body = {
-      patient_id: appointmentData?.patient_id,
-      bill_type: appointmentData?.patient_type,
+      // patient_id: appointmentData?.patient_id,
+      // bill_type: appointmentData?.patient_type,
+      practitioner_id: appointmentData?.staff_id?.id,
       package_id: item.id,
     };
     dispatch(SingleBillingPackageServices(body)).then(() => {

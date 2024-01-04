@@ -69,15 +69,15 @@ const ServiceOrderTable = ({
       sortable: false,
       omit: false,
       selector: (row) =>
-        row?.appointment_information?.appointment_date
-          ? getDateFormate(new Date(row?.appointment_information?.appointment_date))
+        row?.appt_class_information?.appointment_date
+          ? getDateFormate(new Date(row?.appt_class_information?.appointment_date))
           : '-',
     },
     {
       name: 'Appt. ID',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_id,
+      selector: (row) => row?.appt_class_information?.appointment_id,
     },
     {
       name: 'Patient',

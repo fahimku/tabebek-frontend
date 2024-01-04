@@ -45,7 +45,7 @@ const AddUpdateClassification = ({ show, setShow, mode, fetchList, setMode }) =>
   const [actionIndex, setActionIndex] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-  const { singleSpecialityObj } = useSelector((s) => s.SpecialitySlice);
+  const { singleSpecialityObj } = useSelector((s) => s.SpecialitiesSlice);
 
   const dispatch = useDispatch();
 

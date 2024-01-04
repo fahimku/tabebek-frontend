@@ -181,7 +181,7 @@ import InventoryProductMain from 'src/features/Inventory/pages/product/';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
-import SpecialityMain from 'src/features/Specialities/index';
+import SpecialityMain from 'src/features/specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
@@ -189,7 +189,8 @@ import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
 const MainRoutes = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const dataFetchedRef = useRef();
+  const dataFetchedRef = useRef(false);
+  const pathRef = useRef();
   // const token = sessionStorage.getItem('bearerToken');
   const token = localStorage.getItem('bearerToken');
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -202,24 +203,18 @@ const MainRoutes = () => {
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    // console.log(userData, logedinBusinessunitList);
     if (userData?.id && logedinBusinessunitList?.length === 0) {
-      dispatch(GetLogedinBusinessUnits(userData?.id))
-        .unwrap()
-        .then((data) => {
-          // console.log(data);
-        });
+      dispatch(GetLogedinBusinessUnits(userData?.id));
     }
   }, []);
 
   useEffect(() => {
     if (!token) {
       navigate('/auth/sign-in');
-    }
-    if (pathname === '/auth/sign-in' && token) {
+    } else if ((pathname === '/' || pathname === '/auth/sign-in') && token) {
       navigate('/dashboard');
     }
-  }, [pathname]);
+  }, []);
 
   return (
     <>
@@ -229,7 +224,7 @@ const MainRoutes = () => {
         <Route path="/" element={<LandingPage />} />
       </Route> */}
 
-        {/* <Route path="/" element={<Authentication />} /> */}
+        <Route path="/" element={<Authentication />} />
 
         {/* pdf */}
         <Route path="view-preauth/:id" element={<MyDocument />} />
@@ -605,7 +600,7 @@ const MainRoutes = () => {
           </Route>
         </Route>
         {/* others */}
-        <Route path="*" element={<Navigate to="/dashboard" />} />
+        {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
         {/* <Route path="*" element={<PageNotFound />} /> */}
         {/* <Route path="/unauthorized" element={<Unauthorized />} /> */}
       </Routes>

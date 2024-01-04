@@ -17,6 +17,7 @@ import { toast } from 'react-toastify';
 import { handlePatientTreatmentForm } from '../config/PatientSlice';
 import PatientAppointments from './patient-appointments/PatientAppointments';
 import PatientDocuments from './PatientDocuments';
+import PatientSettings from './patient-settings';
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -91,72 +92,78 @@ const AddUpdatePatient = () => {
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('summary')} {...a11yProps(0)} />
-            <Tab label={t('basic_info')} {...a11yProps(1)} />
-            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Financials')} {...a11yProps(2)} />
-            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('documents')} {...a11yProps(3)} />
-            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('packages')} {...a11yProps(4)} />
+            <Tab label={t('Detail')} {...a11yProps(1)} />
+            <Tab label={t('Settings')} {...a11yProps(2)} />
+            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Financials')} {...a11yProps(3)} />
+            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('documents')} {...a11yProps(4)} />
+            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('packages')} {...a11yProps(5)} />
             {/* <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Treatment Notes')} {...a11yProps(5)} /> */}
             <Tab
               disabled={singlePatientView?.id || id ? false : true}
               label={isCash === 'Credit' ? t('credit info') : t('insurance_info')}
-              {...a11yProps(5)}
+              {...a11yProps(6)}
             />
-            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Appointments')} {...a11yProps(6)} />
+            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Appointments')} {...a11yProps(7)} />
           </Tabs>
         </Box>
 
         {patient_basic_Information?.view && (
           <TabPanel value={value} index={1}>
-            <Box sx={patientWrapper}>
-              <PatientProfile />
-            </Box>
+            <PatientProfile />
           </TabPanel>
         )}
         {singlePatientView?.id || id ? (
           <>
             {patient_basic_Information?.view && (
               <TabPanel value={value} index={0}>
-                <Box sx={patientWrapper}>
+                <Box sx={pWrapper}>
                   <SinglePatientView />
                 </Box>
               </TabPanel>
             )}
+            {/* {patient_financial_Information?.view && ( */}
+            <TabPanel value={value} index={2}>
+              <Box sx={pWrapper}>
+                <PatientSettings />
+              </Box>
+            </TabPanel>
+            {/* )} */}
             {patient_financial_Information?.view && (
-              <TabPanel value={value} index={2}>
-                <Box sx={patientWrapper}>
+              <TabPanel value={value} index={3}>
+                <Box sx={pWrapper}>
                   <PatientFinancialInfo />
                 </Box>
               </TabPanel>
             )}
             {patient_document_Information?.view && (
-              <TabPanel value={value} index={3}>
+              <TabPanel value={value} index={4}>
                 <PatientDocuments />
               </TabPanel>
             )}
             {patient_document_Information?.view && (
-              <TabPanel value={value} index={4}>
-                <Box sx={patientWrapper}>
+              <TabPanel value={value} index={5}>
+                <Box sx={pWrapper}>
                   <PatientPackages />
                 </Box>
               </TabPanel>
             )}
             {/* {patient_document_Information?.view && ( */}
             {/* <TabPanel value={value} index={5}>
-              <Box sx={patientWrapper}>
+              <Box sx={pWrapper}>
                 <PatientTreatmentNotes />
               </Box>
             </TabPanel> */}
             {/* )} */}
             {isCash !== 'Cash' && patient_insurance_Information?.view && (
-              <TabPanel value={value} index={5}>
-                <Box sx={patientWrapper}>
+              <TabPanel value={value} index={6}>
+                <Box sx={pWrapper}>
                   <PatientInsuranceInfo />
                 </Box>
               </TabPanel>
             )}
             {/* {patient_insurance_Information?.view && ( */}
-            <TabPanel value={value} index={6}>
-              <Box sx={patientWrapper}>
+            <TabPanel value={value} index={7}>
+              <Box sx={pWrapper}>
                 <PatientAppointments />
               </Box>
             </TabPanel>
@@ -172,7 +179,7 @@ const AddUpdatePatient = () => {
 
 export default AddUpdatePatient;
 
-const patientWrapper = {
+export const pWrapper = {
   boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
   borderRadius: '10px',
   padding: '13px',

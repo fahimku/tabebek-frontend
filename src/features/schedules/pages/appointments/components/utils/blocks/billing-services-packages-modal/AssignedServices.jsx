@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Grid, IconButton } from '@mui/material';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { t } from 'i18next';
@@ -14,12 +14,14 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 const AssignedServices = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { control, watch } = useForm({
+  const { control, setValue, watch } = useForm({
     defaultValues: {
       search: '',
     },
   });
   const { billServicePackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
+
+  const [list, setList] = useState([]);
 
   const body = {
     specialty_id: appointmentData?.specialty_id,
@@ -29,7 +31,14 @@ const AssignedServices = () => {
   };
 
   const fetchList = () => {
-    dispatch(ApptAssignedServices(body));
+    dispatch(ApptAssignedServices(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setList(data?.data);
+          setValue('search', '');
+        }
+      });
   };
 
   useEffect(() => {
@@ -81,12 +90,29 @@ const AssignedServices = () => {
     },
   ];
 
+  const handleSearch = useCallback(
+    (newValue) => {
+      var filterList = billServicePackagesList?.data
+        ?.filter((item) => {
+          if (newValue === '') {
+            return item;
+          } else if (item?.code?.toString()?.toLowerCase().includes(newValue?.toString()?.toLowerCase())) {
+            return item;
+          }
+        })
+        .map((i) => i);
+      setList(filterList);
+    },
+    [list]
+  );
+
   const filters = (
     <Grid container spacing={2} marginTop component="form" noValidate>
       <Grid item xs={12}>
         <MuiTextField
           name="search"
           label={t('Search')}
+          changehandler={(newValue) => handleSearch(newValue)}
           control={control}
           rules={{
             required: false,
@@ -96,21 +122,11 @@ const AssignedServices = () => {
     </Grid>
   );
 
-  var filterList = billServicePackagesList?.data
-    ?.filter((item) => {
-      if (watch('search') === '') {
-        return item;
-      } else if (item?.code?.toString()?.toLowerCase().includes(watch('search')?.toString()?.toLowerCase())) {
-        return item;
-      }
-    })
-    .map((i) => i);
-
   return (
     <DataTable
       title={filters}
       columns={tableColums}
-      data={filterList}
+      data={list}
       pagination
       paginationComponent={CustomTablePagination}
       direction="auto"

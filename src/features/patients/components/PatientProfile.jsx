@@ -14,7 +14,7 @@ import MuiTextField from '../../../components/form/MuiTextField';
 import { ageCalculator, getDateFormate, getToday } from '../../../constants/helper';
 import PermissionsGate from '../../../routes/permissions/PermissionsGate';
 import { RandomGeneratedCode } from '../../../services/shared/SharedApi';
-import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, boxWrapper } from '../../../services/shared/sharedStyle';
 // import { LogoDiv } from "../../business-unit/styles";
 import { AddPatient, GetCreditCompanies, UpdatePatient, UpdateTempPatient, ViewPatient } from '../config/PatientApi';
 import { handlePatientInsuranceObj, handlePatienType } from '../config/PatientSlice';
@@ -25,6 +25,7 @@ import { handleAppointmentData } from '../../schedules/pages/appointments/config
 import { country_list } from '../../../services/shared/SharedObjects';
 import { useRef } from 'react';
 import hijriDate from 'hijri-date';
+import { pWrapper } from './AddUpdatePatient';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -82,7 +83,7 @@ const PatientProfile = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { patient_basic_Information } = roleHasPermissionList;
   var hijriInput = document.getElementById('calender');
-  if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth;
+  if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth || '';
 
   // const [logoShow, setLogoShow] = useState(null);
   // const [logoObj, setLogoObj] = useState(null);
@@ -212,6 +213,12 @@ const PatientProfile = () => {
     }
   };
 
+  const handlePatientTitle = (newValue) => {
+    if (newValue === 'Mr' || newValue === 'Ms') setValue('gender', 'Male');
+    else if (newValue === 'Mrs' || newValue === 'Miss') setValue('gender', 'Female');
+    else setValue('gender', '');
+  };
+
   const handleAddUpdateProfile = (data) => {
     data.language = watch('language')?.title || '';
     data.patient_categorie = watch('patient_categorie')?.title || '';
@@ -333,592 +340,589 @@ const PatientProfile = () => {
     }
   };
 
+  const handleCancel = () => {
+    navigate('/patient');
+  };
+
   return (
     <>
-      <Grid
-        container
-        spacing={2}
-        component="form"
-        noValidate
-        onSubmit={handleSubmit(handleAddUpdateProfile)}
-        // onReset={() => handleReset()}
-      >
-        <Grid item xs={12} lg={12}>
-          <Grid container spacing={2}>
-            {/* <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <GoBack to="/patient" />
-                  {t("basic_info")}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid> */}
-            <Grid item xs={12}>
-              <MuiCheckBox
-                name="new_born"
-                label={t('new_born')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('patient_mrn')}
-                name="patient_mrn"
-                disabled={true}
-                // inputValue={randomCode}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('registration_date')}
-                name="registration_date"
-                disabled={true}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect
-                name="salutation"
-                label={t('Title')}
-                isRequired={true}
-                defaultValue={updatePatientData?.salutation || titlesList[0]}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              >
-                <MenuItem value="">Choose</MenuItem>
-                {titlesList?.map((item) => (
-                  <MenuItem value={item}>{item}</MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('First Name')}
-                name="first_name"
-                isRequired={true}
-                inputValue={`${watch('first_name')?.charAt(0).toUpperCase()}${watch('first_name')?.slice(1)}`}
-                // changehandler={(newValue) =>
-                //   setValue('first_name', `${newValue.charAt(0).toUpperCase()}${newValue.slice(1)}`)
-                // }
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('middle_name')}
-                name="middle_name"
-                isRequired={false}
-                inputValue={`${watch('middle_name')?.charAt(0).toUpperCase()}${watch('middle_name')?.slice(1)}`}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('family_name')}
-                name="family_name"
-                isRequired={true}
-                inputValue={`${watch('family_name')?.charAt(0).toUpperCase()}${watch('family_name')?.slice(1)}`}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect
-                isRequired={true}
-                label={t('id_type')}
-                name="id_type"
-                changeHandler={(_) => setValue('iqama_id_no', '')}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              >
-                <MenuItem value="">Choose</MenuItem>
-                {idTypeList?.map((item) => (
-                  <MenuItem value={item}>{t(item)}</MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                name="iqama_id_no"
-                label={t(watch('id_type'))}
-                isRequired={watch('id_type') ? true : false}
-                type="number"
-                inputValue={watch('iqama_id_no')}
-                changehandler={(newValue) => handleIqamaId(newValue)}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiAutoComplete
-                name="country_id"
-                label={t('country')}
-                isRequired={true}
-                placeholder="select..."
-                defaultValue={country_list[0]}
-                list={country_list}
-                getOptionLabel={(option) => option.label || ''}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect
-                label={t('Gender')}
-                name="gender"
-                isRequired={true}
-                // defaultValue={updatePatientData?.gender}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              >
-                <MenuItem value="">Choose</MenuItem>
-                {genderList?.map((item) => (
-                  <MenuItem value={item}>{item}</MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiDatePicker
-                label={t('date_of_birth')}
-                name="date_of_birth"
-                isRequired={true}
-                isfuture={true}
-                value={getToday()}
-                inputFormat="dd-MM-yyyy"
-                handleChange={(newValue) => handleDateOfBirth(newValue)}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <Box
-                sx={{
-                  '.MuiSvgIcon-root': {
-                    fontSize: '1.3rem',
-                  },
-                }}
-              >
-                <FormControl focused fullWidth variant="outlined">
-                  <InputLabel htmlFor="hijri_date_of_birth">{t('hijri_date_of_birth')}</InputLabel>
-                  <OutlinedInput
-                    id="calender"
-                    label={t('hijri_date_of_birth')}
-                    size="small"
-                    // endAdornment={
-                    //   <InputAdornment position="end">
-                    //     <EventIcon id="calender" />
-                    //   </InputAdornment>
-                    // }
-                    // value={inputValue || field.value}
-                    onChange={(e) => {
-                      // console.log(e.target.value);
-                    }}
-                  />
-                </FormControl>
-                <datepicker-hijri
-                  placeholder="dd-mm-yyyy"
-                  reference="calender"
-                  placement="bottom"
-                  date-format="iDD-iMM-iYYYY"
-                  // selected-date="1441/02/01"
-                  onClick={() => handleHijriDate()}
-                ></datepicker-hijri>
-              </Box>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('age')}
-                name="age"
-                disabled={true}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('Phone No.')}
-                name="phone"
-                isRequired={true}
-                type="number"
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect
-                label={t('bill_type')}
-                name="bill_type"
-                isRequired={true}
-                defaultValue={updatePatientData?.bill_type}
-                control={control}
-                changeHandler={(newValue) => handleBillType(newValue)}
-                rules={{
-                  required: true,
-                }}
-              >
-                <MenuItem value="">Choose</MenuItem>
-                {billTypeList?.map((item) => (
-                  <MenuItem value={item} onClick={(e) => handleBillType(e.target.innerText)}>
-                    {t(item)}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect
-                label={t('religion')}
-                name="religion"
-                defaultValue={updatePatientData?.religion}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              >
-                <MenuItem value="">Choose</MenuItem>
-                {religionList?.map((item) => (
-                  <MenuItem value={item}>{t(item)}</MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('profession')}
-                name="profession"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('referred_by')}
-                name="referred_by"
-                isRequired={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('Parent/Patient Employer')}
-                name="parent_employer"
-                isRequired={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            {/* credit company */}
-            {watch('bill_type') === 'Insurance' && (
-              <Grid item xs={12} md={3}>
-                <MuiAutoComplete
-                  name="paid_credit_id"
-                  label="Co-Insurance By"
-                  list={creditCompanyList}
-                  onOpen={() => {
-                    if (creditCompanyList?.length === 0) {
-                      dispatch(GetCreditCompanies());
-                    }
-                  }}
-                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  getOptionLabel={(option) => option?.name || ''}
+      <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleAddUpdateProfile)}>
+        <Grid item xs={12}>
+          <Box sx={pWrapper}>
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="new_born"
+                  label={t('new_born')}
                   control={control}
                   rules={{
                     required: false,
                   }}
                 />
               </Grid>
-            )}
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>{t('other_info')}</HeadTitle>
-              </TitleWrapper>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('reference_mrn')}
-                name="reference_mrn"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('company_id')}
-                name="company_id"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect
-                label={t('marital_status')}
-                name="marital_status"
-                defaultValue={updatePatientData?.marital_status}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              >
-                <MenuItem value="">Choose</MenuItem>
-                {marriedList?.map((item) => (
-                  <MenuItem value={item}>{t(item)}</MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiAutoComplete
-                label={t('Location')}
-                name="location"
-                isRequired={false}
-                placeholder="Choose"
-                list={locationList}
-                isOptionEqualToValue={(option, value) => option === value}
-                getOptionLabel={(option) => option || ''}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <MuiTextField
-                label={t('address')}
-                name="address"
-                multiline={true}
-                rows={4}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiAutoComplete
-                label={t('consulting_doctor_id')}
-                name="consulting_doctor_id"
-                list={buUserList}
-                getOptionLabel={(option) => option.name || ''}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              {updatePatientData?.patient_source ? (
-                <MuiAutoComplete
-                  label={t('patient_source')}
-                  name="patient_source"
-                  defaultValue={updatePatientData?.patient_source}
-                  list={patientSourceList}
-                  isOptionEqualToValue={(option, value) => option === value}
-                  getOptionLabel={(option) => option || ''}
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('patient_mrn')}
+                  name="patient_mrn"
+                  disabled={true}
+                  // inputValue={randomCode}
                   control={control}
                   rules={{
                     required: false,
                   }}
                 />
-              ) : (
-                <MuiAutoComplete
-                  label={t('patient_source')}
-                  name="patient_source"
-                  list={patientSourceList}
-                  isOptionEqualToValue={(option, value) => option === value}
-                  getOptionLabel={(option) => option || ''}
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('registration_date')}
+                  name="registration_date"
+                  disabled={true}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSelect
+                  name="salutation"
+                  label={t('Title')}
+                  isRequired={true}
+                  defaultValue={updatePatientData?.salutation || titlesList[0]}
+                  changeHandler={(newValue) => handlePatientTitle(newValue)}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                >
+                  <MenuItem value="">Choose</MenuItem>
+                  {titlesList?.map((item) => (
+                    <MenuItem value={item}>{item}</MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('First Name')}
+                  name="first_name"
+                  isRequired={true}
+                  inputValue={`${watch('first_name')?.charAt(0).toUpperCase()}${watch('first_name')?.slice(1)}`}
+                  // changehandler={(newValue) =>
+                  //   setValue('first_name', `${newValue.charAt(0).toUpperCase()}${newValue.slice(1)}`)
+                  // }
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('middle_name')}
+                  name="middle_name"
+                  isRequired={false}
+                  inputValue={`${watch('middle_name')?.charAt(0).toUpperCase()}${watch('middle_name')?.slice(1)}`}
                   control={control}
                   rules={{
                     required: false,
                   }}
                 />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('family_name')}
+                  name="family_name"
+                  isRequired={true}
+                  inputValue={`${watch('family_name')?.charAt(0).toUpperCase()}${watch('family_name')?.slice(1)}`}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSelect
+                  isRequired={true}
+                  label={t('id_type')}
+                  name="id_type"
+                  changeHandler={(_) => setValue('iqama_id_no', '')}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                >
+                  <MenuItem value="">Choose</MenuItem>
+                  {idTypeList?.map((item) => (
+                    <MenuItem value={item}>{t(item)}</MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  name="iqama_id_no"
+                  label={t(watch('id_type'))}
+                  isRequired={watch('id_type') ? true : false}
+                  type="number"
+                  inputValue={watch('iqama_id_no')}
+                  changehandler={(newValue) => handleIqamaId(newValue)}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  name="country_id"
+                  label={t('country')}
+                  isRequired={true}
+                  placeholder="select..."
+                  defaultValue={country_list[0]}
+                  list={country_list}
+                  getOptionLabel={(option) => option.label || ''}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSelect
+                  label={t('Gender')}
+                  name="gender"
+                  isRequired={true}
+                  // defaultValue={updatePatientData?.gender}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                >
+                  <MenuItem value="">Choose</MenuItem>
+                  {genderList?.map((item) => (
+                    <MenuItem value={item}>{item}</MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiDatePicker
+                  label={t('date_of_birth')}
+                  name="date_of_birth"
+                  isRequired={true}
+                  isfuture={true}
+                  value={getToday()}
+                  inputFormat="dd-MM-yyyy"
+                  handleChange={(newValue) => handleDateOfBirth(newValue)}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <Box
+                  sx={{
+                    '.MuiSvgIcon-root': {
+                      fontSize: '1.3rem',
+                    },
+                  }}
+                >
+                  <FormControl focused fullWidth variant="outlined">
+                    <InputLabel htmlFor="hijri_date_of_birth">{t('hijri_date_of_birth')}</InputLabel>
+                    <OutlinedInput
+                      id="calender"
+                      label={t('hijri_date_of_birth')}
+                      size="small"
+                      // endAdornment={
+                      //   <InputAdornment position="end">
+                      //     <EventIcon id="calender" />
+                      //   </InputAdornment>
+                      // }
+                      // value={inputValue || field.value}
+                      onChange={(e) => {
+                        // console.log(e.target.value);
+                      }}
+                    />
+                  </FormControl>
+                  <datepicker-hijri
+                    placeholder="dd-mm-yyyy"
+                    reference="calender"
+                    placement="bottom"
+                    date-format="iDD-iMM-iYYYY"
+                    // selected-date="1441/02/01"
+                    onClick={() => handleHijriDate()}
+                  ></datepicker-hijri>
+                </Box>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('age')}
+                  name="age"
+                  disabled={true}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('Phone No.')}
+                  name="phone"
+                  isRequired={true}
+                  type="number"
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSelect
+                  label={t('bill_type')}
+                  name="bill_type"
+                  isRequired={true}
+                  defaultValue={updatePatientData?.bill_type}
+                  control={control}
+                  changeHandler={(newValue) => handleBillType(newValue)}
+                  rules={{
+                    required: true,
+                  }}
+                >
+                  <MenuItem value="">Choose</MenuItem>
+                  {billTypeList?.map((item) => (
+                    <MenuItem value={item} onClick={(e) => handleBillType(e.target.innerText)}>
+                      {t(item)}
+                    </MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSelect
+                  label={t('religion')}
+                  name="religion"
+                  defaultValue={updatePatientData?.religion}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                >
+                  <MenuItem value="">Choose</MenuItem>
+                  {religionList?.map((item) => (
+                    <MenuItem value={item}>{t(item)}</MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('profession')}
+                  name="profession"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('referred_by')}
+                  name="referred_by"
+                  isRequired={false}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('Parent/Patient Employer')}
+                  name="parent_employer"
+                  isRequired={false}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              {/* credit company */}
+              {watch('bill_type') === 'Insurance' && (
+                <Grid item xs={12} md={3}>
+                  <MuiAutoComplete
+                    name="paid_credit_id"
+                    label="Co-Insurance By"
+                    list={creditCompanyList}
+                    onOpen={() => {
+                      if (creditCompanyList?.length === 0) {
+                        dispatch(GetCreditCompanies());
+                      }
+                    }}
+                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option?.name || ''}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
               )}
             </Grid>
-            <Grid item xs={12} md={3}>
-              {/* {updatePatientData?.speciality_id ? ( */}
-              <MuiAutoComplete
-                label={t('speciality_id')}
-                name="speciality_id"
-                defaultValue={updatePatientData?.speciality_id}
-                list={buSpecialitiesList}
-                getOptionLabel={(option) => option.speciality_name || ''}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-              {/* ) : (
+          </Box>
+        </Grid>
+        <Grid item xs={12}>
+          <Box sx={pWrapper}>
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <TitleWrapper>
+                  <HeadTitle>{t('other_info')}</HeadTitle>
+                </TitleWrapper>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('reference_mrn')}
+                  name="reference_mrn"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('company_id')}
+                  name="company_id"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSelect
+                  label={t('marital_status')}
+                  name="marital_status"
+                  defaultValue={updatePatientData?.marital_status}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                >
+                  <MenuItem value="">Choose</MenuItem>
+                  {marriedList?.map((item) => (
+                    <MenuItem value={item}>{t(item)}</MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  label={t('Location')}
+                  name="location"
+                  isRequired={false}
+                  placeholder="Choose"
+                  list={locationList}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12}>
+                <MuiTextField
+                  label={t('address')}
+                  name="address"
+                  multiline={true}
+                  rows={4}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  label={t('consulting_doctor_id')}
+                  name="consulting_doctor_id"
+                  list={buUserList}
+                  getOptionLabel={(option) => option.name || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                {updatePatientData?.patient_source ? (
+                  <MuiAutoComplete
+                    label={t('patient_source')}
+                    name="patient_source"
+                    defaultValue={updatePatientData?.patient_source}
+                    list={patientSourceList}
+                    isOptionEqualToValue={(option, value) => option === value}
+                    getOptionLabel={(option) => option || ''}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                ) : (
+                  <MuiAutoComplete
+                    label={t('patient_source')}
+                    name="patient_source"
+                    list={patientSourceList}
+                    isOptionEqualToValue={(option, value) => option === value}
+                    getOptionLabel={(option) => option || ''}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                )}
+              </Grid>
+              <Grid item xs={12} md={3}>
+                {/* {updatePatientData?.speciality_id ? ( */}
+                <MuiAutoComplete
+                  label={t('speciality_id')}
+                  name="speciality_id"
+                  defaultValue={updatePatientData?.speciality_id}
+                  list={buSpecialitiesList}
+                  getOptionLabel={(option) => option.speciality_name || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+                {/* ) : (
                 ""
               )} */}
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('password')}
+                  name="password"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  label={t('language')}
+                  name="language"
+                  defaultValue={updatePatientData?.language}
+                  list={languagesList}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('email')}
+                  name="email"
+                  isRequired={false}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiSelect
+                  label={t('blood_group')}
+                  name="blood_group"
+                  defaultValue={updatePatientData?.blood_group}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                >
+                  <MenuItem value="">Choose</MenuItem>
+                  {bloodGroupList?.map((item) => (
+                    <MenuItem value={item}>{t(item)}</MenuItem>
+                  ))}
+                </MuiSelect>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  label={t('patient_categorie')}
+                  name="patient_categorie"
+                  defaultValue={id ? updatePatientData?.patient_categorie : {}}
+                  list={patientCategoriesList}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
             </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('password')}
-                name="password"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiAutoComplete
-                label={t('language')}
-                name="language"
-                defaultValue={updatePatientData?.language}
-                list={languagesList}
-                isOptionEqualToValue={(option, value) => option === value}
-                getOptionLabel={(option) => option || ''}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('email')}
-                name="email"
-                isRequired={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiSelect
-                label={t('blood_group')}
-                name="blood_group"
-                defaultValue={updatePatientData?.blood_group}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              >
-                <MenuItem value="">Choose</MenuItem>
-                {bloodGroupList?.map((item) => (
-                  <MenuItem value={item}>{t(item)}</MenuItem>
-                ))}
-              </MuiSelect>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiAutoComplete
-                label={t('patient_categorie')}
-                name="patient_categorie"
-                defaultValue={id ? updatePatientData?.patient_categorie : {}}
-                list={patientCategoriesList}
-                isOptionEqualToValue={(option, value) => option === value}
-                getOptionLabel={(option) => option || ''}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>{t('emergency_contact_info')}</HeadTitle>
-              </TitleWrapper>
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('Emergency Contact Person')}
-                name="emergency_contact_person"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('emergency_contact_no')}
-                name="emergency_contact_no"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('Location')}
-                name="location"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={3}>
-              <MuiTextField
-                label={t('Relationship')}
-                name="relationship"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-          </Grid>
+          </Box>
         </Grid>
-        {/* <Grid item xs={12} md={3}>
-          <LogoDiv>
-            <UploadLogo
-              uploadText={t("upload_logo")}
-              logoshow={logoShow}
-              setlogoshow={setLogoShow}
-              sendLogo={setLogoObj}
-            />
-          </LogoDiv>
-        </Grid> */}
-        <PermissionsGate access={patient_basic_Information?.edit || patient_basic_Information?.add}>
-          <Grid item xs={12} align="right">
-            <MuiSubmitBtn text={id ? t('update') : t('save')} />
-          </Grid>
-        </PermissionsGate>
+        <Grid item xs={12}>
+          <Box sx={pWrapper}>
+            <Grid container spacing={2}>
+              <Grid item xs={12}>
+                <TitleWrapper>
+                  <HeadTitle>{t('emergency_contact_info')}</HeadTitle>
+                </TitleWrapper>
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('Emergency Contact Person')}
+                  name="emergency_contact_person"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('emergency_contact_no')}
+                  name="emergency_contact_no"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('Location')}
+                  name="location"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiTextField
+                  label={t('Relationship')}
+                  name="relationship"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            </Grid>
+          </Box>
+        </Grid>
+        <Grid item xs={12}>
+          <PermissionsGate access={patient_basic_Information?.edit || patient_basic_Information?.add}>
+            <Grid item xs={12} align="right">
+              <MuiSubmitBtn type="button" text="Cancel" onClick={() => handleCancel()} />
+              <MuiSubmitBtn variant="contained" text={id ? t('update') : t('save')} />
+            </Grid>
+          </PermissionsGate>
+        </Grid>
       </Grid>
       {show && <PatientInsuranceModal open={show} close={() => setShow(false)} type={type} />}
     </>

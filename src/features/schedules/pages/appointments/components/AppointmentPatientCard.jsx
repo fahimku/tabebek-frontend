@@ -143,6 +143,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           toast.warn("You don't have Edit access.");
         }
       }}
+      key={patient_id}
       id={patient_id}
       sx={{
         borderTop: `1px solid ${checkAptColor(appointment_status)}`,

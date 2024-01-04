@@ -13,7 +13,7 @@ import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
 import OptionsDropdown from './components/OptionsDropdown';
 
-const ClassificationMain = () => {
+const SpecialityMain = () => {
   const [show, setShow] = useState(false);
   const [mode, setMode] = useState('');
   const [loading, setLoading] = useState(false);
@@ -90,4 +90,4 @@ const ClassificationMain = () => {
   );
 };
 
-export default ClassificationMain;
+export default SpecialityMain;

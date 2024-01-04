@@ -76,7 +76,9 @@ const UserClinicalRoleTable = () => {
                   <TableCell>
                     <MuiCheckBox value={item?.default_status} />
                   </TableCell>
-                  <TableCell>{item?.business_unit_name}</TableCell>
+                  <TableCell className="styledLink" onClick={() => handleUpdateClinicView(item?.id)}>
+                    {item?.business_unit_name}
+                  </TableCell>
                   <TableCell>{item?.speciality_name}</TableCell>
                   <TableCell>{item?.sub_specialities}</TableCell>
                   <TableCell>{item?.permission}</TableCell>

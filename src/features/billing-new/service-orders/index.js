@@ -29,6 +29,7 @@ const ServiceOrders = () => {
       end_date: null,
       created_by_id: '',
       staff_id: '',
+      code: '',
     },
   });
   const { serviceOrderList } = useSelector((state) => state.ServiceOrderSlice);
@@ -49,6 +50,7 @@ const ServiceOrders = () => {
     start_date: null,
     end_date: null,
     created_by_id: watch('created_by_id'),
+    code: watch('code'),
   };
 
   const fetchList = useCallback(() => {
@@ -61,6 +63,7 @@ const ServiceOrders = () => {
     body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
     body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     body.created_by_id = watch('created_by_id') || '';
+    body.code = watch('code') || '';
     // console.log(body);
     dispatch(GetServiceOrders(body))
       .unwrap()

@@ -141,3 +141,15 @@ input[type='time']::-webkit-calendar-picker-indicator {
   top: 0;
   width: auto;
 }
+
+.styledLink {
+  font-size: 14px;
+  font-weight: 600;
+  color: #000;
+  text-decoration: none;
+}
+
+.styledLink:hover {
+  color: #4fb6bb;
+  cursor: 'pointer';
+}

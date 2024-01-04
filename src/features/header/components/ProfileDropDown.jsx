@@ -61,22 +61,30 @@ const ProfileDropDown = ({ control, setcontrol }) => {
   }, []);
 
   const handleBUChange = (newValue) => {
-    dispatch(ChangeBusinessUnit(newValue?.id)).then(() => {
-      navigate('/dashboard');
-      window.location.reload();
-      // dispatch(ResetState());
-    });
+    dispatch(ChangeBusinessUnit(newValue?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          navigate('/dashboard');
+          window.location.reload();
+          // dispatch(ResetState());
+        }
+      });
   };
 
   const handleSignOut = () => {
-    dispatch(LogoutUser()).then(() => {
-      // persistStore.flush();
-      sessionStorage.clear();
-      localStorage.clear();
-      // window.location.reload();
-      navigate('/auth/sign-in');
-      dispatch(SignOut());
-    });
+    dispatch(LogoutUser())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          // persistStore.flush();
+          sessionStorage.clear();
+          localStorage.clear();
+          // window.location.reload();
+          navigate('/auth/sign-in');
+          dispatch(SignOut());
+        }
+      });
   };
 
   return (

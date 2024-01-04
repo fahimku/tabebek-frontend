@@ -29,7 +29,7 @@ const SpecialityTable = ({
   searchTerm,
   setSearchTerm,
 }) => {
-  const { specialitiesList } = useSelector((s) => s.SpecialitySlice);
+  const { specialitiesList } = useSelector((s) => s.SpecialitiesSlice);
 
   const filteredList = specialitiesList.filter(
     (item) =>

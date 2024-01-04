@@ -11,8 +11,10 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { DeleteMultipleService } from '../config/ServicesApi';
 import ActiveTableAction from './ActiveTableAction';
+import { Link, useNavigate } from 'react-router-dom';
 
 const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
+  const navigate = useNavigate();
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -52,7 +54,11 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       name: 'Service Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.code || '',
+      selector: (row) => (
+        <Link className="styledLink" to={`/services/update/${row?.id}`}>
+          {row?.code}
+        </Link>
+      ),
     },
     {
       name: 'Nphies Code',

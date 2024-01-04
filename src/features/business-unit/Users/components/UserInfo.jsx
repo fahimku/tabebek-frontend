@@ -243,7 +243,6 @@ const UserInfo = ({ newtStep }) => {
                 </MuiTextField>
               </Grid>
             )}
-            {console.log(watch('country_id'))}
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
                 label={t('Nationality')}

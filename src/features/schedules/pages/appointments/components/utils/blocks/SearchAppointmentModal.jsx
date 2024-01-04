@@ -165,7 +165,9 @@ const SearchAppointmentModal = ({ close }) => {
         >
           <MenuItem value="">All</MenuItem>
           {list.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
+            <MenuItem key={item} value={item}>
+              {item}
+            </MenuItem>
           ))}
         </MuiSelect>
       </Grid>

@@ -39,6 +39,7 @@ const UsersSlice = createSlice({
     classificationServicesList: [],
     classificationPackagesList: [],
     checkedServicesList: [],
+    checkedPackageServicesList: [],
     userPermissionsList: [],
     userRoomList: [],
     singleClinicalRole: [],
@@ -81,6 +82,8 @@ const UsersSlice = createSlice({
         state.selectedUserSpecialities = [];
         state.selectedUserSubSpecialities = [];
         state.selectedBU = payload.value;
+        state.selectedRoleServices = [];
+        state.selectedRolePackages = [];
       } else if (payload.check === 'usersp') {
         state.selectedUserSpecialities = payload.value;
         var arr1 = [];
@@ -232,7 +235,8 @@ const UsersSlice = createSlice({
       const pkgIndex = arr?.findIndex((item) => item?.id === payload.pkgId);
 
       if (payload.check === 'add') {
-        arr.push(payload.selectedItem);
+        const newObj = { ...payload.selectedItem, quantity: 1 };
+        arr.push(newObj);
         state.selectedRolePackages = arr;
       } else if (payload?.check === 'price') {
         var serviceArr = [...state.selectedRolePackages[pkgIndex].services];
@@ -242,13 +246,15 @@ const UsersSlice = createSlice({
 
         state.selectedRolePackages[pkgIndex].services = serviceArr;
       } else if (payload?.check === 'qty') {
-        var serviceArr = [...state.selectedRolePackages[pkgIndex].services];
-        serviceArr[payload.index].quantity = payload.newValue;
-        var newDiscountAmt = getDiscountAmount(payload?.disc, payload.newValue, payload.price);
-        serviceArr[payload.index].discount_amount = newDiscountAmt;
-        serviceArr[payload.index].net_amount = payload.newValue * payload.price - (newDiscountAmt || 0);
-
-        state.selectedRolePackages[pkgIndex].services = serviceArr;
+        var arr = [...state.selectedRolePackages];
+        var qtyValue = payload?.newValue > 0 ? Number(payload?.newValue) : 1;
+        var newNet = 0;
+        arr[payload?.index].services?.map((i) => {
+          newNet += qtyValue * i.net_amount;
+        });
+        arr[payload?.index].quantity = qtyValue;
+        arr[payload?.index].price = newNet;
+        state.selectedRolePackages = arr;
       } else if (payload?.check === 'disc') {
         var serviceArr = [...state.selectedRolePackages[pkgIndex].services];
         serviceArr[payload.index].discount = payload.newValue;
@@ -270,6 +276,33 @@ const UsersSlice = createSlice({
         state.selectedRolePackages = payload.newList;
       } else if (payload?.check === 'delete') {
         state.selectedRolePackages = arr.filter((item) => item?.id !== payload.id);
+      } else if (payload?.check === 'checkedList') {
+        console.log(payload.newList);
+        state.checkedPackageServicesList = payload.newList;
+      } else if (payload?.check === 'applyPkgFilter') {
+        var checkedArr = [...state.checkedPackageServicesList];
+        checkedArr?.map((item) => {
+          var maxDisc = item?.max_discount || item?.service_information?.max_discount;
+          var index = arr.findIndex((i) => i?.id === item?.id);
+          if (index !== -1) {
+            if (payload.fieldType === '%') {
+              var discAmtValue = getDiscountAmount(payload.discFieldValue, 1, item?.price);
+              if (payload.discFieldValue <= maxDisc) {
+                arr[index].net_amount = item?.price - (discAmtValue || 0);
+                arr[index].discount = payload.discFieldValue;
+                arr[index].discount_amount = discAmtValue;
+              }
+            } else {
+              var discValue = getDiscountPercent(payload.discFieldValue, 1, item?.price);
+              if (payload.discFieldValue <= item?.max_discount_amount) {
+                arr[index].net_amount = item?.price - payload.discFieldValue;
+                arr[index].discount = discValue;
+                arr[index].discount_amount = payload.discFieldValue;
+              }
+            }
+          }
+        });
+        state.selectedRoleServices = arr;
       }
     },
     ResetPermissions: (state, { payload }) => {
@@ -500,8 +533,10 @@ const UsersSlice = createSlice({
       if (status === 200) {
         var arr = [];
         data?.data?.map((item) => {
+          const selectedIndex = state.selectedRoleServices?.findIndex((i) => i?.service_id === item.id);
           arr.push({
             ...item,
+            status: selectedIndex <= -1 ? false : true,
             service_id: item?.id,
           });
         });
@@ -510,7 +545,15 @@ const UsersSlice = createSlice({
     },
     ['users/GetClassificationPackages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.classificationPackagesList = data?.data;
+        var arr = [];
+        data?.data?.map((item) => {
+          const selectedIndex = state.selectedRolePackages?.findIndex((i) => i?.id === item.id);
+          arr.push({
+            ...item,
+            status: selectedIndex <= -1 ? false : true,
+          });
+        });
+        state.classificationPackagesList = arr;
       }
     },
     ['users/GetSelectedBusinessUnitSubSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
@@ -545,9 +588,25 @@ const UsersSlice = createSlice({
     },
     ['users/GetSingleClinicalRole/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.singleClinicalRole = data?.data;
-        // state.selectedRoleServices = data?.data?.service_permission;
-        // state.selectedRolePackages = data?.data?.package_permission;
+        var arr1 = [];
+        var arr2 = [];
+        data?.data?.service_permission?.map((i) => {
+          arr1.push({
+            ...i,
+            classification_id: i?.parent_classification_id,
+          });
+        });
+        data?.data?.package_permission?.map((i) => {
+          arr2.push({
+            ...i,
+            classification_id: i?.parent_classification_id,
+          });
+        });
+        state.singleClinicalRole = {
+          ...data?.data,
+          service_permission: arr1,
+          package_permission: arr2,
+        };
       }
     },
     ['users/AddUserClinicalRole/fulfilled']: (_, { payload: { data, status } }) => {
@@ -670,3 +729,11 @@ export const {
 } = UsersSlice.actions;
 
 export default UsersSlice.reducer;
+
+// var serviceArr = [...state.selectedRolePackages[pkgIndex].services];
+// serviceArr[payload.index].quantity = payload.newValue;
+// var newDiscountAmt = getDiscountAmount(payload?.disc, payload.newValue, payload.price);
+// serviceArr[payload.index].discount_amount = newDiscountAmt;
+// serviceArr[payload.index].net_amount = payload.newValue * payload.price - (newDiscountAmt || 0);
+
+// state.selectedRolePackages[pkgIndex].services = serviceArr;
