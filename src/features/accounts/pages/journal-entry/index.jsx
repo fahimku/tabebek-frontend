@@ -101,9 +101,9 @@ const JournalEntryMain = () => {
     debouncedFetchList();
   }, [formik.values, debouncedFetchList, rowsPerPage]);
 
-  useEffect(() => {
-    fetchList(0);
-  }, []);
+  // useEffect(() => {
+  //   fetchList(0);
+  // }, []);
 
   return (
     <>
