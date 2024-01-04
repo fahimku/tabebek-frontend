@@ -64,7 +64,13 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
         </Tabs>
       </Box>
       {tabs?.map((v, i) => (
-        <TabPanel value={value} index={i}>
+        <TabPanel
+          sx={{
+            display: v?.isShow ? 'block' : 'none',
+          }}
+          value={value}
+          index={i}
+        >
           {v.TabPanel}
         </TabPanel>
       ))}

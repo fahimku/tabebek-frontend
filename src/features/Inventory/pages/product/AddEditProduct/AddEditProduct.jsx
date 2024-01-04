@@ -191,7 +191,7 @@ const AddEditProduct = () => {
           status: values?.status,
           product_image: await convertFilesToBase64(values.product_logos),
           barcode_image: barcodeBase64,
-          product_variation: formikTable.values.rows.map(
+          product_variation: formikTable?.values?.rows?.map(
             ({
               unit_purchase_price,
               number,
@@ -639,9 +639,9 @@ const AddEditProduct = () => {
                   formik.setFieldValue('unit_type', newValue);
                   formikTable.setFieldValue(
                     'rows',
-                    formikTable.values.rows &&
-                      formikTable.values.rows?.length > 0 &&
-                      formikTable.values.rows.map((row) => {
+                    formikTable?.values?.rows &&
+                      formikTable?.values?.rows?.length > 0 &&
+                      formikTable?.values?.rows?.map((row) => {
                         row.of_unit = newValue;
                         row.unit_of = null;
                         return row;
