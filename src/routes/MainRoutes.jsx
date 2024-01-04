@@ -185,6 +185,7 @@ import SpecialityMain from 'src/features/Specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
+import AddUpdateServiceOrder from 'src/features/billing-new/service-orders/add-update-service-orders';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -455,7 +456,12 @@ const MainRoutes = () => {
           <Route path="billings/:id" element={<BillingOutlet />}>
             <Route path="update/:id" element={<AddUpdatePatient />} />
             <Route path="view/:id" element={<CustomerView />} />
+            <Route path="view/:id" element={<CustomerView />} />
           </Route>
+
+          <Route path="service-order/" element={<AddUpdateServiceOrder />} />
+          <Route path="service-order/:id" element={<AddUpdateServiceOrder />} />
+
           <Route path="invoice/view-invoice/:id" element={<InvoiceView />} />
           <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} />
           <Route path="invoice/update-cash-invoice/:id" element={<UpdateCashInvoice />} />
