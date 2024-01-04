@@ -87,22 +87,33 @@ const InsuranceServices = () => {
           other_code: Yup.string().required('Other Code is required'),
           english_description: Yup.string().required('Description (English) is required'),
           arabic_description: Yup.string().required('Arabic Description is required'),
-          service_type: Yup.string().required('Service Type is required'),
+          // service_type: Yup.string().required('Service Type is required ji'),
+          service_type: Yup.string(),
           classification_id: Yup.object().required('Classification is required'),
           price: Yup.number().required('Price is required'),
-          discount: Yup.number().required('Discount Percentage is required'),
-          discount_amount: Yup.number().required('Discount Amount is required'),
+          discount: Yup.number()
+            .required('Discount Percentage is required')
+            .test('maxDiscount', 'Discount cannot be greater than Max Discount', function (value) {
+              const maxDiscount = Number(this.parent.max_discount.toString()) || 0; // Accessing max_discount from the parent object
+              return value <= maxDiscount;
+            }),
+
+          discount_amount: Yup.number()
+            .required('Discount Amount is required')
+            .test('maxDiscountAmount', 'Discount Amount cannot be greater than Max Discount Amount', function (value) {
+              const maxDiscountAmount = Number(this.parent.max_discount_amount.toString()) || 0; // Accessing max_discount_amount from the parent object
+              return value <= maxDiscountAmount;
+            }),
           service_duration: Yup.string().required('Service Duration is required'),
-          approval_status: Yup.string().required('Approval Status  is required'),
           net_amount: Yup.string().required('Net Amount is required'),
-          status: Yup.string().required('status Duration is required'),
+          approval_status: Yup.string().required('Approval Status  is required'),
+          status: Yup.string().required('status is required'),
+          max_discount: Yup.string().required('max_discount is required'),
+          max_discount_amount: Yup.string().required('max_discount_amount is required'),
         })
       ),
     }),
     onSubmit: (values) => {
-      // const { rest } = values;
-      console.log('ig', values);
-
       dispatch(AssignInsuranceCreditorServices({ insurance_credit_id: id, services: values.rows }));
     },
   });
@@ -163,11 +174,19 @@ const InsuranceServices = () => {
         <MuiToggle>
           <ToggleButton value="active" onClick={() => setInsuranceType('Active')}>
             {t('active')}
-            <sub>{`(${insuranceActiveServicesList?.length})`}</sub>
+            <sub>{`(${
+              formik?.values?.rows && formik?.values?.rows?.length > 0
+                ? formik?.values?.rows.filter((v) => v.status === 'Active').length
+                : 0
+            })`}</sub>
           </ToggleButton>
           <ToggleButton value="archived" onClick={() => setInsuranceType('Archived')}>
             {t('archived')}
-            <sub>{`(${insuranceArchivedServicesList?.length})`}</sub>
+            <sub>{`(${
+              formik?.values?.rows && formik?.values?.rows?.length > 0
+                ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
+                : 0
+            })`}</sub>
           </ToggleButton>
         </MuiToggle>
         {insuranceType === 'Active' ? (

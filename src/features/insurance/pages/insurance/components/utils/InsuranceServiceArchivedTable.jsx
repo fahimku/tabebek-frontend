@@ -14,7 +14,7 @@ import {
   Box,
   Typography,
 } from '@mui/material';
-import DeleteIcon from '@mui/icons-material/Delete';
+import RefreshIcon from '@mui/icons-material/Refresh';
 import NoData from '../../../../../../components/ui/NoData';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import CustomSwitch from 'src/components/form/CustomSwitch';
@@ -35,12 +35,8 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
     if (isConfirm) {
       const updatedRows = [...formik.values.rows];
 
-      if (updatedRows.length === 1) {
-        formik.setFieldValue('rows', []);
-      } else {
-        updatedRows.splice(actionIndex, 1);
-        formik.setFieldValue('rows', updatedRows);
-      }
+      updatedRows[actionIndex].status = 'Active';
+      formik.setFieldValue('rows', updatedRows);
 
       // Reset state variables
       setIsConfirm(false);
@@ -63,7 +59,7 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
     { titleTable: 'Service Type', title: 'Service Type', value: 'service_type' },
     { titleTable: 'Classification', title: 'Classification', value: 'classification' },
     { titleTable: 'Price', title: 'Price', value: 'price' },
-    { titleTable: 'Discount Price', title: 'Discount Percentage', value: 'discount' },
+    { titleTable: 'Discount', title: 'Discount Percentage', value: 'discount' },
     { titleTable: 'Discount Amount', title: 'Discount Amount', value: 'discount_amount' },
     { titleTable: 'Net Amount', title: 'Net Amount', value: 'net_amount' },
     { titleTable: 'Service Duration', title: 'Service Duration', value: 'service_duration' },
@@ -87,6 +83,8 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
         service_duration: true,
         approval: true,
         net_amount: true,
+        max_discount_amount: true,
+        max_discount: true,
       })
     );
   }
@@ -269,6 +267,33 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
                             </Typography>
                           </TableCell>
                         )}
+
+                        {isShowColumn('max_discount') && (
+                          <TableCell
+                            width={'18.75rem'}
+                            style={{
+                              width: '12.5rem',
+                              padding: '.25em',
+                              outline: `0.0625rem solid rgb(231, 231, 231)`,
+                            }}
+                            textAlign={'center'}
+                          >
+                            <Typography sx={{ textAlign: 'center' }}> {row?.max_discount || '-'}</Typography>
+                          </TableCell>
+                        )}
+                        {isShowColumn('max_discount_amount') && (
+                          <TableCell
+                            width={'18.75rem'}
+                            style={{
+                              width: '12.5rem',
+                              padding: '.25em',
+                              outline: `0.0625rem solid rgb(231, 231, 231)`,
+                            }}
+                            textAlign={'center'}
+                          >
+                            <Typography sx={{ textAlign: 'center' }}> {row?.max_discount_amount || '-'}</Typography>
+                          </TableCell>
+                        )}
                         {isShowColumn('net_amount') && (
                           <TableCell
                             width={'18.75rem'}
@@ -312,6 +337,7 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
                           >
                             <Box sx={{ m: 'auto', pt: '.3rem' }}>
                               <CustomSwitch
+                                disabled
                                 value={row?.approval_status === 'Yes' ? true : false}
                                 onChange={() =>
                                   formik.setFieldValue(
@@ -334,7 +360,7 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
                         >
                           <Box sx={{ display: 'flex' }}>
                             <IconButton sx={{ m: 'auto' }} onClick={() => handleRemoveRow(index)}>
-                              <DeleteIcon />
+                              <RefreshIcon />
                             </IconButton>
                           </Box>
                         </TableCell>
@@ -345,135 +371,12 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
           </Table>
         </TableContainer>
       </Paper>
-      {insuranceActiveServicesList?.length !== 0 ? (
-        <>
-          {/* <MuiTable headlist={serviceTitles}>
-            {insuranceActiveServicesList?.map((item, index) => (
-              <TableRow key={item?.id}>
-                <TableCell>{item?.service_code}</TableCell>
-                <TableCell>
-                  <TableTextField
-                    value={item?.other_code}
-                    size="small"
-                    onChange={(e) => {
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'other_code',
-                          newValue: e.target.value,
-                          index,
-                        })
-                      );
-                    }}
-                  />
-                </TableCell>
-                <TableCell>{item?.service_description_english}</TableCell>
-                <TableCell>{item?.service_type}</TableCell>
-                <TableCell>{item?.classification}</TableCell>
-                <TableCell>
-                  <TableTextField
-                    size="small"
-                    value={item?.price}
-                    onChange={(e) => {
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'price',
-                          newValue: e.target.value,
-                          index,
-                        })
-                      );
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount_amount',
-                          newValue: (item?.discount / 100) * e.target.value,
-                          index,
-                        })
-                      );
-                    }}
-                  />
-                </TableCell>
-                <TableCell>
-                  <TableTextField
-                    size="small"
-                    value={item?.discount_amount}
-                    onChange={(e) => {
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount_amount',
-                          newValue: e.target.value,
-                          index,
-                        })
-                      );
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount',
-                          newValue: (e.target.value / item?.price) * 100,
-                          index,
-                        })
-                      );
-                    }}
-                  />
-                </TableCell>
-                <TableCell>
-                  <TableTextField
-                    size="small"
-                    value={item?.discount}
-                    onChange={(e) => {
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount',
-                          newValue: e.target.value,
-                          index,
-                        })
-                      );
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount_amount',
-                          newValue: (e.target.value / 100) * item?.price,
-                          index,
-                        })
-                      );
-                    }}
-                  />
-                </TableCell>
-                <TableCell
-                  sx={{
-                    color: (t) => (item?.approval ? t.palette.success.light : t.palette.error.main),
-                    fontWeight: 'bold',
-                  }}
-                >
-                  {item?.approval ? 'Yes' : 'No'}
-                </TableCell>
-                <TableCell align="center">
-                  <MuiIcon
-                    statusImage={
-                      <DeleteIcon
-                        onClick={() => {
-                          dispatch(
-                            HandleInsuranceActiveServicesList({
-                              check: 'delete',
-                              actionId: item?.id,
-                            })
-                          );
-                        }}
-                      />
-                    }
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </MuiTable> */}
-          {/* <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-            label={t("services_per_page")}
-            count={insuranceActiveServicesList?.length}
-          /> */}
-        </>
-      ) : (
-        <NoData value={t('active_insurance_services')} />
-      )}
+
+      {formik?.values?.rows &&
+        formik?.values?.rows?.length > 0 &&
+        formik?.values?.rows.filter(({ status }) => status !== 'Active').length === 0 && (
+          <NoData value={t('archive_insurance_services')} />
+        )}
 
       {open && (
         <CustomTableColumnsDialog
@@ -487,8 +390,14 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
         />
       )}
       {openDelete && (
-        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        <MuiModal
+          size="xs"
+          text2="Restore"
+          open={openDelete}
+          close={() => setOpenDelete(false)}
+          isdelete={setIsConfirm}
+        >
+          <Typography align="center">{t('Are you sure to reactive this servise ?')}</Typography>
         </MuiModal>
       )}
     </>

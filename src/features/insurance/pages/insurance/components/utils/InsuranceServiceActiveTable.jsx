@@ -55,11 +55,44 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
             discount_amount: item?.discount_amount?.toString(),
             net_amount: item?.net_amount?.toString(),
             status: item?.status,
+            max_discount: item?.max_discount,
+            max_discount_amount: item?.max_discount_amount,
           };
         });
       formik.setFieldValue('rows', rows);
     }
   }, [insuranceActiveServicesList]);
+
+  useEffect(() => {
+    // Add your useEffect logic here to listen for changes in the relevant fields of each row
+    formik.values.rows &&
+      formik.values.rows.length > 0 &&
+      formik.values.rows.forEach((row, index) => {
+        const price = parseFloat(row.price) || 0;
+        const discount = parseFloat(row.discount) || 0;
+        const maxDiscount = parseFloat(row.max_discount) || 0;
+        const discountAmount = parseFloat(row.discount_amount) || 0;
+        const maxDiscountAmount = parseFloat(row.max_discount_amount) || 0;
+
+        // Calculate net_amount based on the formula: price - discount_amount
+        const calculatedNetAmount = price - discountAmount;
+
+        // Check if discount is within the limits
+        if (discount > maxDiscount) {
+          // If discount is greater than max_discount, set it to max_discount
+          formik.setFieldValue(`rows[${index}].discount`, maxDiscount);
+        }
+
+        // Check if discount_amount is within the limits
+        if (discountAmount > maxDiscountAmount) {
+          // If discount_amount is greater than max_discount_amount, set it to max_discount_amount
+          formik.setFieldValue(`rows[${index}].discount_amount`, maxDiscountAmount);
+        }
+
+        // Update net_amount based on the modified values
+        formik.setFieldValue(`rows[${index}].net_amount`, calculatedNetAmount);
+      });
+  }, [formik.values.rows]);
 
   useEffect(() => {
     if (isConfirm) {
@@ -89,8 +122,10 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
     { titleTable: 'Service Type', title: 'Service Type', value: 'service_type' },
     { titleTable: 'Classification', title: 'Classification', value: 'classification' },
     { titleTable: 'Price', title: 'Price', value: 'price' },
-    { titleTable: 'Discount Price', title: 'Discount Percentage', value: 'discount' },
-    { titleTable: 'Discount Amount', title: 'Discount Amount', value: 'discount_amount' },
+    { titleTable: 'Discount', title: 'Discount Percentage', value: 'discount' },
+    { titleTable: 'Discount Amount', title: 'Discount Amont', value: 'discount_amount' },
+    { titleTable: 'Max Discount', title: 'Max Discount', value: 'max_discount' },
+    { titleTable: 'Max Discount Amount', title: 'Max Discount Amount', value: 'max_discount_amount' },
     { titleTable: 'Net Amount', title: 'Net Amount', value: 'net_amount' },
     { titleTable: 'Service Duration', title: 'Service Duration', value: 'service_duration' },
     { titleTable: 'Approval', title: 'Approval', value: 'approval' },
@@ -113,6 +148,8 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
         service_duration: true,
         approval: true,
         net_amount: true,
+        max_discount: true,
+        max_discount_amount: true,
       })
     );
   }
@@ -320,7 +357,6 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].price`}
                               sx={{
-                                direction: 'rtl',
                                 fieldset: {
                                   border: 'none',
                                 },
@@ -355,7 +391,6 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].discount`}
                               sx={{
-                                direction: 'rtl',
                                 fieldset: {
                                   border: 'none',
                                 },
@@ -392,7 +427,6 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].discount_amount`}
                               sx={{
-                                direction: 'rtl',
                                 fieldset: {
                                   border: 'none',
                                 },
@@ -401,7 +435,7 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                               fullWidth
                               size="small"
                               type="text"
-                              value={row?.discount_amount?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')}
+                              value={row?.discount_amount}
                               onChange={(e) => {
                                 e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                 formik.setFieldValue(`rows[${index}].discount_amount`, e.target.value);
@@ -411,6 +445,33 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                                 Boolean(formik.errors.rows?.[index]?.discount_amount)
                               }
                             />
+                          </TableCell>
+                        )}
+
+                        {isShowColumn('max_discount') && (
+                          <TableCell
+                            width={'18.75rem'}
+                            style={{
+                              width: '12.5rem',
+                              padding: '.25em',
+                              outline: `0.0625rem solid rgb(231, 231, 231)`,
+                            }}
+                            textAlign={'center'}
+                          >
+                            <Typography sx={{ textAlign: 'center' }}> {row?.max_discount || '-'}</Typography>
+                          </TableCell>
+                        )}
+                        {isShowColumn('max_discount_amount') && (
+                          <TableCell
+                            width={'18.75rem'}
+                            style={{
+                              width: '12.5rem',
+                              padding: '.25em',
+                              outline: `0.0625rem solid rgb(231, 231, 231)`,
+                            }}
+                            textAlign={'center'}
+                          >
+                            <Typography sx={{ textAlign: 'center' }}> {row?.max_discount_amount || '-'}</Typography>
                           </TableCell>
                         )}
                         {isShowColumn('net_amount') && (
@@ -424,9 +485,9 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             textAlign={'center'}
                           >
                             <Typography sx={{ textAlign: 'center' }}>
-                              {' '}
-                              {(row?.net_amount && row?.net_amount?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) ||
-                                '0'}
+                              {(row?.net_amount &&
+                                row?.net_amount?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) ||
+                                0}
                             </Typography>
                           </TableCell>
                         )}
@@ -447,7 +508,6 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].service_duration`}
                               sx={{
-                                direction: 'rtl',
                                 fieldset: {
                                   border: 'none',
                                 },
@@ -514,135 +574,12 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
           </Table>
         </TableContainer>
       </Paper>
-      {insuranceActiveServicesList?.length !== 0 ? (
-        <>
-          {/* <MuiTable headlist={serviceTitles}>
-            {insuranceActiveServicesList?.map((item, index) => (
-              <TableRow key={item?.id}>
-                <TableCell>{item?.service_code}</TableCell>
-                <TableCell>
-                  <TableTextField
-                    value={item?.other_code}
-                    size="small"
-                    onChange={(e) => {
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'other_code',
-                          newValue: e.target.value,
-                          index,
-                        })
-                      );
-                    }}
-                  />
-                </TableCell>
-                <TableCell>{item?.service_description_english}</TableCell>
-                <TableCell>{item?.service_type}</TableCell>
-                <TableCell>{item?.classification}</TableCell>
-                <TableCell>
-                  <TableTextField
-                    size="small"
-                    value={item?.price}
-                    onChange={(e) => {
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'price',
-                          newValue: e.target.value,
-                          index,
-                        })
-                      );
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount_amount',
-                          newValue: (item?.discount / 100) * e.target.value,
-                          index,
-                        })
-                      );
-                    }}
-                  />
-                </TableCell>
-                <TableCell>
-                  <TableTextField
-                    size="small"
-                    value={item?.discount_amount}
-                    onChange={(e) => {
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount_amount',
-                          newValue: e.target.value,
-                          index,
-                        })
-                      );
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount',
-                          newValue: (e.target.value / item?.price) * 100,
-                          index,
-                        })
-                      );
-                    }}
-                  />
-                </TableCell>
-                <TableCell>
-                  <TableTextField
-                    size="small"
-                    value={item?.discount}
-                    onChange={(e) => {
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount',
-                          newValue: e.target.value,
-                          index,
-                        })
-                      );
-                      dispatch(
-                        HandleInsuranceActiveServicesList({
-                          check: 'discount_amount',
-                          newValue: (e.target.value / 100) * item?.price,
-                          index,
-                        })
-                      );
-                    }}
-                  />
-                </TableCell>
-                <TableCell
-                  sx={{
-                    color: (t) => (item?.approval ? t.palette.success.light : t.palette.error.main),
-                    fontWeight: 'bold',
-                  }}
-                >
-                  {item?.approval ? 'Yes' : 'No'}
-                </TableCell>
-                <TableCell align="center">
-                  <MuiIcon
-                    statusImage={
-                      <DeleteIcon
-                        onClick={() => {
-                          dispatch(
-                            HandleInsuranceActiveServicesList({
-                              check: 'delete',
-                              actionId: item?.id,
-                            })
-                          );
-                        }}
-                      />
-                    }
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </MuiTable> */}
-          {/* <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-            label={t("services_per_page")}
-            count={insuranceActiveServicesList?.length}
-          /> */}
-        </>
-      ) : (
-        <NoData value={t('active_insurance_services')} />
-      )}
+
+      {formik?.values?.rows &&
+        formik?.values?.rows?.length > 0 &&
+        formik?.values?.rows.filter(({ status }) => status === 'Active').length === 0 && (
+          <NoData value={t('active_insurance_services')} />
+        )}
 
       {open && (
         <CustomTableColumnsDialog

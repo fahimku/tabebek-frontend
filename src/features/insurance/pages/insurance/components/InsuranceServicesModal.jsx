@@ -17,6 +17,7 @@ import CustomTableColumnsDialog, { useForceUpdate } from 'src/components/ui/Cust
 import SettingsIcon from '@mui/icons-material/Settings';
 
 const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable }) => {
+  const [forceUpdate, setForceUpdate] = useState(1);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [hideShowOpen, setHideShowOpen] = useState(false);
@@ -26,7 +27,6 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   const [serviceClassificationList, setServiceClassificationList] = useState([]);
 
   const dispatch = useDispatch();
-  const forceUpdate = useForceUpdate();
   const { serviceSubClassificationList } = useSelector(
     (state) => state.ServiceSlice //sharedServiceTableList
   );
@@ -50,14 +50,6 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
       handleFilter(values);
     },
   });
-
-  const resetFilters = () => {
-    formik.setValues({
-      search: '',
-      classification_id: null,
-      sub_classification_id: null,
-    });
-  };
 
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
@@ -88,38 +80,67 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
     });
     dispatch(BUServiceClassification());
   }, [page1, rowsPerPage1]);
+
   const columns = [
     {
       title: 'Code',
       hideShowValue: 'code',
+      value: 'code',
     },
     {
       title: 'Nphies Code',
       hideShowValue: 'nphies_code',
+      value: 'nphies_code',
     },
     {
       title: 'Description',
       hideShowValue: 'description',
+      value: 'description',
     },
     {
       title: 'Service Type',
       hideShowValue: 'service_type',
+      value: 'service_type',
     },
     {
       title: 'Classification',
       hideShowValue: 'classification',
+      value: 'classification',
     },
     {
       title: 'Sub Classification',
       hideShowValue: 'sub_classification',
+      value: 'sub_classification',
     },
     {
       title: 'Price',
       hideShowValue: 'price',
+      value: 'price',
+    },
+    {
+      title: 'Service Type',
+      hideShowValue: 'service_type',
+      value: 'service_type',
+    },
+    {
+      title: 'Service Duration',
+      hideShowValue: 'service_duration',
+      value: 'service_duration',
+    },
+    {
+      title: 'Max Discount',
+      hideShowValue: 'max_discount',
+      value: 'max_discount',
+    },
+    {
+      title: 'Max Discount Amount',
+      hideShowValue: 'max_discount_amount',
+      value: 'max_discount_amount',
     },
     {
       title: 'Net amount',
       hideShowValue: 'net_amount',
+      value: 'net_amount',
     },
   ];
 
@@ -134,52 +155,67 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   }
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('ProductArchivedTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('insuranceServiceAssignTable'));
     return obj[val];
   };
-  console.log('-->', isShowColumn('code'));
+
   const tableColumns = [
     {
       name: 'Code',
       hideShowValue: 'code',
       sortable: false,
-      omit: isShowColumn('code'),
+      omit: !isShowColumn('code'),
       cell: (row) => row?.code || '-',
+      width: 20,
     },
     {
       name: 'Nphies Code',
       hideShowValue: 'nphies_code',
       sortable: false,
-      omit: isShowColumn('nphies_code'),
+      omit: !isShowColumn('nphies_code'),
       cell: (row) => row?.nphies_code || '-',
     },
     {
       name: 'Description',
       hideShowValue: 'description',
       sortable: false,
-      omit: isShowColumn('description'),
+      omit: !isShowColumn('description'),
       cell: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
       name: 'Classification',
       hideShowValue: 'classification',
       sortable: false,
-      omit: isShowColumn('classification'),
+      omit: !isShowColumn('classification'),
       cell: (row) => (row?.classification_information && row?.classification_information?.name) || '-',
     },
     {
       name: 'sub Classification',
       hideShowValue: 'sub_classification',
       sortable: false,
-      omit: isShowColumn('sub_classification'),
+      omit: !isShowColumn('sub_classification'),
       cell: (row) => (row?.sub_classification_information && row?.sub_classification_information?.name) || '-',
     },
     {
       name: 'Price',
       hideShowValue: 'price',
       sortable: false,
-      omit: isShowColumn('price'),
+      omit: !isShowColumn('price'),
       cell: (row) => (row?.price && row?.price?.toString()?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) || '-',
+    },
+    {
+      name: 'Max Discount',
+      hideShowValue: 'max_discount',
+      sortable: false,
+      omit: !isShowColumn('max_discount'),
+      cell: (row) => row?.max_discount || '0',
+    },
+    {
+      name: 'Max Discount Amount',
+      hideShowValue: 'max_discount_amount',
+      sortable: false,
+      omit: !isShowColumn('max_discount_amount'),
+      cell: (row) => row?.max_discount_amount || '0',
     },
     {
       name: 'Net amount',
@@ -188,6 +224,20 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
       omit: !isShowColumn('net_amount'),
       cell: (row) =>
         (row?.net_amount && row?.net_amount?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) || '-',
+    },
+    {
+      name: 'Service Type',
+      hideShowValue: 'service_type',
+      sortable: false,
+      omit: !isShowColumn('service_type'),
+      cell: (row) => row?.service_type || '-',
+    },
+    {
+      name: 'Service Duration',
+      hideShowValue: 'service_duration',
+      sortable: false,
+      omit: !isShowColumn('service_duration'),
+      cell: (row) => row?.service_duration || '-',
     },
     {
       name: (
@@ -229,7 +279,9 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
 
       const matchSubClassification =
         filters?.sub_classification_id === null ||
-        item?.sub_classification_id === filters?.sub_classification_id?.toString();
+        (filters?.classification_id === null
+          ? true // If classification is null, consider all sub-classifications
+          : item?.sub_classification_id === filters?.sub_classification_id?.toString());
 
       const matchSearch =
         filters.search === '' ||
@@ -245,6 +297,12 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
     setDisplayedData(filteredList);
   }, [formik.values, originalData]);
 
+  useEffect(() => {
+    if (formik?.values?.classification_id === null) {
+      formik.setFieldValue('sub_classification_id', null);
+    }
+  }, [formik?.values?.classification_id]);
+
   const handleAddFields = (data = []) => {
     const rowsToAdd = [];
 
@@ -255,6 +313,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
       if (existingRow) {
         toast.warning(`Selected rows with Code :- ${item.code} already exist.`);
       } else {
+        console.log('item', item, item?.approval_status);
         const newRow = {
           id: item?.id,
           code: item.code,
@@ -268,10 +327,12 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           price: item?.price,
           discount: item?.discount,
           service_duration: item?.service_duration,
-          approval_status: item?.approval_status,
+          approval_status: 'No',
           discount_amount: item?.discount_amount?.toString(),
           net_amount: item?.net_amount?.toString(),
-          status: item?.status,
+          status: 'Active',
+          max_discount: item?.max_discount,
+          max_discount_amount: item?.max_discount_amount,
         };
         rowsToAdd.push(newRow);
       }
@@ -363,7 +424,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           }
           paginationComponent={CustomTablePagination}
           pagination
-          columns={tableColumns}
+          columns={forceUpdate > 0 && tableColumns}
           data={displayedData}
           direction="auto"
           responsive
@@ -385,7 +446,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
             setOpen: setHideShowOpen,
             open: hideShowOpen,
             localStorageTblName: 'insuranceServiceAssignTable',
-            handleColumn: () => forceUpdate(),
+            handleColumn: () => setForceUpdate(forceUpdate + 1),
           }}
         />
       )}
