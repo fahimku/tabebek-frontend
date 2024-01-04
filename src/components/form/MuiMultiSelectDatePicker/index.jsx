@@ -11,7 +11,7 @@ import { toast } from 'react-toastify';
 import EditCalendarIcon from '@mui/icons-material/EditCalendar';
 import CloseIcon from '@mui/icons-material/Close';
 import MuiDialog from '../MuiDialog';
-import './style.css';
+// import './style.css';
 
 const Calendar = ({ value, setValue, min, max, specialDates, anchorEl, setAnchorEl }) => {
   const handleClick = (day) => {

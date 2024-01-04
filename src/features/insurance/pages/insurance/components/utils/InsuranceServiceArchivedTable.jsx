@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
 import { t } from 'i18next';
-import { useSelector } from 'react-redux';
 import {
   Table,
   TableBody,
@@ -29,7 +28,6 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
   const [open, setOpen] = useState(false);
 
   const forceUpdate = useForceUpdate();
-  const { insuranceActiveServicesList } = useSelector((state) => state.InsuranceSlice);
 
   useEffect(() => {
     if (isConfirm) {
@@ -306,7 +304,8 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
                           >
                             <Typography sx={{ textAlign: 'center' }}>
                               {' '}
-                              {(row?.net_amount && row?.net_amount?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) ||
+                              {(row?.net_amount &&
+                                row?.net_amount?.toString()?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) ||
                                 '0'}
                             </Typography>
                           </TableCell>
@@ -329,24 +328,21 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
                             width={'6.25rem'}
                             style={{
                               width: '6.25rem',
-                              padding: '.25em',
+
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
-                              display: 'flex',
                             }}
                             textAlign={'center'}
                           >
-                            <Box sx={{ m: 'auto', pt: '.3rem' }}>
-                              <CustomSwitch
-                                disabled
-                                value={row?.approval_status === 'Yes' ? true : false}
-                                onChange={() =>
-                                  formik.setFieldValue(
-                                    `rows[${index}].approval_status`,
-                                    row?.approval_status === 'Yes' ? 'No' : 'Yes'
-                                  )
-                                }
-                              />
-                            </Box>
+                            <CustomSwitch
+                              disabled
+                              value={row?.approval_status === 'Yes' ? true : false}
+                              onChange={() =>
+                                formik.setFieldValue(
+                                  `rows[${index}].approval_status`,
+                                  row?.approval_status === 'Yes' ? 'No' : 'Yes'
+                                )
+                              }
+                            />
                           </TableCell>
                         )}
                         {/* Continue adding cells for the remaining fields */}
