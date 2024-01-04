@@ -13,6 +13,7 @@ import MuiToggle from '../../../../../components/ui/MuiToggle';
 import InsuranceServicesModal from './InsuranceServicesModal';
 import {
   AddUpdateInsuranceServices,
+  AssignInsuranceCreditorServices,
   ExportInsuranceCreditorServices,
   GetInsuranceActiveServices,
   GetInsuranceArchivedServices,
@@ -66,31 +67,13 @@ const InsuranceServices = () => {
   // };
 
   const handleInsuranceAddSerices = () => {
-    const body = {
-      insurance_credit_id: id || viewSingleInsuranceCompany?.id,
-      services: insuranceActiveServicesList,
-      archived_services: insuranceArchivedServicesList,
-    };
-    dispatch(AddUpdateInsuranceServices(body));
+    // const body = {
+    //   insurance_credit_id: id || viewSingleInsuranceCompany?.id,
+    //   services: insuranceActiveServicesList,
+    //   archived_services: insuranceArchivedServicesList,
+    // };
+    // dispatch(InsuranceServiceActiveTable(formik.values));
   };
-
-  useEffect(() => {
-
-  }, []);
-  // {
-  //   code: '',
-  //   nafis_code: '',
-  //   other_code: '', // Default code to show
-  //   english_description: '', // Editable
-  //   arabic_description: '', // Editable
-  //   type: '', // Service type
-  //   classification_id: '', // Classification
-  //   price: '', // Editable
-  //   discount_percentage: '', // Editable, depends on maxDiscount          discountAmount: '', // Editable
-  //   service_duration: '', // Editable, in time format
-  //   discount_amount: '',
-  //   approval_status: 'No', // Custom switch, yes/no option
-  // }
 
   const formik = useFormik({
     initialValues: {
@@ -104,19 +87,34 @@ const InsuranceServices = () => {
           other_code: Yup.string().required('Other Code is required'),
           english_description: Yup.string().required('Description (English) is required'),
           arabic_description: Yup.string().required('Arabic Description is required'),
-          type: Yup.string().required('Service Type is required'),
-          classification_id: Yup.string().required('Classification is required'),
+          // service_type: Yup.string().required('Service Type is required ji'),
+          service_type: Yup.string(),
+          classification_id: Yup.object().required('Classification is required'),
           price: Yup.number().required('Price is required'),
-          discount_percentage: Yup.number().required('Discount Percentage is required'),
-          discount_amount: Yup.number().required('Discount Amount is required'),
+          discount: Yup.number()
+            .required('Discount Percentage is required')
+            .test('maxDiscount', 'Discount cannot be greater than Max Discount', function (value) {
+              const maxDiscount = Number(this.parent.max_discount.toString()) || 0; // Accessing max_discount from the parent object
+              return value <= maxDiscount;
+            }),
+
+          discount_amount: Yup.number()
+            .required('Discount Amount is required')
+            .test('maxDiscountAmount', 'Discount Amount cannot be greater than Max Discount Amount', function (value) {
+              const maxDiscountAmount = Number(this.parent.max_discount_amount.toString()) || 0; // Accessing max_discount_amount from the parent object
+              return value <= maxDiscountAmount;
+            }),
           service_duration: Yup.string().required('Service Duration is required'),
-          approval_status: Yup.string().required('Service Duration is required'),
+          net_amount: Yup.string().required('Net Amount is required'),
+          approval_status: Yup.string().required('Approval Status  is required'),
+          status: Yup.string().required('status is required'),
+          max_discount: Yup.string().required('max_discount is required'),
+          max_discount_amount: Yup.string().required('max_discount_amount is required'),
         })
       ),
     }),
     onSubmit: (values) => {
-      // Your form submission logic here
-      console.log(values);
+      dispatch(AssignInsuranceCreditorServices({ insurance_credit_id: id, services: values.rows }));
     },
   });
 
@@ -126,12 +124,15 @@ const InsuranceServices = () => {
         <HeadTitle>{t('')}</HeadTitle>
         <Wrapper>
           <MuiSubmitBtn text={t('select_services')} onClick={() => setOpenselectService(true)} />
-          <MuiIcon statusImage={<MoreIcon onClick={(e) => setInsuranceMenu(e.currentTarget)} />} />
 
-          <DropDown control={insuranceMenu} setcontrol={setInsuranceMenu}>
+          {/* for the time we comment this more button icon for future use */}
+          {/* <MuiIcon statusImage={<MoreIcon onClick={(e) => setInsuranceMenu(e.currentTarget)} />} /> */}
+
+          {/* <DropDown control={insuranceMenu} setcontrol={setInsuranceMenu}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
             <MenuItem onClick={() => dispatch(ExportInsuranceCreditorServices(id))}>export</MenuItem>
-          </DropDown>
+          </DropDown> */}
+          {/* for the time we comment this more button icon for future use */}
         </Wrapper>
       </TitleWrapper>
       {/* <Grid
@@ -173,28 +174,39 @@ const InsuranceServices = () => {
         <MuiToggle>
           <ToggleButton value="active" onClick={() => setInsuranceType('Active')}>
             {t('active')}
-            <sub>{`(${insuranceActiveServicesList?.length})`}</sub>
+            <sub>{`(${
+              formik?.values?.rows && formik?.values?.rows?.length > 0
+                ? formik?.values?.rows.filter((v) => v.status === 'Active').length
+                : 0
+            })`}</sub>
           </ToggleButton>
           <ToggleButton value="archived" onClick={() => setInsuranceType('Archived')}>
             {t('archived')}
-            <sub>{`(${insuranceArchivedServicesList?.length})`}</sub>
+            <sub>{`(${
+              formik?.values?.rows && formik?.values?.rows?.length > 0
+                ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
+                : 0
+            })`}</sub>
           </ToggleButton>
         </MuiToggle>
         {insuranceType === 'Active' ? (
           <InsuranceServiceActiveTable type={insuranceType} formik={formik} />
         ) : (
-          <InsuranceServiceArchivedTable type={insuranceType} />
+          <InsuranceServiceArchivedTable type={insuranceType} formik={formik} />
         )}
       </Box>
       <Box textAlign="right">
-        <MuiSubmitBtn onClick={() => handleInsuranceAddSerices()} text={t('save')} />
+        <MuiSubmitBtn onClick={() => formik.handleSubmit()} text={t('save')} />
       </Box>
-      <InsuranceServicesModal
-        type="service"
-        title="select services"
-        open={openselectService}
-        close={() => setOpenselectService(false)}
-      />
+      {openselectService && (
+        <InsuranceServicesModal
+          type="service"
+          title="select services"
+          open={openselectService}
+          close={() => setOpenselectService(false)}
+          formik={formik}
+        />
+      )}
       <ImportModal
         open={show1}
         close={() => setShow1(false)}

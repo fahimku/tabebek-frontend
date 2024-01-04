@@ -1,8 +1,8 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { toast } from "react-toastify";
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
 
 const InsuranceSlice = createSlice({
-  name: "insurance",
+  name: 'insurance',
   initialState: {
     insuranceCompaniesList: [],
     searchCustomerList: [],
@@ -26,7 +26,7 @@ const InsuranceSlice = createSlice({
     },
     HandleInsuranceActiveServicesList: (state, { payload }) => {
       let active = [...state.insuranceActiveServicesList];
-      if (payload.check === "add") {
+      if (payload.check === 'add') {
         const index = active.findIndex((item) => item.id === payload.item.id);
         if (index === -1) {
           active.push(payload.item);
@@ -34,20 +34,18 @@ const InsuranceSlice = createSlice({
           active[index].quantity++;
         }
         state.insuranceActiveServicesList = active;
-      } else if (payload.check === "other_code") {
+      } else if (payload.check === 'other_code') {
         active[payload.index].other_code = payload.newValue;
-      } else if (payload.check === "price") {
+      } else if (payload.check === 'price') {
         active[payload.index].price = payload.newValue;
-      } else if (payload.check === "discount") {
+      } else if (payload.check === 'discount') {
         active[payload.index].discount = payload.newValue;
-      } else if (payload.check === "total") {
+      } else if (payload.check === 'total') {
         active[payload.index].net_amount = payload.newValue;
-      } else if (payload.check === "discount_amount") {
+      } else if (payload.check === 'discount_amount') {
         active[payload.index].discount_amount = payload.newValue;
-      } else if (payload.check === "delete") {
-        let filteredList = active?.filter(
-          (item) => item.id !== payload.actionId
-        );
+      } else if (payload.check === 'delete') {
+        let filteredList = active?.filter((item) => item.id !== payload.actionId);
         active?.map((item) => {
           if (item.id === payload.actionId) {
             state.insuranceArchivedServicesList.push(item);
@@ -57,134 +55,95 @@ const InsuranceSlice = createSlice({
       }
     },
     HandleInsuranceArchivedServicesList: (state, { payload }) => {
-      if (payload.check === "restore") {
-        state.insuranceActiveServicesList = [
-          ...state.insuranceActiveServicesList,
-          payload.selectedItem,
-        ];
-        let newArchived = state.insuranceArchivedServicesList.filter(
-          (item) => item.id !== payload.selectedItem.id
-        );
+      if (payload.check === 'restore') {
+        state.insuranceActiveServicesList = [...state.insuranceActiveServicesList, payload.selectedItem];
+        let newArchived = state.insuranceArchivedServicesList.filter((item) => item.id !== payload.selectedItem.id);
         state.insuranceArchivedServicesList = newArchived;
       }
     },
   },
   extraReducers: {
-    ["insurance/GetInsuranceCompanies/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/AssignInsuranceCreditorServices/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['insurance/GetInsuranceCompanies/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.insuranceCompaniesList = data;
       }
     },
-    ["insurance/GetSearchCustomer/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/GetSearchCustomer/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.searchCustomerList = data?.data;
       }
     },
-    ["insurance/GetTpa/fulfilled"]: (state, { payload: { data, status } }) => {
+    ['insurance/GetTpa/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.tpaList = data?.data;
       }
     },
-    ["insurance/AddInsuranceCompany/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/AddInsuranceCompany/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.viewSingleInsuranceCompany = data;
         toast.success(data?.message);
       }
     },
-    ["insurance/UpdateInsuranceCompany/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/UpdateInsuranceCompany/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
     },
-    ["insurance/DeleteInsuranceCompany/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/DeleteInsuranceCompany/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
     },
-    ["insurance/RestoreInsuranceCompany/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/RestoreInsuranceCompany/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.businessUnitList = data;
       }
     },
-    ["insurance/GetBUPaymentTerms/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/GetBUPaymentTerms/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.buPaymentTermsList = data?.data;
       }
     },
-    ["insurance/ViewInsuranceCompany/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/ViewInsuranceCompany/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.viewSingleInsuranceCompany = data;
       }
     },
     // insurance classe slice
 
-    ["insurance/GetInsuranceClasses/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/GetInsuranceClasses/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.insuranceClassesList = data;
       }
     },
-    ["insurance/AddInsuranceClasses/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/AddInsuranceClasses/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["insurance/UpdateInsuranceClasses/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/UpdateInsuranceClasses/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["insurance/DeleteInsuranceClasses/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/DeleteInsuranceClasses/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["insurance/ViewSingleInsuranceClasses/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/ViewSingleInsuranceClasses/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.viewSingleInsuranceClass = data;
       }
     },
     // insurance company services slices
 
-    ["insurance/GetInsuranceActiveServices/fulfilled"]: (
+    ['insurance/GetInsuranceActiveServices/fulfilled']: (
       state,
       {
         payload: {
@@ -197,7 +156,7 @@ const InsuranceSlice = createSlice({
         state.insuranceActiveServicesList = data;
       }
     },
-    ["insurance/GetInsuranceArchivedServices/fulfilled"]: (
+    ['insurance/GetInsuranceArchivedServices/fulfilled']: (
       state,
       {
         payload: {
@@ -210,18 +169,12 @@ const InsuranceSlice = createSlice({
         state.insuranceArchivedServicesList = data;
       }
     },
-    ["insurance/AddUpdateInsuranceServices/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/AddUpdateInsuranceServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["insurance/InsuranceDashboardApi/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['insurance/InsuranceDashboardApi/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.insuranceDashboardObj = data?.data;
       }

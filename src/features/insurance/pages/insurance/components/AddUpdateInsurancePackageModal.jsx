@@ -1,9 +1,7 @@
+import { useNavigate, useParams } from 'react-router-dom';
+import { toast } from 'react-toastify';
 import React, { useEffect, useState } from 'react';
-import Dialog from '@mui/material/Dialog';
-import DialogContent from '@mui/material/DialogContent';
-import DialogTitle from '@mui/material/DialogTitle';
-import ClearIcon from '@mui/icons-material/Clear';
-import { Grid, IconButton, MenuItem, TableCell, TableRow, TextField, Typography } from '@mui/material';
+import { Grid, MenuItem, TableCell, TableRow, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiTextField from '../../../../../components/form/MuiTextField';
@@ -19,7 +17,6 @@ import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import NoData from '../../../../../components/ui/NoData';
 import MuiTable from '../../../../../components/ui/MuiTable';
 import { handlePackageSingleServices } from '../../../../Inventory/pages/packages/config/PackagesSlice';
-import { useNavigate, useParams } from 'react-router-dom';
 import {
   AddPackages,
   UpdatePackages,
@@ -28,7 +25,6 @@ import {
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { toast } from 'react-toastify';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
 import InsuranceServicesModal from './InsuranceServicesModal';
 import MuiModal from '../../../../../components/ui/MuiModal';

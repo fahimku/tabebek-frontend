@@ -16,6 +16,18 @@ export const GetInsuranceCompanies = createAsyncThunk('insurance/GetInsuranceCom
   return result;
 });
 
+export const GetClassificationList = createAsyncThunk('insurance/GetClassificationList', async (id) => {
+  let result = await apiInstance
+    .get(`get-classification/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
 export const GetSearchCustomer = createAsyncThunk('insurance/GetSearchCustomer', async () => {
   let result = await apiInstance
     .get(`search-customer`)
@@ -185,6 +197,17 @@ export const GetInsuranceActiveServices = createAsyncThunk('insurance/GetInsuran
   return result;
 });
 
+export const AssignInsuranceCreditorServices = createAsyncThunk(
+  'insurance/AssignInsuranceCreditorServices',
+  async (body) => {
+    let result = await apiInstance
+      .post(`assign-insurance-creditor-services`, body)
+      .then((response) => response)
+      .catch((error) => error.response);
+
+    return result;
+  }
+);
 export const GetInsuranceArchivedServices = createAsyncThunk('insurance/GetInsuranceArchivedServices', async (body) => {
   let result = await apiInstance
     .post(`get-insuarnce-company-services`, body)
