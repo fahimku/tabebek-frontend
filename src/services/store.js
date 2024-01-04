@@ -17,6 +17,7 @@ import InsuranceSlice from '../features/insurance/pages/insurance/config/Insuran
 import PolicySlice from '../features/insurance/pages/policies/config/PolicySlice';
 import PatientSlice from '../features/patients/config/PatientSlice';
 import AppointmentSlice from '../features/schedules/pages/appointments/config/AppointmentSlice';
+import ApptCalendarSlice from 'src/features/schedules/pages/appointments/appointment-calendar/config/ApptCalendarSlice';
 import BillingSlice from '../features/billing/config/BillingSlice';
 import ServiceOrderSlice from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
 import InvoiceSlice from 'src/features/billing-new/invoices/config/InvoiceSlice';
@@ -46,7 +47,7 @@ import InventoryUnitTypesSlice from 'src/features/Inventory/pages/unite-type/con
 import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs/ProductCategorySlice';
 import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/components/utils/blocks/break-time-modal/config/DocBreakTimeSlice';
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
-import SpecialitySlice from 'src/features/Specialities/config/SpecialitiesSlice';
+import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -63,6 +64,7 @@ const reducers = combineReducers({
   PolicySlice,
   PatientSlice,
   AppointmentSlice,
+  ApptCalendarSlice,
   BillingSlice,
   ServiceOrderSlice,
   BulkAppointmentSlice,
@@ -91,7 +93,7 @@ const reducers = combineReducers({
   InventoryUnitTypesSlice,
   InventoryProductsSlice,
   DocBreakTimeSlice,
-  SpecialitySlice,
+  SpecialitiesSlice,
   ClassificationSlice,
 });
 

@@ -109,8 +109,8 @@ const SearchApptTable = ({
       >
         <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
           <MenuItem value="">Choose</MenuItem>
-          {statusArr.map((option) => (
-            <MenuItem key={option.title} value={option.title}>
+          {statusArr.map((option, index) => (
+            <MenuItem key={`${option.title}_${index}`} value={option.title}>
               {option.title}
             </MenuItem>
           ))}
@@ -118,7 +118,7 @@ const SearchApptTable = ({
       </Box>
     );
   }, [status, tableData, selectedRows]);
-console.log(totalRows)
+
   return (
     <>
       <DataTable

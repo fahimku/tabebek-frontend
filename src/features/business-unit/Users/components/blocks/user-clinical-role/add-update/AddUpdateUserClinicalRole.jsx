@@ -187,8 +187,10 @@ const AddUpdateUserClinicalRole = () => {
     selectedRoleServices?.map((item) => {
       var newArr1 = [];
       var newArr2 = [];
+      var classificationId = null;
       selectedUserSpecialities?.map((i) => {
-        if (i?.classification?.id === item?.classification_id) {
+        if (i?.classification?.parent_classifiction_id === item?.classification_id) {
+          classificationId = i?.classification?.id;
           newArr1.push(i?.id);
           i?.sub_specialities?.map((subi) => {
             if (selectedUserSubSpecialities.indexOf(subi) > -1) {
@@ -197,13 +199,10 @@ const AddUpdateUserClinicalRole = () => {
           });
         }
       });
-
       serviceArr.push({
-        id: singleClinicalRole?.id ? item?.id : '', // empty on add
-        // id: singleClinicalRole?.id && item?.service_id ? item?.id : '', // empty on add
-        // service_id: singleClinicalRole?.id && item?.service_id ? item?.service_id : item?.id, // service id
-        service_id: item?.service_id, // service id
-        classification_id: item?.classification_id,
+        id: item?.id || item?.service_id, // empty on add
+        classification_id: classificationId,
+        parent_classification_id: item?.classification_id,
         sub_classification_id: item?.sub_classification_id,
         speciality_id: newArr1?.toString(),
         sub_speciality_id: newArr2?.toString(),
@@ -218,8 +217,11 @@ const AddUpdateUserClinicalRole = () => {
     selectedRolePackages?.map((item) => {
       var newArr1 = [];
       var newArr2 = [];
+      var classificationId = null;
+      var pClassificationId = item?.classification_id;
       selectedUserSpecialities?.map((i) => {
-        if (i?.classification?.id === item?.classification_id) {
+        if (i?.classification?.parent_classifiction_id === item?.classification_id) {
+          classificationId = i?.classification?.id;
           newArr1.push(i?.id);
           i?.sub_specialities?.map((subi) => {
             if (selectedUserSubSpecialities.indexOf(subi) > -1) {
@@ -233,7 +235,9 @@ const AddUpdateUserClinicalRole = () => {
       item?.services?.map((item) => {
         newArr.push({
           id: item?.id,
-          service_id: item?.service_id,
+          service_id: item?.service_information?.id,
+          classification_id: classificationId,
+          parent_classification_id: pClassificationId,
           price: item?.price,
           quantity: item?.quantity,
           discount: item?.discount,
@@ -245,9 +249,9 @@ const AddUpdateUserClinicalRole = () => {
       });
 
       packageArr.push({
-        id: singleClinicalRole?.id && item?.package_id ? item?.id : '', // empty on add
-        package_id: singleClinicalRole?.id && item?.package_id ? item?.package_id : item?.id,
-        classification_id: item?.classification_id,
+        id: singleClinicalRole?.id && item?.package_id ? item?.package_id : item?.id, // empty on add
+        classification_id: classificationId,
+        parent_classification_id: pClassificationId,
         sub_classification_id: item?.sub_classification_id,
         speciality_id: newArr1?.toString(),
         sub_speciality_id: newArr2?.toString(),
@@ -281,16 +285,24 @@ const AddUpdateUserClinicalRole = () => {
         package_permission: packageArr,
       },
     };
-    // console.log(body);
+    console.log({ body, selectedRolePackages, selectedUserSpecialities, selectedRoleServices });
 
     if (singleClinicalRole?.id) {
-      dispatch(UpdateUserClinicalRole(body)).then(() => {
-        handleReset();
-      });
+      dispatch(UpdateUserClinicalRole(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            handleReset();
+          }
+        });
     } else {
-      dispatch(AddUserClinicalRole(body.clinicObj)).then(() => {
-        handleReset();
-      });
+      dispatch(AddUserClinicalRole(body.clinicObj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            handleReset();
+          }
+        });
     }
   };
 

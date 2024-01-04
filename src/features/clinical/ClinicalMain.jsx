@@ -130,6 +130,8 @@ const ClinicalMain = () => {
   const handleSearch = React.useCallback(
     debounceFunc((value) => {
       body.search = value;
+      body.start_date = getDateFormate(watch('start_date'));
+      body.end_date = getDateFormate(watch('end_date'));
       return dispatch(GetAptClinic(body));
     }, 1000),
     []

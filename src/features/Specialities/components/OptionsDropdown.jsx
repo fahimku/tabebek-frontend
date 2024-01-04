@@ -15,7 +15,7 @@ const optionsDropdown = () => {
   const [failedData, setFailedData] = useState({ disabled: true, data: [] });
 
   const dispatch = useDispatch();
-  const { specialitiesList } = useSelector((s) => s.SpecialitySlice);
+  const { specialitiesList } = useSelector((s) => s.SpecialitiesSlice);
 
   return (
     <>
@@ -32,7 +32,7 @@ const optionsDropdown = () => {
             const flattenedArray =
               specialitiesList &&
               specialitiesList.length > 0 &&
-              specialitiesList.reduce((result, item) => {
+              specialitiesList?.reduce((result, item) => {
                 // Add speciality to the result array
                 result.push([
                   item.code,
@@ -114,11 +114,7 @@ const optionsDropdown = () => {
                   setSuccessData(() => {
                     return {
                       disabled: false,
-                      data: data?.success_data?.map(({ name, other_name, message }) => [
-                        name,
-                        other_name,
-                        message,
-                      ]),
+                      data: data?.success_data?.map(({ name, other_name, message }) => [name, other_name, message]),
                     };
                   });
                   dispatch(GetSpecialities());
@@ -127,11 +123,7 @@ const optionsDropdown = () => {
                   setFailedData(() => {
                     return {
                       disabled: false,
-                      data: data?.error_data?.map(({ name, other_name, message }) => [
-                        name,
-                        other_name,
-                        message,
-                      ]),
+                      data: data?.error_data?.map(({ name, other_name, message }) => [name, other_name, message]),
                     };
                   });
                 }

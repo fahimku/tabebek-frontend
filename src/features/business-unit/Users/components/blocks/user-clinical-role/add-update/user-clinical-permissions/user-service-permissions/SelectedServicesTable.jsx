@@ -14,6 +14,7 @@ import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
 import MuiSelect from 'src/components/form/MuiSelect';
+import i18n from 'src/i18n/i18n';
 
 const SelectedServicesTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -91,17 +92,14 @@ const SelectedServicesTable = ({ tableData }) => {
       sortable: false,
       omit: false,
       width: '10%',
-      selector: (row) => (row?.service_code ? row?.service_code : row?.service_information?.service_code || '-'),
+      selector: (row) => row?.code || '-',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
       width: '10%',
-      selector: (row) =>
-        row?.service_description_english
-          ? row?.service_description_english
-          : row?.service_information?.service_description_english || '-',
+      selector: (row) => (i18n.dir() === 'rtl' ? row?.arabic_description : row?.english_description || '-'),
     },
     {
       name: 'Classification',
@@ -133,14 +131,14 @@ const SelectedServicesTable = ({ tableData }) => {
       selector: (row) => row?.price || 0,
     },
     {
-      name: 'Max. Discount(%)',
+      name: 'Max. Disc.(%)',
       sortable: false,
       omit: false,
       width: '10%',
       selector: (row) => row?.max_discount || row?.service_information?.max_discount || 0,
     },
     {
-      name: 'Discount(%)',
+      name: 'Disc.(%)',
       sortable: false,
       omit: false,
       width: '10%',
@@ -155,7 +153,7 @@ const SelectedServicesTable = ({ tableData }) => {
       selector: (row) => row?.discount,
     },
     {
-      name: 'Discount (Amt.)',
+      name: 'Disc. Amt.',
       sortable: false,
       omit: false,
       width: '10%',
@@ -170,7 +168,7 @@ const SelectedServicesTable = ({ tableData }) => {
       selector: (row) => row?.discount_amount,
     },
     {
-      name: 'Net Amount',
+      name: 'Net Amt.',
       sortable: false,
       omit: false,
       width: '10%',

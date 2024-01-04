@@ -391,8 +391,10 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   }}
                   onChange={(e) => {
                     const [file] = e.target.files;
-                    setLogoShow(URL.createObjectURL(file));
-                    setLogoObj(e.target.files[0]);
+                    if (file) {
+                      setLogoShow(URL.createObjectURL(file));
+                      setLogoObj(e.target.files[0]);
+                    }
                   }}
                 >
                   browse logo

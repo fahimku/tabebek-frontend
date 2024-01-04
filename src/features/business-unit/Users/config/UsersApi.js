@@ -196,7 +196,7 @@ export const GetSpecSubspeciality = createAsyncThunk('users/GetSpecSubspeciality
 });
 
 export const GetClassificationServices = createAsyncThunk('users/GetClassificationServices', async (body) => {
-  let result = await AsyncInstance.post(`classifications-services`, body)
+  let result = await AsyncInstance.post(`branch-services/${body?.buId}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -208,7 +208,7 @@ export const GetClassificationServices = createAsyncThunk('users/GetClassificati
 });
 
 export const GetClassificationPackages = createAsyncThunk('users/GetClassificationPackages', async (body) => {
-  let result = await AsyncInstance.post(`classifications-package`, body)
+  let result = await AsyncInstance.post(`branch-packages/${body?.buId}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -220,7 +220,7 @@ export const GetClassificationPackages = createAsyncThunk('users/GetClassificati
 });
 
 export const SinglePackageServices = createAsyncThunk('billing/SinglePackageServices', async (body) => {
-  let result = await AsyncInstance.post(`appointment-package-services`, body)
+  let result = await AsyncInstance.post(`branch-package-services`, body)
     .then((response) => {
       return response;
     })

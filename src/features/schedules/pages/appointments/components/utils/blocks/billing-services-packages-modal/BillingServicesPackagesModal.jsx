@@ -27,56 +27,24 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
 
   const tabs = [
     {
-      Tab: (
-        <Tab
-          label="assigned services"
-          sx={{
-            display: pType === 'Cash' ? 'none' : 'block',
-          }}
-          value={0}
-        />
-      ),
+      label: 'assigned services',
       TabPanel: <AssignedServices />,
-      // isShow: pType === 'Cash',
+      isShow: pType === 'Cash',
     },
     {
-      Tab: (
-        <Tab
-          label="assigned packages"
-          sx={{
-            display: pType === 'Cash' ? 'none' : 'block',
-          }}
-          value={1}
-        />
-      ),
+      label: 'assigned packages',
       TabPanel: <AssignedPackages />,
-      // isShow: pType === 'Cash',
+      isShow: pType === 'Cash',
     },
     {
-      Tab: (
-        <Tab
-          label="services"
-          sx={{
-            display: !billServicePackagesList?.allow_service ? 'none' : 'block',
-          }}
-          value={2}
-        />
-      ),
+      label: 'services',
       TabPanel: <AllServices />,
-      // isShow: billServicePackagesList?.allow_service,
+      isShow: billServicePackagesList?.allow_service,
     },
     {
-      Tab: (
-        <Tab
-          label="packages"
-          sx={{
-            display: !billServicePackagesList?.allow_package ? 'none' : 'block',
-          }}
-          value={3}
-        />
-      ),
+      label: 'packages',
       TabPanel: <AllPackages />,
-      // isShow: billServicePackagesList?.allow_package,
+      isShow: billServicePackagesList?.allow_package,
     },
   ];
 
@@ -84,7 +52,15 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
     <MuiSideModal open={open} close={close} title="services & packages">
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services & packages">
-          {tabs?.map((v) => v.Tab)}
+          {tabs?.map((v, i) => (
+            <Tab
+              label={v?.label}
+              sx={{
+                display: v?.isShow ? 'block' : 'none',
+              }}
+              value={i}
+            />
+          ))}
         </Tabs>
       </Box>
       {tabs?.map((v, i) => (
@@ -92,8 +68,28 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
           {v.TabPanel}
         </TabPanel>
       ))}
+    </MuiSideModal>
+  );
+};
 
-      {/* <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+export default BillingServicesPackagesModal;
+
+// close={() => {
+//   // singlePackageServicesList?.map((item, index) => {
+//   //   dispatch(
+//   //     handleBillPackageService({
+//   //       check: 'qty',
+//   //       index,
+//   //       item,
+//   //       value: item?.discount_amount,
+//   //     })
+//   //   );
+//   // });
+//   close();
+// }}
+
+{
+  /* <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">
           <Tab disabled={pType !== 'Cash'} label="assigned services" {...a11yProps(0)} />
           <Tab disabled={pType !== 'Cash'} label="assigned packages" {...a11yProps(1)} />
@@ -121,23 +117,5 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
         <TabPanel value={tabvalue} index={3}>
           <AllPackages tabvalue={3} />
         </TabPanel>
-      )} */}
-    </MuiSideModal>
-  );
-};
-
-export default BillingServicesPackagesModal;
-
-// close={() => {
-//   // singlePackageServicesList?.map((item, index) => {
-//   //   dispatch(
-//   //     handleBillPackageService({
-//   //       check: 'qty',
-//   //       index,
-//   //       item,
-//   //       value: item?.discount_amount,
-//   //     })
-//   //   );
-//   // });
-//   close();
-// }}
+      )} */
+}

@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
-const SpecialitySlice = createSlice({
+const SpecialitiesSlice = createSlice({
   name: 'specialities',
   initialState: {
     specialitiesList: [],
@@ -45,6 +45,6 @@ const SpecialitySlice = createSlice({
   },
 });
 
-export const { handleServiceClone, handleEditData } = SpecialitySlice.actions;
+export const { handleServiceClone, handleEditData } = SpecialitiesSlice.actions;
 
-export default SpecialitySlice.reducer;
+export default SpecialitiesSlice.reducer;
