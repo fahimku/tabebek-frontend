@@ -33,8 +33,10 @@ import './assets/Global.css';
 import { AuthProvider } from './context/AuthProvider';
 
 const loadingMarkup = (
-  <div className="py-4 text-center">
-    <h3>Loading..</h3>
+  <div
+    style={{ height: '100vh', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
+  >
+    <h2>Loading...</h2>
   </div>
 );
 

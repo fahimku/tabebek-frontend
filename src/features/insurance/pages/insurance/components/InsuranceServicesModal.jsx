@@ -27,9 +27,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   const [serviceClassificationList, setServiceClassificationList] = useState([]);
 
   const dispatch = useDispatch();
-  const { serviceSubClassificationList } = useSelector(
-    (state) => state.ServiceSlice //sharedServiceTableList
-  );
+
   const { default_login_business_unit_id } = useSelector(
     (state) => state.AuthSlice.userData //sharedServiceTableList
   );
@@ -298,9 +296,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   }, [formik.values, originalData]);
 
   useEffect(() => {
-    if (formik?.values?.classification_id === null) {
-      formik.setFieldValue('sub_classification_id', null);
-    }
+    formik.setFieldValue('sub_classification_id', null);
   }, [formik?.values?.classification_id]);
 
   const handleAddFields = (data = []) => {
