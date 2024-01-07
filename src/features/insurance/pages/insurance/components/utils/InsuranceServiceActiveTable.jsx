@@ -8,6 +8,10 @@ import {
   TableContainer,
   TableHead,
   TableRow,
+  MenuItem,
+  FormControl,
+  Select,
+  InputLabel,
   TextField,
   Paper,
   IconButton,
@@ -31,7 +35,6 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
   const forceUpdate = useForceUpdate();
   const { insuranceActiveServicesList } = useSelector((state) => state.InsuranceSlice);
 
-  // console.log('insuranceActiveServicesList ===>', insuranceActiveServicesList);
   useEffect(() => {
     if (!formik?.values?.rows || formik?.values?.rows?.length === 0) {
       const rows =
@@ -505,50 +508,59 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             }}
                             textAlign={'center'}
                           >
-                            <TextField
-                              name={`rows[${index}].service_duration`}
-                              sx={{
-                                fieldset: {
-                                  border: 'none',
-                                },
-                              }}
-                              variant="outlined"
-                              fullWidth
-                              size="small"
-                              type="text"
-                              value={row.service_duration}
-                              onChange={(e) => {
-                                formik.setFieldValue(`rows[${index}].service_duration`, e.target.value);
-                              }}
-                              error={
-                                formik.touched.rows?.[index]?.service_duration &&
-                                Boolean(formik.errors.rows?.[index]?.service_duration)
-                              }
-                            />
+                            <FormControl fullWidth>
+                              <Select
+                                sx={{
+                                  fieldset: {
+                                    border: 'none',
+                                  },
+                                }}
+                                labelId="time-dropdown-label"
+                                id="time-dropdown"
+                                size="small"
+                                name={`rows[${index}].service_duration`}
+                                value={row?.service_duration}
+                                onChange={(e) => {
+                                  formik.setFieldValue(`rows[${index}].service_duration`, e.target.value);
+                                }}
+                              >
+                                {[
+                                  { label: '15', value: '00:15:00' },
+                                  { label: '30', value: '00:30:00' },
+                                  { label: '45', value: '00:45:00' },
+                                  { label: '60', value: '01:00:00' },
+                                  { label: '75', value: '01:15:00' },
+                                  { label: '90', value: '01:30:00' },
+                                  { label: '120', value: '02:00:00' },
+                                ].map(({ label, value }) => (
+                                  <MenuItem key={label} value={value}>
+                                    {label}
+                                  </MenuItem>
+                                ))}
+                              </Select>
+                            </FormControl>
                           </TableCell>
                         )}
                         {isShowColumn('approval') && (
                           <TableCell
-                            width={'6.25rem'}
+                            width={'7.5rem'}
                             style={{
-                              width: '6.25rem',
-                              padding: '.25em',
+                              width: '7.5rem',
+                              // padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
-                              display: 'flex',
+                              // display: 'flex',
                             }}
                             textAlign={'center'}
                           >
-                            <Box sx={{ m: 'auto', pt: '.3rem' }}>
-                              <CustomSwitch
-                                value={row?.approval_status === 'Yes' ? true : false}
-                                onChange={() =>
-                                  formik.setFieldValue(
-                                    `rows[${index}].approval_status`,
-                                    row?.approval_status === 'Yes' ? 'No' : 'Yes'
-                                  )
-                                }
-                              />
-                            </Box>
+                            <CustomSwitch
+                              value={row?.approval_status === 'Yes' ? true : false}
+                              onChange={() =>
+                                formik.setFieldValue(
+                                  `rows[${index}].approval_status`,
+                                  row?.approval_status === 'Yes' ? 'No' : 'Yes'
+                                )
+                              }
+                            />
                           </TableCell>
                         )}
                         {/* Continue adding cells for the remaining fields */}
