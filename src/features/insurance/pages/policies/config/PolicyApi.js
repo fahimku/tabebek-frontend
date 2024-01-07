@@ -119,6 +119,19 @@ export const PolicyAllServices = createAsyncThunk('policy/PolicyAllServices', as
   return result;
 });
 
+export const PolicyAllServicesSelect = createAsyncThunk(
+  'policy/PolicyAllServicesSelect',
+  async (id) =>
+    await apiInstance
+      .get(`insurance-services/${id}`)
+      .then(function (response) {
+        return response;
+      })
+      .catch(function (error) {
+        return error.response;
+      })
+);
+
 export const PolicyAllPackages = createAsyncThunk('policy/PolicyAllPackages', async (body) => {
   let result = await apiInstance
     .post(`search-insuarnce-company-packages/${body.id}/policy`, body.obj)

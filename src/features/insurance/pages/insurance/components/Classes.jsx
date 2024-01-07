@@ -1,44 +1,40 @@
-import { Grid, TableCell, TableRow, Typography } from "@mui/material";
-import React, { useEffect, useState } from "react";
-import MuiPagination from "../../../../../components/form/MuiPagination";
-import MuiTextField from "../../../../../components/form/MuiTextField";
-import MuiIcon from "../../../../../components/ui/MuiIcon";
-import MuiTable from "../../../../../components/ui/MuiTable";
-import NoData from "../../../../../components/ui/NoData";
-import SystemUpdateAltIcon from "@mui/icons-material/SystemUpdateAlt";
-import {
-  HeadTitle,
-  TitleWrapper,
-} from "../../../../../services/shared/sharedStyle";
-import BorderColorIcon from "@mui/icons-material/BorderColor";
-import DeleteIcon from "@mui/icons-material/Delete";
-import { t } from "i18next";
-import MuiSubmitBtn from "../../../../../components/form/MuiSubmitBtn";
-import { useNavigate, useParams } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
+import { Grid, TableCell, TableRow, Typography } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import MuiPagination from '../../../../../components/form/MuiPagination';
+import MuiTextField from '../../../../../components/form/MuiTextField';
+import MuiIcon from '../../../../../components/ui/MuiIcon';
+import MuiTable from '../../../../../components/ui/MuiTable';
+import NoData from '../../../../../components/ui/NoData';
+import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
+import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import BorderColorIcon from '@mui/icons-material/BorderColor';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { t } from 'i18next';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import { useNavigate, useParams } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   AddInsuranceClasses,
   DeleteInsuranceClasses,
   GetInsuranceClasses,
   UpdateInsuranceClasses,
   ViewSingleInsuranceClasses,
-} from "../config/InsuranceApi";
-import MuiModal from "../../../../../components/ui/MuiModal";
+} from '../config/InsuranceApi';
+import MuiModal from '../../../../../components/ui/MuiModal';
+import GoBack from 'src/components/ui/GoBack';
 
 const Classes = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { viewSingleInsuranceCompany, insuranceClassesList } = useSelector(
-    (state) => state.InsuranceSlice
-  );
+  const { viewSingleInsuranceCompany, insuranceClassesList } = useSelector((state) => state.InsuranceSlice);
   // console.log(insuranceClassesList);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
-  const [actionId, setActionId] = useState("");
+  const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
 
@@ -88,26 +84,21 @@ const Classes = () => {
     reset();
   };
 
-  const titles = [t("class"), t("action")];
+  const titles = [t('class'), t('action')];
   return (
     <>
-      <Grid
-        container
-        spacing={3}
-        component="form"
-        noValidate
-        onSubmit={handleSubmit(handleClass)}
-      >
+      <Grid container spacing={3} component="form" noValidate onSubmit={handleSubmit(handleClass)}>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>{t("classes")}</HeadTitle>
+            <GoBack to="/insurance" />
+            <HeadTitle>{t('classes')}</HeadTitle>
           </TitleWrapper>
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
             isRequired={true}
             name="class"
-            label={t("select_class")}
+            label={t('select_class')}
             control={control}
             rules={{
               required: true,
@@ -115,7 +106,7 @@ const Classes = () => {
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiSubmitBtn text={actionId ? t("update") : t("save")} />
+          <MuiSubmitBtn text={actionId ? t('update') : t('save')} />
         </Grid>
         <Grid item xs={12}>
           {insuranceClassesList?.total_rows !== 0 ? (
@@ -129,7 +120,7 @@ const Classes = () => {
                         statusImage={
                           <BorderColorIcon
                             onClick={() => {
-                              setValue("class", item.class);
+                              setValue('class', item.class);
                               setActionId(item?.id);
                             }}
                           />
@@ -150,11 +141,11 @@ const Classes = () => {
                 ))}
               </MuiTable>
               <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-                label={t("classes_per_page")}
+                page={page1}
+                rowsPerPage={rowsPerPage1}
+                setPage={setPage1}
+                setRowsPerPage={setRowsPerPage1}
+                label={t('classes_per_page')}
                 count={insuranceClassesList?.total_rows}
               />
             </>
@@ -163,13 +154,8 @@ const Classes = () => {
           )}
         </Grid>
       </Grid>
-      <MuiModal
-        size="xs"
-        open={openDelete}
-        close={() => setOpenDelete(false)}
-        isdelete={setIsConfirm}
-      >
-        <Typography align="center">{t("delete_confirmation_msg")}</Typography>
+      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
     </>
   );
