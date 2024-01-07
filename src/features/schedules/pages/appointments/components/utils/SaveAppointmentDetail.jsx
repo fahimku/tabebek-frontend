@@ -324,7 +324,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         id: i?.id,
         code: i?.code,
         nphies_code: i?.nphies_code,
-        other_code: i?.other_code,
+        other_code: i?.other_code || '',
         service_type: i?.service_type,
         english_description: i?.english_description,
         arabic_description: i?.arabic_description,
@@ -340,7 +340,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         net_amount: netAmt,
         service_duration: i?.service_duration,
         tax: i?.tax_information?.precentage,
-        no_of_session: i?.no_of_session,
+        no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
         type: i?.type,
         approval: 'No',
@@ -378,7 +378,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             id: sI?.id,
             code: sI?.code,
             nphies_code: sI?.nphies_code,
-            other_code: sI?.other_code,
+            other_code: sI?.other_code || '',
             service_type: sI?.service_type,
             english_description: sI?.english_description,
             arabic_description: sI?.arabic_description,
@@ -394,7 +394,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             net_amount: newNetAmt,
             service_duration: sI?.service_duration,
             tax: sI?.tax_information?.precentage,
-            no_of_session: sI?.no_of_session,
+            no_of_session: sI?.no_of_session || '',
             quantity: newQty,
             type: sI?.type,
             approval: 'No',
@@ -452,8 +452,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     data1.diagnosis = icdCodeList;
     data1.chief_complaints = cheifComplaintList;
     data1.billing = billingObj;
-    data1.visit_id = singleAppointment?.visit_id;
-    data1.request_id = tempAptData?.id;
+    data1.visit_id = singleAppointment?.visit_id || '';
+    data1.request_id = tempAptData?.id || '';
     data1.appointment_unique_id = aptUniqueId;
     data1.consent_form_service = aptconsentsList;
 
@@ -461,7 +461,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       id: singleAppointment?.id,
       appointmentObj: data1,
     };
-    console.log(body);
+    // console.log(body);
 
     if (singleAppointment?.id) {
       dispatch(UpdateAppointment(body))
