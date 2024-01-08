@@ -1,39 +1,31 @@
-import React, { useEffect, useState } from "react";
-import {
-  Box,
-  Grid,
-  MenuItem,
-  TableCell,
-  TableRow,
-  ToggleButton,
-  Typography,
-} from "@mui/material";
-import { t } from "i18next";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import BorderColorIcon from "@mui/icons-material/BorderColor";
-import DeleteIcon from "@mui/icons-material/Delete";
-import SettingsBackupRestoreIcon from "@mui/icons-material/SettingsBackupRestore";
-import {
-  HeadTitle,
-  MoreIcon,
-  TitleWrapper,
-  Wrapper,
-} from "../../../../services/shared/sharedStyle";
-import MuiSubmitBtn from "../../../../components/form/MuiSubmitBtn";
-import MuiTextField from "../../../../components/form/MuiTextField";
-import MuiIcon from "../../../../components/ui/MuiIcon";
-import MuiTable from "../../../../components/ui/MuiTable";
-import MuiPagination from "../../../../components/form/MuiPagination";
-import NoData from "../../../../components/ui/NoData";
-import MuiModal from "../../../../components/ui/MuiModal";
-import MuiToggle from "../../../../components/ui/MuiToggle";
-import { DeletePolicy, GetPolicies, RestorePolicy } from "./config/PolicyApi";
-import ImportModal from "../../../../components/ui/ImportModal";
-import { ExportFile } from "../../../../services/shared/SharedApi";
-import DropDown from "../../../../components/ui/DropDown";
-import GoBack from "../../../../components/ui/GoBack";
+import React, { useEffect, useState } from 'react';
+import { Box, Grid, MenuItem, TableCell, TableRow, ToggleButton, Typography } from '@mui/material';
+import TabContext from '@mui/lab/TabContext';
+import Tab from '@mui/material/Tab';
+import TabList from '@mui/lab/TabList';
+import TabPanel from '@mui/lab/TabPanel';
+
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import BorderColorIcon from '@mui/icons-material/BorderColor';
+import DeleteIcon from '@mui/icons-material/Delete';
+import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
+import MuiTextField from '../../../../components/form/MuiTextField';
+import MuiIcon from '../../../../components/ui/MuiIcon';
+import MuiTable from '../../../../components/ui/MuiTable';
+import MuiPagination from '../../../../components/form/MuiPagination';
+import NoData from '../../../../components/ui/NoData';
+import MuiModal from '../../../../components/ui/MuiModal';
+import MuiToggle from '../../../../components/ui/MuiToggle';
+import { DeletePolicy, GetPolicies, RestorePolicy } from './config/PolicyApi';
+import ImportModal from '../../../../components/ui/ImportModal';
+import { ExportFile } from '../../../../services/shared/SharedApi';
+import DropDown from '../../../../components/ui/DropDown';
+import GoBack from '../../../../components/ui/GoBack';
 
 const PolicyMain = () => {
   const dispatch = useDispatch();
@@ -46,17 +38,17 @@ const PolicyMain = () => {
   const [show1, setShow1] = useState(false);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
-  const [actionId, setActionId] = useState("");
+  const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-  const [policyType, setPolicyType] = useState("Active");
+  const [policyType, setPolicyType] = useState('Active');
 
   const body = {
     start_point: page1,
     limit: rowsPerPage1,
     type: policyType,
-    search: "",
-    corporate_type: "",
+    search: '',
+    corporate_type: '',
   };
 
   useEffect(() => {
@@ -68,7 +60,7 @@ const PolicyMain = () => {
       dispatch(
         DeletePolicy({
           id: actionId,
-          type: policyType === "Active" ? "delete" : "forceDelete",
+          type: policyType === 'Active' ? 'delete' : 'forceDelete',
         })
       ).then(() => {
         dispatch(GetPolicies(body));
@@ -91,24 +83,19 @@ const PolicyMain = () => {
   //   };
 
   return (
-    <>
+    <Box sx={boxWrapper}>
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/insurance" />
-          {t("policies")}
+          {t('policies')}
         </HeadTitle>
         <Wrapper>
-          <MuiSubmitBtn
-            text={t("add_new")}
-            onClick={() => navigate("/insurance/policy/create")}
-          />
+          <MuiSubmitBtn text={t('add_new')} onClick={() => navigate('/insurance/policy/create')} />
           <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
           {/* menu */}
           <DropDown ddlist={[]} control={show} setcontrol={setShow}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile("insurance_policy"))}>
-              export
-            </MenuItem>
+            <MenuItem onClick={() => dispatch(ExportFile('insurance_policy'))}>export</MenuItem>
           </DropDown>
         </Wrapper>
       </TitleWrapper>
@@ -124,7 +111,7 @@ const PolicyMain = () => {
         <Grid item xs={6} md={3}>
           <MuiTextField
             name="search"
-            label={t("search")}
+            label={t('search')}
             required={false}
             control={control}
             rules={{
@@ -149,23 +136,36 @@ const PolicyMain = () => {
           </MuiSelect>
         </Grid> */}
         <Grid item xs={2}>
-          <MuiSubmitBtn text={t("filter")} />
+          <MuiSubmitBtn text={t('filter')} />
         </Grid>
       </Grid>
       <Box mt={3}>
-        <MuiToggle>
-          <ToggleButton value="active" onClick={() => setPolicyType("Active")}>
-            {t("active")}
-            <sub>{`(${policiesList?.total_active_policy})`}</sub>
-          </ToggleButton>
-          <ToggleButton
-            value="archived"
-            onClick={() => setPolicyType("Archived")}
-          >
-            {t("Expired")}
-            <sub>{`(${policiesList?.total_archived_policy})`}</sub>
-          </ToggleButton>
-        </MuiToggle>
+        <TabContext value={policyType}>
+          <TabList sx={{ mb: 2 }} onChange={(_, value) => setPolicyType(value)} aria-label="lab API tabs example">
+            <Tab
+              label={
+                <span>
+                  {' '}
+                  {t('active')}
+                  {` (${policiesList?.total_active_policy || 0})`}
+                </span>
+              }
+              value="Active"
+            />
+
+            <Tab
+              label={
+                <span>
+                  {' '}
+                  {t('archived')}
+                  {` (${policiesList?.total_archived_policy || 0})`}
+                </span>
+              }
+              value="Archived"
+            />
+          </TabList>
+        </TabContext>
+
         {policiesList?.total_rows !== 0 ? (
           <>
             <MuiTable headlist={Titles}>
@@ -177,23 +177,14 @@ const PolicyMain = () => {
                   <TableCell>{item?.expiry_date}</TableCell>
                   <TableCell
                     sx={{
-                      color: (t) =>
-                        item?.status === "Active"
-                          ? t.palette.success.light
-                          : t.palette.error.main,
+                      color: (t) => (item?.status === 'Active' ? t.palette.success.light : t.palette.error.main),
                     }}
                   >
                     {item?.status}
                   </TableCell>
                   <TableCell align="center">
                     <MuiIcon
-                      statusImage={
-                        <BorderColorIcon
-                          onClick={() =>
-                            navigate(`/insurance/policy/update/${item?.id}`)
-                          }
-                        />
-                      }
+                      statusImage={<BorderColorIcon onClick={() => navigate(`/insurance/policy/update/${item?.id}`)} />}
                     />
                     <MuiIcon
                       statusImage={
@@ -229,45 +220,22 @@ const PolicyMain = () => {
               rowsPerPage={rowsPerPage1}
               setPage={setPage1}
               setRowsPerPage={setRowsPerPage1}
-              label={t("policies per page")}
+              label={t('policies per page')}
               count={policiesList?.total_rows}
             />
           </>
         ) : (
-          <NoData
-            value={
-              policyType === "Active"
-                ? t("active policies companies")
-                : t("archived policies companies")
-            }
-          />
+          <NoData value={policyType === 'Active' ? t('active policies companies') : t('archived policies companies')} />
         )}
       </Box>
-      <MuiModal
-        size="xs"
-        open={openDelete}
-        close={() => setOpenDelete(false)}
-        isdelete={setIsConfirm}
-      >
-        <Typography align="center">{t("delete_confirmation_msg")}</Typography>
+      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
-      <ImportModal
-        open={show1}
-        close={() => setShow1(false)}
-        name="policy"
-        type="insurance_policy"
-      />
-    </>
+      <ImportModal open={show1} close={() => setShow1(false)} name="policy" type="insurance_policy" />
+    </Box>
   );
 };
 
 export default PolicyMain;
 
-const Titles = [
-  "policy code",
-  "policy name",
-  "insurance company",
-  "expiry date",
-  "status",
-  "action",
-];
+const Titles = ['policy code', 'policy name', 'insurance company', 'expiry date', 'status', 'action'];

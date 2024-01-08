@@ -17,6 +17,7 @@ import {
   IconButton,
   Box,
   Typography,
+  Tooltip,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import NoData from '../../../../../../components/ui/NoData';
@@ -119,9 +120,9 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
   const columns = [
     { titleTable: 'Code', title: 'Code', value: 'code' },
     { titleTable: 'Naphis Code', title: 'Naphis Code', value: 'nafis_code' },
-    { titleTable: 'Other C.', title: 'Other Code', value: 'other_code' },
-    { titleTable: 'English Desc.', title: 'English Description', value: 'english_description' },
-    { titleTable: 'Arabic Desc.', title: 'Arabic Description', value: 'arabic_description' },
+    { titleTable: 'Other Code', title: 'Other Code', value: 'other_code' },
+    { titleTable: 'English Description', title: 'English Description', value: 'english_description' },
+    { titleTable: 'Arabic Description', title: 'Arabic Description', value: 'arabic_description' },
     { titleTable: 'Service Type', title: 'Service Type', value: 'service_type' },
     { titleTable: 'Classification', title: 'Classification', value: 'classification' },
     { titleTable: 'Price', title: 'Price', value: 'price' },
@@ -218,14 +219,25 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.nafis_code || '-'}</Typography>
+                            <Tooltip title={row?.nafis_code || '-'} arrow>
+                              <Typography
+                                sx={{
+                                  width: '9.375rem',
+                                  p: '.25rem',
+                                  display: '-webkit-box',
+                                  WebkitBoxOrient: 'vertical',
+                                  WebkitLineClamp: '2',
+                                  overflow: 'hidden',
+                                }}
+                              >
+                                {row?.nafis_code || '-'}
+                              </Typography>
+                            </Tooltip>
                           </TableCell>
                         )}
                         {isShowColumn('other_code') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline:
                                 formik.touched.rows?.[index]?.other_code &&
@@ -238,6 +250,7 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].other_code`}
                               sx={{
+                                width: '9.375rem',
                                 fieldset: {
                                   border: 'none',
                                 },
@@ -256,9 +269,7 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                         )}
                         {isShowColumn('english_description') && (
                           <TableCell
-                            width={'25rem'}
                             style={{
-                              width: '25rem',
                               padding: '.25em',
                               outline:
                                 formik.touched.rows?.[index]?.english_description &&
@@ -271,6 +282,7 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].english_description`}
                               sx={{
+                                width: '11.25rem',
                                 fieldset: {
                                   border: 'none',
                                 },
@@ -288,9 +300,7 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                         )}
                         {isShowColumn('arabic_description') && (
                           <TableCell
-                            width={'25rem'}
                             style={{
-                              width: '25rem',
                               padding: '.25em',
                               outline:
                                 formik.touched.rows?.[index]?.arabic_description &&
@@ -303,6 +313,8 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].arabic_description`}
                               sx={{
+                                width: '11.25rem',
+
                                 fieldset: {
                                   border: 'none',
                                 },
@@ -320,36 +332,35 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                         )}
                         {isShowColumn('service_type') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.service_type || '-'}</Typography>
+                            <Typography sx={{ textAlign: 'center', width: '9.375rem' }}>
+                              {row?.service_type || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('classification') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}> {row?.classification_id?.name || '-'}</Typography>
+                            <Typography sx={{ width: '9.375rem', textAlign: 'center' }}>
+                              {' '}
+                              {row?.classification_id?.name || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('price') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
-                              padding: '.25em',
+                              padding: '.25rem',
                               outline:
                                 formik.touched.rows?.[index]?.price && Boolean(formik.errors.rows?.[index]?.price)
                                   ? `0.0625rem solid #d32f2f`
@@ -360,6 +371,7 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].price`}
                               sx={{
+                                width: '5rem',
                                 fieldset: {
                                   border: 'none',
                                 },
@@ -380,9 +392,7 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
 
                         {isShowColumn('discount') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline:
                                 formik.touched.rows?.[index]?.discount && Boolean(formik.errors.rows?.[index]?.discount)
@@ -394,6 +404,7 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
                             <TextField
                               name={`rows[${index}].discount`}
                               sx={{
+                                width: '5rem',
                                 fieldset: {
                                   border: 'none',
                                 },

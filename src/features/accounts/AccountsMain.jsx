@@ -39,46 +39,46 @@ const AccountsMain = () => {
       ],
     },
     reportsAndMasters: {
-      // title: 'Reports & Masters',
-      // data: [
-      //   {
-      //     label: 'Sellings',
-      //     hasPermission: services?.view,
-      //     child: [
-      //       {
-      //         title: 'Services',
-      //         redirect: '/services/list',
-      //         hasPermission: services?.view,
-      //       },
-      //       {
-      //         title: 'Packages',
-      //         redirect: '/services/packages/list',
-      //         hasPermission: packages?.view,
-      //       },
-      //       {
-      //         title: 'Products',
-      //         redirect: '',
-      //         hasPermission: services?.view,
-      //       },
-      //     ],
-      //   },
-      //   {
-      //     label: 'Settings',
-      //     hasPermission: services?.view,
-      //     child: [
-      //       {
-      //         title: 'Categories',
-      //         redirect: '/services/categories',
-      //         hasPermission: services?.view,
-      //       },
-      //       {
-      //         title: 'Unit Types',
-      //         redirect: '/products-unit-type',
-      //         hasPermission: services?.view,
-      //       },
-      //     ],
-      //   },
-      // ],
+      title: 'Reports & Masters',
+      data: [
+        {
+          label: 'Accounts',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Charts of Account',
+              redirect: '/accounts/chart-of-account',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Cost Center',
+              redirect: '/accounts/cost-center',
+              hasPermission: packages?.view,
+            },
+            {
+              title: 'Dimensions',
+              redirect: '/accounts/dimentions',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Journal Entry',
+              redirect: '/accounts/journal-entry',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Settings',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Mode Of Payment',
+              redirect: '/accounts/modes-of-payment',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+      ],
     },
   };
   return (
