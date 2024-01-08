@@ -1,0 +1,64 @@
+import { IconButton, Typography, MenuItem } from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
+import MuiModal from 'src/components/ui/MuiModal';
+import { t } from 'i18next';
+import { MoreIcon } from 'src/services/shared/sharedStyle';
+import { Navigate, useNavigate } from 'react-router-dom';
+import DropDown from 'src/components/ui/DropDown';
+import { deletePaymentMethod, getPaymentMode } from './config/ModeOfPaymentApi';
+
+const Action = ({ index, data }) => {
+
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [menu, setMenu] = useState(false);
+  const navigate = useNavigate();
+  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(deletePaymentMethod(data?.id)).then(() => {
+        dispatch(getPaymentMode());
+      });
+
+      setIsConfirm(false);
+      setOpenDelete(false);
+    }
+  }, [isConfirm]);
+
+  return (
+    <>
+      <div>
+        <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+          <MoreIcon />
+        </IconButton>
+        {menu && (
+          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            <MenuItem
+              onClick={() => {
+                navigate('/accounts/modes-of-payment/' + data.id);
+              }}
+            >
+              Edit
+            </MenuItem>
+            <MenuItem
+              onClick={() => {
+                setOpenDelete(true);
+                setMenu(null);
+              }}
+            >
+              Delete
+            </MenuItem>
+          </DropDown>
+        )}
+        {openDelete && (
+          <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+            <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+          </MuiModal>
+        )}
+      </div>
+    </>
+  );
+};
+export default Action;

@@ -186,6 +186,8 @@ import AddUpdateClassification from 'src/features/Classifications/add-update-Cla
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
 import AddUpdateServiceOrder from 'src/features/billing-new/service-orders/add-update-service-orders';
+import PaymentModes from 'src/features/accounts/pages/mode-of-payment';
+import AddUpdatePaymentMode from 'src/features/accounts/pages/mode-of-payment/AddUpdatePaymentMode';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -596,6 +598,9 @@ const MainRoutes = () => {
             <Route path="journal-entry" element={<JournalEntryMain />} />
             <Route path="journal-entry/add" element={<AddEditJournal isAdd={true} />} />
             <Route path="journal-entry/:id" element={<AddEditJournal isAdd={false} />} />
+            <Route path="modes-of-payment/" element={<PaymentModes />} />
+            <Route path="modes-of-payment/add" element={<AddUpdatePaymentMode />} />
+            <Route path="modes-of-payment/:id" element={<AddUpdatePaymentMode />} />
             {/* <Route path="dashboard" element={<AccountDashboard />} /> */}
           </Route>
 

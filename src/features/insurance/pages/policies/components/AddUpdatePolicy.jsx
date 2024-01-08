@@ -14,7 +14,7 @@ const AddUpdatePolicy = () => {
     { label: 'Details', component: <AddUpdatePolicyDetail /> },
     { label: 'Benefits Of Classes', component: <AddUpdatePolicyClasses />, isDisabled: !(id || singlePolicy?.id) },
   ];
-  return <TabViewComponent {...{ contentArr, value, setValue }} />;
+  return <TabViewComponent {...{ contentArr, value, setValue, isHidePageChanger: true }} />;
 };
 
 export default AddUpdatePolicy;

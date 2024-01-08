@@ -1,27 +1,23 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Grid, MenuItem, ToggleButton } from '@mui/material';
+import { Box } from '@mui/material';
+import Tab from '@mui/material/Tab';
+import TabContext from '@mui/lab/TabContext';
+import TabList from '@mui/lab/TabList';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { useForm } from 'react-hook-form';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
-import MuiIcon from '../../../../../components/ui/MuiIcon';
-import MuiToggle from '../../../../../components/ui/MuiToggle';
 import InsuranceServicesModal from './InsuranceServicesModal';
 import {
-  AddUpdateInsuranceServices,
   AssignInsuranceCreditorServices,
-  ExportInsuranceCreditorServices,
   GetInsuranceActiveServices,
   GetInsuranceArchivedServices,
 } from '../config/InsuranceApi';
 import InsuranceServiceActiveTable from './utils/InsuranceServiceActiveTable';
 import InsuranceServiceArchivedTable from './utils/InsuranceServiceArchivedTable';
-import DropDown from '../../../../../components/ui/DropDown';
-import { ExportFile } from '../../../../../services/shared/SharedApi';
 import ImportModal from '../../../../../components/ui/ImportModal';
 
 const InsuranceServices = () => {
@@ -171,30 +167,62 @@ const InsuranceServices = () => {
         </Grid> 
       </Grid>*/}
       <Box marginY={3}>
-        <MuiToggle>
-          <ToggleButton value="active" onClick={() => setInsuranceType('Active')}>
-            {t('active')}
-            <sub>{`(${
-              formik?.values?.rows && formik?.values?.rows?.length > 0
-                ? formik?.values?.rows.filter((v) => v.status === 'Active').length
-                : 0
-            })`}</sub>
-          </ToggleButton>
-          <ToggleButton value="archived" onClick={() => setInsuranceType('Archived')}>
-            {t('archived')}
-            <sub>{`(${
-              formik?.values?.rows && formik?.values?.rows?.length > 0
-                ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
-                : 0
-            })`}</sub>
-          </ToggleButton>
-        </MuiToggle>
+        <TabContext value={insuranceType}>
+          <TabList onChange={(_, value) => setInsuranceType(value)} aria-label="lab API tabs example">
+            <Tab
+              label={
+                <span>
+                  {' '}
+                  {t('active')}
+                  {` (${
+                    formik?.values?.rows && formik?.values?.rows?.length > 0
+                      ? formik?.values?.rows.filter((v) => v.status === 'Active').length
+                      : 0
+                  })`}
+                </span>
+              }
+              value="Active"
+            />
+
+            <Tab
+              label={
+                <span>
+                  {t('archived')}
+                  {` (${
+                    formik?.values?.rows && formik?.values?.rows?.length > 0
+                      ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
+                      : 0
+                  })`}
+                </span>
+              }
+              value="Archived"
+            />
+          </TabList>
+        </TabContext>
+        {/* <ToggleButton value="active">
+          {t('active')}
+          <sub>{`(${
+            formik?.values?.rows && formik?.values?.rows?.length > 0
+              ? formik?.values?.rows.filter((v) => v.status === 'Active').length
+              : 0
+          })`}</sub>
+        </ToggleButton>
+        <ToggleButton value="archived">
+          {t('archived')}
+          <sub>{`(${
+            formik?.values?.rows && formik?.values?.rows?.length > 0
+              ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
+              : 0
+          })`}</sub>
+        </ToggleButton> */}
+
         {insuranceType === 'Active' ? (
           <InsuranceServiceActiveTable type={insuranceType} formik={formik} />
         ) : (
           <InsuranceServiceArchivedTable type={insuranceType} formik={formik} />
         )}
       </Box>
+
       <Box textAlign="right">
         <MuiSubmitBtn onClick={() => formik.handleSubmit()} text={t('save')} />
       </Box>
