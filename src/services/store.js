@@ -48,6 +48,8 @@ import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs
 import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/components/utils/blocks/break-time-modal/config/DocBreakTimeSlice';
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
 import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
+import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
+
 
 const reducers = combineReducers({
   SharedSlice,
@@ -95,6 +97,7 @@ const reducers = combineReducers({
   DocBreakTimeSlice,
   SpecialitiesSlice,
   ClassificationSlice,
+  ModeOfPaymentSlice,
 });
 
 const persistConfig = {

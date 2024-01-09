@@ -12,6 +12,7 @@ import {
   IconButton,
   Box,
   Typography,
+  Tooltip,
 } from '@mui/material';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import NoData from '../../../../../../components/ui/NoData';
@@ -51,9 +52,9 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
   const columns = [
     { titleTable: 'Code', title: 'Code', value: 'code' },
     { titleTable: 'Naphis Code', title: 'Naphis Code', value: 'nafis_code' },
-    { titleTable: 'Other C.', title: 'Other Code', value: 'other_code' },
-    { titleTable: 'English Desc.', title: 'English Description', value: 'english_description' },
-    { titleTable: 'Arabic Desc.', title: 'Arabic Description', value: 'arabic_description' },
+    { titleTable: 'Other Code', title: 'Other Code', value: 'other_code' },
+    { titleTable: 'English Description', title: 'English Description', value: 'english_description' },
+    { titleTable: 'Arabic Description', title: 'Arabic Description', value: 'arabic_description' },
     { titleTable: 'Service Type', title: 'Service Type', value: 'service_type' },
     { titleTable: 'Classification', title: 'Classification', value: 'classification' },
     { titleTable: 'Price', title: 'Price', value: 'price' },
@@ -90,6 +91,14 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
   const isShowColumn = (val) => {
     const obj = JSON.parse(localStorage.getItem('insuranceServiceArchivedTable'));
     return obj[val];
+  };
+
+  const styleElps = {
+    p: '.25rem',
+    display: '-webkit-box',
+    WebkitBoxOrient: 'vertical',
+    WebkitLineClamp: '2',
+    overflow: 'hidden',
   };
 
   return (
@@ -133,40 +142,53 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}> {row?.code || '-'}</Typography>
+                            <Typography sx={{ textAlign: 'center', ...styleElps }}> {row?.code || '-'}</Typography>
                           </TableCell>
                         )}
                         {isShowColumn('nafis_code') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.nafis_code || '-'}</Typography>
+                            <Tooltip title={row?.nafis_code || '-'} arrow>
+                              <Typography
+                                sx={{
+                                  width: '9.375rem',
+                                  p: '.25rem',
+                                  ...styleElps,
+                                }}
+                              >
+                                {row?.nafis_code || '-'}
+                              </Typography>
+                            </Tooltip>
                           </TableCell>
                         )}
                         {isShowColumn('other_code') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.other_code || '-'}</Typography>
+                            <Typography
+                              sx={{
+                                textAlign: 'center',
+                                width: '9.375rem',
+                                p: '.25rem',
+                                ...styleElps,
+                              }}
+                            >
+                              {row?.other_code || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('english_description') && (
                           <TableCell
-                            width={'25rem'}
                             style={{
-                              width: '25rem',
                               padding: '.25em',
                               outline:
                                 formik.touched.rows?.[index]?.english_description &&
@@ -176,59 +198,59 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.english_description || '-'}</Typography>
+                            <Typography sx={{ textAlign: 'center', width: '9.375rem', ...styleElps }}>
+                              {row?.english_description || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('arabic_description') && (
                           <TableCell
-                            width={'25rem'}
                             style={{
-                              width: '25rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.arabic_description || '-'}</Typography>
+                            <Typography sx={{ textAlign: 'center', width: '9.375rem', ...styleElps }}>
+                              {row?.arabic_description || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('service_type') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.service_type || '-'}</Typography>
+                            <Typography sx={{ width: '9.375rem', textAlign: 'center', ...styleElps }}>
+                              {row?.service_type || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('classification') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}> {row?.classification_id?.name || '-'}</Typography>
+                            <Typography sx={{ width: '9.375rem', textAlign: 'center', ...styleElps }}>
+                              {row?.classification_id?.name || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('price') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>
+                            <Typography sx={{ width: '5rem', textAlign: 'center', ...styleElps }}>
                               {(row?.price && row?.price?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) ||
                                 '-'}
                             </Typography>
@@ -237,28 +259,26 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
 
                         {isShowColumn('discount') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.discount || '-'}</Typography>
+                            <Typography sx={{ width: '5rem', textAlign: 'center', ...styleElps }}>
+                              {row?.discount || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('discount_amount') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>
+                            <Typography sx={{ width: '5rem', textAlign: 'center', ...styleElps }}>
                               {(row?.discount_amount &&
                                 row?.discount_amount?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) ||
                                 '-'}
@@ -268,28 +288,28 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
 
                         {isShowColumn('max_discount') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}> {row?.max_discount || '-'}</Typography>
+                            <Typography sx={{ width: '5rem', textAlign: 'center', ...styleElps }}>
+                              {row?.max_discount || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('max_discount_amount') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}> {row?.max_discount_amount || '-'}</Typography>
+                            <Typography sx={{ width: '6.25rem', textAlign: 'center', ...styleElps }}>
+                              {row?.max_discount_amount || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('net_amount') && (
@@ -312,15 +332,15 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
                         )}
                         {isShowColumn('service_duration') && (
                           <TableCell
-                            width={'18.75rem'}
                             style={{
-                              width: '12.5rem',
                               padding: '.25em',
                               outline: `0.0625rem solid rgb(231, 231, 231)`,
                             }}
                             textAlign={'center'}
                           >
-                            <Typography sx={{ textAlign: 'center' }}>{row?.service_duration || '-'}</Typography>
+                            <Typography sx={{ width: '6.25rem', textAlign: 'center', ...styleElps }}>
+                              {row?.service_duration || '-'}
+                            </Typography>
                           </TableCell>
                         )}
                         {isShowColumn('approval') && (
