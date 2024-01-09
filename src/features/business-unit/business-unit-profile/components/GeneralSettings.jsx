@@ -26,6 +26,7 @@ const GeneralSettings = () => {
       dispaly_in_online_booking: '',
       dispaly_address_in_online_bookings: '',
       send_appointment_reminders: '',
+      // allow_bulk_with_or_without_payment: '',
     },
   });
   const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
@@ -51,6 +52,7 @@ const GeneralSettings = () => {
           setValue('dispaly_in_online_booking', data?.dispaly_in_online_booking);
           setValue('dispaly_address_in_online_bookings', data?.dispaly_address_in_online_bookings);
           setValue('send_appointment_reminders', data?.send_appointment_reminders);
+          // setValue('allow_bulk_with_or_without_payment', data?.allow_bulk_with_or_without_payment);
         });
     }
   }, []);
@@ -184,6 +186,15 @@ const GeneralSettings = () => {
             <MuiCheckBox
               name="send_appointment_reminders"
               label={t('appointment_reminder')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <br />
+            <MuiCheckBox
+              name="allow_bulk_with_or_without_payment"
+              label={t('Allow bulk with or without payment')}
               control={control}
               rules={{
                 required: false,

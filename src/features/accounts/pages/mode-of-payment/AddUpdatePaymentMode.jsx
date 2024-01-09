@@ -1,5 +1,5 @@
 // created by israil gulzar
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useFormik } from 'formik';
@@ -160,6 +160,7 @@ const AddUpdatePaymentMode = () => {
       });
     }
   }, [id]);
+
   useEffect(() => {
     if (isConfirm) {
       deleteRow();
@@ -170,6 +171,7 @@ const AddUpdatePaymentMode = () => {
       setActionIndex(null);
     }
   }, [isConfirm]);
+
   useEffect(() => {
     if (accountsList.length === 0) {
       dispatch(getAccounts());
@@ -215,8 +217,25 @@ const AddUpdatePaymentMode = () => {
             defaultValue={businessUnitsList}
             getOptionLabel={(option) => option?.name || ''}
             value={formik.values.branches?.[index]?.business_unit_id || null}
+            getOptionSelected={(option, value) => option?.id?.toString() == value?.id?.toString()}
+            isOptionEqualToValue={(option, value) => option?.id?.toString() == value?.id?.toString()}
             onChange={(event, newValue) => {
-              formik.setFieldValue(`branches[${index}].business_unit_id`, newValue);
+              const { branches } = formik.values;
+
+              // Check if the selected business unit is already selected in another row
+              const isBusinessUnitAlreadySelected =
+                branches &&
+                branches.length > 0 &&
+                branches.some(
+                  (branch, i) => i !== index && branch.business_unit_id && branch.business_unit_id.id === newValue.id
+                );
+
+              if (isBusinessUnitAlreadySelected) {
+                // Show a toast message for duplicate business unit selection
+                toast.warning('Business unit must be unique for each row.');
+              } else {
+                formik.setFieldValue(`branches[${index}].business_unit_id`, newValue);
+              }
             }}
             renderInput={(params) => (
               <TextField
@@ -256,8 +275,10 @@ const AddUpdatePaymentMode = () => {
                 border: 'none',
               },
             }}
+            getOptionSelected={(option, value) => option.id === value.id}
             defaultValue={accountsList}
             fullWidth
+            isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.english_name : option.arabic_name}`}
             value={formik.values.branches?.[index]?.account_id || null}
             onChange={(event, newValue) => {
@@ -277,7 +298,6 @@ const AddUpdatePaymentMode = () => {
         </Box>
       ),
     },
-
     {
       name: 'Action',
       width: '3.75rem',
@@ -291,7 +311,7 @@ const AddUpdatePaymentMode = () => {
     },
   ];
 
-  console.log('formik', formik.values);
+  console.log("formik",formik)
 
   return (
     <>
