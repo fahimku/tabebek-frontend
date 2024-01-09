@@ -55,3 +55,27 @@ export const GetSearchInvoicePatient = createAsyncThunk('serviceorder/GetSearchI
 
   return result;
 });
+
+export const GetSingleServiceOrder = createAsyncThunk('serviceorder/GetSingleServiceOrder', async (id) => {
+  let result = await AsyncInstance.get(`draft-service-order/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateServiceOrder = createAsyncThunk('serviceorder/UpdateServiceOrder', async (body) => {
+  let result = await AsyncInstance.post(`update-service-order/${body.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

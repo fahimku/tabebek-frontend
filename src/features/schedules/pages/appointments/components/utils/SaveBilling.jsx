@@ -129,7 +129,7 @@ const SaveBilling = () => {
           {appointment_services?.view && (
             <>
               <TabPanel value={value} index={0}>
-                <ApptBillingNewServicesPackages />
+                <ApptBillingNewServicesPackages billType={appointmentData?.patient_type} />
               </TabPanel>
               <TabPanel value={value} index={1}>
                 <ApptBillingUsedServicesPackages />

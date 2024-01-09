@@ -157,7 +157,7 @@ const UsersSlice = createSlice({
 
         state.selectedRoleServices = arr;
       } else if (payload?.check === 'delete') {
-        state.selectedRoleServices = arr.filter((item) => item?.service_id !== payload.id);
+        state.selectedRoleServices = arr.filter((_, i) => i !== payload.index);
       } else if (payload?.check === 'checkedList') {
         state.checkedServicesList = payload.newList;
       } else if (payload?.check === 'updateList') {

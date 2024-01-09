@@ -10,70 +10,43 @@ import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 
 const BillingServicesPackagesModal = ({ open, close, pType }) => {
-  const { billServicePackagesList } = useSelector((state) => state.AppointmentSlice);
-  // console.log(billServicePackagesList);
+  const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
+  // console.log(billAssignServicesList);
 
   const [value, setValue] = useState(0);
 
   useEffect(() => {
-    if (pType === 'Cash' && !billServicePackagesList?.allow_service && !billServicePackagesList?.allow_package) {
+    if (pType !== 'Cash' && billAssignServicesList?.allow_service && billAssignServicesList?.allow_package) {
       setValue(2);
     }
-  }, [billServicePackagesList]);
+  }, [billAssignServicesList]);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
 
-  const tabs = [
-    {
-      label: 'assigned services',
-      TabPanel: <AssignedServices />,
-      isShow: pType === 'Cash',
-    },
-    {
-      label: 'assigned packages',
-      TabPanel: <AssignedPackages />,
-      isShow: pType === 'Cash',
-    },
-    {
-      label: 'services',
-      TabPanel: <AllServices />,
-      isShow: billServicePackagesList?.allow_service,
-    },
-    {
-      label: 'packages',
-      TabPanel: <AllPackages />,
-      isShow: billServicePackagesList?.allow_package,
-    },
-  ];
-
   return (
     <MuiSideModal open={open} close={close} title="services & packages">
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services & packages">
-          {tabs?.map((v, i) => (
-            <Tab
-              label={v?.label}
-              sx={{
-                display: v?.isShow ? 'block' : 'none',
-              }}
-              value={i}
-            />
-          ))}
+          {pType === 'Cash' && <Tab label="assigned services" value={0} />}
+          {pType === 'Cash' && <Tab label="assigned packages" value={1} />}
+          {billAssignServicesList?.allow_service && <Tab label="services" value={2} />}
+          {billAssignServicesList?.allow_package && <Tab label="Packages" value={3} />}
         </Tabs>
       </Box>
-      {tabs?.map((v, i) => (
-        <TabPanel
-          sx={{
-            display: v?.isShow ? 'block' : 'none',
-          }}
-          value={value}
-          index={i}
-        >
-          {v.TabPanel}
-        </TabPanel>
-      ))}
+      <TabPanel index={0} value={value}>
+        <AssignedServices />
+      </TabPanel>
+      <TabPanel index={1} value={value}>
+        <AssignedPackages />
+      </TabPanel>
+      <TabPanel index={2} value={value}>
+        <AllServices />
+      </TabPanel>
+      <TabPanel index={3} value={value}>
+        <AllPackages />
+      </TabPanel>
     </MuiSideModal>
   );
 };
@@ -99,8 +72,8 @@ export default BillingServicesPackagesModal;
         <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">
           <Tab disabled={pType !== 'Cash'} label="assigned services" {...a11yProps(0)} />
           <Tab disabled={pType !== 'Cash'} label="assigned packages" {...a11yProps(1)} />
-          {billServicePackagesList?.allow_service && <Tab label="services" {...a11yProps(2)} />}
-          {billServicePackagesList?.allow_package && <Tab label="packages" {...a11yProps(3)} />}
+          {billAssignServicesList?.allow_service && <Tab label="services" {...a11yProps(2)} />}
+          {billAssignServicesList?.allow_package && <Tab label="packages" {...a11yProps(3)} />}
         </Tabs>
       </Box>
 
@@ -114,12 +87,12 @@ export default BillingServicesPackagesModal;
           <AssignedPackages tabvalue={1} />
         </TabPanel>
       )}
-      {billServicePackagesList?.allow_service && (
+      {billAssignServicesList?.allow_service && (
         <TabPanel value={tabvalue} index={2}>
           <AllServices tabvalue={2} />
         </TabPanel>
       )}
-      {billServicePackagesList?.allow_package && (
+      {billAssignServicesList?.allow_package && (
         <TabPanel value={tabvalue} index={3}>
           <AllPackages tabvalue={3} />
         </TabPanel>

@@ -172,7 +172,7 @@ export default createTheme({
           color: `${theme.palette.gray.main} `,
           // textTransform: "capitalize",
           '& fieldset': {
-            borderColor: ownerState.error ? '' : `${theme.palette.gray.contrastText} !important`,
+            borderColor: ownerState.error ? `${theme.palette.gray.light} !important` : `${theme.palette.gray.light} !important`,
             borderWidth: '1px !important',
             fontsize: '12px !important',
           },

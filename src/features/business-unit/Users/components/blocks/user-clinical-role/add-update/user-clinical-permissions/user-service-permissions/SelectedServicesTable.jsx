@@ -77,11 +77,11 @@ const SelectedServicesTable = ({ tableData }) => {
     }
   }, []);
 
-  const handleDelete = useCallback((row) => {
+  const handleDelete = useCallback((index) => {
     dispatch(
       handleSelectedRoleServices({
         check: 'delete',
-        id: row?.service_id,
+        index,
       })
     );
   }, []);
@@ -176,8 +176,8 @@ const SelectedServicesTable = ({ tableData }) => {
     },
     {
       name: 'Action',
-      cell: (row) => (
-        <IconButton onClick={() => handleDelete(row)}>
+      cell: (row, index) => (
+        <IconButton onClick={() => handleDelete(index)}>
           <DeleteIcon />
         </IconButton>
       ),

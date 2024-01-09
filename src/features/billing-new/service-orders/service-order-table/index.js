@@ -1,12 +1,13 @@
 import React, { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
-import { Chip, Stack, Tooltip } from '@mui/material';
+import { Box, Chip, Stack, Tooltip } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import ServiceOrderTableAction from './ServiceOrderTableAction';
 import ServiceOrderAccordion from './ServiceOrderAccordion';
+import { useNavigate } from 'react-router-dom';
 
 const approvalStatus = (status) => {
   var color = '';
@@ -63,6 +64,7 @@ const ServiceOrderTable = ({
   handlePerRowsChange,
   fetchList,
 }) => {
+  const navigate = useNavigate();
   const tableColums = [
     {
       name: 'Date',
@@ -77,6 +79,16 @@ const ServiceOrderTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
+      cell: (row) => (
+        <Box
+          className="styledLink"
+          onClick={() => {
+            navigate(`/update-service-order/${row?.id}`);
+          }}
+        >
+          {row?.appt_class_information?.appointment_id}
+        </Box>
+      ),
       selector: (row) => row?.appt_class_information?.appointment_id,
     },
     {

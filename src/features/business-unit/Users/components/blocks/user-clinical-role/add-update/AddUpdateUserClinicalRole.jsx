@@ -235,7 +235,7 @@ const AddUpdateUserClinicalRole = () => {
       item?.services?.map((item) => {
         newArr.push({
           id: item?.id,
-          service_id: item?.service_information?.id,
+          service_id: item?.service_id,
           classification_id: classificationId,
           parent_classification_id: pClassificationId,
           price: item?.price,
@@ -244,7 +244,7 @@ const AddUpdateUserClinicalRole = () => {
           discount_amount: item?.discount_amount,
           max_discount_amount: item?.max_discount_amount,
           net_amount: item?.net_amount,
-          quantity: item?.quantity || item?.service_information?.quantity,
+          quantity: item?.quantity || item?.quantity,
         });
       });
 
