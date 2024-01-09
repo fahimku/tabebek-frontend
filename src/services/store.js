@@ -49,7 +49,7 @@ import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/compone
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
 import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
 import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
-
+import BillsPaymentSlice from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -98,6 +98,7 @@ const reducers = combineReducers({
   SpecialitiesSlice,
   ClassificationSlice,
   ModeOfPaymentSlice,
+  BillsPaymentSlice,
 });
 
 const persistConfig = {

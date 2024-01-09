@@ -31,30 +31,30 @@ import {
   ReceiptApprove,
   ReceiptDraft,
   SingleReceipt,
-} from '../../../config/BillingApi';
+} from '../../../billing/config/BillingApi';
 import {
   handleAdvanceReceiptList,
   handleInvActivityLogs,
   handleNewReceipt,
   handleReceiptStatus,
-} from '../../../config/BillingSlice';
+} from '../../../billing/config/BillingSlice';
 import { handleBillPackageService } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import { GetBusinessUnitStaff } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { toast } from 'react-toastify';
 import { currentTime, debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
 import MuiSelect from 'src/components/form/MuiSelect';
-import SplitPaymentModal from '../SplitPaymentModal';
-import ReceiptActivityLogs from '../ReceiptActivityLogs';
+import SplitPaymentModal from '../../../billing/utils/add-update-receipt/SplitPaymentModal';
+import ReceiptActivityLogs from '../../../billing/utils/add-update-receipt/ReceiptActivityLogs';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import PatientViewOnReceipt from '../PatientViewOnReceipt';
-import ReceiptSideModal from '../side-modal/ReceiptSideModal';
+import PatientViewOnReceipt from '../../../billing/utils/add-update-receipt/PatientViewOnReceipt';
+import ReceiptSideModal from '../../../billing/utils/add-update-receipt/side-modal/ReceiptSideModal';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { paymentMethodsList } from 'src/services/shared/SharedObjects';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { invoiceWrapper } from 'src/features/billing-new/invoices';
 
-const AddUpdateServiceOrderPayment = ({ setIsAdvanceReceipt }) => {
+const AddUpdateServiceOrderPaymentsd = ({ setIsAdvanceReceipt }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const patientRef = useRef();
@@ -630,6 +630,6 @@ const AddUpdateServiceOrderPayment = ({ setIsAdvanceReceipt }) => {
   );
 };
 
-export default AddUpdateServiceOrderPayment;
+export default AddUpdateServiceOrderPaymentsd;
 
 const serviceTitles = ['Service Code', 'description', 'net price', 'action'];

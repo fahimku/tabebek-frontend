@@ -188,7 +188,7 @@ import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
 import AddUpdateServiceOrder from 'src/features/billing-new/service-orders/add-update-service-orders';
 import PaymentModes from 'src/features/accounts/pages/mode-of-payment';
 import AddUpdatePaymentMode from 'src/features/accounts/pages/mode-of-payment/AddUpdatePaymentMode';
-import AddUpdateServiceOrderPayment from 'src/features/billing/utils/add-update-receipt/service-order-payment/AddUpdateServiceOrderPayment';
+import AddUpdateServiceOrderPayment from 'src/features/billing-new/payments/service-order-payment';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
