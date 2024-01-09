@@ -19,7 +19,7 @@ const AssignedServices = () => {
       search: '',
     },
   });
-  const { billServicePackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
+  const { billAssignServicesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
 
   const [list, setList] = useState([]);
 
@@ -92,7 +92,7 @@ const AssignedServices = () => {
 
   const handleSearch = useCallback(
     (newValue) => {
-      var filterList = billServicePackagesList?.data
+      var filterList = billAssignServicesList?.data
         ?.filter((item) => {
           if (newValue === '') {
             return item;

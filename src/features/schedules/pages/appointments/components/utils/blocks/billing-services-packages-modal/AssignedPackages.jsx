@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { Grid, IconButton } from '@mui/material';
 import { t } from 'i18next';
@@ -14,13 +14,15 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 const AssignedPackages = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
-  const { control, watch } = useForm({
+  const { control, setValue } = useForm({
     defaultValues: {
       search: '',
     },
   });
-  const { billServicePackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
-  // console.log(billServicePackagesList);
+  const { billAssignPackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
+  // console.log(billAssignPackagesList);
+
+  const [list, setList] = useState([]);
 
   const body = {
     gender: appointmentData?.patient_id?.gender || '',
@@ -31,7 +33,14 @@ const AssignedPackages = () => {
   };
 
   const fetchList = () => {
-    dispatch(ApptAssignedPackages(body));
+    dispatch(ApptAssignedPackages(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setList(data?.data);
+          setValue('search', '');
+        }
+      });
   };
 
   useEffect(() => {
@@ -91,12 +100,29 @@ const AssignedPackages = () => {
     },
   ];
 
+  const handleSearch = useCallback(
+    (newValue) => {
+      var filterList = billAssignPackagesList?.data
+        ?.filter((item) => {
+          if (newValue === '') {
+            return item;
+          } else if (item?.code?.toString()?.toLowerCase().includes(newValue?.toString()?.toLowerCase())) {
+            return item;
+          }
+        })
+        .map((i) => i);
+      setList(filterList);
+    },
+    [list]
+  );
+
   const filters = (
     <Grid container spacing={2} marginTop component="form" noValidate>
       <Grid item xs={12}>
         <MuiTextField
           name="search"
           label={t('Search')}
+          changehandler={(newValue) => handleSearch(newValue)}
           control={control}
           rules={{
             required: false,
@@ -106,22 +132,12 @@ const AssignedPackages = () => {
     </Grid>
   );
 
-  var filterList = billServicePackagesList?.data
-    ?.filter((item) => {
-      if (watch('search') === '') {
-        return item;
-      } else if (item?.code?.toString()?.toLowerCase().includes(watch('search')?.toString()?.toLowerCase())) {
-        return item;
-      }
-    })
-    .map((i) => i);
-
   return (
     <>
       <DataTable
         title={filters}
         columns={tableColums}
-        data={filterList}
+        data={list}
         pagination
         paginationComponent={CustomTablePagination}
         direction="auto"

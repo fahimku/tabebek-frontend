@@ -311,14 +311,20 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     var grandQty = 0;
     var grandTotal = 0;
     singlePackageServicesList?.map((i) => {
-      var grossAmount = getGrossAmount(i?.quantity, i?.price);
-      var discAmt = i?.quantity * i?.discount_amount;
-      var beforeVat = grossAmount - discAmt;
-      var vatAmount = (beforeVat / 100) * i?.tax_information?.precentage;
-      var patientCountryId = appointmentData?.patient_id?.country_id;
-      var taxCountryId = i?.tax_information?.exclude_nationality;
-      var vatExmpt = patientCountryId == taxCountryId ? vatAmount : 0;
-      var netAmt = beforeVat + vatAmount - vatExmpt;
+      var taxCountryId = i?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+      var servicePkgObj = { ...i };
+      var iPrice = parseFloat(i?.price);
+      var iQty = parseFloat(i?.quantity);
+      var iDisc = parseFloat(i?.discount);
+      // var iDiscAmt = parseFloat(i?.discount_amount);
+      var iTax = parseFloat(i?.tax_information?.precentage);
+
+      var sGrossAmt = getGrossAmount(iQty, iPrice);
+      var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
+      var sNetBeforeVat = sGrossAmt - sDiscAmt;
+      var sVatAmt = (sNetBeforeVat / 100) * iTax;
+      var sVatExmpt = taxCountryId ? sVatAmt : 0;
+      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
 
       var servicePkgObj = {
         id: i?.id,
@@ -331,26 +337,25 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         classification: i?.classification_information?.name,
         sub_classification: i?.sub_classification_information?.name,
         price: i?.price,
-        gross_amount: grossAmount,
+        gross_amount: sGrossAmt,
         discount: i?.discount,
-        discount_amount: discAmt,
-        before_vat: beforeVat,
-        vat: vatAmount,
-        vat_exemption: vatExmpt,
-        net_amount: netAmt,
-        service_duration: i?.service_duration,
-        tax: i?.tax_information?.precentage,
+        discount_amount: sDiscAmt,
+        before_vat: sNetBeforeVat,
+        vat: sVatAmt,
+        vat_exemption: sVatExmpt,
+        net_amount: sNetAmt,
+        service_duration: i?.service_duration || '',
+        tax: i?.tax_information?.precentage || '',
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
-        type: i?.type,
+        type: i?.type || '',
         approval: 'No',
         allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
-        order_type: '',
       };
       if (i?.type === 'Service') {
-        servicePkgObj.order_type = i?.service_type;
+        servicePkgObj.service_type = i?.service_type;
         grandQty += i?.quantity;
-        grandTotal += netAmt;
+        grandTotal += sNetAmt;
       } else {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
@@ -361,18 +366,21 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         var pkgVatAmt = 0;
         var pkgServices = [];
         var orderTypeList = i?.services?.map((sI) => {
-          var newQty = i?.quantity * sI?.quantity;
-          var newPrice = sI?.price / sI?.quantity;
-          var newGrossAmount = getGrossAmount(newQty, newPrice);
-          var newDiscAmt = i?.quantity * sI?.discount_amount;
+          var taxCountryId = sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+          var sIPrice = parseFloat(sI?.price);
+          var sIQty = parseFloat(sI?.quantity);
+          var sIDisc = parseFloat(sI?.discount);
+          var iTax = parseFloat(sI?.tax_information?.precentage);
+          console.log({ obj: i?.tax_information, c_id });
+
+          var newQty = iQty * sIQty;
+          var newGrossAmount = getGrossAmount(newQty, sIPrice);
+          var newDiscAmt = getDiscountAmount(sIDisc, newQty, sIPrice);
+          // var newDiscAmt = iQty * sI?.discount_amount;
           var newBeforeVat = newGrossAmount - newDiscAmt;
-          var newVatAmount = (newBeforeVat / 100) * sI?.tax_information?.precentage;
-
-          var patientCountryId = appointmentData?.patient_id?.country_id;
-          var taxCountryId = sI?.tax_information?.exclude_nationality;
-
-          var pkgSerVatExmpt = patientCountryId == taxCountryId ? newVatAmount : 0;
-          var newNetAmt = newBeforeVat + newVatAmount - pkgSerVatExmpt;
+          var newVatAmount = (newBeforeVat / 100) * iTax;
+          var newVatExmpt = taxCountryId ? newVatAmount : 0;
+          var newNetAmt = newBeforeVat + newVatAmount - newVatExmpt;
 
           var innerServiceObj = {
             id: sI?.id,
@@ -390,16 +398,15 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             discount_amount: newDiscAmt,
             before_vat: newBeforeVat,
             vat: newVatAmount,
-            vat_exemption: pkgSerVatExmpt,
+            vat_exemption: newVatExmpt,
             net_amount: newNetAmt,
-            service_duration: sI?.service_duration,
-            tax: sI?.tax_information?.precentage,
+            service_duration: sI?.service_duration || '',
+            tax: sI?.tax_information?.precentage || '',
             no_of_session: sI?.no_of_session || '',
             quantity: newQty,
-            type: sI?.type,
+            type: sI?.type || '',
             approval: 'No',
             allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
-            order_type: sI?.service_type,
           };
 
           pkgServices.push(innerServiceObj);
@@ -409,7 +416,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           pkgGross += newGrossAmount;
           pkgBeforeVat += newBeforeVat;
           pkgDiscAmt += newDiscAmt;
-          pkgVatExmpt += pkgSerVatExmpt;
+          pkgVatExmpt += newVatExmpt;
           pkgVatAmt += newVatAmount;
 
           grandQty += newQty;
@@ -425,12 +432,14 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         servicePkgObj.vat_exemption = pkgVatExmpt;
         servicePkgObj.vat = pkgVatAmt;
         servicePkgObj.services = pkgServices;
-        servicePkgObj.order_type = uniqueArray?.toString();
+        servicePkgObj.start_date = i?.start_date;
+        servicePkgObj.end_date = i?.end_date;
+        servicePkgObj.service_type = uniqueArray?.toString();
       }
       sArr.push(servicePkgObj);
     });
 
-    var mainOrderTypeList = sArr?.map((sI) => sI?.order_type);
+    var mainOrderTypeList = sArr?.map((sI) => sI?.service_type);
     const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
     const billingObj = {
       grand_total: grandTotal,
@@ -765,7 +774,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             name="appointment_status"
             disabled={appointment?.appointment_status?.add}
             disableClearable={true}
-            defaultValue={appointmentStatusList[0]}
+            // defaultValue={appointmentStatusList[0]}
             list={appointmentStatusList}
             getOptionLabel={(option) => option}
             inputValue={aptStatus || appointmentData?.appointment_status}
@@ -826,21 +835,21 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             disabled={true}
           />
         </Grid>
-        {/* <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={4} display="none">
           <MuiTextField
             label={t('resource')}
             name="resource"
-            inputValue={appointmentData?.resource}
-            changehandler={(newValue) =>
-              dispatch(
-                handleAppointmentData({
-                  check: 'resource',
-                  value: newValue,
-                })
-              )
-            }
+            // inputValue={appointmentData?.resource}
+            // changehandler={(newValue) =>
+            //   dispatch(
+            //     handleAppointmentData({
+            //       check: 'resource',
+            //       value: newValue,
+            //     })
+            //   )
+            // }
           />
-        </Grid> */}
+        </Grid>
         <Grid item xs={12} md={4}>
           <MuiSelect
             label={t('Service Type')}

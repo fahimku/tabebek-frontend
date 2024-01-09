@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment/moment';
 import { toast } from 'react-toastify';
 import {
@@ -29,6 +29,10 @@ const AppointmentSlice = createSlice({
     appointmentStatusList: [],
     searchPatientList: [],
     billServicePackagesList: [],
+    billAssignServicesList: [],
+    billAssignPackagesList: [],
+    billAllServicesList: [],
+    billAllPackagesList: [],
     singlePackageServicesList: [],
     servicesFromPackagesList: [],
     cheifComplaintList: [],
@@ -322,6 +326,8 @@ const AppointmentSlice = createSlice({
         state.appointmentData.charge_consultation = payload?.value;
       } else if (payload?.check === 'comment') {
         state.appointmentData.comment = payload?.value;
+      } else if (payload?.check === 'fill') {
+        state.appointmentData = payload?.newObj;
       } else if (payload?.check === 'reset') {
         state.appointmentData = {
           appointment_id: '',
@@ -387,33 +393,42 @@ const AppointmentSlice = createSlice({
       }
     },
     handleBillPackageService: (state, { payload }) => {
-      if (payload?.check === 'default') {
+      if (payload?.check === 'addService') {
         var arr = [...state?.singlePackageServicesList];
-        arr.push(payload?.item);
-        state.singlePackageServicesList = arr;
-      } else if (payload?.check === 'addService') {
-        var arr = [...state?.singlePackageServicesList];
-        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code);
+        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
         if (sIndex > -1) arr[sIndex].quantity++;
         else {
           arr.push({
             ...payload?.item,
             quantity: 1,
+            dQty: 1,
+            dDisc: payload?.item?.discount,
+            dDiscAmt: payload?.item?.discount_amount,
             type: 'Service',
           });
         }
         state.singlePackageServicesList = arr;
       } else if (payload?.check === 'addPackage') {
         var arr = [...state?.singlePackageServicesList];
-        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code);
+        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
         if (pIndex > -1) {
           arr[pIndex].quantity++;
         } else {
+          var serviceArr = [];
+          state?.servicesFromPackagesList?.map((si) => {
+            serviceArr.push({
+              ...si,
+              dQty: si?.quantity,
+              dDisc: si?.discount,
+              dDiscAmt: si?.discount_amount,
+            });
+          });
           arr.push({
             ...payload?.item,
             quantity: 1,
+            dQty: 1,
             type: 'Package',
-            services: state?.servicesFromPackagesList,
+            services: serviceArr,
           });
         }
         state.singlePackageServicesList = arr;
@@ -603,36 +618,22 @@ const AppointmentSlice = createSlice({
     },
     ['appointment/ApptServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.billServicePackagesList = {
-          ...state.billServicePackagesList,
-          data: data?.data,
-        };
+        state.billAllServicesList = data;
       }
     },
     ['appointment/ApptPackages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.billServicePackagesList = {
-          ...state.billServicePackagesList,
-          data: data?.data,
-        };
+        state.billAllPackagesList = data;
       }
     },
     ['appointment/ApptAssignedServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.billServicePackagesList = {
-          allow_package: data?.allow_package,
-          allow_service: data?.allow_service,
-          data: data?.data,
-        };
+        state.billAssignServicesList = data;
       }
     },
     ['appointment/ApptAssignedPackages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.billServicePackagesList = {
-          allow_package: data?.allow_package,
-          allow_service: data?.allow_service,
-          data: data?.data,
-        };
+        state.billAssignPackagesList = data;
       }
     },
     ['appointment/SingleBillingPackageServices/fulfilled']: (state, { payload: { data, status } }) => {

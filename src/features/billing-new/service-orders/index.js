@@ -30,6 +30,9 @@ const ServiceOrders = () => {
       created_by_id: '',
       staff_id: '',
       code: '',
+      approved_by_id: '',
+      draft_number: '',
+      order_number: '',
     },
   });
   const { serviceOrderList } = useSelector((state) => state.ServiceOrderSlice);
@@ -51,6 +54,9 @@ const ServiceOrders = () => {
     end_date: null,
     created_by_id: watch('created_by_id'),
     code: watch('code'),
+    approved_by_id: watch('approved_by_id'),
+    draft_number: watch('draft_number'),
+    order_number: watch('order_number'),
   };
 
   const fetchList = useCallback(() => {

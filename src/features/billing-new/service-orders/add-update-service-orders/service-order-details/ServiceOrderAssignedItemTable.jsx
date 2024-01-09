@@ -1,0 +1,324 @@
+import React, { useCallback, useEffect, useState } from 'react';
+import { Box, IconButton, Typography } from '@mui/material';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import DeleteIcon from '@mui/icons-material/Delete';
+import MuiModal from 'src/components/ui/MuiModal';
+import MuiTextField from 'src/components/form/MuiTextField';
+import DataTable from 'react-data-table-component';
+import SettingsIcon from '@mui/icons-material/Settings';
+import SettingModal from './SettingModal';
+import { fNumber } from 'src/utils/formatNumber';
+import { handleBillPackageService } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+
+const InnerPackageServices = ({ selectedItem, billType }) => {
+  const tableColums = [
+    {
+      name: 'Code',
+      sortable: false,
+      selector: (row) => row?.code || '',
+    },
+    {
+      name: 'Desc.',
+      sortable: false,
+      selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      selector: (row) => fNumber(row?.price) || 0,
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      selector: (row) => selectedItem?.quantity * row?.quantity || 0,
+    },
+    {
+      name: 'Gross',
+      sortable: false,
+      selector: (row) => fNumber(row?.gross_amount) || 0,
+    },
+    {
+      name: 'Disc.(%)',
+      sortable: false,
+      selector: (row) => fNumber(row?.discount) || 0,
+    },
+    {
+      name: 'Disc. Amt.',
+      sortable: false,
+      selector: (row) => fNumber(row?.discount_amount) || 0,
+    },
+    {
+      name: 'VAT(%)',
+      sortable: false,
+      selector: (row) => fNumber(row?.tax_information?.precentage) || 0,
+    },
+    {
+      name: 'VAT Amt.',
+      sortable: false,
+      selector: (row) => fNumber(row?.vat) || 0,
+    },
+    {
+      name: 'Citizen VAT Exempt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat_exemption) || 0,
+    },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      selector: (row) => fNumber(row?.net_amount) || 0,
+    },
+    {
+      name: 'Approval Status',
+      omit: billType === 'Insurance' ? false : true,
+      sortable: false,
+      selector: (row) => row?.status || 0,
+    },
+  ];
+  return (
+    <>
+      <Box
+        sx={{
+          margin: '1rem',
+          border: (t) => `1px solid ${t.palette.gray.light}`,
+          borderRadius: '10px',
+        }}
+      >
+        <DataTable
+          title=""
+          columns={tableColums}
+          data={selectedItem?.services}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          dense
+        />
+      </Box>
+    </>
+  );
+};
+
+const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
+  const dispatch = useDispatch();
+  //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
+
+  const [actionId, setActionId] = useState('');
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+
+  const handleQty = useCallback(
+    (newValue, index) => {
+      var arr = [...tableData];
+      arr[index].quantity = newValue > 0 ? newValue : 1;
+      arr[index].dQty = newValue > 0 ? newValue : 1;
+      calcFunc(arr);
+    },
+    [tableData]
+  );
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(
+        handleBillPackageService({
+          check: 'remove',
+          item: actionId,
+        })
+      );
+      setIsConfirm(false);
+      setOpenDelete(false);
+    }
+  }, [isConfirm]);
+
+  const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
+
+  const tableColums = [
+    {
+      name: 'Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.code || '',
+    },
+    {
+      name: 'Desc.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : '-' || 0),
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      omit: false,
+      cell: (row, index) => {
+        return row?.type !== 'Consultation' ? (
+          <Box
+            sx={{
+              ':hover': {
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                border: '.3px solid #c5c5c5',
+                height: '100%',
+              },
+            }}
+          >
+            <MuiTextField
+              inputValue={Math.round(row?.quantity)}
+              //   inputValue={Number(getFixedAmount(row?.quantity)).toString()}
+              type="number"
+              disabled={IsDisableQty(row)}
+              changehandler={(newValue) => handleQty(newValue, index)}
+            />
+          </Box>
+        ) : (
+          row?.quantity
+        );
+      },
+      conditionalCellStyles: [
+        {
+          when: (row) => IsDisableQty(row),
+          style: {
+            backgroundColor: '#e0e0e0',
+          },
+        },
+        {
+          when: (row) => row?.quantity,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+      selector: (row) => row?.quantity || 0,
+    },
+    {
+      name: 'Gross',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.gross_amount) || 0,
+    },
+    {
+      name: 'Disc.(%)',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.discount) || 0,
+    },
+    {
+      name: 'Disc. Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.discount_amount) || 0,
+    },
+    {
+      name: 'VAT(%)',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.tax_information?.precentage) || 0,
+    },
+    {
+      name: 'VAT Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat) || 0,
+    },
+    {
+      name: 'Citizen VAT Exempt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat_exemption) || 0,
+    },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.net_amount) || 0,
+    },
+    {
+      name: 'Approval Status',
+      omit: billType === 'Insurance' ? false : true,
+      sortable: false,
+      selector: (row) => row?.status || 0,
+    },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      cell: (row) => (
+        <IconButton
+          onClick={() => {
+            setActionId(row);
+            setOpenDelete(true);
+          }}
+        >
+          <DeleteIcon />
+        </IconButton>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const ExpandedComponent = ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} />;
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  return (
+    <>
+      <Box sx={tableInputStyle}>
+        <StyledDataTable
+          title=""
+          columns={visibleColumns}
+          data={tableData || []}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          //   highlightOnHover
+          //   pointerOnHover
+          expandableRows
+          expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
+          expandableRowsComponent={ExpandedComponent}
+        />
+      </Box>
+      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center" fontSize={18}>
+          {t('delete_confirmation_msg')}
+        </Typography>
+      </MuiModal>
+      <SettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        handleCheckboxChange={handleCheckboxChange}
+      />
+    </>
+  );
+};
+
+export default ServiceOrderAssignedItemTable;

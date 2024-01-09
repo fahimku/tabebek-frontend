@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,10 +8,10 @@ import { handleBillPackageService, handleConsentApiCall } from '../../../config/
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
-import { getNetAmount } from 'src/constants/helper';
+import { cashItemsCalculation } from 'src/utils/billingCalculations';
+import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 
-const InnerPackageServices = ({ selectedItem }) => {
-  const { appointmentData } = useSelector((state) => state.AppointmentSlice);
+const InnerPackageServices = ({ selectedItem, billType }) => {
   const tableColums = [
     {
       name: 'Code',
@@ -19,25 +19,30 @@ const InnerPackageServices = ({ selectedItem }) => {
       selector: (row) => row?.code || '-',
     },
     {
-      name: 'Qty',
-      sortable: false,
-      selector: (row) => row?.quantity * selectedItem?.quantity || '-',
-    },
-    {
       name: 'Desc.',
       sortable: false,
       selector: (row) => row?.english_description || '-',
     },
+    // {
+    //   name: 'Price',
+    //   sortable: false,
+    //   selector: (row) => row?.price || 0,
+    // },
     {
-      name: 'Price',
+      name: 'Qty',
       sortable: false,
-      selector: (row) => row?.price * selectedItem?.quantity || 0,
+      selector: (row) => row?.quantity * selectedItem?.quantity || '-',
     },
-    {
-      name: 'Discount Amt.',
-      sortable: false,
-      selector: (row) => row?.discount_amount * selectedItem?.quantity || 0,
-    },
+    // {
+    //   name: 'Gross',
+    //   sortable: false,
+    //   selector: (row) => row?.price * selectedItem?.quantity || 0,
+    // },
+    // {
+    //   name: 'Discount Amt.',
+    //   sortable: false,
+    //   selector: (row) => row?.discount_amount * selectedItem?.quantity || 0,
+    // },
     {
       name: 'Net Amt.',
       sortable: false,
@@ -45,7 +50,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     },
     {
       name: 'Approval Status',
-      omit: appointmentData?.patient_type === 'Insurance' ? false : true,
+      omit: billType === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.status || 0,
     },
@@ -76,13 +81,25 @@ const InnerPackageServices = ({ selectedItem }) => {
   );
 };
 
-const ApptBillingNewServicesPackages = () => {
+const ApptBillingNewServicesPackages = ({ billType }) => {
   const dispatch = useDispatch();
-  const { appointmentData, singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
+  const { singlePackageServicesList, appointmentData } = useSelector((state) => state.AppointmentSlice);
+  console.log(appointmentData);
 
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
+  const [tableData, setTableData] = useState([]);
+
+  // const calcFunc = (arr) => {
+  //   console.log(appointmentData);
+  //   const { newArr } = cashItemsCalculation(arr, appointmentData?.patient_id?.country_id);
+  //   setTableData(newArr);
+  // };
+
+  // useEffect(() => {
+  //   calcFunc(singlePackageServicesList);
+  // }, [singlePackageServicesList]);
 
   const handleQty = (newValue, row, index) => {
     dispatch(
@@ -109,7 +126,7 @@ const ApptBillingNewServicesPackages = () => {
     }
   }, [isConfirm]);
 
-  const IsDisableQty = (row) => appointmentData?.patient_type === 'Insurance' && row?.approval_status === 'Completed';
+  const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
 
   const handlePrice = (row) => {
     if (row?.type === 'Service') {
@@ -125,7 +142,17 @@ const ApptBillingNewServicesPackages = () => {
 
   const handleNetAmount = (row) => {
     if (row?.type === 'Service') {
-      return row?.quantity * row?.net_amount;
+      var taxCountryId = row?.tax_information?.exclude_nationality
+        ?.split(',')
+        ?.find((x) => x == appointmentData?.patient_id?.country_id);
+      var sGrossAmt = getGrossAmount(row?.quantity, row?.price);
+      var sDiscAmt = getDiscountAmount(row?.discount, row?.quantity, row?.price);
+      var sNetBeforeVat = sGrossAmt - sDiscAmt;
+      var sVatAmt = (sNetBeforeVat / 100) * row?.tax_information?.precentage;
+      var sVatExmpt = taxCountryId ? sVatAmt : 0;
+      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+
+      return sNetAmt;
     } else {
       var newNetAmt = 0;
       row?.services?.forEach((i) => {
@@ -154,6 +181,16 @@ const ApptBillingNewServicesPackages = () => {
       selector: (row) => row?.code || '',
     },
     {
+      name: 'Desc.',
+      sortable: false,
+      selector: (row) => row?.english_description || '',
+    },
+    // {
+    //   name: 'Price',
+    //   sortable: false,
+    //   selector: (row) => (row?.type === 'Service' ? row?.price : '-'),
+    // },
+    {
       name: 'Qty',
       sortable: false,
       cell: (row, index) => {
@@ -178,21 +215,16 @@ const ApptBillingNewServicesPackages = () => {
       ],
       selector: (row) => row?.quantity || '',
     },
-    {
-      name: 'Desc.',
-      sortable: false,
-      selector: (row) => row?.english_description || '',
-    },
-    {
-      name: 'Price',
-      sortable: false,
-      selector: (row) => handlePrice(row),
-    },
-    {
-      name: 'Discount Amt.',
-      sortable: false,
-      selector: (row) => handleDiscount(row) || 0,
-    },
+    // {
+    //   name: 'Gross',
+    //   sortable: false,
+    //   selector: (row) => handlePrice(row) || '-',
+    // },
+    // {
+    //   name: 'Discount Amt.',
+    //   sortable: false,
+    //   selector: (row) => handleDiscount(row) || 0,
+    // },
     {
       name: 'Net Amt.',
       sortable: false,
@@ -200,7 +232,7 @@ const ApptBillingNewServicesPackages = () => {
     },
     {
       name: 'Approval Status',
-      omit: appointmentData?.patient_type === 'Insurance' ? false : true,
+      omit: billType === 'Insurance' ? false : true,
       sortable: false,
       selector: (row) => row?.status || 0,
     },
@@ -221,7 +253,7 @@ const ApptBillingNewServicesPackages = () => {
     },
   ];
 
-  const ExpandedComponent = ({ data }) => <InnerPackageServices selectedItem={data} />;
+  const ExpandedComponent = ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} />;
 
   return (
     <>

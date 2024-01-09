@@ -35,7 +35,7 @@ export const currentTime = () => {
   return timeString;
 };
 
-export const currencyFormate = (num) => num?.toLocaleString('en-US', { style: 'currency', currency: 'SAR' });
+export const currencyFormate = (num, c) => num?.toLocaleString('en-US', { style: 'currency', currency: c || 'SAR' });
 
 export const validate = (value) => {
   const matches = value.match(/^(?:0\.(?:0[0-9]|[0-9]\d?)|[0-9]\d*(?:\.\d{1,2})?)(?:e[+-]?\d+)?$/);
@@ -75,6 +75,38 @@ export const blobToDataURL = async (blobImage) => {
     a.onload = r;
     a.readAsDataURL(blobImage);
   }).then((e) => e.target.result);
+};
+
+export const calcSingleItem = (item) => {
+  let grossAmount = 0;
+  let vatAmount = 0;
+  let singlePriceBeforeVat = 0;
+  let discountAmount = 0;
+  let grossValue = 0;
+  let qtyValue = 0;
+  let taxValue = 0;
+  let netAmount = 0;
+  discountAmount = parseFloat(item?.discount_amount) || 0;
+  grossValue = parseFloat(item?.price);
+  qtyValue = item?.quantity;
+  taxValue = parseFloat(item?.tax);
+
+  grossAmount = getGrossAmount(qtyValue, grossValue);
+
+  // single price before vat
+  singlePriceBeforeVat = grossAmount - discountAmount;
+  vatAmount = (singlePriceBeforeVat / 100) * taxValue;
+  netAmount = singlePriceBeforeVat + vatAmount;
+
+  const newObj = {
+    ...item,
+    gross_amount: grossAmount,
+    discount_amount: discountAmount,
+    vat_amount: vatAmount,
+    net_amount: netAmount,
+    net_before_vat: singlePriceBeforeVat,
+  };
+  return newObj;
 };
 
 export const invoiceServicesCalc = (arr) => {

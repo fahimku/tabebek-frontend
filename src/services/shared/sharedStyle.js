@@ -1,4 +1,5 @@
 import {
+  Accordion,
   Avatar,
   Box,
   Container,
@@ -8,6 +9,7 @@ import {
   Icon,
   Menu,
   OutlinedInput,
+  Stack,
   TableContainer,
   ToggleButton,
   ToggleButtonGroup,
@@ -18,6 +20,7 @@ import { alpha, styled } from '@mui/material/styles';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Link } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
+import { Timeline, timelineItemClasses } from '@mui/lab';
 
 // simple
 export const SvgIconStyle = {
@@ -452,6 +455,43 @@ export const tableInputStyle = {
     },
   },
 };
+
+export const AccordionStyle = styled(Accordion)(({ theme }) => ({
+  boxShadow: 'none',
+  border: `1px solid ${theme.palette.gray.light}`,
+  //'0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)'
+  //1px solid #f2f2f2
+}));
+
+export const StyledTimeLine = styled(Timeline)(({ theme }) => ({
+  [`& .${timelineItemClasses.root}:before`]: {
+    flex: 0,
+    padding: 0,
+  },
+  '.MuiTimelineItem-root': {
+    minHeight: '35px',
+  },
+  '.MuiTimelineContent-root': {
+    fontSize: '14px',
+    paddingLeft: '13px',
+    paddingTop: '0',
+    paddingBottom: '0',
+  },
+  '.MuiTimelineDot-root': {
+    margin: '2px 0',
+  },
+}));
+
+export const StyledActivityComment = styled(Stack)(({ theme }) => ({
+  marginLeft: '1rem',
+  marginTop: '5px',
+  marginBottom: '5px',
+  width: '50%',
+  color: 'rgb(17, 141, 87)',
+  backgroundColor: 'rgba(34, 197, 94, 0.16)',
+  borderRadius: '5px',
+  padding: '5px',
+}));
 
 export const StyledDataTable = styled(DataTable)`
   && {

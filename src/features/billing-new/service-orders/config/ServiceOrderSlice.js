@@ -6,6 +6,7 @@ const ServiceOrderSlice = createSlice({
   initialState: {
     serviceOrderList: [],
     singlebillAppointmentList: [],
+    serviceOrderStatus: false,
   },
   reducers: {},
   extraReducers: {
@@ -20,6 +21,16 @@ const ServiceOrderSlice = createSlice({
       }
     },
     ['serviceorder/DeleteServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['serviceorder/GetSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleServiceOrderObj = data?.data;
+      }
+    },
+    ['serviceorder/UpdateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }

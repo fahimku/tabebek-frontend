@@ -76,14 +76,12 @@ const ProfileDropDown = ({ control, setcontrol }) => {
     dispatch(LogoutUser())
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) {
-          // persistStore.flush();
-          sessionStorage.clear();
-          localStorage.clear();
-          // window.location.reload();
-          navigate('/auth/sign-in');
-          dispatch(SignOut());
-        }
+        // persistStore.flush();
+        sessionStorage.clear();
+        localStorage.clear();
+        // window.location.reload();
+        navigate('/auth/sign-in');
+        dispatch(SignOut());
       });
   };
 

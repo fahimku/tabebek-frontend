@@ -5,6 +5,7 @@ import { IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import { useNavigate } from 'react-router-dom';
+import DropDown from 'src/components/ui/DropDown';
 
 const ServiceOrderTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -37,6 +38,9 @@ const ServiceOrderTableAction = ({ row, fetchList }) => {
     //     }
     //   });
   };
+  const handleEditServiceOrder = () => {
+    navigate(`/update-service-order/${row?.id}`);
+  };
 
   return (
     <div>
@@ -49,15 +53,8 @@ const ServiceOrderTableAction = ({ row, fetchList }) => {
       >
         <MoreVertIcon />
       </IconButton>
-      <Menu
-        id="basic-menu"
-        anchorEl={anchorEl}
-        open={open}
-        onClose={handleClose}
-        MenuListProps={{
-          'aria-labelledby': 'basic-button',
-        }}
-      >
+      <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
+        <MenuItem onClick={() => handleEditServiceOrder()}>Edit</MenuItem>
         {draft_invoice?.add && (
           <MenuItem
             onClick={() => {
@@ -84,7 +81,7 @@ const ServiceOrderTableAction = ({ row, fetchList }) => {
         {billing_service_orders?.delete && (
           <ServiceOrderDeleteReasonModal selectedId={row?.id} aptid={row?.appointment_id} fetchList={fetchList} />
         )}
-      </Menu>
+      </DropDown>
     </div>
   );
 };

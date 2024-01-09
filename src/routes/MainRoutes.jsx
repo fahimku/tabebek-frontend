@@ -181,7 +181,7 @@ import InventoryProductMain from 'src/features/Inventory/pages/product/';
 import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes/add-update-appt-class/AddUpdateApptClass';
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
-import SpecialityMain from 'src/features/Specialities';
+import SpecialityMain from 'src/features/specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
@@ -461,8 +461,8 @@ const MainRoutes = () => {
             <Route path="view/:id" element={<CustomerView />} />
           </Route>
 
-          <Route path="service-order/" element={<AddUpdateServiceOrder />} />
-          <Route path="service-order/:id" element={<AddUpdateServiceOrder />} />
+          <Route path="add-service-order" element={<AddUpdateServiceOrder />} />
+          <Route path="update-service-order/:id" element={<AddUpdateServiceOrder />} />
 
           <Route path="invoice/view-invoice/:id" element={<InvoiceView />} />
           <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} />

@@ -1,74 +1,125 @@
 import React, { useState } from 'react';
-import { useSelector, useDispatch } from 'react-redux';
+import { useDispatch } from 'react-redux';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import { NavigateNext, NavigateBefore } from '@mui/icons-material';
-import Typography from '@mui/material/Typography';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
+import { HeadTitle, TitleWrapper, Wrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
+import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
+import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
+import ServiceOrderDetails from './service-order-details/ServiceOrderDetails';
+import { TabPanel } from 'src/components/ui/TabPanel';
+import { t } from 'i18next';
+import GoBack from 'src/components/ui/GoBack';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { IconButton } from '@mui/material';
-import { boxWrapper } from 'src/services/shared/sharedStyle';
-
-import AddEditServiceOrder from './AddEditServiceOrder';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const AddUpdateServiceOrder = () => {
-  const [value, setValue] = useState(0);
+  const { id } = useParams();
   //   const { singleProduct } = useSelector((s) => s.InventoryProductsSlice);
   const navigate = useNavigate();
   const dispatch = useDispatch();
+
+  const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
 
-  const handlePage = (id) => {
-    navigate(`/services/product-edit/${id}`);
-    dispatch(viewProduct(id));
-  };
-
-  const contentArr = [
-    { label: 'Details', component: <AddEditServiceOrder /> },
-    { label: 'Dashboard', component: <>Coming Soon</> },
+  const tabs = [
+    {
+      label: 'Details',
+      TabPanel: <ServiceOrderDetails />,
+      isShow: true,
+    },
+    {
+      label: 'Address & Contact',
+      TabPanel: <>Coming Soon</>,
+      isShow: true,
+    },
+    {
+      label: 'Terms',
+      TabPanel: <>Coming Soon</>,
+      isShow: true,
+    },
+    {
+      label: 'More Info',
+      TabPanel: <>Coming Soon</>,
+      isShow: true,
+    },
+    {
+      label: 'Connections',
+      TabPanel: <>Coming Soon</>,
+      isShow: true,
+    },
   ];
   return (
-    <Box sx={boxWrapper}>
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        <Tabs value={value} onChange={handleChange}>
-          {contentArr.map((itm, index) => (
-            <Tab key={index} label={itm.label} />
-          ))}
-        </Tabs>
-        {/* {singleProduct !== null && ( */}
-        {1 && (
-          <Box sx={{ marginLeft: 'auto' }}>
-            {/* <IconButton variant={'outlined'} disabled={singleProduct?.previous_id === null ? true : false}> */}
-            <IconButton variant={'outlined'}>
-              {' '}
-              <NavigateBefore onClick={() => handlePage(singleProduct?.previous_id)} sx={{ cursor: 'pointer' }} />
-            </IconButton>
-            Page
-            {/* <IconButton variant={'outlined'} disabled={singleProduct?.next_id === null ? true : false}> */}
-            <IconButton variant={'outlined'}>
-              {' '}
-              <NavigateNext onClick={() => handlePage(singleProduct?.next_id)} sx={{ cursor: 'pointer' }} />
-            </IconButton>
-          </Box>
-        )}
+    <>
+      <TitleWrapper>
+        <GoBack to="/billings/0" />
+        <HeadTitle>{t(id ? 'Update Service Order' : 'New Service Order')}</HeadTitle>
+        <Wrapper>
+          <IconButton
+            sx={{
+              '.MuiSvgIcon-root': {
+                fontSize: '1rem',
+              },
+            }}
+          >
+            <ArrowBackIosNewIcon />
+          </IconButton>
+          <IconButton
+            sx={{
+              '.MuiSvgIcon-root': {
+                fontSize: '1rem',
+              },
+            }}
+          >
+            <ArrowForwardIosIcon />
+          </IconButton>
+          <MuiSubmitBtn
+            text="new Payment"
+            type="button"
+            height="2rem"
+            textSize="16px"
+            // onClick={() => setShow(true)}
+          />
+          <IconButton
+          // onClick={(e) => setMenu1(e.currentTarget)}
+          >
+            <MoreVertIcon />
+          </IconButton>
+        </Wrapper>
+      </TitleWrapper>
+      <Box sx={boxWrapper}>
+        <Box sx={tabBox}>
+          <Tabs value={value} onChange={handleChange} aria-label="services & packages">
+            {tabs?.map((v, i) => (
+              <Tab
+                label={v?.label}
+                sx={{
+                  display: v?.isShow ? 'block' : 'none',
+                }}
+                value={i}
+              />
+            ))}
+          </Tabs>
+        </Box>
+        {tabs?.map((v, i) => (
+          <TabPanel
+            sx={{
+              display: v?.isShow ? 'block' : 'none',
+            }}
+            value={value}
+            index={i}
+          >
+            {v.TabPanel}
+          </TabPanel>
+        ))}
       </Box>
-
-      {contentArr.map((itm, index) => (
-        <TabPanel key={index} value={value} index={index}>
-          {itm.component}
-        </TabPanel>
-      ))}
-    </Box>
+    </>
   );
 };
 
-const TabPanel = ({ value, index, children }) => (
-  <Typography component="div" hidden={value !== index}>
-    {value === index && <Box p={3}>{children}</Box>}
-  </Typography>
-);
-//
 export default AddUpdateServiceOrder;
