@@ -27,6 +27,15 @@ const AddUpdateServiceOrder = () => {
     setValue(newValue);
   };
 
+  const handleSOPayment = () => {
+    navigate();
+    navigate(`/receipts/service-order-payment`, {
+      state: {
+        id,
+      },
+    });
+  };
+
   const tabs = [
     {
       label: 'Details',
@@ -83,7 +92,7 @@ const AddUpdateServiceOrder = () => {
             type="button"
             height="2rem"
             textSize="16px"
-            // onClick={() => setShow(true)}
+            onClick={() => handleSOPayment()}
           />
           <IconButton
           // onClick={(e) => setMenu1(e.currentTarget)}

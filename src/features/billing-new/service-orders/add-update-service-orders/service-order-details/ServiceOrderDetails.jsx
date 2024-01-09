@@ -258,7 +258,7 @@ const ServiceOrderDetails = () => {
         delivery_date: getDateFormate(new Date(watch('delivery_date'))),
         cost_center_id: watch('cost_center_id') || '',
         warehouses_id: watch('warehouses_id') || '',
-        allow_bulk: logedInBUObj?.setting?.allow_bulk,
+        allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
       },
     };
     // console.log(body);

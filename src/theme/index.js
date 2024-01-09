@@ -52,12 +52,12 @@ export default createTheme({
       main: '#55cde4',
       light: '#F2F9FF',
     },
-    gray: {
-      main: '#787878',
-      light: '#ededed',
-      dark: '#737373',
-      contrastText: '#bbbbbb',
-    },
+    // gray: {
+    //   main: '#787878',
+    //   light: '#ededed',
+    //   dark: '#737373',
+    //   contrastText: '#bbbbbb',
+    // },
     btnColor: {
       main: '#FF706F',
       dark: '#e10e1d',

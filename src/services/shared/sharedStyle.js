@@ -457,8 +457,8 @@ export const tableInputStyle = {
 };
 
 export const AccordionStyle = styled(Accordion)(({ theme }) => ({
-  boxShadow: 'none',
-  border: `1px solid ${theme.palette.gray.light}`,
+  boxShadow: '0px 0px 2px rgba(25, 39, 52, .05), 0px 0px 2px rgba(25, 39, 52, .1) !important',
+  // border: `1px solid ${theme.palette.gray.light}`,
   //'0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)'
   //1px solid #f2f2f2
 }));
