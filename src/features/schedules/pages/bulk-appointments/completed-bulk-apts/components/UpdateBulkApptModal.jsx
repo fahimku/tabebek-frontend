@@ -380,8 +380,8 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
 
             dispatch(
               handleSpSubspDocList({
-                spId: singleBulkAptData?.speciality_information?.parent_id,
-                subSpId: singleBulkAptData?.speciality_information?.id,
+                spId: singleBulkAptData?.speciality_info?.id,
+                subSpId: singleBulkAptData?.sub_speciality_information?.id,
               })
             );
 
@@ -415,12 +415,12 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
 
             setValue('business_unit', singleBulkAptData?.business_unit_information?.name);
             setValue('speciality_id', {
-              id: singleBulkAptData?.speciality_information?.parent_id,
-              speciality_name: singleBulkAptData?.speciality_information?.specialityName,
+              id: singleBulkAptData?.speciality_info?.id,
+              speciality_name: singleBulkAptData?.speciality_info?.name,
             });
             setValue('sub_specialty_id', {
-              id: singleBulkAptData?.speciality_information?.id,
-              speciality_name: singleBulkAptData?.speciality_information?.name,
+              id: singleBulkAptData?.sub_speciality_information?.id,
+              speciality_name: singleBulkAptData?.sub_speciality_information?.name,
             });
             setValue('start_time', singleBulkAptData?.start_time);
             setValue('duration', Number(singleBulkAptData?.start_time?.duration));

@@ -238,25 +238,29 @@ export default function BulkPrint({ bulkData }) {
               <Text style={styles.titleEng1}>
                 Specialty / <Text style={styles.titleArabic1}>تخصص</Text>
               </Text>
-              <Text style={styles.subTitle}>{`${bulkData?.speciality_information?.specialityName || '-'}`}</Text>
+              <Text style={styles.subTitle}>{`${bulkData?.speciality_info?.name || '-'}`}</Text>
             </View>
 
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 Sub Specialty / <Text style={styles.titleArabic1}>التخصص الفرعي</Text>
               </Text>
-              <Text style={styles.subTitle}>{`${bulkData?.speciality_information?.name || '-'}`}</Text>
+              <Text style={styles.subTitle}>{`${bulkData?.sub_speciality_information?.name || '-'}`}</Text>
             </View>
           </View>
           <View style={[styles.col3, { textAlign: 'right', marginTop: 30 }]}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                {bulkData?.invoice_information?.invoice_number ? 'Invoice' : 'Performa'} No:
+                {/* {bulkData?.invoice_information?.invoice_number ? 'Invoice' : 'Performa'} No: */}
                 <Text style={styles.subTitle}>
                   {` ${
-                    bulkData?.invoice_information?.invoice_number
-                      ? bulkData?.invoice_information?.invoice_number
-                      : bulkData?.invoice_information?.performa_number
+                    bulkData?.section === 'Service Order'
+                      ? bulkData?.service_order_information?.order_number
+                        ? 'Service Order No-' + bulkData?.service_order_information?.order_number
+                        : 'Service Order No-' + bulkData?.service_order_information?.draft_number
+                      : bulkData?.invoice_information && bulkData?.invoice_information?.invoice_number
+                      ? 'Invoice No-' + bulkData?.invoice_information?.invoice_number
+                      : 'Performa No-' + bulkData?.invoice_information?.performa_number
                   }` || '-'}
                 </Text>
               </Text>
@@ -264,7 +268,7 @@ export default function BulkPrint({ bulkData }) {
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
                 Visit ID:{' '}
-                <Text style={styles.subTitle}>{` ${bulkData?.parent_appointment_information?.visit_id}` || '-'}</Text>
+                <Text style={styles.subTitle}>{` ${bulkData?.parent_appointment_information?.visit_id || '-'}`}</Text>
               </Text>
             </View>
 

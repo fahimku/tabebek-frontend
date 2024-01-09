@@ -84,7 +84,7 @@ const AddUpdatePaymentMode = () => {
 
       dispatch(id ? updatePaymentMethod({ id, ...obj }) : addPaymentMode(obj)).then((data) => {
         if (data?.payload?.data?.success) {
-          navigate('accounts/modes-of-payment/');
+          navigate('/accounts/modes-of-payment/');
         }
       });
     },
@@ -311,7 +311,7 @@ const AddUpdatePaymentMode = () => {
     },
   ];
 
-  console.log("formik",formik)
+  console.log('formik', formik);
 
   return (
     <>
@@ -396,6 +396,7 @@ const AddUpdatePaymentMode = () => {
                 variant="outlined"
                 onClick={() => formik.resetForm()}
                 color="primary"
+                type="button"
               >
                 Cancel
               </Button>

@@ -14,6 +14,7 @@ import BulkPrint from '../../components/BulkPrint';
 import { useDispatch } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
 import { Tooltip } from '@mui/material';
+import i18next from 'i18next';
 
 const BulkPrintComp = ({ row }) => {
   const dispatch = useDispatch();
@@ -47,13 +48,23 @@ const CompletedBulkTable = ({
         name: 'Invoice No.',
         sortable: false,
         omit: false,
-        selector: (row) => (row?.invoice_number ? `INV ${row?.invoice_number}` : `PR ${row?.performa_number}` || '-'),
+        selector: (row) =>
+          row?.invoice_information
+            ? row?.invoice_information?.invoice_number
+              ? `INV-${row?.invoice_information?.invoice_number}`
+              : `PR-${row?.invoice_information?.performa_number}`
+            : '-',
       },
       {
-        name: 'Approval No.',
+        name: 'Service Order No.',
         sortable: false,
         omit: false,
-        selector: (row) => row?.approval_information?.approval_no || '-',
+        selector: (row) =>
+          row?.service_order_information
+            ? row?.service_order_information?.order_number
+              ? `SER-${row?.service_order_information?.order_number}`
+              : `SER-${row?.service_order_information?.draft_number}`
+            : '-',
       },
       {
         name: 'Date',
@@ -87,33 +98,34 @@ const CompletedBulkTable = ({
         name: 'Code',
         sortable: false,
         omit: false,
-        selector: (row) => row?.service_code || '-',
+        selector: (row) => row?.service_information?.code || '-',
         fixed: true,
       },
       {
         name: 'Description',
         sortable: false,
         omit: false,
-        selector: (row) => row?.service_description_english || '-',
+        selector: (row) =>
+          row?.service_information[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
         fixed: true,
       },
       {
         name: 'No. Of Sessions',
         sortable: false,
         omit: false,
-        selector: (row) => row?.no_of_session || '-',
+        selector: (row) => row?.service_information?.no_of_session || '-',
       },
       {
         name: 'qty.',
         sortable: false,
         omit: false,
-        selector: (row) => row?.quantity || 0,
+        selector: (row) => row?.service_information?.quantity || 0,
       },
       {
         name: 'Credit note qty.',
         sortable: false,
         omit: false,
-        selector: (row) => row?.credit_note_qty || 0,
+        selector: (row) => row?.service_information?.credit_note_qty || 0,
       },
       {
         name: 'total count',
