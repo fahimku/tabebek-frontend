@@ -11,6 +11,7 @@ import AssignedBusinessUnits from './AssignedBusinessUnits';
 import AssignedDiagnosis from './AssignedDiagnosis';
 import AssignedConsentForms from './AssignedConsentForms';
 import ServiceSettings from './ServiceSettings';
+import Settings from './Settings';
 
 const AddUpdateService = () => {
   const { id } = useParams();
@@ -33,24 +34,38 @@ const AddUpdateService = () => {
     {
       Tab: (
         <Tab
+          // disabled={!id && !isServiceClone}
+          // sx={{
+          //   display: 'none',
+          // }}
+          label="Settings"
+          value={1}
+        />
+      ),
+      TabPanel: <Settings />,
+      isAllow: billing_invoices?.view,
+    },
+    {
+      Tab: (
+        <Tab
           disabled={!id && !isServiceClone}
           sx={{
             display: 'none',
           }}
           label="Settings"
-          value={1}
+          value={2}
         />
       ),
       TabPanel: <ServiceSettings />,
       isAllow: billing_invoices?.view,
     },
     {
-      Tab: <Tab disabled={!id && !isServiceClone} label="Assign Business Units" value={2} />,
+      Tab: <Tab disabled={!id && !isServiceClone} label="Assign Business Units" value={3} />,
       TabPanel: <AssignedBusinessUnits />,
       isAllow: billing_invoices?.view,
     },
     {
-      Tab: <Tab disabled={!id && !isServiceClone} label="Assign Consent Forms" value={3} />,
+      Tab: <Tab disabled={!id && !isServiceClone} label="Assign Consent Forms" value={4} />,
       TabPanel: <AssignedConsentForms />,
       isAllow: billing_invoices?.view,
     },
@@ -62,7 +77,7 @@ const AddUpdateService = () => {
             display: 'none',
           }}
           label="Assign Diagnosis"
-          value={4}
+          value={5}
         />
       ),
       TabPanel: <AssignedDiagnosis />,
