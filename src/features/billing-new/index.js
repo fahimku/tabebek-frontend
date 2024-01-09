@@ -7,6 +7,9 @@ import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import ServiceOrders from './service-orders';
 import Invoices from './invoices';
+import Receipts from '../billing/components/Receipts';
+import PerformaInvoices from '../billing/components/PerformaInvoices';
+import CreditNotes from '../billing/components/CreditNotes';
 
 const BillingMain = () => {
   const navigate = useNavigate();
@@ -37,21 +40,21 @@ const BillingMain = () => {
       TabPanel: <Invoices />,
       isShow: billing_invoices?.view,
     },
-    // {
-    //   Tab: <Tab label="Payments" value={2} />,
-    //   TabPanel: <Receipts />,
-    //   isShow: billing_payment?.view,
-    // },
-    // {
-    //   Tab: <Tab label="Proforma Invoices" value={3} />,
-    //   TabPanel: <PerformaInvoices />,
-    //   isShow: billing_performa_invoice?.view,
-    // },
-    // {
-    //   Tab: <Tab label="Credit Notes" value={3} />,
-    //   TabPanel: <CreditNotes />,
-    //   isShow: billing_credit_notes?.view,
-    // },
+    {
+      Tab: <Tab label="Payments" value={2} />,
+      TabPanel: <Receipts />,
+      isShow: billing_payment?.view,
+    },
+    {
+      Tab: <Tab label="Proforma Invoices" value={3} />,
+      TabPanel: <PerformaInvoices />,
+      isShow: billing_performa_invoice?.view,
+    },
+    {
+      Tab: <Tab label="Credit Notes" value={3} />,
+      TabPanel: <CreditNotes />,
+      isShow: billing_credit_notes?.view,
+    },
   ];
 
   return (

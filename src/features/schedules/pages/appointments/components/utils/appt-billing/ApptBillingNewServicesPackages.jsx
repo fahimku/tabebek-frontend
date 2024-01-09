@@ -84,7 +84,6 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
 const ApptBillingNewServicesPackages = ({ billType }) => {
   const dispatch = useDispatch();
   const { singlePackageServicesList, appointmentData } = useSelector((state) => state.AppointmentSlice);
-  console.log(appointmentData);
 
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
@@ -118,7 +117,7 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       dispatch(
         handleBillPackageService({
           check: 'remove',
-          item: actionId,
+          index: actionId,
         })
       );
       setIsConfirm(false);
@@ -238,10 +237,10 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     },
     {
       name: 'Action',
-      cell: (row) => (
+      cell: (row, index) => (
         <IconButton
           onClick={() => {
-            setActionId(row);
+            setActionId(index);
             setOpenDelete(true);
           }}
         >

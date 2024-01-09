@@ -21,7 +21,7 @@ import {
 } from '../../config/AppointmentSlice';
 import AppointmentDeleteModal from './blocks/AppointmentDeleteModal';
 import { toast } from 'react-toastify';
-import { getDateFormate, getFixedAmount, getGrossAmount } from 'src/constants/helper';
+import { getDateFormate, getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
 import SearchAptPatient from './SearchAptPatient';
 import { TempRandomMrn } from '../../../temporary-appointments/config/TemporaryAptApi';
 import { handleOnlineRequestList } from '../../../temporary-appointments/config/TemporaryAptSlice';
@@ -311,7 +311,9 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     var grandQty = 0;
     var grandTotal = 0;
     singlePackageServicesList?.map((i) => {
-      var taxCountryId = i?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+      var taxCountryId = i?.tax_information?.exclude_nationality
+        ?.split(',')
+        ?.find((x) => x == appointmentData?.patient_id?.country_id);
       var servicePkgObj = { ...i };
       var iPrice = parseFloat(i?.price);
       var iQty = parseFloat(i?.quantity);
@@ -366,12 +368,13 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         var pkgVatAmt = 0;
         var pkgServices = [];
         var orderTypeList = i?.services?.map((sI) => {
-          var taxCountryId = sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+          var taxCountryId = sI?.tax_information?.exclude_nationality
+            ?.split(',')
+            ?.find((x) => x == appointmentData?.patient_id?.country_id);
           var sIPrice = parseFloat(sI?.price);
           var sIQty = parseFloat(sI?.quantity);
           var sIDisc = parseFloat(sI?.discount);
           var iTax = parseFloat(sI?.tax_information?.precentage);
-          console.log({ obj: i?.tax_information, c_id });
 
           var newQty = iQty * sIQty;
           var newGrossAmount = getGrossAmount(newQty, sIPrice);
@@ -392,7 +395,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             arabic_description: sI?.arabic_description,
             classification: sI?.classification_information?.name,
             sub_classification: sI?.sub_classification_information?.name,
-            price: newPrice,
+            price: sIPrice,
             gross_amount: newGrossAmount,
             discount: sI?.discount,
             discount_amount: newDiscAmt,
@@ -411,7 +414,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
 
           pkgServices.push(innerServiceObj);
 
-          pkgPrice += newPrice;
+          pkgPrice += sIPrice;
           pkgNetAmt += newNetAmt;
           pkgGross += newGrossAmount;
           pkgBeforeVat += newBeforeVat;

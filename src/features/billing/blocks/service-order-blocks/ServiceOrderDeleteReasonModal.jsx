@@ -18,10 +18,11 @@ const ServiceOrderDeleteReasonModal = ({ selectedId, aptid, fetchList }) => {
 
   const handleDeleteWithReason = (data) => {
     const body = {
+      id: selectedId,
+      service_order_id: selectedId,
+      type: 'Service Order',
       delete_reason: data?.delete_reason?.title,
       delete_comment: data?.delete_comment,
-      id: selectedId,
-      appointment_id: aptid,
     };
     dispatch(DeleteServiceOrder(body))
       .unwrap()
@@ -37,7 +38,7 @@ const ServiceOrderDeleteReasonModal = ({ selectedId, aptid, fetchList }) => {
 
   return (
     <>
-      <MenuItem onClick={() => setShow(true)}>Delete</MenuItem>
+      <MenuItem onClick={() => setShow(true)}>Deleسيسبte</MenuItem>
       <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
         <Grid
           container

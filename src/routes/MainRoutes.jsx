@@ -188,6 +188,7 @@ import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
 import AddUpdateServiceOrder from 'src/features/billing-new/service-orders/add-update-service-orders';
 import PaymentModes from 'src/features/accounts/pages/mode-of-payment';
 import AddUpdatePaymentMode from 'src/features/accounts/pages/mode-of-payment/AddUpdatePaymentMode';
+import AddUpdateServiceOrderPayment from 'src/features/billing/utils/add-update-receipt/service-order-payment/AddUpdateServiceOrderPayment';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -478,6 +479,9 @@ const MainRoutes = () => {
           <Route path="receipts/create-receipts" element={<AddReceipt />} />
           <Route path="receipts/draft-receipt/:id" element={<AddReceipt />} />
           <Route path="receipts/receipt/:id" element={<ReceiptView />} />
+          {/* receipt from service order */}
+          <Route path="receipts/service-order-payment" element={<AddUpdateServiceOrderPayment />} />
+          <Route path="receipts/service-order-payment/:id" element={<AddUpdateServiceOrderPayment />} />
 
           <Route path="credit-note/create-credit-note" element={<AddupdateCreditNote />} />
           <Route path="credit-note/update-credit-note/:id" element={<AddupdateCreditNote />} />

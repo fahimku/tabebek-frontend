@@ -25,6 +25,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import ServiceOrderActivityLogs from './ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 const ServiceOrderDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -49,11 +50,12 @@ const ServiceOrderDetails = () => {
       cost_center_id: '',
     },
   });
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
   const { serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment, billing_date_time_payment } = roleHasPermissionList;
-  // console.log(singlePackageServicesList);
+  const logedInBUObj = logedinBusinessunitList[0];
 
   const [singleObjData, setSingleObjData] = useState(null);
   const [totalObj, setTotalObj] = useState(null);
@@ -136,7 +138,7 @@ const ServiceOrderDetails = () => {
     setShow(true);
   };
 
-  const handleServiceOrder = (data) => {
+  const handleServiceOrder = (type) => {
     var billArr = [];
     servicePkgMainArr?.map((i) => {
       var servicePkgObj = {
@@ -238,45 +240,46 @@ const ServiceOrderDetails = () => {
       }
       billArr.push(servicePkgObj);
     });
+    var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
+    const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
 
     const body = {
       id: id,
       obj: {
-        grand_total: totalObj?.gross_amount,
+        grand_total: totalObj?.net_amount,
         quantity: totalObj?.quantity,
-        service_type: 'Service',
+        service_type: getUniqueOrderArr?.toString(),
         customer_id: singleObjData?.cash_customer?.id,
-        bill_type: data?.bill_type,
-        comment: data?.comment || '',
+        bill_type: watch('bill_type'),
+        comment: watch('comment') || '',
         activity_log: 'llllloooooogggggg',
-        status: 'Draft',
+        status: type,
         bill_services: billArr,
-        delivery_date: getDateFormate(new Date(data?.delivery_date)),
-        cost_center_id: data?.cost_center_id || '',
-        warehouses_id: data?.warehouses_id || '',
+        delivery_date: getDateFormate(new Date(watch('delivery_date'))),
+        cost_center_id: watch('cost_center_id') || '',
+        warehouses_id: watch('warehouses_id') || '',
+        allow_bulk: logedInBUObj?.setting?.allow_bulk,
       },
     };
-    console.log(body);
+    // console.log(body);
 
     dispatch(UpdateServiceOrder(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          // navigate('/billings/0');
+          dispatch(
+            handleAppointmentData({
+              check: 'reset',
+            })
+          );
+          navigate('/billings/0');
         }
       });
   };
 
   return (
     <>
-      <Grid
-        container
-        marginTop
-        spacing={2}
-        component="form"
-        noValidate
-        onSubmit={handleSubmit((data) => handleServiceOrder(data))}
-      >
+      <Grid container marginTop spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Customer')}</HeadTitle>
@@ -465,14 +468,24 @@ const ServiceOrderDetails = () => {
         </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">
-            {/* {!serviceOrderStatus && billing_approve_payment?.add && id ? (
-              <MuiSubmitBtn type="button" variant="contained" width="9rem" text="Save as approve" />
+            {!serviceOrderStatus && billing_approve_payment?.add && id ? (
+              <MuiSubmitBtn
+                variant="contained"
+                width="9rem"
+                text="Save as approve"
+                onClick={() => handleServiceOrder('Approved')}
+              />
             ) : (
               (serviceOrderStatus || billing_draft_payment?.add) && (
-                <MuiSubmitBtn type="submit" variant="contained" width="9rem" text="save as draft" />
+                <MuiSubmitBtn
+                  variant="contained"
+                  width="9rem"
+                  text="save as draft"
+                  onClick={() => handleServiceOrder('Draft')}
+                />
               )
-            )} */}
-            <MuiSubmitBtn type="submit" variant="contained" width="9rem" text="save as draft" />
+            )}
+            {/* <MuiSubmitBtn type="submit" variant="contained" width="9rem" text="save as draft" /> */}
           </Grid>
         )}
         <Grid item xs={12}>

@@ -1,10 +1,7 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Box, IconButton, Typography } from '@mui/material';
-import { t } from 'i18next';
-import { useDispatch, useSelector } from 'react-redux';
+import React from 'react';
+import { Box } from '@mui/material';
+import { useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
-import DeleteIcon from '@mui/icons-material/Delete';
-import { handleBillPackageService, handleConsentApiCall } from '../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
 
 const InnerPackageServices = ({ selectedItem }) => {
@@ -61,37 +58,7 @@ const InnerPackageServices = ({ selectedItem }) => {
 };
 
 const ApptBillingUsedServicesPackages = () => {
-  const dispatch = useDispatch();
   const { appointmentData, patientUsedServicesList } = useSelector((state) => state.AppointmentSlice);
-
-  const [actionId, setActionId] = useState('');
-  const [isConfirm, setIsConfirm] = useState(false);
-  const [openDelete, setOpenDelete] = useState(false);
-
-  const handleQty = (newValue, row, index) => {
-    dispatch(
-      handleBillPackageService({
-        check: 'qty',
-        index,
-        item: row,
-        value: newValue,
-      })
-    );
-  };
-
-  useEffect(() => {
-    if (isConfirm) {
-      dispatch(handleConsentApiCall(false));
-      dispatch(
-        handleBillPackageService({
-          check: 'remove',
-          item: actionId,
-        })
-      );
-      setIsConfirm(false);
-      setOpenDelete(false);
-    }
-  }, [isConfirm]);
 
   const tableColums = [
     {

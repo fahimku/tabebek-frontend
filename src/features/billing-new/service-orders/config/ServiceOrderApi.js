@@ -44,6 +44,19 @@ export const DeleteServiceOrder = createAsyncThunk('serviceorder/DeleteServiceOr
   return result;
 });
 
+export const CancelServiceOrder = createAsyncThunk('serviceorder/CancelServiceOrder', async (body) => {
+  let result = await apiInstance
+    .post(`cancel-service-order/${body.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetSearchInvoicePatient = createAsyncThunk('serviceorder/GetSearchInvoicePatient', async (body) => {
   let result = await AsyncInstance.post(`search-patient`, body)
     .then((response) => {
