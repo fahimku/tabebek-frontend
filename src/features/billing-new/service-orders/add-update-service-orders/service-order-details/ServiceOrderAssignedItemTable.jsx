@@ -11,6 +11,9 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import SettingModal from './SettingModal';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleBillPackageService } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { DeleteServiceOrder } from '../../config/ServiceOrderApi';
+import { useParams } from 'react-router-dom';
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
   const tableColums = [
@@ -105,9 +108,10 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
 
 const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
 
-  const [actionId, setActionId] = useState('');
+  const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
@@ -119,20 +123,35 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
       arr[index].quantity = newValue > 0 ? newValue : 1;
       arr[index].dQty = newValue > 0 ? newValue : 1;
       calcFunc(arr);
+      dispatch(handleServiceOrderStatus(true));
     },
     [tableData]
   );
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(
-        handleBillPackageService({
-          check: 'remove',
-          item: actionId,
-        })
-      );
-      setIsConfirm(false);
-      setOpenDelete(false);
+      var itemType = actionId?.row?.type;
+      const body = {
+        id: itemType === 'Service' ? actionId?.row?.order_item_id : actionId?.row?.order_package_id,
+        service_order_id: id,
+        type: itemType,
+        delete_reason: '',
+        delete_comment: '',
+      };
+      dispatch(DeleteServiceOrder(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handleBillPackageService({
+                check: 'remove',
+                index: actionId?.index,
+              })
+            );
+            setIsConfirm(false);
+            setOpenDelete(false);
+          }
+        });
     }
   }, [isConfirm]);
 
@@ -262,10 +281,13 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
           </IconButton>
         </>
       ),
-      cell: (row) => (
+      cell: (row, index) => (
         <IconButton
           onClick={() => {
-            setActionId(row);
+            setActionId({
+              index,
+              row,
+            });
             setOpenDelete(true);
           }}
         >

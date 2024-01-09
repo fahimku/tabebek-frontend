@@ -2,12 +2,12 @@ import React from 'react';
 import { Grid, Typography } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { CollapseStyle } from 'src/services/shared/sharedStyle';
-import ServiceOrderView from './ServiceOrderView';
-import { useSelector } from 'react-redux';
+// import ServiceOrderView from './ServiceOrderView';
+// import { useSelector } from 'react-redux';
 
 const ServiceOrderAccordion = ({ selectedItem, fetchList }) => {
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { billing_service_orders } = roleHasPermissionList;
+  // const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  // const { billing_service_orders } = roleHasPermissionList;
   return (
     <>
       <Grid
@@ -113,9 +113,9 @@ const ServiceOrderAccordion = ({ selectedItem, fetchList }) => {
             </CollapseStyle>
           </Grid>
         )}
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           {billing_service_orders?.view && <ServiceOrderView selectedItem={selectedItem} fetchList={fetchList} />}
-        </Grid>
+        </Grid> */}
       </Grid>
     </>
   );

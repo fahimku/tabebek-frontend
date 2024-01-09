@@ -6,6 +6,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import { useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
+import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 
 const ServiceOrderTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -80,6 +81,9 @@ const ServiceOrderTableAction = ({ row, fetchList }) => {
         <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem>
         {billing_service_orders?.delete && (
           <ServiceOrderDeleteReasonModal selectedId={row?.id} aptid={row?.appointment_id} fetchList={fetchList} />
+        )}
+        {billing_service_orders?.delete && (
+          <ServiceOrderCancelModal selectedId={row?.id} billType={row?.bill_type} fetchList={fetchList} />
         )}
       </DropDown>
     </div>

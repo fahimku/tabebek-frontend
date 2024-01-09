@@ -396,6 +396,7 @@ const AppointmentSlice = createSlice({
       if (payload?.check === 'addService') {
         var arr = [...state?.singlePackageServicesList];
         const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
+        console.log({ sIndex, arr, payload });
         if (sIndex > -1) arr[sIndex].quantity++;
         else {
           arr.push({
@@ -411,6 +412,7 @@ const AppointmentSlice = createSlice({
       } else if (payload?.check === 'addPackage') {
         var arr = [...state?.singlePackageServicesList];
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
+        console.log({ pIndex, arr, payload });
         if (pIndex > -1) {
           arr[pIndex].quantity++;
         } else {
@@ -443,7 +445,7 @@ const AppointmentSlice = createSlice({
         if (payload?.item?.type === 'Consultation') {
           state.appointmentData.charge_consultation = false;
         }
-        var newArr = arr?.filter((item) => item?.code !== payload?.item?.code);
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
 
         state.singlePackageServicesList = newArr;
       } else if (payload?.check === 'removeConst') {

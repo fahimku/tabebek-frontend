@@ -38,7 +38,7 @@ export const cashItemsCalculation = (mainArr, c_id) => {
         order_type: i?.service_type,
       };
 
-      grandQty += i?.quantity;
+      grandQty += iQty;
       grandGross += sGrossAmt;
       grandDiscAmt += sDiscAmt;
       grandBeforeVat += sNetBeforeVat;
@@ -60,7 +60,6 @@ export const cashItemsCalculation = (mainArr, c_id) => {
         var sIQty = parseFloat(sI?.quantity);
         var sIDisc = parseFloat(sI?.discount);
         var iTax = parseFloat(sI?.tax_information?.precentage);
-        console.log({ obj: i?.tax_information, c_id });
 
         var newQty = iQty * sIQty;
         var newGrossAmount = getGrossAmount(newQty, sIPrice);
