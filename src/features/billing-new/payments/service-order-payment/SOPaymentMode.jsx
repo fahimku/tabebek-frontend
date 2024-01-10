@@ -7,10 +7,15 @@ import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { BranchPaymentModes } from '../config/BillsPaymentApi';
 import { useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
+import { useLocation } from 'react-router-dom';
+import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 
 const SOPaymentMode = ({ control, setValue }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+
   const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
   // console.log(singleSOPaymentObj);
 
@@ -44,6 +49,7 @@ const SOPaymentMode = ({ control, setValue }) => {
         <MuiAutoComplete
           name="payment_mode_id"
           label={t('Mode of Payment')}
+          disabled={viewOnly}
           list={paymentModeList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option.mode || ''}
@@ -57,6 +63,7 @@ const SOPaymentMode = ({ control, setValue }) => {
               enable_status: false,
               account_category_information: null,
             });
+            dispatch(handleSOPaymentStatus(true));
           }}
           onOpen={() => handleModeOpen()}
           control={control}
@@ -67,8 +74,12 @@ const SOPaymentMode = ({ control, setValue }) => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
-          name="series_no"
+          name="payment_transaction_id"
           label={t('Transaction ID')}
+          disabled={viewOnly}
+          changehandler={() => {
+            dispatch(handleSOPaymentStatus(true));
+          }}
           control={control}
           rules={{
             required: false,

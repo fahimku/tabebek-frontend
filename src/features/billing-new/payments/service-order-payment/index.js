@@ -9,13 +9,20 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import GoBack from 'src/components/ui/GoBack';
 import SOPaymentAccountCollapse from './SOPaymentAccountCollapse';
 import SOPaymentTable from './SOPaymentTable';
-import { GetSingeSOPayment, ServiceOrderPaymentDraft } from '../config/BillsPaymentApi';
+import {
+  GetDraftSOPayment,
+  GetSingeSOPayment,
+  ServiceOrderPaymentApprove,
+  ServiceOrderPaymentDraft,
+  ServiceOrderPaymentUpdateDraft,
+} from '../config/BillsPaymentApi';
 import SOTypeOfPayment from './SOTypeOfPayment';
 import SOPaymentMode from './SOPaymentMode';
 import SOPaymentFromToCollapse from './SOPaymentFromToCollapse';
-import { currentTime, getToday } from 'src/constants/helper';
+import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import SOPaymentActivityLogs from './SOPaymentActivityLogs';
 
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
@@ -25,8 +32,9 @@ const AddUpdateServiceOrderPayment = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { handleSubmit, control, setValue, watch, reset } = useForm({
+  const { control, setValue, watch } = useForm({
     defaultValues: {
+      draft_number: '',
       business_unit_id: '',
       receipt_date: getToday(),
       receipt_time: currentTime(),
@@ -36,7 +44,6 @@ const AddUpdateServiceOrderPayment = () => {
       advance_amount: '',
       receipt_amount: 0,
       payment_mode_id: '',
-      payment_method: '',
       payment_transaction_id: '',
       split_payment_method_one: null,
       split_payment_method_two: null,
@@ -46,9 +53,15 @@ const AddUpdateServiceOrderPayment = () => {
       account_paid_to: '',
       account_paid_from: '',
       comment: '',
+      party_type: '',
+      party_name: '',
+      party_bank_account: '',
     },
   });
-  const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singleSOPaymentObj, soPaymentStatus } = useSelector((state) => state?.BillsPaymentSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
+
   const [tableData, setTableData] = useState([]);
   const [totalObj, setTotalObj] = useState({
     allowcated_amt: 0,
@@ -69,6 +82,14 @@ const AddUpdateServiceOrderPayment = () => {
             setValue('patient_id', dObj?.patient_information);
             setValue('staff_id', dObj?.staff_information);
             setValue('account_paid_from', dObj?.cusotmers?.cash_account_information);
+            setValue('party_name', 'Customer');
+            setValue(
+              'party_type',
+              `${dObj?.cusotmers?.cash_customer_information?.customer_code || ''} - ${
+                dObj?.cusotmers?.cash_customer_information?.name || ''
+              }`
+            );
+            setValue('party_bank_account', dObj?.cusotmers?.cash_customer_information?.bank_account_number);
             setTableData([
               {
                 type: 'Service Order',
@@ -80,84 +101,160 @@ const AddUpdateServiceOrderPayment = () => {
             ]);
           }
         });
+    } else {
+      dispatch(GetDraftSOPayment(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const dObj = data?.data;
+            console.log(dObj);
+            setValue('draft_number', dObj?.draft_number);
+            setValue('payment_mode_id', dObj?.payment_mode_information);
+            setValue('payment_transaction_id', dObj?.payment_transaction_id);
+            setValue('receipt_date', dObj?.create_date);
+            // setValue('receipt_time', dObj?.payment_transaction_id);
+            setValue('receipt_amount', dObj?.receipt_amount);
+            setValue('business_unit_id', dObj?.business_unit_information?.name);
+            setValue('patient_id', dObj?.patient_information);
+            setValue('staff_id', dObj?.staff_information);
+            setValue('account_paid_to', dObj?.account_paid_to_information);
+            setValue('account_paid_from', dObj?.account_paid_from_information);
+            setValue('party_type', 'Customer');
+            setValue(
+              'party_name',
+              `${dObj?.customer_information?.customer_code || ''} - ${dObj?.customer_information?.name || ''}`
+            );
+            setValue('party_bank_account', dObj?.customer_information?.bank_account_number);
+
+            setTableData([
+              {
+                type: 'Service Order',
+                name: dObj?.service_order[0]?.order_number,
+                grand_total: dObj?.service_order[0]?.grand_total,
+                pending_amount: dObj?.service_order[0]?.pending_total,
+                allocated: dObj?.service_order[0]?.paid_amount,
+              },
+            ]);
+            setTotalObj({
+              allowcated_amt: dObj?.allocated_amount || 0,
+              unAllowcated_amt: dObj?.unallocated_amount || 0,
+              diff_amt: 0,
+            });
+          }
+        });
     }
   }, []);
 
-  const handleServiceOrderPayment = () => {
-    var soArr = [];
-    singleSOPaymentObj?.bill_services?.map((item) => {
-      soArr.push({
-        service_order_id: item?.service_order_id,
-        paid_amount: 1440,
-        paid_status: 'Partially Paid',
-      });
-    });
-    const body = {
-      business_unit_id: singleSOPaymentObj?.business_unit_id,
-      receipt_date: watch('receipt_date'),
-      receipt_time: watch('receipt_time'),
-      cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id,
-      patient_id: singleSOPaymentObj?.patient_id,
-      staff_id: singleSOPaymentObj?.staff_id,
-      advance_amount: 0,
-      receipt_amount: watch('receipt_amount'),
-      payment_mode_id: watch('payment_mode_id'),
-      payment_method: watch('payment_method'),
-      payment_transaction_id: watch('payment_transaction_id'),
-      split_payment_method_one: watch('split_payment_method_one'),
-      split_payment_method_two: watch('split_payment_method_two'),
-      split_payment_method_one_amount: watch('split_payment_method_one_amount'),
-      split_payment_method_two_amount: watch('split_payment_method_two_amount'),
-      bill_type: watch('bill_type'),
-      account_paid_to: watch('account_paid_to'),
-      account_paid_from: watch('account_paid_from'),
-      comment: watch('comment'),
-      service_order: [
-        {
-          service_order_id: 9,
-          paid_amount: 1440,
-          paid_status: 'Partially Paid',
-          services: [
-            {
-              id: 7,
-              quantity: 10,
-              paid_amount: 1150,
-              paid_status: 'Paid',
-              bulk_status: 'Not Required',
-            },
-            {
-              id: 8,
-              quantity: 10,
-              paid_amount: 600,
-              paid_status: 'Partially Paid',
-              bulk_status: 'Pending',
-            },
-            {
-              id: 9,
-              quantity: 20,
-              paid_amount: 840,
-              paid_status: 'Partially Paid',
-              bulk_status: 'Pending',
-            },
-          ],
-        },
-      ],
-    };
-    toast.success('Payment Created Successfully.');
+  const handleServiceOrderPayment = (type) => {
+    if (!watch('payment_mode_id')?.id) toast.warn('Please select mode of payment.');
+    else if (watch('payment_mode_id')?.id && !watch('payment_transaction_id'))
+      toast.warn('Please add payment reference.');
+    else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
+    else if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
+    else {
+      var soArr = [];
+      tableData?.map((item) => {
+        var innerArr = [];
+        var tPaid = parseFloat(item?.allocated);
+        singleSOPaymentObj?.service_order[0]?.services?.map((i) => {
+          var sPending = parseFloat(i?.pending_amount);
 
-    // dispatch(ServiceOrderPaymentDraft(body))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.success) {
-    //     }
-    //   });
+          if (tPaid > sPending) {
+            tPaid = tPaid - sPending;
+            innerArr.push({
+              id: i?.id,
+              quantity: i?.quantity,
+              paid_amount: sPending,
+              paid_status: 'Paid',
+              order_package_id: i?.order_package_id,
+              type: i?.type,
+              bulk_status: i?.bulk_status,
+            });
+          } else {
+            if (tPaid > 0) {
+              sPending = tPaid;
+              tPaid = 0;
+              innerArr.push({
+                id: i?.id,
+                quantity: i?.quantity,
+                paid_amount: sPending,
+                paid_status: 'Partially Paid',
+                order_package_id: i?.order_package_id,
+                type: i?.type,
+                bulk_status: i?.bulk_status,
+              });
+            }
+          }
+        });
+        soArr.push({
+          service_order_id: singleSOPaymentObj?.service_order[0]?.services[0]?.service_order_id,
+          paid_amount: watch('receipt_amount'),
+          paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
+          services: innerArr,
+        });
+      });
+      const body = {
+        id,
+        obj: {
+          business_unit_id: singleSOPaymentObj?.business_unit_id,
+          receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
+          receipt_time: watch('receipt_time'),
+          cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id,
+          patient_id: singleSOPaymentObj?.patient_id,
+          staff_id: singleSOPaymentObj?.staff_id,
+          advance_amount: 0,
+          receipt_amount: watch('receipt_amount'),
+          allocated_amount: totalObj?.allowcated_amt,
+          unallocated_amount: totalObj?.unAllowcated_amt,
+          payment_mode_id: watch('payment_mode_id')?.id,
+          payment_method: watch('payment_mode_id')?.mode,
+          payment_transaction_id: watch('payment_transaction_id'),
+          split_payment_method_one: watch('split_payment_method_one'),
+          split_payment_method_two: watch('split_payment_method_two'),
+          split_payment_method_one_amount: watch('split_payment_method_one_amount'),
+          split_payment_method_two_amount: watch('split_payment_method_two_amount'),
+          bill_type: watch('bill_type'),
+          account_paid_to: watch('account_paid_to')?.id,
+          account_paid_from: watch('account_paid_from')?.id,
+          comment: watch('comment'),
+          service_order: soArr,
+          activity_log: '',
+        },
+      };
+      //   console.log(body);
+
+      if (id) {
+        if (type === 'Draft') {
+          dispatch(ServiceOrderPaymentUpdateDraft(body))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+              }
+            });
+        } else {
+          dispatch(ServiceOrderPaymentApprove(body))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+              }
+            });
+        }
+      } else {
+        dispatch(ServiceOrderPaymentDraft(body?.obj))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+            }
+          });
+      }
+    }
   };
 
   return (
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/billings/3" />
+          <GoBack to="/billings/2" />
           {id ? t('Update Payment') : t('New Payment')}
         </HeadTitle>
       </TitleWrapper>
@@ -176,28 +273,33 @@ const AddUpdateServiceOrderPayment = () => {
             </TitleWrapper>
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
+            <MuiTextField readOnly={true} inputValue={`${watch('patient_id')?.name || ''} `} label={t('Name')} />
+          </Grid>
+          <Grid item xs={12} md={6} lg={2}>
+            <MuiTextField readOnly={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
+          </Grid>
+          <Grid item xs={12} md={6} lg={2}>
             <MuiTextField
-              disabled={true}
-              inputValue={`${watch('patient_id')?.patient_mrn || ''} ${watch('patient_id')?.first_name || ''} ${
-                watch('patient_id')?.family_name || ''
-              }`}
-              label={t('Name')}
+              readOnly={true}
+              label={t('Country')}
+              inputValue={watch('patient_id')?.country_information?.name}
             />
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField disabled={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
+            <MuiTextField readOnly={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField disabled={true} label={t('Country')} inputValue={watch('patient_id')?.name} />
+            <MuiTextField
+              readOnly={true}
+              inputValue={watch('patient_id')?.advance_balance}
+              label={t('Advance Amount')}
+            />
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField disabled={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
+            <MuiTextField readOnly={true} inputValue={watch('patient_id')?.due_balance} label={t('Due Amount')} />
           </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField disabled={true} label={t('Paid Amount')} />
-          </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField disabled={true} label={t('Due Amount')} />
+          <Grid item xs={12}>
+            <SOPaymentAccountCollapse control={control} watch={watch} />
           </Grid>
           <Grid item xs={12}>
             <TitleWrapper>
@@ -213,16 +315,9 @@ const AddUpdateServiceOrderPayment = () => {
             totalObj={totalObj}
             setTotalObj={setTotalObj}
           />
-
-          <Grid item xs={12}>
-            <SOPaymentFromToCollapse control={control} />
-          </Grid>
-          <Grid item xs={12}>
-            <SOPaymentAccountCollapse control={control} watch={watch} />
-          </Grid>
           {!viewOnly && (
             <Grid item xs={12} align="right">
-              {/* {!serviceOrderStatus && billing_approve_payment?.add && id ? (
+              {!soPaymentStatus && billing_approve_payment?.add && id ? (
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
@@ -230,7 +325,7 @@ const AddUpdateServiceOrderPayment = () => {
                   onClick={() => handleServiceOrderPayment('Approved')}
                 />
               ) : (
-                (serviceOrderStatus || billing_draft_payment?.add) && (
+                (soPaymentStatus || billing_draft_payment?.add) && (
                   <MuiSubmitBtn
                     variant="contained"
                     width="9rem"
@@ -238,16 +333,22 @@ const AddUpdateServiceOrderPayment = () => {
                     onClick={() => handleServiceOrderPayment('Draft')}
                   />
                 )
-              )} */}
-              <MuiSubmitBtn
+              )}
+              {/* <MuiSubmitBtn
                 type="submit"
                 variant="contained"
                 width="9rem"
                 text="save as draft"
                 onClick={() => handleServiceOrderPayment('Draft')}
-              />
+              /> */}
             </Grid>
           )}
+          <Grid item xs={12}>
+            <SOPaymentFromToCollapse control={control} />
+          </Grid>
+          <Grid item xs={12}>
+            <SOPaymentActivityLogs control={control} />
+          </Grid>
         </Grid>
       </Box>
     </>

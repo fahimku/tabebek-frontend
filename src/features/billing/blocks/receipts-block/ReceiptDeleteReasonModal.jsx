@@ -8,8 +8,9 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DeleteReceipt } from 'src/features/billing/config/BillingApi';
+import { ServiceOrderPaymentDelete } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 
-const ReceiptDeleteReasonModal = ({ isAdvance, serviceid, fetchList }) => {
+const ReceiptDeleteReasonModal = ({ isAdvance, row, fetchList }) => {
   const dispatch = useDispatch();
   const { handleSubmit, control, setValue } = useForm();
 
@@ -18,23 +19,36 @@ const ReceiptDeleteReasonModal = ({ isAdvance, serviceid, fetchList }) => {
 
   const handleDeleteWithReason = (data) => {
     const body = {
-      id: serviceid,
+      id: row?.id,
       obj: {
         delete_reason: data?.delete_reason?.title,
         comment: data?.delete_comments,
         create_advance_receipt: isAdvance,
       },
     };
-    dispatch(DeleteReceipt(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          fetchList();
-          setValue('delete_reason', { title: '' });
-          setValue('delete_comments', '');
-          setShow(false);
-        }
-      });
+    if (row?.section === 'Service Order') {
+      dispatch(ServiceOrderPaymentDelete(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            setValue('delete_reason', { title: '' });
+            setValue('delete_comments', '');
+            setShow(false);
+          }
+        });
+    } else {
+      dispatch(DeleteReceipt(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            setValue('delete_reason', { title: '' });
+            setValue('delete_comments', '');
+            setShow(false);
+          }
+        });
+    }
   };
 
   return (
