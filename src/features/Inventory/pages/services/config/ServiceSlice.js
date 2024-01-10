@@ -239,6 +239,11 @@ const ServiceSlice = createSlice({
         // state.assignedServicesToBranchObj = data?.data;
       }
     },
+    ['services/updateServiceSetting/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 

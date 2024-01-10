@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Box, Grid } from '@mui/material';
+import { Box, Grid, IconButton } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -11,13 +11,17 @@ import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/inv
 import { GetPendingBulkApts } from '../config/BulkAppointmentApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 
 const PendingBulkApts = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const invNoRef = useRef();
   const aprlNoRef = useRef();
-  const { control, setValue, watch } = useForm({
+  const serviceOrderNumberRef = useRef();
+  const receiptNumberRef = useRef();
+  const { control, setValue, watch, reset } = useForm({
     defaultValues: {
       start_point: 0,
       limit: 10,
@@ -28,16 +32,19 @@ const PendingBulkApts = () => {
       end_date: getToday(),
       invoice_number: '',
       patient_id: '',
+      receipt_number: '',
+      service_order_number: '',
     },
   });
   const { bulkAppoinmentList } = useSelector((state) => state.BulkAppointmentSlice);
   // console.log(bulkAppoinmentList);
 
   const [loading, setLoading] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
 
-  const body = {
+  let body = {
     start_point: 0,
     limit: rowsPerPage,
     patient_id: watch('patient_id') || '',
@@ -45,6 +52,8 @@ const PendingBulkApts = () => {
     invoice_number: watch('invoice_number'),
     start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
     end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+    receipt_number: watch('receipt_number') || '',
+    service_order_number: watch('service_order_number') || '',
   };
 
   const fetchList = () => {
@@ -79,6 +88,19 @@ const PendingBulkApts = () => {
     return fetchList();
   }, 1000);
 
+  const handleSerOrderChange = debounceFunc((newValue) => {
+    console.log('newValue', newValue);
+    serviceOrderNumberRef.current = newValue;
+    body.service_order_number = serviceOrderNumberRef.current;
+    return fetchList();
+  }, 1000);
+
+  const handleRecpNumberChange = debounceFunc((newValue) => {
+    receiptNumberRef.current = newValue;
+    body.receipt_number = receiptNumberRef.current;
+    return fetchList();
+  }, 1000);
+
   const handleAprlChange = debounceFunc((newValue) => {
     invNoRef.current = newValue;
     body.approval_number = aprlNoRef.current;
@@ -108,62 +130,142 @@ const PendingBulkApts = () => {
   };
 
   const filters = (
-    <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchInvoicePatient fetchData={handlePatientName} />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiTextField
-          innerRef={invNoRef}
-          name="approval_number"
-          placeholder={t('Approval No.')}
-          required={false}
-          changehandler={(newValue) => handleAprlChange(newValue)}
-          control={control}
-          rules={{
-            required: false,
+    <>
+      <Box display={'flex'} justifyContent={'flex-end'}>
+        <IconButton
+          sx={{
+            mt: '0.125rem',
+            p: '0.4325rem',
+            ml: '0.3125rem',
+            ':hover': {
+              backgroundColor: (t) => t.palette.primary.main,
+              color: (t) => t.palette.common.white,
+            },
           }}
-        />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiTextField
-          innerRef={invNoRef}
-          name="invoice_number"
-          placeholder={t('Invoice No.')}
-          required={false}
-          changehandler={(newValue) => handleInvChange(newValue)}
-          control={control}
-          rules={{
-            required: false,
+          onClick={() => setIsShowFilter((o) => !o)}
+        >
+          <FilterAltIcon />
+        </IconButton>
+        <IconButton
+          sx={{
+            mt: '0.125rem',
+            p: '0.4325rem',
+            ml: '0.3125rem',
+            ':hover': {
+              backgroundColor: (t) => t.palette.primary.main,
+              color: (t) => t.palette.common.white,
+            },
           }}
-        />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="start_date"
-          placeholder="start_date"
-          maxDate={watch('end_date')}
-          inputFormat="dd-MM-yyyy"
-          handleChange={(newValue) => handleStartDate(newValue)}
-          control={control}
-          rules={{
-            required: false,
+          onClick={() => {
+            reset();
+            fetchRef.current = null;
+            invNoRef.current = null;
+            aprlNoRef.current = null;
+            serviceOrderNumberRef.current = null;
+            receiptNumberRef.current = null;
+            body = {
+              start_point: 0,
+              limit: rowsPerPage,
+              patient_id: watch('patient_id') || '',
+              approval_number: watch('approval_number'),
+              invoice_number: watch('invoice_number'),
+              start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
+              end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+              receipt_number: watch('receipt_number') || '',
+              service_order_number: watch('service_order_number') || '',
+            };
+
+            fetchList();
           }}
-        />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="end_date"
-          minDate={watch('start_date')}
-          inputFormat="dd-MM-yyyy"
-          handleChange={(newValue) => handleEndDate(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-    </Grid>
+        >
+          <FilterAltOffIcon />
+        </IconButton>
+      </Box>
+      {isShowFilter && (
+        <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <SearchInvoicePatient fetchData={handlePatientName} />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiTextField
+              innerRef={invNoRef}
+              name="approval_number"
+              placeholder={t('Approval No.')}
+              required={false}
+              changehandler={(newValue) => handleAprlChange(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiTextField
+              innerRef={invNoRef}
+              name="invoice_number"
+              placeholder={t('Invoice No.')}
+              required={false}
+              changehandler={(newValue) => handleInvChange(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiDatePicker
+              name="start_date"
+              placeholder="start_date"
+              maxDate={watch('end_date')}
+              inputFormat="dd-MM-yyyy"
+              handleChange={(newValue) => handleStartDate(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiDatePicker
+              name="end_date"
+              minDate={watch('start_date')}
+              inputFormat="dd-MM-yyyy"
+              handleChange={(newValue) => handleEndDate(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiTextField
+              innerRef={receiptNumberRef}
+              name="receipt_number"
+              placeholder={t('Receipt Number')}
+              required={false}
+              changehandler={(newValue) => handleRecpNumberChange(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiTextField
+              innerRef={serviceOrderNumberRef}
+              name="service_order_number"
+              placeholder={t('Service Order Number')}
+              required={false}
+              changehandler={(newValue) => handleSerOrderChange(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+        </Grid>
+      )}
+    </>
   );
 
   return (

@@ -364,3 +364,32 @@ export const GetAssignServicesToConsentForms = createAsyncThunk(
     return result;
   }
 );
+
+
+// SETTING START FROM HERE
+export const updateServiceSetting = createAsyncThunk('services/updateServiceSetting', async ({ id, ...body }) => {
+  let result = await apiInstance
+  .post(`update-service-setting/${id}`, body)
+  .then((response) => {
+    return response;
+  })
+  .catch((error) => {
+    return error.response;
+  });
+  return result;
+});
+
+export const getServiceSetting = createAsyncThunk(
+  'services/serviceSetting',
+  async (id) => {
+    let result = await apiInstance
+      .get(`service-setting/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);

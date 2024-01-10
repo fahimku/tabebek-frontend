@@ -65,7 +65,7 @@ export const getAllJournals = createAsyncThunk(
   'journal/getAllJournals',
   async (body) =>
     await apiInstance
-      .post(`journal-entry?`, body)
+      .post(`journal-entry`, body)
       .then((response) => {
         return response;
       })

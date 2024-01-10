@@ -101,6 +101,8 @@ const JournalEntryMain = () => {
     debouncedFetchList();
   }, [formik.values, debouncedFetchList, rowsPerPage]);
 
+  console.log('formik', formik.values);
+
   // useEffect(() => {
   //   fetchList(0);
   // }, []);
@@ -115,7 +117,7 @@ const JournalEntryMain = () => {
             <IconButton
               sx={{
                 mt: '0.125rem',
-                p: '.62rem',
+                p: '0.4325rem',
                 ml: '0.3125rem',
                 ':hover': {
                   backgroundColor: (t) => t.palette.primary.main,
@@ -129,7 +131,7 @@ const JournalEntryMain = () => {
             <IconButton
               sx={{
                 mt: '0.125rem',
-                p: '.62rem',
+                p: '0.4325rem',
                 ml: '0.3125rem',
                 ':hover': {
                   backgroundColor: (t) => t.palette.primary.main,
@@ -282,8 +284,12 @@ const JournalEntryMain = () => {
 
           <Box sx={{ mt: '1rem' }}>
             <EntryListTable
+              loading={loading}
               handleSort={({ fieldName }, sortDirection) => {
-                formik.setFieldValue('sort_order', { order_by: fieldName, order_by_type: sortDirection });
+                formik.setFieldValue('sort_order', {
+                  order_by: fieldName || 'posting_date',
+                  order_by_type: sortDirection,
+                });
               }}
               totalRows={totalRows}
               setRowsPerPage={setRowsPerPage}

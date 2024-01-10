@@ -38,7 +38,7 @@ const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
 const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
-  const { control, setValue, watch, reset } = useForm({
+  const { control, setValue, watch, reset, getValues } = useForm({
     defaultValues: {
       business_unit: null,
       speciality_id: null,
@@ -132,6 +132,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
+                console.log('data?.data[0]', data?.data[0]);
                 setValue('staff_id', data?.data[0]);
                 dispatch(
                   handleBulkTimeList({
@@ -377,15 +378,19 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
           status: item?.status,
         };
       });
+      console;
+      console.log('singlePendingBulk', singlePendingBulk, watch('specialty_id'));
       const body = {
         business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
         daysValues: arr,
-        appointment_id: singlePendingBulk?.appointment_id,
+        appointment_id: singlePendingBulk?.appointment_information?.id,
         sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
-        patient_id: singlePendingBulk?.patient_id || '',
+        speciality_id: watch('speciality_id')?.id || '',
+        patient_id: singlePendingBulk?.patient_information?.patient_id || '',
         patient_mrn: Number(singlePendingBulk?.patient_information?.patient_mrn),
-        patient_type: isInvoiceType(singlePendingBulk?.invoice_type),
-        staff_id: watch('staff_id')?.id || singlePendingBulk?.staff_id,
+        // patient_type: isInvoiceType(singlePendingBulk?.invoice_type),
+        patient_type: watch('patient_type'),
+        staff_id: watch('staff_id')?.id || singlePendingBulk?.practitioner_information?.id,
         appointment_date: getDateFormate(new Date(watch('date'))) || getDateFormate(getToday()),
         appointment_status: 'Scheduled',
         session_per_day: String(watch('session_per_day')),
@@ -398,19 +403,21 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         consent_form: '',
         service_type: singlePendingBulk?.appointment_information?.service_type,
         reminder_profile: watch('reminder_profile'),
-        invoice_id: singlePendingBulk?.brach_invoice_id,
+        invoice_id: singlePendingBulk?.appointment_information?.id,
         quantity: singlePendingBulk?.quantity,
         no_of_session: singlePendingBulk?.no_of_session,
         service_id: singlePendingBulk?.id,
         bulkApppoinent: bulkArr,
         primary_staff_id: singlePendingBulk?.practitioner_information?.id,
         expiry_date: watch('expiry_date') || '',
+        bulk_service_id: singlePendingBulk?.id,
       };
       // 'UnAvailable' y phaly tha abi 'Unavailable' wala a raha.
       var statusObj = availabilityList?.find((item) => item?.status === 'UnAvailable');
       if (availabilityList?.length === 0) toast.error('Please Check Availability.');
       else if (statusObj?.status) toast.error('Please Check Doctor Availability.');
       else {
+        console.log('AddBulkAppointment', getValues());
         dispatch(AddBulkAppointment(body))
           .unwrap()
           .then(({ data }) => {
@@ -435,7 +442,9 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
   };
 
   const handleCreateBulk = () => {
-    dispatch(CreateBulkAppointment(selectedItem?.id))
+    const { id, receipt_id, reference_id, service_order_id, invoice_id, patient_id, section } = selectedItem;
+
+    dispatch(CreateBulkAppointment({ id, receipt_id, reference_id, service_order_id, invoice_id, patient_id, section }))
       .unwrap()
       .then(({ data }) => {
         let singleBulkData = data?.data;
@@ -454,23 +463,27 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                 if (data?.success) {
                   dispatch(
                     handleSpSubspDocList({
-                      spId: singleBulkData?.speciality_information?.parent_id,
-                      subSpId: singleBulkData?.speciality_information?.id,
+                      spId: singleBulkData?.speciality_information?.id,
+                      subSpId: singleBulkData?.sub_speciality_information?.id,
                     })
                   );
+
+                  console.log('singleBulkData', singleBulkData);
 
                   // func. to get doctor & time list
                   dispatch(
                     GetBulkDoctors({
                       business_unit_id: buData,
-                      sub_speciality_id: singleBulkData?.speciality_information?.id,
+                      sub_speciality_id: singleBulkData?.sub_speciality_information?.id,
                       appointment_date: getDateFormate(getToday()),
                     })
                   )
                     .unwrap()
                     .then(({ data }) => {
                       if (data?.success) {
-                        const index = data?.data?.findIndex((i) => i?.id === singleBulkData?.staff_id);
+                        const index = data?.data?.findIndex(
+                          (i) => i?.id === singleBulkData?.practitioner_information?.id
+                        );
                         dispatch(
                           handleBulkTimeList({
                             doctor: data?.data[index],
@@ -482,13 +495,14 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                     });
 
                   setValue('speciality_id', {
-                    id: singleBulkData?.speciality_information?.parent_id,
-                    speciality_name: singleBulkData?.speciality_information?.specialityName,
-                  });
-                  setValue('sub_specialty_id', {
                     id: singleBulkData?.speciality_information?.id,
                     speciality_name: singleBulkData?.speciality_information?.name,
                   });
+                  setValue('sub_specialty_id', {
+                    id: singleBulkData?.sub_speciality_information?.id,
+                    speciality_name: singleBulkData?.sub_speciality_information?.name,
+                  });
+
                   setValue('date', getToday());
 
                   setValue(
@@ -497,9 +511,10 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                       singleBulkData?.patient_information?.family_name || ''
                     }`
                   );
+                  console.log('singleBulkData?.service_duration', singleBulkData?.service_duration);
                   setValue('duration', singleBulkData?.service_duration);
                   setValue('patient_mrn', singleBulkData?.patient_information?.patient_mrn);
-                  setValue('patient_type', isInvoiceType(singleBulkData?.invoice_type));
+                  setValue('patient_type', isInvoiceType(singleBulkData?.bill_type));
 
                   setValue('visit_type', singleBulkData?.appointment_information?.visit_type);
                   setValue('service_type', singleBulkData?.appointment_information?.service_type);
