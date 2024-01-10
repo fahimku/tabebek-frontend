@@ -70,7 +70,7 @@ const AppointmentClassesMain = () => {
     body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
-    setRowsPerPage(newPerPage);
+    // setRowsPerPage(newPerPage);
   }, []);
 
   const filters = (
