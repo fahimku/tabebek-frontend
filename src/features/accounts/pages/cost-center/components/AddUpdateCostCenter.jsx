@@ -70,14 +70,23 @@ const AddUpdateCostCenter = ({ open, close, item, mode }) => {
     }
 
     if (mode === 'Child') {
-      var index = costCenterList?.findIndex((e) => e.id === item?.id);
-      console.log(costCenterList[index], index);
-      setValue('parent_cost_center_id', costCenterList[index]);
+      if (costCenterList.length === 0) {
+        dispatch(GetAllCostCenterForSearch())
+          .unwrap()
+          .then(({ data: { data } }) => {
+            setValue('parent_cost_center_id', data[data.length > 0 && data?.findIndex((e) => e.id === item?.id)]);
+          });
+      } else {
+        setValue(
+          'parent_cost_center_id',
+          costCenterList[costCenterList.length > 0 && costCenterList?.findIndex((e) => e.id === item?.id)]
+        );
+      }
 
       setBussinessUnits(businessUnitsList);
       setSelectedBranches(businessUnitsList?.filter((e) => e.checkbox_status));
     }
-  }, []);
+  }, [singleCostCenter, mode]);
 
   const handleParantChange = (newValue) => {
     setSelectedBranches([]);
@@ -284,54 +293,3 @@ const AddUpdateCostCenter = ({ open, close, item, mode }) => {
 };
 
 export default AddUpdateCostCenter;
-
-{
-  /* <Autocomplete
-multiple
-control={control}
-isRequired={true}
-sx={insuranceStyle}
-limitTags={1}
-size="small"
-options={bussinessUnits}
-getOptionDisabled={(option) => option?.assign_status}
-disableCloseOnSelect={true}
-value={selectedBranches}
-onChange={(_, newValue) => setSelectedBranches(newValue)}
-getOptionLabel={(option) => option?.name || bussinessUnits[0]?.name}
-renderTags={(tagValue, getTagProps) => {
-  // console.log({ getTagProps, tagValue });
-  return tagValue?.slice(0, 2)?.map((option, index) => (
-    <Chip
-      sx={{
-        '.MuiChip-deleteIcon': {
-          display: option?.assign_status ? 'none' : 'block',
-        },
-        '.css-1h63bfu-MuiInputBase-root-MuiOutlinedInput-root': {
-          display: option?.assign_status ? 'none' : 'block',
-        },
-      }}
-      {...getTagProps({ index })}
-      label={option.name}
-    />
-  ));
-}}
-renderOption={(props, option, { selected }) => (
-  <li {...props}>
-    <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
-  </li>
-)}
-renderInput={(params) => (
-  <TextField
-    focused
-    {...params}
-    sx={{
-      '.css-1vtmedb-MuiButtonBase-root-MuiIconButton-root-MuiAutocomplete-clearIndicator': {
-        display: mode === 'Edit' ? 'none' : 'block',
-      },
-    }}
-    label={t('Branch')}
-  />
-)}
-/> */
-}
