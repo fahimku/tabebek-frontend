@@ -4,7 +4,7 @@ import PatientAssignServices from './PatientAssignServices';
 import AssignedPatientsTableAction from './AssignedPatientsTableAction';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 
-const AssignedPatientsTable = ({ data }) => {
+const AssignedPatientsTable = ({ data, formData }) => {
   const tableColums = [
     {
       name: 'Patient',
@@ -31,7 +31,10 @@ const AssignedPatientsTable = ({ data }) => {
     },
   ];
 
-  const ExpandedComponent = useCallback(({ data }) => <PatientAssignServices selectedItem={data} />, []);
+  const ExpandedComponent = useCallback(
+    ({ data }) => <PatientAssignServices formData={formData} selectedItem={data} />,
+    []
+  );
 
   return (
     <>

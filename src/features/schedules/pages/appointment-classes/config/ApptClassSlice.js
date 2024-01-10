@@ -25,8 +25,56 @@ const ApptClassSlice = createSlice({
     classApptDocList: [],
     classApptTimeList: [],
     BUTimingList: [],
+    isOpenServiceModel: false,
+    classAssignServicesList: [],
+    classAllServicesList: [],
+    clsServicesApiCallingObj: null,
+    singlePatientObj: null,
   },
   reducers: {
+    // israil added
+
+    handleAddPatientServices: (state, { payload }) => {
+      const { assignPatientJson } = state;
+
+      // Find the index of the patient data in the state
+      const patientIndex = assignPatientJson.findIndex((i) => i?.patientData?.id === payload?.pId);
+
+      // If the patient is found in the state
+      if (patientIndex !== -1) {
+        const existingServiceData = assignPatientJson[patientIndex]?.serviceData || [];
+
+        // Filter out the existing records from the payload
+        const newData = payload?.data?.filter((item) => {
+          return !existingServiceData.some((existingRow) => existingRow.id === item.id);
+        });
+
+        // If there are new records to add
+        if (newData.length > 0) {
+          // Update the state with the new data
+          state.assignPatientJson = [
+            ...assignPatientJson.slice(0, patientIndex),
+            {
+              ...assignPatientJson[patientIndex],
+              serviceData: [...existingServiceData, ...newData],
+            },
+            ...assignPatientJson.slice(patientIndex + 1),
+          ];
+        } else {
+          toast.warning('All selected services already exist.');
+        }
+      }
+    },
+
+    handleClsServicesApiCallingObj: (state, { payload }) => {
+      state.clsServicesApiCallingObj = payload;
+    },
+    handleSinglePatientObj: (state, { payload }) => {
+      state.singlePatientObj = payload;
+    },
+    handleOpenServiceModel: (state, { payload }) => {
+      state.isOpenServiceModel = payload;
+    },
     handleClassApptFormData: (state, { payload }) => {
       state.classApptFormData = payload;
     },
@@ -226,6 +274,17 @@ const ApptClassSlice = createSlice({
         state.classApptSpecialityList = data?.data;
       }
     },
+    // israil gulzar added
+    ['apptClass/ApptAssignedServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.classAssignServicesList = data;
+      }
+    },
+    ['apptClass/ClassApptServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.classAllServicesList = data;
+      }
+    },
   },
 });
 
@@ -239,6 +298,10 @@ export const {
   handleClassApptModal,
   handleSpsList,
   handleClassApptTime,
+  handleOpenServiceModel,
+  handleClsServicesApiCallingObj,
+  handleSinglePatientObj,
+  handleAddPatientServices,
 } = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;

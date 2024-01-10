@@ -28,8 +28,8 @@ const PendingBulkApts = () => {
       patient_id: '',
       approval_number: '',
       status: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: '',
+      end_date: '',
       invoice_number: '',
       patient_id: '',
       receipt_number: '',
@@ -50,8 +50,8 @@ const PendingBulkApts = () => {
     patient_id: watch('patient_id') || '',
     approval_number: watch('approval_number'),
     invoice_number: watch('invoice_number'),
-    start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-    end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+    start_date: getDateFormate(watch('start_date')) || '',
+    end_date: getDateFormate(watch('end_date')) || '',
     receipt_number: watch('receipt_number') || '',
     service_order_number: watch('service_order_number') || '',
   };
@@ -212,31 +212,7 @@ const PendingBulkApts = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <MuiDatePicker
-              name="start_date"
-              placeholder="start_date"
-              maxDate={watch('end_date')}
-              inputFormat="dd-MM-yyyy"
-              handleChange={(newValue) => handleStartDate(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <MuiDatePicker
-              name="end_date"
-              minDate={watch('start_date')}
-              inputFormat="dd-MM-yyyy"
-              handleChange={(newValue) => handleEndDate(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
+
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <MuiTextField
               innerRef={receiptNumberRef}
@@ -257,6 +233,31 @@ const PendingBulkApts = () => {
               placeholder={t('Service Order Number')}
               required={false}
               changehandler={(newValue) => handleSerOrderChange(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiDatePicker
+              name="start_date"
+              placeholder="start_date"
+              maxDate={watch('end_date')}
+              inputFormat="dd-MM-yyyy"
+              handleChange={(newValue) => handleStartDate(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiDatePicker
+              name="end_date"
+              minDate={watch('start_date')}
+              inputFormat="dd-MM-yyyy"
+              handleChange={(newValue) => handleEndDate(newValue)}
               control={control}
               rules={{
                 required: false,

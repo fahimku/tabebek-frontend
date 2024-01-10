@@ -7,10 +7,12 @@ import SearchServiceInput from './SearchServiceInput';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
-import { handlePatientJson } from '../../config/ApptClassSlice';
+import { handleOpenServiceModel, handleSinglePatientObj, handlePatientJson } from '../../config/ApptClassSlice';
 import { toast } from 'react-toastify';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
+import AssignServicesModel from './assigned-services-model';
+import i18n from 'src/i18n/i18n';
 
 const TableAction = ({ index, pId }) => {
   const dispatch = useDispatch();
@@ -62,27 +64,20 @@ const PatientAssignServices = ({ selectedItem }) => {
 
   const tableColums = [
     {
-      name: 'Service',
+      name: 'Code',
       sortable: false,
       omit: false,
-      minWidth: '30%',
-      cell: (row, index) => <SearchServiceInput handleData={(data) => handleService(data, index)} row={row} />,
+      cell: (row, index) => row?.code,
+      // cell: (row, index) => <SearchServiceInput handleData={(data) => handleService(data, index)} row={row} />,
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      selector: (row) =>
-        row?.service_description_english
-          ? row?.service_description_english
-          : row?.service_information?.service_description_english || '-',
+      minWidth: '30%',
+      selector: (row) => row[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'],
     },
-    {
-      name: 'Qty',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.quantity || row?.service_information?.quantity,
-    },
+
     {
       name: 'Price',
       sortable: false,
@@ -123,54 +118,62 @@ const PatientAssignServices = ({ selectedItem }) => {
 
   const handleAddService = () => {
     if (selectedItem?.patientData?.id) {
-      dispatch(
-        handlePatientJson({
-          check: 'addService',
-          pId: selectedItem?.patientData?.id,
-        })
-      );
+      dispatch(handleSinglePatientObj(selectedItem));
+      dispatch(handleOpenServiceModel(true));
+
+      // adding rows is logic here
+
+      // dispatch(
+      //   handlePatientJson({
+      //     check: 'addService',
+      //     pId: selectedItem?.patientData?.id,
+      //   })
+      // );
     } else {
       toast.warn('Please Select Patient First.');
     }
   };
 
   return (
-    <Box
-      sx={{
-        padding: '1rem',
-        border: '.5px solid #eee',
-      }}
-    >
-      <Grid container spacing={2}>
-        <Grid item xs={12}>
-          <StyledDataTable
-            columns={tableColums}
-            data={selectedItem?.serviceData}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            subHeaderWrap
-            fixedHeader
-            dense
-            highlightOnHover
-            pointerOnHover
-          />
+    <>
+      <Box
+        sx={{
+          padding: '1rem',
+          border: '.5px solid #eee',
+        }}
+      >
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <StyledDataTable
+              columns={tableColums}
+              data={selectedItem?.serviceData}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              dense
+              highlightOnHover
+              pointerOnHover
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiSubmitBtn
+              variant="outlined"
+              textSize="1rem"
+              marginLeft="0px"
+              width="6rem"
+              height="2.3rem"
+              type="button"
+              startIcon={<AddIcon />}
+              text={t('Item')}
+              onClick={() => handleAddService()}
+            />
+          </Grid>
         </Grid>
-        <Grid item xs={12}>
-          <MuiSubmitBtn
-            variant="outlined"
-            textSize="1rem"
-            marginLeft="0px"
-            width="6rem"
-            height="2.3rem"
-            type="button"
-            startIcon={<AddIcon />}
-            text={t('Service')}
-            onClick={() => handleAddService()}
-          />
-        </Grid>
-      </Grid>
-    </Box>
+      </Box>
+      <AssignServicesModel />
+    </>
   );
 };
 

@@ -20,6 +20,7 @@ const AddUpdateService = () => {
   const { billing_service_orders, billing_invoices } = roleHasPermissionList;
 
   const [value, setValue] = useState(0);
+  const [addedRecord, setAddedRecord] = useState(null);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -28,44 +29,23 @@ const AddUpdateService = () => {
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,
-      TabPanel: <ServiceDetails />,
+      TabPanel: <ServiceDetails setAddedRecord={setAddedRecord} addedRecord={addedRecord} />,
       isAllow: billing_service_orders?.view,
     },
     {
       Tab: (
-        <Tab
-          // disabled={!id && !isServiceClone}
-          // sx={{
-          //   display: 'none',
-          // }}
-          label="Settings"
-          value={1}
-        />
+        <Tab disabled={id ? false : isServiceClone ? false : addedRecord ? false : true} label="Settings" value={1} />
       ),
-      TabPanel: <Settings />,
+      TabPanel: <Settings setAddedRecord={setAddedRecord} addedRecord={addedRecord} />,
       isAllow: billing_invoices?.view,
     },
     {
-      Tab: (
-        <Tab
-          disabled={!id && !isServiceClone}
-          sx={{
-            display: 'none',
-          }}
-          label="Settings"
-          value={2}
-        />
-      ),
-      TabPanel: <ServiceSettings />,
-      isAllow: billing_invoices?.view,
-    },
-    {
-      Tab: <Tab disabled={!id && !isServiceClone} label="Assign Business Units" value={3} />,
+      Tab: <Tab disabled={!id && !isServiceClone} label="Assign Business Units" value={2} />,
       TabPanel: <AssignedBusinessUnits />,
       isAllow: billing_invoices?.view,
     },
     {
-      Tab: <Tab disabled={!id && !isServiceClone} label="Assign Consent Forms" value={4} />,
+      Tab: <Tab disabled={!id && !isServiceClone} label="Assign Consent Forms" value={3} />,
       TabPanel: <AssignedConsentForms />,
       isAllow: billing_invoices?.view,
     },
@@ -84,7 +64,7 @@ const AddUpdateService = () => {
       isAllow: billing_invoices?.view,
     },
   ];
-
+  console.log('value ==.', value);
   return (
     <>
       <TitleWrapper>

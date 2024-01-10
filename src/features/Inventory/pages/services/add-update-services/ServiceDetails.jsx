@@ -24,7 +24,7 @@ import { getFixedAmount, toHoursAndMinutes, toSeconds } from 'src/constants/help
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import { urlPattern } from 'src/utils/urlValidation';
 
-const ServiceDetails = () => {
+const ServiceDetails = ({ setAddedRecord, addedRecord }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -158,7 +158,7 @@ const ServiceDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            handleReset();
+            setAddedRecord(data?.data);
           }
         });
     }
