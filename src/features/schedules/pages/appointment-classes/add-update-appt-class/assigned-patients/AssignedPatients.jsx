@@ -8,7 +8,7 @@ import { handlePatientJson } from '../../config/ApptClassSlice';
 import { useSelector } from 'react-redux';
 import { Grid } from '@mui/material';
 
-const AssignedPatients = ({ addPatientCount }) => {
+const AssignedPatients = ({ addPatientCount, formData }) => {
   const dispatch = useDispatch();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
   // console.log(assignPatientJson);
@@ -24,7 +24,7 @@ const AssignedPatients = ({ addPatientCount }) => {
   return (
     <>
       <Grid item xs={12}>
-        <AssignedPatientsTable data={assignPatientJson} />
+        <AssignedPatientsTable data={assignPatientJson} formData={formData} />
       </Grid>
       {assignPatientJson?.length < Number(addPatientCount) && (
         <Grid item xs={12}>

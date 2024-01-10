@@ -19,7 +19,12 @@ import {
   UpdateApptClass,
   ViewApptClass,
 } from '../config/ApptClassApi';
-import { handleClassApptFormData, handleClassApptTime, handleSubSpList } from '../config/ApptClassSlice';
+import {
+  handleClassApptFormData,
+  handleClassApptTime,
+  handleClsServicesApiCallingObj,
+  handleSubSpList,
+} from '../config/ApptClassSlice';
 import { getDateFormate, getToday, toSeconds } from 'src/constants/helper';
 import AssignedPatients from './assigned-patients/AssignedPatients';
 import AssignedGlobalServices from './assigned-global-services/AssignedGlobalServices';
@@ -46,6 +51,7 @@ const AddUpdateApptClass = () => {
     watch,
     reset,
     setError,
+    getValues,
     clearErrors,
     formState: { errors },
   } = useForm({
@@ -199,6 +205,16 @@ const AddUpdateApptClass = () => {
         });
     }
   };
+
+  useEffect(() => {
+    dispatch(
+      handleClsServicesApiCallingObj({
+        specialty_id: watch('speciality_id')?.id || '',
+        sub_speciality_id: watch('sub_speciality_id')?.id || '',
+        practitioner_id: watch('staff_id')?.id || '',
+      })
+    );
+  }, [watch('speciality_id'), watch('sub_speciality_id'), watch('staff_id')]);
 
   return (
     <>
@@ -430,7 +446,7 @@ const AddUpdateApptClass = () => {
               <HeadTitle>Assigned Patients:</HeadTitle>
             </TitleWrapper>
           </Grid>
-          <AssignedPatients addPatientCount={watch('patient_count')} />
+          <AssignedPatients formData={watch('speciality_id')} addPatientCount={watch('patient_count')} />
           <Grid item xs={12}>
             <TitleWrapper>
               <HeadTitle>Assigned Global Services:</HeadTitle>

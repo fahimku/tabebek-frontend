@@ -1,0 +1,57 @@
+import React, { useEffect, useState } from 'react';
+import { Box, Tab, Tabs } from '@mui/material';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+import { TabPanel } from 'src/components/ui/TabPanel';
+import AllServices from './AllServices';
+// import AllPackages from './AllPackages';
+import AssignedServices from './AssignedServices';
+// import AssignedPackages from './AssignedPackages';
+import { useSelector } from 'react-redux';
+import { tabBox } from 'src/services/shared/sharedStyle';
+import { handleOpenServiceModel, handleSinglePatientObj } from '../../../config/ApptClassSlice';
+import { useDispatch } from 'react-redux';
+
+const AssignServicesModel = () => {
+  const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
+  const { isOpenServiceModel } = useSelector((state) => state.ApptClassSlice);
+  // console.log(billAssignServicesList);
+
+  const [value, setValue] = useState(0);
+  const dispatch = useDispatch();
+
+  // useEffect(() => {
+  //   if (pType !== 'Cash' && billAssignServicesList?.allow_service && billAssignServicesList?.allow_package) {
+  //     setValue(2);
+  //   }
+  // }, [billAssignServicesList]);
+
+  const handleChange = (_, newValue) => {
+    setValue(newValue);
+  };
+
+  return (
+    <MuiSideModal
+      open={isOpenServiceModel}
+      close={() => {
+        dispatch(handleOpenServiceModel(false));
+        dispatch(handleSinglePatientObj(null));
+      }}
+      title="services & packages"
+    >
+      <Box sx={tabBox}>
+        <Tabs value={value} onChange={handleChange} aria-label="services & packages">
+          <Tab label="assigned services" value={0} />
+          <Tab label="services" value={1} />
+        </Tabs>
+      </Box>
+      <TabPanel index={0} value={value}>
+        <AssignedServices />
+      </TabPanel>
+      <TabPanel index={1} value={value}>
+        <AllServices />
+      </TabPanel>
+    </MuiSideModal>
+  );
+};
+
+export default AssignServicesModel;
