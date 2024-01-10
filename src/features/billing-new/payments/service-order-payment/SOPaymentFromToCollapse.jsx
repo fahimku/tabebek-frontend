@@ -1,19 +1,20 @@
-import { AccordionDetails, AccordionSummary, Grid, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
 import React from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { AccordionStyle } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { t } from 'i18next';
-import { useSelector } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { useLocation } from 'react-router-dom';
 
 const SOPaymentFromToCollapse = ({ control }) => {
-  const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   return (
     <>
       <AccordionStyle>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-          <Typography>Payment From / To</Typography>
+          <HeadTitle>{t('Payment From / To')}</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={2}>
@@ -21,6 +22,7 @@ const SOPaymentFromToCollapse = ({ control }) => {
               <MuiAutoComplete
                 name="party_type"
                 label={t('Party Type')}
+                disabled={viewOnly}
                 list={partyTypeList}
                 isOptionEqualToValue={(option, value) => option === value}
                 getOptionLabel={(option) => {
@@ -36,16 +38,24 @@ const SOPaymentFromToCollapse = ({ control }) => {
             </Grid>
             <Grid item xs={12} md={4}>
               <MuiTextField
+                name="party_name"
                 label={t('Party')}
                 disabled={true}
-                inputValue={`${singleSOPaymentObj?.cusotmers?.cash_customer_information?.customer_code} - ${singleSOPaymentObj?.cusotmers?.cash_customer_information?.name}`}
+                control={control}
+                rules={{
+                  required: false,
+                }}
               />
             </Grid>
             <Grid item xs={12} md={4}>
               <MuiTextField
+                name="party_bank_account"
                 label={t('Party Bank Account')}
                 disabled={true}
-                inputValue={singleSOPaymentObj?.cusotmers?.cash_customer_information?.bank_account_number}
+                control={control}
+                rules={{
+                  required: false,
+                }}
               />
             </Grid>
           </Grid>

@@ -1,12 +1,19 @@
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
+import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
+import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { useLocation } from 'react-router-dom';
 
 const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, totalObj, setTotalObj }) => {
+  const dispatch = useDispatch();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+
   const calcFunc = (arr) => {
     var diffAmt = 0;
     var x = parseFloat(watch('receipt_amount'));
@@ -35,6 +42,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     } else {
       arr[index].allocated = row?.pending_amount;
     }
+    dispatch(handleSOPaymentStatus(true));
     calcFunc(arr);
   };
 
@@ -73,6 +81,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
             <MuiTextField
               label=""
               type="number"
+              disabled={viewOnly}
               inputValue={row?.allocated}
               changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
             />
@@ -87,6 +96,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     var allowAmt = 0;
     var unallowAmt = 0;
     var x = parseFloat(newValue);
+    setValue('receipt_amount', newValue);
     arr?.map((item) => {
       var y = parseFloat(item?.pending_amount);
       if (x >= y) {
@@ -105,16 +115,9 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       unAllowcated_amt: unallowAmt,
       diff_amt: 0,
     });
+    dispatch(handleSOPaymentStatus(true));
     setTableData(arr);
   };
-
-  // const newList = tableData?.map((i) => {
-  //   return {
-  //     ...i,
-  //     allocated: watch('receipt_amount'),
-  //   };
-  // });
-  // console.log(totalObj);
 
   return (
     <>
@@ -122,6 +125,8 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
         <MuiTextField
           name="receipt_amount"
           label={t('Paid Amount (SAR)')}
+          type="number"
+          disabled={viewOnly}
           changehandler={(newValue) => handlePaidAmt(newValue)}
           control={control}
           rules={{
@@ -164,6 +169,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
 };
 
 export default SOPaymentTable;
+
 const inputStyle = {
   width: '100%',
   fieldset: {

@@ -15,9 +15,77 @@ export const GetSingeSOPayment = createAsyncThunk('billspayment/GetSingeSOPaymen
   return result;
 });
 
+export const GetDraftSOPayment = createAsyncThunk('billspayment/GetDraftSOPayment', async (id) => {
+  let result = await apiInstance
+    .get(`draft-service-order-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const ServiceOrderPaymentDraft = createAsyncThunk('billspayment/ServiceOrderPaymentDraft', async (body) => {
   let result = await apiInstance
     .post(`service-order-receipt-draft`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ServiceOrderPaymentUpdateDraft = createAsyncThunk(
+  'billspayment/ServiceOrderPaymentUpdateDraft',
+  async (body) => {
+    let result = await apiInstance
+      .post(`update-service-order-receipt/${body?.id}`, body?.obj)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+
+export const ServiceOrderPaymentApprove = createAsyncThunk('billspayment/ServiceOrderPaymentApprove', async (body) => {
+  let result = await apiInstance
+    .post(`approve-service-order-receipt/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ServiceOrderPaymentCancel = createAsyncThunk('billspayment/ServiceOrderPaymentCancel', async (body) => {
+  let result = await apiInstance
+    .post(`cancel-service-order-receipt/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ServiceOrderPaymentDelete = createAsyncThunk('billspayment/ServiceOrderPaymentDelete', async (body) => {
+  let result = await apiInstance
+    .post(`delete-service-order-receipt/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
