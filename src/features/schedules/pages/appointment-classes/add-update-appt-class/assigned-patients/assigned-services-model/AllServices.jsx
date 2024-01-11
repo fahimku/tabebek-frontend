@@ -152,12 +152,12 @@ const AllServices = () => {
           })
         );
       }
-      setAlreadyAssigned({
+      return setAlreadyAssigned({
         open: true,
         services: finalExtingArr,
       });
-      
-      return dispatch(removeServicesFromUsers(finalExtingArr));
+
+      // return dispatch(removeServicesFromUsers(finalExtingArr));
     }
     dispatch(
       handleAddPatientServices({
