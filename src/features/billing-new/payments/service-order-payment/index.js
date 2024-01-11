@@ -56,6 +56,7 @@ const AddUpdateServiceOrderPayment = () => {
       party_type: '',
       party_name: '',
       party_bank_account: '',
+      payment_type: '',
     },
   });
   const { singleSOPaymentObj, soPaymentStatus } = useSelector((state) => state?.BillsPaymentSlice);
@@ -152,47 +153,6 @@ const AddUpdateServiceOrderPayment = () => {
     else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
     else if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
     else {
-      var soArr = [];
-      tableData?.map((item) => {
-        var innerArr = [];
-        var tPaid = parseFloat(item?.allocated);
-        singleSOPaymentObj?.service_order[0]?.services?.map((i) => {
-          var sPending = parseFloat(i?.pending_amount);
-
-          if (tPaid > sPending) {
-            tPaid = tPaid - sPending;
-            innerArr.push({
-              id: i?.id,
-              quantity: i?.quantity,
-              paid_amount: sPending,
-              paid_status: 'Paid',
-              order_package_id: i?.order_package_id,
-              type: i?.type,
-              bulk_status: i?.bulk_status,
-            });
-          } else {
-            if (tPaid > 0) {
-              sPending = tPaid;
-              tPaid = 0;
-              innerArr.push({
-                id: i?.id,
-                quantity: i?.quantity,
-                paid_amount: sPending,
-                paid_status: 'Partially Paid',
-                order_package_id: i?.order_package_id,
-                type: i?.type,
-                bulk_status: i?.bulk_status,
-              });
-            }
-          }
-        });
-        soArr.push({
-          service_order_id: singleSOPaymentObj?.service_order[0]?.services[0]?.service_order_id,
-          paid_amount: watch('receipt_amount'),
-          paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
-          services: innerArr,
-        });
-      });
       const body = {
         id,
         obj: {
@@ -217,13 +177,22 @@ const AddUpdateServiceOrderPayment = () => {
           account_paid_to: watch('account_paid_to')?.id,
           account_paid_from: watch('account_paid_from')?.id,
           comment: watch('comment'),
-          service_order: soArr,
+          // service_order: soArr,
           activity_log: '',
         },
       };
-      //   console.log(body);
+      console.log(body);
 
       if (id) {
+        var soArr = [];
+        tableData?.map((item) => {
+          soArr.push({
+            service_order_id: singleSOPaymentObj?.service_order[0]?.id,
+            paid_amount: totalObj?.allowcated_amt,
+            paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
+          });
+        });
+        body.obj.service_order = soArr;
         if (type === 'Draft') {
           dispatch(ServiceOrderPaymentUpdateDraft(body))
             .unwrap()
@@ -240,6 +209,15 @@ const AddUpdateServiceOrderPayment = () => {
             });
         }
       } else {
+        var soArr = [];
+        tableData?.map((item) => {
+          soArr.push({
+            service_order_id: singleSOPaymentObj?.id,
+            paid_amount: totalObj?.allowcated_amt,
+            paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
+          });
+        });
+        body.obj.service_order = soArr;
         dispatch(ServiceOrderPaymentDraft(body?.obj))
           .unwrap()
           .then(({ data }) => {
@@ -273,7 +251,13 @@ const AddUpdateServiceOrderPayment = () => {
             </TitleWrapper>
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField readOnly={true} inputValue={`${watch('patient_id')?.name || ''} `} label={t('Name')} />
+            <MuiTextField
+              readOnly={true}
+              inputValue={`${watch('patient_id')?.patient_mrn || ''} - ${watch('patient_id')?.first_name || ''} ${
+                watch('patient_id')?.middle_name || ''
+              } ${watch('patient_id')?.family_name || ''} `}
+              label={t('Name')}
+            />
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
             <MuiTextField readOnly={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
@@ -291,12 +275,12 @@ const AddUpdateServiceOrderPayment = () => {
           <Grid item xs={12} md={6} lg={2}>
             <MuiTextField
               readOnly={true}
-              inputValue={watch('patient_id')?.advance_balance}
+              inputValue={singleSOPaymentObj?.advance_balance}
               label={t('Advance Amount')}
             />
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField readOnly={true} inputValue={watch('patient_id')?.due_balance} label={t('Due Amount')} />
+            <MuiTextField readOnly={true} inputValue={singleSOPaymentObj?.due_balance} label={t('Due Amount')} />
           </Grid>
           <Grid item xs={12}>
             <SOPaymentAccountCollapse control={control} watch={watch} />
@@ -356,3 +340,106 @@ const AddUpdateServiceOrderPayment = () => {
 };
 
 export default AddUpdateServiceOrderPayment;
+// const handleServiceOrderPayment = (type) => {
+//   if (!watch('payment_mode_id')?.id) toast.warn('Please select mode of payment.');
+//   else if (watch('payment_mode_id')?.id && !watch('payment_transaction_id'))
+//     toast.warn('Please add payment reference.');
+//   else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
+//   else if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
+//   else {
+//     var soArr = [];
+//     tableData?.map((item) => {
+//       var innerArr = [];
+//       var tPaid = parseFloat(item?.allocated);
+//       singleSOPaymentObj?.service_order[0]?.services?.map((i) => {
+//         var sPending = parseFloat(i?.pending_amount);
+
+//         if (tPaid > sPending) {
+//           tPaid = tPaid - sPending;
+//           innerArr.push({
+//             id: i?.id,
+//             quantity: i?.quantity,
+//             paid_amount: sPending,
+//             paid_status: 'Paid',
+//             order_package_id: i?.order_package_id,
+//             type: i?.type,
+//             bulk_status: i?.bulk_status,
+//           });
+//         } else {
+//           if (tPaid > 0) {
+//             sPending = tPaid;
+//             tPaid = 0;
+//             innerArr.push({
+//               id: i?.id,
+//               quantity: i?.quantity,
+//               paid_amount: sPending,
+//               paid_status: 'Partially Paid',
+//               order_package_id: i?.order_package_id,
+//               type: i?.type,
+//               bulk_status: i?.bulk_status,
+//             });
+//           }
+//         }
+//       });
+//       soArr.push({
+//         service_order_id: singleSOPaymentObj?.service_order[0]?.services[0]?.service_order_id,
+//         paid_amount: watch('receipt_amount'),
+//         paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
+//         services: innerArr,
+//       });
+//     });
+//     const body = {
+//       id,
+//       obj: {
+//         business_unit_id: singleSOPaymentObj?.business_unit_id,
+//         receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
+//         receipt_time: watch('receipt_time'),
+//         cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id,
+//         patient_id: singleSOPaymentObj?.patient_id,
+//         staff_id: singleSOPaymentObj?.staff_id,
+//         advance_amount: 0,
+//         receipt_amount: watch('receipt_amount'),
+//         allocated_amount: totalObj?.allowcated_amt,
+//         unallocated_amount: totalObj?.unAllowcated_amt,
+//         payment_mode_id: watch('payment_mode_id')?.id,
+//         payment_method: watch('payment_mode_id')?.mode,
+//         payment_transaction_id: watch('payment_transaction_id'),
+//         split_payment_method_one: watch('split_payment_method_one'),
+//         split_payment_method_two: watch('split_payment_method_two'),
+//         split_payment_method_one_amount: watch('split_payment_method_one_amount'),
+//         split_payment_method_two_amount: watch('split_payment_method_two_amount'),
+//         bill_type: watch('bill_type'),
+//         account_paid_to: watch('account_paid_to')?.id,
+//         account_paid_from: watch('account_paid_from')?.id,
+//         comment: watch('comment'),
+//         service_order: soArr,
+//         activity_log: '',
+//       },
+//     };
+
+//     if (id) {
+//       if (type === 'Draft') {
+//         dispatch(ServiceOrderPaymentUpdateDraft(body))
+//           .unwrap()
+//           .then(({ data }) => {
+//             if (data?.success) {
+//             }
+//           });
+//       } else {
+//         dispatch(ServiceOrderPaymentApprove(body))
+//           .unwrap()
+//           .then(({ data }) => {
+//             if (data?.success) {
+//             }
+//           });
+//       }
+//     } else {
+//       dispatch(ServiceOrderPaymentDraft(body?.obj))
+//         .unwrap()
+//         .then(({ data }) => {
+//           if (data?.success) {
+//           }
+//         });
+//     }
+//   }
+// };

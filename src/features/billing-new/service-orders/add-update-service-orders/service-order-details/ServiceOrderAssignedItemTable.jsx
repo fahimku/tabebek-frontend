@@ -35,7 +35,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Qty',
       sortable: false,
-      selector: (row) => selectedItem?.quantity * row?.quantity || 0,
+      selector: (row) => row?.quantity || 0,
     },
     {
       name: 'Gross',

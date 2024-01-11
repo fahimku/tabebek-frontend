@@ -121,7 +121,7 @@ export const GetPaymentChartAccounts = createAsyncThunk('billspayment/GetPayment
 });
 
 export const GetPaymentChildChartAccounts = createAsyncThunk('billspayment/GetPaymentChildChartAccounts', async () => {
-  let result = await AsyncInstance.get(`child-chart-account`)
+  let result = await AsyncInstance.get(`accounts-receivable-child-chart-account`)
     .then((response) => {
       return response;
     })

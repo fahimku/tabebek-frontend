@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,10 +8,22 @@ import { handleBillPackageService, handleConsentApiCall } from '../../../config/
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
-import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 
+const handleServiceNetAmt = (row, nQty, c_id) => {
+  var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+  var sGrossAmt = getGrossAmount(nQty, row?.price);
+  var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
+  var sNetBeforeVat = sGrossAmt - sDiscAmt;
+  var sVatAmt = (sNetBeforeVat / 100) * row?.tax_information?.precentage;
+  var sVatExmpt = taxCountryId ? sVatAmt : 0;
+  var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+  return sNetAmt;
+};
+
 const InnerPackageServices = ({ selectedItem, billType }) => {
+  const { appointmentData } = useSelector((state) => state.AppointmentSlice);
+
   const tableColums = [
     {
       name: 'Code',
@@ -23,30 +35,18 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
       sortable: false,
       selector: (row) => row?.english_description || '-',
     },
-    // {
-    //   name: 'Price',
-    //   sortable: false,
-    //   selector: (row) => row?.price || 0,
-    // },
     {
       name: 'Qty',
       sortable: false,
       selector: (row) => row?.quantity * selectedItem?.quantity || '-',
     },
-    // {
-    //   name: 'Gross',
-    //   sortable: false,
-    //   selector: (row) => row?.price * selectedItem?.quantity || 0,
-    // },
-    // {
-    //   name: 'Discount Amt.',
-    //   sortable: false,
-    //   selector: (row) => row?.discount_amount * selectedItem?.quantity || 0,
-    // },
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => row?.net_amount * selectedItem?.quantity,
+      selector: (row) => {
+        const nQty = row?.quantity * selectedItem?.quantity;
+        return handleServiceNetAmt(row, nQty, appointmentData?.patient_id?.country_id);
+      },
     },
     {
       name: 'Approval Status',
@@ -88,17 +88,6 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
-  const [tableData, setTableData] = useState([]);
-
-  // const calcFunc = (arr) => {
-  //   console.log(appointmentData);
-  //   const { newArr } = cashItemsCalculation(arr, appointmentData?.patient_id?.country_id);
-  //   setTableData(newArr);
-  // };
-
-  // useEffect(() => {
-  //   calcFunc(singlePackageServicesList);
-  // }, [singlePackageServicesList]);
 
   const handleQty = (newValue, row, index) => {
     dispatch(
@@ -125,53 +114,21 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     }
   }, [isConfirm]);
 
-  const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
-
-  const handlePrice = (row) => {
-    if (row?.type === 'Service') {
-      return row?.price * row?.quantity;
-    } else {
-      var newPrice = 0;
-      row?.services?.forEach((i) => {
-        newPrice += i?.price * row?.quantity;
-      });
-      return newPrice;
-    }
-  };
-
   const handleNetAmount = (row) => {
     if (row?.type === 'Service') {
-      var taxCountryId = row?.tax_information?.exclude_nationality
-        ?.split(',')
-        ?.find((x) => x == appointmentData?.patient_id?.country_id);
-      var sGrossAmt = getGrossAmount(row?.quantity, row?.price);
-      var sDiscAmt = getDiscountAmount(row?.discount, row?.quantity, row?.price);
-      var sNetBeforeVat = sGrossAmt - sDiscAmt;
-      var sVatAmt = (sNetBeforeVat / 100) * row?.tax_information?.precentage;
-      var sVatExmpt = taxCountryId ? sVatAmt : 0;
-      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-
-      return sNetAmt;
+      var nQty = row?.quantity;
+      return handleServiceNetAmt(row, nQty, appointmentData?.patient_id?.country_id);
     } else {
       var newNetAmt = 0;
       row?.services?.forEach((i) => {
-        newNetAmt += i?.net_amount * row?.quantity;
+        var nQty = row?.quantity * i?.quantity;
+        newNetAmt += handleServiceNetAmt(i, nQty, appointmentData?.patient_id?.country_id);
       });
       return newNetAmt;
     }
   };
 
-  const handleDiscount = (row) => {
-    if (row?.type === 'Service') {
-      return row?.quantity * row?.discount_amount;
-    } else {
-      var newDiscAmt = 0;
-      row?.services?.forEach((i) => {
-        newDiscAmt += i?.discount_amount * row?.quantity;
-      });
-      return newDiscAmt;
-    }
-  };
+  const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
 
   const tableColums = [
     {
@@ -184,11 +141,6 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       sortable: false,
       selector: (row) => row?.english_description || '',
     },
-    // {
-    //   name: 'Price',
-    //   sortable: false,
-    //   selector: (row) => (row?.type === 'Service' ? row?.price : '-'),
-    // },
     {
       name: 'Qty',
       sortable: false,
@@ -214,16 +166,6 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       ],
       selector: (row) => row?.quantity || '',
     },
-    // {
-    //   name: 'Gross',
-    //   sortable: false,
-    //   selector: (row) => handlePrice(row) || '-',
-    // },
-    // {
-    //   name: 'Discount Amt.',
-    //   sortable: false,
-    //   selector: (row) => handleDiscount(row) || 0,
-    // },
     {
       name: 'Net Amt.',
       sortable: false,
@@ -252,7 +194,10 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     },
   ];
 
-  const ExpandedComponent = ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} />;
+  const ExpandedComponent = useCallback(
+    ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} />,
+    [singlePackageServicesList]
+  );
 
   return (
     <>

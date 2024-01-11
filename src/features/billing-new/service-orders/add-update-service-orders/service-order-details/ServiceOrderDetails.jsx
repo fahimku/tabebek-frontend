@@ -204,7 +204,7 @@ const ServiceOrderDetails = () => {
             service_duration: sI?.service_duration,
             tax: sI?.tax_information?.precentage,
             no_of_session: sI?.no_of_session || '',
-            quantity: sI?.quantity,
+            quantity: i?.quantity,
             type: sI?.type,
             approval: 'No',
             allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
