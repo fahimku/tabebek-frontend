@@ -6,11 +6,12 @@ import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
-import { handleGlobalServices } from '../../config/ApptClassSlice';
+import { handleGlobalServices, handleOpenServiceModel } from '../../config/ApptClassSlice';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
-import SearchServiceInput from '../assigned-patients/SearchServiceInput';
 import { useSelector } from 'react-redux';
+import AssignServicesModel from '../assigned-patients/assigned-services-model';
+import i18n from 'src/i18n/i18n';
 
 const TableAction = ({ index }) => {
   const dispatch = useDispatch();
@@ -47,41 +48,35 @@ const TableAction = ({ index }) => {
 
 const AssignedGlobalServices = () => {
   const dispatch = useDispatch();
-  const { globalServiceList } = useSelector((state) => state.ApptClassSlice);
+  const { globalServiceList, assignPatientJson } = useSelector((state) => state.ApptClassSlice);
 
-  const handleService = (data, index) => {
-    dispatch(
-      handleGlobalServices({
-        check: 'serviceData',
-        newObj: data,
-        index,
-      })
-    );
-  };
+  console.log('globalServiceList', globalServiceList, 'AssignPatientJson', assignPatientJson);
+
+  // const handleService = (data, index) => {
+  //   dispatch(
+  //     handleGlobalServices({
+  //       check: 'serviceData',
+  //       newObj: data,
+  //       index,
+  //     })
+  //   );
+  // };
 
   const tableColums = [
     {
-      name: 'Service Code',
+      name: 'Code',
       sortable: false,
       omit: false,
-      minWidth: '30%',
-      cell: (row, index) => <SearchServiceInput handleData={(data) => handleService(data, index)} row={row} />,
+      cell: (row) => row?.code || '-',
     },
-    // {
-    //   name: 'Desc.',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) =>
-    //     row?.service_description_english
-    //       ? row?.service_description_english
-    //       : row?.service_information?.service_description_english || '-',
-    // },
     {
-      name: 'Qty',
+      name: 'Description.',
       sortable: false,
+      minWidth: '30%',
       omit: false,
-      selector: (row) => row?.quantity || row?.service_information?.quantity,
+      selector: (row) => row[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
     },
+
     {
       name: 'Price',
       sortable: false,
@@ -122,10 +117,17 @@ const AssignedGlobalServices = () => {
 
   const handleAddService = () => {
     dispatch(
-      handleGlobalServices({
-        check: 'addService',
+      handleOpenServiceModel({
+        open: true,
+        isForGlobal: true,
       })
     );
+
+    // dispatch(
+    //   handleGlobalServices({
+    //     check: 'addService',
+    //   })
+    // );
   };
 
   return (
@@ -157,6 +159,7 @@ const AssignedGlobalServices = () => {
           onClick={() => handleAddService()}
         />
       </Grid>
+      <AssignServicesModel />
     </>
   );
 };

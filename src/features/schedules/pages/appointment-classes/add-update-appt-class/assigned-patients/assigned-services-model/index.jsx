@@ -13,7 +13,7 @@ import { useDispatch } from 'react-redux';
 
 const AssignServicesModel = () => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { isOpenServiceModel } = useSelector((state) => state.ApptClassSlice);
+  const { isOpenServiceModel, clsServicesApiCallingObj } = useSelector((state) => state.ApptClassSlice);
   // console.log(billAssignServicesList);
 
   const [value, setValue] = useState(0);
@@ -31,25 +31,38 @@ const AssignServicesModel = () => {
 
   return (
     <MuiSideModal
-      open={isOpenServiceModel}
+      open={isOpenServiceModel.open}
       close={() => {
-        dispatch(handleOpenServiceModel(false));
+        dispatch(
+          handleOpenServiceModel({
+            open: false,
+            isForGlobal: false,
+          })
+        );
         dispatch(handleSinglePatientObj(null));
       }}
-      title="services & packages"
+      title="services"
     >
-      <Box sx={tabBox}>
-        <Tabs value={value} onChange={handleChange} aria-label="services & packages">
-          <Tab label="assigned services" value={0} />
-          <Tab label="services" value={1} />
-        </Tabs>
-      </Box>
-      <TabPanel index={0} value={value}>
-        <AssignedServices />
-      </TabPanel>
-      <TabPanel index={1} value={value}>
+      {clsServicesApiCallingObj?.practitioner_id ? (
+        <>
+          <Box sx={tabBox}>
+            <Tabs value={value} onChange={handleChange} aria-label="services">
+              {clsServicesApiCallingObj?.practitioner_id && <Tab label="assigned services" value={0} />}
+              <Tab label="services" value={1} />
+            </Tabs>
+          </Box>
+
+          <TabPanel index={0} value={value}>
+            <AssignedServices />
+          </TabPanel>
+
+          <TabPanel index={1} value={value}>
+            <AllServices />
+          </TabPanel>
+        </>
+      ) : (
         <AllServices />
-      </TabPanel>
+      )}
     </MuiSideModal>
   );
 };

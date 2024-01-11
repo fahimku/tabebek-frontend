@@ -11,7 +11,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { ClassAssignedServices } from '../../../config/ApptClassApi';
-import { handleAddPatientServices } from '../../../config/ApptClassSlice';
+import { handleAddGlobalServices, handleAddPatientServices } from '../../../config/ApptClassSlice';
 import { toast } from 'react-toastify';
 import i18n from 'src/i18n/i18n';
 
@@ -23,7 +23,7 @@ const AssignedServices = () => {
       search: '',
     },
   });
-  const { clsServicesApiCallingObj, singlePatientObj, assignPatientJson } = useSelector(
+  const { clsServicesApiCallingObj, singlePatientObj, assignPatientJson, isOpenServiceModel } = useSelector(
     ({ ApptClassSlice }) => ApptClassSlice
   );
 
@@ -41,15 +41,17 @@ const AssignedServices = () => {
   };
 
   const fetchList = () => {
-    dispatch(ClassAssignedServices(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setList(data?.data);
-          setFilteredData(data?.data); // Initialize filteredData with the full data
-          setValue('search', '');
-        }
-      });
+    if (clsServicesApiCallingObj?.practitioner_id) {
+      dispatch(ClassAssignedServices(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setList(data?.data);
+            setFilteredData(data?.data); // Initialize filteredData with the full data
+            setValue('search', '');
+          }
+        });
+    }
   };
   useEffect(() => {
     if (fetchRef.current) return;
@@ -58,6 +60,13 @@ const AssignedServices = () => {
   }, []);
 
   const handleAddData = (data = selectedRows) => {
+    if (isOpenServiceModel.isForGlobal) {
+      return dispatch(
+        handleAddGlobalServices({
+          data,
+        })
+      );
+    }
     dispatch(
       handleAddPatientServices({
         pId: singlePatientObj?.patientData?.id,
