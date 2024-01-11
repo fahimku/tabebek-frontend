@@ -169,10 +169,14 @@ export default createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme, ownerState }) => ({
+          // paddingLeft: '5px',
+          // paddingRight: '5px',
           color: `${theme.palette.gray.main} `,
           // textTransform: "capitalize",
           '& fieldset': {
-            borderColor: ownerState.error ? `${theme.palette.gray.light} !important` : `${theme.palette.gray.light} !important`,
+            borderColor: ownerState.error
+              ? `${theme.palette.gray.light} !important`
+              : `${theme.palette.gray.light} !important`,
             borderWidth: '1px !important',
             fontsize: '12px !important',
           },
@@ -260,3 +264,9 @@ export default createTheme({
   //   },
   // },
 });
+//chip style
+// padding: 3px 10px;
+//     font-size: 12px;
+//     border-radius: 5px;
+//     font-weight: 600;
+//     height: 24px;

@@ -64,7 +64,7 @@ const AddUpdateService = () => {
       isAllow: billing_invoices?.view,
     },
   ];
-  console.log('value ==.', value);
+
   return (
     <>
       <TitleWrapper>
