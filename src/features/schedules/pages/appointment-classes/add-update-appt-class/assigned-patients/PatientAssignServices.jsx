@@ -71,7 +71,7 @@ const PatientAssignServices = ({ selectedItem }) => {
       // cell: (row, index) => <SearchServiceInput handleData={(data) => handleService(data, index)} row={row} />,
     },
     {
-      name: 'Desc.',
+      name: 'Description',
       sortable: false,
       omit: false,
       minWidth: '30%',
@@ -119,7 +119,12 @@ const PatientAssignServices = ({ selectedItem }) => {
   const handleAddService = () => {
     if (selectedItem?.patientData?.id) {
       dispatch(handleSinglePatientObj(selectedItem));
-      dispatch(handleOpenServiceModel(true));
+      dispatch(
+        handleOpenServiceModel({
+          open: true,
+          isForGlobal: false,
+        })
+      );
 
       // adding rows is logic here
 

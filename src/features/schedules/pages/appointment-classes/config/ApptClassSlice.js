@@ -25,7 +25,10 @@ const ApptClassSlice = createSlice({
     classApptDocList: [],
     classApptTimeList: [],
     BUTimingList: [],
-    isOpenServiceModel: false,
+    isOpenServiceModel: {
+      open: false,
+      isForGlobal: false,
+    },
     classAssignServicesList: [],
     classAllServicesList: [],
     clsServicesApiCallingObj: null,
@@ -34,6 +37,54 @@ const ApptClassSlice = createSlice({
   reducers: {
     // israil added
 
+    removeServicesFromUsers: (state, { payload }) => {
+      const { assignPatientJson } = state;
+      
+      const newState = {
+        ...state,
+        assignPatientJson: assignPatientJson.map((patient) => {
+          // Check if the current patient has serviceData
+          if (patient?.serviceData) {
+            // Update the serviceData array
+            const updatedServiceData = patient.serviceData.filter((service) => {
+              // Check if the service.id is not in the payload.data
+              return !payload.data.some((removedService) => removedService.id === service.id);
+            });
+
+            // Return the updated patient object
+            return {
+              ...patient,
+              serviceData: updatedServiceData,
+            };
+          }
+
+          // If the patient has no serviceData, return the original patient object
+          return patient;
+        }),
+      };
+
+      return newState;
+    },
+
+    handleAddGlobalServices: (state, { payload }) => {
+      const { globalServiceList } = state;
+
+      // If the patient is found in the state
+      const existingServiceData = globalServiceList || [];
+
+      // Filter out the existing records from the payload
+      const newData = payload?.data?.filter((item) => {
+        return !existingServiceData.some((existingRow) => existingRow.id === item.id);
+      });
+
+      // If there are new records to add
+      if (newData.length > 0) {
+        // Update the state with the new data
+        state.globalServiceList = [...existingServiceData, ...newData];
+      } else {
+        toast.warning('Selected service(s) are already exist.');
+      }
+    },
     handleAddPatientServices: (state, { payload }) => {
       const { assignPatientJson } = state;
 
@@ -61,7 +112,7 @@ const ApptClassSlice = createSlice({
             ...assignPatientJson.slice(patientIndex + 1),
           ];
         } else {
-          toast.warning('All selected services already exist.');
+          toast.warning('Selected service(s) are already exist.');
         }
       }
     },
@@ -302,6 +353,8 @@ export const {
   handleClsServicesApiCallingObj,
   handleSinglePatientObj,
   handleAddPatientServices,
+  handleAddGlobalServices,
+  removeServicesFromUsers
 } = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;
