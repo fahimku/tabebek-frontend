@@ -5,9 +5,12 @@ import { Autocomplete, CircularProgress, InputAdornment, TextField } from '@mui/
 import { debounceFunc } from 'src/constants/helper';
 import { FindPatient } from 'src/features/billing/config/BillingApi';
 import { handlePatientJson } from '../../config/ApptClassSlice';
+import { toast } from 'react-toastify';
 
 const SearchPatientInput = ({ row, index }) => {
   const dispatch = useDispatch();
+  const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
+
   const searchRef = useRef('');
 
   const [search, setSearch] = useState('');
@@ -15,12 +18,20 @@ const SearchPatientInput = ({ row, index }) => {
   const [searchList, setSearchList] = useState([]);
 
   const handlePatient = (newValue) => {
+    console.log('hello'); // Removed extra comma
+
     setLoading(false);
+
+    if (assignPatientJson.some((value) => value.patientData?.id === newValue.id)) {
+      toast.warn('Patient is already existing!'); // Changed 'patient' to 'Patient'
+      return; // Added return statement to exit the function
+    }
+
     dispatch(
       handlePatientJson({
         check: 'patientData',
         newObj: newValue,
-        index,
+        index, // Assuming 'index' is defined elsewhere in your code
       })
     );
   };
