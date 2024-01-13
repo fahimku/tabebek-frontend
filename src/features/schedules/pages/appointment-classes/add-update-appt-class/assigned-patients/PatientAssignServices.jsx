@@ -164,7 +164,7 @@ const PatientAssignServices = ({ selectedItem }) => {
           </Grid>
           <Grid item xs={12}>
             <MuiSubmitBtn
-              variant="outlined"
+              variant="contained"
               textSize="1rem"
               marginLeft="0px"
               width="6rem"

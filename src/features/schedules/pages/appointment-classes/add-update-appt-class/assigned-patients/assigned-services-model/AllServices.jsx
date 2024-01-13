@@ -16,10 +16,14 @@ import i18n from 'src/i18n/i18n';
 import {
   handleAddGlobalServices,
   handleAddPatientServices,
+  handleOpenServiceModel,
+  handleSinglePatientObj,
   removeServicesFromUsers,
 } from '../../../config/ApptClassSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import DoubleCheckModal from 'src/features/schedules/components/DoubleCheckModal';
+import ConfirmDialog from './ConfirmDialog';
+import { toast } from 'react-toastify';
 
 const AllServices = () => {
   const [list, setList] = useState([]);
@@ -28,12 +32,10 @@ const AllServices = () => {
   const [filteredData, setFilteredData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
   const [alreadyAssigned, setAlreadyAssigned] = useState({ open: false, services: [] });
-  const [isConfirm, setIsConfirm] = useState({ open: false, services: [] });
 
   const dispatch = useDispatch();
-  const { clsServicesApiCallingObj, singlePatientObj, assignPatientJson, isOpenServiceModel } = useSelector(
-    ({ ApptClassSlice }) => ApptClassSlice
-  );
+  const { clsServicesApiCallingObj, globalServiceList, singlePatientObj, assignPatientJson, isOpenServiceModel } =
+    useSelector(({ ApptClassSlice }) => ApptClassSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -109,7 +111,7 @@ const AllServices = () => {
     // Iterate through each service in the patient's serviceData array
     patientData.serviceData.forEach((assignedService) => {
       // Find the corresponding service in the globalServiceList using the id
-      const matchingService = globalServiceList.find((service) => service.id === assignedService.id);
+      const matchingService = globalServiceList.find((service) => service?.id === assignedService?.id);
 
       // If a matching service is found, add it to the assignedServices array
       if (matchingService) {
@@ -156,15 +158,35 @@ const AllServices = () => {
         open: true,
         services: finalExtingArr,
       });
+    } else {
+      data =
+        data.length > 0 &&
+        data.filter((value) => {
+          const serviceExists = globalServiceList.some((globalService) => globalService?.id === value?.id);
 
-      // return dispatch(removeServicesFromUsers(finalExtingArr));
+          if (serviceExists) {
+            toast.warn(`Service :- ${value.id} is already exists in global services !`);
+          } else {
+            return value;
+          }
+        });
     }
-    dispatch(
-      handleAddPatientServices({
-        pId: singlePatientObj?.patientData?.id,
-        data,
-      })
-    );
+
+    if (data.length > 0) {
+      dispatch(
+        handleAddPatientServices({
+          pId: singlePatientObj?.patientData?.id,
+          data,
+        })
+      );
+      dispatch(
+        handleOpenServiceModel({
+          open: true,
+          isForGlobal: false,
+        })
+      );
+      // dispatch(handleSinglePatientObj(null));
+    }
   };
 
   const tableColumns = [
@@ -235,23 +257,25 @@ const AllServices = () => {
     setFilteredData(filteredList);
   }, [watch('sub_classification_id'), watch('classification_id'), list]);
 
-  useEffect(() => {
-    if (isConfirm) {
-      setIsConfirm(false);
-      setAlreadyAssigned({
-        open: false,
-        services: [],
-      });
-    }
-  }, [isConfirm]);
-
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
   }, []);
 
   const contextActions = useMemo(
     () => (
-      <Button variant="outlined" onClick={() => handleAddData()} sx={{ textTransform: 'none', mr: '.5rem' }}>
+      <Button
+        variant="outlined"
+        onClick={() => {
+          handleAddData();
+          dispatch(
+            handleOpenServiceModel({
+              open: false,
+              isForGlobal: false,
+            })
+          );
+        }}
+        sx={{ textTransform: 'none', mr: '.5rem' }}
+      >
         Assign All ({selectedRows.length || 0})
       </Button>
     ),
@@ -265,7 +289,7 @@ const AllServices = () => {
       <DataTable
         title={
           <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit()}>
-            <Grid item xs={12} md={3}>
+            <Grid item xs={12} md={4}>
               <MuiTextField
                 name="search"
                 label={t('Search')}
@@ -276,7 +300,7 @@ const AllServices = () => {
                 changehandler={(newValue) => handleSearch(newValue)}
               />
             </Grid>
-            <Grid item xs={12} md={3}>
+            <Grid item xs={12} md={4}>
               <MuiAutoComplete
                 name="classification_id"
                 label={t('Classification')}
@@ -292,7 +316,7 @@ const AllServices = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={3}>
+            <Grid item xs={12} md={4}>
               <MuiAutoComplete
                 name="sub_classification_id"
                 label={t('Sub Classification')}
@@ -323,57 +347,38 @@ const AllServices = () => {
       />
 
       {alreadyAssigned.open && (
-        <DoubleCheckModal
+        <ConfirmDialog
           open={alreadyAssigned.open}
-          close={() =>
-            setAlreadyAssigned({
-              open: false,
-              services: [],
-            })
-          }
-        >
-          <Typography align="center"> Following services are already assigned to patients: </Typography>
-          <Grid container>
-            {alreadyAssigned?.services.length > 0 &&
-              alreadyAssigned?.services?.map((service) => {
-                return (
-                  <Grid item xs={4} my={0.5}>
-                    <Typography align="center">
-                      {' '}
-                      code : <span style={{ color: 'red' }}>{service?.code}</span>
-                    </Typography>
-                  </Grid>
-                );
-              })}
-          </Grid>
-        </DoubleCheckModal>
-      )}
+          data={alreadyAssigned?.services}
+          onOkay={() => {
+            const data = alreadyAssigned?.services;
 
-      {/* {alreadyAssigned.open && (
-        <MuiModal
-          size="xs"
-          open={alreadyAssigned.open}
+            dispatch(removeServicesFromUsers({ data }));
+
+            dispatch(
+              handleAddGlobalServices({
+                data: (selectedRows.length > 0 && selectedRows) || alreadyAssigned?.services,
+              })
+            );
+            setAlreadyAssigned({
+              open: false,
+              services: [],
+            });
+          }}
+          onCancel={() => {
+            setAlreadyAssigned({
+              open: false,
+              services: [],
+            });
+          }}
           close={() =>
             setAlreadyAssigned({
               open: false,
               services: [],
             })
           }
-          isdelete={setIsConfirm}
-        >
-          <Typography align="center"> Following services are already assigned to patients :- </Typography>
-          <Grid container>
-            {alreadyAssigned?.services.length > 0 &&
-              alreadyAssigned?.services?.map((service) => {
-                return (
-                  <Grid item xs={6}>
-                    <Typography align="center">service Code : {service?.code}</Typography>
-                  </Grid>
-                );
-              })}
-          </Grid>
-        </MuiModal>
-      )} */}
+        />
+      )}
     </>
   );
 };

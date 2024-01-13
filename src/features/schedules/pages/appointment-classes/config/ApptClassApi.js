@@ -5,7 +5,8 @@ import apiInstance from 'src/config/AxiosInstance';
 export const GetApptClasses = createAsyncThunk(
   'apptClass/GetApptClasses',
   async (body) =>
-    await AsyncInstance.post(`appointment-class`, body)
+    await apiInstance
+      .post(`appointment-class`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -45,7 +46,8 @@ export const ApptClassServiceSearch = createAsyncThunk(
 export const AddApptClass = createAsyncThunk(
   'apptClass/AddApptClass',
   async (body) =>
-    await AsyncInstance.post(`add-appointment-class`, body)
+    await apiInstance
+      .post(`add-appointment-class`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -53,7 +55,8 @@ export const AddApptClass = createAsyncThunk(
 export const UpdateApptClass = createAsyncThunk(
   'apptClass/UpdateApptClass',
   async (body) =>
-    await AsyncInstance.post(`update-appointment-class/${body?.id}`, body?.obj)
+    await apiInstance
+      .post(`update-appointment-class/${body?.id}`, body?.obj)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -87,7 +90,6 @@ export const GetClassApptSpSubSp = createAsyncThunk('apptClass/GetClassApptSpSub
 
   return result;
 });
-
 
 export const ClassAssignedServices = createAsyncThunk('apptClass/ApptAssignedServices', async (body) => {
   let result = await apiInstance
