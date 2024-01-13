@@ -244,12 +244,14 @@ const AssignedServices = () => {
         variant="outlined"
         onClick={() => {
           handleAddData();
-          dispatch(
-            handleOpenServiceModel({
-              open: false,
-              isForGlobal: false,
-            })
-          );
+          if (alreadyAssigned.open) {
+            dispatch(
+              handleOpenServiceModel({
+                open: false,
+                isForGlobal: false,
+              })
+            );
+          }
         }}
         sx={{ textTransform: 'none', mr: '.5rem' }}
       >
@@ -260,8 +262,9 @@ const AssignedServices = () => {
   );
   return (
     <>
+      {filters}
       <DataTable
-        title={filters}
+        title={' '}
         columns={tableColums}
         data={filteredData}
         pagination
@@ -295,6 +298,13 @@ const AssignedServices = () => {
               open: false,
               services: [],
             });
+
+            dispatch(
+              handleOpenServiceModel({
+                open: false,
+                isForGlobal: false,
+              })
+            );
           }}
           onCancel={() => {
             setAlreadyAssigned({

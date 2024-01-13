@@ -97,7 +97,10 @@ const AddUpdateApptClass = () => {
               time: `${eHour}:${eMinute}`,
               status: false,
             });
+
             setValue('patient_count', dataObj?.patient_count);
+            setValue('patient_limit', dataObj?.patient_count);
+
             setValue('session_count', dataObj?.session_count);
             setValue('speciality_id', {
               id: dataObj?.speciality_information?.id,
@@ -140,8 +143,6 @@ const AddUpdateApptClass = () => {
     }
   }, []);
 
-  console.log('helo israil', watch('staff_id'));
-
   const handleStartTimeOpen = () => {
     if (!watch('end_date')) setError('end_date', true);
     else if (watch('staff_id')) {
@@ -174,6 +175,9 @@ const AddUpdateApptClass = () => {
   };
 
   const handleAddAppClass = (data) => {
+    if (assignPatientJson?.length > Number(data.patient_limit)) {
+      return toast.warn('Assigned Patients should be less then patient limit.');
+    }
     var patientArr = [];
     var serviceArr = [];
     let isValidAllUsers = true;
@@ -210,7 +214,6 @@ const AddUpdateApptClass = () => {
         type: 'global',
       });
     });
-    console.log('data?.start_date -->', data?.staff_id?.id);
     const body = {
       id,
       obj: {
@@ -229,7 +232,6 @@ const AddUpdateApptClass = () => {
         services: removeDuplicates(serviceArr),
       },
     };
-    // console.log(body);
 
     if (id) {
       dispatch(UpdateApptClass(body))
@@ -318,7 +320,7 @@ const AddUpdateApptClass = () => {
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiTextField
-              name="patient_count"
+              name="patient_limit"
               label={t('Patient Limit')}
               type="number"
               isRequired={true}
@@ -330,7 +332,7 @@ const AddUpdateApptClass = () => {
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiTextField
-              name="patient_limit"
+              name="patient_count"
               label={t('Patient Count')}
               disabled
               type="number"
