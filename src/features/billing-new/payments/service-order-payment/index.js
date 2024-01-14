@@ -23,6 +23,7 @@ import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SOPaymentActivityLogs from './SOPaymentActivityLogs';
+import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
@@ -56,7 +57,7 @@ const AddUpdateServiceOrderPayment = () => {
       party_type: '',
       party_name: '',
       party_bank_account: '',
-      payment_type: '',
+      payment_type: 'Receive',
     },
   });
   const { singleSOPaymentObj, soPaymentStatus } = useSelector((state) => state?.BillsPaymentSlice);
@@ -127,31 +128,52 @@ const AddUpdateServiceOrderPayment = () => {
             );
             setValue('party_bank_account', dObj?.customer_information?.bank_account_number);
 
-            setTableData([
-              {
-                type: 'Service Order',
-                name: dObj?.service_order[0]?.order_number,
-                grand_total: dObj?.service_order[0]?.grand_total,
-                pending_amount: dObj?.service_order[0]?.pending_total,
-                allocated: dObj?.service_order[0]?.paid_amount,
-              },
-            ]);
-            setTotalObj({
-              allowcated_amt: dObj?.allocated_amount || 0,
-              unAllowcated_amt: dObj?.unallocated_amount || 0,
+            var arr = [];
+            var totalValue = {
+              allowcated_amt: 0,
+              unAllowcated_amt: 0,
               diff_amt: 0,
+            };
+
+            var needToSaveObj = {
+              type: 'Service Order',
+              name: '',
+              grand_total: 0,
+              pending_amount: 0,
+              allocated: 0,
+            };
+
+            dObj?.service_order?.map((item) => {
+              needToSaveObj.name = item?.order_number;
+              needToSaveObj.grand_total = item?.grand_total;
+              needToSaveObj.pending_amount = item?.pending_total;
+              if (dObj?.receipt_amount > item?.pending_total) {
+                needToSaveObj.allocated = item?.pending_total;
+
+                totalValue.allowcated_amt = item?.pending_total;
+                totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.pending_total;
+              } else {
+                needToSaveObj.allocated = item?.paid_amount;
+                totalValue.allowcated_amt = dObj?.allocated_amount;
+                totalValue.unAllowcated_amt = dObj?.unallocated_amount;
+              }
+              arr.push(needToSaveObj);
             });
+
+            setTableData(arr);
+            setTotalObj(totalValue);
           }
         });
     }
   }, []);
 
   const handleServiceOrderPayment = (type) => {
-    if (!watch('payment_mode_id')?.id) toast.warn('Please select mode of payment.');
+    if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
+    else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
+    else if (!watch('payment_mode_id')?.id) toast.warn('Please select mode of payment.');
     else if (watch('payment_mode_id')?.id && !watch('payment_transaction_id'))
       toast.warn('Please add payment reference.');
     else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
-    else if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
     else {
       const body = {
         id,
@@ -181,7 +203,7 @@ const AddUpdateServiceOrderPayment = () => {
           activity_log: '',
         },
       };
-      console.log(body);
+      // console.log(body);
 
       if (id) {
         var soArr = [];
@@ -198,6 +220,8 @@ const AddUpdateServiceOrderPayment = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
+                dispatch(handleSOPaymentStatus(false));
+                navigate('/billings/2');
               }
             });
         } else {
@@ -205,6 +229,8 @@ const AddUpdateServiceOrderPayment = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
+                dispatch(handleSOPaymentStatus(false));
+                navigate('/billings/2');
               }
             });
         }
@@ -222,6 +248,8 @@ const AddUpdateServiceOrderPayment = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              dispatch(handleSOPaymentStatus(false));
+              navigate('/billings/2');
             }
           });
       }
@@ -263,11 +291,7 @@ const AddUpdateServiceOrderPayment = () => {
             <MuiTextField readOnly={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField
-              readOnly={true}
-              label={t('Country')}
-              inputValue={watch('patient_id')?.country_information?.name}
-            />
+            <MuiTextField readOnly={true} label={t('Country')} inputValue={watch('patient_id')?.name} />
           </Grid>
           <Grid item xs={12} md={6} lg={2}>
             <MuiTextField readOnly={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
@@ -318,13 +342,6 @@ const AddUpdateServiceOrderPayment = () => {
                   />
                 )
               )}
-              {/* <MuiSubmitBtn
-                type="submit"
-                variant="contained"
-                width="9rem"
-                text="save as draft"
-                onClick={() => handleServiceOrderPayment('Draft')}
-              /> */}
             </Grid>
           )}
           <Grid item xs={12}>

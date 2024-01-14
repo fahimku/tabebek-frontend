@@ -11,7 +11,7 @@ import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const AssignedServices = () => {
+const AssignedServices = ({ isAdded }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -49,6 +49,7 @@ const AssignedServices = () => {
 
   const handleAdd = (item) => {
     dispatch(handleConsentApiCall(false));
+    isAdded(true);
     dispatch(
       handleBillPackageService({
         check: 'addService',

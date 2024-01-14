@@ -31,7 +31,9 @@ import AssignedPatients from './assigned-patients/AssignedPatients';
 import AssignedGlobalServices from './assigned-global-services/AssignedGlobalServices';
 import { removeDuplicates } from 'src/utils/removeDuplicateValue';
 import { toast } from 'react-toastify';
+
 const moment = require('moment');
+
 
 const AddUpdateApptClass = () => {
   const dispatch = useDispatch();
@@ -71,6 +73,7 @@ const AddUpdateApptClass = () => {
       speciality_id: '',
       sub_speciality_id: '',
       staff_id: '',
+      patient_Limit: 1,
     },
   });
 
@@ -108,6 +111,7 @@ const AddUpdateApptClass = () => {
             });
             setValue('sub_speciality_id', dataObj?.sub_speciality_information);
 
+
             dispatch(
               GetClassSpeciality({
                 user_id: userData?.id,
@@ -138,6 +142,7 @@ const AddUpdateApptClass = () => {
                     );
                   });
               });
+
           }
         });
     }
@@ -272,11 +277,13 @@ const AddUpdateApptClass = () => {
 
   useEffect(() => {
     setValue('patient_count', assignPatientJson?.length);
+
   }, [assignPatientJson?.length]);
 
   useEffect(() => {
     dispatch(resetServicesFlow());
   }, []);
+
 
   return (
     <>
@@ -320,9 +327,11 @@ const AddUpdateApptClass = () => {
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiTextField
+
               name="patient_limit"
               label={t('Patient Limit')}
               type="number"
+
               isRequired={true}
               control={control}
               rules={{
@@ -336,7 +345,9 @@ const AddUpdateApptClass = () => {
               label={t('Patient Count')}
               disabled
               type="number"
+
               inputValue={assignPatientJson?.length}
+
               isRequired={true}
               control={control}
               rules={{

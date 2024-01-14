@@ -114,7 +114,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           const billBody = {
             appointment_id: data?.id,
             business_unit_id: userData?.default_login_business_unit_id,
-            bill_type: data?.patient_id?.bill_type,
+            bill_type: data?.patient_type,
             practitioner_id: data?.staff_id?.id,
             patient_id: data?.patient_id?.id,
             gender: data?.patient_id?.gender,
@@ -126,7 +126,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
               dispatch(
                 handleBillPackageService({
                   check: 'list',
-                  newList: data?.data,
+                  newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
                 })
               );
             });

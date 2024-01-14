@@ -7,9 +7,11 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { CancelServiceOrder } from '../config/ServiceOrderApi';
+import { useNavigate } from 'react-router-dom';
 
-const ServiceOrderCancelModal = ({ selectedId, billType, fetchList }) => {
+const ServiceOrderCancelModal = ({ selectedId, billType }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { handleSubmit, control, setValue } = useForm();
 
   const [show, setShow] = useState(false);
@@ -26,7 +28,7 @@ const ServiceOrderCancelModal = ({ selectedId, billType, fetchList }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          fetchList();
+          navigate('/billings/0');
           setValue('comment', '');
           setShow(false);
         }

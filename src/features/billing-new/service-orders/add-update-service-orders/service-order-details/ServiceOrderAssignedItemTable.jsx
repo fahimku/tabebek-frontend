@@ -8,12 +8,12 @@ import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
-import SettingModal from './SettingModal';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleBillPackageService } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { DeleteServiceOrder } from '../../config/ServiceOrderApi';
 import { useParams } from 'react-router-dom';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
   const tableColums = [
@@ -55,7 +55,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'VAT(%)',
       sortable: false,
-      selector: (row) => fNumber(row?.tax_information?.precentage) || 0,
+      selector: (row) => fNumber(row?.tax) || 0,
     },
     {
       name: 'VAT Amt.',
@@ -106,9 +106,23 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
   );
 };
 
-const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
+const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const {
+    draft_service_order,
+    approve_service_order,
+    service_order_qty,
+    service_order_discount,
+    service_order_delete,
+    service_order_add_item,
+    service_order_add_service,
+    service_order_add_package,
+    draft_service_order_print,
+    approve_service_order_print,
+    approve_service_order_cancel,
+  } = roleHasPermissionList;
   //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
 
   const [actionId, setActionId] = useState(null);
@@ -142,6 +156,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            dispatch(handleServiceOrderStatus(true));
             dispatch(
               handleBillPackageService({
                 check: 'remove',
@@ -155,7 +170,8 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
     }
   }, [isConfirm]);
 
-  const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
+  const IsDisableQty = (row) =>
+    (billType === 'Insurance' && row?.approval_status === 'Completed') || viewOnly || !service_order_qty?.add;
 
   const tableColums = [
     {
@@ -188,7 +204,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                border: '.3px solid #c5c5c5',
+                border: viewOnly || !service_order_qty?.add ? '' : '.3px solid #c5c5c5',
                 height: '100%',
               },
             }}
@@ -243,7 +259,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
       name: 'VAT(%)',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.tax_information?.precentage) || 0,
+      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax) : '-'),
     },
     {
       name: 'VAT Amt.',
@@ -281,19 +297,22 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
           </IconButton>
         </>
       ),
-      cell: (row, index) => (
-        <IconButton
-          onClick={() => {
-            setActionId({
-              index,
-              row,
-            });
-            setOpenDelete(true);
-          }}
-        >
-          <DeleteIcon />
-        </IconButton>
-      ),
+      cell: (row, index) =>
+        viewOnly ? (
+          ''
+        ) : (
+          <IconButton
+            onClick={() => {
+              setActionId({
+                index,
+                row,
+              });
+              setOpenDelete(true);
+            }}
+          >
+            <DeleteIcon />
+          </IconButton>
+        ),
       allowOverflow: true,
       button: true,
     },
@@ -332,11 +351,12 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType }) => {
           {t('delete_confirmation_msg')}
         </Typography>
       </MuiModal>
-      <SettingModal
+      <DataTableSettingModal
         open={open}
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
+        preDisabled={['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)']}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

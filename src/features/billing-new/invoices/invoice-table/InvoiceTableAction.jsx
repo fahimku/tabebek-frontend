@@ -17,9 +17,10 @@ import CashInsurancePrint from 'src/features/billing/blocks/invoicesPrintFormate
 import CashCreditPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashCreditPrint';
 import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPrint';
 
-const InvoiceTableAction = ({ row, fetchList }) => {
+const InvoiceTableAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment } = roleHasPermissionList;
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
@@ -31,7 +32,7 @@ const InvoiceTableAction = ({ row, fetchList }) => {
     const body = {
       invoiceid: selectedId,
       apiType:
-        row?.invoice_type === 'Insurance' || row?.invoice_type === 'Credit'
+        SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit'
           ? 'print-insurance-credit-invoice'
           : 'print-branch-invoice',
     };
@@ -45,7 +46,7 @@ const InvoiceTableAction = ({ row, fetchList }) => {
   }, []);
 
   const handleDraftPreview = useCallback((selectedId) => {
-    if (row?.invoice_type === 'Insurance' || row?.invoice_type === 'Credit') {
+    if (SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit') {
       dispatch(ViewPerformaTaxInvoice(selectedId))
         .unwrap()
         .then(({ data }) => {
@@ -64,46 +65,17 @@ const InvoiceTableAction = ({ row, fetchList }) => {
     }
   }, []);
 
-  const handleEdit = () => {
-    var move = '';
-    if (!row?.appointment_id) {
-      navigate(`/performa/update-simple-invoice/${row?.id}`, {
-        state: {
-          invoiceType: row?.invoice_type === 'Cash' ? 'Patient' : 'Customer',
-        },
-      });
-    } else {
-      var move =
-        row?.invoice_type === 'Cash' && row?.appointment_id
-          ? `/invoice/update-cash-invoice/${row?.id}`
-          : row?.invoice_type === 'Insurance'
-          ? `/performa/update-simple-invoice/${row?.id}`
-          : row?.invoice_type === 'Credit'
-          ? `/performa/update-simple-invoice/${row?.id}`
-          : row?.invoice_type === 'Cash Insurance'
-          ? `/invoice/update-insurance-invoice/${row?.id}`
-          : row?.invoice_type === 'Cash Credit'
-          ? `/invoice/update-credit-invoice/${row?.id}`
-          : ``;
-      navigate(move);
-    }
-  };
-
   const handleMenu = (event) => {
-    if (row?.invoice_status !== 'Approved' || invoice_print?.view || draft_invoice?.delete) {
+    if (SOInvData?.invoice_status !== 'Approved' || invoice_print?.view || draft_invoice?.delete) {
       setMenu(event.currentTarget);
     }
-  };
-
-  const handleView = () => {
-    navigate(`/invoice/view-invoice/${row?.id}`);
   };
 
   const handleMoveToReceipt = () => {
     navigate('/receipts/create-receipts', {
       state: {
         isInvoiceReceipt: true,
-        invId: row?.id,
+        invId: SOInvData?.id,
       },
     });
     setMenu(null);
@@ -121,23 +93,23 @@ const InvoiceTableAction = ({ row, fetchList }) => {
         {/* {isCash(row?.invoice_type) && statusColor(row)?.statusType === 'Unpaid' && (
           <CreditCompanyModal selectedId={row?.id} fetchList={fetchList} />
         )} */}
-        {userData?.id === 22050 && <CreditCompanyModal selectedId={row?.id} fetchList={fetchList} />}
-        {row?.invoice_status !== 'Draft' && isEdit ? (
-          <InvoiceToolbar handleOpen={() => handleOpenPreview(row?.id)}>
-            {row?.invoice_type === 'Insurance' ? (
+        {userData?.id === 22050 && <CreditCompanyModal selectedId={SOInvData?.id} />}
+        {SOInvData?.invoice_status !== 'Draft' && isEdit ? (
+          <InvoiceToolbar handleOpen={() => handleOpenPreview(SOInvData?.id)}>
+            {SOInvData?.invoice_type === 'Insurance' ? (
               <InsurancePrint invoice={printAbleInvoice} type="no" />
-            ) : row?.invoice_type === 'Credit' ? (
+            ) : SOInvData?.invoice_type === 'Credit' ? (
               <CreditPrint invoice={printAbleInvoice} type="no" />
-            ) : row?.invoice_type === 'Cash Insurance' ? (
+            ) : SOInvData?.invoice_type === 'Cash Insurance' ? (
               <CashInsurancePrint invoice={printAbleInvoice} />
-            ) : row?.invoice_type === 'Cash Credit' ? (
+            ) : SOInvData?.invoice_type === 'Cash Credit' ? (
               <CashCreditPrint invoice={printAbleInvoice} />
             ) : (
               <CashPrint invoice={printAbleInvoice} />
             )}
           </InvoiceToolbar>
-        ) : row?.invoice_type !== 'Insurance' && row?.invoice_type !== 'Credit' ? (
-          <InvoiceToolbar handleOpen={() => handleDraftPreview(row?.id)}>
+        ) : SOInvData?.invoice_type !== 'Insurance' && SOInvData?.invoice_type !== 'Credit' ? (
+          <InvoiceToolbar handleOpen={() => handleDraftPreview(SOInvData?.id)}>
             <DraftPrint invoice={printAbleInvoice} />
           </InvoiceToolbar>
         ) : (
@@ -148,18 +120,12 @@ const InvoiceTableAction = ({ row, fetchList }) => {
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {row?.invoice_status !== 'Approved' && invoice_print?.view && (
-              <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+            {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (
+              <DraftDeleteReasonModal billType={checkInvoiceType(SOInvData)} serviceid={SOInvData?.id} />
             )}
-            {row?.invoice_status !== 'Draft' && approve_invoice?.view && (
-              <MenuItem onClick={() => handleView()}>View</MenuItem>
-            )}
-            {row?.invoice_status !== 'Approved' && draft_invoice?.delete && (
-              <DraftDeleteReasonModal billType={checkInvoiceType(row)} serviceid={row?.id} fetchList={fetchList} />
-            )}
-            {row?.invoice_status !== 'Draft' && row?.paid_status !== 'Paid' && billing_draft_payment?.add && (
-              <MenuItem onClick={() => handleMoveToReceipt()}>Receipt</MenuItem>
-            )}
+            {SOInvData?.invoice_status !== 'Draft' &&
+              SOInvData?.paid_status !== 'Paid' &&
+              billing_draft_payment?.add && <MenuItem onClick={() => handleMoveToReceipt()}>Receipt</MenuItem>}
           </DropDown>
         )}
       </Box>

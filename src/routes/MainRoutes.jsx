@@ -125,6 +125,7 @@ import UpdateCreditInvoice from 'src/features/billing/utils/UpdateCreditInvoice'
 import UpdateInsuranceInvoice from 'src/features/billing/utils/UpdateInsuranceInvoice';
 import { useRef } from 'react';
 import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
+import AddCashInvoice from 'src/features/billing-new/invoices/cash-invoice/add-cash-invoice';
 import CreateCashInvoice from 'src/features/billing-new/invoices/create-invoice/cash-create/CreateCashInvoice';
 import CreateInsuranceInvoice from 'src/features/billing-new/invoices/create-invoice/insurance-create/CreateInsuranceInvoice';
 import CreateCreditInvoice from 'src/features/billing-new/invoices/create-invoice/credit-create/CreateCreditInvoice';
@@ -466,10 +467,12 @@ const MainRoutes = () => {
 
           <Route path="add-service-order" element={<AddUpdateServiceOrder />} />
           <Route path="update-service-order/:id" element={<AddUpdateServiceOrder />} />
+          <Route path="view-service-order" element={<AddUpdateServiceOrder />} />
 
-          <Route path="invoice/view-invoice/:id" element={<InvoiceView />} />
+          <Route path="invoice/view-invoice/:id" element={<AddCashInvoice />} />
           <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} />
-          <Route path="invoice/update-cash-invoice/:id" element={<UpdateCashInvoice />} />
+          <Route path="invoice/cash-invoice" element={<AddCashInvoice />} />
+          <Route path="invoice/cash-invoice/:id" element={<AddCashInvoice />} />
           <Route path="invoice/create-credit-invoice" element={<CreateCreditInvoice />} />
           <Route path="invoice/update-credit-invoice/:id" element={<UpdateCreditInvoice />} />
           <Route path="invoice/create-insurance-invoice" element={<CreateInsuranceInvoice />} />

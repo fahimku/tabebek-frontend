@@ -81,6 +81,19 @@ export const GetSingleServiceOrder = createAsyncThunk('serviceorder/GetSingleSer
   return result;
 });
 
+
+export const GetApprovedServiceOrderView = createAsyncThunk('serviceorder/GetApprovedServiceOrderView', async (id) => {
+  let result = await AsyncInstance.get(`approve-service-order/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const UpdateServiceOrder = createAsyncThunk('serviceorder/UpdateServiceOrder', async (body) => {
   let result = await AsyncInstance.post(`update-service-order/${body.id}`, body?.obj)
     .then((response) => {

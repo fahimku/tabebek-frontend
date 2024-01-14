@@ -264,9 +264,3 @@ export default createTheme({
   //   },
   // },
 });
-//chip style
-// padding: 3px 10px;
-//     font-size: 12px;
-//     border-radius: 5px;
-//     font-weight: 600;
-//     height: 24px;

@@ -395,40 +395,34 @@ const AppointmentSlice = createSlice({
     handleBillPackageService: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state?.singlePackageServicesList];
-        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
-        console.log({ sIndex, arr, payload });
+        const sIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
+        );
         if (sIndex > -1) arr[sIndex].quantity++;
         else {
           arr.push({
             ...payload?.item,
             quantity: 1,
-            dQty: 1,
-            dDisc: payload?.item?.discount,
-            dDiscAmt: payload?.item?.discount_amount,
+            actual_quantity: 1,
             type: 'Service',
           });
         }
         state.singlePackageServicesList = arr;
       } else if (payload?.check === 'addPackage') {
         var arr = [...state?.singlePackageServicesList];
-        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
-        console.log({ pIndex, arr, payload });
+        const pIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+        );
         if (pIndex > -1) {
           arr[pIndex].quantity++;
         } else {
           var serviceArr = [];
           state?.servicesFromPackagesList?.map((si) => {
-            serviceArr.push({
-              ...si,
-              dQty: si?.quantity,
-              dDisc: si?.discount,
-              dDiscAmt: si?.discount_amount,
-            });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity });
           });
           arr.push({
             ...payload?.item,
             quantity: 1,
-            dQty: 1,
             type: 'Package',
             services: serviceArr,
           });

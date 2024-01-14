@@ -236,7 +236,7 @@ const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
         const billBody = {
           appointment_id: selectedValue?.id,
           business_unit_id: userData?.default_login_business_unit_id,
-          bill_type: selectedValue?.patient_id?.bill_type,
+          bill_type: selectedValue?.patient_type,
           practitioner_id: selectedValue?.staff_id?.id,
           patient_id: selectedValue?.patient_id?.id,
           gender: selectedValue?.patient_id?.gender,
@@ -247,7 +247,7 @@ const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
             dispatch(
               handleBillPackageService({
                 check: 'list',
-                newList: data?.data,
+                newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
               })
             );
           });

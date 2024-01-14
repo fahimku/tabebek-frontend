@@ -752,7 +752,8 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
                 name="use_credit"
                 label={t('Use Credit')}
                 type="number"
-                disabled={(watch('patient_id')?.advance_balance <= 0 && watch('patient_id')?.id) || viewOnly}
+                disabled={true}
+                // disabled={(watch('patient_id')?.advance_balance <= 0 && watch('patient_id')?.id) || viewOnly}
                 required={false}
                 changehandler={(newValue) => handleUseCredit(newValue)}
                 control={control}

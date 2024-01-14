@@ -2,7 +2,7 @@ import { Accordion, AccordionDetails, AccordionSummary, Box, Grid, MenuItem, Typ
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { AccordionStyle, HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { GetSingleServiceOrder, UpdateServiceOrder } from '../../config/ServiceOrderApi';
+import { GetApprovedServiceOrderView, GetSingleServiceOrder, UpdateServiceOrder } from '../../config/ServiceOrderApi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
@@ -26,6 +26,7 @@ import ServiceOrderActivityLogs from './ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+
 const ServiceOrderDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -54,7 +55,19 @@ const ServiceOrderDetails = () => {
   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
   const { serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { billing_draft_payment, billing_approve_payment, billing_date_time_payment } = roleHasPermissionList;
+  const {
+    draft_service_order,
+    approve_service_order,
+    service_order_qty,
+    service_order_discount,
+    service_order_delete,
+    service_order_add_item,
+    service_order_add_service,
+    service_order_add_package,
+    draft_service_order_print,
+    approve_service_order_print,
+    approve_service_order_cancel,
+  } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
 
   const [singleObjData, setSingleObjData] = useState(null);
@@ -81,41 +94,89 @@ const ServiceOrderDetails = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetSingleServiceOrder(id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          const newObj = data?.data;
-          dispatch(handleBillPackageService({ check: 'list', newList: newObj?.bill_services }));
-          dispatch(
-            handleAppointmentData({
-              check: 'fill',
-              newObj: {
-                specialty_id: newObj?.specialty_id,
-                sub_specialty_id: newObj?.sub_specialty_id,
-                staff_id: newObj?.staff_information || '',
-                patient_id: newObj?.patient_information || '',
-              },
-            })
-          );
+    if (state?.id) {
+      dispatch(GetApprovedServiceOrderView(state?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const newObj = data?.data;
+            dispatch(
+              handleBillPackageService({
+                check: 'list',
+                newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+              })
+            );
+            dispatch(
+              handleAppointmentData({
+                check: 'fill',
+                newObj: {
+                  specialty_id: newObj?.specialty_id,
+                  sub_specialty_id: newObj?.sub_specialty_id,
+                  staff_id: newObj?.staff_information || '',
+                  patient_id: newObj?.patient_information || '',
+                },
+              })
+            );
 
-          var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
-            newObj?.patient_information?.first_name || ''
-          } ${newObj?.patient_information?.family_name || ''}`;
-          setSingleObjData(newObj);
-          setValue('customer_id', newObj?.cash_customer?.name);
-          setValue('date', newObj?.create_date);
-          setValue('customer_purchase_order', '');
-          setValue('order_type', '');
-          setValue('delivery_date', newObj?.create_date);
-          setValue('warehouses_id', '');
-          setValue('patient_id', pName);
-          setValue('bill_type', newObj?.bill_type);
-          setValue('sp', newObj?.staff_information?.name);
-          setValue('sub_sp', newObj?.speciality_information?.name);
-          setValue('staff_id', newObj?.sub_speciality_information?.name);
-        }
-      });
+            var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
+              newObj?.patient_information?.first_name || ''
+            } ${newObj?.patient_information?.family_name || ''}`;
+            setSingleObjData(newObj);
+            setValue('customer_id', newObj?.cusotmers?.cash_customer_information?.name);
+            setValue('date', newObj?.create_date);
+            setValue('customer_purchase_order', '');
+            setValue('order_type', '');
+            setValue('delivery_date', newObj?.approve_date);
+            setValue('warehouses_id', '');
+            setValue('patient_id', pName);
+            setValue('bill_type', newObj?.bill_type);
+            setValue('sp', newObj?.speciality_information?.name);
+            setValue('sub_sp', newObj?.sub_speciality_information?.name);
+            setValue('staff_id', newObj?.staff_information?.name);
+          }
+        });
+    } else {
+      dispatch(GetSingleServiceOrder(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const newObj = data?.data;
+            dispatch(
+              handleBillPackageService({
+                check: 'list',
+                newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+              })
+            );
+            dispatch(
+              handleAppointmentData({
+                check: 'fill',
+                newObj: {
+                  specialty_id: newObj?.specialty_id,
+                  sub_specialty_id: newObj?.sub_specialty_id,
+                  staff_id: newObj?.staff_information || '',
+                  patient_id: newObj?.patient_information || '',
+                },
+              })
+            );
+
+            var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
+              newObj?.patient_information?.first_name || ''
+            } ${newObj?.patient_information?.family_name || ''}`;
+            setSingleObjData(newObj);
+            setValue('customer_id', newObj?.cash_customer?.name);
+            setValue('date', newObj?.create_date);
+            setValue('customer_purchase_order', '');
+            setValue('order_type', '');
+            setValue('delivery_date', newObj?.create_date);
+            setValue('warehouses_id', '');
+            setValue('patient_id', pName);
+            setValue('bill_type', newObj?.bill_type);
+            setValue('sp', newObj?.speciality_information?.name);
+            setValue('sub_sp', newObj?.sub_speciality_information?.name);
+            setValue('staff_id', newObj?.staff_information?.name);
+          }
+        });
+    }
   }, []);
 
   const fetchData = () => {
@@ -204,7 +265,7 @@ const ServiceOrderDetails = () => {
             service_duration: sI?.service_duration,
             tax: sI?.tax_information?.precentage,
             no_of_session: sI?.no_of_session || '',
-            quantity: i?.quantity,
+            quantity: sI?.quantity,
             type: sI?.type,
             approval: 'No',
             allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
@@ -259,6 +320,7 @@ const ServiceOrderDetails = () => {
         cost_center_id: watch('cost_center_id') || '',
         warehouses_id: watch('warehouses_id') || '',
         allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
+        business_unit_id: logedInBUObj?.id,
       },
     };
     // console.log(body);
@@ -267,6 +329,7 @@ const ServiceOrderDetails = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          dispatch(handleServiceOrderStatus(false));
           dispatch(
             handleAppointmentData({
               check: 'reset',
@@ -275,6 +338,10 @@ const ServiceOrderDetails = () => {
           navigate('/billings/0');
         }
       });
+  };
+
+  const handleAdded = (value) => {
+    dispatch(handleServiceOrderStatus(value));
   };
 
   return (
@@ -300,7 +367,11 @@ const ServiceOrderDetails = () => {
           <MuiDatePicker
             name="date"
             label={t('Date')}
+            readOnly={viewOnly}
             inputFormat="dd-MM-yyyy"
+            handleChange={() => {
+              dispatch(handleServiceOrderStatus(true));
+            }}
             control={control}
             rules={{
               required: false,
@@ -311,6 +382,10 @@ const ServiceOrderDetails = () => {
           <MuiTextField
             name="customer_purchase_order"
             label={t(`Customer's Purchase Order`)}
+            disabled={viewOnly}
+            changehandler={() => {
+              dispatch(handleServiceOrderStatus(true));
+            }}
             control={control}
             rules={{
               required: false,
@@ -321,7 +396,11 @@ const ServiceOrderDetails = () => {
           <MuiSelect
             name="order_type"
             label={t('Order Type')}
+            disabled={viewOnly}
             //  value={status} changeHandler={(newValue) => setStatus(newValue)}
+            changeHandler={() => {
+              dispatch(handleServiceOrderStatus(true));
+            }}
             control={control}
             rules={{
               required: false,
@@ -337,7 +416,11 @@ const ServiceOrderDetails = () => {
           <MuiDatePicker
             name="delivery_date"
             label={t('Delivery Date')}
+            readOnly={viewOnly}
             inputFormat="dd-MM-yyyy"
+            changeHandler={() => {
+              dispatch(handleServiceOrderStatus(true));
+            }}
             control={control}
             rules={{
               required: false,
@@ -413,6 +496,10 @@ const ServiceOrderDetails = () => {
           <MuiTextField
             name="warehouses_id"
             label={t('Warehouse')}
+            disabled={viewOnly}
+            changehandler={() => {
+              dispatch(handleServiceOrderStatus(true));
+            }}
             control={control}
             rules={{
               required: false,
@@ -424,18 +511,21 @@ const ServiceOrderDetails = () => {
             tableData={servicePkgMainArr}
             calcFunc={calcFunc}
             billType={singleObjData?.bill_type}
+            viewOnly={viewOnly}
           />
         </Grid>
         <Grid item xs={12}>
-          <MuiSubmitBtn
-            text="Add Item"
-            variant="text"
-            type="button"
-            width="7rem"
-            height="2.3rem"
-            startIcon={<AddIcon />}
-            onClick={() => handleAddserviceBtn()}
-          />
+          {!viewOnly && service_order_add_item?.add && (
+            <MuiSubmitBtn
+              text="Add Item"
+              variant="text"
+              type="button"
+              width="7rem"
+              height="2.3rem"
+              startIcon={<AddIcon />}
+              onClick={() => handleAddserviceBtn()}
+            />
+          )}
         </Grid>
 
         <Grid item xs={12}>
@@ -468,7 +558,7 @@ const ServiceOrderDetails = () => {
         </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">
-            {!serviceOrderStatus && billing_approve_payment?.add && id ? (
+            {!serviceOrderStatus && approve_service_order?.add && id ? (
               <MuiSubmitBtn
                 variant="contained"
                 width="9rem"
@@ -476,7 +566,7 @@ const ServiceOrderDetails = () => {
                 onClick={() => handleServiceOrder('Approved')}
               />
             ) : (
-              (serviceOrderStatus || billing_draft_payment?.add) && (
+              (serviceOrderStatus || draft_service_order?.add) && (
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
@@ -491,24 +581,28 @@ const ServiceOrderDetails = () => {
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <Typography>Accounting Dimentions</Typography>
+              <HeadTitle>Accounting Dimentions</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
-              <MuiTextField name="cost_center" label={t('Cost Center')} rows={3} />
+              <MuiTextField name="cost_center" disabled={viewOnly} label={t('Cost Center')} rows={3} />
             </AccordionDetails>
           </AccordionStyle>
         </Grid>
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <Typography>Comments & Logs</Typography>
+              <HeadTitle>Comments & Logs</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
               <MuiTextField
                 name="comment"
                 label={t('Comment')}
                 rows={3}
+                disabled={viewOnly}
                 multiline={true}
+                changehandler={() => {
+                  dispatch(handleServiceOrderStatus(true));
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -520,7 +614,12 @@ const ServiceOrderDetails = () => {
         </Grid>
       </Grid>
       {show && (
-        <BillingServicesPackagesModal open={show} close={() => setShow(false)} pType={singleObjData?.bill_type} />
+        <BillingServicesPackagesModal
+          open={show}
+          close={() => setShow(false)}
+          pType={singleObjData?.bill_type}
+          isAdded={handleAdded}
+        />
       )}
     </>
   );
