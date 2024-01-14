@@ -43,6 +43,11 @@ const AppointmentsMain = () => {
   const [tempAptData, setTempAptData] = useState(null);
 
   const handleRefresh = () => {
+    dispatch(
+      handleAppointmentData({
+        check: 'reset',
+      })
+    );
     setLoading(true);
     dispatch(AptSpecialities(getDateFormate(getToday())))
       .unwrap()

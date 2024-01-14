@@ -488,7 +488,7 @@ export default function MiniDrawer() {
                 }}
               >
                 <PermissionsGate access={item?.role}>
-                  <Tooltip placement="right" title={open ? '' : item?.name}>
+                  <Tooltip placement="right" title={open ? '' : item?.name} enterDelay={500} leaveDelay={200}>
                     {/* <PermissionsGate access={appointment?.view}></PermissionsGate> */}
                     <ListItemButton
                       sx={{
@@ -567,7 +567,7 @@ export default function MiniDrawer() {
                 navigate('/reports');
               }}
             >
-              <Tooltip placement="right" title={open ? '' : 'Reports'}>
+              <Tooltip placement="right" title={open ? '' : 'Reports'} enterDelay={500} leaveDelay={200}>
                 <ListItemButton
                   selected={moduleName === 'Reports'}
                   sx={{
@@ -600,7 +600,7 @@ export default function MiniDrawer() {
                 navigate('/forms');
               }}
             >
-              <Tooltip placement="right" title={open ? '' : 'Forms'}>
+              <Tooltip placement="right" title={open ? '' : 'Forms'}enterDelay={500} leaveDelay={200}>
                 <ListItemButton
                   selected={moduleName === 'Forms'}
                   sx={{

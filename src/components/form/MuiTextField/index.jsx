@@ -127,7 +127,7 @@ const MuiTextField = (props) => {
           handleBlur && handleBlur(e.target.value);
         }}
         sx={{
-          paddingRight: disabled ? 0 : '14px',
+          // paddingRight: disabled ? 0 : '14px',
           '& .MuiInputAdornment-root': {
             display: disabled ? 'none' : 'flex',
           },

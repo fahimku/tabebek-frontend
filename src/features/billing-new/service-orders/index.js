@@ -97,8 +97,25 @@ const ServiceOrders = () => {
 
   const handleAptId = useCallback(
     debounceFunc((newValue) => {
-      aptId.current = newValue;
-      body.appointment_id = aptId.current;
+      // aptId.current = newValue;
+      body.appointment_id = newValue;
+      return fetchList();
+    }, 1000),
+    []
+  );
+
+  const handleDraftId = useCallback(
+    debounceFunc((newValue) => {
+      // aptId.current = newValue;
+      body.draft_number = newValue;
+      return fetchList();
+    }, 1000),
+    []
+  );
+
+  const handleOrderId = useCallback(
+    debounceFunc((newValue) => {
+      body.order_number = newValue;
       return fetchList();
     }, 1000),
     []
@@ -178,6 +195,30 @@ const ServiceOrders = () => {
             <MenuItem value={item}>{item}</MenuItem>
           ))}
         </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="draft_number"
+          label={t('Draft Number')}
+          required={false}
+          changehandler={(newValue) => handleDraftId(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField
+          name="order_number"
+          label={t('Order Number')}
+          required={false}
+          changehandler={(newValue) => handleOrderId(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <CreatedByAutoComplete fetchData={handleCreatedByName} modName="service order" />

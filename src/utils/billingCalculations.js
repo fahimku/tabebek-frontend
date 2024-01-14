@@ -57,7 +57,7 @@ export const cashItemsCalculation = (mainArr, c_id) => {
       i?.services?.map((sI) => {
         var taxCountryId = sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
         var sIPrice = parseFloat(sI?.price);
-        var sIQty = parseFloat(sI?.quantity);
+        var sIQty = parseFloat(sI?.actual_quantity);
         var sIDisc = parseFloat(sI?.discount);
         var iTax = parseFloat(sI?.tax_information?.precentage);
 
@@ -80,7 +80,7 @@ export const cashItemsCalculation = (mainArr, c_id) => {
           vat: newVatAmount,
           vat_exemption: newVatExmpt,
           net_amount: newNetAmt,
-          //   quantity: newQty,
+          quantity: newQty,
         };
 
         pkgServices.push(innerServiceObj);

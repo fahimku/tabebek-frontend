@@ -67,6 +67,22 @@ const ServiceOrderTable = ({
   const navigate = useNavigate();
   const tableColums = [
     {
+      name: 'No.',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <Box
+          className="styledLink"
+          onClick={() => {
+            navigate(`/update-service-order/${row?.id}`);
+          }}
+        >
+          {row?.draft_number || row?.order_number || '-'}
+        </Box>
+      ),
+      // selector: (row) => row?.draft_number || row?.order_number || '-',
+    },
+    {
       name: 'Date',
       sortable: false,
       omit: false,
@@ -79,16 +95,16 @@ const ServiceOrderTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <Box
-          className="styledLink"
-          onClick={() => {
-            navigate(`/update-service-order/${row?.id}`);
-          }}
-        >
-          {row?.appt_class_information?.appointment_id}
-        </Box>
-      ),
+      // cell: (row) => (
+      //   <Box
+      //     className="styledLink"
+      //     onClick={() => {
+      //       navigate(`/update-service-order/${row?.id}`);
+      //     }}
+      //   >
+      //     {row?.appt_class_information?.appointment_id}
+      //   </Box>
+      // ),
       selector: (row) => row?.appt_class_information?.appointment_id,
     },
     {
@@ -130,7 +146,7 @@ const ServiceOrderTable = ({
       },
     },
     {
-      name: 'Approval Status',
+      name: 'Status',
       sortable: false,
       omit: false,
       cell: (row) => approvalStatus(row?.approval_status) || '',

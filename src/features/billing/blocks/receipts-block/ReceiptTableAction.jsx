@@ -10,6 +10,7 @@ import ReceiptDeleteReasonModal from './ReceiptDeleteReasonModal';
 import { useNavigate } from 'react-router-dom';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import PaymentCancelReasonModal from './PaymentCancelReasonModal';
 
 const ReceiptTableAction = ({ row, fetchList }) => {
   const dispatch = useDispatch();
@@ -36,11 +37,24 @@ const ReceiptTableAction = ({ row, fetchList }) => {
   };
 
   const handleEdit = () => {
-    navigate(`/receipts/draft-receipt/${row?.id}`);
+    if (row?.section === 'Service Order') {
+      navigate(`/receipts/service-order-payment/${row?.id}`);
+    } else {
+      navigate(`/receipts/draft-receipt/${row?.id}`);
+    }
   };
 
   const handleView = () => {
-    navigate(`/receipts/receipt/${row?.id}`);
+    if (row?.section === 'Service Order') {
+      navigate(`/receipts/service-order-payment/${row?.id}`, {
+        state: {
+          isView: true,
+          id: row?.id,
+        },
+      });
+    } else {
+      navigate(`/receipts/receipt/${row?.id}`);
+    }
     // navigate(`/receipts/draft-receipt/${row?.id}`, {
     //   state: {
     //     isInvoiceReceipt: false,
@@ -48,6 +62,14 @@ const ReceiptTableAction = ({ row, fetchList }) => {
     //     invId: row?.id,
     //   },
     // });
+  };
+
+  const handleAmend = () => {
+    navigate(`/receipts/service-order-payment`, {
+      state: {
+        id,
+      },
+    });
   };
 
   const printPermission = row?.create_advance_receipt
@@ -81,15 +103,17 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             {row?.receipt_status !== 'Approved' && billing_draft_payment?.edit && (
               <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
             )}
-            {row?.receipt_status !== 'Draft' && billing_payment?.view && (
+            {row?.receipt_status === 'Draft' && billing_payment?.view && (
               <MenuItem onClick={() => handleView()}>View</MenuItem>
             )}
+            {row?.receipt_status === 'Draft' && billing_payment?.view && (
+              <MenuItem onClick={() => handleAmend()}>Amend</MenuItem>
+            )}
             {row?.receipt_status !== 'Approved' && billing_draft_payment?.delete && (
-              <ReceiptDeleteReasonModal
-                isAdvance={row?.create_advance_receipt}
-                serviceid={row?.id}
-                fetchList={fetchList}
-              />
+              <ReceiptDeleteReasonModal isAdvance={row?.create_advance_receipt} row={row} fetchList={fetchList} />
+            )}
+            {row?.receipt_status !== 'Draft' && billing_draft_payment?.delete && (
+              <PaymentCancelReasonModal row={row} fetchList={fetchList} />
             )}
           </DropDown>
         )}
