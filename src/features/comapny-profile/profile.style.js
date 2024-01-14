@@ -52,7 +52,7 @@ const customInput = {
     display: 'flex',
   },
   '& .MuiOutlinedInput-notchedOutline': {
-    borderColor: `${gray.contrastText} !important`,
+    // borderColor: `${gray.contrastText} !important`,
     borderWidth: '1px !important',
   },
   '& .MuiInputLabel-root': {

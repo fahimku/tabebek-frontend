@@ -48,7 +48,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
               required: false,
             }}
           >
-            <MenuItem value="">Choose</MenuItem>
+            {/* <MenuItem value="">Choose</MenuItem> */}
             {['Receive']?.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
@@ -82,7 +82,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
             label={t('Payment Date')}
             readOnly={!watch('show_time_date')}
             inputFormat="dd-MM-yyyy"
-            changeHandler={() => {
+            handleChange={() => {
               dispatch(handleSOPaymentStatus(true));
             }}
             control={control}

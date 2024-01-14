@@ -1,6 +1,6 @@
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
@@ -16,18 +16,23 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
 
   const calcFunc = (arr) => {
     var diffAmt = 0;
+    var allowAmt = 0;
+    var unallowAmt = 0;
     var x = parseFloat(watch('receipt_amount'));
     arr?.map((item) => {
       var y = parseFloat(item?.allocated);
       if (y >= x) {
         diffAmt += y - x;
       } else {
+        allowAmt = y;
+        unallowAmt = x - y;
         diffAmt += 0;
       }
     });
     setTotalObj({
       ...totalObj,
-      unAllowcated_amt: 0,
+      allowcated_amt: allowAmt,
+      unAllowcated_amt: unallowAmt,
       diff_amt: diffAmt,
     });
     setTableData(arr);

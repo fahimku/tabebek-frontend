@@ -39,6 +39,11 @@ const ServiceOrderSlice = createSlice({
         state.singleServiceOrderObj = data?.data;
       }
     },
+    ['serviceorder/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleServiceOrderObj = data?.data;
+      }
+    },
     ['serviceorder/UpdateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);

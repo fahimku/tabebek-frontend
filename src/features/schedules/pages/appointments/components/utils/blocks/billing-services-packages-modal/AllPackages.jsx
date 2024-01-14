@@ -15,7 +15,7 @@ import { BUServiceClassification } from 'src/features/Inventory/pages/services/c
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 
-const AllPackages = () => {
+const AllPackages = ({ isAdded }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -69,6 +69,7 @@ const AllPackages = () => {
 
   const handleAdd = (item) => {
     dispatch(handleConsentApiCall(false));
+    isAdded(true);
     const body = {
       practitioner_id: appointmentData?.staff_id?.id,
       package_id: item.id,

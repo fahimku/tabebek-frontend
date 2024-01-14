@@ -8,12 +8,14 @@ import { TimelineConnector, TimelineContent, TimelineDot, TimelineItem, Timeline
 import { useDispatch } from 'react-redux';
 import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { getDateFormate } from 'src/constants/helper';
 
 const SOLogs = () => {
-  const singleServiceOrderObj = null;
+  const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
   return (
     <StyledTimeLine>
-      {singleServiceOrderObj?.service_order_log?.map((item) => {
+      {singleSOPaymentObj?.receipt_log?.map((item) => {
         const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';
@@ -24,7 +26,7 @@ const SOLogs = () => {
 
         return (
           <>
-            {/* {activityLogJson
+            {activityLogJson
               ? activityLogJson?.map((activityItem) => {
                   var activityString = `${userName} ${activityItem || ''}.`;
                   return (
@@ -41,7 +43,7 @@ const SOLogs = () => {
                     )
                   );
                 })
-              : ''} */}
+              : ''}
 
             <TimelineItem key={item?.id}>
               <TimelineSeparator>

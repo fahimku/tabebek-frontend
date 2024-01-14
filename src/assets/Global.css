@@ -16,7 +16,7 @@ input::-webkit-inner-spin-button {
 ::-webkit-scrollbar {
   visibility: hidden;
   width: 7px;
-  height: 3px;
+  height: 5px;
 }
 :hover::-webkit-scrollbar {
   visibility: visible;
@@ -44,6 +44,7 @@ input::-webkit-inner-spin-button {
 
 a {
   text-decoration: none;
+  color: #000;
 }
 
 .loader,

@@ -120,7 +120,7 @@ const PatientCard = ({ patientData }) => {
         const billBody = {
           appointment_id: patientData?.id,
           business_unit_id: userData?.default_login_business_unit_id,
-          bill_type: patientData?.patient_id?.bill_type,
+          bill_type: patientData?.patient_type,
           practitioner_id: patientData?.staff_id?.id,
           patient_id: patientData?.patient_id?.id,
           gender: patientData?.patient_id?.gender,
@@ -131,7 +131,7 @@ const PatientCard = ({ patientData }) => {
             dispatch(
               handleBillPackageService({
                 check: 'list',
-                newList: data?.data,
+                newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
               })
             );
           });

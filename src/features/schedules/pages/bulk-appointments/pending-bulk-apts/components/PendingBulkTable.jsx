@@ -56,8 +56,8 @@ const PendingBulkTable = ({
         selector: (row) =>
           row?.service_order_information
             ? row?.service_order_information?.order_number
-              ? `SER-${row?.service_order_information?.order_number}`
-              : `SER-${row?.service_order_information?.draft_number}`
+              ? `SO-${row?.service_order_information?.order_number}`
+              : `SO-${row?.service_order_information?.draft_number}`
             : '-',
       },
       {

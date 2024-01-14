@@ -73,7 +73,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         const billBody = {
           appointment_id: selectedItem?.id,
           business_unit_id: userData?.default_login_business_unit_id,
-          bill_type: selectedItem?.patient_id?.bill_type,
+          bill_type: selectedItem?.patient_type,
           practitioner_id: selectedItem?.staff_id?.id,
           patient_id: selectedItem?.patient_id?.id,
           gender: selectedItem?.patient_id?.gender,
@@ -84,7 +84,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
             dispatch(
               handleBillPackageService({
                 check: 'list',
-                newList: data?.data,
+                newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
               })
             );
           });

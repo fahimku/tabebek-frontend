@@ -8,9 +8,11 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DraftInvoiceDelete } from 'src/features/billing/config/BillingApi';
+import { useNavigate } from 'react-router-dom';
 
-const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
+const DraftDeleteReasonModal = ({ billType, serviceid }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { handleSubmit, control, setValue } = useForm();
 
   const [isComment, setIsComment] = useState(false);
@@ -27,7 +29,7 @@ const DraftDeleteReasonModal = ({ billType, serviceid, fetchList }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          fetchList();
+          navigate('/billings/1');
           setValue('delete_reason', { title: '' });
           setValue('delete_comments', '');
           setShow(false);

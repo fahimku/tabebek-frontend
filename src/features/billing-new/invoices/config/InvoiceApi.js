@@ -85,7 +85,7 @@ export const CreateSOInvoice = createAsyncThunk('invoice/CreateSOInvoice', async
 
 export const EditInvoiceInDraft = createAsyncThunk('invoice/EditInvoiceInDraft', async (body) => {
   let result = await apiInstance
-    .post(`rephrase-invoice/${body.id}`, body.obj)
+    .post(`approve-invoice/${body.id}`, body.obj)
     .then((response) => {
       return response;
     })

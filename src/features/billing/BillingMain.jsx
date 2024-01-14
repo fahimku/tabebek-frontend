@@ -6,7 +6,7 @@ import ServiceOrders from './components/ServiceOrders';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useEffect } from 'react';
 import { useSelector } from 'react-redux';
-import Invoices from './components/Invoices';
+// import Invoices from './components/Invoices';
 import PerformaInvoices from './components/PerformaInvoices';
 import CreditNotes from './components/CreditNotes';
 
@@ -54,7 +54,7 @@ const BillingMain = () => {
       )}
       {billing_invoices?.view && (
         <TabPanel value={value} index={1}>
-          <Invoices />
+          {/* <Invoices /> */}
         </TabPanel>
       )}
       {billing_payment?.view && (

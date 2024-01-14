@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, Chip, Stack, Tooltip } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
@@ -8,13 +8,26 @@ import DataTablePagination from 'src/components/ui/DataTablePagination';
 import ServiceOrderTableAction from './ServiceOrderTableAction';
 import ServiceOrderAccordion from './ServiceOrderAccordion';
 import { useNavigate } from 'react-router-dom';
+import MuiChip from 'src/components/form/MuiChip';
+import { useSelector } from 'react-redux';
+import { handleServiceOrderStatus } from '../config/ServiceOrderSlice';
+import { useDispatch } from 'react-redux';
 
-const approvalStatus = (status) => {
+const handleStatus = (status) => {
   var color = '';
   var bgColor = '';
   if (status === 'Approved') {
     color = 'rgb(17, 141, 87)';
     bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'Completed') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
+    color = '#9c4621';
+    bgColor = '#fff5f0';
+  } else if (status === 'Cancelled') {
+    color = 'rgb(183, 29, 24)';
+    bgColor = 'rgba(255, 86, 48, 0.16)';
   } else if (status === 'Reviewed') {
     color = 'rgb(243 206 25)';
     bgColor = 'rgb(255 239 97 / 26%)';
@@ -33,25 +46,9 @@ const approvalStatus = (status) => {
   }
 
   return (
-    <Stack
-      direction="row"
-      spacing={1}
-      sx={{
-        '.MuiChip-root': {
-          color: color,
-          backgroundColor: bgColor,
-          fontWeight: 600,
-          borderRadius: '5px',
-          height: '25px',
-          '.MuiChip-label': {
-            paddingLeft: '7px',
-            paddingRight: '7px',
-          },
-        },
-      }}
-    >
-      <Chip label={status} />
-    </Stack>
+    <>
+      <MuiChip color={color} bgColor={bgColor} label={status} />
+    </>
   );
 };
 
@@ -64,22 +61,48 @@ const ServiceOrderTable = ({
   handlePerRowsChange,
   fetchList,
 }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { billing_service_order } = roleHasPermissionList;
+
+  const handleNavigate = (row) => {
+    dispatch(handleServiceOrderStatus(false));
+    var invStatus =
+      row?.status === 'To Deliver and Bill' ||
+      row?.status === 'To Deliver' ||
+      row?.status === 'To Bill' ||
+      row?.status === 'Completed';
+    if (billing_service_order?.view && invStatus) {
+      navigate(`/view-service-order`, {
+        state: {
+          isView: true,
+          id: row?.id,
+          status: row?.status,
+        },
+      });
+    } else if (billing_service_order?.edit) {
+      navigate(`/update-service-order/${row?.id}`, {
+        state: {
+          isView: false,
+          status: row?.status,
+        },
+      });
+    }
+  };
+
   const tableColums = [
     {
       name: 'No.',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <Box
-          className="styledLink"
-          onClick={() => {
-            navigate(`/update-service-order/${row?.id}`);
-          }}
-        >
-          {row?.draft_number || row?.order_number || '-'}
-        </Box>
-      ),
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleNavigate(row)}>
+            {row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
+          </Box>
+        );
+      },
       // selector: (row) => row?.draft_number || row?.order_number || '-',
     },
     {
@@ -149,18 +172,18 @@ const ServiceOrderTable = ({
       name: 'Status',
       sortable: false,
       omit: false,
-      cell: (row) => approvalStatus(row?.approval_status) || '',
+      cell: (row) => handleStatus(row?.status) || '',
       style: {
         minWidth: '0 !important',
       },
     },
-    {
-      name: 'Action',
-      cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
-      allowOverflow: true,
-      button: true,
-      width: '56px',
-    },
+    // {
+    //   name: 'Action',
+    //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+    //   allowOverflow: true,
+    //   button: true,
+    //   width: '56px',
+    // },
   ];
 
   const ExpandedComponent = useCallback(

@@ -14,7 +14,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 
-const AllServices = () => {
+const AllServices = ({ isAdded }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -66,6 +66,7 @@ const AllServices = () => {
 
   const handleAdd = (item) => {
     dispatch(handleConsentApiCall(false));
+    isAdded(true);
     dispatch(
       handleBillPackageService({
         check: 'addService',

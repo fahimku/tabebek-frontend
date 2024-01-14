@@ -9,7 +9,7 @@ import AssignedPackages from './AssignedPackages';
 import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 
-const BillingServicesPackagesModal = ({ open, close, pType }) => {
+const BillingServicesPackagesModal = ({ open, close, pType, isAdded }) => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
   // console.log(billAssignServicesList);
 
@@ -36,16 +36,16 @@ const BillingServicesPackagesModal = ({ open, close, pType }) => {
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>
-        <AssignedServices />
+        <AssignedServices isAdded={isAdded} />
       </TabPanel>
       <TabPanel index={1} value={value}>
-        <AssignedPackages />
+        <AssignedPackages isAdded={isAdded} />
       </TabPanel>
       <TabPanel index={2} value={value}>
-        <AllServices />
+        <AllServices isAdded={isAdded} />
       </TabPanel>
       <TabPanel index={3} value={value}>
-        <AllPackages />
+        <AllPackages isAdded={isAdded} />
       </TabPanel>
     </MuiSideModal>
   );

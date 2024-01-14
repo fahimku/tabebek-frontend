@@ -10,9 +10,11 @@ import { useForm } from 'react-hook-form';
 import DriveFileMoveIcon from '@mui/icons-material/DriveFileMove';
 import { useState } from 'react';
 import { toast } from 'react-toastify';
+import { useNavigate } from 'react-router-dom';
 
-const CreditCompanyModal = ({ selectedId, fetchList }) => {
+const CreditCompanyModal = ({ selectedId }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { control, watch } = useForm({
     defaultValues: {
       paid_credit_id: '',
@@ -34,7 +36,7 @@ const CreditCompanyModal = ({ selectedId, fetchList }) => {
         .then(({ data }) => {
           if (data.success) {
             setShow(false);
-            fetchList();
+            navigate('/billings/1');
           }
         });
     } else {

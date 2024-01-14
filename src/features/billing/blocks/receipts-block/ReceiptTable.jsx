@@ -1,48 +1,71 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import { getDateFormate, getFixedAmount } from 'src/constants/helper';
-import { Box, Chip, Stack, Tooltip } from '@mui/material';
+import { getDateFormate } from 'src/constants/helper';
+import { Box, Tooltip } from '@mui/material';
 import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
 import ReceiptTableAction from './ReceiptTableAction';
 import ReceiptTableAccordion from './ReceiptTableAccordion';
+import { fNumber } from 'src/utils/formatNumber';
+import MuiChip from 'src/components/form/MuiChip';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 export const receiptStatus = (status) => (
-  <Stack
-    direction="row"
-    spacing={1}
-    sx={{
-      '.MuiChip-root': {
-        color: status === 'Approved' ? 'rgb(17, 141, 87)' : 'rgb(99, 115, 129)',
-        backgroundColor: status === 'Approved' ? 'rgba(34, 197, 94, 0.16)' : 'rgba(145, 158, 171, 0.16)',
-        fontWeight: 600,
-        borderRadius: '5px',
-        height: '25px',
-        '.MuiChip-label': {
-          paddingLeft: '7px',
-          paddingRight: '7px',
-        },
-      },
-    }}
-  >
-    <Chip label={status} />
-  </Stack>
+  <MuiChip
+    color={status === 'Approved' ? 'rgb(17, 141, 87)' : 'rgb(99, 115, 129)'}
+    bgColor={status === 'Approved' ? 'rgba(34, 197, 94, 0.16)' : 'rgba(145, 158, 171, 0.16)'}
+    label={status}
+  />
 );
 
 const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handlePerRowsChange, handlePageChange }) => {
+  const navigate = useNavigate();
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_draft_payment } = roleHasPermissionList;
+
+  const handleNavigate = (row) => {
+    if (row?.receipt_status === 'Draft') {
+      if (row?.section === 'Service Order') {
+        navigate(`/receipts/service-order-payment/${row?.id}`);
+      } else {
+        navigate(`/receipts/draft-receipt/${row?.id}`);
+      }
+    }
+  };
+
   const tableColums = [
+    {
+      name: 'Receipt',
+      sortable: false,
+      omit: false,
+      cell: (row) => {
+        return (
+          <Tooltip
+            placement="left"
+            enterDelay={500}
+            leaveDelay={200}
+            title={billing_draft_payment?.edit && row?.receipt_status !== 'Approved' ? '' : "You don't have permission"}
+          >
+            <Box className="styledLink" onClick={() => handleNavigate(row)}>
+              {row?.receipt_status === 'Approved'
+                ? `REC - ${row?.receipt_number || ''}`
+                : `REC - ${row?.draft_number || ''}` || '-'}
+            </Box>
+          </Tooltip>
+        );
+      },
+      // selector: (row) =>
+      //   row?.receipt_status === 'Approved'
+      //     ? `REC - ${row?.receipt_number || ''}`
+      //     : `REC - ${row?.draft_number || ''}` || '-',
+    },
     {
       name: 'Date',
       sortable: false,
       omit: false,
       width: '10%',
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
-    },
-    {
-      name: 'Receipt',
-      sortable: false,
-      omit: false,
-      selector: (row) => (row?.receipt_status === 'Approved' ? row?.receipt_number : row?.draft_number || '-'),
     },
     {
       name: 'Patient',
@@ -79,14 +102,14 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       name: 'Advance Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.advance_amount) || 0,
+      selector: (row) => fNumber(row?.advance_amount),
       fixed: true,
     },
     {
       name: 'Receipt Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.receipt_amount) || 0,
+      selector: (row) => fNumber(row?.receipt_amount),
       style: {
         minWidth: '0 !important',
       },

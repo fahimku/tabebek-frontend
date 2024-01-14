@@ -8,9 +8,11 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DeleteServiceOrder } from '../config/ServiceOrderApi';
+import { useNavigate } from 'react-router-dom';
 
-const ServiceOrderDeleteReasonModal = ({ selectedId, aptid, fetchList }) => {
+const ServiceOrderDeleteReasonModal = ({ selectedId }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { handleSubmit, control, setValue } = useForm();
 
   const [isComment, setIsComment] = useState(false);
@@ -28,7 +30,7 @@ const ServiceOrderDeleteReasonModal = ({ selectedId, aptid, fetchList }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          fetchList();
+          navigate('/billings/0');
           setValue('delete_reason', { title: '' });
           setValue('delete_comment', '');
           setShow(false);

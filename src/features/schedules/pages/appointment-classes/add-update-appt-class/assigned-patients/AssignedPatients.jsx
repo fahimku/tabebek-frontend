@@ -26,7 +26,7 @@ const AssignedPatients = ({ addPatientCount, formData }) => {
       <Grid item xs={12}>
         <AssignedPatientsTable data={assignPatientJson} formData={formData} />
       </Grid>
-      {assignPatientJson?.length < Number(addPatientCount) && (
+      {/* {assignPatientJson?.length < Number(addPatientCount) && ( */}
         <Grid item xs={12}>
           <MuiSubmitBtn
             variant="contained"
@@ -40,7 +40,7 @@ const AssignedPatients = ({ addPatientCount, formData }) => {
             onClick={() => handleAddRow()}
           />
         </Grid>
-      )}
+      {/* )} */}
     </>
   );
 };

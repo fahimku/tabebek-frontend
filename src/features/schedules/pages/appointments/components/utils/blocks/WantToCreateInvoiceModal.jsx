@@ -13,7 +13,7 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
           reset();
         }}
         open={open}
-        title={t(' Do You Want to Create Invoice?')}
+        title={t('Do You Want to Create Service Order?')}
         size="xs"
       >
         <Grid container spacing={2} component="form" marginTop noValidate>
@@ -43,7 +43,8 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
               type="link"
               onClick={(e) => {
                 e.preventDefault();
-                window.open(`/invoice/create-${newApt?.bill_type?.toLowerCase()}-invoice#${newApt?.id}`, '_blank');
+                window.open(`/update-service-order/${newApt?.service_order_id}`, '_blank');
+                // window.open(`/invoice/create-${newApt?.bill_type?.toLowerCase()}-invoice#${newApt?.id}`, '_blank');
                 reset();
               }}
             />

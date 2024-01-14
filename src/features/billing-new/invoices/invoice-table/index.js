@@ -6,6 +6,11 @@ import CustomTablePagination from './CustomTablePagination';
 import { Box, LinearProgress, Tooltip } from '@mui/material';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
 import InvoiceTableAction from './InvoiceTableAction';
+import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { handleCIAdvance, handleCashInvoiceStatus } from '../cash-invoice/config/CashInvoiceSlice';
+import { useDispatch } from 'react-redux';
+import { fNumber } from 'src/utils/formatNumber';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -103,20 +108,64 @@ const insuranceValue = (row) => {
 };
 
 const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { invoices_section } = roleHasPermissionList;
+
+  const handleNavigate = (row) => {
+    dispatch(handleCIAdvance());
+    dispatch(handleCashInvoiceStatus(false));
+    var move = '';
+    if (!row?.appointment_id) {
+      navigate(`/performa/update-simple-invoice/${row?.id}`, {
+        state: {
+          invoiceType: row?.invoice_type === 'Cash' ? 'Patient' : 'Customer',
+        },
+      });
+    } else {
+      if (invoices_section?.view && row?.invoice_status !== 'Draft') {
+        navigate(`/invoice/view-invoice/${row?.id}`, {
+          state: {
+            isView: true,
+          },
+        });
+      } else if (invoices_section?.edit) {
+        var move =
+          row?.invoice_type === 'Cash' && row?.appointment_id
+            ? `/invoice/cash-invoice/${row?.id}`
+            : row?.invoice_type === 'Insurance'
+            ? `/performa/update-simple-invoice/${row?.id}`
+            : row?.invoice_type === 'Credit'
+            ? `/performa/update-simple-invoice/${row?.id}`
+            : row?.invoice_type === 'Cash Insurance'
+            ? `/invoice/update-insurance-invoice/${row?.id}`
+            : row?.invoice_type === 'Cash Credit'
+            ? `/invoice/update-credit-invoice/${row?.id}`
+            : ``;
+        navigate(move);
+      }
+    }
+  };
+
   const tableColums = [
+    {
+      name: 'Invoice',
+      sortable: false,
+      omit: false,
+      width: '7%',
+      selector: (row) => (
+        <Box className="styledLink" onClick={() => handleNavigate(row)}>
+          {row?.invoice_status !== 'Draft' ? `INV-${row?.invoice_number}` : `DRFT-${row?.draft_number}` || '-'}
+        </Box>
+      ),
+    },
     {
       name: 'Date',
       sortable: false,
       omit: false,
       width: '10%',
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
-    },
-    {
-      name: 'Invoice',
-      sortable: false,
-      omit: false,
-      width: '7%',
-      selector: (row) => (row?.invoice_status === 'Approved' ? row?.invoice_number : row?.draft_number || '-'),
     },
     {
       name: 'Patient',
@@ -170,14 +219,15 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       sortable: false,
       omit: false,
       width: '7%',
-      selector: (row) => getFixedAmount(insuranceValue(row)?.totalNet) || 0,
+      selector: (row) => fNumber(insuranceValue(row)?.totalNet) || 0,
     },
     {
       name: 'Receipt Amt.',
       sortable: false,
       omit: false,
       width: '7%',
-      selector: (row) => getFixedAmount(row?.cash_invoice_information?.receipt_amount) || 0,
+      selector: (row) =>
+        fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) || 0,
     },
     {
       name: 'Due Amt.',
@@ -185,9 +235,9 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       omit: false,
       width: '7%',
       selector: (row) =>
-        row?.invoice_status === 'Approved'
-          ? getFixedAmount(row?.cash_invoice_information?.pending_amount)
-          : getFixedAmount(insuranceValue(row)?.totalDue) || 0,
+        row?.invoice_status !== 'Draft'
+          ? fNumber(row?.cash_invoice_information?.pending_amount)
+          : fNumber(insuranceValue(row)?.totalDue) || 0,
     },
     {
       name: 'Status',
@@ -196,12 +246,12 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       cell: (row) => <StatusChip row={row} />,
       selector: (row) => row?.invoice_status,
     },
-    {
-      name: 'Action',
-      cell: (row) => <InvoiceTableAction size="small" row={row} fetchList={fetchList} />,
-      allowOverflow: true,
-      button: true,
-    },
+    // {
+    //   name: 'Action',
+    //   cell: (row) => <InvoiceTableAction size="small" row={row} fetchList={fetchList} />,
+    //   allowOverflow: true,
+    //   button: true,
+    // },
   ];
 
   const ExpandedComponent = ({ data }) => <InvoiceDetailView selectedItem={data} isStatus={false} />;

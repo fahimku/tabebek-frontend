@@ -29,6 +29,7 @@ import { getDateFormate, getToday, toSeconds } from 'src/constants/helper';
 import AssignedPatients from './assigned-patients/AssignedPatients';
 import AssignedGlobalServices from './assigned-global-services/AssignedGlobalServices';
 import { removeDuplicates } from 'src/utils/removeDuplicateValue';
+import { toast } from 'react-toastify';
 
 const AddUpdateApptClass = () => {
   const dispatch = useDispatch();
@@ -67,6 +68,7 @@ const AddUpdateApptClass = () => {
       speciality_id: '',
       sub_speciality_id: '',
       staff_id: '',
+      patient_Limit: 1,
     },
   });
 
@@ -99,7 +101,6 @@ const AddUpdateApptClass = () => {
             });
             setValue('sub_speciality_id', dataObj?.sub_speciality_information);
             setValue('staff_id', dataObj?.staff_id);
-            console.log(data);
           }
         });
     }
@@ -108,7 +109,6 @@ const AddUpdateApptClass = () => {
   const handleStartTimeOpen = () => {
     if (!watch('end_date')) setError('end_date', true);
     else if (watch('staff_id')) {
-      console.log(watch('staff_id'));
       dispatch(
         handleClassApptTime({
           check: 'docTime',
@@ -216,6 +216,10 @@ const AddUpdateApptClass = () => {
     );
   }, [watch('speciality_id'), watch('sub_speciality_id'), watch('staff_id')]);
 
+  useEffect(() => {
+    setValue('patient_count', assignPatientJson?.length);
+  }, [assignPatientJson]);
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -258,9 +262,31 @@ const AddUpdateApptClass = () => {
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiTextField
+              name="patient_Limit"
+              label={t('Patient Limit')}
+              type="number"
+              inputValue={watch('patient_Limit')}
+              changehandler={(newValue) => {
+                if (newValue <= watch('patient_count')) {
+                  setValue('patient_Limit', watch('patient_count'));
+                  toast.warn('functionality done');
+                } else {
+                  setValue('patient_Limit', newValue);
+                }
+              }}
+              isRequired={true}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={4} lg={3}>
+            <MuiTextField
               name="patient_count"
               label={t('Patient Count')}
               type="number"
+              // inputValue={assignPatientJson?.length}
               isRequired={true}
               control={control}
               rules={{

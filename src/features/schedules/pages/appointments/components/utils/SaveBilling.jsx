@@ -92,6 +92,10 @@ const SaveBilling = () => {
     setValue(newValue);
   };
 
+  const handleAdded = (value) => {
+    console.log(value);
+  };
+
   return (
     <>
       <Grid container spacing={2} marginBottom={2}>
@@ -139,7 +143,12 @@ const SaveBilling = () => {
         </Grid>
       </Grid>
       {show && (
-        <BillingServicesPackagesModal open={show} close={() => setShow(false)} pType={appointmentData?.patient_type} />
+        <BillingServicesPackagesModal
+          open={show}
+          close={() => setShow(false)}
+          pType={appointmentData?.patient_type}
+          isAdded={handleAdded}
+        />
       )}
     </>
   );

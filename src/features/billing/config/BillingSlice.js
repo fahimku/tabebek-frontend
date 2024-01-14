@@ -775,14 +775,18 @@ const BillingSlice = createSlice({
     ['billing/GetSingleBillingAppointment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         var newArr = [];
-        data?.data?.map((item) => {
-          newArr.push({
-            ...item,
-            dummyDisc: item?.discount,
-            dummyDiscAmt: item?.discount_amount,
+        if (data?.data?.draft_services?.length > 0) {
+          data?.data?.draft_services?.map((item) => {
+            newArr.push({
+              ...item,
+              dummyDisc: item?.discount,
+              dummyDiscAmt: item?.discount_amount,
+            });
           });
-        });
-        state.singlebillAppointmentList = newArr;
+          state.singlebillAppointmentList = newArr;
+        } else {
+          state.singlebillAppointmentList = newArr;
+        }
       }
     },
     ['billing/SinglePackageData/fulfilled']: (state, { payload: { data, status } }) => {

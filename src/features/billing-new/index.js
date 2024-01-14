@@ -15,7 +15,7 @@ const BillingMain = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { billing_service_orders, billing_invoices, billing_performa_invoice, billing_payment, billing_credit_notes } =
+  const { billing_service_order, billing_invoices, billing_performa_invoice, billing_payment, billing_credit_notes } =
     roleHasPermissionList;
 
   const [value, setValue] = useState(Number(id));
@@ -33,7 +33,7 @@ const BillingMain = () => {
     {
       Tab: <Tab label="Service Orders" value={0} />,
       TabPanel: <ServiceOrders />,
-      isShow: billing_service_orders?.view,
+      isShow: billing_service_order?.view,
     },
     {
       Tab: <Tab label="Invoices" value={1} />,
@@ -51,7 +51,7 @@ const BillingMain = () => {
       isShow: billing_performa_invoice?.view,
     },
     {
-      Tab: <Tab label="Credit Notes" value={3} />,
+      Tab: <Tab label="Credit Notes" value={4} />,
       TabPanel: <CreditNotes />,
       isShow: billing_credit_notes?.view,
     },

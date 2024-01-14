@@ -2,8 +2,7 @@ import { Box, Checkbox, Typography } from '@mui/material';
 import React from 'react';
 import MuiDialog from 'src/components/form/MuiDialog';
 
-const SettingModal = ({ open, close, tableColums, omittedColumns, handleCheckboxChange }) => {
-  const disabledArr = ['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)'];
+const DataTableSettingModal = ({ open, close, tableColums, omittedColumns, preDisabled, handleCheckboxChange }) => {
   return (
     <>
       <MuiDialog open={open} title="Manage Table Columns" close={close} size="xs">
@@ -13,7 +12,7 @@ const SettingModal = ({ open, close, tableColums, omittedColumns, handleCheckbox
               <Typography>{item?.name}</Typography>
               <Checkbox
                 checked={!omittedColumns?.includes(item?.name)}
-                disabled={disabledArr?.includes(item?.name)}
+                disabled={preDisabled?.includes(item?.name)}
                 onChange={(e) => {
                   handleCheckboxChange(item.name);
                 }}
@@ -26,4 +25,4 @@ const SettingModal = ({ open, close, tableColums, omittedColumns, handleCheckbox
   );
 };
 
-export default SettingModal;
+export default DataTableSettingModal;

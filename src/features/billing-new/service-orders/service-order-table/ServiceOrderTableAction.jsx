@@ -1,91 +1,94 @@
 import * as React from 'react';
-import Menu from '@mui/material/Menu';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
-import { useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import ServiceOrderCancelModal from './ServiceOrderCancelModal';
+import { handleCIAdvance, handleCashInvoiceStatus } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
 
-const ServiceOrderTableAction = ({ row, fetchList }) => {
+const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { state } = useLocation();
+  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { billing_service_orders, draft_invoice } = roleHasPermissionList;
+  const { billing_service_order, draft_invoice } = roleHasPermissionList;
 
   const [anchorEl, setAnchorEl] = React.useState(null);
-  const open = Boolean(anchorEl);
-  //   console.log(row);
 
-  const handleClick = (event) => {
+  const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
   };
-  const handleClose = () => {
-    setAnchorEl(null);
-  };
-
   const handleConsents = () => {
-    // dispatch(SingleAptConsentForms(row?.appointment_id))
+    // dispatch(SingleAptConsentForms(singleServiceOrderObj?.appointment_id))
     //   .unwrap()
     //   .then(({ data }) => {
     //     if (data?.success) {
     //       navigate('/appointment', {
     //         state: {
     //           isApptFromPatientEdit: true,
-    //           apptId: row?.appointment_id,
+    //           apptId: singleServiceOrderObj?.appointment_id,
     //         },
     //       });
     //     }
     //   });
   };
-  const handleEditServiceOrder = () => {
-    navigate(`/update-service-order/${row?.id}`);
+  const handleSOPayment = () => {
+    navigate(`/receipts/service-order-payment`, {
+      state: {
+        id: singleServiceOrderObj?.id,
+      },
+    });
+  };
+
+  const createInvLink = () => {
+    dispatch(handleCIAdvance());
+    dispatch(handleCashInvoiceStatus(false));
+    navigate(`/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
+      state: {
+        appointment_id: singleServiceOrderObj?.appt_class_information?.id,
+        business_unit_id: userData?.default_login_business_unit_id,
+        bill_type: singleServiceOrderObj?.bill_type,
+        practitioner_id: singleServiceOrderObj?.staff_id,
+        patient_id: singleServiceOrderObj?.patient_id,
+        gender: singleServiceOrderObj?.patient_information?.gender,
+      },
+    });
   };
 
   return (
     <div>
-      <IconButton
-        id="basic-button"
-        aria-controls={open ? 'basic-menu' : undefined}
-        aria-haspopup="true"
-        aria-expanded={open ? 'true' : undefined}
-        onClick={handleClick}
-      >
+      <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
-      <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-        <MenuItem onClick={() => handleEditServiceOrder()}>Edit</MenuItem>
-        {draft_invoice?.add && (
-          <MenuItem
-            onClick={() => {
-              navigate(`/invoice/create-${row?.bill_type?.toLowerCase()}-invoice#${row?.id}`, {
-                state: {
-                  invBody: {
-                    appointment_id: row?.appointment_id,
-                    business_unit_id: userData?.default_login_business_unit_id,
-                    bill_type: row?.bill_type,
-                    practitioner_id: row?.staff_id,
-                    patient_id: row?.patient_id,
-                    gender: row?.patient_information?.gender,
-                  },
-                },
-              });
-
-              // window.open(`/invoice/create-${row?.patient_type?.toLowerCase()}-invoice#${row?.id}`, '_blank');
-            }}
-          >
-            Create Invoice
-          </MenuItem>
-        )}
-        <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem>
-        {billing_service_orders?.delete && (
-          <ServiceOrderDeleteReasonModal selectedId={row?.id} aptid={row?.appointment_id} fetchList={fetchList} />
-        )}
-        {billing_service_orders?.delete && (
-          <ServiceOrderCancelModal selectedId={row?.id} billType={row?.bill_type} fetchList={fetchList} />
-        )}
-      </DropDown>
+      {anchorEl && (
+        <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
+          {singleServiceOrderObj?.payment_status && (
+            <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>
+          )}
+          {(state?.status === 'To Deliver and Bill' || state?.status === 'To Bill') && draft_invoice?.add && (
+            <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>
+          )}
+          {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
+          {state?.status === 'Draft' && billing_service_order?.delete && (
+            <ServiceOrderDeleteReasonModal
+              selectedId={singleServiceOrderObj?.id}
+              aptid={singleServiceOrderObj?.appointment_id}
+            />
+          )}
+          {(state?.status === 'To Deliver and Bill' ||
+            state?.status === 'To Bill' ||
+            !singleServiceOrderObj?.payment_status) &&
+            billing_service_order?.delete && (
+              <ServiceOrderCancelModal
+                selectedId={singleServiceOrderObj?.id}
+                billType={singleServiceOrderObj?.bill_type}
+              />
+            )}
+        </DropDown>
+      )}
     </div>
   );
 };

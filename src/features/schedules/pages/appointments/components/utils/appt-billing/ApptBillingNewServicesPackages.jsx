@@ -67,7 +67,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
         <DataTable
           title=""
           columns={tableColums}
-          data={selectedItem?.services}
+          data={selectedItem?.services || []}
           direction="auto"
           responsive
           subHeaderAlign="right"
@@ -199,13 +199,15 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     [singlePackageServicesList]
   );
 
+  console.log(singlePackageServicesList)
+
   return (
     <>
       <Box sx={tableInputStyle}>
         <StyledDataTable
           title=""
           columns={tableColums}
-          data={singlePackageServicesList}
+          data={singlePackageServicesList || []}
           direction="auto"
           responsive
           subHeaderAlign="right"

@@ -22,6 +22,7 @@ import BillingSlice from '../features/billing/config/BillingSlice';
 import ServiceOrderSlice from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
 import InvoiceSlice from 'src/features/billing-new/invoices/config/InvoiceSlice';
 import CreateInvoiceSlice from 'src/features/billing-new/invoices/create-invoice/config/CreateInvoiceSlice';
+import CashInvoiceSlice from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import DirectInvoiceSlice from 'src/features/billing/utils/add-update-direct-invoice/config/DirectInvoiceSlice';
 import BulkAppointmentSlice from '../features/schedules/pages/bulk-appointments/config/BulkAppointmentSlice';
 import ApprovalSlice from '../features/approvals/config/ApprovalSlice';
@@ -85,6 +86,7 @@ const reducers = combineReducers({
   TemporaryAptSlice,
   ConsentFormsSlice,
   CreateInvoiceSlice,
+  CashInvoiceSlice,
   InvoiceSlice,
   AccountsSlice,
   DirectInvoiceSlice,

@@ -80,6 +80,10 @@ const AddUpdateTreatmentServices = ({ open, close }) => {
     setShow(true);
   };
 
+  const handleAdded = (value) => {
+    console.log(value);
+  };
+
   return (
     <>
       <Accordion sx={sectionAccStyle} expanded={isExpand}>
@@ -165,6 +169,7 @@ const AddUpdateTreatmentServices = ({ open, close }) => {
           open={show}
           close={() => setShow(false)}
           pType={SingleAptClinicObj?.patient_type}
+          isAdded={handleAdded}
         />
       )}
     </>

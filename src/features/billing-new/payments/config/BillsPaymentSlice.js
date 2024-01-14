@@ -19,14 +19,6 @@ const BillsPaymentSlice = createSlice({
     ['billspayment/GetSingeSOPayment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleSOPaymentObj = data?.data;
-        // {
-        //   ...data?.data,
-        //   service_order: [
-        //     {
-        //       services: data?.data?.bill_services,
-        //     },
-        //   ],
-        // };
       }
     },
     ['billspayment/GetDraftSOPayment/fulfilled']: (state, { payload: { data, status } }) => {
