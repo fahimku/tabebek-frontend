@@ -267,12 +267,14 @@ const AllServices = () => {
         variant="outlined"
         onClick={() => {
           handleAddData();
-          dispatch(
-            handleOpenServiceModel({
-              open: false,
-              isForGlobal: false,
-            })
-          );
+          if (alreadyAssigned.open) {
+            dispatch(
+              handleOpenServiceModel({
+                open: false,
+                isForGlobal: false,
+              })
+            );
+          }
         }}
         sx={{ textTransform: 'none', mr: '.5rem' }}
       >
@@ -282,54 +284,51 @@ const AllServices = () => {
     [selectedRows]
   );
 
-  // console.log('alreadyAssigned -->', alreadyAssigned);
-
   return (
     <>
+      <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit()}>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="search"
+            label={t('Search')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+            changehandler={(newValue) => handleSearch(newValue)}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            name="classification_id"
+            label={t('Classification')}
+            control={control}
+            list={Classff}
+            getOptionLabel={(option) => option?.classification_information?.name || ''}
+            changehandler={(data) => {
+              setValue('sub_classification_id', data?.sub_classification[0]);
+              setSubClassff(data?.sub_classification);
+            }}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            name="sub_classification_id"
+            label={t('Sub Classification')}
+            control={control}
+            list={subClassff}
+            getOptionLabel={(option) => option.name || ''}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+      </Grid>
       <DataTable
-        title={
-          <Grid container spacing={2} marginTop component="form" noValidate onSubmit={handleSubmit()}>
-            <Grid item xs={12} md={4}>
-              <MuiTextField
-                name="search"
-                label={t('Search')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-                changehandler={(newValue) => handleSearch(newValue)}
-              />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <MuiAutoComplete
-                name="classification_id"
-                label={t('Classification')}
-                control={control}
-                list={Classff}
-                getOptionLabel={(option) => option?.classification_information?.name || ''}
-                changehandler={(data) => {
-                  setValue('sub_classification_id', data?.sub_classification[0]);
-                  setSubClassff(data?.sub_classification);
-                }}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={4}>
-              <MuiAutoComplete
-                name="sub_classification_id"
-                label={t('Sub Classification')}
-                control={control}
-                list={subClassff}
-                getOptionLabel={(option) => option.name || ''}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-          </Grid>
-        }
+        title={' '}
         columns={tableColumns}
         data={filteredData}
         pagination

@@ -11,10 +11,10 @@ const ApptClassSlice = createSlice({
     apptClassSubSpList: [],
     apptClassDoctorList: [],
     assignPatientJson: [
-      {
-        patientData: null,
-        serviceData: [],
-      },
+      // {
+      //   patientData: null,
+      //   serviceData: [],
+      // },
     ],
     globalServiceList: [],
     apptClassesList: [],
@@ -52,12 +52,10 @@ const ApptClassSlice = createSlice({
       const newState = {
         ...state,
         assignPatientJson: assignPatientJson.map((patient) => {
-          console.log('patient-->', patient);
           // Check if the current patient has serviceData
           if (patient?.serviceData) {
             // Update the serviceData array
             const updatedServiceData = patient.serviceData.filter((service) => {
-              console.log('service-->', service);
               // Check if the service.id is not in the payload.data
               return !payload.data.some((removedService) => removedService.id === service.id);
             });
@@ -78,7 +76,6 @@ const ApptClassSlice = createSlice({
     },
     handleAddGlobalServices: (state, { payload }) => {
       const { globalServiceList } = state;
-      console.log('caling here', payload);
       // If the patient is found in the state
       const existingServiceData = globalServiceList || [];
 

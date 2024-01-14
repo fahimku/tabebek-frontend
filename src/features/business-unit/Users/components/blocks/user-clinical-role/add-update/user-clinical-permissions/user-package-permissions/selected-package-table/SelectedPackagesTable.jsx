@@ -91,7 +91,7 @@ const SelectedPackagesTable = ({ tableData }) => {
       selector: (row) => row?.classification_information?.name || '-',
     },
     {
-      name: 'Net  Amt.',
+      name: 'Price',
       sortable: false,
       omit: false,
       selector: (row) => row?.price,
