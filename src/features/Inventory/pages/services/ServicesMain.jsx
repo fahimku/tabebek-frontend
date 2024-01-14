@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import { t } from 'i18next';
 import { useSelector } from 'react-redux';
-import { HeadTitle, tabBox, TitleWrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import { HeadTitle, tabBox, TitleWrapper } from '../../../../services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';

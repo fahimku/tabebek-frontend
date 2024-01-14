@@ -11,9 +11,16 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { ClassAssignedServices } from '../../../config/ApptClassApi';
-import { handleAddGlobalServices, handleAddPatientServices } from '../../../config/ApptClassSlice';
+import {
+  handleAddGlobalServices,
+  handleAddPatientServices,
+  handleOpenServiceModel,
+  handleSinglePatientObj,
+  removeServicesFromUsers,
+} from '../../../config/ApptClassSlice';
 import { toast } from 'react-toastify';
 import i18n from 'src/i18n/i18n';
+import ConfirmDialog from './ConfirmDialog';
 
 const AssignedServices = () => {
   const dispatch = useDispatch();
@@ -23,13 +30,13 @@ const AssignedServices = () => {
       search: '',
     },
   });
-  const { clsServicesApiCallingObj, singlePatientObj, assignPatientJson, isOpenServiceModel } = useSelector(
-    ({ ApptClassSlice }) => ApptClassSlice
-  );
+  const { clsServicesApiCallingObj, globalServiceList, singlePatientObj, assignPatientJson, isOpenServiceModel } =
+    useSelector(({ ApptClassSlice }) => ApptClassSlice);
 
   const [list, setList] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [alreadyAssigned, setAlreadyAssigned] = useState({ open: false, services: [] });
 
   // console.log('clsServicesApiCallingObj', clsServicesApiCallingObj);
 
@@ -61,18 +68,87 @@ const AssignedServices = () => {
 
   const handleAddData = (data = selectedRows) => {
     if (isOpenServiceModel.isForGlobal) {
-      return dispatch(
-        handleAddGlobalServices({
+      // Example: Loop through each patient in assignPatientJson and find assigned services
+      const isAlreadyExistingArr = [];
+      const existingServicesSet = new Set();
+
+      assignPatientJson.forEach((patientData) => {
+        const assignedServices = findAssignedServices(patientData, data);
+
+        // Filter out services that are already in the existingServicesSet
+        const newServices = assignedServices.filter((service) => !existingServicesSet.has(service.id));
+
+        // Add the new services to the existingServicesSet
+        newServices.forEach((service) => {
+          existingServicesSet.add(service.id);
+        });
+
+        // Push only the new services into isAlreadyExistingArr
+        isAlreadyExistingArr.push(...newServices);
+
+        // console.log(`Assigned services for patient ${patientData.patientData.name}:`, assignedServices);
+      });
+
+      const finalExtingArr = [...alreadyAssigned.services, ...new Set(isAlreadyExistingArr.flat())];
+
+      if (finalExtingArr.length === 0) {
+        return dispatch(
+          handleAddGlobalServices({
+            data,
+          })
+        );
+      }
+      return setAlreadyAssigned({
+        open: true,
+        services: finalExtingArr,
+      });
+    } else {
+      data =
+        data.length > 0 &&
+        data.filter((value) => {
+          const serviceExists = globalServiceList.some((globalService) => globalService?.id === value?.id);
+
+          if (serviceExists) {
+            toast.warn(`Service :- ${value.id} is already exists in global services !`);
+          } else {
+            return value;
+          }
+        });
+    }
+
+    if (data.length > 0) {
+      dispatch(
+        handleAddPatientServices({
+          pId: singlePatientObj?.patientData?.id,
           data,
         })
       );
+      dispatch(
+        handleOpenServiceModel({
+          open: true,
+          isForGlobal: false,
+        })
+      );
+      // dispatch(handleSinglePatientObj(null));
     }
-    dispatch(
-      handleAddPatientServices({
-        pId: singlePatientObj?.patientData?.id,
-        data,
-      })
-    );
+  };
+
+  // Function to find assigned services for a patient
+  const findAssignedServices = (patientData, globalServiceList) => {
+    const assignedServices = [];
+
+    // Iterate through each service in the patient's serviceData array
+    patientData.serviceData.forEach((assignedService) => {
+      // Find the corresponding service in the globalServiceList using the id
+      const matchingService = globalServiceList.find((service) => service.id === assignedService.id);
+
+      // If a matching service is found, add it to the assignedServices array
+      if (matchingService) {
+        assignedServices.push(matchingService);
+      }
+    });
+
+    return assignedServices;
   };
 
   const tableColums = [
@@ -164,30 +240,87 @@ const AssignedServices = () => {
 
   const contextActions = useMemo(
     () => (
-      <Button variant="outlined" onClick={() => handleAddData()} sx={{ textTransform: 'none', mr: '.5rem' }}>
+      <Button
+        variant="outlined"
+        onClick={() => {
+          handleAddData();
+          if (alreadyAssigned.open) {
+            dispatch(
+              handleOpenServiceModel({
+                open: false,
+                isForGlobal: false,
+              })
+            );
+          }
+        }}
+        sx={{ textTransform: 'none', mr: '.5rem' }}
+      >
         Assign All ({selectedRows.length || 0})
       </Button>
     ),
     [selectedRows]
   );
   return (
-    <DataTable
-      title={filters}
-      columns={tableColums}
-      data={filteredData}
-      pagination
-      paginationComponent={CustomTablePagination}
-      direction="auto"
-      responsive
-      subHeaderAlign="right"
-      fixedHeader
-      highlightOnHover
-      pointerOnHover
-      customStyles={customStyles}
-      selectableRows
-      onSelectedRowsChange={handleRowSelected}
-      contextActions={contextActions}
-    />
+    <>
+      {filters}
+      <DataTable
+        title={' '}
+        columns={tableColums}
+        data={filteredData}
+        pagination
+        paginationComponent={CustomTablePagination}
+        direction="auto"
+        responsive
+        subHeaderAlign="right"
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+        customStyles={customStyles}
+        selectableRows
+        onSelectedRowsChange={handleRowSelected}
+        contextActions={contextActions}
+      />
+      {alreadyAssigned.open && (
+        <ConfirmDialog
+          open={alreadyAssigned.open}
+          data={alreadyAssigned?.services}
+          onOkay={() => {
+            const data = alreadyAssigned?.services;
+
+            dispatch(removeServicesFromUsers({ data }));
+
+            dispatch(
+              handleAddGlobalServices({
+                data: (selectedRows.length > 0 && selectedRows) || alreadyAssigned?.services,
+              })
+            );
+            setAlreadyAssigned({
+              open: false,
+              services: [],
+            });
+
+            dispatch(
+              handleOpenServiceModel({
+                open: false,
+                isForGlobal: false,
+              })
+            );
+          }}
+          onCancel={() => {
+            setAlreadyAssigned({
+              open: false,
+              services: [],
+            });
+          }}
+          close={() =>
+            setAlreadyAssigned({
+              open: false,
+              services: [],
+            })
+          }
+        />
+      )}
+    </>
   );
 };
 

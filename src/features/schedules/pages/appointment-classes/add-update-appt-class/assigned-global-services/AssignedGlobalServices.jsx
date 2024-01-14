@@ -50,31 +50,22 @@ const AssignedGlobalServices = () => {
   const dispatch = useDispatch();
   const { globalServiceList, assignPatientJson } = useSelector((state) => state.ApptClassSlice);
 
-  console.log('globalServiceList', globalServiceList, 'AssignPatientJson', assignPatientJson);
-
-  // const handleService = (data, index) => {
-  //   dispatch(
-  //     handleGlobalServices({
-  //       check: 'serviceData',
-  //       newObj: data,
-  //       index,
-  //     })
-  //   );
-  // };
-
   const tableColums = [
     {
       name: 'Code',
       sortable: false,
       omit: false,
-      cell: (row) => row?.code || '-',
+      cell: (row) => row?.code || row?.service_code || '-',
     },
     {
       name: 'Description.',
       sortable: false,
       minWidth: '30%',
       omit: false,
-      selector: (row) => row[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
+      selector: (row) =>
+        row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] ||
+        row[i18n.dir() === 'ltr' ? 'service_description_english' : 'service_description_arabic'] ||
+        '-',
     },
 
     {
@@ -146,7 +137,7 @@ const AssignedGlobalServices = () => {
           customStyles={customStyles}
         />
       </Grid>
-      <Grid item xs={12}>
+      <Grid item xs={12} textAlign={'left'} mt={2}>
         <MuiSubmitBtn
           variant="contained"
           textSize="1rem"

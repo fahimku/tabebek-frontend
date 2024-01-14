@@ -8,7 +8,15 @@ import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/in
 import { getDateFormate } from 'src/constants/helper';
 import ApptClassTableAction from './ApptClassTableAction';
 
-const ApptClassTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const ApptClassTable = ({
+  tableData,
+  filters,
+  loading,
+  totalRows,
+  handlePerRowsChange,
+  handlePageChange,
+  isShowFilter,
+}) => {
   const tableColums = [
     {
       name: 'Name',
@@ -54,7 +62,7 @@ const ApptClassTable = ({ tableData, filters, loading, totalRows, handlePerRowsC
       name: 'Status',
       sortable: false,
       omit: false,
-      selector: (row) => row?.start_time || 'Active',
+      selector: (row) => 'Pending', // will change it in future
     },
     {
       name: 'Action',

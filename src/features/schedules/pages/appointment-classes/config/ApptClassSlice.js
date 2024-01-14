@@ -11,10 +11,10 @@ const ApptClassSlice = createSlice({
     apptClassSubSpList: [],
     apptClassDoctorList: [],
     assignPatientJson: [
-      {
-        patientData: null,
-        serviceData: [],
-      },
+      // {
+      //   patientData: null,
+      //   serviceData: [],
+      // },
     ],
     globalServiceList: [],
     apptClassesList: [],
@@ -37,9 +37,18 @@ const ApptClassSlice = createSlice({
   reducers: {
     // israil added
 
+    resetServicesFlow: (state) => {
+      state.globalServiceList = [];
+      state.assignPatientJson = [
+        {
+          patientData: null,
+          serviceData: [],
+        },
+      ];
+    },
     removeServicesFromUsers: (state, { payload }) => {
       const { assignPatientJson } = state;
-      
+
       const newState = {
         ...state,
         assignPatientJson: assignPatientJson.map((patient) => {
@@ -65,10 +74,8 @@ const ApptClassSlice = createSlice({
 
       return newState;
     },
-
     handleAddGlobalServices: (state, { payload }) => {
       const { globalServiceList } = state;
-
       // If the patient is found in the state
       const existingServiceData = globalServiceList || [];
 
@@ -87,7 +94,7 @@ const ApptClassSlice = createSlice({
     },
     handleAddPatientServices: (state, { payload }) => {
       const { assignPatientJson } = state;
-
+      console.log('payload', payload);
       // Find the index of the patient data in the state
       const patientIndex = assignPatientJson.findIndex((i) => i?.patientData?.id === payload?.pId);
 
@@ -130,6 +137,7 @@ const ApptClassSlice = createSlice({
       state.classApptFormData = payload;
     },
     handleSubSpList: (state, { payload }) => {
+      console.log('payload:::', payload);
       if (payload) {
         state.apptClassSubSpList = payload;
         state.apptClassDoctorList = payload[0]?.doctorInfo;
@@ -227,6 +235,7 @@ const ApptClassSlice = createSlice({
             time: t1Time?.slice(0, 5),
             status: false,
           };
+          
           if (payload?.doctor?.roster?.available_status) {
             payload?.doctor?.break_time?.map((breakTime) => {
               if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
@@ -282,39 +291,30 @@ const ApptClassSlice = createSlice({
     ['apptClass/ViewApptClass/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptSingleObj = data?.data;
-        var mainPatientArr = [];
-        var mainServiceArr = data?.data?.services;
-        var gArr = [];
-        var iArr = [];
+        const mainPatientArr = [];
+        const globalServices = data?.data?.services.filter((item) => item.service_type === 'Global') || [];
 
-        data?.data?.patients?.map((pItem) => {
-          mainPatientArr.push({
+        data?.data?.patients?.forEach((pItem) => {
+          const patientData = {
             patientData: pItem,
             serviceData: [],
+          };
+          mainPatientArr.push(patientData);
+
+          data?.data?.services?.forEach((item) => {
+            const pArr = item?.patient_id?.split(',');
+
+            if (pArr.includes(pItem.id.toString()) && item.service_type !== 'Global') {
+              patientData.serviceData.push(item);
+            }
           });
         });
 
-        data?.data?.services?.forEach((item) => {
-          if (item?.service_type === 'Global') {
-            gArr.push(item);
-          } else {
-            var pArr = item?.patient_id?.split(',');
-            mainPatientArr?.map((pItem) => {
-              var findIndex = pArr?.findIndex((i) => i?.id === pItem?.id);
-              console.log(findIndex);
-              if (findIndex) {
-                state.assignPatientJson[findIndex].serviceData = [
-                  ...state.assignPatientJson[findIndex].serviceData,
-                  item,
-                ];
-              }
-            });
-          }
-        });
         state.assignPatientJson = mainPatientArr;
-        state.globalServiceList = gArr;
+        state.globalServiceList = globalServices;
       }
     },
+
     ['apptClass/DeleteApptClass/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
@@ -354,7 +354,8 @@ export const {
   handleSinglePatientObj,
   handleAddPatientServices,
   handleAddGlobalServices,
-  removeServicesFromUsers
+  removeServicesFromUsers,
+  resetServicesFlow,
 } = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;
