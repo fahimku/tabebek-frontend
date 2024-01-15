@@ -235,9 +235,57 @@ export const GetPrevTreatmentNote = createAsyncThunk('clinical/GetPrevTreatmentN
 
 // israil gulzar added
 
+export const GetAllPackages = createAsyncThunk('clinical/GetAllPackages', async (body) => {
+  let result = await apiInstance
+    .post(`branch-packages/${body?.buId}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const GetAllServices = createAsyncThunk('clinical/GetAllServices', async (body) => {
   let result = await apiInstance
     .post(`branch-services/${body?.buId}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const GetAssignedServices = createAsyncThunk('clinical/GetAssignedServices', async (body) => {
+  let result = await apiInstance
+    .post('practitioner-assign-services', body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const GetAssignedPackages = createAsyncThunk('clinical/GetAssignedPackages', async (body) => {
+  let result = await apiInstance
+    .post('practitioner-assign-packages', body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const GetServicesOfPackage = createAsyncThunk('clinical/GetServicesOfPackage', async (body) => {
+  let result = await apiInstance
+    .post('branch-package-services', body)
     .then((response) => {
       return response;
     })

@@ -91,6 +91,7 @@ const ClinicalSlice = createSlice({
     treatmentNotesList: [],
     singleNoteId: null,
     prevTreatmentNoteObj: null,
+    selectedServicesAndPackages: [],
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
@@ -266,10 +267,13 @@ const ClinicalSlice = createSlice({
       const arr = [...state.selectedServicesPackages];
 
       if (type === 'add') {
-        const index = arr.findIndex((item) => item?.id === selectedItem?.id);
+        const index = arr.findIndex((item) => item?.id?.toString() === selectedItem?.id?.toString());
         if (index === -1) {
           if (listType === 'Package') {
+            console.log('Package', state?.servicesPackagesList?.length);
             state?.servicesPackagesList?.map((packageItem) => {
+              console.log('packageItem', packageItem);
+
               const index1 = arr.findIndex((item) => item?.id === packageItem?.id);
               if (index1 === -1) {
                 arr.push(packageItem);
@@ -330,6 +334,13 @@ const ClinicalSlice = createSlice({
         const newArr = state.treatmentNotesList?.filter((item) => item?.id !== payload.id);
         state.treatmentNotesList = newArr;
       }
+    },
+    // israil gulzar added
+
+    addSelectedServicesAndPackages: (state, { payload }) => {
+      const arr = state.selectedServicesAndPackages;
+      arr.push(payload.item);
+      state.selectedServicesAndPackages = arr;
     },
   },
   extraReducers: {
@@ -522,6 +533,7 @@ export const {
   handleServicePackageList,
   handleTreatmentNote,
   handleTreatmentNoteList,
+  addSelectedServicesAndPackages
 } = ClinicalSlice.actions;
 
 export default ClinicalSlice.reducer;
