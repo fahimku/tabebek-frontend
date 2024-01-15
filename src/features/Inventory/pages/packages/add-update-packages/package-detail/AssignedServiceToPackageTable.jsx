@@ -41,17 +41,19 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
   };
 
   const handleQty = (item, index, newValue) => {
-    if (newValue % 1 === 0) {
+    const parsedValue = parseInt(newValue, 10);
+
+    if (parsedValue >= 1 && !isNaN(parsedValue)) {
       dispatch(
         handlePackageSingleServices({
           check: 'quantity',
-          newValue: newValue,
+          newValue: parsedValue,
           index,
           item,
         })
       );
     } else {
-      toast.warn('Quantity should be in number');
+      toast.warn('Quantity should be a valid number and at least 1.');
     }
   };
 

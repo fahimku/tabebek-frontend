@@ -232,3 +232,18 @@ export const GetPrevTreatmentNote = createAsyncThunk('clinical/GetPrevTreatmentN
 
   return result;
 });
+
+// israil gulzar added
+
+export const GetAllServices = createAsyncThunk('clinical/GetAllServices', async (body) => {
+  let result = await apiInstance
+    .post(`branch-services/${body?.buId}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

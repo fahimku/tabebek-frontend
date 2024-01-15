@@ -1,12 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
-import { Box, Grid } from '@mui/material';
+import { Box, Grid, IconButton } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import ActivePackagesTable from './ActivePackagesTable';
 import { GetPackages } from '../config/PackagesApi';
@@ -16,7 +18,7 @@ const ActivePackages = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { packagesList } = useSelector((state) => state.PackagesSlice);
-  const { control, watch, handleSubmit, setValue } = useForm({
+  const { control, watch, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
       search: '',
       classification_id: '',
@@ -27,6 +29,7 @@ const ActivePackages = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [serviceTypeList, setServiceTypeList] = useState([]);
@@ -109,7 +112,7 @@ const ActivePackages = () => {
     setRowsPerPage(newPerPage);
   }, []);
 
-  const filters = (
+  const filters = isShowFilter ? (
     <Grid
       container
       spacing={2}
@@ -174,11 +177,53 @@ const ActivePackages = () => {
         <MuiSubmitBtn text="Filter" marginLeft="0px" />
       </Grid>
     </Grid>
+  ) : (
+    ''
   );
 
   return (
     <>
       <Box sx={boxWrapper}>
+        <Box sx={{ display: 'flex', justifyContent: 'end', mb: isShowFilter ? 0 : 2 }}>
+          <IconButton
+            sx={{
+              mt: '0.5625rem',
+              p: '.45rem',
+              ml: '0.3125rem',
+              ':hover': {
+                backgroundColor: (t) => t.palette.primary.main,
+                color: (t) => t.palette.common.white,
+              },
+            }}
+            onClick={() => setIsShowFilter((o) => !o)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton
+            sx={{
+              mt: '0.5625rem',
+              p: '.45rem',
+              ml: '0.3125rem',
+              ':hover': {
+                backgroundColor: (t) => t.palette.primary.main,
+                color: (t) => t.palette.common.white,
+              },
+            }}
+            onClick={() => {
+              if (
+                watch('search') !== '' ||
+                watch('sub_classification_id') !== '' ||
+                watch('service_type') !== '' ||
+                watch('classification_id') !== ''
+              ) {
+                reset();
+                handleFilters();
+              }
+            }}
+          >
+            <FilterAltOffIcon />
+          </IconButton>
+        </Box>
         <ActivePackagesTable
           tableData={packagesList?.data}
           filters={filters}

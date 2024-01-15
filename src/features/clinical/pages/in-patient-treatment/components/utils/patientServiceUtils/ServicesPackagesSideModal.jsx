@@ -14,6 +14,7 @@ import { TabPanel, a11yProps } from 'src/components/ui/TabPanel';
 import { GetServicesPackages } from 'src/features/clinical/config/ClinicalApi';
 import { handleServicePackageList } from 'src/features/clinical/config/ClinicalSlice';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import AllService from './ServicesTables/AllService';
 
 const ServicesPackagesSideModal = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -66,39 +67,39 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
     );
   };
 
-  const renderServiceList = () => {
-    return (
-      <>
-        {servicesPackagesList?.total_rows !== 0 ? (
-          <Box marginTop={2}>
-            <MuiTable headlist={serviceTitles}>
-              {servicesPackagesList?.map((item) => (
-                <TableRow key={item?.id}>
-                  <TableCell>{item?.service_code}</TableCell>
-                  <TableCell>{item?.service_description_english}</TableCell>
-                  <TableCell>{item?.price}</TableCell>
-                  <TableCell>{item?.net_amount}</TableCell>
-                  <TableCell align="center">
-                    <AddBoxIcon sx={SvgIconStyle} onClick={() => handleAdd('Service', item)} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </MuiTable>
-            {/* <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={(newValue) => handlePage1(newValue)}
-              setRowsPerPage={(newValue) => handlerowsPerPage1(newValue)}
-              label={t("items_per_page")}
-              count={billServicePackagesList?.total_rows}
-            /> */}
-          </Box>
-        ) : (
-          <NoData value={t('services')} />
-        )}
-      </>
-    );
-  };
+  // const renderServiceList = () => {
+  //   return (
+  //     <>
+  //       {servicesPackagesList?.total_rows !== 0 ? (
+  //         <Box marginTop={2}>
+  //           <MuiTable headlist={serviceTitles}>
+  //             {servicesPackagesList?.map((item) => (
+  //               <TableRow key={item?.id}>
+  //                 <TableCell>{item?.service_code}</TableCell>
+  //                 <TableCell>{item?.service_description_english}</TableCell>
+  //                 <TableCell>{item?.price}</TableCell>
+  //                 <TableCell>{item?.net_amount}</TableCell>
+  //                 <TableCell align="center">
+  //                   <AddBoxIcon sx={SvgIconStyle} onClick={() => handleAdd('Service', item)} />
+  //                 </TableCell>
+  //               </TableRow>
+  //             ))}
+  //           </MuiTable>
+  //           {/* <MuiPagination
+  //             page={page1}
+  //             rowsPerPage={rowsPerPage1}
+  //             setPage={(newValue) => handlePage1(newValue)}
+  //             setRowsPerPage={(newValue) => handlerowsPerPage1(newValue)}
+  //             label={t("items_per_page")}
+  //             count={billServicePackagesList?.total_rows}
+  //           /> */}
+  //         </Box>
+  //       ) : (
+  //         <NoData value={t('services')} />
+  //       )}
+  //     </>
+  //   );
+  // };
   const renderPackageList = () => {
     return (
       <>
@@ -167,6 +168,8 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
       <MuiSideModal open={open} close={() => setOpen(false)} title="services & packages">
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">
+            {/* <Tab label="Assigned services" {...a11yProps(2)} />
+            <Tab label="Assigned packages" {...a11yProps(3)} /> */}
             <Tab label="services" {...a11yProps(0)} />
             <Tab label="packages" {...a11yProps(1)} />
           </Tabs>
@@ -222,7 +225,7 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
           </Grid>
         </Grid>
         <TabPanel value={tabvalue} index={0}>
-          {renderServiceList()}
+          <AllService />
         </TabPanel>
         <TabPanel value={tabvalue} index={1}>
           {renderPackageList()}
