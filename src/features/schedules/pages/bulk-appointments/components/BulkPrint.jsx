@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
+import { fNumber } from 'src/utils/formatNumber';
 // utils
 
 const styles = StyleSheet.create({
@@ -279,6 +280,83 @@ export default function BulkPrint({ bulkData }) {
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>Business Unit:</Text>
               <Text style={styles.subTitle}>{`${bulkData?.parent_appointment_information?.name || '-'}`}</Text>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.table}>
+          <View style={styles.tableHeader}>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Code</Text>
+                <Text style={styles.titleArabic1}>الكود</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Desc.</Text>
+                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+              </View>
+              <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Qty</Text>
+                <Text style={styles.titleArabic1}> العدد</Text>
+              </View>
+              <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>price</Text>
+                <Text style={styles.titleArabic1}> السعر الواحده</Text>
+              </View>
+              <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Gross</Text>
+                <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+              </View>
+
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Dis.(Amt)</Text>
+                <Text style={styles.titleArabic1}> الخصم</Text>
+              </View>
+              <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>VAT(%)</Text>
+                <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>VAT(Amt)</Text>
+                <Text style={styles.titleArabic1}> ض ق م</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Net(Amt)</Text>
+                <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
+              </View>
+            </View>
+          </View>
+
+          <View style={styles.tableBody}>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{bulkData?.service_information?.code}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{bulkData?.service_information?.english_description}</Text> -
+                <Text style={styles.titleArabic1}> {bulkData?.service_information?.arabic_description}</Text>
+              </View>
+              <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{bulkData?.service_information?.quantity}</Text>
+              </View>
+              <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.unit_price)}</Text>
+              </View>
+              <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.gross_amt)}</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.discount_amount)}</Text>
+              </View>
+              <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.vat)}</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.vat_amount)}</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(bulkData?.service_information?.net_amount)}</Text>
+              </View>
             </View>
           </View>
         </View>

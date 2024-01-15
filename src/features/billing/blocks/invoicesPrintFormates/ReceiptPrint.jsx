@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { currencyFormate, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
+import { fNumber } from 'src/utils/formatNumber';
 // utils
 
 const styles = StyleSheet.create({
@@ -208,14 +209,14 @@ export default function ReceiptPrint({ invoice }) {
                 <Text style={styles.titleArabic1}>{item?.invoice_information?.name}</Text>
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{item?.cash_invoice_information?.net_amount}</Text>
+                <Text style={styles.titleArabic1}>{fNumber(item?.cash_invoice_information?.net_amount)}</Text>
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{item?.cash_invoice_information?.pending_amount}</Text>
+                <Text style={styles.titleArabic1}>{fNumber(item?.cash_invoice_information?.pending_amount)}</Text>
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>
-                  {getFixedAmount(item?.cash_invoice_information?.credit_applied + item?.paid_amount)}
+                  {fNumber(item?.cash_invoice_information?.credit_applied + item?.paid_amount)}
                 </Text>
               </View>
             </View>
@@ -267,7 +268,7 @@ export default function ReceiptPrint({ invoice }) {
                 <Text style={styles.titleArabic1}>{ServicePackageDesc}</Text>
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{ServicePackageNet}</Text>
+                <Text style={styles.titleArabic1}>{fNumber(ServicePackageNet)}</Text>
               </View>
             </View>
           );
