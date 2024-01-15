@@ -127,16 +127,18 @@ const CashInvoiceAdvancePayment = ({ viewOnly, handleCIAdvnaceAmt, loading, pId 
         </AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <MuiSubmitBtn
-                text="Get Advance Amounts"
-                type="button"
-                width="12rem"
-                height="2.3rem"
-                marginLeft="0px"
-                onClick={() => handleCIAdvnaceAmt(pId)}
-              />
-            </Grid>
+            {!viewOnly && (
+              <Grid item xs={12}>
+                <MuiSubmitBtn
+                  text="Get Advance Amounts"
+                  type="button"
+                  width="12rem"
+                  height="2.3rem"
+                  marginLeft="0px"
+                  onClick={() => handleCIAdvnaceAmt(pId)}
+                />
+              </Grid>
+            )}
             <Grid item xs={12}>
               <InvAdvancePaymentTable tableData={ciAdvancePaymentsList} loading={loading} viewOnly={viewOnly} />
             </Grid>

@@ -8,6 +8,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 import PatientInfo from './components/PatientInfo';
 import { SingleAptClinicView } from './config/ClinicalApi';
 import { useDispatch, useSelector } from 'react-redux';
+import ClinicalCurrentItemsTable from './pages/current-Items/clinical-current-items-table';
 
 const PatientInformation = React.memo(PatientInfo);
 
@@ -21,7 +22,7 @@ const ClinicalDashboard = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_medical_history_module, clinical_medical_records_module } = roleHasPermissionList;
 
-  const [value, setValue] = useState(1);
+  const [value, setValue] = useState(2);
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -41,6 +42,7 @@ const ClinicalDashboard = () => {
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
           {clinical_medical_records_module?.view && <Tab label="Clinical Notes" value={1} />}
           {clinical_medical_history_module?.view && <Tab label="medical records" value={0} />}
+          {clinical_medical_history_module?.view && <Tab label="Current Services" value={2} />}
         </Tabs>
       </Box>
       {clinical_medical_records_module?.view && (
@@ -51,6 +53,11 @@ const ClinicalDashboard = () => {
       {clinical_medical_history_module?.view && (
         <TabPanel value={value} index={0}>
           <MedicalRecords />
+        </TabPanel>
+      )}
+      {clinical_medical_history_module?.view && (
+        <TabPanel value={value} index={2}>
+          <ClinicalCurrentItemsTable />
         </TabPanel>
       )}
     </>
