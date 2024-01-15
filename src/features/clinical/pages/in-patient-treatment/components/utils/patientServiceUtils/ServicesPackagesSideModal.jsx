@@ -14,7 +14,10 @@ import { TabPanel, a11yProps } from 'src/components/ui/TabPanel';
 import { GetServicesPackages } from 'src/features/clinical/config/ClinicalApi';
 import { handleServicePackageList } from 'src/features/clinical/config/ClinicalSlice';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import AllService from './ServicesTables/AllService';
+import InvestigationAllService from './InvestigationItemsTables/InvestigationAllService';
+import InvestigationAllPackages from './InvestigationItemsTables/InvestigationAllPackages';
+import InvestigationAssignedServices from './InvestigationItemsTables/InvestigationAssignedServices';
+import InvestigationAssignedPackages from './InvestigationItemsTables/InvestigationAssignedPackages';
 
 const ServicesPackagesSideModal = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -168,13 +171,13 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
       <MuiSideModal open={open} close={() => setOpen(false)} title="services & packages">
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">
-            {/* <Tab label="Assigned services" {...a11yProps(2)} />
-            <Tab label="Assigned packages" {...a11yProps(3)} /> */}
-            <Tab label="services" {...a11yProps(0)} />
-            <Tab label="packages" {...a11yProps(1)} />
+            <Tab label="Assigned services" {...a11yProps(0)} />
+            <Tab label="Assigned packages" {...a11yProps(1)} />
+            <Tab label="services" {...a11yProps(2)} />
+            <Tab label="packages" {...a11yProps(3)} />
           </Tabs>
         </Box>
-        <Grid
+        {/* <Grid
           container
           spacing={2}
           marginTop
@@ -223,12 +226,19 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
           <Grid item xs={12} md={3}>
             <MuiSubmitBtn text={t('filters')} />
           </Grid>
-        </Grid>
+        </Grid> */}
         <TabPanel value={tabvalue} index={0}>
-          <AllService />
+          <InvestigationAssignedServices {...{ setIsDraft }} />
         </TabPanel>
         <TabPanel value={tabvalue} index={1}>
-          {renderPackageList()}
+          <InvestigationAssignedPackages {...{ setIsDraft }} />
+        </TabPanel>
+        <TabPanel value={tabvalue} index={2}>
+          <InvestigationAllService {...{ setIsDraft }} />
+        </TabPanel>
+        <TabPanel value={tabvalue} index={3}>
+          {/* {renderPackageList()} */}
+          <InvestigationAllPackages {...{ setIsDraft }} />
         </TabPanel>
       </MuiSideModal>
     </>

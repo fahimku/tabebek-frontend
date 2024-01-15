@@ -10,6 +10,7 @@ import { TableTextField } from 'src/features/Inventory/styles';
 import { GetServicesClinicNotes } from 'src/features/clinical/config/ClinicalApi';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { handleClinicalReset, handleServicePackageList } from 'src/features/clinical/config/ClinicalSlice';
+import InvestigationNewServicesPackages from './InvestigationServicesAndPackagesTables/InvestigationNewServicesPackages';
 
 const SelectedPatientService = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -67,6 +68,7 @@ const SelectedPatientService = ({ setIsDraft }) => {
 
   return (
     <Box mt={3}>
+      <InvestigationNewServicesPackages />
       {loading ? (
         tableSkeleton
       ) : selectedServicesPackages?.length !== 0 ? (
