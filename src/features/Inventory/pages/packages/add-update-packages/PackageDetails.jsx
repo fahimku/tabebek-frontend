@@ -100,8 +100,8 @@ const PackageDetails = () => {
       dispatch(BUServiceClassification());
       dispatch(RandomGeneratedCode('cashPackage'))
         .unwrap()
-        .then(({ data: { data } }) => {
-          setValue('package_code', data?.code);
+        .then((data) => {
+          setValue('package_code', data?.data?.data?.code);
         });
     }
   }, []);
@@ -334,6 +334,7 @@ const PackageDetails = () => {
           <Grid item xs={12} md={3}>
             <MuiDatePicker
               name="start_date"
+              ispast={true}
               label={t('Start Date')}
               isRequired={true}
               maxDate={watch('end_date')}
@@ -346,6 +347,7 @@ const PackageDetails = () => {
           <Grid item xs={12} md={3}>
             <MuiDatePicker
               name="end_date"
+              ispast={true}
               label={t('End Date')}
               isRequired={true}
               minDate={watch('start_date')}

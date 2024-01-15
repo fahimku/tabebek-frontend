@@ -43,11 +43,11 @@ const PackagesMain = () => {
 
   const tabs = [
     {
-      Tab: <Tab label={`${t('Active')} (${packagesList?.total_active_service || 0})`} value={0} />,
+      Tab: <Tab label={`${t('Active')} (${packagesList?.active_package || 0})`} value={0} />,
       TabPanel: <ActivePackages />,
     },
     {
-      Tab: <Tab label={`${t('Archived')} (${packagesList?.total_archived_service || 0})`} value={1} />,
+      Tab: <Tab label={`${t('Archived')} (${packagesList?.archived_package || 0})`} value={1} />,
       TabPanel: <ArchivedPackages />,
     },
   ];

@@ -23,9 +23,14 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
       'ServicesArchiveTableColumns',
       JSON.stringify({
         price: false,
+        nphiesCode: false,
+        serviceCode: false,
         classification: false,
         serviceType: false,
         serviceDescription: false,
+        subClassificationInformation: false,
+        discount: false,
+        discountAmount: false,
       })
     );
   }
@@ -45,18 +50,19 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
     {
       name: 'Service Code',
       sortable: false,
-      omit: false,
+      omit: isShowColumn('serviceCode'),
       selector: (row) => row?.code || '',
     },
     {
       name: 'Nphies Code',
       sortable: false,
-      omit: false,
+      omit: isShowColumn('nphiesCode'),
       selector: (row) => row?.nphies_code || '',
     },
     {
       name: 'Service Description',
       sortable: false,
+      width: '12.5rem',
       omit: isShowColumn('serviceDescription'),
       selector: (row) => row?.english_description || '',
     },
@@ -73,10 +79,28 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
       selector: (row) => row?.classification_information?.name || '',
     },
     {
+      name: 'Sub Classification Information',
+      sortable: false,
+      omit: isShowColumn('subClassificationInformation'),
+      selector: (row) => row?.sub_classification_information?.name || '',
+    },
+    {
       name: 'Price',
       sortable: false,
       omit: isShowColumn('price'),
       selector: (row) => row?.price || '',
+    },
+    {
+      name: 'discount',
+      sortable: false,
+      omit: isShowColumn('discount'),
+      selector: (row) => row?.discount || '0',
+    },
+    {
+      name: 'Discount Amount',
+      sortable: false,
+      omit: isShowColumn('discountAmount'),
+      selector: (row) => row?.discount_amount || '0',
     },
     {
       name: (
@@ -157,12 +181,35 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Service Code</Typography>
+          <Checkbox
+            size="small"
+            checked={!isShowColumn('serviceCode')}
+            disabled
+            onChange={() => {
+              hideShowTableColumns('serviceCode');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Nphies Code</Typography>
+          <Checkbox
+            checked={!isShowColumn('nphiesCode')}
+            size="small"
+            disabled
+            onChange={() => {
+              hideShowTableColumns('nphiesCode');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Service Description</Typography>
           <Checkbox
             checked={!isShowColumn('serviceDescription')}
             onChange={() => {
               hideShowTableColumns('serviceDescription');
             }}
+            size="small"
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
@@ -172,6 +219,7 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
             onChange={() => {
               hideShowTableColumns('serviceType');
             }}
+            size="small"
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
@@ -181,6 +229,17 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
             onChange={() => {
               hideShowTableColumns('classification');
             }}
+            size="small"
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Sub Classification Information</Typography>
+          <Checkbox
+            checked={!isShowColumn('subClassificationInformation')}
+            onChange={() => {
+              hideShowTableColumns('subClassificationInformation');
+            }}
+            size="small"
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
@@ -189,6 +248,27 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
             checked={!isShowColumn('price')}
             onChange={() => {
               hideShowTableColumns('price');
+            }}
+            size="small"
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>discount</Typography>
+          <Checkbox
+            size="small"
+            checked={!isShowColumn('discount')}
+            onChange={() => {
+              hideShowTableColumns('discount');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Discount Amount</Typography>
+          <Checkbox
+            size="small"
+            checked={!isShowColumn('discountAmount')}
+            onChange={() => {
+              hideShowTableColumns('discountAmount');
             }}
           />
         </Box>

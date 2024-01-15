@@ -1,4 +1,5 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   LinearIndeterminate,
   customStyles,
@@ -7,14 +8,24 @@ import ActiveTableAction from './ActiveTableAction';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { getDateFormate } from 'src/constants/helper';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { IconButton } from '@mui/material';
+import SettingsIcon from '@mui/icons-material/Settings';
+import i18next from 'i18next';
 
 const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
   const tableColums = [
     {
       name: 'Package Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.code || '',
+      selector: (row) => (
+        <Link className={'styledLink'} to={`/services/packages/update/${row?.id}`}>
+          {row?.code}
+        </Link>
+      ),
     },
     {
       name: 'Other Code',
@@ -24,9 +35,10 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
     },
     {
       name: 'Description',
+      width: '14.0625rem',
       sortable: false,
       omit: false,
-      selector: (row) => row?.english_description || '',
+      selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
       name: 'Start Date',
@@ -53,12 +65,28 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
       selector: (row) => row?.price || '',
     },
     {
-      name: 'Action',
+      name: (
+        <IconButton
+          onClick={() => {
+            setOpen(!open);
+          }}
+        >
+          <SettingsIcon />
+        </IconButton>
+      ),
       cell: (row, index) => <ActiveTableAction index={index} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },
   ];
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
 
   const handleRowSelected = useCallback((state) => {
     // dispatch(
@@ -78,7 +106,7 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationServer
@@ -100,6 +128,14 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
         // selectableRowsNoSelectAll={true}
         // selectableRowSelected={isSelectedRows}
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['Package Code', 'Other Code']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

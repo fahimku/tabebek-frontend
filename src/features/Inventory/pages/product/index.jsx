@@ -17,12 +17,11 @@ import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { editSingleCategory } from './configs/ProductCategorySlice';
 import {
   getInventoryParentCategories,
   unitTypesList,
@@ -30,7 +29,6 @@ import {
   getInventoryProductList,
 } from './configs/ProductCategoryApi';
 import GoBack from 'src/components/ui/GoBack';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SearchBar from '../../../../components/ui/SearchBar';
 import i18n from 'src/i18n/i18n';
 import ActiveTable from './Components/Tables/ActiveTable';

@@ -12,6 +12,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { DeleteMultipleService } from '../config/ServicesApi';
 import ActiveTableAction from './ActiveTableAction';
 import { Link, useNavigate } from 'react-router-dom';
+import i18next from 'i18next';
 
 const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
   const navigate = useNavigate();
@@ -30,9 +31,14 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       'ServicesActiveTableColumns',
       JSON.stringify({
         price: false,
+        nphiesCode: false,
+        serviceCode: false,
         classification: false,
         serviceType: false,
         serviceDescription: false,
+        subClassificationInformation: false,
+        discount: false,
+        discountAmount: false,
       })
     );
   }
@@ -53,7 +59,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
     {
       name: 'Service Code',
       sortable: false,
-      omit: false,
+      omit: isShowColumn('serviceCode'),
       selector: (row) => (
         <Link className="styledLink" to={`/services/update/${row?.id}`}>
           {row?.code}
@@ -62,15 +68,16 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
     },
     {
       name: 'Nphies Code',
+      omit: isShowColumn('nphiesCode'),
       sortable: false,
-      omit: false,
       selector: (row) => row?.nphies_code || '',
     },
     {
       name: 'Service Description',
       sortable: false,
       omit: isShowColumn('serviceDescription'),
-      selector: (row) => row?.english_description || '',
+      width: '12.5rem',
+      selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
       name: 'Service Type',
@@ -85,10 +92,28 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
       selector: (row) => row?.classification_information?.name || '',
     },
     {
+      name: 'Sub Classification Information',
+      sortable: false,
+      omit: isShowColumn('subClassificationInformation'),
+      selector: (row) => row?.sub_classification_information?.name || '',
+    },
+    {
       name: 'Price',
       sortable: false,
       omit: isShowColumn('price'),
       selector: (row) => row?.price || '',
+    },
+    {
+      name: 'discount',
+      sortable: false,
+      omit: isShowColumn('discount'),
+      selector: (row) => row?.discount || '0',
+    },
+    {
+      name: 'Discount Amount',
+      sortable: false,
+      omit: isShowColumn('discountAmount'),
+      selector: (row) => row?.discount_amount || '0',
     },
     {
       name: (
@@ -166,12 +191,35 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Service Code</Typography>
+          <Checkbox
+            size="small"
+            disabled
+            checked={!isShowColumn('serviceCode')}
+            onChange={() => {
+              hideShowTableColumns('serviceCode');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Nphies Code</Typography>
+          <Checkbox
+            disabled
+            checked={!isShowColumn('nphiesCode')}
+            size="small"
+            onChange={() => {
+              hideShowTableColumns('nphiesCode');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Service Description</Typography>
           <Checkbox
             checked={!isShowColumn('serviceDescription')}
             onChange={() => {
               hideShowTableColumns('serviceDescription');
             }}
+            size="small"
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
@@ -181,6 +229,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
             onChange={() => {
               hideShowTableColumns('serviceType');
             }}
+            size="small"
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
@@ -190,6 +239,17 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
             onChange={() => {
               hideShowTableColumns('classification');
             }}
+            size="small"
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Sub Classification Information</Typography>
+          <Checkbox
+            checked={!isShowColumn('subClassificationInformation')}
+            onChange={() => {
+              hideShowTableColumns('subClassificationInformation');
+            }}
+            size="small"
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
@@ -198,6 +258,27 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
             checked={!isShowColumn('price')}
             onChange={() => {
               hideShowTableColumns('price');
+            }}
+            size="small"
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>discount</Typography>
+          <Checkbox
+            size="small"
+            checked={!isShowColumn('discount')}
+            onChange={() => {
+              hideShowTableColumns('discount');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Discount Amount</Typography>
+          <Checkbox
+            size="small"
+            checked={!isShowColumn('discountAmount')}
+            onChange={() => {
+              hideShowTableColumns('discountAmount');
             }}
           />
         </Box>
