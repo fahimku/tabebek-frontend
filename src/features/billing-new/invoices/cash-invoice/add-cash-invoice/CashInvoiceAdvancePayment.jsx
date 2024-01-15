@@ -1,14 +1,11 @@
-import React, { useState } from 'react';
+import React from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { AccordionDetails, AccordionSummary, Box, Grid } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
-import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
-import { GetCIAdvancePayments } from '../config/CashInvoiceApi';
 import { useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 
@@ -31,7 +28,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
       dispatch(
         handleCIAdvance({
           check: 'allowAmt',
-          newValue: row?.unallocated_amount,
+          newValue: advanceAmt,
           index,
         })
       );
@@ -119,25 +116,9 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   );
 };
 
-const CashInvoiceAdvancePayment = ({ viewOnly, pId }) => {
-  const dispatch = useDispatch();
-  const { id } = useParams();
+const CashInvoiceAdvancePayment = ({ viewOnly, handleCIAdvnaceAmt, loading, pId }) => {
   const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
 
-  const [loading, setLoading] = useState(false);
-
-  const handleCIAdvnaceAmt = () => {
-    const body = {
-      patient_id: pId,
-      invoice_id: id,
-    };
-    setLoading(true);
-    dispatch(GetCIAdvancePayments(body))
-      .unwrap()
-      .then(({ data }) => {
-        setLoading(false);
-      });
-  };
   return (
     <>
       <AccordionStyle>
@@ -153,7 +134,7 @@ const CashInvoiceAdvancePayment = ({ viewOnly, pId }) => {
                 width="12rem"
                 height="2.3rem"
                 marginLeft="0px"
-                onClick={() => handleCIAdvnaceAmt()}
+                onClick={() => handleCIAdvnaceAmt(pId)}
               />
             </Grid>
             <Grid item xs={12}>

@@ -15,6 +15,7 @@ import {
   AppearDraftInv,
   ApproveDraftCashInvoice,
   CreateCashInvoice,
+  GetCIAdvancePayments,
   GetServiceOrderInvData,
   UpdateDraftCashInvoice,
 } from '../config/CashInvoiceApi';
@@ -83,6 +84,20 @@ const CashInvoiceDetails = () => {
   const [servicePkgMainArr, setServicePkgMainArr] = useState([]);
   const [totalObj, setTotalObj] = useState(null);
   const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  const handleCIAdvnaceAmt = (pId) => {
+    const body = {
+      patient_id: pId,
+      invoice_id: id,
+    };
+    setLoading(true);
+    dispatch(GetCIAdvancePayments(body))
+      .unwrap()
+      .then(({ data }) => {
+        setLoading(false);
+      });
+  };
 
   const calcFunc = useCallback(
     (arr) => {
@@ -157,7 +172,8 @@ const CashInvoiceDetails = () => {
               newObj?.patient_information?.first_name || ''
             } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
             setValue('customer_id', newObj?.cash_customer?.name);
-            setValue('invoice_date', newObj?.create_date ? getDateFormate(new Date(newObj?.create_date)) : '');
+            setValue('invoice_date', newObj?.invoice_date || getToday());
+            setValue('invoice_time', newObj?.invoice_time || currentTime());
             setValue('patient_id', pName);
             setValue('patient_gender', newObj?.patient_information?.gender);
             setValue('patient_country', newObj?.patient_information?.name);
@@ -165,6 +181,8 @@ const CashInvoiceDetails = () => {
             setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
             setValue('staff_id', newObj?.staff_information?.name);
             setValue('business_unit_id', newObj?.business_unit_information?.name);
+            setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied);
+            setValue('payment_transaction_id', newObj?.cash_invoice_information?.payment_transaction_id);
 
             dispatch(BranchPaymentModes(newObj?.business_unit_id))
               .unwrap()
@@ -190,6 +208,8 @@ const CashInvoiceDetails = () => {
                 },
               })
             );
+            // for loading advance payments
+            handleCIAdvnaceAmt(newObj?.patient_id);
           }
         });
     }
@@ -224,7 +244,9 @@ const CashInvoiceDetails = () => {
     var pendingAmt = netAmt - totalReceived;
 
     if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
-    else if (!watch('payment_mode_id')?.id && totalReceived > 0) toast.warn('please Select Payment Method');
+    else if (!watch('payment_mode_id')?.id && receiptAmt > 0) toast.warn('please Select Payment Method');
+    else if (watch('payment_mode_id')?.type !== 'Cash' && !watch('payment_transaction_id'))
+      toast.warn('please Fill Reference Number');
     else {
       var usedAdvance = [];
       var soArr = [];
@@ -349,8 +371,8 @@ const CashInvoiceDetails = () => {
           sub_specialty_id: singleObjData?.sub_specialty_id || '',
           patient_type: 'Cash',
           patient_mrn: singleObjData?.patient_information?.patient_mrn || '',
-          invoice_date: '10-01-2023',
-          invoice_time: '11:05 AM',
+          invoice_date: getDateFormate(watch('invoice_date')),
+          invoice_time: watch('invoice_time'),
           service_order_services: soArr,
           invoice_service: invServiceArr,
           billing: [],
@@ -377,7 +399,7 @@ const CashInvoiceDetails = () => {
             split_payment_method_one_amount: '',
             split_payment_method_two_amount: '',
           },
-          comment: '',
+          comment: watch('comment'),
           activity_log: '',
           status: type,
           advance_amount: usedAdvance,
@@ -442,7 +464,13 @@ const CashInvoiceDetails = () => {
           <CashInvoiceAccountDimentions viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12}>
-          <CashInvoiceAdvancePayment setValue={setValue} viewOnly={viewOnly} pId={singleObjData?.patient_id} />
+          <CashInvoiceAdvancePayment
+            setValue={setValue}
+            viewOnly={viewOnly}
+            handleCIAdvnaceAmt={handleCIAdvnaceAmt}
+            loading={loading}
+            pId={singleObjData?.patient_id}
+          />
         </Grid>
         <Grid item xs={12}>
           <AddCashInvoiceAssignedItemTable

@@ -130,15 +130,19 @@ const AllPackages = ({ isAdded }) => {
           ?.toLowerCase()
           .includes(data?.search?.toString()?.toLowerCase());
 
-        var isClasseff = item?.classification_id
-          ?.toString()
-          ?.toLowerCase()
-          .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase());
+        var isClasseff = data?.classification_id?.classification_id
+          ? item?.classification_id
+              ?.toString()
+              ?.toLowerCase()
+              .includes(data?.classification_id?.classification_id?.toString()?.toLowerCase())
+          : true;
 
-        var isSubClasseff = item?.sub_classification_id
-          ?.toString()
-          ?.toLowerCase()
-          .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase());
+        var isSubClasseff = data?.sub_classification_id?.id
+          ? item?.sub_classification_id
+              ?.toString()
+              ?.toLowerCase()
+              .includes(data?.sub_classification_id?.id?.toString()?.toLowerCase())
+          : true;
 
         if ((isSearchCode || isSearchDesc) && isClasseff && isSubClasseff) {
           return item;

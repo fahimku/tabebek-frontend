@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
+import { fNumber } from 'src/utils/formatNumber';
 // utils
 
 const styles = StyleSheet.create({
@@ -168,7 +169,7 @@ export default function CashPrint({ invoice }) {
   const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
 
   return (
-    <Document> 
+    <Document>
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
@@ -306,62 +307,62 @@ export default function CashPrint({ invoice }) {
             {invoice?.services?.map((item) => (
               <View style={styles.tableRow} key={item.id}>
                 <View style={[styles.tableCell_3, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.service_code}</Text>
+                  <Text style={styles.titleArabic1}>{item?.code}</Text>
                 </View>
                 <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.service_description_english}</Text>
+                  <Text style={styles.titleArabic1}>{item?.english_description}</Text>
                 </View>
                 <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{item?.quantity}</Text>
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.unit_price}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.gross_amt}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.discount_amount}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
                 </View>
                 <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.vat}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.vat_amount}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.net_amount}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
                 </View>
               </View>
             ))}
             {invoice?.packages?.map((item) => (
               <View style={styles.tableRow} key={item.id}>
                 <View style={[styles.tableCell_6, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item?.package_code}</Text>
+                  <Text style={styles.subtitle2}>{item?.code}</Text>
                 </View>
                 <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.package_description_english}</Text>
+                  <Text style={styles.titleArabic1}>{item?.english_description}</Text>
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{item?.quantity}</Text>
                 </View>
                 <View style={[styles.tableCell_4, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.unit_price}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.gross_amt}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.discount_amount}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.vat}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.vat_amount}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
                 </View>
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{item?.net_amount}</Text>
+                  <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
                 </View>
               </View>
             ))}

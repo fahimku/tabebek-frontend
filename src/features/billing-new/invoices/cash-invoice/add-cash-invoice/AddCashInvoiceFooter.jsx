@@ -19,10 +19,10 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
 
   useEffect(() => {
     if (ciAdvancePaymentsList?.length > 0) {
-      var newAdvance = 0;
-      ciAdvancePaymentsList?.map((item) => {
-        newAdvance += parseFloat(item?.allocate_amount);
-      });
+      const newAdvance = ciAdvancePaymentsList.reduce(
+        (accumulator, item) => accumulator + parseFloat(item?.allocate_amount),
+        0
+      );
       setValue('advance_amount', fNumber(newAdvance));
     }
   }, [ciAdvancePaymentsList]);
@@ -82,7 +82,6 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
               <MuiTextField
                 name="advance_amount"
                 label=""
-                type="number"
                 disabled={true}
                 control={control}
                 rules={{
@@ -118,15 +117,9 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 getOptionLabel={(option) => option?.mode || ''}
                 changehandler={(newValue) => {
-                  // setValue('account_paid_to', {
-                  //   id: newValue?.id,
-                  //   account_type_id: '',
-                  //   account_code: newValue?.account_code,
-                  //   english_name: newValue?.english_name,
-                  //   arabic_name: '',
-                  //   enable_status: false,
-                  //   account_category_information: null,
-                  // });
+                  if (newValue?.mode === 'Cash') {
+                    setValue('payment_transaction_id', '');
+                  }
                   dispatch(handleCashInvoiceStatus(true));
                 }}
                 onOpen={() => handleModeOpen()}

@@ -66,7 +66,7 @@ const UserRoleServicesSideModal = () => {
       })
     );
     setValue('search', '');
-    console.log(userClassificationList);
+    // console.log(userClassificationList);
     var arr1 = userClassificationList?.map((item) => item?.parent_classifiction_id) || [];
     var arr2 = userSubClassificationList?.map((item) => item?.id) || [];
 
@@ -212,7 +212,7 @@ const UserRoleServicesSideModal = () => {
           getOptionLabel={(option) => option?.name || userSubClassificationList[0]?.name}
           value={selectedUserSubClassification || [userSubClassificationList[0]]}
           onChange={(_, newValue) => {
-            console.log('newValue', newValue);
+            // console.log('newValue', newValue);
             dispatch(
               handleClinicalRole({
                 check: 'usersubclassification',
@@ -299,7 +299,7 @@ const UserRoleServicesSideModal = () => {
     setFilteredData(classificationServicesList);
   }, [open]);
 
-  console.log('classificationServicesList', classificationServicesList);
+  // console.log('classificationServicesList', classificationServicesList);
 
   const handleSearch = useCallback(
     (newValue = watch('search')) => {
@@ -344,8 +344,8 @@ const UserRoleServicesSideModal = () => {
         />
       </Box>
       <MuiSideModal open={open} close={() => setOpen(false)} title="services">
+        {filters}
         <Box marginTop={1} marginBottom={1}>
-          {filters}
           <DataTable
             title={' '}
             columns={tableColums}

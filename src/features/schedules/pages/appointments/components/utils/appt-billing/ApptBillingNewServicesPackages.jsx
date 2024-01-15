@@ -199,8 +199,6 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     [singlePackageServicesList]
   );
 
-  console.log(singlePackageServicesList)
-
   return (
     <>
       <Box sx={tableInputStyle}>

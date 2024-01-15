@@ -224,7 +224,7 @@ export const SingleInvoiceView = createAsyncThunk('billing/SingleInvoiceView', a
 });
 
 export const DraftPDF = createAsyncThunk('billing/DraftPDF', async (id) => {
-  let result = await AsyncInstance.get(`appear-invoice/${id}`)
+  let result = await AsyncInstance.get(`appear-cash-invoice/${id}`)
     .then((response) => {
       return response;
     })
