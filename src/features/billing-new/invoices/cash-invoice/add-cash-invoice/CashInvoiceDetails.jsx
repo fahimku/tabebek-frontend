@@ -17,6 +17,7 @@ import {
   CreateCashInvoice,
   GetCIAdvancePayments,
   GetServiceOrderInvData,
+  InvDeliveryNotesItems,
   UpdateDraftCashInvoice,
 } from '../config/CashInvoiceApi';
 import { cashItemsCalculation } from 'src/utils/billingCalculations';
@@ -28,7 +29,7 @@ import BillingServicesPackagesModal from 'src/features/schedules/pages/appointme
 import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import CashInvoicePatient from './CashInvoicePatient';
 import CashInvoiceCustomer from './CashInvoiceCustomer';
-import { handleCIAdvance, handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
+import { handleCIAdvance, handleCashInvoiceStatus, handleIsDeliveryNote } from '../config/CashInvoiceSlice';
 import CashInvoiceAdvancePayment from './CashInvoiceAdvancePayment';
 import { toast } from 'react-toastify';
 import { BranchPaymentModes } from 'src/features/billing-new/payments/config/BillsPaymentApi';
@@ -63,7 +64,7 @@ const CashInvoiceDetails = () => {
   });
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { cashInvoiceStatus, ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
+  const { cashInvoiceStatus, ciAdvancePaymentsList, isDeliveryNote } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const {
     draft_invoice,
@@ -79,12 +80,23 @@ const CashInvoiceDetails = () => {
     invoice_paid_credit_company,
   } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
+  console.log(logedInBUObj);
 
   const [singleObjData, setSingleObjData] = useState(null);
   const [servicePkgMainArr, setServicePkgMainArr] = useState([]);
   const [totalObj, setTotalObj] = useState(null);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const apiBody = {
+    appointment_id: state?.appointment_id || singleObjData?.appointment_information?.id,
+    business_unit_id: state?.business_unit_id || singleObjData?.business_unit_id,
+    bill_type: state?.bill_type || singleObjData?.invoice_type,
+    practitioner_id: state?.practitioner_id || singleObjData?.staff_id,
+    patient_id: state?.patient_id || singleObjData?.patient_id,
+    gender: state?.gender || singleObjData?.patient_information?.gender,
+    type: 'Appointment',
+  };
 
   const handleCIAdvnaceAmt = (pId) => {
     const body = {
@@ -120,16 +132,16 @@ const CashInvoiceDetails = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.appointment_id) {
-      const body = {
-        appointment_id: state?.appointment_id,
-        business_unit_id: state?.business_unit_id,
-        bill_type: state?.bill_type,
-        practitioner_id: state?.practitioner_id,
-        patient_id: state?.patient_id,
-        gender: state?.gender,
-        type: 'Appointment',
-      };
-      dispatch(GetServiceOrderInvData(body))
+      // const body = {
+      //   appointment_id: state?.appointment_id,
+      //   business_unit_id: state?.business_unit_id,
+      //   bill_type: state?.bill_type,
+      //   practitioner_id: state?.practitioner_id,
+      //   patient_id: state?.patient_id,
+      //   gender: state?.gender,
+      //   type: 'Appointment',
+      // };
+      dispatch(GetServiceOrderInvData(apiBody))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -245,7 +257,7 @@ const CashInvoiceDetails = () => {
 
     if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
     else if (!watch('payment_mode_id')?.id && receiptAmt > 0) toast.warn('please Select Payment Method');
-    else if (watch('payment_mode_id')?.type !== 'Cash' && !watch('payment_transaction_id'))
+    else if (watch('payment_mode_id')?.type !== 'Cash' && !watch('payment_transaction_id' && receiptAmt > 0))
       toast.warn('please Fill Reference Number');
     else {
       var usedAdvance = [];
@@ -365,7 +377,7 @@ const CashInvoiceDetails = () => {
       const body = {
         id,
         obj: {
-          appointment_id: singleObjData?.appointment_information?.id || '',
+          appointment_id: singleObjData?.id || '',
           patient_id: singleObjData?.patient_id || '',
           staff_id: singleObjData?.staff_id || '',
           sub_specialty_id: singleObjData?.sub_specialty_id || '',
@@ -403,6 +415,7 @@ const CashInvoiceDetails = () => {
           activity_log: '',
           status: type,
           advance_amount: usedAdvance,
+          allow_bulk: logedInBUObj?.setting?.allow_bulk,
         },
       };
       // console.log(body);
@@ -416,6 +429,7 @@ const CashInvoiceDetails = () => {
           });
       } else {
         if (type === 'Draft') {
+          body.obj.appointment_id = singleObjData?.appointment_information?.id;
           dispatch(UpdateDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {
@@ -451,6 +465,22 @@ const CashInvoiceDetails = () => {
     dispatch(handleCashInvoiceStatus(value));
   };
 
+  const handleImportDeliveryNote = () => {
+    dispatch(InvDeliveryNotesItems(apiBody))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          if (data?.data?.services?.length > 0) {
+            dispatch(handleIsDeliveryNote(true));
+            // table listing
+            dispatch(handleBillPackageService({ check: 'list', newList: data?.data?.services }));
+          } else {
+            toast.warn('There is no delivery note against this order.');
+          }
+        }
+      });
+  };
+
   return (
     <>
       <Grid container marginTop spacing={2}>
@@ -472,6 +502,18 @@ const CashInvoiceDetails = () => {
             pId={singleObjData?.patient_id}
           />
         </Grid>
+        {!viewOnly && (
+          <Grid item xs={12}>
+            <MuiSubmitBtn
+              text="Get from Delivery Notes"
+              variant="outlined"
+              type="button"
+              width="13rem"
+              height="2.3rem"
+              onClick={() => handleImportDeliveryNote()}
+            />
+          </Grid>
+        )}
         <Grid item xs={12}>
           <AddCashInvoiceAssignedItemTable
             tableData={servicePkgMainArr}
@@ -482,7 +524,7 @@ const CashInvoiceDetails = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          {!viewOnly && invoice_add_item?.add && (
+          {!viewOnly && !isDeliveryNote && invoice_add_item?.add && (
             <MuiSubmitBtn
               text="Add Item"
               variant="text"

@@ -23,6 +23,7 @@ import DropDown from 'src/components/ui/DropDown';
 import { AppointmentStatus } from '../schedules/pages/appointments/config/AppointmentApi';
 import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
+// import ClinicalListingTable from './clinical-listing-table';
 
 const checkAptColor = (status) => {
   switch (status) {
@@ -249,6 +250,9 @@ const ClinicalMain = () => {
             }}
           />
         </Grid>
+        {/* <Grid item xs={12}>
+          <ClinicalListingTable tableData ={aptClinicList?.data} />
+        </Grid> */}
         <Grid item xs={12} md={12}>
           {aptClinicList?.total_rows !== 0 ? (
             <>
@@ -328,7 +332,6 @@ const ClinicalMain = () => {
           )}
         </Grid>
       </Grid>
-      {/* {statusDropDown} */}
 
       <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
         {statusArr?.map((item) => (
@@ -369,145 +372,3 @@ const tableHead = [
   'Visit Type',
   // 'Action',
 ];
-
-// const statusList = ['Scheduled', 'Visited'];
-
-{
-  /* <Grid item xs={12} md={2}>
-          <MuiAutoComplete
-            name="staff_id"
-            label={t('Doctor')}
-            disableClearable={true}
-            list={BUStaffList}
-            getOptionLabel={(option) => option?.name || BUStaffList[0]?.name}
-            changehandler={(newValue) => handleDoctor(newValue)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid> */
-}
-{
-  /* <Grid item xs={12} md={2}>
-          <MuiAutoComplete
-            name="status"
-            label={t("status")}
-            list={statusList}
-            getOptionLabel={(option) => option || ""}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid> */
-}
-
-{
-  /* <Grid item xs={2}>
-          <PatientHistoryBox>
-            <Box className="head">{t("Alerts")}</Box>
-            <Box className="body">
-              <Box className="ListWrapper">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item) => (
-                  <Box className="addNew">
-                    <Typography>rizwan</Typography>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-          </PatientHistoryBox>
-          <PatientHistoryBox>
-            <Box className="head">{t("Menu")}</Box>
-            <Box className="body">
-              <Box className="ListWrapper">
-                {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((item) => (
-                  <Box className="addNew">
-                    <Typography>rizwan</Typography>
-                  </Box>
-                ))}
-              </Box>
-            </Box>
-          </PatientHistoryBox>
-        </Grid> */
-}
-{
-  /* <Tooltip
-                      placement="left"
-                      title={clinical_section_module?.view ? 'move to patient file' : "You don't have file permission"}
-                    >
-                      <span>
-                        {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${
-                          item?.patient_information?.family_name || ''
-                        } ` || '-'}
-                      </span>
-                    </Tooltip> */
-}
-{
-  /* <TableCell>{item?.visit_id}</TableCell> */
-}
-{
-  /* <TableCell>{item?.visit_time?.slice(10, 20)}</TableCell> */
-}
-{
-  /* <TableCell align="center">
-                      {clinical_section_module?.view && (
-                        <Link to={`patient-view/${item?.id}/${item?.patient_id}#vital-signs`}>view</Link>
-                      )}
-                    </TableCell> */
-}
-
-// const statusDropDown = (
-//   <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
-//     {statusArr?.map((item) => (
-//       <MenuItem
-//         sx={{
-//           fontSize: '14px !important',
-//           width: '6rem',
-//           color: selectedItem?.appointment_status === item?.name ? '#fff' : '#000',
-//           backgroundColor: selectedItem?.appointment_status === item?.name ? item?.bgColor : '',
-//           '&:hover': {
-//             backgroundColor: selectedItem?.appointment_status === item?.name ? item?.bgColor : '',
-//             color: selectedItem?.appointment_status === item?.name ? '#fff' : '#000',
-//           },
-//         }}
-//         onClick={() => handleStatus(item?.name)}
-//       >
-//         {item?.name}
-//       </MenuItem>
-//     ))}
-//   </DropDown>
-// );
-
-{
-  /* <MenuItem
-        sx={{
-          fontSize: '14px !important',
-          width: '6rem',
-          backgroundColor: selectedItem?.appointment_status === 'Scheduled' ? '#17a2b8' : '',
-          color: selectedItem?.appointment_status === 'Scheduled' ? '#fff' : '#000',
-          '&:hover': {
-            backgroundColor: selectedItem?.appointment_status === 'Scheduled' ? '#17a2b8' : '',
-            color: selectedItem?.appointment_status === 'Scheduled' ? '#fff' : '#000',
-          },
-        }}
-        onClick={() => handleStatus('Scheduled')}
-      >
-        Scheduled
-      </MenuItem>
-      <MenuItem
-        sx={{
-          fontSize: '14px !important',
-          width: '6rem',
-          backgroundColor: selectedItem?.appointment_status === 'Visited' ? '#BC8F8F' : '',
-          color: selectedItem?.appointment_status === 'Visited' ? '#fff' : '#000',
-          '&:hover': {
-            backgroundColor: selectedItem?.appointment_status === 'Visited' ? '#BC8F8F' : '',
-            color: selectedItem?.appointment_status === 'Visited' ? '#fff' : '#000',
-          },
-        }}
-        onClick={() => handleStatus('Visited')}
-      >
-        Visited
-      </MenuItem> */
-}

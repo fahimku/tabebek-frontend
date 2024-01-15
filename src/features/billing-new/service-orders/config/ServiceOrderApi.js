@@ -81,7 +81,6 @@ export const GetSingleServiceOrder = createAsyncThunk('serviceorder/GetSingleSer
   return result;
 });
 
-
 export const GetApprovedServiceOrderView = createAsyncThunk('serviceorder/GetApprovedServiceOrderView', async (id) => {
   let result = await AsyncInstance.get(`approve-service-order/${id}`)
     .then((response) => {
