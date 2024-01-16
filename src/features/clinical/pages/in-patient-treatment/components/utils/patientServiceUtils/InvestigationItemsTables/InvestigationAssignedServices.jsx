@@ -13,9 +13,9 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
-import { addSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
+import { handleSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 
-const AssignedServices = ({ isAdded }) => {
+const AssignedServices = ({ isAdded, setIsDraft }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -59,12 +59,15 @@ const AssignedServices = ({ isAdded }) => {
       });
   }, []);
 
-  const handleAdd = (item) => {
+  const handleAdd = (listType, item) => {
     // dispatch(handleConsentApiCall(false));
-    isAdded(true);
+    // isAdded(true);
+    setIsDraft(true);
     dispatch(
-      addSelectedServicesAndPackages({
+      handleSelectedServicesAndPackages({
         item: { type: 'Service', ...item },
+        listType,
+        check: 'addService',
       })
     );
     // dispatch(
@@ -99,7 +102,7 @@ const AssignedServices = ({ isAdded }) => {
     {
       name: 'Action',
       cell: (row) => (
-        <IconButton onClick={() => handleAdd(row)}>
+        <IconButton onClick={() => handleAdd('Services', row)}>
           <AddBoxIcon />
         </IconButton>
       ),

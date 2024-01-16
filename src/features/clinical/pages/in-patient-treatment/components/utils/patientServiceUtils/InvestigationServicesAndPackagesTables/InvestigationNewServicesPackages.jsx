@@ -4,11 +4,14 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
-// import { handleBillPackageService, handleConsentApiCall } from '../../../config/AppointmentSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+import {
+  handleSelectedServicesAndPackages,
+  removeSelectedServicesAndPackages,
+} from 'src/features/clinical/config/ClinicalSlice';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
   var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
@@ -22,8 +25,8 @@ const handleServiceNetAmt = (row, nQty, c_id) => {
 };
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
-  // const { appointmentData } = useSelector((state) => state.AppointmentSlice);
-  console.log('selectedItem', selectedItem);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+
   const tableColums = [
     {
       name: 'Code',
@@ -43,11 +46,10 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => 'helo',
-      // selector: (row) => {
-      //   const nQty = row?.quantity * selectedItem?.quantity;
-      //   return handleServiceNetAmt(row, nQty, appointmentData?.patient_id?.country_id);
-      // },
+      selector: (row) => {
+        const nQty = row?.quantity * selectedItem?.quantity;
+        return handleServiceNetAmt(row, nQty, SingleAptClinicObj?.country_id);
+      },
     },
     {
       name: 'Approval Status',
@@ -92,7 +94,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
 
   const handleQty = (newValue, row, index) => {
     dispatch(
-      handleBillPackageService({
+      handleSelectedServicesAndPackages({
         check: 'qty',
         index,
         item: row,
@@ -103,13 +105,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(handleConsentApiCall(false));
-      dispatch(
-        handleBillPackageService({
-          check: 'remove',
-          index: actionId,
-        })
-      );
+      dispatch(removeSelectedServicesAndPackages({ index: actionId }));
       setIsConfirm(false);
       setOpenDelete(false);
     }
@@ -118,12 +114,12 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   const handleNetAmount = (row) => {
     if (row?.type === 'Service') {
       var nQty = row?.quantity;
-      return handleServiceNetAmt(row, nQty, appointmentData?.patient_id?.country_id);
+      return handleServiceNetAmt(row, nQty, SingleAptClinicObj?.country_id);
     } else {
       var newNetAmt = 0;
       row?.services?.forEach((i) => {
         var nQty = row?.quantity * i?.quantity;
-        newNetAmt += handleServiceNetAmt(i, nQty, appointmentData?.patient_id?.country_id);
+        newNetAmt += handleServiceNetAmt(i, nQty, SingleAptClinicObj?.country_id);
       });
       return newNetAmt;
     }
@@ -170,7 +166,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      // selector: (row) => handleNetAmount(row),
+      selector: (row) => handleNetAmount(row),
     },
     {
       name: 'Approval Status',
@@ -199,8 +195,6 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} />,
     [selectedServicesAndPackages]
   );
-
-  console.log('selectedServicesAndPackages -->', selectedServicesAndPackages);
 
   return (
     <>

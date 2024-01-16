@@ -5,14 +5,15 @@ import i18next, { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { GetAssignedPackages } from 'src/features/clinical/config/ClinicalApi';
+import { GetAssignedPackages, GetServicesOfPackage } from 'src/features/clinical/config/ClinicalApi';
 // import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
+import { handleSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 
-const AssignedPackages = ({ isAdded }) => {
+const AssignedPackages = ({ isAdded, setIsDraft }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -57,15 +58,38 @@ const AssignedPackages = ({ isAdded }) => {
       });
   }, []);
 
-  const handleAdd = (item) => {
-    // dispatch(handleConsentApiCall(false));
-    isAdded(true);
-    // dispatch(
-    //   handleBillPackageService({
-    //     check: 'addService',
-    //     item,
-    //   })
-    // );
+  const handleAdd = (listType, item) => {
+    setIsDraft(true);
+    console.log('SingleAptClinicObj', SingleAptClinicObj?.staff_id);
+    console.log({
+      package_id: item?.id,
+      practitioner_id: SingleAptClinicObj?.staff_id,
+    });
+    dispatch(
+      GetServicesOfPackage({
+        package_id: item?.id,
+        practitioner_id: SingleAptClinicObj?.staff_id,
+      })
+    )
+      .unwrap()
+      .then((data) => {
+        if (data?.data?.success) {
+          dispatch(
+            dispatch(
+              handleSelectedServicesAndPackages({
+                item: { type: 'Package', services: data?.data?.data || [], ...item },
+                listType,
+                check: 'addPackage',
+              })
+            )
+            // handleServicePackageList({
+            //   type: 'add',
+            //   selectedItem: { type: 'Package', services: data?.data?.data || [], ...item },
+            //   listType,
+            // })
+          );
+        }
+      });
   };
 
   const tableColums = [
@@ -92,7 +116,7 @@ const AssignedPackages = ({ isAdded }) => {
     {
       name: 'Action',
       cell: (row) => (
-        <IconButton onClick={() => handleAdd(row)}>
+        <IconButton onClick={() => handleAdd('AddPackage', row)}>
           <AddBoxIcon />
         </IconButton>
       ),

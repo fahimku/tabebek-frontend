@@ -92,6 +92,7 @@ const ClinicalSlice = createSlice({
     singleNoteId: null,
     prevTreatmentNoteObj: null,
     selectedServicesAndPackages: [],
+    lockedServicesAndPackages: [],
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
@@ -337,10 +338,86 @@ const ClinicalSlice = createSlice({
     },
     // israil gulzar added
 
-    addSelectedServicesAndPackages: (state, { payload }) => {
-      const arr = state.selectedServicesAndPackages;
-      arr.push(payload.item);
-      state.selectedServicesAndPackages = arr;
+    // handleSelectedServicesAndPackages: (state, { payload }) => {
+    //   const arr = state.selectedServicesAndPackages;
+    //   arr.push(payload.item);
+    //   state.selectedServicesAndPackages = arr;
+    //   if (sIndex > -1) arr[sIndex].quantity++;
+    //     else {
+    //       arr.push({
+    //         ...payload?.item,
+    //         quantity: 1,
+    //         actual_quantity: 1,
+    //         type: 'Service',
+    //       });
+    //     }
+    // },
+    handleSelectedServicesAndPackages: (state, { payload }) => {
+      if (payload?.check === 'addService') {
+        var arr = [...state?.selectedServicesAndPackages];
+        const sIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
+        );
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            actual_quantity: 1,
+            type: 'Service',
+          });
+        }
+        state.selectedServicesAndPackages = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.selectedServicesAndPackages];
+        const pIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+        );
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          // var serviceArr = [];
+          // state?.selectedServicesAndPackages?.map((si) => {
+          //   serviceArr.push({ ...si, actual_quantity: si?.quantity });
+          // });
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            type: 'Package',
+            // services: serviceArr,
+          });
+        }
+        state.selectedServicesAndPackages = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.selectedServicesAndPackages];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        arr[payload?.index].quantity = qtyValue;
+        state.selectedServicesAndPackages = arr;
+      } else if (payload?.check === 'remove') {
+        var arr = [...state?.selectedServicesAndPackages];
+        if (payload?.item?.type === 'Consultation') {
+          state.appointmentData.charge_consultation = false;
+        }
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.selectedServicesAndPackages = newArr;
+      } else if (payload?.check === 'removeConst') {
+        var arr = [...state?.selectedServicesAndPackages];
+        var newArr = arr?.filter((item) => item?.type !== 'consultation');
+
+        state.selectedServicesAndPackages = newArr;
+      } else if (payload?.check === 'empty') {
+        state.selectedServicesAndPackages = [];
+      } else if (payload?.check === 'list') {
+        state.selectedServicesAndPackages = payload?.newList;
+      }
+    },
+
+    removeSelectedServicesAndPackages: (state, { payload }) => {
+      state.selectedServicesAndPackages = state.selectedServicesAndPackages.filter(
+        (_, index) => index !== payload.index
+      );
     },
   },
   extraReducers: {
@@ -515,6 +592,12 @@ const ClinicalSlice = createSlice({
         state.prevTreatmentNoteObj = data?.data;
       }
     },
+    ['clinical/GetSingleServiceOrderAppointment/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.selectedServicesAndPackages = data?.data?.draft_services;
+        state.lockedServicesAndPackages = data?.data?.lock_services;
+      }
+    },
   },
 });
 
@@ -533,7 +616,8 @@ export const {
   handleServicePackageList,
   handleTreatmentNote,
   handleTreatmentNoteList,
-  addSelectedServicesAndPackages
+  handleSelectedServicesAndPackages,
+  removeSelectedServicesAndPackages,
 } = ClinicalSlice.actions;
 
 export default ClinicalSlice.reducer;
