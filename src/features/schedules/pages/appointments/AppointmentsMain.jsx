@@ -1,7 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Box, IconButton } from '@mui/material';
 import MenuIcon from '@mui/icons-material/Menu';
-import { TitleWrapper } from '../../../../services/shared/sharedStyle';
 import PatientsDrawer from './components/PatientsDrawer';
 import AppointmentCalendar from './components/AppointmentCalendar';
 import AppointmentFilters from './components/AppointmentFilters';
