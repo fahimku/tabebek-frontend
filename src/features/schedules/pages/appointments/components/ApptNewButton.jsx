@@ -9,6 +9,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
+import AddUpdateAppt from '../add-update-appt';
 
 const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAptData, handleCreateAppointment }) => {
   const dispatch = useDispatch();
@@ -18,6 +19,7 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
   const { appointment, patient } = roleHasPermissionList;
 
   const [newBtnShow, setNewBtnShow] = useState(false);
+  const [openSimpleAppt, setOpenSimpleAppt] = useState(false);
   const [openClassAppt, setOpenClassAppt] = useState(false);
 
   return (
@@ -38,7 +40,8 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
           <MenuItem
             onClick={() => {
               setNewBtnShow(null);
-              setOpenClassAppt(true);
+              setOpenSimpleAppt(true);
+              // setOpenClassAppt(true);
               // handleCreateAppointment(aptFilters);
             }}
           >
@@ -48,6 +51,8 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
         {patient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Patient</MenuItem>}
         {/* {patient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Invoice</MenuItem>} */}
       </DropDown>
+
+      {openSimpleAppt && <AddUpdateAppt open={openSimpleAppt} close={() => setOpenSimpleAppt(false)} />}
 
       <AddUpdateAppointment
         isTempPatient={isTempPatient}
