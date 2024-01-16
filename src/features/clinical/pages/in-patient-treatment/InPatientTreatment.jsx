@@ -25,6 +25,7 @@ import InPatientDrawer from './InPatientDrawer';
 import InpatientSideList from './InpatientSideList';
 import SoapForms from './components/SoapForms';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
+import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -49,6 +50,7 @@ const InPatientTreatment = () => {
     singleTreatmentNoteObj,
     treatmentNotesList,
     singleNoteId,
+    selectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const {
@@ -89,6 +91,152 @@ const InPatientTreatment = () => {
   const handleClick = (to) => {
     navigate(`/clinical/patient-view/${aptId}/${patientId}#${to}`);
     setActive(to);
+  };
+
+  const makeBillingObject = () => {
+    var sArr = [];
+    var grandQty = 0;
+    var grandTotal = 0;
+    selectedServicesAndPackages?.map((i) => {
+      var taxCountryId = i?.tax_information?.exclude_nationality
+        ?.split(',')
+        ?.find((x) => x == SingleAptClinicObj?.country_id);
+      var servicePkgObj = { ...i };
+      var iPrice = parseFloat(i?.price);
+      var iQty = parseFloat(i?.quantity);
+      var iDisc = parseFloat(i?.discount);
+      // var iDiscAmt = parseFloat(i?.discount_amount);
+      var iTax = parseFloat(i?.tax_information?.precentage);
+
+      var sGrossAmt = getGrossAmount(iQty, iPrice);
+      var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
+      var sNetBeforeVat = sGrossAmt - sDiscAmt;
+      var sVatAmt = (sNetBeforeVat / 100) * iTax;
+      var sVatExmpt = taxCountryId ? sVatAmt : 0;
+      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+
+      var servicePkgObj = {
+        id: i?.id,
+        code: i?.code,
+        nphies_code: i?.nphies_code,
+        other_code: i?.other_code || '',
+        service_type: i?.service_type,
+        english_description: i?.english_description,
+        arabic_description: i?.arabic_description,
+        classification: i?.classification_information?.name,
+        sub_classification: i?.sub_classification_information?.name,
+        price: i?.price,
+        gross_amount: sGrossAmt,
+        discount: i?.discount,
+        discount_amount: sDiscAmt,
+        before_vat: sNetBeforeVat,
+        vat: sVatAmt,
+        vat_exemption: sVatExmpt,
+        net_amount: sNetAmt,
+        service_duration: i?.service_duration || '',
+        tax: i?.tax_information?.precentage || '',
+        no_of_session: i?.no_of_session || '',
+        quantity: i?.quantity,
+        type: i?.type || '',
+        approval: 'No',
+        allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+      };
+      if (i?.type === 'Service') {
+        servicePkgObj.service_type = i?.service_type;
+        grandQty += i?.quantity;
+        grandTotal += sNetAmt;
+      } else {
+        var pkgPrice = 0;
+        var pkgNetAmt = 0;
+        var pkgGross = 0;
+        var pkgBeforeVat = 0;
+        var pkgDiscAmt = 0;
+        var pkgVatExmpt = 0;
+        var pkgVatAmt = 0;
+        var pkgServices = [];
+        var orderTypeList = i?.services?.map((sI) => {
+          var taxCountryId = sI?.tax_information?.exclude_nationality
+            ?.split(',')
+            ?.find((x) => x == SingleAptClinicObj?.country_id);
+          var sIPrice = parseFloat(sI?.price);
+          var sIQty = parseFloat(sI?.quantity);
+          var sIDisc = parseFloat(sI?.discount);
+          var iTax = parseFloat(sI?.tax_information?.precentage);
+
+          var newQty = iQty * sIQty;
+          var newGrossAmount = getGrossAmount(newQty, sIPrice);
+          var newDiscAmt = getDiscountAmount(sIDisc, newQty, sIPrice);
+          // var newDiscAmt = iQty * sI?.discount_amount;
+          var newBeforeVat = newGrossAmount - newDiscAmt;
+          var newVatAmount = (newBeforeVat / 100) * iTax;
+          var newVatExmpt = taxCountryId ? newVatAmount : 0;
+          var newNetAmt = newBeforeVat + newVatAmount - newVatExmpt;
+
+          var innerServiceObj = {
+            id: sI?.id,
+            code: sI?.code,
+            nphies_code: sI?.nphies_code,
+            other_code: sI?.other_code || '',
+            service_type: sI?.service_type,
+            english_description: sI?.english_description,
+            arabic_description: sI?.arabic_description,
+            classification: sI?.classification_information?.name,
+            sub_classification: sI?.sub_classification_information?.name,
+            price: sIPrice,
+            gross_amount: newGrossAmount,
+            discount: sI?.discount,
+            discount_amount: newDiscAmt,
+            before_vat: newBeforeVat,
+            vat: newVatAmount,
+            vat_exemption: newVatExmpt,
+            net_amount: newNetAmt,
+            service_duration: sI?.service_duration || '',
+            tax: sI?.tax_information?.precentage || '',
+            no_of_session: sI?.no_of_session || '',
+            quantity: newQty,
+            type: sI?.type || '',
+            approval: 'No',
+            allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
+          };
+
+          pkgServices.push(innerServiceObj);
+
+          pkgPrice += sIPrice;
+          pkgNetAmt += newNetAmt;
+          pkgGross += newGrossAmount;
+          pkgBeforeVat += newBeforeVat;
+          pkgDiscAmt += newDiscAmt;
+          pkgVatExmpt += newVatExmpt;
+          pkgVatAmt += newVatAmount;
+
+          grandQty += newQty;
+          grandTotal += newNetAmt;
+          return sI?.service_type;
+        });
+        const uniqueArray = [...new Set(orderTypeList)];
+        servicePkgObj.price = pkgPrice;
+        servicePkgObj.net_amount = pkgNetAmt;
+        servicePkgObj.gross_amount = pkgGross;
+        servicePkgObj.before_vat = pkgBeforeVat;
+        servicePkgObj.discount_amount = pkgDiscAmt;
+        servicePkgObj.vat_exemption = pkgVatExmpt;
+        servicePkgObj.vat = pkgVatAmt;
+        servicePkgObj.services = pkgServices;
+        servicePkgObj.start_date = i?.start_date;
+        servicePkgObj.end_date = i?.end_date;
+        servicePkgObj.service_type = uniqueArray?.toString();
+      }
+      sArr.push(servicePkgObj);
+    });
+
+    var mainOrderTypeList = sArr?.map((sI) => sI?.service_type);
+    const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
+    return {
+      grand_total: grandTotal,
+      quantity: grandQty,
+      service_type: getUniqueOrderArr?.toString(),
+      bill_services: sArr,
+    };
   };
 
   const handleSave = (status) => {
@@ -212,6 +360,10 @@ const InPatientTreatment = () => {
           }
         : null;
 
+    // services and packages code start here
+
+    // services and packages code end here
+
     const body = {
       appointment_id: aptId,
       patient_id: patientId,
@@ -239,6 +391,8 @@ const InPatientTreatment = () => {
       final_diagnosis,
       cash_billing: newArr,
       template_note: tempArr || [],
+      billing: makeBillingObject(),
+      speciality_id: SingleAptClinicObj?.speciality_id,
     };
 
     dispatch(CreateAptNotes(body)).then(() => {

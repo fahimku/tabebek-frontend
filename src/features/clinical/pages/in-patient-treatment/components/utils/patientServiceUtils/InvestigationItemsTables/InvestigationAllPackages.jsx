@@ -13,7 +13,10 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
-import { addSelectedServicesAndPackages, handleServicePackageList } from 'src/features/clinical/config/ClinicalSlice';
+import {
+  handleSelectedServicesAndPackages,
+  handleServicePackageList,
+} from 'src/features/clinical/config/ClinicalSlice';
 
 const AllPackages = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -39,7 +42,7 @@ const AllPackages = ({ setIsDraft }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: SingleAptClinicObj?.staff_id,
+      practitioner_id: SingleAptClinicObj?.id,
       gender: SingleAptClinicObj?.gender,
     },
   };
@@ -87,12 +90,13 @@ const AllPackages = ({ setIsDraft }) => {
     )
       .unwrap()
       .then((data) => {
-        console.log('data', data.data.success);
         if (data?.data?.success) {
           dispatch(
             dispatch(
-              addSelectedServicesAndPackages({
+              handleSelectedServicesAndPackages({
                 item: { type: 'Package', services: data?.data?.data || [], ...item },
+                listType,
+                check: 'addPackage',
               })
             )
             // handleServicePackageList({

@@ -138,6 +138,21 @@ export const GetServicesClinicNotes = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const GetSingleServiceOrderAppointment = createAsyncThunk(
+  'clinical/GetSingleServiceOrderAppointment',
+  async (body) => {
+    let result = await AsyncInstance.post(`appointment-service-order`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+
 export const GetPhysicalExamNotes = createAsyncThunk(
   'clinical/GetPhysicalExamNotes',
   async (id) =>

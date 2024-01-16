@@ -14,7 +14,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { GetAllServices } from 'src/features/clinical/config/ClinicalApi';
 import {
-  addSelectedServicesAndPackages,
+  handleSelectedServicesAndPackages,
   handleServicePackageList,
   selectedServicesAndPackages,
 } from 'src/features/clinical/config/ClinicalSlice';
@@ -83,10 +83,13 @@ const AllServices = ({ setIsDraft }) => {
   const handleAdd = (listType, item) => {
     setIsDraft(true);
     dispatch(
-      addSelectedServicesAndPackages({
+      handleSelectedServicesAndPackages({
+        check: 'addService',
         item: { type: 'Service', ...item },
+        listType,
       })
     );
+
     // dispatch(
     //   handleServicePackageList({
     //     type: 'add',

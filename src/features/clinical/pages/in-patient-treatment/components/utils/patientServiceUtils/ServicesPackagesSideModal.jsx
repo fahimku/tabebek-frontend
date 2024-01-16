@@ -18,6 +18,7 @@ import InvestigationAllService from './InvestigationItemsTables/InvestigationAll
 import InvestigationAllPackages from './InvestigationItemsTables/InvestigationAllPackages';
 import InvestigationAssignedServices from './InvestigationItemsTables/InvestigationAssignedServices';
 import InvestigationAssignedPackages from './InvestigationItemsTables/InvestigationAssignedPackages';
+import AddIcon from '@mui/icons-material/Add';
 
 const ServicesPackagesSideModal = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -167,7 +168,14 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
 
   return (
     <>
-      <MuiSubmitBtn variant="contained" type="submit" text={t('Add service')} onClick={() => handleAddService()} />
+      <MuiSubmitBtn
+        width={'7rem'}
+        variant="contained"
+        type="submit"
+        startIcon={<AddIcon />}
+        text={t('Add Item')}
+        onClick={() => handleAddService()}
+      />
       <MuiSideModal open={open} close={() => setOpen(false)} title="services & packages">
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">

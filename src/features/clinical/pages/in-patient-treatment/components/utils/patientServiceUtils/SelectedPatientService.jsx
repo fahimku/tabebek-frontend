@@ -1,16 +1,16 @@
 import React, { useRef, useState } from 'react';
 import { useEffect } from 'react';
-import { useLocation } from 'react-router-dom';
-import { t } from 'i18next';
-import { Box, IconButton, Skeleton, TableCell, TableRow } from '@mui/material';
+import { useLocation, useParams } from 'react-router-dom';
+import { Box } from '@mui/material';
+import Tab from '@mui/material/Tab';
+import TabContext from '@mui/lab/TabContext';
+import TabList from '@mui/lab/TabList';
+import TabPanel from '@mui/lab/TabPanel';
 import { useDispatch, useSelector } from 'react-redux';
-import MuiTable from 'src/components/ui/MuiTable';
-import NoData from 'src/components/ui/NoData';
-import { TableTextField } from 'src/features/Inventory/styles';
-import { GetServicesClinicNotes } from 'src/features/clinical/config/ClinicalApi';
-import DeleteIcon from '@mui/icons-material/Delete';
+import { GetServicesClinicNotes, GetSingleServiceOrderAppointment } from 'src/features/clinical/config/ClinicalApi';
 import { handleClinicalReset, handleServicePackageList } from 'src/features/clinical/config/ClinicalSlice';
 import InvestigationNewServicesPackages from './InvestigationServicesAndPackagesTables/InvestigationNewServicesPackages';
+import InvestigationUsedServicesPackages from './InvestigationServicesAndPackagesTables/InvestigationUsedServicesPackages';
 
 const SelectedPatientService = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -18,117 +18,55 @@ const SelectedPatientService = ({ setIsDraft }) => {
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const { selectedServicesPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
-
+  const { userData } = useSelector((state) => state.AuthSlice);
   const [loading, setLoading] = useState(true);
+  const [value, setValue] = React.useState('1');
+
+  const handleChange = (event, newValue) => {
+    setValue(newValue);
+  };
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     dispatch(handleClinicalReset());
-    dispatch(GetServicesClinicNotes(aptId)).then(() => {
-      setLoading(false);
-    });
+    dispatch(GetServicesClinicNotes(aptId))
+      .then(() => {
+        setLoading(false);
+      })
+      .then(() => {
+        // SingleAptClinicObj &&
+        dispatch(
+          GetSingleServiceOrderAppointment({
+            appointment_id: aptId,
+            business_unit_id: userData?.default_login_business_unit_id,
+            bill_type: SingleAptClinicObj?.patient_type,
+            practitioner_id: SingleAptClinicObj?.staff_id,
+            patient_id: SingleAptClinicObj?.id,
+            gender: SingleAptClinicObj?.gender,
+          })
+        ).then(() => {
+          setLoading(false);
+        });
+      });
   }, []);
-
-  const serviceTitles = [
-    'Service Code',
-    'quantity',
-    'description',
-    'net price',
-    SingleAptClinicObj?.patient_type === 'Insurance' && 'Approval Status',
-    'action',
-  ];
-
-  const tableSkeleton = (
-    <MuiTable headlist={serviceTitles}>
-      {[1, 2, 3]?.map((_, index) => (
-        <TableRow key={index}>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-        </TableRow>
-      ))}
-    </MuiTable>
-  );
 
   return (
     <Box mt={3}>
-      <InvestigationNewServicesPackages />
-      {loading ? (
-        tableSkeleton
-      ) : selectedServicesPackages?.length !== 0 ? (
-        <>
-          <MuiTable headlist={serviceTitles}>
-            {selectedServicesPackages?.map((item, index) => (
-              <TableRow key={item?.id}>
-                <TableCell>{item?.service_code}</TableCell>
-                <TableCell>
-                  {item?.service_type !== 'Consultation' ? (
-                    <TableTextField
-                      value={item?.quantity}
-                      size="small"
-                      type="number"
-                      disabled={
-                        item?.checkbox_status && SingleAptClinicObj?.patient_type === 'Insurance' ? true : false
-                      }
-                      onChange={(e) =>
-                        dispatch(
-                          handleServicePackageList({
-                            type: 'qty',
-                            value: e.target.value,
-                            selectedItem: item,
-                            index,
-                          })
-                        )
-                      }
-                    />
-                  ) : (
-                    item?.quantity
-                  )}
-                </TableCell>
-                <TableCell>{item?.service_description_english}</TableCell>
-                <TableCell>{item?.net_amount}</TableCell>
-                <TableCell>
-                  {SingleAptClinicObj?.patient_type === 'Insurance' &&
-                    (item?.checkbox_status ? item?.approval_status : item?.approval)}
-                </TableCell>
-                <TableCell align="center">
-                  <IconButton>
-                    <DeleteIcon
-                      onClick={() => {
-                        dispatch(
-                          handleServicePackageList({
-                            type: 'remove',
-                            selectedItem: item,
-                          })
-                        );
-                        setIsDraft(true);
-                      }}
-                    />
-                  </IconButton>
-                </TableCell>
-              </TableRow>
-            ))}
-          </MuiTable>
-        </>
-      ) : (
-        <NoData value={t('services')} />
-      )}
+      <TabContext value={value}>
+        <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+          <TabList onChange={handleChange} aria-label="lab API tabs example">
+            <Tab label="New Services" value="1" />
+            <Tab label="Used Services" value="2" />
+          </TabList>
+        </Box>
+        <TabPanel value="1">
+          <InvestigationNewServicesPackages {...{ loading }} />
+        </TabPanel>
+        <TabPanel value="2">
+          <InvestigationUsedServicesPackages {...{ loading }} />
+        </TabPanel>
+      </TabContext>
     </Box>
   );
 };
