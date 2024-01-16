@@ -93,6 +93,7 @@ const ClinicalSlice = createSlice({
     prevTreatmentNoteObj: null,
     selectedServicesAndPackages: [],
     lockedServicesAndPackages: [],
+    treatmentSelectedServicesAndPackages: [],
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
@@ -146,6 +147,9 @@ const ClinicalSlice = createSlice({
       state.present_illness = [];
       state.final_diagnosis = [];
       state.selectedServicesPackages = [];
+      state.selectedServicesAndPackages = [];
+      state.lockedServicesAndPackages = [];
+      state.treatmentSelectedServicesAndPackages = [];
     },
     handleVitalSigns: (state, { payload }) => {
       const { name, newValue, type } = payload;
@@ -419,6 +423,73 @@ const ClinicalSlice = createSlice({
         (_, index) => index !== payload.index
       );
     },
+    handleTreatmentSelectedServicesAndPackages: (state, { payload }) => {
+      if (payload?.check === 'addService') {
+        var arr = [...state?.treatmentSelectedServicesAndPackages];
+        const sIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
+        );
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            actual_quantity: 1,
+            type: 'Service',
+          });
+        }
+        state.treatmentSelectedServicesAndPackages = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.treatmentSelectedServicesAndPackages];
+        const pIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+        );
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          // var serviceArr = [];
+          // state?.treatmentSelectedServicesAndPackages?.map((si) => {
+          //   serviceArr.push({ ...si, actual_quantity: si?.quantity });
+          // });
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            type: 'Package',
+            // services: serviceArr,
+          });
+        }
+        state.treatmentSelectedServicesAndPackages = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.treatmentSelectedServicesAndPackages];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        arr[payload?.index].quantity = qtyValue;
+        state.treatmentSelectedServicesAndPackages = arr;
+      } else if (payload?.check === 'remove') {
+        var arr = [...state?.treatmentSelectedServicesAndPackages];
+        if (payload?.item?.type === 'Consultation') {
+          state.appointmentData.charge_consultation = false;
+        }
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.treatmentSelectedServicesAndPackages = newArr;
+      } else if (payload?.check === 'removeConst') {
+        var arr = [...state?.treatmentSelectedServicesAndPackages];
+        var newArr = arr?.filter((item) => item?.type !== 'consultation');
+
+        state.treatmentSelectedServicesAndPackages = newArr;
+      } else if (payload?.check === 'empty') {
+        state.treatmentSelectedServicesAndPackages = [];
+      } else if (payload?.check === 'list') {
+        state.treatmentSelectedServicesAndPackages = payload?.newList;
+      }
+    },
+
+    removeTreatmentSelectedServicesAndPackages: (state, { payload }) => {
+      state.treatmentSelectedServicesAndPackages = state.treatmentSelectedServicesAndPackages.filter(
+        (_, index) => index !== payload.index
+      );
+    },
   },
   extraReducers: {
     ['clinical/CreateAptClinicNote/fulfilled']: (state, { payload: { status, data } }) => {
@@ -617,7 +688,9 @@ export const {
   handleTreatmentNote,
   handleTreatmentNoteList,
   handleSelectedServicesAndPackages,
+  handleTreatmentSelectedServicesAndPackages,
   removeSelectedServicesAndPackages,
+  removeTreatmentSelectedServicesAndPackages,
 } = ClinicalSlice.actions;
 
 export default ClinicalSlice.reducer;
