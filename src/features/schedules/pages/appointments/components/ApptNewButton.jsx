@@ -8,6 +8,7 @@ import { MenuItem } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
 
 const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAptData, handleCreateAppointment }) => {
   const dispatch = useDispatch();
@@ -17,6 +18,7 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
   const { appointment, patient } = roleHasPermissionList;
 
   const [newBtnShow, setNewBtnShow] = useState(false);
+  const [openClassAppt, setOpenClassAppt] = useState(false);
 
   return (
     <>
@@ -36,7 +38,8 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
           <MenuItem
             onClick={() => {
               setNewBtnShow(null);
-              handleCreateAppointment(aptFilters);
+              setOpenClassAppt(true);
+              // handleCreateAppointment(aptFilters);
             }}
           >
             Appointment
@@ -52,6 +55,8 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
         tempAptData={tempAptData}
         setTempAptData={setTempAptData}
       />
+
+      {openClassAppt && <AddUpdateClassAppointment open={openClassAppt} close={() => setOpenClassAppt(false)} />}
     </>
   );
 };

@@ -7,6 +7,7 @@ import {
   FormControl,
   FormControlLabel,
   Grid,
+  IconButton,
   InputLabel,
   MenuItem,
   Select,
@@ -24,6 +25,7 @@ import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { handleAptData, handleAptFilters } from '../config/AppointmentSlice';
 import { getDateFormate, getToday } from '../../../../../constants/helper';
 import { AptInfo, GetAptPractitioners } from '../config/AppointmentApi';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const Tags = (tagValue, getTagProps) =>
   tagValue?.slice(0, 1)?.map((option, index) => {
@@ -290,12 +292,29 @@ const AppointmentFilters = ({ getLoading }) => {
         }}
       >
         <DateGrid item xs={12} md={3}>
-          <Box className="arrowWrapper" onClick={() => handleNxtPevDate('previous')}>
-            <MuiIcon statusImage={<ArrowBackIosNewIcon />} />
-          </Box>
-          <Box className="arrowWrapper" marginLeft={0.1} onClick={() => handleNxtPevDate('next')}>
-            <MuiIcon statusImage={<ArrowForwardIosIcon />} />
-          </Box>
+          <IconButton
+            sx={{
+              '.MuiSvgIcon-root': {
+                fontSize: '1rem',
+              },
+            }}
+            className=""
+            onClick={() => handleNxtPevDate('previous')}
+          >
+            <ArrowBackIosNewIcon color="primary" />
+          </IconButton>
+          <IconButton
+            sx={{
+              '.MuiSvgIcon-root': {
+                fontSize: '1rem',
+              },
+            }}
+            className=""
+            marginLeft={0.1}
+            onClick={() => handleNxtPevDate('next')}
+          >
+            <ArrowForwardIosIcon color="primary" />
+          </IconButton>
           <LocalizationProvider dateAdapter={AdapterDayjs}>
             <DatePicker
               inputFormat="DD-MM-YYYY"
@@ -309,9 +328,9 @@ const AppointmentFilters = ({ getLoading }) => {
               )}
             />
           </LocalizationProvider>
-          <Box className="arrowWrapper today" marginLeft onClick={() => handleToday()}>
+          <MuiSubmitBtn text="Today" width="4rem" height="2rem" onClick={() => handleToday()}>
             Today
-          </Box>
+          </MuiSubmitBtn>
         </DateGrid>
         {/* <Grid item xs={12} md={1}></Grid> */}
         <Grid item xs={12} md={3}>
@@ -451,4 +470,13 @@ export default AppointmentFilters;
   </Select>
 </FormControl>
 </Grid> */
+}
+
+{
+  /* <IconButton onClick={() => handleNxtPevDate('previous')}>
+<ArrowBackIosNewIcon color="primary" className="menuIconStyle" />
+</IconButton>
+<IconButton onClick={() => handleNxtPevDate('previous')}>
+<ArrowForwardIosIcon color="primary" className="menuIconStyle" />
+</IconButton> */
 }

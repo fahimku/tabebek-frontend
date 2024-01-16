@@ -231,7 +231,7 @@ const AppointmentsMain = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
         <PatientsDrawer open={open} setOpen={setOpen} />
         <Main open={open}>
-          <TitleWrapper>
+          <Box className="apptHeadWrapper">
             <IconButton onClick={() => setOpen(!open)}>
               <MenuIcon color="primary" className="menuIconStyle" />
             </IconButton>
@@ -247,7 +247,7 @@ const AppointmentsMain = () => {
             />
             {/* dropdown */}
             <ApptLinksDropdown setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} />
-          </TitleWrapper>
+          </Box>
           {/* appointment calandar */}
           <AppointmentCalendar setIsTempPatient={setIsTempPatient} loading={loading} />
         </Main>
