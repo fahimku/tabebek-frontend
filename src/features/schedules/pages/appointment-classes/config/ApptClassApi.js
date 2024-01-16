@@ -5,8 +5,7 @@ import apiInstance from 'src/config/AxiosInstance';
 export const GetApptClasses = createAsyncThunk(
   'apptClass/GetApptClasses',
   async (body) =>
-    await apiInstance
-      .post(`appointment-class`, body)
+    await AsyncInstance.post(`appointment-class`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -23,14 +22,6 @@ export const GetClassDocs = createAsyncThunk(
   'apptClass/GetClassDocs',
   async (body) =>
     await AsyncInstance.post(`appointment-practitioner-filter`, body)
-      .then((response) => response)
-      .catch((error) => error.response)
-);
-
-export const GetBUTiming = createAsyncThunk(
-  'apptClass/GetBUTiming',
-  async (body) =>
-    await AsyncInstance.post(`business-unit-timeing`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );

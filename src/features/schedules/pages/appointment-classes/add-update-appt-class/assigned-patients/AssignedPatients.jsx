@@ -6,7 +6,9 @@ import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
 import { handlePatientJson } from '../../config/ApptClassSlice';
 import { useSelector } from 'react-redux';
-import { Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid } from '@mui/material';
+import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 const AssignedPatients = ({ addPatientCount, formData }) => {
   const dispatch = useDispatch();
@@ -23,25 +25,27 @@ const AssignedPatients = ({ addPatientCount, formData }) => {
 
   return (
     <>
-      <Grid item xs={12}>
-        <AssignedPatientsTable data={assignPatientJson} formData={formData} />
-      </Grid>
-
-
-      <Grid item xs={12}>
-        <MuiSubmitBtn
-          variant="contained"
-          textSize="1rem"
-          marginLeft="0px"
-          width="6rem"
-          height="2.3rem"
-          type="button"
-          startIcon={<AddIcon />}
-          text={t('Patient')}
-          onClick={() => handleAddRow()}
-        />
-      </Grid>
-
+      <AccordionStyle>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+          <HeadTitle>Assigned Patients: {`(${assignPatientJson?.length})`} </HeadTitle>
+        </AccordionSummary>
+        <AccordionDetails>
+          <AssignedPatientsTable data={assignPatientJson} formData={formData} />
+          <Box marginTop={2}>
+            <MuiSubmitBtn
+              variant="contained"
+              textSize="1rem"
+              marginLeft="0px"
+              width="6rem"
+              height="2.3rem"
+              type="button"
+              startIcon={<AddIcon />}
+              text={t('Patient')}
+              onClick={() => handleAddRow()}
+            />
+          </Box>
+        </AccordionDetails>
+      </AccordionStyle>
     </>
   );
 };

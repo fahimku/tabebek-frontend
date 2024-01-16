@@ -51,6 +51,7 @@ const AppointmentClassesMain = () => {
   };
 
   const fetchList = () => {
+    setLoading(true);
     dispatch(GetApptClasses(body))
       .unwrap()
       .then(({ data }) => {
@@ -70,7 +71,7 @@ const AppointmentClassesMain = () => {
     debouncedFetchList();
     if (watch('search') !== '' && watch('date') !== '') {
     }
-  }, [watch('search'), watch('date')]);
+  }, [watch('search')]);
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;

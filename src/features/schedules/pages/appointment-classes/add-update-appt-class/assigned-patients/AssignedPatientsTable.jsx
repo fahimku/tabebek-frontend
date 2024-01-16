@@ -1,11 +1,17 @@
 import React, { useCallback } from 'react';
 import SearchPatientInput from './SearchPatientInput';
-import PatientAssignServices from './PatientAssignServices';
+// import PatientAssignServices from './PatientAssignServices';
 import AssignedPatientsTableAction from './AssignedPatientsTableAction';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 
 const AssignedPatientsTable = ({ data, formData }) => {
   const tableColums = [
+    {
+      name: '#',
+      sortable: false,
+      maxWidth: '1%',
+      cell: (_, index) => `${index + 1}.`,
+    },
     {
       name: 'Patient',
       sortable: false,
@@ -31,10 +37,10 @@ const AssignedPatientsTable = ({ data, formData }) => {
     },
   ];
 
-  const ExpandedComponent = useCallback(
-    ({ data }) => <PatientAssignServices formData={formData} selectedItem={data} />,
-    []
-  );
+  // const ExpandedComponent = useCallback(
+  //   ({ data }) => <PatientAssignServices formData={formData} selectedItem={data} />,
+  //   []
+  // );
 
   return (
     <>
@@ -49,8 +55,8 @@ const AssignedPatientsTable = ({ data, formData }) => {
         fixedHeader
         highlightOnHover
         pointerOnHover
-        expandableRows
-        expandableRowsComponent={ExpandedComponent}
+        // expandableRows
+        // expandableRowsComponent={ExpandedComponent}
       />
     </>
   );

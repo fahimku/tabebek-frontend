@@ -1,6 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
+import { weekDays } from 'src/utils/mock';
 
 const ApptClassSlice = createSlice({
   name: 'apptClass',
@@ -33,6 +34,7 @@ const ApptClassSlice = createSlice({
     classAllServicesList: [],
     clsServicesApiCallingObj: null,
     singlePatientObj: null,
+    weekArr: weekDays,
   },
   reducers: {
     // israil added
@@ -211,19 +213,7 @@ const ApptClassSlice = createSlice({
       }
     },
     handleClassApptTime: (state, { payload }) => {
-      if (payload.check === 'buTime') {
-        var newArr = [];
-        var t1 = toSeconds(payload?.start_time);
-        var t2 = toSeconds(payload?.end_time);
-        var minsPerRows = 5 * 60; // duration:5
-        for (t1; t1 < t2; t1 = t1 + minsPerRows) {
-          newArr.push({
-            time: toHoursAndMinutes(t1)?.slice(0, 5),
-            status: false,
-          });
-        }
-        state.BUTimingList = newArr;
-      } else if (payload.check === 'docTime') {
+      if (payload.check === 'docTime') {
         var newArr = [];
         var t1 = toSeconds(payload?.doctor?.roster?.start_time);
         var t2 = toSeconds(payload?.doctor?.roster?.end_time);
@@ -235,7 +225,7 @@ const ApptClassSlice = createSlice({
             time: t1Time?.slice(0, 5),
             status: false,
           };
-          
+
           if (payload?.doctor?.roster?.available_status) {
             payload?.doctor?.break_time?.map((breakTime) => {
               if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
@@ -268,11 +258,6 @@ const ApptClassSlice = createSlice({
         state.apptClassDoctorList = data?.data;
       }
     },
-    // ['apptClass/GetBUTiming/fulfilled']: (state, { payload: { data, status } }) => {
-    //   if (status === 200) {
-    //     state.BUTimingList = data?.data;
-    //   }
-    // },
     // ['apptClass/ApptClassServiceSearch/fulfilled']: (state, { payload: { data, status } }) => {
     //   if (status === 200) {
     //     state.Class = data?.data;
