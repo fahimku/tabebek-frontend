@@ -1,8 +1,8 @@
-import { Grid, IconButton, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, IconButton, Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, StyledDataTable } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
@@ -12,6 +12,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import { useSelector } from 'react-redux';
 import AssignServicesModel from '../assigned-patients/assigned-services-model';
 import i18n from 'src/i18n/i18n';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 const TableAction = ({ index }) => {
   const dispatch = useDispatch();
@@ -123,33 +124,38 @@ const AssignedGlobalServices = () => {
 
   return (
     <>
-      <Grid item xs={12}>
-        <StyledDataTable
-          columns={tableColums}
-          data={globalServiceList}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
-      </Grid>
-      <Grid item xs={12} textAlign={'left'} mt={2}>
-        <MuiSubmitBtn
-          variant="contained"
-          textSize="1rem"
-          marginLeft="0px"
-          width="6rem"
-          height="2.3rem"
-          type="button"
-          startIcon={<AddIcon />}
-          text={t('Service')}
-          onClick={() => handleAddService()}
-        />
-      </Grid>
+      <AccordionStyle>
+        <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+          <HeadTitle>Assigned Services: {`(${globalServiceList?.length})`} </HeadTitle>
+        </AccordionSummary>
+        <AccordionDetails>
+          <StyledDataTable
+            columns={tableColums}
+            data={globalServiceList}
+            direction="auto"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+          />
+          <Box marginTop={2}>
+            <MuiSubmitBtn
+              variant="contained"
+              textSize="1rem"
+              marginLeft="0px"
+              width="6rem"
+              height="2.3rem"
+              type="button"
+              startIcon={<AddIcon />}
+              text={t('Service')}
+              onClick={() => handleAddService()}
+            />
+          </Box>
+        </AccordionDetails>
+      </AccordionStyle>
       <AssignServicesModel />
     </>
   );

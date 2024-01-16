@@ -1,12 +1,12 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import {
-  LinearIndeterminate,
-  customStyles,
-} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { getDateFormate } from 'src/constants/helper';
 import ApptClassTableAction from './ApptClassTableAction';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import { Box } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 const ApptClassTable = ({
   tableData,
@@ -17,11 +17,19 @@ const ApptClassTable = ({
   handlePageChange,
   isShowFilter,
 }) => {
+  const navigate = useNavigate();
   const tableColums = [
     {
       name: 'Name',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => navigate(`update/${row?.id}`)}>
+            {row?.name || '-'}
+          </Box>
+        );
+      },
       selector: (row) => row?.name || '-',
     },
     {

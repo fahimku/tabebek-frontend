@@ -1,24 +1,17 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
 import GoBack from 'src/components/ui/GoBack';
-import { HeadTitle, TitleWrapper, boxWrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import {
-  AddApptClass,
-  GetBUTiming,
-  GetClassDocs,
-  GetClassSpeciality,
-  UpdateApptClass,
-  ViewApptClass,
-} from '../config/ApptClassApi';
+import { AddApptClass, GetClassDocs, GetClassSpeciality, UpdateApptClass, ViewApptClass } from '../config/ApptClassApi';
 import {
   handleClassApptFormData,
   handleClassApptTime,
@@ -26,14 +19,14 @@ import {
   handleSubSpList,
   resetServicesFlow,
 } from '../config/ApptClassSlice';
-import { getDateFormate, getToday, toSeconds } from 'src/constants/helper';
+import { getToday, toSeconds } from 'src/constants/helper';
 import AssignedPatients from './assigned-patients/AssignedPatients';
 import AssignedGlobalServices from './assigned-global-services/AssignedGlobalServices';
 import { removeDuplicates } from 'src/utils/removeDuplicateValue';
 import { toast } from 'react-toastify';
+import ApptClassAvailability from './appt-class-availability';
 
 const moment = require('moment');
-
 
 const AddUpdateApptClass = () => {
   const dispatch = useDispatch();
@@ -111,7 +104,6 @@ const AddUpdateApptClass = () => {
             });
             setValue('sub_speciality_id', dataObj?.sub_speciality_information);
 
-
             dispatch(
               GetClassSpeciality({
                 user_id: userData?.id,
@@ -142,41 +134,98 @@ const AddUpdateApptClass = () => {
                     );
                   });
               });
-
           }
         });
     }
   }, []);
 
+  useEffect(() => {
+    dispatch(
+      handleClsServicesApiCallingObj({
+        specialty_id: watch('speciality_id')?.id || '',
+        sub_speciality_id: watch('sub_speciality_id')?.id || '',
+        practitioner_id: watch('staff_id')?.id || '',
+      })
+    );
+  }, [watch('speciality_id'), watch('sub_speciality_id'), watch('staff_id')]);
+
+  useEffect(() => {
+    setValue('patient_count', assignPatientJson?.length);
+  }, [assignPatientJson?.length]);
+
+  useEffect(() => {
+    dispatch(resetServicesFlow());
+  }, []);
+
   const handleStartTimeOpen = () => {
-    if (!watch('end_date')) setError('end_date', true);
-    else if (watch('staff_id')) {
+    if (!watch('end_date')) {
+      setError('end_date', true);
+      setValue('start_time', null);
+    }
+    if (!watch('staff_id')) {
+      setError('staff_id', true);
+      setValue('start_time', null);
+    } else {
       dispatch(
         handleClassApptTime({
           check: 'docTime',
           doctor: watch('staff_id'),
         })
       );
-    } else {
-      const body = {
-        business_unit_id: userData?.default_login_business_unit_id,
-        start_date: watch('start_date'),
-        end_date: watch('end_date'),
-      };
-      dispatch(GetBUTiming(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            dispatch(
-              handleClassApptTime({
-                check: 'buTime',
-                start_time: data?.data?.start_time,
-                end_time: data?.data?.end_time,
-              })
-            );
-          }
-        });
     }
+  };
+
+  const handleSTChange = (newValue) => {
+    if (!watch('staff_id')) {
+      setError('staff_id', true);
+      setValue('start_time', null);
+    } else {
+      setValue('start_time', newValue);
+    }
+  };
+
+  const handleSpOpen = () => {
+    const body = {
+      user_id: userData?.id,
+      business_unit_id: userData?.default_login_business_unit_id,
+    };
+    dispatch(GetClassSpeciality(body));
+  };
+
+  const handleSpChange = (newValue) => {
+    dispatch(
+      handleClassApptFormData({
+        docId: watch('staff_id')?.id,
+        classificationId: newValue?.classification?.id,
+      })
+    );
+    setValue('sub_speciality_id', null);
+    setValue('staff_id', '');
+    dispatch(handleSubSpList(newValue?.sub_specialities));
+  };
+
+  const handleSubSpChange = (newValue) => {
+    setValue('staff_id', null);
+    const body = {
+      sub_speciality_id: newValue?.id,
+      appointment_date: watch('start_date') ? watch('start_date') : '',
+      // practitioner_id: newValue?.id,
+    };
+    if (newValue) {
+      dispatch(GetClassDocs(body));
+    }
+  };
+
+  const handleStaffChange = (newValue) => {
+    clearErrors('staff_id');
+    dispatch(
+      handleClassApptFormData({
+        docId: newValue?.id,
+        classificationId: watch('speciality_id')?.classification?.id,
+      })
+    );
+    setValue('start_time', '');
+    setValue('end_time', '');
   };
 
   const handleAddAppClass = (data) => {
@@ -259,32 +308,6 @@ const AddUpdateApptClass = () => {
     }
   };
 
-  useEffect(() => {
-    if (!watch('speciality_id') || !watch('sub_speciality_id')) {
-      setValue('staff_id', '');
-    }
-  }, [watch('speciality_id'), watch('sub_speciality_id')]);
-
-  useEffect(() => {
-    dispatch(
-      handleClsServicesApiCallingObj({
-        specialty_id: watch('speciality_id')?.id || '',
-        sub_speciality_id: watch('sub_speciality_id')?.id || '',
-        practitioner_id: watch('staff_id')?.id || '',
-      })
-    );
-  }, [watch('speciality_id'), watch('sub_speciality_id'), watch('staff_id')]);
-
-  useEffect(() => {
-    setValue('patient_count', assignPatientJson?.length);
-
-  }, [assignPatientJson?.length]);
-
-  useEffect(() => {
-    dispatch(resetServicesFlow());
-  }, []);
-
-
   return (
     <>
       <Box sx={boxWrapper}>
@@ -327,27 +350,9 @@ const AddUpdateApptClass = () => {
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiTextField
-
               name="patient_limit"
               label={t('Patient Limit')}
               type="number"
-
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4} lg={3}>
-            <MuiTextField
-              name="patient_count"
-              label={t('Patient Count')}
-              disabled
-              type="number"
-
-              inputValue={assignPatientJson?.length}
-
               isRequired={true}
               control={control}
               rules={{
@@ -359,8 +364,57 @@ const AddUpdateApptClass = () => {
             <MuiTextField
               name="session_count"
               label={t('Session Count')}
+              disabled={true}
               type="number"
+              // isRequired={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={4} lg={3}>
+            <MuiAutoComplete
+              name="speciality_id"
+              label={t('Speciality')}
               isRequired={true}
+              list={apptClassSpList}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              getOptionLabel={(option) => option?.speciality_name || ''}
+              changehandler={(newValue) => handleSpChange(newValue)}
+              onOpen={() => handleSpOpen()}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={4} lg={3}>
+            <MuiAutoComplete
+              name="sub_speciality_id"
+              label={t('Sub Speciality')}
+              isRequired={true}
+              list={apptClassSubSpList || []}
+              disabled={!watch('speciality_id')}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              getOptionLabel={(option) => option?.name || ''}
+              changehandler={(newValue) => handleSubSpChange(newValue)}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={4} lg={3}>
+            <MuiAutoComplete
+              name="staff_id"
+              label={t('Practitioner')}
+              isRequired={true}
+              list={apptClassDoctorList || []}
+              disabled={!watch('sub_speciality_id')}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              getOptionLabel={(option) => option?.name || ''}
+              changehandler={(newValue) => handleStaffChange(newValue)}
               control={control}
               rules={{
                 required: true,
@@ -403,6 +457,8 @@ const AddUpdateApptClass = () => {
               label={t('Start Time')}
               disableClearable={true}
               isRequired={true}
+              list={BUTimingList}
+              isOptionEqualToValue={(option, value) => option?.time === value?.time}
               getOptionDisabled={(value) => {
                 if (watch('end_time')) {
                   return value?.status || toSeconds(`${value?.time}`) >= toSeconds(`${watch('end_time')?.time}`);
@@ -410,9 +466,8 @@ const AddUpdateApptClass = () => {
                   return false;
                 }
               }}
-              list={BUTimingList}
-              isOptionEqualToValue={(option, value) => option?.time === value?.time}
               getOptionLabel={(option) => option?.time || ''}
+              changehandler={(newValue) => handleSTChange(newValue)}
               onOpen={() => handleStartTimeOpen()}
               control={control}
               rules={{
@@ -444,98 +499,16 @@ const AddUpdateApptClass = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={4} lg={3}>
-            <MuiAutoComplete
-              name="speciality_id"
-              label={t('Speciality')}
-              list={apptClassSpList}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              getOptionLabel={(option) => option?.speciality_name || ''}
-              changehandler={(newValue) => {
-                dispatch(
-                  handleClassApptFormData({
-                    docId: watch('staff_id')?.id,
-                    classificationId: newValue?.classification?.id,
-                  })
-                );
-                setValue('sub_speciality_id', null);
-                dispatch(handleSubSpList(newValue?.sub_specialities));
-              }}
-              onOpen={() => {
-                const body = {
-                  user_id: userData?.id,
-                  business_unit_id: userData?.default_login_business_unit_id,
-                };
-                dispatch(GetClassSpeciality(body));
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4} lg={3}>
-            <MuiAutoComplete
-              name="sub_speciality_id"
-              label={t('Sub Speciality')}
-              list={apptClassSubSpList || []}
-              disabled={!watch('speciality_id')}
-              isOptionEqualToValue={(option, value) => option?.id === value?.id}
-              getOptionLabel={(option) => option?.name || ''}
-              changehandler={(newValue) => {
-                setValue('staff_id', null);
-                const body = {
-                  sub_speciality_id: newValue?.id,
-                  appointment_date: watch('start_date') ? watch('start_date') : '',
-                  // practitioner_id: newValue?.id,
-                };
-                if (newValue) {
-                  dispatch(GetClassDocs(body));
-                }
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4} lg={3}>
-            <MuiAutoComplete
-              name="staff_id"
-              label={t('Practitioner')}
-              list={apptClassDoctorList || []}
-              disabled={!watch('sub_speciality_id')}
-              isOptionEqualToValue={(option, value) => option.id === value.id}
-              getOptionLabel={(option) => option?.name || ''}
-              changehandler={(newValue) => {
-                dispatch(
-                  handleClassApptFormData({
-                    docId: newValue?.id,
-                    classificationId: watch('speciality_id')?.classification?.id,
-                  })
-                );
-                setValue('start_time', '');
-                setValue('end_time', '');
-              }}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+          <Grid item xs={12}>
+            <AssignedPatients formData={watch('speciality_id')} addPatientCount={watch('patient_count')} />
           </Grid>
           <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>Assigned Patients:</HeadTitle>
-            </TitleWrapper>
+            <AssignedGlobalServices />
           </Grid>
-          <AssignedPatients formData={watch('speciality_id')} addPatientCount={watch('patient_count')} />
           <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>Assigned Global Services:</HeadTitle>
-            </TitleWrapper>
+            <ApptClassAvailability watch={watch} control={control} />
           </Grid>
           <Grid item xs={12} textAlign="right">
-            <AssignedGlobalServices />
             <MuiSubmitBtn variant="outlined" type="button" text="Cancel" />
             <MuiSubmitBtn variant="contained" text="Save" />
           </Grid>
@@ -546,3 +519,26 @@ const AddUpdateApptClass = () => {
 };
 
 export default AddUpdateApptClass;
+
+// useEffect(() => {
+//   if (!watch('speciality_id') || !watch('sub_speciality_id')) {
+//     setValue('staff_id', '');
+//   }
+// }, [watch('speciality_id'), watch('sub_speciality_id')]);
+
+{
+  /* <Grid item xs={12} md={4} lg={3}>
+            <MuiTextField
+              name="patient_count"
+              label={t('Patient Count')}
+              disabled
+              type="number"
+              inputValue={assignPatientJson?.length}
+              isRequired={true}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid> */
+}
