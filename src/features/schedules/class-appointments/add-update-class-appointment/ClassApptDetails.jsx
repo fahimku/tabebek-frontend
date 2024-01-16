@@ -10,8 +10,6 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { getToday, toSeconds } from 'src/constants/helper';
-import { GetClassApptSpSubSp } from '../config/ApptClassApi';
-import { handleDocList, handleSubSpList } from '../config/ApptClassSlice';
 
 const ClassApptDetails = ({ row }) => {
   const dispatch = useDispatch();
@@ -36,42 +34,42 @@ const ClassApptDetails = ({ row }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   console.log(row);
 
-  useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          const findSpValue = data?.data?.find((i) => i?.id === row?.speciality_information?.id);
-          dispatch(handleSubSpList(findSpValue?.sub_specialities));
-          const findSubValue = findSpValue?.sub_specialities?.find(
-            (i) => i?.id === row?.sub_speciality_information?.id
-          );
-          const findDocValue = findSubValue?.doctorInfo?.find((i) => i?.id === row?.staff_id?.id);
-          setValue('speciality_id', findSpValue);
-          setValue('sub_specialty_id', findSubValue);
-          setValue('staff_id', findDocValue);
-          setValue('start_time', row?.start_time);
-          setValue('end_time', row?.end_time);
+  // useEffect(() => {
+  //   if (fetchRef.current) return;
+  //   fetchRef.current = true;
+  //   dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id))
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         const findSpValue = data?.data?.find((i) => i?.id === row?.speciality_information?.id);
+  //         dispatch(handleSubSpList(findSpValue?.sub_specialities));
+  //         const findSubValue = findSpValue?.sub_specialities?.find(
+  //           (i) => i?.id === row?.sub_speciality_information?.id
+  //         );
+  //         const findDocValue = findSubValue?.doctorInfo?.find((i) => i?.id === row?.staff_id?.id);
+  //         setValue('speciality_id', findSpValue);
+  //         setValue('sub_specialty_id', findSubValue);
+  //         setValue('staff_id', findDocValue);
+  //         setValue('start_time', row?.start_time);
+  //         setValue('end_time', row?.end_time);
 
-          var t1 = toSeconds(row?.start_time);
-          var t2 = toSeconds(row?.end_time);
-          setValue('duration', (t2 - t1) * 60);
-        }
-      });
-  }, []);
+  //         var t1 = toSeconds(row?.start_time);
+  //         var t2 = toSeconds(row?.end_time);
+  //         setValue('duration', (t2 - t1) * 60);
+  //       }
+  //     });
+  // }, []);
 
   const handleSpOpen = () => {
-    dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id));
+    // dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id));
   };
 
   const handleClassApptSp = (newValue) => {
-    dispatch(handleSubSpList(newValue?.sub_specialities));
+    // dispatch(handleSubSpList(newValue?.sub_specialities));
   };
 
   const handleClassApptSubSp = (newValue) => {
-    dispatch(handleDocList(newValue?.doctorInfo));
+    // dispatch(handleDocList(newValue?.doctorInfo));
   };
 
   return (

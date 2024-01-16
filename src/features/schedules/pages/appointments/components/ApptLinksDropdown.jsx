@@ -4,7 +4,7 @@ import React from 'react';
 import DropDown from 'src/components/ui/DropDown';
 import { useNavigate } from 'react-router-dom';
 import OnlineAptRequest from '../../temporary-appointments/components/OnlineAptRequest';
-import SearchAppointmentModal from './utils/blocks/SearchAppointmentModal';
+// import SearchAppointmentModal from './utils/blocks/SearchAppointmentModal';
 import ImportModal from 'src/components/ui/ImportModal';
 import { useDispatch } from 'react-redux';
 import { ExportFile } from 'src/services/shared/SharedApi';
@@ -36,7 +36,7 @@ const ApptLinksDropdown = ({ setIsTempPatient, setTempAptData }) => {
         <MenuItem onClick={() => navigate('/bulk-appointment')}>Bulk Appointments</MenuItem>
         {/* online appointment request */}
         <OnlineAptRequest setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} />
-        <SearchAppointmentModal close={() => setShow(null)} />
+        {/* <SearchAppointmentModal close={() => setShow(null)} /> */}
         <MenuItem
           onClick={() => {
             setOpenBreak(true);

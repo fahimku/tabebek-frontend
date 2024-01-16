@@ -43,12 +43,12 @@ const CCItemTableAction = ({ row, index, tableData, setTableData }) => {
 
     setValue(`action_${row?.id}`, newValue);
 
-    Object.freeze(row);
-    var fObj = { ...row };
-    fObj.status = newValue;
-    var arr = [...tableData];
-    arr[index] = fObj;
-    setTableData(arr);
+    // Object.freeze(row);
+    // var fObj = { ...row };
+    // fObj.status = newValue;
+    // var arr = [...tableData];
+    // arr[index] = fObj;
+    // setTableData(arr);
     dispatch(GetClinicalCurrItems(body))
       .unwarp()
       .then(({ data }) => {

@@ -1,10 +1,10 @@
 import React from 'react';
-import AppointmentsMain from '../features/schedules/pages/appointments/AppointmentsMain';
+import AppointmentDashboard from 'src/features/schedules/pages/appointments/AppointmentDashboard';
 
 const Appointments = () => {
   return (
     <>
-      <AppointmentsMain />
+      <AppointmentDashboard />
     </>
   );
 };

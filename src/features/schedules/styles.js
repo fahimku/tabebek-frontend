@@ -32,11 +32,18 @@ export const Main = styled('main', {
       },
     },
   },
+  '.apptHeadWrapper': {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    margin: '1rem 0 5px 0',
+  },
 }));
 
 export const AppointmentCalendarWrapper = styled(TableContainer)(({ theme }) => ({
   overflow: 'scroll',
   position: 'relative',
+  boxShadow: 'none',
   // backgroundColor: `${theme.palette.gray.light} !important`,
   cursor: 'not-allowed',
   table: {
@@ -86,7 +93,7 @@ export const AppointmentCalendarWrapper = styled(TableContainer)(({ theme }) => 
     border: `1px dotted ${theme.palette.gray.light}`,
     // backgroundColor: `${theme.palette.common.white} !important`,
   },
-  maxHeight: '78vh !important',
+  maxHeight: '86vh !important',
   [theme.breakpoints.up('md')]: {
     // height: "30em",
   },
@@ -186,9 +193,9 @@ export const DateGrid = styled(Grid)(({ theme }) => ({
     height: '2rem',
     fontSize: '14px',
     width: '2.5rem',
-    ':hover': {
-      background: '#e4f7ff',
-    },
+    // ':hover': {
+    //   background: '#e4f7ff',
+    // },
     '& .MuiSvgIcon-root': {
       width: '12px',
     },

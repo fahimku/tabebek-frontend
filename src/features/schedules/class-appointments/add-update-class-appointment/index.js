@@ -25,12 +25,12 @@ const AddUpdateClassAppointment = ({ open, close, row }) => {
       TabPanel: <ClassApptDetails row={row} />,
     },
     {
-      Tab: <Tab label="Services" value={1} />,
-      TabPanel: <ClassApptServices />,
+      Tab: <Tab label="Patients" value={1} />,
+      TabPanel: <ClassApptPatients />,
     },
     {
-      Tab: <Tab label="Patients" value={2} />,
-      TabPanel: <ClassApptPatients />,
+      Tab: <Tab label="Services" value={2} />,
+      TabPanel: <ClassApptServices />,
     },
   ];
   return (

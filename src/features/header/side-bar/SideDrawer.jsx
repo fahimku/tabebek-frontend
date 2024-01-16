@@ -600,7 +600,7 @@ export default function MiniDrawer() {
                 navigate('/forms');
               }}
             >
-              <Tooltip placement="right" title={open ? '' : 'Forms'}enterDelay={500} leaveDelay={200}>
+              <Tooltip placement="right" title={open ? '' : 'Forms'} enterDelay={500} leaveDelay={200}>
                 <ListItemButton
                   selected={moduleName === 'Forms'}
                   sx={{

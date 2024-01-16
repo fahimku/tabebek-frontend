@@ -53,6 +53,7 @@ import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlic
 import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
 import BillsPaymentSlice from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import CCItemsSlice from 'src/features/clinical/pages/current-Items/config/CCItemsSlice';
+import ClassApptSlice from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -104,6 +105,7 @@ const reducers = combineReducers({
   ModeOfPaymentSlice,
   BillsPaymentSlice,
   CCItemsSlice,
+  ClassApptSlice,
 });
 
 const persistConfig = {
