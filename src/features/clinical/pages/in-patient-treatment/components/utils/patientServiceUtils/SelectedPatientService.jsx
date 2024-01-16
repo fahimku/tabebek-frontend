@@ -26,30 +26,31 @@ const SelectedPatientService = ({ setIsDraft }) => {
     setValue(newValue);
   };
 
+  // useEffect(() => {
+  //   if (dataFetchedRef.current) return;
+  //   dataFetchedRef.current = true;
+  //   dispatch(handleClinicalReset());
+  //   dispatch(GetServicesClinicNotes(aptId)).then(() => {
+  //     setLoading(false);
+  //   });
+  // }, []);
+
   useEffect(() => {
-    if (dataFetchedRef.current) return;
-    dataFetchedRef.current = true;
-    dispatch(handleClinicalReset());
-    dispatch(GetServicesClinicNotes(aptId))
-      .then(() => {
-        setLoading(false);
+    if (!SingleAptClinicObj?.patient_type) return;
+
+    dispatch(
+      GetSingleServiceOrderAppointment({
+        appointment_id: aptId,
+        business_unit_id: userData?.default_login_business_unit_id,
+        bill_type: SingleAptClinicObj?.patient_type,
+        practitioner_id: SingleAptClinicObj?.staff_id,
+        patient_id: SingleAptClinicObj?.id,
+        gender: SingleAptClinicObj?.gender,
       })
-      .then(() => {
-        // SingleAptClinicObj &&
-        dispatch(
-          GetSingleServiceOrderAppointment({
-            appointment_id: aptId,
-            business_unit_id: userData?.default_login_business_unit_id,
-            bill_type: SingleAptClinicObj?.patient_type,
-            practitioner_id: SingleAptClinicObj?.staff_id,
-            patient_id: SingleAptClinicObj?.id,
-            gender: SingleAptClinicObj?.gender,
-          })
-        ).then(() => {
-          setLoading(false);
-        });
-      });
-  }, []);
+    ).then(() => {
+      setLoading(false);
+    });
+  }, [SingleAptClinicObj]);
 
   return (
     <Box mt={3}>
