@@ -11,6 +11,8 @@ import { GetClassDocs, GetClassSpeciality } from 'src/features/schedules/pages/a
 import { useDispatch } from 'react-redux';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import BillingServicesPackagesModal from 'src/features/schedules/pages/appointments/components/utils/blocks/billing-services-packages-modal/BillingServicesPackagesModal';
+import ServicesAndPackagesModal from './ServicesAndPackagesModal';
+import ServicesAndPackagesTable from './ServicesAndPackagesTable';
 
 const AddUpdateTreatmentServices = ({ open, close }) => {
   const dispatch = useDispatch();
@@ -164,8 +166,9 @@ const AddUpdateTreatmentServices = ({ open, close }) => {
           </Grid>
         </AccordionDetails>
       </Accordion>
+      <ServicesAndPackagesTable />
       {show && (
-        <BillingServicesPackagesModal
+        <ServicesAndPackagesModal
           open={show}
           close={() => setShow(false)}
           pType={SingleAptClinicObj?.patient_type}
