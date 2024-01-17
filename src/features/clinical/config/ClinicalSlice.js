@@ -665,8 +665,19 @@ const ClinicalSlice = createSlice({
     },
     ['clinical/GetSingleServiceOrderAppointment/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        state.selectedServicesAndPackages = data?.data?.draft_services;
-        state.lockedServicesAndPackages = data?.data?.lock_services;
+        const { draft_services, approved_services } = data?.data;
+        const newArr = [];
+        for (const item of draft_services) {
+          if (item?.services && item?.services?.length > 0) {
+            for (const value of item.services) {
+              newArr.push(value);
+            }
+          } else {
+            newArr.push(item);
+          }
+        }
+        // console.log('approved_services', approved_services, draft_services, newArr);
+        state.selectedServicesAndPackages = [...(newArr || []), ...(approved_services || [])];
       }
     },
   },

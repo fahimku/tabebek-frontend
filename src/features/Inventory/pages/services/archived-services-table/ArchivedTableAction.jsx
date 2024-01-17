@@ -6,6 +6,7 @@ import DropDown from 'src/components/ui/DropDown';
 import { IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { RestoreSoftDelete } from '../config/ServicesApi';
+import { handleServicesTable } from '../config/ServiceSlice';
 
 const ArchivedTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -50,7 +51,13 @@ const ArchivedTableAction = ({ selectedItem }) => {
       )}
 
       {openDelete && (
-        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <MuiModal
+          size="xs"
+          text2={'Restore'}
+          open={openDelete}
+          close={() => setOpenDelete(false)}
+          isdelete={setIsConfirm}
+        >
           <Typography align="center">{t('Are you sure you want to Restore?')}</Typography>
         </MuiModal>
       )}

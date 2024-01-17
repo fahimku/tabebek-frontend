@@ -99,6 +99,7 @@ const ClinicalTreatmentForm = ({
     }, 1000),
     [SingleAptClinicObj]
   );
+  console.log(selectedTemplate, 'hel;op israil');
 
   const handleTempObj = (newValue) => {
     setTempObj(newValue);

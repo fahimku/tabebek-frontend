@@ -105,22 +105,28 @@ const UserRolePackagesSideModal = () => {
       selector: (row) => row?.code,
     },
     {
+      name: 'Nphies Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.nphies_code || '-',
+    },
+    {
       name: 'Description',
       sortable: false,
       omit: false,
       selector: (row) => row?.english_description || '-',
     },
     {
-      name: 'classification',
+      name: 'Classification',
       sortable: false,
       omit: false,
-      selector: (row) => row?.classification_information?.name,
+      selector: (row) => row?.classification_information?.name || '-',
     },
     {
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => row?.price,
+      selector: (row) => row?.price || 0,
     },
     // {
     //   name: 'Action',

@@ -91,6 +91,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
+  const [displayData, setDisplayData] = useState([]);
 
   const handleQty = (newValue, row, index) => {
     dispatch(
@@ -102,6 +103,25 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       })
     );
   };
+
+  useEffect(() => {
+    const servicesArr = [...selectedServicesAndPackages];
+    const newArrSer = [];
+    servicesArr.map((val) => {
+      if (val.type === 'Package') {
+        val?.services.map((itm) => {
+          const nQty = itm?.quantity * val?.quantity;
+          newArrSer.push({
+            isService: false,
+            ...{ net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id), ...val },
+          });
+        });
+      } else {
+        newArrSer.push({ isService: true, ...val });
+      }
+    });
+    setDisplayData(newArrSer);
+  }, [selectedServicesAndPackages]);
 
   useEffect(() => {
     if (isConfirm) {
@@ -124,7 +144,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       return newNetAmt;
     }
   };
-
+  console.log('setDisplayData', displayData);
   const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
 
   const tableColums = [
@@ -146,7 +166,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
           <MuiTextField
             inputValue={Math.round(row?.quantity)}
             type="number"
-            disabled={IsDisableQty(row)}
+            disabled={row?.status === 'Approved' ? true : !row.isService || IsDisableQty(row)}
             changehandler={(newValue) => handleQty(newValue, row, index)}
           />
         ) : (
@@ -166,7 +186,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => handleNetAmount(row),
+      selector: (row) => (row.type === 'Package' ? row?.net_amount : handleNetAmount(row)),
     },
     {
       name: 'Approval Status',
@@ -174,21 +194,22 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       sortable: false,
       selector: (row) => row?.status || 0,
     },
-    {
-      name: 'Action',
-      cell: (row, index) => (
-        <IconButton
-          onClick={() => {
-            setActionId(index);
-            setOpenDelete(true);
-          }}
-        >
-          <DeleteIcon />
-        </IconButton>
-      ),
-      allowOverflow: true,
-      button: true,
-    },
+    // {
+    //   name: 'Action',
+    //   cell: (row, index) => (
+    //     <IconButton
+    //       disabled
+    //       onClick={() => {
+    //         setActionId(index);
+    //         setOpenDelete(true);
+    //       }}
+    //     >
+    //       <DeleteIcon />
+    //     </IconButton>
+    //   ),
+    //   allowOverflow: true,
+    //   button: true,
+    // },
   ];
 
   const ExpandedComponent = useCallback(
@@ -202,16 +223,16 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
         <StyledDataTable
           title=""
           columns={tableColums}
-          data={selectedServicesAndPackages || []}
+          data={displayData || []} //selectedServicesAndPackages || []}
           direction="auto"
           responsive
           subHeaderAlign="right"
           fixedHeader
           highlightOnHover
           pointerOnHover
-          expandableRows
-          expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
-          expandableRowsComponent={ExpandedComponent}
+          // expandableRows
+          // expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
+          // expandableRowsComponent={ExpandedComponent}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

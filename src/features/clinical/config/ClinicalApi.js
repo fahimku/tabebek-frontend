@@ -141,7 +141,7 @@ export const GetServicesClinicNotes = createAsyncThunk(
 export const GetSingleServiceOrderAppointment = createAsyncThunk(
   'clinical/GetSingleServiceOrderAppointment',
   async (body) => {
-    let result = await AsyncInstance.post(`appointment-service-order`, body)
+    let result = await AsyncInstance.post(`service-orders-investigation`, body)
       .then((response) => {
         return response;
       })
