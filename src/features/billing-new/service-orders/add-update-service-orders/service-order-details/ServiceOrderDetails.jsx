@@ -226,7 +226,7 @@ const ServiceOrderDetails = () => {
         quantity: i?.quantity,
         type: i?.type,
         approval: 'No',
-        allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+        allow_bulk: singleObjData?.type === 'Class' ? false : i?.inventory_setting_information?.allow_bulk || false,
       };
       if (i?.type === 'Service') {
         servicePkgObj.order_item_id = i?.order_item_id;
@@ -268,7 +268,8 @@ const ServiceOrderDetails = () => {
             quantity: sI?.quantity,
             type: sI?.type,
             approval: 'No',
-            allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
+            allow_bulk:
+              singleObjData?.type === 'Class' ? false : sI?.inventory_setting_information?.allow_bulk || false,
             service_type: sI?.service_type,
           };
 
@@ -321,6 +322,9 @@ const ServiceOrderDetails = () => {
         warehouses_id: watch('warehouses_id') || '',
         allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
         business_unit_id: logedInBUObj?.id,
+        appt_class_id: singleObjData?.appt_class_id,
+        patient_id: singleObjData?.patient_id,
+        type: singleObjData?.type,
       },
     };
     // console.log(body);

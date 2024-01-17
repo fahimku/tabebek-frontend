@@ -3,7 +3,7 @@ import React, { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { getDateFormate, toSeconds } from '../../../../../constants/helper';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
-import { AppointmentCalendarWrapper } from '../../../styles';
+import { AppointmentCalendarWrapper, CApptCell, CTimeCell } from '../../../styles';
 import AppointmentHeadCard from '../components/AppointmentHeadCard';
 import AppointmentPatientCard from '../components/AppointmentPatientCard';
 import { GetCreateAptStaff } from '../config/AppointmentApi';
@@ -18,54 +18,9 @@ import {
 import { toast } from 'react-toastify';
 import NoData from 'src/components/ui/NoData';
 import { generateUniqueId } from 'src/utils/uniqueIds';
+import ApptSkeleton from '../skeletons/ApptSkeleton';
+import AppointmentClassCard from './AppointmentClassCard';
 // import HolidayCard from './utils/blocks/HolidayCard';
-
-const aptSkeleton = (
-  <AppointmentCalendarWrapper component={Paper}>
-    <Table>
-      <TableHead>
-        <TableRow>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-          <TableCell>
-            <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-          </TableCell>
-        </TableRow>
-      </TableHead>
-      <TableBody>
-        {[1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18]?.map((item) => (
-          <TableRow key={item}>
-            <TableCell>
-              <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-            </TableCell>
-            <TableCell>
-              <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-            </TableCell>
-            <TableCell>
-              <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-            </TableCell>
-            <TableCell>
-              <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-            </TableCell>
-            <TableCell>
-              <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
-            </TableCell>
-          </TableRow>
-        ))}
-      </TableBody>
-    </Table>
-  </AppointmentCalendarWrapper>
-);
 
 const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
   const dispatch = useDispatch();
@@ -157,149 +112,113 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
     }
   };
 
+  const handleCreateAppt = (cell_id) => {
+    if (document.getElementById(cell_id).innerHTML === '') {
+      if (!appointment?.add) toast.warn("you don't have add appointment access.");
+      else handleAppointFromCalendar(docItem, statusCheck, item);
+    }
+  };
+
   const calcAptCount = useCallback((array, property) => {
     const total = array?.filter((filterItem) => filterItem?.staff_id === property?.id);
     return total?.length;
   }, []);
 
-  const aptScreen = (
-    <>
-      <AppointmentCalendarWrapper component={Paper}>
-        <Table>
-          <TableHead>
-            <TableRow>
-              <TableCell className="calendarcornor"></TableCell>
-              {practitionerList?.map((item) => {
-                return (
-                  <TableCell key={item?.id} id={`${item?.id}_${item?.name}`}>
-                    <AppointmentHeadCard staffProfile={item} aptCount={calcAptCount(aptList, item)} />
-                  </TableCell>
-                );
-              })}
-            </TableRow>
-          </TableHead>
+  const renderPatientCard = useCallback((item, docItem, aptItem, aptIndex) => {
+    var timediff = toSeconds(aptItem?.start_time) - toSeconds(item?.time);
+    var docAppointments = docItem?.aptArr?.length;
+    return (
+      <AppointmentPatientCard
+        key={aptItem?.patient_id}
+        patientAppointment={aptItem}
+        top={timediff / 60}
+        left={aptIndex === 1 ? (docAppointments === 3 ? '66.5' : '51') : aptIndex === 2 ? '33.2' : '0'}
+        width={100 / docAppointments}
+      />
+    );
+  }, []);
 
-          <TableBody id="maintable" position="relative">
-            {dataSet?.map((item, index) => {
-              var isBorder = (index * 5) % Number(slotObj?.minutes_per_row) === 0;
-              // console.log('123');
-              return (
-                <TableRow hover key={`${index}_${item}`}>
-                  <TableCell
-                    id={item?.id}
-                    sx={{
-                      height: `5px !important`,
-                      border: 'none !important',
-                      fontSize: isBorder ? '.876rem' : '0px',
-                      borderTop: (t) =>
-                        isBorder ? `1px dotted ${t.palette.gray.light} !important` : 'none !important',
-                      borderRight: (t) => `1px dotted ${t.palette.gray.light} !important`,
-                    }}
-                  >
-                    <Typography
-                      component="span"
-                      sx={{
-                        visibility: isBorder ? 'visible' : 'hidden',
-                        fontSize: isBorder ? '.876rem' : '0px',
-                      }}
-                    >
-                      {item?.slice(0, 5)}
-                    </Typography>
-                  </TableCell>
-
-                  {practitionerList?.map((docItem) => {
-                    var aptArrr = aptList?.filter(
-                      (filterItem) =>
-                        filterItem?.staff_id === docItem?.id && toSeconds(filterItem?.start_time) === toSeconds(item)
-                    );
-                    var findOne = null;
-                    var findTwo = null;
-                    if (docItem?.roster?.available_status) {
-                      findOne = docItem?.break_time?.find(
-                        (breakTime) =>
-                          toSeconds(item) >= toSeconds(breakTime?.start_time) &&
-                          toSeconds(item) < toSeconds(breakTime?.end_time)
-                      );
-                      findTwo = docItem?.temp_break?.find(
-                        (tempBreak) =>
-                          toSeconds(item) >= toSeconds(tempBreak?.start_time) &&
-                          toSeconds(item) < toSeconds(tempBreak?.end_time)
-                      );
-                    }
-
-                    console.log("findTwo");
-
-                    var statusCheck =
-                      toSeconds(docItem?.roster?.start_time) <= toSeconds(item) &&
-                      toSeconds(docItem?.roster?.end_time) >= toSeconds(item) &&
-                      !findOne?.start_time &&
-                      !findTwo?.start_time;
-                    return (
-                      <Tooltip
-                        title={findOne?.reason || findTwo?.reason}
-                        arrow
-                        TransitionComponent={Fade}
-                        TransitionProps={{ timeout: 600 }}
-                        followCursor
-                      >
-                        <TableCell
-                          key={`${docItem?.id}_${item}`}
-                          id={`${docItem?.id}_${item}`}
-                          sx={{
-                            position: 'relative',
-                            background: statusCheck ? '#fff' : linerStruc,
-                            cursor: statusCheck ? 'pointer' : 'not-allowed',
-                            border: 'none !important',
-                            borderTop: (t) =>
-                              isBorder ? `1px dotted ${t.palette.gray.light} !important` : 'none !important',
-                            borderRight: (t) => `1px dotted ${t.palette.gray.light} !important`,
-                          }}
-                          onClick={() => {
-                            if (document.getElementById(`${docItem?.id}_${item}`).innerHTML === '') {
-                              if (appointment?.add) {
-                                handleAppointFromCalendar(docItem, statusCheck, item);
-                              } else {
-                                toast.warn("you don't have add appointment access.");
-                              }
-                            }
-                          }}
-                        >
-                          {aptArrr?.map((aptItem, aptIndex) => {
-                            var timediff = toSeconds(aptItem?.start_time) - toSeconds(item);
-                            var docAppointments = aptArrr?.length;
-                            return (
-                              <AppointmentPatientCard
-                                key={aptItem?.patient_id}
-                                patientAppointment={aptItem}
-                                top={timediff / 60}
-                                left={
-                                  aptIndex === 1
-                                    ? docAppointments === 3
-                                      ? '66.5'
-                                      : '51'
-                                    : aptIndex === 2
-                                    ? '33.2'
-                                    : '0'
-                                }
-                                width={100 / docAppointments}
-                              />
-                            );
-                          })}
-                        </TableCell>
-                      </Tooltip>
-                    );
-                  })}
-                </TableRow>
-              );
-            })}
-          </TableBody>
-        </Table>
-      </AppointmentCalendarWrapper>
-    </>
-  );
+  const renderClassCard = useCallback((item, docItem, aptItem, aptIndex) => {
+    var timediff = toSeconds(aptItem?.start_time) - toSeconds(item?.time);
+    var apptLen = docItem?.classArr?.length;
+    return (
+      <AppointmentClassCard
+        key={aptItem?.id}
+        classInfo={aptItem}
+        top={timediff / 60}
+        left={aptIndex === 1 ? (apptLen === 3 ? '66.5' : '51') : aptIndex === 2 ? '33.2' : '0'}
+        width={100 / apptLen}
+      />
+    );
+  }, []);
 
   return (
-    <>{loading ? aptSkeleton : practitionerList?.length === 0 ? <NoData value="Doctor Available" /> : aptScreen}</>
+    <>
+      {practitionerList?.length === 0 ? (
+        <NoData value="Doctor Available" />
+      ) : loading ? (
+        <ApptSkeleton />
+      ) : (
+        <AppointmentCalendarWrapper component={Paper}>
+          <Table>
+            <TableHead>
+              <TableRow>
+                <TableCell className="calendarcornor"></TableCell>
+                {practitionerList?.map((item) => {
+                  return (
+                    <TableCell key={item?.id} id={`${item?.id}_${item?.name}`}>
+                      <AppointmentHeadCard staffProfile={item} aptCount={calcAptCount(aptList, item)} />
+                    </TableCell>
+                  );
+                })}
+              </TableRow>
+            </TableHead>
+
+            <TableBody id="maintable" position="relative">
+              {dataSet?.map((item, index) => {
+                var isBorder = (index * 5) % Number(slotObj?.minutes_per_row) === 0;
+                return (
+                  <TableRow hover key={`${index}_${item?.time}`}>
+                    <CTimeCell id={item?.time} isBorder={isBorder}>
+                      <Typography component="span" className="timeTypo">
+                        {item?.time}
+                      </Typography>
+                    </CTimeCell>
+
+                    {item?.docArr?.map((docItem) => {
+                      return (
+                        <Tooltip
+                          title={docItem?.findOne?.reason || docItem?.findTwo?.reason}
+                          arrow
+                          TransitionComponent={Fade}
+                          TransitionProps={{ timeout: 600 }}
+                          followCursor
+                        >
+                          <CApptCell
+                            key={`${docItem?.id}_${item?.time}`}
+                            id={`${docItem?.id}_${item?.time}`}
+                            isBorder={isBorder}
+                            statusCheck={docItem?.statusCheck}
+                            onClick={() => handleCreateAppt(`${docItem?.id}_${item?.time}`)}
+                          >
+                            {docItem?.aptArr?.map((aptItem, aptIndex) =>
+                              renderPatientCard(item, docItem, aptItem, aptIndex)
+                            )}
+                            {docItem?.classArr?.map((aptItem, aptIndex) =>
+                              renderClassCard(item, docItem, aptItem, aptIndex)
+                            )}
+                          </CApptCell>
+                        </Tooltip>
+                      );
+                    })}
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </AppointmentCalendarWrapper>
+      )}
+    </>
   );
 };
 

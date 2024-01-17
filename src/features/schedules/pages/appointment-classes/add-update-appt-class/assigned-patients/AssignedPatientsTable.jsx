@@ -4,7 +4,7 @@ import SearchPatientInput from './SearchPatientInput';
 import AssignedPatientsTableAction from './AssignedPatientsTableAction';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 
-const AssignedPatientsTable = ({ data, formData }) => {
+const AssignedPatientsTable = ({ data, formData, viewOnly }) => {
   const tableColums = [
     {
       name: '#',
@@ -16,7 +16,7 @@ const AssignedPatientsTable = ({ data, formData }) => {
       name: 'Patient',
       sortable: false,
       minWidth: '30%',
-      cell: (row, index) => <SearchPatientInput row={row} index={index} />,
+      cell: (row, index) => <SearchPatientInput row={row} index={index} viewOnly={viewOnly} />,
       selector: (row) => row?.patientData?.name || '-',
     },
     {
@@ -31,7 +31,7 @@ const AssignedPatientsTable = ({ data, formData }) => {
     // },
     {
       name: 'Action',
-      cell: (_, index) => <AssignedPatientsTableAction index={index} />,
+      cell: (_, index) => <AssignedPatientsTableAction index={index} viewOnly={viewOnly} />,
       allowOverflow: true,
       button: true,
     },

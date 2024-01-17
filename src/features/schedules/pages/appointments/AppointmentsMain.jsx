@@ -68,12 +68,17 @@ const AppointmentsMain = () => {
               sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
               staff_id: [],
             };
-            dispatch(AptInfo(filterObj));
-            dispatch(
-              handleAptData({
-                check: '1',
-              })
-            );
+            dispatch(AptInfo(filterObj))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  dispatch(
+                    handleAptData({
+                      check: '1',
+                    })
+                  );
+                }
+              });
             dispatch(
               handleAptFilters({
                 check: 'calDate',
@@ -94,7 +99,7 @@ const AppointmentsMain = () => {
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    console.log(2);
+    // console.log(2);
     handleRefresh();
   }, []);
 

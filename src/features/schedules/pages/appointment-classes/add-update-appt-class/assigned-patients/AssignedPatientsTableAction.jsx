@@ -6,7 +6,7 @@ import { handlePatientJson } from '../../config/ApptClassSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 
-const AssignedPatientsTableAction = ({ index }) => {
+const AssignedPatientsTableAction = ({ index, viewOnly }) => {
   const dispatch = useDispatch();
 
   const [openDelete, setOpenDelete] = useState(false);
@@ -27,7 +27,7 @@ const AssignedPatientsTableAction = ({ index }) => {
 
   return (
     <>
-      <IconButton onClick={() => setOpenDelete(true)}>
+      <IconButton disabled={viewOnly} onClick={() => setOpenDelete(true)}>
         <DeleteIcon />
       </IconButton>
       {openDelete && (

@@ -7,7 +7,7 @@ import { FindPatient } from 'src/features/billing/config/BillingApi';
 import { handlePatientJson } from '../../config/ApptClassSlice';
 import { toast } from 'react-toastify';
 
-const SearchPatientInput = ({ row, index }) => {
+const SearchPatientInput = ({ row, index, viewOnly }) => {
   const dispatch = useDispatch();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
 
@@ -64,6 +64,7 @@ const SearchPatientInput = ({ row, index }) => {
         fullWidth
         ref={searchRef}
         disableClearable={true}
+        disabled={viewOnly || false}
         options={searchList}
         sx={{
           fieldset: {

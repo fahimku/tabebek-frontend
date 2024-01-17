@@ -14,7 +14,7 @@ import AssignServicesModel from '../assigned-patients/assigned-services-model';
 import i18n from 'src/i18n/i18n';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-const TableAction = ({ index }) => {
+const TableAction = ({ index, viewOnly }) => {
   const dispatch = useDispatch();
 
   const [openDelete, setOpenDelete] = useState(false);
@@ -34,7 +34,7 @@ const TableAction = ({ index }) => {
   }, [isConfirm]);
   return (
     <>
-      <IconButton onClick={() => setOpenDelete(true)}>
+      <IconButton disabled={viewOnly} onClick={() => setOpenDelete(true)}>
         <DeleteIcon />
       </IconButton>
 
@@ -47,7 +47,7 @@ const TableAction = ({ index }) => {
   );
 };
 
-const AssignedGlobalServices = () => {
+const AssignedGlobalServices = ({ viewOnly }) => {
   const dispatch = useDispatch();
   const { globalServiceList, assignPatientJson } = useSelector((state) => state.ApptClassSlice);
 
@@ -101,7 +101,7 @@ const AssignedGlobalServices = () => {
     },
     {
       name: 'Action',
-      cell: (_, index) => <TableAction index={index} />,
+      cell: (_, index) => <TableAction index={index} viewOnly={viewOnly} />,
       allowOverflow: true,
       button: true,
     },
@@ -142,17 +142,19 @@ const AssignedGlobalServices = () => {
             customStyles={customStyles}
           />
           <Box marginTop={2}>
-            <MuiSubmitBtn
-              variant="contained"
-              textSize="1rem"
-              marginLeft="0px"
-              width="6rem"
-              height="2.3rem"
-              type="button"
-              startIcon={<AddIcon />}
-              text={t('Service')}
-              onClick={() => handleAddService()}
-            />
+            {!viewOnly && (
+              <MuiSubmitBtn
+                variant="contained"
+                textSize="1rem"
+                marginLeft="0px"
+                width="6rem"
+                height="2.3rem"
+                type="button"
+                startIcon={<AddIcon />}
+                text={t('Service')}
+                onClick={() => handleAddService()}
+              />
+            )}
           </Box>
         </AccordionDetails>
       </AccordionStyle>

@@ -36,8 +36,12 @@ const ApptClassTableAction = ({ row }) => {
     }
   }, [isConfirm]);
 
-  const handleEdit = () => {
-    navigate(`update/${row?.id}`);
+  const handleView = () => {
+    navigate(`update/${row?.id}`, {
+      state: {
+        isView: true,
+      },
+    });
   };
 
   const handleMenu = (event) => {
@@ -56,7 +60,7 @@ const ApptClassTableAction = ({ row }) => {
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="10rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+          <MenuItem onClick={() => handleView()}>View</MenuItem>
           <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
         </DropDown>
       )}

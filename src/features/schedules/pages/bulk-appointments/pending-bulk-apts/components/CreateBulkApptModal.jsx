@@ -411,6 +411,8 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         primary_staff_id: singlePendingBulk?.practitioner_information?.id,
         expiry_date: watch('expiry_date') || '',
         bulk_service_id: singlePendingBulk?.id,
+        reference_id: singlePendingBulk?.reference_id,
+        reference_section: singlePendingBulk?.reference_section,
       };
       // 'UnAvailable' y phaly tha abi 'Unavailable' wala a raha.
       var statusObj = availabilityList?.find((item) => item?.status === 'UnAvailable');

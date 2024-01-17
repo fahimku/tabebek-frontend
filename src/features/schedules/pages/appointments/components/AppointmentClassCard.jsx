@@ -1,0 +1,71 @@
+import { Typography } from '@mui/material';
+import React, { useState } from 'react';
+import { PatientCardWrapper, PatientCardLeftSide } from '../../../styles';
+import { useDispatch, useSelector } from 'react-redux';
+import { cancelStamp } from '../../../../../constants/images';
+import { toast } from 'react-toastify';
+import { checkAptColor } from './AppointmentPatientCard';
+import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
+
+const AppointmentClassCard = ({ classInfo, top, left, width }) => {
+  const dispatch = useDispatch();
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { appointment } = roleHasPermissionList;
+
+  const [openClassAppt, setOpenClassAppt] = useState(false);
+
+  const handleClassCard = () => {
+    setOpenClassAppt(true);
+  };
+
+  const handleClassApt = () => {
+    if (!appointment?.edit) toast.warn("You don't have Edit access.");
+    else handleClassCard();
+  };
+
+  return (
+    <>
+      <PatientCardWrapper
+        onClick={() => handleClassApt()}
+        key={classInfo?.id}
+        id={classInfo?.id}
+        status={checkAptColor(classInfo?.appointment_status)}
+        duration={classInfo?.duration}
+        top={top}
+        left={left}
+        width={width}
+      >
+        {classInfo?.appointment_status === 'Cancelled' && (
+          <img
+            src={cancelStamp}
+            alt="cancelStamp"
+            style={{
+              width: '4rem',
+              height: '4rem',
+              position: 'absolute',
+              top: '0',
+              left: '45%',
+            }}
+          />
+        )}
+        <span> {`${classInfo?.name || ''} ${classInfo?.name || ''} - ${classInfo?.session_count || ''} (CLASS)`}</span>
+        <Typography className="cardTitle">
+          <span
+            style={{
+              fontSize: '12px',
+            }}
+          >
+            {` ${classInfo?.bulk_count}`}
+          </span>
+        </Typography>
+
+        <PatientCardLeftSide></PatientCardLeftSide>
+      </PatientCardWrapper>
+      {openClassAppt && (
+        <AddUpdateClassAppointment open={openClassAppt} close={() => setOpenClassAppt(false)} id={classInfo?.id} />
+      )}
+    </>
+  );
+};
+
+export default AppointmentClassCard;

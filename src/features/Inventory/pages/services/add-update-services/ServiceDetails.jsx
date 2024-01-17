@@ -366,7 +366,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, setIsEnableForClService }
                 required: false,
               }}
             >
-              <ShowInfoIcon title="Max lorem emsom sdfasfd  Discount Max lorem emsom sdfasfd  DiscountMax lorem emsom sdfasfd  DiscountMax lorem emsom sdfasfd  DiscountMax lorem emsom sdfasfd  DiscountMax lorem emsom sdfasfd  Discount" />
+              <ShowInfoIcon title="Max Discount" />
               {/* <Tooltip title="Max Discount" enterDelay={500} leaveDelay={200}>
                 <IconButton>
                   <InfoOutlinedIcon fontSize="12px" />

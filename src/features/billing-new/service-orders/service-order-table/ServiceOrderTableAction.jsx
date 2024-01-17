@@ -54,6 +54,7 @@ const ServiceOrderTableAction = () => {
         practitioner_id: singleServiceOrderObj?.staff_id,
         patient_id: singleServiceOrderObj?.patient_id,
         gender: singleServiceOrderObj?.patient_information?.gender,
+        aptType: singleServiceOrderObj?.type,
       },
     });
   };
