@@ -32,7 +32,8 @@ const ClassApptDetails = ({ row }) => {
     (state) => state.ApptClassSlice
   );
   const { userData } = useSelector((state) => state.AuthSlice);
-  console.log(row);
+  const { classApptObj } = useSelector((state) => state.ClassApptSlice);
+  console.log(classApptObj);
 
   // useEffect(() => {
   //   if (fetchRef.current) return;
@@ -76,30 +77,19 @@ const ClassApptDetails = ({ row }) => {
     <>
       <Grid container spacing={2} marginTop={0} component="form" noValidate>
         <Grid item xs={12} sx={6} md={3}>
-          <MuiAutoComplete
-            name="speciality_id"
+          <MuiTextField
             label={t('Speciality')}
-            disableClearable={true}
-            list={classApptSpecialityList}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.speciality_name || ''}
-            changehandler={(newValue) => handleClassApptSp(newValue)}
-            onOpen={() => handleSpOpen()}
-            control={control}
-            rules={{
-              required: false,
-            }}
+            disabled={true}
+            inputValue={classApptObj?.speciality_information?.name}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={3}>
-          <MuiAutoComplete
+          <MuiTextField
             name="sub_specialty_id"
             label={t('Sub Speciality')}
-            disableClearable={true}
-            list={classApptSubSpecialityList}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.name || ''}
-            changehandler={(newValue) => handleClassApptSubSp(newValue)}
+            disabled={true}
+            inputValue="Scheduled"
+            required={false}
             control={control}
             rules={{
               required: false,
@@ -193,44 +183,6 @@ const ClassApptDetails = ({ row }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
-          <MuiSelect
-            name="session_per_day"
-            label={t('# Sessions Per Day')}
-            // changeHandler={(newValue) => {
-            //   dispatch(
-            //     handleBulkTimeList({
-            //       doctor: watch('staff_id'),
-            //       duration: Number(watch('duration')) * Number(newValue),
-            //     })
-            //   );
-            // }}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          >
-            <MenuItem value="">Choose</MenuItem>
-            {[1, 2, 3].map((item) => (
-              <MenuItem value={item}>{item}</MenuItem>
-            ))}
-          </MuiSelect>
-        </Grid>
-        <Grid item xs={12} sx={6} md={3}>
-          <MuiSelect
-            name="session_interval"
-            label={t('Interval')}
-            // changeHandler={(newValue) => handleSessionInterval(newValue)}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          >
-            {intervalList.map((item) => (
-              <MenuItem value={item}>{item}</MenuItem>
-            ))}
-          </MuiSelect>
-        </Grid>
         <Grid
           item
           xs={12}
@@ -241,7 +193,7 @@ const ClassApptDetails = ({ row }) => {
             flexWrap: 'wrap',
           }}
         >
-          {weekDaysList?.map((item, index) => (
+          {/* {weekDaysList?.map((item, index) => (
             <MuiCheckBox
               key={index}
               // name="create_advance_receipt"
@@ -256,7 +208,7 @@ const ClassApptDetails = ({ row }) => {
               //   )
               // }
             />
-          ))}
+          ))} */}
         </Grid>
       </Grid>
     </>

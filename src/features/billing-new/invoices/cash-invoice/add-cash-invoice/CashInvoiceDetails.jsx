@@ -95,7 +95,7 @@ const CashInvoiceDetails = () => {
     practitioner_id: state?.practitioner_id || singleObjData?.staff_id,
     patient_id: state?.patient_id || singleObjData?.patient_id,
     gender: state?.gender || singleObjData?.patient_information?.gender,
-    type: 'Appointment',
+    type: state?.aptType || singleObjData?.type,
   };
 
   const handleCIAdvnaceAmt = (pId) => {
@@ -383,7 +383,7 @@ const CashInvoiceDetails = () => {
           sub_specialty_id: singleObjData?.sub_specialty_id || '',
           patient_type: 'Cash',
           patient_mrn: singleObjData?.patient_information?.patient_mrn || '',
-          invoice_date: getDateFormate(watch('invoice_date')),
+          invoice_date: getDateFormate(watch('invoice_date') || getToday()),
           invoice_time: watch('invoice_time'),
           service_order_services: soArr,
           invoice_service: invServiceArr,
@@ -416,6 +416,7 @@ const CashInvoiceDetails = () => {
           status: type,
           advance_amount: usedAdvance,
           allow_bulk: logedInBUObj?.setting?.allow_bulk,
+          type: state?.aptType || singleObjData?.type,
         },
       };
       // console.log(body);

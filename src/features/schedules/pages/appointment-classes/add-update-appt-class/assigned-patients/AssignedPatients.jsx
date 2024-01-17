@@ -10,7 +10,7 @@ import { AccordionDetails, AccordionSummary, Box, Grid } from '@mui/material';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-const AssignedPatients = ({ addPatientCount, formData }) => {
+const AssignedPatients = ({ addPatientCount, formData, viewOnly }) => {
   const dispatch = useDispatch();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
   // console.log(assignPatientJson);
@@ -30,19 +30,21 @@ const AssignedPatients = ({ addPatientCount, formData }) => {
           <HeadTitle>Assigned Patients: {`(${assignPatientJson?.length})`} </HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
-          <AssignedPatientsTable data={assignPatientJson} formData={formData} />
+          <AssignedPatientsTable data={assignPatientJson} formData={formData} viewOnly={viewOnly} />
           <Box marginTop={2}>
-            <MuiSubmitBtn
-              variant="contained"
-              textSize="1rem"
-              marginLeft="0px"
-              width="6rem"
-              height="2.3rem"
-              type="button"
-              startIcon={<AddIcon />}
-              text={t('Patient')}
-              onClick={() => handleAddRow()}
-            />
+            {!viewOnly && (
+              <MuiSubmitBtn
+                variant="contained"
+                textSize="1rem"
+                marginLeft="0px"
+                width="6rem"
+                height="2.3rem"
+                type="button"
+                startIcon={<AddIcon />}
+                text={t('Patient')}
+                onClick={() => handleAddRow()}
+              />
+            )}
           </Box>
         </AccordionDetails>
       </AccordionStyle>

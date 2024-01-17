@@ -4,14 +4,17 @@ import DataTable from 'react-data-table-component';
 import { useDispatch } from 'react-redux';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { getDateFormate } from 'src/constants/helper';
+import { getDateFormate, toSeconds } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useForm } from 'react-hook-form';
-import { handleAvailability } from '../../../bulk-appointments/config/BulkAppointmentSlice';
 import { BulkSingleDoctor, GetBulkDoctors } from '../../../bulk-appointments/config/BulkAppointmentApi';
+import MuiChip from 'src/components/form/MuiChip';
+import { useSelector } from 'react-redux';
+import { handleClassAvailabilityTable } from '../../config/ApptClassSlice';
 
-const DoctorChangeList = ({ row, index, watch }) => {
+const DoctorChangeList = ({ row, index, watch, viewOnly }) => {
   const dispatch = useDispatch();
+  const { globalServiceList } = useSelector((state) => state.ApptClassSlice);
   const { control, setValue } = useForm({
     defaultValues: {
       bulk_table_doc: row?.selectedDoc,
@@ -24,29 +27,30 @@ const DoctorChangeList = ({ row, index, watch }) => {
 
   const handleTablePractitioner = (newValue) => {
     dispatch(
-      handleAvailability({
+      handleClassAvailabilityTable({
         check: 'doc',
         newValue,
         index,
       })
     );
     const docBody = {
-      sub_speciality_id: watch('sub_specialty_id')?.id,
+      sub_speciality_id: watch('sub_speciality_id')?.id,
       appointment_date: getDateFormate(new Date(row?.date)),
       practitioner_id: newValue?.id,
     };
 
+    var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
     dispatch(BulkSingleDoctor(docBody))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           console.log(data?.data);
           dispatch(
-            handleAvailability({
+            handleClassAvailabilityTable({
               check: 'timeList',
               doctor: data?.data,
               index,
-              duration: row?.duration,
+              duration: sDurSum,
               startTime: row?.start_time,
               endTime: row?.end_time,
             })
@@ -60,6 +64,7 @@ const DoctorChangeList = ({ row, index, watch }) => {
       <MuiAutoComplete
         name={`bulk_table_doc`}
         label=""
+        disabled={viewOnly}
         disableClearable={true}
         list={row?.docList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -74,7 +79,7 @@ const DoctorChangeList = ({ row, index, watch }) => {
   );
 };
 
-const TimeChangeList = ({ row, index }) => {
+const TimeChangeList = ({ row, index, viewOnly }) => {
   const dispatch = useDispatch();
   const { control, setValue } = useForm({
     defaultValues: {
@@ -88,7 +93,7 @@ const TimeChangeList = ({ row, index }) => {
 
   const handleTimeChange = (newValue) => {
     dispatch(
-      handleAvailability({
+      handleClassAvailabilityTable({
         check: 'singleTableTime',
         newValue,
         index,
@@ -102,6 +107,7 @@ const TimeChangeList = ({ row, index }) => {
       <MuiAutoComplete
         name={`bulk_start_time`}
         label=""
+        disabled={viewOnly}
         disableClearable={true}
         list={row?.timeList || []}
         getOptionDisabled={(option) => option?.status}
@@ -117,12 +123,14 @@ const TimeChangeList = ({ row, index }) => {
   );
 };
 
-const ApptClassAvailabilityModal = ({ data, watch }) => {
+const ApptClassAvailabilityTable = ({ data, watch, viewOnly }) => {
   const dispatch = useDispatch();
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const logedBuID = logedinBusinessunitList[0]?.id;
 
   const handleTableDate = (newValue, index, row) => {
     dispatch(
-      handleAvailability({
+      handleClassAvailabilityTable({
         check: 'date',
         newValue: newValue,
         index,
@@ -131,56 +139,33 @@ const ApptClassAvailabilityModal = ({ data, watch }) => {
 
     dispatch(
       GetBulkDoctors({
-        business_unit_id: watch('business_unit')?.id,
-        sub_speciality_id: watch('sub_specialty_id')?.id,
+        business_unit_id: logedBuID,
+        sub_speciality_id: watch('sub_speciality_id')?.id,
         appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
       })
     )
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) {
-          if (data?.data?.length === 0) {
-            console.log(1);
-            // dispatch(
-            //   handleAvailability({
-            //     check: 'doc',
-            //     newValue: null,
-            //     index,
-            //   })
-            // );
+        if (data?.success && data?.data?.length > 0) {
+          const docObj = data?.data?.find((i) => i?.id === row?.selectedDoc?.id);
+          dispatch(
+            handleClassAvailabilityTable({
+              check: 'doc',
+              newValue: docObj,
+              index,
+            })
+          );
 
-            // dispatch(
-            //   handleAvailability({
-            //     check: 'timeList',
-            //     doctor: null,
-            //     index,
-            //     duration: row?.duration,
-            //     startTime: row?.start_time,
-            //     endTime: row?.end_time,
-            //   })
-            // );
-          } else {
-            console.log(2, row);
-            const docObj = data?.data?.find((i) => i?.id === row?.selectedDoc?.id);
-            dispatch(
-              handleAvailability({
-                check: 'doc',
-                newValue: docObj,
-                index,
-              })
-            );
-
-            dispatch(
-              handleAvailability({
-                check: 'timeList',
-                doctor: docObj,
-                index,
-                duration: row?.duration,
-                startTime: row?.start_time,
-                endTime: row?.end_time,
-              })
-            );
-          }
+          dispatch(
+            handleClassAvailabilityTable({
+              check: 'timeList',
+              doctor: docObj,
+              index,
+              duration: row?.duration,
+              startTime: row?.start_time,
+              endTime: row?.end_time,
+            })
+          );
         }
       });
   };
@@ -194,7 +179,7 @@ const ApptClassAvailabilityModal = ({ data, watch }) => {
     },
     {
       name: 'Practitioner',
-      cell: (row, index) => <DoctorChangeList row={row} index={index} watch={watch} />,
+      cell: (row, index) => <DoctorChangeList row={row} index={index} watch={watch} viewOnly={viewOnly} />,
       omit: false,
       width: '20%',
       selector: (row) => row?.practitioner_name,
@@ -206,6 +191,7 @@ const ApptClassAvailabilityModal = ({ data, watch }) => {
           name="date"
           label=""
           ispast={true}
+          readOnly={true}
           value={row?.date}
           handleChange={(newValue) => handleTableDate(newValue, index, row)}
           inputFormat="dd-MM-yyyy"
@@ -217,7 +203,7 @@ const ApptClassAvailabilityModal = ({ data, watch }) => {
     },
     {
       name: 'Start time',
-      cell: (row, index) => <TimeChangeList row={row} index={index} />,
+      cell: (row, index) => <TimeChangeList row={row} index={index} viewOnly={viewOnly} />,
       omit: false,
       width: '20%',
       selector: (row) => row?.start_time,
@@ -238,36 +224,10 @@ const ApptClassAvailabilityModal = ({ data, watch }) => {
     },
     {
       name: 'Status',
-      cell: (row) => (
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{
-            '.MuiChip-root': {
-              color: row?.color_code,
-              backgroundColor: row?.color_code === 'red' ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)',
-              fontWeight: 600,
-              borderRadius: '5px',
-              height: '25px',
-              '.MuiChip-label': {
-                paddingLeft: '7px',
-                paddingRight: '7px',
-              },
-            },
-          }}
-        >
-          <Chip label={row?.status} />
-        </Stack>
-        // <Box
-        //   sx={{
-        //     color: row?.color_code,
-        //     textTransform: 'uppercase',
-        //   }}
-        // >
-        //   {row?.status}
-
-        // </Box>
-      ),
+      cell: (row) => {
+        const bgC = row?.color_code === 'red' ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)';
+        return <MuiChip color={row?.color_code} bgColor={bgC} label={row?.status} />;
+      },
       omit: false,
       width: '10%',
       selector: (row) => row?.status,
@@ -292,4 +252,4 @@ const ApptClassAvailabilityModal = ({ data, watch }) => {
   );
 };
 
-export default ApptClassAvailabilityModal;
+export default ApptClassAvailabilityTable;

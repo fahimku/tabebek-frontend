@@ -1,4 +1,4 @@
-import { Box, Button, Chip, Drawer, Grid, TableContainer, Typography } from '@mui/material';
+import { Box, Button, Chip, Drawer, Grid, TableCell, TableContainer, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
 const drawerWidth = 280;
@@ -137,11 +137,21 @@ export const LeftWrapper = styled(Box)(({ theme }) => ({
   },
 }));
 
-export const PatientCardWrapper = styled(Box)(({ theme }) => ({
+export const PatientCardWrapper = styled(Box)(({ status, duration, top, left, width, theme }) => ({
   display: 'flex',
   justifyContent: 'space-between',
+
+  borderTop: `1px solid ${status}`,
+  borderRight: `1px solid ${status}`,
+  borderBottom: `1px solid ${status}`,
+  borderLeft: `5px solid ${status}`,
+  height: `${duration * 2 - 1.5}px !important`,
+  top: `${top}px !important`,
+  left: `${left}% !important`,
+  width: `${width}% !important`,
+
   position: 'absolute',
-  left: '0',
+  // left: '0',
   zIndex: '1',
   padding: '5px 5px 5px 10px',
   overflow: 'hidden',
@@ -457,4 +467,26 @@ export const PatientSection = styled(Grid)(({ theme }) => ({
       color: theme.palette.btnColor.main,
     },
   },
+}));
+
+export const CTimeCell = styled(TableCell)(({ theme, isBorder }) => ({
+  height: `5px !important`,
+  border: 'none !important',
+  fontSize: isBorder ? '.876rem' : '0px',
+  borderTop: isBorder ? `1px dotted ${theme.palette.gray.light} !important` : 'none !important',
+  borderRight: `1px dotted ${theme.palette.gray.light} !important`,
+
+  '.timeTypo': {
+    visibility: isBorder ? 'visible' : 'hidden',
+    fontSize: isBorder ? '.876rem' : '0px',
+  },
+}));
+
+export const CApptCell = styled(TableCell)(({ theme, isBorder, statusCheck }) => ({
+  position: 'relative',
+  background: statusCheck ? '#fff' : linerStruc,
+  cursor: statusCheck ? 'pointer' : 'not-allowed',
+  border: 'none !important',
+  borderTop: isBorder ? `1px dotted ${theme.palette.gray.light} !important` : 'none !important',
+  borderRight: `1px dotted ${theme.palette.gray.light} !important`,
 }));

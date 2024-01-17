@@ -137,6 +137,7 @@ const AppointmentSlice = createSlice({
     patientUsedServicesList: [],
     slotObj: {},
     aptList: [],
+    classAppts: [],
     dataSet: [],
     insuranceForCashPatientList: [],
     departmentList: [],
@@ -166,7 +167,51 @@ const AppointmentSlice = createSlice({
         var t2 = toSeconds(state.slotObj?.end_time);
         var minsPerRows = Number(5) * 60;
         for (t1; t1 < t2; t1 = t1 + minsPerRows) {
-          newArr.push(toHoursAndMinutes(t1));
+          var cTime = toHoursAndMinutes(t1);
+          var docArr = [];
+          state.practitionerList?.map((docItem) => {
+            var aptArr = state.aptList?.filter(
+              (a) => a?.staff_id === docItem?.id && toSeconds(a?.start_time) === toSeconds(cTime)
+            );
+            var classArr = state.classAppts?.filter(
+              (c) => c?.staff_id === docItem?.id && toSeconds(c?.start_time) === toSeconds(cTime)
+            );
+            // aptArr.push(...classArr);
+            // console.log({ aptArr });
+            var findOne = null;
+            var findTwo = null;
+            if (docItem?.roster?.available_status) {
+              findOne = docItem?.break_time?.find(
+                (breakTime) =>
+                  toSeconds(cTime) >= toSeconds(breakTime?.start_time) &&
+                  toSeconds(cTime) < toSeconds(breakTime?.end_time)
+              );
+              findTwo = docItem?.temp_break?.find(
+                (tempBreak) =>
+                  toSeconds(cTime) >= toSeconds(tempBreak?.start_time) &&
+                  toSeconds(cTime) < toSeconds(tempBreak?.end_time)
+              );
+            }
+
+            var statusCheck =
+              toSeconds(docItem?.roster?.start_time) <= toSeconds(cTime) &&
+              toSeconds(docItem?.roster?.end_time) >= toSeconds(cTime) &&
+              !findOne?.start_time &&
+              !findTwo?.start_time;
+
+            docArr.push({
+              staff_id: docItem,
+              statusCheck,
+              findOne,
+              findTwo,
+              aptArr,
+              classArr,
+            });
+          });
+          newArr.push({
+            time: cTime?.slice(0, 5),
+            docArr,
+          });
         }
         state.dataSet = newArr;
       }
@@ -516,8 +561,10 @@ const AppointmentSlice = createSlice({
   extraReducers: {
     ['appointment/AptInfo/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const res = data?.data?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
-        state.aptList = res;
+        const res1 = data?.data?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
+        const res2 = data?.class_appointment?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
+        state.aptList = res1;
+        state.classAppts = res2;
       }
     },
     ['appointment/GetPractitioner/fulfilled']: (state, { payload: { data, status } }) => {
@@ -659,9 +706,9 @@ const AppointmentSlice = createSlice({
     },
     ['appointment/GetAptPractitioners/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.practitionerList = data?.data;
-        state.businessUnitStaffList = data?.data;
-        state.createAptStaffList = data?.data;
+        state.practitionerList = data?.data; // for calendar
+        state.businessUnitStaffList = data?.data; // for appt filters
+        state.createAptStaffList = data?.data; // for create appt modal
       }
     },
     ['appointment/GetCreateAptStaff/fulfilled']: (state, { payload: { data, status } }) => {

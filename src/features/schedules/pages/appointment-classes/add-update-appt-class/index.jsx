@@ -2,7 +2,7 @@ import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -15,33 +15,87 @@ import { AddApptClass, GetClassDocs, GetClassSpeciality, UpdateApptClass, ViewAp
 import {
   handleClassApptFormData,
   handleClassApptTime,
+  handleClassAvailabilityTable,
   handleClsServicesApiCallingObj,
   handleSubSpList,
   resetServicesFlow,
 } from '../config/ApptClassSlice';
-import { getToday, toSeconds } from 'src/constants/helper';
+import { getDateFormate, getDiscountAmount, getGrossAmount, getToday, toSeconds } from 'src/constants/helper';
 import AssignedPatients from './assigned-patients/AssignedPatients';
 import AssignedGlobalServices from './assigned-global-services/AssignedGlobalServices';
 import { removeDuplicates } from 'src/utils/removeDuplicateValue';
 import { toast } from 'react-toastify';
 import ApptClassAvailability from './appt-class-availability';
+import { CheckAvailability } from '../../bulk-appointments/config/BulkAppointmentApi';
+import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const moment = require('moment');
+
+var getDaysArray = (start, end, selectedDays) => {
+  for (var arr = [], dt = new Date(start); dt <= new Date(end); dt.setDate(dt.getDate() + 1)) {
+    let date = new Date(dt);
+    let day = date.toLocaleString('en-us', { weekday: 'long' });
+    let isTrue = selectedDays?.includes(day);
+    if (isTrue) arr.push(day);
+  }
+  return arr;
+};
+
+const handleServiceArr = (arr, aptLen) => {
+  var sArr = [];
+  var grandQty = 0;
+  var grandTotal = 0;
+  arr?.map((i) => {
+    var serviceObj = { ...i };
+    var iPrice = parseFloat(i?.price);
+    var iQty = parseFloat(aptLen);
+    var iDisc = parseFloat(i?.discount);
+    var iTax = parseFloat(i?.tax_information?.precentage);
+
+    var sGrossAmt = getGrossAmount(iQty, iPrice);
+    var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
+    var sNetBeforeVat = sGrossAmt - sDiscAmt;
+    var sVatAmt = (sNetBeforeVat / 100) * iTax;
+    var sVatExmpt = i?.vat_exemption > 0 ? sVatAmt : 0;
+    var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+
+    var serviceObj = {
+      ...i,
+      gross_amount: sGrossAmt,
+      discount_amount: sDiscAmt,
+      before_vat: sNetBeforeVat,
+      vat: sVatAmt,
+      vat_exemption: sVatExmpt,
+      net_amount: sNetAmt,
+      tax: iTax || '',
+      type: 'Service',
+      quantity: aptLen,
+      approval: 'No',
+      allow_bulk: false,
+    };
+    grandQty += aptLen;
+    grandTotal += sNetAmt;
+    sArr.push(serviceObj);
+  });
+  var mainOrderTypeList = sArr?.map((sI) => sI?.service_type);
+  const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
+  const billingObj = {
+    grand_total: grandTotal,
+    quantity: grandQty,
+    service_type: getUniqueOrderArr?.toString(),
+    bill_services: sArr,
+  };
+
+  return billingObj;
+};
 
 const AddUpdateApptClass = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
   const { id } = useParams();
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const {
-    BUTimingList,
-    apptClassSpList,
-    apptClassSubSpList,
-    apptClassDoctorList,
-    assignPatientJson,
-    globalServiceList,
-  } = useSelector((state) => state.ApptClassSlice);
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const {
     handleSubmit,
     control,
@@ -61,14 +115,26 @@ const AddUpdateApptClass = () => {
       start_time: '',
       end_time: '',
       patient_count: '',
-      patient_limit: '1',
-      session_count: '',
+      patient_limit: 0,
+      session_count: 0,
       speciality_id: '',
       sub_speciality_id: '',
       staff_id: '',
-      patient_Limit: 1,
     },
   });
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const {
+    BUTimingList,
+    apptClassSpList,
+    apptClassSubSpList,
+    apptClassDoctorList,
+    assignPatientJson,
+    globalServiceList,
+    weekArr,
+    availabilityClassList,
+  } = useSelector((state) => state.ApptClassSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const logedBuID = logedinBusinessunitList[0]?.id;
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -103,37 +169,45 @@ const AddUpdateApptClass = () => {
               speciality_name: dataObj?.speciality_information?.name,
             });
             setValue('sub_speciality_id', dataObj?.sub_speciality_information);
+            setValue('staff_id', dataObj?.staff_information);
 
             dispatch(
-              GetClassSpeciality({
-                user_id: userData?.id,
-                business_unit_id: userData?.default_login_business_unit_id,
+              handleClassAvailabilityTable({
+                check: 'fillViewData',
+                newValue: dataObj?.recurring_appointment,
               })
-            )
-              .unwrap()
-              .then(({ data }) => {
-                const subSp = data?.data.find((val) => val.id === dataObj?.speciality_information?.id);
-                dispatch(handleSubSpList(subSp?.sub_specialities));
+            );
 
-                dispatch(
-                  GetClassDocs({
-                    sub_speciality_id: dataObj?.sub_speciality_information?.id,
-                    appointment_date: dataObj?.start_date || '',
-                  })
-                )
-                  .unwrap()
-                  .then(({ data: { data } }) => {
-                    const docData = data?.find((val) => val.id === dataObj?.staff_id);
-                    setValue('staff_id', docData);
+            // dispatch(
+            //   GetClassSpeciality({
+            //     user_id: userData?.id,
+            //     business_unit_id: userData?.default_login_business_unit_id,
+            //   })
+            // )
+            //   .unwrap()
+            //   .then(({ data }) => {
+            //     const subSp = data?.data.find((val) => val.id === dataObj?.speciality_information?.id);
+            //     dispatch(handleSubSpList(subSp?.sub_specialities));
 
-                    dispatch(
-                      handleClassApptTime({
-                        check: 'docTime',
-                        doctor: docData,
-                      })
-                    );
-                  });
-              });
+            //     dispatch(
+            //       GetClassDocs({
+            //         sub_speciality_id: dataObj?.sub_speciality_information?.id,
+            //         appointment_date: dataObj?.start_date || '',
+            //       })
+            //     )
+            //       .unwrap()
+            //       .then(({ data: { data } }) => {
+            //         const docData = data?.find((val) => val.id === dataObj?.staff_id);
+            //         setValue('staff_id', docData);
+
+            //         dispatch(
+            //           handleClassApptTime({
+            //             check: 'docTime',
+            //             doctor: docData,
+            //           })
+            //         );
+            //       });
+            //   });
           }
         });
     }
@@ -180,6 +254,7 @@ const AddUpdateApptClass = () => {
       setError('staff_id', true);
       setValue('start_time', null);
     } else {
+      clearErrors('start_time');
       setValue('start_time', newValue);
     }
   };
@@ -228,74 +303,127 @@ const AddUpdateApptClass = () => {
     setValue('end_time', '');
   };
 
-  const handleAddAppClass = (data) => {
-    if (assignPatientJson?.length > Number(data.patient_limit)) {
-      return toast.warn('Assigned Patients should be less then patient limit.');
-    }
-    var patientArr = [];
-    var serviceArr = [];
-    let isValidAllUsers = true;
-    assignPatientJson?.forEach((item) => {
-      if (item?.patientData?.id) {
-        patientArr.push(item?.patientData?.id);
-        item?.serviceData?.map((sItem) => {
-          var pArr = [];
-          assignPatientJson?.map((i) =>
-            i?.serviceData?.map((s) => {
-              if (s?.id === sItem?.id) {
-                pArr.push(i?.patientData?.id);
-              }
+  const handleEndDate = (newValue) => {
+    clearErrors('end_date');
+  };
+
+  const handleCheckAvailability = (data) => {
+    if (globalServiceList?.length <= 0) toast.warn('Please select atleast one service');
+    else {
+      var arr = [];
+      weekArr?.map((item) => {
+        if (item?.status) arr.push(item?.day);
+      });
+      var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
+      var dayArr = getDaysArray(data?.start_date, data?.end_date, arr);
+      setValue('session_count', dayArr?.length);
+      if (arr?.length <= 0) return toast.warn('Please select days.');
+      const body = {
+        business_unit_id: logedBuID,
+        session_per_day: 1,
+        session_interval: 'Day',
+        daysValues: arr,
+        start_date: getDateFormate(new Date(data?.start_date)),
+        end_date: getDateFormate(new Date(data?.end_date)),
+        quantity: dayArr?.length, // all week days sum like sun 2 then mon 2 ... 2+2 = 4
+        no_of_session: 1,
+        duration: sDurSum, // calc. from service dur. plus
+        start_time: data?.start_time?.time,
+        staff_id: data?.staff_id?.id,
+        sub_specialty_id: data?.sub_speciality_id?.id,
+      };
+      dispatch(CheckAvailability(body))
+        .unwrap()
+        .then((response) => {
+          dispatch(
+            handleClassAvailabilityTable({
+              check: 'newList',
+              newValue: response?.data?.data,
+              startTime: data?.start_time?.time,
+              endTime: data?.end_time?.time,
+              duration: sDurSum,
+              doctor: data?.staff_id,
             })
           );
-          serviceArr.push({
-            id: sItem?.id,
-            patient_id: pArr?.toString(),
-            type: 'individual',
-          });
+        });
+    }
+  };
+
+  const handleAddAppClass = () => {
+    var patientArr = [];
+    var recuringArr = [];
+    var daysArr = [];
+    let isValidAllUsers = true;
+    var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
+    if (assignPatientJson?.length > Number(watch('patient_limit')))
+      return toast.warn('Assigned Patients should be less then patient limit.');
+    if (availabilityClassList?.length <= 0) return toast.warn('Appointments Should not be empty.');
+
+    assignPatientJson?.forEach((item) => {
+      if (item?.patientData?.id) {
+        patientArr.push({
+          id: item?.patientData?.id,
+          type: 'New',
         });
       } else {
         isValidAllUsers = false;
       }
     });
-    if (!isValidAllUsers) {
-      return toast.warn('Each user details should be full filled.');
-    }
+    if (!isValidAllUsers) return toast.warn('Each user details should be full filled.');
+    var sTime = toSeconds(watch('start_time')?.time);
+    var eTime = toSeconds(watch('end_time')?.time);
+    var diffTime = (eTime - sTime) / 60;
+    console.log({ sDurSum, diffTime });
+    if (sDurSum !== diffTime)
+      return alert(`Your service duration is: ${sDurSum} and Time diff. is: ${diffTime}. Please adjust your time`);
 
-    globalServiceList?.forEach((gItem) => {
-      serviceArr.push({
-        id: gItem?.id,
-        patient_id: assignPatientJson?.map((i) => i?.patientData?.id).toString(),
-        type: 'global',
+    availabilityClassList?.map((recItem) => {
+      recuringArr.push({
+        id: recItem?.id || '',
+        date: recItem?.date,
+        start_time: recItem?.start_time?.start_time,
+        duration: recItem?.duration,
+        end_time: recItem?.end_time,
+        practitioner_id: recItem?.selectedDoc?.id,
+        status: recItem?.status,
       });
     });
+
+    weekArr?.map((item) => {
+      if (item?.status) daysArr.push(item?.day);
+    });
+
     const body = {
       id,
       obj: {
-        name: data?.name,
-        other_name: data?.other_name,
-        patient_count: data?.patient_count,
-        session_count: data?.session_count,
-        start_date: moment(data?.start_date).format('DD-MM-YYYY'),
-        end_date: moment(data?.end_date).format('DD-MM-YYYY'),
-        start_time: data?.start_time?.time,
-        end_time: data?.end_time?.time,
-        staff_id: data?.staff_id?.id || '',
-        speciality_id: data?.speciality_id?.id || '',
-        sub_speciality_id: data?.sub_speciality_id?.id || '',
+        name: watch('name'),
+        other_name: watch('other_name'),
+        session_interval: 'Day',
+        days_values: daysArr?.toString(),
+        patient_count: patientArr?.length,
+        session_count: availabilityClassList?.length,
+        start_date: moment(watch('start_date')).format('DD-MM-YYYY'),
+        end_date: moment(watch('end_date')).format('DD-MM-YYYY'),
+        start_time: watch('start_time')?.time,
+        end_time: watch('end_time')?.time,
+        staff_id: watch('staff_id')?.id || '',
+        speciality_id: watch('speciality_id')?.id || '',
+        sub_speciality_id: watch('sub_speciality_id')?.id || '',
         patients: patientArr,
-        services: removeDuplicates(serviceArr),
+        billing: handleServiceArr(globalServiceList, availabilityClassList?.length),
+        recurring_appointment: recuringArr,
       },
     };
 
     if (id) {
-      dispatch(UpdateApptClass(body))
-        ?.unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            dispatch(resetServicesFlow());
-            navigate('/appointment-classes');
-          }
-        });
+      // dispatch(UpdateApptClass(body))
+      //   ?.unwrap()
+      //   .then(({ data }) => {
+      //     if (data?.success) {
+      //       dispatch(resetServicesFlow());
+      //       navigate('/appointment-classes');
+      //     }
+      //   });
     } else {
       dispatch(AddApptClass(body?.obj))
         ?.unwrap()
@@ -316,13 +444,13 @@ const AddUpdateApptClass = () => {
           spacing={2}
           component="form"
           noValidate
-          onSubmit={handleSubmit((data) => handleAddAppClass(data))}
+          onSubmit={handleSubmit((data) => handleCheckAvailability(data))}
         >
           <Grid item xs={12}>
             <TitleWrapper>
               <HeadTitle>
                 <GoBack to="/appointment-classes" />
-                {id ? t('Update Class') : t('Add Class')}
+                {id ? t('View Class') : t('Add Class')}
               </HeadTitle>
             </TitleWrapper>
           </Grid>
@@ -330,6 +458,7 @@ const AddUpdateApptClass = () => {
             <MuiTextField
               name="name"
               label={t('Name')}
+              disabled={viewOnly}
               isRequired={true}
               control={control}
               rules={{
@@ -341,6 +470,7 @@ const AddUpdateApptClass = () => {
             <MuiTextField
               name="other_name"
               label={t('other_name')}
+              disabled={viewOnly}
               isRequired={true}
               control={control}
               rules={{
@@ -352,13 +482,16 @@ const AddUpdateApptClass = () => {
             <MuiTextField
               name="patient_limit"
               label={t('Patient Limit')}
+              disabled={viewOnly}
               type="number"
               isRequired={true}
               control={control}
               rules={{
                 required: true,
               }}
-            />
+            >
+              <ShowInfoIcon title="Number of patients to add" />
+            </MuiTextField>
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiTextField
@@ -371,13 +504,16 @@ const AddUpdateApptClass = () => {
               rules={{
                 required: false,
               }}
-            />
+            >
+              <ShowInfoIcon title="Number of appointments" />
+            </MuiTextField>
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiAutoComplete
               name="speciality_id"
               label={t('Speciality')}
               isRequired={true}
+              disabled={viewOnly}
               list={apptClassSpList}
               isOptionEqualToValue={(option, value) => option.id === value.id}
               getOptionLabel={(option) => option?.speciality_name || ''}
@@ -395,7 +531,7 @@ const AddUpdateApptClass = () => {
               label={t('Sub Speciality')}
               isRequired={true}
               list={apptClassSubSpList || []}
-              disabled={!watch('speciality_id')}
+              disabled={!watch('speciality_id') || viewOnly}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               getOptionLabel={(option) => option?.name || ''}
               changehandler={(newValue) => handleSubSpChange(newValue)}
@@ -411,7 +547,7 @@ const AddUpdateApptClass = () => {
               label={t('Practitioner')}
               isRequired={true}
               list={apptClassDoctorList || []}
-              disabled={!watch('sub_speciality_id')}
+              disabled={!watch('sub_speciality_id') || viewOnly}
               isOptionEqualToValue={(option, value) => option.id === value.id}
               getOptionLabel={(option) => option?.name || ''}
               changehandler={(newValue) => handleStaffChange(newValue)}
@@ -426,6 +562,7 @@ const AddUpdateApptClass = () => {
               name="start_date"
               label={t('Start Date')}
               maxDate={watch('end_date')}
+              readOnly={viewOnly}
               // handleChange={(newValue) => handleStartDate(newValue)}
               inputFormat="dd-MM-yyyy"
               isRequired={true}
@@ -440,9 +577,8 @@ const AddUpdateApptClass = () => {
               name="end_date"
               label={t('End Date')}
               minDate={watch('start_date')}
-              handleChange={(newValue) => {
-                clearErrors('end_date');
-              }}
+              readOnly={viewOnly}
+              handleChange={(newValue) => handleEndDate(newValue)}
               inputFormat="dd-MM-yyyy"
               isRequired={true}
               control={control}
@@ -457,6 +593,7 @@ const AddUpdateApptClass = () => {
               label={t('Start Time')}
               disableClearable={true}
               isRequired={true}
+              disabled={viewOnly}
               list={BUTimingList}
               isOptionEqualToValue={(option, value) => option?.time === value?.time}
               getOptionDisabled={(value) => {
@@ -481,6 +618,7 @@ const AddUpdateApptClass = () => {
               label={t('End Time')}
               isRequired={true}
               disableClearable={true}
+              disabled={viewOnly}
               getOptionDisabled={(value) => {
                 // return false;
                 if (watch('start_time')) {
@@ -500,18 +638,24 @@ const AddUpdateApptClass = () => {
             />
           </Grid>
           <Grid item xs={12}>
-            <AssignedPatients formData={watch('speciality_id')} addPatientCount={watch('patient_count')} />
+            <AssignedPatients
+              formData={watch('speciality_id')}
+              addPatientCount={watch('patient_count')}
+              viewOnly={viewOnly}
+            />
           </Grid>
           <Grid item xs={12}>
-            <AssignedGlobalServices />
+            <AssignedGlobalServices viewOnly={viewOnly} />
           </Grid>
           <Grid item xs={12}>
-            <ApptClassAvailability watch={watch} control={control} />
+            <ApptClassAvailability watch={watch} control={control} viewOnly={viewOnly} />
           </Grid>
-          <Grid item xs={12} textAlign="right">
-            <MuiSubmitBtn variant="outlined" type="button" text="Cancel" />
-            <MuiSubmitBtn variant="contained" text="Save" />
-          </Grid>
+          {!viewOnly && (
+            <Grid item xs={12} textAlign="right">
+              <MuiSubmitBtn variant="outlined" type="button" text="Cancel" />
+              <MuiSubmitBtn variant="contained" type="button" text="Save" onClick={() => handleAddAppClass()} />
+            </Grid>
+          )}
         </Grid>
       </Box>
     </>

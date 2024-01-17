@@ -12,7 +12,6 @@ import { GetApptClasses } from './config/ApptClassApi';
 import { useForm } from 'react-hook-form';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import { debounce } from 'lodash';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
@@ -62,20 +61,15 @@ const AppointmentClassesMain = () => {
       });
   };
 
-  const debouncedFetchList = debounce(() => {
-    fetchList();
-  }, 750);
-
   useEffect(() => {
+    if (fetchRef.current) return;
     fetchRef.current = true;
-    debouncedFetchList();
-    if (watch('search') !== '' && watch('date') !== '') {
-    }
-  }, [watch('search')]);
+    fetchList();
+  }, []);
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
-    debouncedFetchList();
+    fetchList();
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {

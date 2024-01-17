@@ -40,8 +40,8 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
           <MenuItem
             onClick={() => {
               setNewBtnShow(null);
-              setOpenSimpleAppt(true);
-              // setOpenClassAppt(true);
+              // setOpenSimpleAppt(true);
+              setOpenClassAppt(true);
               // handleCreateAppointment(aptFilters);
             }}
           >

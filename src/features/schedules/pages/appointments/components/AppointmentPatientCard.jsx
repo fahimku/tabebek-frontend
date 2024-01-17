@@ -19,7 +19,7 @@ import { GetSingleBillingAppointment } from 'src/features/billing/config/Billing
 import { toast } from 'react-toastify';
 import { generateUniqueId } from 'src/utils/uniqueIds';
 
-const checkAptColor = (status) => {
+export const checkAptColor = (status) => {
   switch (status) {
     case 'Scheduled':
       return '#17a2b8';
@@ -145,16 +145,11 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
       }}
       key={patient_id}
       id={patient_id}
-      sx={{
-        borderTop: `1px solid ${checkAptColor(appointment_status)}`,
-        borderRight: `1px solid ${checkAptColor(appointment_status)}`,
-        borderBottom: `1px solid ${checkAptColor(appointment_status)}`,
-        borderLeft: `5px solid ${checkAptColor(appointment_status)}`,
-        height: `${duration * 2 - 1.5}px !important`,
-        top: `${top}px !important`,
-        left: `${left}% !important`,
-        width: `${width}% !important`,
-      }}
+      status={checkAptColor(appointment_status)}
+      duration={duration}
+      top={top}
+      left={left}
+      width={width}
     >
       {appointment_status === 'Cancelled' && (
         <img

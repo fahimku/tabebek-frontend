@@ -18,6 +18,15 @@ const ApptClassTable = ({
   isShowFilter,
 }) => {
   const navigate = useNavigate();
+
+  const handleView = (row) => {
+    navigate(`update/${row?.id}`, {
+      state: {
+        isView: true,
+      },
+    });
+  };
+
   const tableColums = [
     {
       name: 'Name',
@@ -25,7 +34,7 @@ const ApptClassTable = ({
       omit: false,
       cell: (row) => {
         return (
-          <Box className="styledLink" onClick={() => navigate(`update/${row?.id}`)}>
+          <Box className="styledLink" onClick={() => handleView(row)}>
             {row?.name || '-'}
           </Box>
         );

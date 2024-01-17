@@ -4,6 +4,7 @@ const ClassApptSlice = createSlice({
   name: 'classAppt',
   initialState: {
     aptLoading: false,
+    classApptObj: null,
   },
   reducers: {
     handleConsentApiCall: (state, { payload }) => {
@@ -11,10 +12,9 @@ const ClassApptSlice = createSlice({
     },
   },
   extraReducers: {
-    ['classAppt/AptInfo/fulfilled']: (state, { payload: { data, status } }) => {
+    ['classAppt/GetSingleClassAppt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const res = data?.data?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
-        state.aptList = res;
+        state.classApptObj = data?.data;
       }
     },
   },
