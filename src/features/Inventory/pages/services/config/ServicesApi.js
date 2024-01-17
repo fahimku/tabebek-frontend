@@ -148,7 +148,7 @@ export const DeleteService = createAsyncThunk('services/DeleteService', async (b
 
 export const RestoreSoftDelete = createAsyncThunk('services/RestoreSoftDelete', async (id) => {
   let result = await apiInstance
-    .get(`restore-service/${id}`)
+    .get(`restore-inventory-service/${id}`)
     .then((response) => {
       return response;
     })

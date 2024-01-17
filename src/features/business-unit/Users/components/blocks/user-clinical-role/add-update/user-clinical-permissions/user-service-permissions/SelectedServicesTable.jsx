@@ -92,14 +92,20 @@ const SelectedServicesTable = ({ tableData }) => {
       sortable: false,
       omit: false,
       width: '10%',
-      selector: (row) => row?.code || '-',
+      selector: (row) => {
+        console.log('row', row);
+        return row?.service_information?.code || '-';
+      },
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
       width: '10%',
-      selector: (row) => (i18n.dir() === 'rtl' ? row?.arabic_description : row?.english_description || '-'),
+      selector: (row) =>
+        i18n.dir() === 'rtl'
+          ? row?.service_information?.arabic_description
+          : row?.service_information?.english_description || '-',
     },
     {
       name: 'Classification',

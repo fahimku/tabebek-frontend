@@ -7,7 +7,11 @@ import TabContext from '@mui/lab/TabContext';
 import TabList from '@mui/lab/TabList';
 import TabPanel from '@mui/lab/TabPanel';
 import { useDispatch, useSelector } from 'react-redux';
-import { GetServicesClinicNotes, GetSingleServiceOrderAppointment } from 'src/features/clinical/config/ClinicalApi';
+import {
+  GetServicesClinicNotes,
+  GetServicesOfPackage,
+  GetSingleServiceOrderAppointment,
+} from 'src/features/clinical/config/ClinicalApi';
 import { handleClinicalReset, handleServicePackageList } from 'src/features/clinical/config/ClinicalSlice';
 import InvestigationNewServicesPackages from './InvestigationServicesAndPackagesTables/InvestigationNewServicesPackages';
 import InvestigationUsedServicesPackages from './InvestigationServicesAndPackagesTables/InvestigationUsedServicesPackages';
@@ -46,28 +50,32 @@ const SelectedPatientService = ({ setIsDraft }) => {
         practitioner_id: SingleAptClinicObj?.staff_id,
         patient_id: SingleAptClinicObj?.id,
         gender: SingleAptClinicObj?.gender,
+        type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
       })
-    ).then(() => {
-      setLoading(false);
-    });
+    )
+      .unwrap()
+      .then(async () => {
+        setLoading(false);
+      });
   }, [SingleAptClinicObj]);
 
   return (
     <Box mt={3}>
-      <TabContext value={value}>
+      <InvestigationNewServicesPackages {...{ loading }} />
+      {/* the following code is for later use start here */}
+      {/* <TabContext value={value}>
         <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
           <TabList onChange={handleChange} aria-label="lab API tabs example">
             <Tab label="New Services" value="1" />
             <Tab label="Used Services" value="2" />
           </TabList>
         </Box>
-        <TabPanel value="1">
-          <InvestigationNewServicesPackages {...{ loading }} />
-        </TabPanel>
+        <TabPanel value="1"></TabPanel>
         <TabPanel value="2">
           <InvestigationUsedServicesPackages {...{ loading }} />
         </TabPanel>
-      </TabContext>
+      </TabContext> */}
+      {/* the below code is for later use end here */}
     </Box>
   );
 };
