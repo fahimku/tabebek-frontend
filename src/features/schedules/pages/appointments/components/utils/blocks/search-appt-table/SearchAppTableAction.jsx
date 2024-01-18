@@ -19,6 +19,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
+  // console.log(selectedItem);
 
   const handleViewAppointment = () => {
     setMenu(null);

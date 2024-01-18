@@ -7,23 +7,12 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import ClassApptPatients from './ClassApptPatients';
 import ClassApptDetails from './ClassApptDetails';
 import ClassApptServices from './ClassApptServices';
-import { GetSingleClassAppt } from '../config/ClassApptApi';
+import { tabBox } from 'src/services/shared/sharedStyle';
 
 const AddUpdateClassAppointment = ({ open, close, id }) => {
   const dispatch = useDispatch();
-  //   const { openClassAppt } = useSelector((state) => state.ApptClassSlice);
 
   const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    dispatch(GetSingleClassAppt(id))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          console.log(data?.data);
-        }
-      });
-  }, []);
 
   const handleChange = (_, newValue) => {
     // navigate(`/dimentions/${newValue}`);
@@ -32,37 +21,35 @@ const AddUpdateClassAppointment = ({ open, close, id }) => {
 
   const tabs = [
     {
-      Tab: <Tab label="Details" value={0} />,
-      TabPanel: <ClassApptDetails id={id} />,
+      label: 'Details',
+      TabPanel: <ClassApptDetails id={id} close={close} />,
+      isShow: false,
     },
     {
-      Tab: <Tab label="Patients" value={1} />,
+      label: 'Patients',
       TabPanel: <ClassApptPatients />,
+      isShow: false,
     },
     {
-      Tab: <Tab label="Services" value={2} />,
+      label: 'Services',
       TabPanel: <ClassApptServices />,
+      isShow: false,
     },
   ];
+  
   return (
     <>
-      <MuiDialog open={open} close={close} title="Class Appointment" size="lg" height="37rem">
-        <Box
-          sx={{
-            borderBottom: 1,
-            borderColor: 'divider',
-            '& .MuiTab-root': {
-              textTransform: 'capitalize',
-            },
-          }}
-        >
+      <MuiDialog open={open} close={close} title="Class Appointment" size="md" height="37rem">
+        <Box sx={tabBox}>
           <Tabs value={value} onChange={handleChange} aria-label="class appt">
-            {tabs?.map((v) => v.Tab)}
+            {tabs?.map((v, i) => (
+              <Tab disabled={v?.isShow} label={v?.label} value={i} />
+            ))}
           </Tabs>
         </Box>
 
         {tabs?.map((v, i) => (
-          <TabPanel value={value} index={i}>
+          <TabPanel disabled={v?.isShow} value={value} index={i}>
             {v.TabPanel}
           </TabPanel>
         ))}

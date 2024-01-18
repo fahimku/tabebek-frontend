@@ -10,6 +10,8 @@ import MuiSubmitBtn from '../../../../../../../components/form/MuiSubmitBtn';
 import { AptInfo, DeleteAppointment } from '../../../config/AppointmentApi';
 import {
   handleAppointmentData,
+  handleAptData,
+  handleAptList,
   handleBillPackageService,
   openCreateAppointment,
 } from '../../../config/AppointmentSlice';
@@ -49,6 +51,13 @@ const AppointmentDeleteModal = ({ open, close }) => {
                 staff_id: aptFilters?.staff_id,
               })
             );
+            dispatch(
+              handleAptData({
+                check: '1',
+              })
+            );
+
+            // dispatch(handleAptList({ type: 'aptDelete', newList: singleAppointment }));
             setValue('delete_reason', { title: '' });
             setValue('delete_comments', '');
 

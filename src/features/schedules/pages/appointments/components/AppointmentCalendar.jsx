@@ -22,11 +22,19 @@ import ApptSkeleton from '../skeletons/ApptSkeleton';
 import AppointmentClassCard from './AppointmentClassCard';
 // import HolidayCard from './utils/blocks/HolidayCard';
 
+
 const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
   const dispatch = useDispatch();
-  const linerStruc = 'repeating-linear-gradient(\n  113deg,\n   #dbdbdb,\n  #b5b5b5 0,\n  #c8c8c8 0,\n  #ffffff 3px\n)';
-  const { staffdurationList, slotObj, dataSet, aptList, aptFilters, subspecialitiesWithIdList, practitionerList } =
-    useSelector((state) => state.AppointmentSlice);
+  const {
+    staffdurationList,
+    slotObj,
+    dataSet,
+    classAppts,
+    aptList,
+    aptFilters,
+    subspecialitiesWithIdList,
+    practitionerList,
+  } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment } = roleHasPermissionList;
   // console.log({ slotObj, dataSet, aptList, practitionerList });
@@ -69,12 +77,12 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
             dispatch(
               handleAppointmentData({
                 check: 'doctor',
-                value: docItem,
+                value: docItem?.staff_id,
               })
             );
             dispatch(
               handleAptTimeList({
-                doctor: docItem,
+                doctor: docItem?.staff_id,
               })
             );
 
@@ -112,16 +120,17 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
     }
   };
 
-  const handleCreateAppt = (cell_id) => {
+  const handleCreateAppt = (cell_id, docItem, item) => {
     if (document.getElementById(cell_id).innerHTML === '') {
       if (!appointment?.add) toast.warn("you don't have add appointment access.");
-      else handleAppointFromCalendar(docItem, statusCheck, item);
+      else handleAppointFromCalendar(docItem, docItem?.statusCheck, item?.time);
     }
   };
 
-  const calcAptCount = useCallback((array, property) => {
-    const total = array?.filter((filterItem) => filterItem?.staff_id === property?.id);
-    return total?.length;
+  const calcAptCount = useCallback((array, classAppts, property) => {
+    const total1 = array?.filter((filterItem) => filterItem?.staff_id === property?.id);
+    const total2 = classAppts?.filter((filterItem) => filterItem?.staff_id === property?.id);
+    return total1?.length + total2?.length;
   }, []);
 
   const renderPatientCard = useCallback((item, docItem, aptItem, aptIndex) => {
@@ -154,10 +163,10 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
 
   return (
     <>
-      {practitionerList?.length === 0 ? (
-        <NoData value="Doctor Available" />
-      ) : loading ? (
+      {dataSet?.length === 0 || loading ? (
         <ApptSkeleton />
+      ) : practitionerList?.length === 0 ? (
+        <NoData value="Doctor Available" />
       ) : (
         <AppointmentCalendarWrapper component={Paper}>
           <Table>
@@ -167,7 +176,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                 {practitionerList?.map((item) => {
                   return (
                     <TableCell key={item?.id} id={`${item?.id}_${item?.name}`}>
-                      <AppointmentHeadCard staffProfile={item} aptCount={calcAptCount(aptList, item)} />
+                      <AppointmentHeadCard staffProfile={item} aptCount={calcAptCount(aptList, classAppts, item)} />
                     </TableCell>
                   );
                 })}
@@ -199,7 +208,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                             id={`${docItem?.id}_${item?.time}`}
                             isBorder={isBorder}
                             statusCheck={docItem?.statusCheck}
-                            onClick={() => handleCreateAppt(`${docItem?.id}_${item?.time}`)}
+                            onClick={() => handleCreateAppt(`${docItem?.id}_${item?.time}`, docItem, item)}
                           >
                             {docItem?.aptArr?.map((aptItem, aptIndex) =>
                               renderPatientCard(item, docItem, aptItem, aptIndex)
@@ -270,7 +279,6 @@ const currentTimeStyle = {
 //   ) {
 //     var newdoc = document.getElementById(`${docItem?.id}_${item}`);
 //     if (newdoc) {
-//       newdoc.style.background = linerStruc;
 //       newdoc.style.background = 'not-allowed';
 //     }
 //   }

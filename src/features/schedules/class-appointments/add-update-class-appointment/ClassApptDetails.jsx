@@ -1,81 +1,167 @@
-import { Grid, MenuItem } from '@mui/material';
+import { Grid } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { getToday, toSeconds } from 'src/constants/helper';
+import { GetAptDoctors, GetSingleClassAppt, UpdateSingleClassAppt } from '../config/ClassApptApi';
+import { handleClassDocTime, handleClsObj } from '../config/ClassApptSlice';
+import { appointmentStatusList } from '../../pages/appointments/components/utils/SaveAppointmentDetail';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import moment from 'moment';
+import { handleServiceArr } from '../../pages/appointment-classes/add-update-appt-class';
+import { handlePatientJson } from '../../pages/appointment-classes/config/ApptClassSlice';
 
-const ClassApptDetails = ({ row }) => {
+const ClassApptDetails = ({ id, close }) => {
   const dispatch = useDispatch();
-  const fetchRef = useRef(false);
-  const { control, setValue, watch, reset } = useForm({
+  const fetchRef = useRef();
+  const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
+  const { classApptObj, docTimingList, aptClassDoctors } = useSelector((state) => state.ClassApptSlice);
+  const { handleSubmit, control, setValue, watch, reset } = useForm({
     defaultValues: {
-      speciality_id: null,
-      sub_specialty_id: null,
       staff_id: null,
       date: getToday(),
-      session_per_day: 1,
-      session_interval: 'Day',
       start_time: '',
-      duration: '',
       end_time: '',
-      expiry_date: null,
+      appointment_status: '',
     },
   });
-  const { classApptSpecialityList, classApptSubSpecialityList, classApptDocList } = useSelector(
-    (state) => state.ApptClassSlice
-  );
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { classApptObj } = useSelector((state) => state.ClassApptSlice);
-  console.log(classApptObj);
 
-  // useEffect(() => {
-  //   if (fetchRef.current) return;
-  //   fetchRef.current = true;
-  //   dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id))
-  //     .unwrap()
-  //     .then(({ data }) => {
-  //       if (data?.success) {
-  //         const findSpValue = data?.data?.find((i) => i?.id === row?.speciality_information?.id);
-  //         dispatch(handleSubSpList(findSpValue?.sub_specialities));
-  //         const findSubValue = findSpValue?.sub_specialities?.find(
-  //           (i) => i?.id === row?.sub_speciality_information?.id
-  //         );
-  //         const findDocValue = findSubValue?.doctorInfo?.find((i) => i?.id === row?.staff_id?.id);
-  //         setValue('speciality_id', findSpValue);
-  //         setValue('sub_specialty_id', findSubValue);
-  //         setValue('staff_id', findDocValue);
-  //         setValue('start_time', row?.start_time);
-  //         setValue('end_time', row?.end_time);
+  useEffect(() => {
+    if (!classApptObj?.id) {
+      if (fetchRef.current) return;
+      fetchRef.current = true;
+      dispatch(GetSingleClassAppt(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const newObj = data?.data;
+            setValue('appointment_status', newObj?.appointment_status);
 
-  //         var t1 = toSeconds(row?.start_time);
-  //         var t2 = toSeconds(row?.end_time);
-  //         setValue('duration', (t2 - t1) * 60);
-  //       }
-  //     });
-  // }, []);
+            var filterData = [];
+            newObj?.patients?.map((i) => {
+              var obj = {
+                ...i,
+                status: 'prev',
+                patient_id: i?.patient_information?.patient_id,
+                first_name: i?.patient_information?.first_name,
+                middle_name: i?.patient_information?.middle_name,
+                family_name: i?.patient_information?.family_name,
+                patient_mrn: i?.patient_information?.patient_mrn,
+                iqama_id_no: i?.patient_information?.iqama_id_no,
+              };
+              filterData.push({
+                patientData: obj,
+                serviceData: [],
+              });
+            });
 
-  const handleSpOpen = () => {
-    // dispatch(GetClassApptSpSubSp(userData?.default_login_business_unit_id));
-  };
+            dispatch(
+              handlePatientJson({
+                check: 'updateList',
+                newArr: filterData,
+              })
+            );
 
-  const handleClassApptSp = (newValue) => {
-    // dispatch(handleSubSpList(newValue?.sub_specialities));
-  };
+            dispatch(
+              GetAptDoctors({
+                sub_speciality_id: newObj?.sub_speciality_id,
+                appointment_date: newObj?.appointment_date,
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  const findObj = data?.data?.find((i) => i?.id === newObj?.staff_id);
+                  setValue('staff_id', findObj);
+                  dispatch(
+                    handleClassDocTime({
+                      doctor: findObj,
+                    })
+                  );
+                  setValue('start_time', {
+                    time: newObj?.start_time?.slice(0, 5),
+                    status: false,
+                  });
+                  setValue('end_time', {
+                    time: newObj?.end_time?.slice(0, 5),
+                    status: false,
+                  });
+                }
+              });
+          }
+        });
+    } else {
+      setValue('appointment_status', classApptObj?.appointment_status);
+      const findObj = aptClassDoctors?.find((i) => i?.id === classApptObj?.staff_id);
+      setValue('staff_id', findObj);
+      dispatch(
+        handleClassDocTime({
+          doctor: findObj,
+        })
+      );
+      setValue('start_time', {
+        time: classApptObj?.start_time?.slice(0, 5),
+        status: false,
+      });
+      setValue('end_time', {
+        time: classApptObj?.end_time?.slice(0, 5),
+        status: false,
+      });
+    }
+  }, []);
 
-  const handleClassApptSubSp = (newValue) => {
-    // dispatch(handleDocList(newValue?.doctorInfo));
+  const handleClassAptSave = (data) => {
+    var pArr = [];
+    assignPatientJson?.map((i) => {
+      if (i?.patientData?.status !== 'prev') {
+        pArr.push({
+          id: i?.patientData?.id,
+          type: 'New',
+        });
+      }
+    });
+
+    const body = {
+      id,
+      obj: {
+        appointment_date: moment(data?.date).format('DD-MM-YYYY'),
+        start_time: data?.start_time?.time,
+        duration: classApptObj?.duration,
+        end_time: data?.end_time?.time,
+        staff_id: data?.staff_id?.id,
+        appointment_status: data?.appointment_status,
+        class_id: classApptObj?.class_id,
+        speciality_id: classApptObj?.speciality_id,
+        sub_speciality_id: classApptObj?.sub_speciality_id,
+        patients: pArr,
+        billing: handleServiceArr(classApptObj?.billing_services, 1),
+      },
+    };
+    dispatch(UpdateSingleClassAppt(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(handleClsObj());
+          close();
+        }
+      });
   };
 
   return (
     <>
-      <Grid container spacing={2} marginTop={0} component="form" noValidate>
+      <Grid
+        container
+        spacing={2}
+        marginTop
+        component="form"
+        noValidate
+        onSubmit={handleSubmit((data) => handleClassAptSave(data))}
+      >
         <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
             label={t('Speciality')}
@@ -85,11 +171,19 @@ const ClassApptDetails = ({ row }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={3}>
           <MuiTextField
-            name="sub_specialty_id"
             label={t('Sub Speciality')}
             disabled={true}
-            inputValue="Scheduled"
-            required={false}
+            inputValue={classApptObj?.sub_speciality_information?.name}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={3}>
+          <MuiTextField label={t('Duration')} disabled={true} inputValue={classApptObj?.duration} />
+        </Grid>
+        <Grid item xs={12} sx={6} md={3}>
+          <MuiDatePicker
+            name="date"
+            label={t('Date')}
+            inputFormat="dd-MM-yyyy"
             control={control}
             rules={{
               required: false,
@@ -101,7 +195,7 @@ const ClassApptDetails = ({ row }) => {
             name="staff_id"
             label={t('Practitioner')}
             disableClearable={true}
-            list={classApptDocList}
+            list={aptClassDoctors}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}
             // changehandler={(newValue) => handleBulkDoc(newValue)}
@@ -112,42 +206,22 @@ const ClassApptDetails = ({ row }) => {
           />
         </Grid>
         <Grid item xs={12} sx={6} md={3}>
-          <MuiTextField
-            name="appointment_status"
-            label={t('Appointment Status')}
-            disabled={true}
-            inputValue="Scheduled"
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={3}>
-          <MuiDatePicker
-            name="date"
-            label={t('Date')}
-            // ispast={true}
-            // handleChange={(newValue) => handleBulkDate(newValue)}
-            inputFormat="dd-MM-yyyy"
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-
-        <Grid item xs={12} sx={6} md={3}>
           <MuiAutoComplete
             name="start_time"
             label={t('Start Time')}
             disableClearable={true}
-            list={[]}
-            isOptionEqualToValue={(option, value) => option?.start_time === value?.start_time}
-            getOptionDisabled={(option) => option?.status}
-            getOptionLabel={(option) => option?.start_time || ''}
-            // changehandler={(newValue) => handleStartTime(newValue)}
+            isRequired={true}
+            list={docTimingList}
+            isOptionEqualToValue={(option, value) => option?.time === value?.time}
+            getOptionDisabled={(value) => {
+              if (watch('end_time')) {
+                return value?.status || toSeconds(`${value?.time}`) >= toSeconds(`${watch('end_time')?.time}`);
+              } else {
+                return false;
+              }
+            }}
+            getOptionLabel={(option) => option?.time || ''}
+            // changehandler={(newValue) => handleSTChange(newValue)}
             control={control}
             rules={{
               required: true,
@@ -155,60 +229,52 @@ const ClassApptDetails = ({ row }) => {
           />
         </Grid>
         <Grid item xs={12} sx={6} md={3}>
-          <MuiSelect
-            name="duration"
-            label={t('Duration')}
-            // changeHandler={(newValue) => handleDuration(newValue)}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          >
-            {[1, 2, 3, 4].map((item) => (
-              <MenuItem value={item}>{item}</MenuItem>
-            ))}
-          </MuiSelect>
-        </Grid>
-
-        <Grid item xs={12} sx={6} md={3}>
-          <MuiTextField
+          <MuiAutoComplete
             name="end_time"
             label={t('End Time')}
-            disabled={true}
-            inputValue={watch('end_time')}
-            required={false}
+            isRequired={true}
+            disableClearable={true}
+            getOptionDisabled={(value) => {
+              // return false;
+              if (watch('start_time')) {
+                return toSeconds(`${value?.time}`) <= toSeconds(`${watch('start_time')?.time}`);
+              } else {
+                return false;
+              }
+            }}
+            list={docTimingList}
+            isOptionEqualToValue={(option, value) => option?.time === value?.time}
+            getOptionLabel={(option) => option?.time || ''}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
-        <Grid
-          item
-          xs={12}
-          sx={{
-            display: 'flex',
-            justifyContent: 'flex-start',
-            alignItems: 'center',
-            flexWrap: 'wrap',
-          }}
-        >
-          {/* {weekDaysList?.map((item, index) => (
-            <MuiCheckBox
-              key={index}
-              // name="create_advance_receipt"
-              label={item}
-              // value={item?.status}
-              // changehandler={(newValue) =>
-              //   dispatch(
-              //     handleWeekDays({
-              //       selected: item?.day,
-              //       newValue,
-              //     })
-              //   )
-              // }
-            />
-          ))} */}
+        <Grid item xs={12} sx={6} md={3}>
+          <MuiAutoComplete
+            name="appointment_status"
+            label={t('Appointment Status')}
+            disableClearable={true}
+            list={appointmentStatusList}
+            getOptionLabel={(option) => option}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} textAlign="right">
+          <MuiSubmitBtn
+            variant="outlined"
+            type="button"
+            text="Cancel"
+            onClick={() => {
+              dispatch(handleClsObj());
+              close();
+            }}
+          />
+          <MuiSubmitBtn variant="contained" text="Save" />
         </Grid>
       </Grid>
     </>
@@ -216,6 +282,3 @@ const ClassApptDetails = ({ row }) => {
 };
 
 export default ClassApptDetails;
-
-const intervalList = ['Day', 'Week'];
-const weekDaysList = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];

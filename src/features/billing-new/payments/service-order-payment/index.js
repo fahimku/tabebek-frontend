@@ -171,7 +171,7 @@ const AddUpdateServiceOrderPayment = () => {
     if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
     else if (!watch('payment_mode_id')?.id) toast.warn('Please select mode of payment.');
-    else if (watch('payment_mode_id')?.id && !watch('payment_transaction_id'))
+    else if (watch('payment_mode_id')?.type !== 'Cash' && !watch('payment_transaction_id'))
       toast.warn('Please add payment reference.');
     else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
     else {

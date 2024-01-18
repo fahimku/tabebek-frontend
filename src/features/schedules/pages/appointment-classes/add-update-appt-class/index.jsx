@@ -41,7 +41,7 @@ var getDaysArray = (start, end, selectedDays) => {
   return arr;
 };
 
-const handleServiceArr = (arr, aptLen) => {
+export const handleServiceArr = (arr, aptLen) => {
   var sArr = [];
   var grandQty = 0;
   var grandTotal = 0;
@@ -50,26 +50,38 @@ const handleServiceArr = (arr, aptLen) => {
     var iPrice = parseFloat(i?.price);
     var iQty = parseFloat(aptLen);
     var iDisc = parseFloat(i?.discount);
-    var iTax = parseFloat(i?.tax_information?.precentage);
+    var iTax = parseFloat(i?.tax_information?.precentage) || 0;
 
     var sGrossAmt = getGrossAmount(iQty, iPrice);
     var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
     var sNetBeforeVat = sGrossAmt - sDiscAmt;
     var sVatAmt = (sNetBeforeVat / 100) * iTax;
-    var sVatExmpt = i?.vat_exemption > 0 ? sVatAmt : 0;
+    var sVatExmpt = i?.vat_exemption > 0 ? sVatAmt : 0 || 0;
     var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
 
     var serviceObj = {
-      ...i,
+      id: i?.id,
+      code: i?.code,
+      nphies_code: i?.nphies_code,
+      other_code: i?.other_code || '',
+      service_type: i?.service_type,
+      english_description: i?.english_description,
+      arabic_description: i?.arabic_description,
+      classification: i?.classification_information?.name || i?.classification_info?.name,
+      sub_classification: i?.sub_classification_information?.name,
+      price: i?.price,
       gross_amount: sGrossAmt,
+      discount: i?.discount,
       discount_amount: sDiscAmt,
       before_vat: sNetBeforeVat,
       vat: sVatAmt,
       vat_exemption: sVatExmpt,
       net_amount: sNetAmt,
+      service_duration: i?.service_duration || '',
       tax: iTax || '',
-      type: 'Service',
+      no_of_session: i?.no_of_session || '',
       quantity: aptLen,
+      type: 'Service',
       approval: 'No',
       allow_bulk: false,
     };

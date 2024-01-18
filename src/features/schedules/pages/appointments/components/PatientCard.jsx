@@ -120,10 +120,10 @@ const PatientCard = ({ patientData }) => {
         const billBody = {
           appointment_id: patientData?.id,
           business_unit_id: userData?.default_login_business_unit_id,
-          bill_type: patientData?.patient_type,
-          practitioner_id: patientData?.staff_id?.id,
-          patient_id: patientData?.patient_id?.id,
-          gender: patientData?.patient_id?.gender,
+          bill_type: patientData?.bill_type,
+          practitioner_id: patientData?.staff_id,
+          patient_id: patientData?.patient_id,
+          gender: patientData?.patient_information?.gender,
         };
         dispatch(GetSingleBillingAppointment(billBody))
           .unwrap()

@@ -128,7 +128,7 @@ const ServiceOrderTable = ({
       //     {row?.appt_class_information?.appointment_id}
       //   </Box>
       // ),
-      selector: (row) => row?.appt_class_information?.appointment_id,
+      selector: (row) => `${row?.appt_class_information?.appointment_id} - [${row?.type}]`,
     },
     {
       name: 'Patient',

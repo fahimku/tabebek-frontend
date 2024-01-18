@@ -6,6 +6,8 @@ import { cancelStamp } from '../../../../../constants/images';
 import { toast } from 'react-toastify';
 import { checkAptColor } from './AppointmentPatientCard';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
+import { handleCleanData } from '../../appointment-classes/config/ApptClassSlice';
+import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 
 const AppointmentClassCard = ({ classInfo, top, left, width }) => {
   const dispatch = useDispatch();
@@ -15,6 +17,8 @@ const AppointmentClassCard = ({ classInfo, top, left, width }) => {
   const [openClassAppt, setOpenClassAppt] = useState(false);
 
   const handleClassCard = () => {
+    dispatch(handleCleanData());
+    dispatch(handleClsObj());
     setOpenClassAppt(true);
   };
 

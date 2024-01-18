@@ -15,6 +15,7 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
+import { handleCleanData } from './config/ApptClassSlice';
 
 const AppointmentClassesMain = () => {
   const dispatch = useDispatch();
@@ -153,7 +154,10 @@ const AppointmentClassesMain = () => {
               height="2rem"
               textSize="16px"
               startIcon={<AddIcon />}
-              onClick={() => navigate(`/appointment-classes/create`)}
+              onClick={() => {
+                dispatch(handleCleanData());
+                navigate(`/appointment-classes/create`);
+              }}
             />
           </Wrapper>
         </TitleWrapper>

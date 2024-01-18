@@ -89,7 +89,7 @@ const AddUpdateServiceOrder = () => {
     <>
       <TitleWrapper>
         <GoBack to="/billings/0" />
-        <HeadTitle>{t(id ? 'Update Service Order' : 'New Service Order')}</HeadTitle>
+        <HeadTitle>{t(id ? 'Update Service Order' : viewOnly ? 'Service Order' : 'New Service Order')}</HeadTitle>
         <Wrapper>
           {/* <IconButton
             sx={{
