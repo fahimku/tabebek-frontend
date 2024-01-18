@@ -1,9 +1,8 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, Button, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
-import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
@@ -11,7 +10,12 @@ import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import {
   handleSelectedServicesAndPackages,
   removeSelectedServicesAndPackages,
+  updateDeliverdQuantities,
 } from 'src/features/clinical/config/ClinicalSlice';
+import { MenuItem, Select } from '@mui/material';
+import { ChangeStatusAppointmentDeliveryNote } from 'src/features/clinical/config/ClinicalApi';
+import { useLocation } from 'react-router-dom';
+import { toast } from 'react-toastify';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
   var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
@@ -87,6 +91,10 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
 const InvestigationNewServicesPackages = ({ billType, loading }) => {
   const dispatch = useDispatch();
   const { selectedServicesAndPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
+  const { pathname } = useLocation();
+  const aptId = pathname?.split('/')[3];
 
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
@@ -144,8 +152,8 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       return newNetAmt;
     }
   };
-  console.log('setDisplayData', displayData);
   const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
+  const handleDeliveryQty = (qty, row) => {};
 
   const tableColums = [
     {
@@ -159,7 +167,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       selector: (row) => row?.english_description || '',
     },
     {
-      name: 'Qty',
+      name: 'Order Qty',
       sortable: false,
       cell: (row, index) => {
         return row?.type !== 'Consultation' ? (
@@ -184,15 +192,79 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       selector: (row) => row?.quantity || '',
     },
     {
+      name: 'Consumed Quantities',
+      sortable: false,
+      selector: (row) => row?.delivery_note_quantity,
+    },
+    {
+      name: 'Delivery Quantity',
+      sortable: false,
+      cell: (row, index) => {
+        return row?.status !== 'Approved' ? (
+          '-'
+        ) : (
+          <MuiTextField
+            inputValue={row?.deliverd_quantities}
+            type="number"
+            disabled={row?.status !== 'Approved'}
+            changehandler={(newValue) => {
+              if (Number(newValue) <= Number(row?.quantity - row?.delivery_note_quantity)) {
+                dispatch(updateDeliverdQuantities({ qty: newValue, row }));
+              } else {
+                toast.warning('Please add correct delivery quantity.');
+              }
+            }}
+          />
+        );
+      },
+    },
+    {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => (row.type === 'Package' ? row?.net_amount : handleNetAmount(row)),
+      selector: (row) => (row?.status === 'Approved' ? row?.net_amount : handleNetAmount(row)),
     },
     {
       name: 'Approval Status',
-      omit: billType === 'Insurance' ? false : true,
+      // omit: billType === 'Insurance' ? false : true,
       sortable: false,
-      selector: (row) => row?.status || 0,
+      width: '130px',
+      // selector: (row) => row?.status || 0,
+      cell: (row) => (
+        <>
+          <Button
+            size="small"
+            textA
+            labelId="dropdown-label"
+            variant="contained"
+            id="dropdown"
+            disabled={row?.status === 'Approved' && Number(row?.deliverd_quantities) !== 0 ? false : true}
+            onClick={() => {
+              if (row?.status === 'Approved') {
+                dispatch(
+                  ChangeStatusAppointmentDeliveryNote({
+                    business_unit_id: userData?.default_login_business_unit_id,
+                    reference_id: row?.id,
+                    appointment_id: aptId,
+                    patient_id: SingleAptClinicObj?.id,
+                    reference_section: row?.section,
+                    quantity: row?.deliverd_quantities,
+                    status: 'Completed',
+                    bill_type: SingleAptClinicObj?.patient_type,
+                  })
+                );
+              }
+            }}
+          >
+            {row?.status !== 'Approved'
+              ? 'Draft'
+              : row?.deliverd_quantities > 0
+              ? 'Completed'
+              : Number(row?.quantity) === Number(row?.delivery_note_quantity)
+              ? 'Completed'
+              : 'Pending'}
+          </Button>
+        </>
+      ),
     },
     // {
     //   name: 'Action',

@@ -359,11 +359,15 @@ const ClinicalSlice = createSlice({
     handleSelectedServicesAndPackages: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state?.selectedServicesAndPackages];
+        console.log('israil', arr);
         const sIndex = arr.findIndex(
           (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
         );
-        if (sIndex > -1) arr[sIndex].quantity++;
-        else {
+        if (sIndex > -1) {
+          console.log('sIndex', sIndex);
+          arr[sIndex].quantity++;
+        } else {
+          console.log('sIndex - else', sIndex);
           arr.push({
             ...payload?.item,
             quantity: 1,
@@ -489,6 +493,15 @@ const ClinicalSlice = createSlice({
       state.treatmentSelectedServicesAndPackages = state.treatmentSelectedServicesAndPackages.filter(
         (_, index) => index !== payload.index
       );
+    },
+    updateDeliverdQuantities: (state, { payload }) => {
+      state.selectedServicesAndPackages = state.selectedServicesAndPackages.map((val) => {
+        const newObj = { ...val };
+        if (val.status === 'Approved' && payload?.row?.id === val.id) {
+          newObj.deliverd_quantities = payload.qty;
+        }
+        return newObj;
+      });
     },
   },
   extraReducers: {
@@ -666,18 +679,26 @@ const ClinicalSlice = createSlice({
     ['clinical/GetSingleServiceOrderAppointment/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         const { draft_services, approved_services } = data?.data;
-        const newArr = [];
-        for (const item of draft_services) {
-          if (item?.services && item?.services?.length > 0) {
-            for (const value of item.services) {
-              newArr.push(value);
-            }
-          } else {
-            newArr.push(item);
+        const newArrOfAprvdS = approved_services.map((data) => {
+          return { ...data, deliverd_quantities: 0 };
+        });
+        state.selectedServicesAndPackages = [...(draft_services || []), ...(newArrOfAprvdS || [])];
+      }
+    },
+    ['clinical/ChangeStatusAppointmentDeliveryNote/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        state.selectedServicesAndPackages = state.selectedServicesAndPackages.map((value) => {
+          const newValue = { ...value };
+          if (meta?.arg?.reference_id === value.id && value.status === 'Approved') {
+            newValue.invoice_status = 'Completed';
+            newValue.delivery_note_quantity =
+              Number(newValue.delivery_note_quantity) + Number(newValue.deliverd_quantities);
+            newValue.deliverd_quantities = 0;
           }
-        }
-        // console.log('approved_services', approved_services, draft_services, newArr);
-        state.selectedServicesAndPackages = [...(newArr || []), ...(approved_services || [])];
+
+          return newValue;
+        });
+        toast.success(data.message);
       }
     },
   },
@@ -702,6 +723,7 @@ export const {
   handleTreatmentSelectedServicesAndPackages,
   removeSelectedServicesAndPackages,
   removeTreatmentSelectedServicesAndPackages,
+  updateDeliverdQuantities,
 } = ClinicalSlice.actions;
 
 export default ClinicalSlice.reducer;

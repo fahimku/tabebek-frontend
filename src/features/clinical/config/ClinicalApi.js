@@ -310,3 +310,18 @@ export const GetServicesOfPackage = createAsyncThunk('clinical/GetServicesOfPack
 
   return result;
 });
+export const ChangeStatusAppointmentDeliveryNote = createAsyncThunk(
+  'clinical/ChangeStatusAppointmentDeliveryNote',
+  async (body) => {
+    let result = await apiInstance
+      .post('appointment-delivery-note', body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
