@@ -52,7 +52,9 @@ const AppointmentClassCard = ({ classInfo, top, left, width }) => {
             }}
           />
         )}
-        <span> {`${classInfo?.name || ''} ${classInfo?.name || ''} - ${classInfo?.session_count || ''} (CLASS)`}</span>
+        <span>
+          {`${classInfo?.name || ''} ${classInfo?.other_name || ''} - ${classInfo?.session_count || ''} (CLASS)`}
+        </span>
         <Typography className="cardTitle">
           <span
             style={{

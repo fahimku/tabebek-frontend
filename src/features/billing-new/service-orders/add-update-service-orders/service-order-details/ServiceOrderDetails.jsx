@@ -82,6 +82,7 @@ const ServiceOrderDetails = () => {
         const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
         setTotalObj(footerObj);
         if (!viewOnly) setServicePkgMainArr(newArr);
+        else setServicePkgMainArr(singlePackageServicesList);
       }
     },
     [singlePackageServicesList, singleObjData]
@@ -100,6 +101,7 @@ const ServiceOrderDetails = () => {
         .then(({ data }) => {
           if (data?.success) {
             const newObj = data?.data;
+            console.log(newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs));
             dispatch(
               handleBillPackageService({
                 check: 'list',
@@ -339,7 +341,17 @@ const ServiceOrderDetails = () => {
               check: 'reset',
             })
           );
-          navigate('/billings/0');
+          if (type === 'Draft') {
+            navigate('/billings/0');
+          } else {
+            navigate(`/view-service-order`, {
+              state: {
+                isView: true,
+                id: id,
+                status: type,
+              },
+            });
+          }
         }
       });
   };

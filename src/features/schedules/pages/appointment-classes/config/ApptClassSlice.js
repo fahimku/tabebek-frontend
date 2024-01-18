@@ -306,8 +306,6 @@ const ApptClassSlice = createSlice({
         arr[payload.index].timeList = newArr;
       } else if (payload?.check === 'newList') {
         var arr = [];
-        var checkDate = '';
-        var checkEndTime = '';
 
         payload?.newValue?.map((item) => {
           var newArr = [];
@@ -320,62 +318,38 @@ const ApptClassSlice = createSlice({
             start_time: payload?.startTime,
             status: false,
           };
-          var mainEndTime = payload?.endTime;
 
-          if (!item?.roster_info?.break_time) mainStartTime.status = true;
-          else if (!item?.roster_info) mainStartTime.status = true;
-          else {
+          var totalSeconds = toSeconds(payload?.startTime);
+          var durationSeconds = toSeconds(`00:${payload.duration}`);
+          var newSeconds = totalSeconds + durationSeconds;
+          var endTime = toHoursAndMinutes(newSeconds);
+
+          // if (!item?.roster_info?.break_time) mainStartTime.status = true;
+          // else if (!item?.roster_info) mainStartTime.status = true;
+          if (item?.roster_info?.roster?.available_status) {
             for (t1; t1 < t2; t1 = t1 + minsPerRows) {
               var t1Time = toHoursAndMinutes(t1);
-
               var newObj = {
                 start_time: t1Time?.slice(0, 5),
                 status: false,
               };
-
-              if (item?.roster_info?.roster?.available_status) {
-                if (t1 > checkDurationDisable) {
-                  newObj.status = true;
-                }
-                item?.roster_info?.break_time?.map((breakTime) => {
-                  if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
-                    newObj.status = true;
-                    if (t1 === toSeconds(mainStartTime?.start_time)) {
-                      mainStartTime.status = true;
-                      // console.log('1');
-                    }
-                  }
-                });
-              } else {
+              if (t1 > checkDurationDisable) {
                 newObj.status = true;
-                mainStartTime.status = true;
               }
+              item?.roster_info?.break_time?.map((breakTime) => {
+                if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
+                  newObj.status = true;
+                  if (t1 === toSeconds(mainStartTime?.start_time)) {
+                    mainStartTime.status = true;
+                    // console.log('1');
+                  }
+                }
+              });
               newArr.push(newObj);
             }
-
-            if (item?.date === checkDate) {
-              var totalSeconds = toSeconds(checkEndTime);
-              var durationSeconds = toSeconds(`00:${payload.duration}`);
-              var newSeconds1 = totalSeconds + durationSeconds;
-              var newEndTime = toHoursAndMinutes(newSeconds1);
-              var timeListLastIndex = toSeconds(newArr[newArr?.length - 1]?.start_time);
-
-              if (newSeconds1 > timeListLastIndex) {
-                mainStartTime.status = true;
-                // console.log('2');
-              } else {
-                mainStartTime.start_time = checkEndTime?.slice(0, 5);
-                var checkListForStatus = newArr?.find((i) => toSeconds(i?.start_time) === totalSeconds);
-                mainStartTime.status = checkListForStatus?.status;
-                mainEndTime = newEndTime;
-                checkEndTime = newEndTime;
-                // console.log('3');
-              }
-            } else {
-              checkDate = item?.date;
-              checkEndTime = payload?.endTime;
-              // console.log('4');
-            }
+          } else {
+            newObj.status = true;
+            mainStartTime.status = true;
           }
 
           arr.push({
@@ -383,7 +357,7 @@ const ApptClassSlice = createSlice({
             date: item?.date,
             start_time: mainStartTime.status ? null : mainStartTime,
             duration: payload?.duration,
-            end_time: mainStartTime.status ? '' : mainEndTime,
+            end_time: mainStartTime.status ? '' : endTime,
             status: mainStartTime.status ? 'UnAvailable' : 'Available',
             color_code: mainStartTime.status ? 'red' : '#168949',
             docList: state.apptClassDoctorList,
@@ -417,12 +391,18 @@ const ApptClassSlice = createSlice({
     },
     handleClassDays: (state, { payload }) => {
       var arr = [...state.weekArr];
-      arr[payload?.index].status = payload?.newValue;
-      // arr?.map((item, index) => {
-      //   if (item.day === payload?.selected) {
-      //   }
-      // });
-      state.weekArr = arr;
+      if (payload.check === 'add') {
+        arr[payload?.index].status = payload?.newValue;
+        state.weekArr = arr;
+      } else if (payload.check === 'list') {
+        arr?.map((item) => {
+          var isP = payload.newArr?.split(',')?.includes(item?.day);
+          if (isP) {
+            item.status = true;
+          }
+        });
+        state.weekArr = arr;
+      }
     },
     handleCleanData: (state, { payload }) => {
       state.assignPatientJson = [];
