@@ -6,7 +6,11 @@ import { AccordionStyle, HeadTitle, StyledDataTable } from 'src/services/shared/
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { t } from 'i18next';
-import { handleGlobalServices, handleOpenServiceModel } from '../../config/ApptClassSlice';
+import {
+  handleClassAvailabilityTable,
+  handleGlobalServices,
+  handleOpenServiceModel,
+} from '../../config/ApptClassSlice';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import { useSelector } from 'react-redux';
@@ -22,6 +26,7 @@ const TableAction = ({ index, viewOnly }) => {
 
   useEffect(() => {
     if (isConfirm) {
+      dispatch(handleClassAvailabilityTable({ check: 'empty' }));
       dispatch(
         handleGlobalServices({
           check: 'serviceDelete',
@@ -50,6 +55,10 @@ const TableAction = ({ index, viewOnly }) => {
 const AssignedGlobalServices = ({ viewOnly }) => {
   const dispatch = useDispatch();
   const { globalServiceList, assignPatientJson } = useSelector((state) => state.ApptClassSlice);
+
+  useEffect(() => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+  }, [globalServiceList]);
 
   const tableColums = [
     {

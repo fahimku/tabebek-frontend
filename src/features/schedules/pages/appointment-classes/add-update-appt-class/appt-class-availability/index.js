@@ -8,7 +8,7 @@ import ApptClassAvailabilityTable from './ApptClassAvailabilityTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
-import { handleClassDays } from '../../config/ApptClassSlice';
+import { handleClassAvailabilityTable, handleClassDays } from '../../config/ApptClassSlice';
 
 const ApptClassAvailability = ({ watch, control, viewOnly }) => {
   const dispatch = useDispatch();
@@ -39,15 +39,16 @@ const ApptClassAvailability = ({ watch, control, viewOnly }) => {
                   label={item?.day}
                   disabled={viewOnly}
                   value={item?.status}
-                  changehandler={(newValue) =>
+                  changehandler={(newValue) => {
+                    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
                     dispatch(
                       handleClassDays({
-                        selected: item?.day,
+                        check: 'add',
                         newValue,
                         index,
                       })
-                    )
-                  }
+                    );
+                  }}
                 />
               ))}
             </Grid>

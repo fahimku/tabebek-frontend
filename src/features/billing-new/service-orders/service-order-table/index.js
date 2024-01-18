@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
@@ -12,6 +12,8 @@ import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import { handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
+import GroupsIcon from '@mui/icons-material/Groups';
+import PersonIcon from '@mui/icons-material/Person';
 
 const handleStatus = (status) => {
   var color = '';
@@ -118,17 +120,30 @@ const ServiceOrderTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
-      // cell: (row) => (
-      //   <Box
-      //     className="styledLink"
-      //     onClick={() => {
-      //       navigate(`/update-service-order/${row?.id}`);
-      //     }}
-      //   >
-      //     {row?.appt_class_information?.appointment_id}
-      //   </Box>
-      // ),
-      selector: (row) => `${row?.appt_class_information?.appointment_id} - [${row?.type}]`,
+      cell: (row) => (
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          {row?.appt_class_information?.appointment_id}
+          <IconButton
+            disableRipple
+            sx={{
+              marginLeft: '1rem',
+              '.MuiSvgIcon-root': {
+                fontsize: '1.5rem',
+                color: '#4fb6bb !important',
+              },
+            }}
+          >
+            {row?.type === 'Class' ? <GroupsIcon /> : <PersonIcon />}
+          </IconButton>
+        </Box>
+      ),
+      selector: (row) => row?.appt_class_information?.appointment_id,
     },
     {
       name: 'Patient',
@@ -223,3 +238,14 @@ const ServiceOrderTable = ({
 };
 
 export default ServiceOrderTable;
+
+{
+  /* <Box
+className="styledLink"
+onClick={() => {
+  navigate(`/update-service-order/${row?.id}`);
+}}
+>
+{row?.appt_class_information?.appointment_id}
+</Box> */
+}

@@ -16,6 +16,7 @@ import {
   handleClassApptFormData,
   handleClassApptTime,
   handleClassAvailabilityTable,
+  handleClassDays,
   handleClsServicesApiCallingObj,
   handleSubSpList,
   resetServicesFlow,
@@ -181,7 +182,14 @@ const AddUpdateApptClass = () => {
               speciality_name: dataObj?.speciality_information?.name,
             });
             setValue('sub_speciality_id', dataObj?.sub_speciality_information);
-            setValue('staff_id', dataObj?.staff_information);
+            // setValue('staff_id', dataObj?.staff_information);
+
+            dispatch(
+              handleClassDays({
+                check: 'list',
+                newArr: dataObj?.days_values,
+              })
+            );
 
             dispatch(
               handleClassAvailabilityTable({
@@ -190,36 +198,36 @@ const AddUpdateApptClass = () => {
               })
             );
 
-            // dispatch(
-            //   GetClassSpeciality({
-            //     user_id: userData?.id,
-            //     business_unit_id: userData?.default_login_business_unit_id,
-            //   })
-            // )
-            //   .unwrap()
-            //   .then(({ data }) => {
-            //     const subSp = data?.data.find((val) => val.id === dataObj?.speciality_information?.id);
-            //     dispatch(handleSubSpList(subSp?.sub_specialities));
+            dispatch(
+              GetClassSpeciality({
+                user_id: userData?.id,
+                business_unit_id: userData?.default_login_business_unit_id,
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                const subSp = data?.data.find((val) => val.id === dataObj?.speciality_information?.id);
+                dispatch(handleSubSpList(subSp?.sub_specialities));
 
-            //     dispatch(
-            //       GetClassDocs({
-            //         sub_speciality_id: dataObj?.sub_speciality_information?.id,
-            //         appointment_date: dataObj?.start_date || '',
-            //       })
-            //     )
-            //       .unwrap()
-            //       .then(({ data: { data } }) => {
-            //         const docData = data?.find((val) => val.id === dataObj?.staff_id);
-            //         setValue('staff_id', docData);
+                dispatch(
+                  GetClassDocs({
+                    sub_speciality_id: dataObj?.sub_speciality_information?.id,
+                    appointment_date: dataObj?.start_date || '',
+                  })
+                )
+                  .unwrap()
+                  .then(({ data: { data } }) => {
+                    const docData = data?.find((val) => val.id === dataObj?.staff_id);
+                    setValue('staff_id', docData);
 
-            //         dispatch(
-            //           handleClassApptTime({
-            //             check: 'docTime',
-            //             doctor: docData,
-            //           })
-            //         );
-            //       });
-            //   });
+                    dispatch(
+                      handleClassApptTime({
+                        check: 'docTime',
+                        doctor: docData,
+                      })
+                    );
+                  });
+              });
           }
         });
     }
@@ -262,6 +270,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleSTChange = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     if (!watch('staff_id')) {
       setError('staff_id', true);
       setValue('start_time', null);
@@ -280,6 +289,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleSpChange = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     dispatch(
       handleClassApptFormData({
         docId: watch('staff_id')?.id,
@@ -292,6 +302,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleSubSpChange = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     setValue('staff_id', null);
     const body = {
       sub_speciality_id: newValue?.id,
@@ -304,6 +315,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleStaffChange = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     clearErrors('staff_id');
     dispatch(
       handleClassApptFormData({
@@ -316,6 +328,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleEndDate = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     clearErrors('end_date');
   };
 
@@ -387,7 +400,9 @@ const AddUpdateApptClass = () => {
     var diffTime = (eTime - sTime) / 60;
     console.log({ sDurSum, diffTime });
     if (sDurSum !== diffTime)
-      return alert(`Your service duration is: ${sDurSum} and Time diff. is: ${diffTime}. Please adjust your time`);
+      return alert(
+        `Your service duration is: ${sDurSum} and Time diff. is: ${diffTime}. Please adjust your time like. ${sDurSum} = ${diffTime}`
+      );
 
     availabilityClassList?.map((recItem) => {
       recuringArr.push({
@@ -428,14 +443,14 @@ const AddUpdateApptClass = () => {
     };
 
     if (id) {
-      // dispatch(UpdateApptClass(body))
-      //   ?.unwrap()
-      //   .then(({ data }) => {
-      //     if (data?.success) {
-      //       dispatch(resetServicesFlow());
-      //       navigate('/appointment-classes');
-      //     }
-      //   });
+      dispatch(UpdateApptClass(body))
+        ?.unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(resetServicesFlow());
+            navigate('/appointment-classes');
+          }
+        });
     } else {
       dispatch(AddApptClass(body?.obj))
         ?.unwrap()
@@ -471,6 +486,7 @@ const AddUpdateApptClass = () => {
               name="name"
               label={t('Name')}
               disabled={viewOnly}
+              // changehandler={() => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}
               isRequired={true}
               control={control}
               rules={{
@@ -483,6 +499,7 @@ const AddUpdateApptClass = () => {
               name="other_name"
               label={t('other_name')}
               disabled={viewOnly}
+              // changehandler={() => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}
               isRequired={true}
               control={control}
               rules={{
@@ -495,6 +512,11 @@ const AddUpdateApptClass = () => {
               name="patient_limit"
               label={t('Patient Limit')}
               disabled={viewOnly}
+              // inputValue={watch('patient_limit')}
+              // changehandler={(newValue) => {
+              //   setValue('patient_limit', newValue);
+              //   dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+              // }}
               type="number"
               isRequired={true}
               control={control}
@@ -575,7 +597,7 @@ const AddUpdateApptClass = () => {
               label={t('Start Date')}
               maxDate={watch('end_date')}
               readOnly={viewOnly}
-              // handleChange={(newValue) => handleStartDate(newValue)}
+              handleChange={(newValue) => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}
               inputFormat="dd-MM-yyyy"
               isRequired={true}
               control={control}
@@ -642,6 +664,7 @@ const AddUpdateApptClass = () => {
               list={BUTimingList}
               isOptionEqualToValue={(option, value) => option?.time === value?.time}
               getOptionLabel={(option) => option?.time || ''}
+              changehandler={() => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}
               onOpen={() => handleStartTimeOpen()}
               control={control}
               rules={{

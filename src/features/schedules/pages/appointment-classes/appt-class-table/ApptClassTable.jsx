@@ -22,13 +22,9 @@ const ApptClassTable = ({
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
-  const handleView = (row) => {
+  const handleEdit = (row) => {
     // dispatch(handleCleanData());
-    navigate(`update/${row?.id}`, {
-      state: {
-        isView: true,
-      },
-    });
+    navigate(`update/${row?.id}`);
   };
 
   const tableColums = [
@@ -38,7 +34,7 @@ const ApptClassTable = ({
       omit: false,
       cell: (row) => {
         return (
-          <Box className="styledLink" onClick={() => handleView(row)}>
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
             {row?.name || '-'}
           </Box>
         );

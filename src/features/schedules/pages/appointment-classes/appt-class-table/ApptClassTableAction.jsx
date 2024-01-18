@@ -42,7 +42,7 @@ const ApptClassTableAction = ({ row }) => {
 
   const handleView = () => {
     // dispatch(handleCleanData());
-    navigate(`update/${row?.id}`, {
+    navigate(`view/${row?.id}`, {
       state: {
         isView: true,
       },
