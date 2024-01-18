@@ -98,6 +98,9 @@ const InPatientTreatment = () => {
     var grandQty = 0;
     var grandTotal = 0;
     selectedServicesAndPackages?.map((i) => {
+      if (i.status == 'Approved') {
+        return;
+      }
       var taxCountryId = i?.tax_information?.exclude_nationality
         ?.split(',')
         ?.find((x) => x == SingleAptClinicObj?.country_id);
