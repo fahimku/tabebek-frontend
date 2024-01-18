@@ -194,7 +194,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     {
       name: 'Consumed Quantities',
       sortable: false,
-      selector: (row) => row?.delivery_note_quantity,
+      selector: (row) => row?.delivery_note_quantity || '-',
     },
     {
       name: 'Delivery Quantity',
@@ -231,38 +231,39 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       // selector: (row) => row?.status || 0,
       cell: (row) => (
         <>
-          <Button
-            size="small"
-            textA
-            labelId="dropdown-label"
-            variant="contained"
-            id="dropdown"
-            disabled={row?.status === 'Approved' && Number(row?.deliverd_quantities) !== 0 ? false : true}
-            onClick={() => {
-              if (row?.status === 'Approved') {
-                dispatch(
-                  ChangeStatusAppointmentDeliveryNote({
-                    business_unit_id: userData?.default_login_business_unit_id,
-                    reference_id: row?.id,
-                    appointment_id: aptId,
-                    patient_id: SingleAptClinicObj?.id,
-                    reference_section: row?.section,
-                    quantity: row?.deliverd_quantities,
-                    status: 'Completed',
-                    bill_type: SingleAptClinicObj?.patient_type,
-                  })
-                );
-              }
-            }}
-          >
-            {row?.status !== 'Approved'
-              ? 'Draft'
-              : row?.deliverd_quantities > 0
-              ? 'Completed'
-              : Number(row?.quantity) === Number(row?.delivery_note_quantity)
-              ? 'Completed'
-              : 'Pending'}
-          </Button>
+          <Box display={'flex'} width={'100%'}>
+            <Button
+              size="small"
+              labelId="dropdown-label"
+              variant="contained"
+              id="dropdown"
+              disabled={row?.status === 'Approved' && Number(row?.deliverd_quantities) !== 0 ? false : true}
+              onClick={() => {
+                if (row?.status === 'Approved') {
+                  dispatch(
+                    ChangeStatusAppointmentDeliveryNote({
+                      business_unit_id: userData?.default_login_business_unit_id,
+                      reference_id: row?.id,
+                      appointment_id: aptId,
+                      patient_id: SingleAptClinicObj?.id,
+                      reference_section: row?.section,
+                      quantity: row?.deliverd_quantities,
+                      status: 'Completed',
+                      bill_type: SingleAptClinicObj?.patient_type,
+                    })
+                  );
+                }
+              }}
+            >
+              {row?.status !== 'Approved'
+                ? 'Draft'
+                : row?.deliverd_quantities > 0
+                ? 'Completed'
+                : Number(row?.quantity) === Number(row?.delivery_note_quantity)
+                ? 'Completed'
+                : 'Pending'}
+            </Button>
+          </Box>
         </>
       ),
     },

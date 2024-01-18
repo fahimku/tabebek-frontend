@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { CircularProgress, Grid, MenuItem } from '@mui/material';
+import { Box, CircularProgress, Grid, IconButton, MenuItem } from '@mui/material';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
@@ -13,6 +13,9 @@ import { AptDoctors, AptPatients, SearchAppointment } from '../../../../config/A
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useCallback } from 'react';
 import SearchApptTable from '../search-appt-table/SearchApptTable';
+import { Wrapper } from 'src/services/shared/sharedStyle';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -32,7 +35,7 @@ const ApptListView = () => {
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [isPatient, setIsPatient] = useState(false);
-
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
@@ -45,6 +48,8 @@ const ApptListView = () => {
     staff_id: watch('staff_id'),
     start_point: page1,
     limit: rowsPerPage1,
+    specialty_id: '',
+    sub_specialty_id: '',
   };
 
   const fetchList = () => {
@@ -93,7 +98,7 @@ const ApptListView = () => {
   );
 
   const handleFilter = (data) => {
-    console.log(data);
+    // console.log(data);
     setLoading(true);
     setPage1(0);
     setRowsPerPage1(10);
@@ -111,7 +116,7 @@ const ApptListView = () => {
       });
   };
 
-  const filters = (
+  const filters = isShowFilter ? (
     <Grid
       container
       spacing={2}
@@ -196,6 +201,8 @@ const ApptListView = () => {
         <MuiSubmitBtn text="Filter" marginLeft="0px" />
       </Grid>
     </Grid>
+  ) : (
+    ''
   );
 
   const handlePageChange = useCallback((page) => {
@@ -213,6 +220,39 @@ const ApptListView = () => {
 
   return (
     <>
+      <Box sx={{ width: '100%', display: 'flex', justifyContent: 'flex-end', mb: isShowFilter ? 0 : 2 }}>
+        <Wrapper>
+          <IconButton
+            sx={{
+              mt: '0.125rem',
+              p: '0.4325rem',
+              ml: '0.3125rem',
+              ':hover': {
+                backgroundColor: (t) => t.palette.primary.main,
+                color: (t) => t.palette.common.white,
+              },
+            }}
+            onClick={() => setIsShowFilter((o) => !o)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton
+            sx={{
+              mt: '0.125rem',
+              p: '0.4325rem',
+              ml: '0.3125rem',
+              ':hover': {
+                backgroundColor: (t) => t.palette.primary.main,
+                color: (t) => t.palette.common.white,
+              },
+            }}
+            // onClick={() => formik.resetForm()}
+          >
+            <FilterAltOffIcon />
+          </IconButton>
+        </Wrapper>
+      </Box>
+
       <SearchApptTable
         tableData={searchAppointmentList?.data}
         filters={filters}
@@ -221,6 +261,9 @@ const ApptListView = () => {
         handlePerRowsChange={handlePerRowsChange}
         handlePageChange={handlePageChange}
         fetchList={fetchList}
+        expandableRows
+        expandableRowDisabled={true}
+        // expandableRowsComponent={ExpandedComponent}
       />
     </>
   );

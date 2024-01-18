@@ -398,7 +398,7 @@ export const CheckEligibility = createAsyncThunk('appointment/CheckEligibility',
 });
 
 export const SearchAppointment = createAsyncThunk('appointment/SearchAppointment', async (body) => {
-  let result = await AsyncInstance.post(`search-appointment`, body)
+  let result = await AsyncInstance.post(`appointments`, body)
     .then((response) => {
       return response;
     })
