@@ -282,7 +282,7 @@ const Receipts = () => {
                     color: (t) => t.palette.common.white,
                   },
                 }}
-                onClick={() => navigate('/receipts/create-receipts')}
+                onClick={() => navigate('/receipts/simple-payment')}
               >
                 <AddIcon />
               </IconButton>

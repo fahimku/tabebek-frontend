@@ -51,6 +51,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
       bank_account_swift: '',
       bank_account_format: '',
       currency: {},
+      currency_converter: '',
       country_id: null,
       country_code: {},
       time_zone: {},
@@ -77,6 +78,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
         setValue('type', data?.type);
         setValue('cchi_number', data?.cchi_number);
         setValue('currency', data?.currency);
+        setValue('currency_converter', data?.currency_converter);
         setValue('email', data?.organization_email);
         setValue('time_zone', data?.time_zone);
         setValue('country_code', data?.country_code);
@@ -269,6 +271,16 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   list={currency_list}
                   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                   getOptionLabel={(option) => option.code || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  label={t('Currency Converter')}
+                  name="currency_converter"
                   control={control}
                   rules={{
                     required: false,
