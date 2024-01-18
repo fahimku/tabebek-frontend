@@ -1,4 +1,4 @@
-import { Typography } from '@mui/material';
+import { IconButton, Typography } from '@mui/material';
 import React, { useState } from 'react';
 import { PatientCardWrapper, PatientCardLeftSide } from '../../../styles';
 import { useDispatch, useSelector } from 'react-redux';
@@ -8,6 +8,7 @@ import { checkAptColor } from './AppointmentPatientCard';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
 import { handleCleanData } from '../../appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
+import GroupsIcon from '@mui/icons-material/Groups';
 
 const AppointmentClassCard = ({ classInfo, top, left, width }) => {
   const dispatch = useDispatch();
@@ -53,7 +54,21 @@ const AppointmentClassCard = ({ classInfo, top, left, width }) => {
           />
         )}
         <span>
-          {`${classInfo?.name || ''} ${classInfo?.other_name || ''} - ${classInfo?.session_count || ''} (CLASS)`}
+          <IconButton
+            disableRipple
+            sx={{
+              marginLeft: '1rem',
+              '.MuiSvgIcon-root': {
+                fontsize: '1.5rem',
+                color: '#4fb6bb!important',
+              },
+            }}
+          >
+            <GroupsIcon />
+          </IconButton>
+          {`${classInfo?.name || ''} ${classInfo?.other_name || ''}`}
+
+          {classInfo?.session_count || ''}
         </span>
         <Typography className="cardTitle">
           <span

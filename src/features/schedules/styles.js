@@ -147,7 +147,7 @@ export const PatientCardWrapper = styled(Box)(({ status, duration, top, left, wi
   borderRight: `1px solid ${status}`,
   borderBottom: `1px solid ${status}`,
   borderLeft: `5px solid ${status}`,
-  height: `${duration * 2 - 1.5}px !important`,
+  height: `${duration * 2 + 3}px !important`,
   top: `${top}px !important`,
   left: `${left}% !important`,
   width: `${width}% !important`,

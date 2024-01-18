@@ -19,7 +19,7 @@ const AssignedPatientsTableAction = ({ row, index, viewOnly }) => {
 
   const body = {
     patient_id: row?.patientData?.patient_id,
-    class_id: classApptObj?.patient_id,
+    class_id: classApptObj?.class_id,
     recurring_appt_it: classApptObj?.id,
     section: 'Recurring',
   };

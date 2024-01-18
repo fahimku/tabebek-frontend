@@ -133,7 +133,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
         });
     }
   };
-  // console.log(width);
+  console.log(duration);
   return (
     <PatientCardWrapper
       onClick={() => {

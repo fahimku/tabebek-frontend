@@ -41,6 +41,7 @@ const ClassApptDetails = ({ id, close }) => {
           if (data?.success) {
             const newObj = data?.data;
             setValue('appointment_status', newObj?.appointment_status);
+            setValue('date', newObj?.appointment_date);
 
             var filterData = [];
             newObj?.patients?.map((i) => {
@@ -99,6 +100,7 @@ const ClassApptDetails = ({ id, close }) => {
       setValue('appointment_status', classApptObj?.appointment_status);
       const findObj = aptClassDoctors?.find((i) => i?.id === classApptObj?.staff_id);
       setValue('staff_id', findObj);
+      setValue('date', classApptObj?.appointment_date);
       dispatch(
         handleClassDocTime({
           doctor: findObj,

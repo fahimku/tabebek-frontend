@@ -135,7 +135,7 @@ const ServiceOrderTable = ({
               marginLeft: '1rem',
               '.MuiSvgIcon-root': {
                 fontsize: '1.5rem',
-                color: '#4fb6bb !important',
+                color: '#4fb6bb!important',
               },
             }}
           >

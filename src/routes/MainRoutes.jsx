@@ -192,6 +192,7 @@ import AddUpdateServiceOrder from 'src/features/billing-new/service-orders/add-u
 import PaymentModes from 'src/features/accounts/pages/mode-of-payment';
 import AddUpdatePaymentMode from 'src/features/accounts/pages/mode-of-payment/AddUpdatePaymentMode';
 import AddUpdateServiceOrderPayment from 'src/features/billing-new/payments/service-order-payment';
+import AddUpdateSimplePayment from 'src/features/billing-new/payments/simple-payment';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -489,6 +490,10 @@ const MainRoutes = () => {
           {/* receipt from service order */}
           <Route path="receipts/service-order-payment" element={<AddUpdateServiceOrderPayment />} />
           <Route path="receipts/service-order-payment/:id" element={<AddUpdateServiceOrderPayment />} />
+
+          {/* receipt from simple */}
+          <Route path="receipts/simple-payment" element={<AddUpdateSimplePayment />} />
+          <Route path="receipts/simple-payment/:id" element={<AddUpdateSimplePayment />} />
 
           <Route path="credit-note/create-credit-note" element={<AddupdateCreditNote />} />
           <Route path="credit-note/update-credit-note/:id" element={<AddupdateCreditNote />} />
