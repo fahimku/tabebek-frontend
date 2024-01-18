@@ -499,24 +499,66 @@ const AppointmentSlice = createSlice({
       }
     },
     handleAptList: (state, { payload }) => {
-      const prevArr = [...state.aptList];
+      // const prevArr = [...state.aptList];
+      const calanderArr = [...state.dataSet];
+      // console.log(current(state.dataSet), state.dataSet);
       if (payload.type === 'addUpdate') {
         const { newList } = payload;
-        const indexCheck = prevArr.findIndex((item) => item?.id === newList?.id);
-        if (indexCheck > -1) {
-          prevArr[indexCheck] = newList;
-        } else {
-          var date1 = new Date(newList?.appointment_date).toLocaleDateString('en-CA');
-          var date2 = new Date(state.aptFilters?.date).toLocaleDateString('en-CA');
-          if (date1 === date2) {
-            prevArr.push(newList);
+
+        // const indexCheck = prevArr.findIndex((item) => item?.id === newList?.id);
+        // if (indexCheck > -1) {
+        //   prevArr[indexCheck] = newList;
+        // } else {
+        //   var date1 = new Date(newList?.appointment_date).toLocaleDateString('en-CA');
+        //   var date2 = new Date(state.aptFilters?.date).toLocaleDateString('en-CA');
+        //   if (date1 === date2) {
+        //     prevArr.push(newList);
+        //   }
+        // }
+        // const res = prevArr?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
+
+        calanderArr?.forEach((i) => {
+          if (toSeconds(i?.time) === toSeconds(newList?.start_time)) {
+            i?.docArr?.forEach((docI) => {
+              if (docI?.staff_id?.id === newList?.staff_id) {
+                const findOne = [...docI?.aptArr];
+                const indexCheck = findOne?.findIndex((item) => item?.id === newList?.id);
+                if (indexCheck > -1) {
+                  findOne[indexCheck] = newList;
+                } else {
+                  var date1 = new Date(newList?.appointment_date).toLocaleDateString('en-CA');
+                  var date2 = new Date(state.aptFilters?.date).toLocaleDateString('en-CA');
+                  if (date1 === date2) {
+                    findOne.push(newList);
+                  }
+                }
+                const res = findOne?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
+                docI.aptArr = res;
+              }
+            });
           }
-        }
-        const res = prevArr?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
-        state.aptList = res;
+        });
+        state.dataSet = calanderArr;
+        // state.aptList = res;
+      } else if (payload.type === 'aptDelete') {
+        const { newList } = payload;
+
+        calanderArr?.forEach((i) => {
+          if (toSeconds(i?.time) === toSeconds(newList?.start_time?.start_time)) {
+            console.log(1);
+            i?.docArr?.forEach((docI) => {
+              if (docI?.staff_id?.id === newList?.staff_id?.id) {
+                console.log(2, current(docI));
+                const copyArr = [...docI?.aptArr];
+                const fArr = copyArr?.filter((item) => item?.id === newList?.id);
+                const res = fArr?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));
+                docI.aptArr = res;
+              }
+            });
+          }
+        });
+        state.dataSet = calanderArr;
       }
-      // else if (payload.type === 'aptAccToDoc') {
-      // }
     },
     handleAptTimeList: (state, { payload }) => {
       var newArr = [];

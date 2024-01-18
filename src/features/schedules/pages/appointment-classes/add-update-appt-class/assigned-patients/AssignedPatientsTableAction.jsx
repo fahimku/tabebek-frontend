@@ -5,15 +5,30 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { handlePatientJson } from '../../config/ApptClassSlice';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
+import { DeleteClassPatient } from 'src/features/schedules/class-appointments/config/ClassApptApi';
+import { useSelector } from 'react-redux';
 
-const AssignedPatientsTableAction = ({ index, viewOnly }) => {
+const AssignedPatientsTableAction = ({ row, index, viewOnly }) => {
   const dispatch = useDispatch();
+  const { classApptObj } = useSelector((state) => state.ClassApptSlice);
 
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
 
+  // console.log(row, classApptObj);
+
+  const body = {
+    patient_id: row?.patientData?.patient_id,
+    class_id: classApptObj?.patient_id,
+    recurring_appt_it: classApptObj?.id,
+    section: 'Recurring',
+  };
+
   useEffect(() => {
     if (isConfirm) {
+      if (row?.patientData?.status === 'prev') {
+        dispatch(DeleteClassPatient(body));
+      }
       dispatch(
         handlePatientJson({
           check: 'patientDelete',

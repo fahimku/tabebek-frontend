@@ -41,8 +41,8 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
             onClick={() => {
               setNewBtnShow(null);
               // setOpenSimpleAppt(true);
-              setOpenClassAppt(true);
-              // handleCreateAppointment(aptFilters);
+              // setOpenClassAppt(true);
+              handleCreateAppointment(aptFilters);
             }}
           >
             Appointment
@@ -52,7 +52,7 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
         {/* {patient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Invoice</MenuItem>} */}
       </DropDown>
 
-      {openSimpleAppt && <AddUpdateAppt open={openSimpleAppt} close={() => setOpenSimpleAppt(false)} />}
+      {/* {openSimpleAppt && <AddUpdateAppt open={openSimpleAppt} close={() => setOpenSimpleAppt(false)} />} */}
 
       <AddUpdateAppointment
         isTempPatient={isTempPatient}
@@ -61,7 +61,7 @@ const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAp
         setTempAptData={setTempAptData}
       />
 
-      {openClassAppt && <AddUpdateClassAppointment open={openClassAppt} close={() => setOpenClassAppt(false)} />}
+      {/* {openClassAppt && <AddUpdateClassAppointment open={openClassAppt} close={() => setOpenClassAppt(false)} />} */}
     </>
   );
 };

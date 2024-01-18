@@ -743,7 +743,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             disableClearable={true}
             list={createAptStaffList}
             getOptionLabel={(option) => option?.name}
-            inputValue={doctor || appointmentData?.staff_id?.name}
+            inputValue={doctor || appointmentData?.staff_id?.name || createAptStaffList[0]?.name}
             onInputChange={(newValue) => setDoctor(newValue)}
             value={appointmentData?.staff_id}
             changehandler={(newValue) => handlePractitioner(newValue)}

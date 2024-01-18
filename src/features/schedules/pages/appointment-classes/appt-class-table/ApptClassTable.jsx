@@ -7,6 +7,8 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import { handleCleanData } from '../config/ApptClassSlice';
 
 const ApptClassTable = ({
   tableData,
@@ -17,9 +19,11 @@ const ApptClassTable = ({
   handlePageChange,
   isShowFilter,
 }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleView = (row) => {
+    // dispatch(handleCleanData());
     navigate(`update/${row?.id}`, {
       state: {
         isView: true,

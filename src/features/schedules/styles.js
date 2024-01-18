@@ -1,6 +1,8 @@
 import { Box, Button, Chip, Drawer, Grid, TableCell, TableContainer, Typography } from '@mui/material';
 import { styled } from '@mui/material/styles';
 
+export const linerStruc =
+  'repeating-linear-gradient(\n  113deg,\n   #dbdbdb,\n  #b5b5b5 0,\n  #c8c8c8 0,\n  #ffffff 3px\n)';
 const drawerWidth = 280;
 
 export const Main = styled('main', {

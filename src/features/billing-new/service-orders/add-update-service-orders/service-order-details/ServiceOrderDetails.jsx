@@ -81,7 +81,7 @@ const ServiceOrderDetails = () => {
       if (c_id) {
         const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
         setTotalObj(footerObj);
-        setServicePkgMainArr(newArr);
+        if (!viewOnly) setServicePkgMainArr(newArr);
       }
     },
     [singlePackageServicesList, singleObjData]

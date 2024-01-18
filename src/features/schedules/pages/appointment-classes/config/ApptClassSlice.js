@@ -174,6 +174,8 @@ const ApptClassSlice = createSlice({
         const filterArr = arr[findIndex].serviceData?.filter((_, index) => index !== payload?.sIndex);
         arr[findIndex].serviceData = filterArr;
         state.assignPatientJson = arr;
+      } else if (payload.check === 'updateList') {
+        state.assignPatientJson = payload.newArr;
       }
     },
     handleGlobalServices: (state, { payload }) => {
@@ -422,6 +424,12 @@ const ApptClassSlice = createSlice({
       // });
       state.weekArr = arr;
     },
+    handleCleanData: (state, { payload }) => {
+      state.assignPatientJson = [];
+      state.globalServiceList = [];
+      state.availabilityClassList = [];
+      state.weekArr = weekDays;
+    },
   },
   extraReducers: {
     ['apptClass/GetApptClasses/fulfilled']: (state, { payload: { data, status } }) => {
@@ -525,6 +533,7 @@ export const {
   resetServicesFlow,
   handleClassAvailabilityTable,
   handleClassDays,
+  handleCleanData,
 } = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;

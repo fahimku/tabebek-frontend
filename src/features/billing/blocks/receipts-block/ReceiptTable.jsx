@@ -50,7 +50,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
             <Box className="styledLink" onClick={() => handleNavigate(row)}>
               {row?.receipt_status === 'Approved'
                 ? `REC - ${row?.receipt_number || ''}`
-                : `REC - ${row?.draft_number || ''}` || '-'}
+                : `DRFT - ${row?.draft_number || ''}` || '-'}
             </Box>
           </Tooltip>
         );

@@ -1,7 +1,7 @@
 import { Fade, Paper, Table, TableBody, TableCell, TableHead, TableRow, Tooltip, Typography } from '@mui/material';
 import React, { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { AppointmentCalendarWrapper } from 'src/features/schedules/styles';
+import { AppointmentCalendarWrapper, linerStruc } from 'src/features/schedules/styles';
 import AppointmentHeadCard from '../components/AppointmentHeadCard';
 import { getDateFormate, toSeconds } from 'src/constants/helper';
 import AppointmentPatientCard from '../components/AppointmentPatientCard';
