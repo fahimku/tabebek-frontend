@@ -9,44 +9,18 @@ import { useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useLocation } from 'react-router-dom';
 import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
-import MuiSelect from 'src/components/form/MuiSelect';
-import InvioceSplitPaymentModal from 'src/features/billing/create-invoice/InvioceSplitPaymentModal';
 import SplitPaymentModal from './SplitPaymentModal';
 
-const PaymentMode = ({ buObj, control, setValue }) => {
+const PaymentMode = ({ buObj, watch, control, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
 
-  const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
+  const { branchPaymentModesList, splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   // console.log(singleSOPaymentObj);
 
-  const [paymentModeList, setPaymentModeList] = useState([]);
+  const [paymentModeList, setPaymentModeList] = useState(branchPaymentModesList);
   const [showSplitModal, setShowSplitModal] = useState(false);
-  const [paymentMethod, setPaymentMethod] = useState();
-
-  const handleModeOpen = () => {
-    if (paymentModeList?.length === 0) {
-      dispatch(BranchPaymentModes(buObj?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPaymentModeList([
-              ...data?.data,
-              {
-                id: 0,
-                mode: 'Split',
-                type: 'Split',
-                business_unit_id: '',
-                account_id: '',
-                account_code: '',
-                english_name: '',
-              },
-            ]);
-          }
-        });
-    }
-  };
 
   const handleModeOfPaymentChange = (newValue) => {
     if (newValue?.mode === 'Split') {
@@ -64,6 +38,10 @@ const PaymentMode = ({ buObj, control, setValue }) => {
     dispatch(handleSOPaymentStatus(true));
   };
 
+  const handleOpen = () => {
+    dispatch(BranchPaymentModes(buObj?.id));
+  };
+
   return (
     <>
       <Grid container spacing={2}>
@@ -73,34 +51,15 @@ const PaymentMode = ({ buObj, control, setValue }) => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12} md={6}>
-          {/* <MuiSelect
-          label=""
-          disabled={receiptAmt <= 0}
-          value={paymentMethod}
-          changeHandler={(newValue) => setPaymentMethod(newValue)}
-        >
-          <MenuItem value="">Choose</MenuItem>
-          {paymentMethodsList?.map((item) => (
-            <MenuItem
-              value={item}
-              onClick={(e) => {
-                if (e.target.innerText === 'Split Payment') setShowSplitModal(true);
-              }}
-            >
-              {item}
-            </MenuItem>
-          ))}
-        </MuiSelect> */}
-
           <MuiAutoComplete
             name="payment_mode_id"
             label={t('Mode of Payment')}
             disabled={viewOnly}
-            list={paymentModeList}
+            list={branchPaymentModesList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option.mode || ''}
             changehandler={(newValue) => handleModeOfPaymentChange(newValue)}
-            onOpen={() => handleModeOpen()}
+            onOpen={() => handleOpen()}
             control={control}
             rules={{
               required: false,
@@ -108,33 +67,24 @@ const PaymentMode = ({ buObj, control, setValue }) => {
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="payment_transaction_id"
-            label={t('Transaction ID')}
-            disabled={viewOnly}
-            changehandler={() => {
-              dispatch(handleSOPaymentStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+          {watch('payment_mode_id')?.type !== 'Split' && (
+            <MuiTextField
+              name="payment_transaction_id"
+              label={t('Transaction ID')}
+              disabled={viewOnly}
+              changehandler={() => {
+                dispatch(handleSOPaymentStatus(true));
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          )}
         </Grid>
       </Grid>
 
       {showSplitModal && <SplitPaymentModal open={showSplitModal} close={() => setShowSplitModal(false)} />}
-
-      {/* {showSplitModal && (
-        <InvioceSplitPaymentModal
-          splitValue=""
-          setSplitValue=""
-          rValue={0}
-          changMethod={setPaymentMethod}
-          open={showSplitModal}
-          close={() => setShowSplitModal(false)}
-        />
-      )} */}
     </>
   );
 };

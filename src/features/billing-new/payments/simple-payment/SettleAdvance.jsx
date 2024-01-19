@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { AccordionDetails, AccordionSummary, Box, Grid } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -7,39 +7,47 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import { handleCashInvoiceStatus, handleCIAdvance } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
+import { GetAdvancePayments } from '../config/BillsPaymentApi';
+import { toast } from 'react-toastify';
+import { handleAdvancePayment, handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { getFixedAmount } from 'src/constants/helper';
 
-const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
+const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
   const dispatch = useDispatch();
+  const { advancePaymentList } = useSelector((state) => state?.BillsPaymentSlice);
+  const [loading, setLoading] = useState(false);
 
   const handleAllocateAmt = (newValue, row, index) => {
-    dispatch(handleCashInvoiceStatus(true));
+    dispatch(handleSOPaymentStatus(true));
     const advanceAmt = parseFloat(row?.unallocated_amount);
     const value = parseFloat(newValue);
-    if (value <= advanceAmt) {
-      dispatch(
-        handleCIAdvance({
-          check: 'allowAmt',
-          newValue,
-          index,
-        })
-      );
-    } else {
-      dispatch(
-        handleCIAdvance({
-          check: 'allowAmt',
-          newValue: advanceAmt,
-          index,
-        })
-      );
-    }
+    dispatch(
+      handleAdvancePayment({
+        check: 'allowAmt',
+        newValue: value <= advanceAmt ? newValue : advanceAmt,
+        index,
+      })
+    );
+    dispatch(
+      handleAdvancePayment({
+        check: 'advanceTotal',
+      })
+    );
+    dispatch(
+      handlePaymentInv({
+        check: 'paymentInvCalc',
+        receiptAmt: watch('receipt_amount'),
+      })
+    );
   };
+
   const tableColums = [
     {
       name: 'No.',
       sortable: false,
       omit: false,
-      selector: (_, index) => index + 1 || '-',
+      width: '5rem',
+      selector: (_, index) => `${index + 1}.` || '-',
     },
     {
       name: 'Ref. Name',
@@ -70,6 +78,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
         return (
           <Box
             sx={{
+              width: '100%',
               ':hover': {
                 display: 'flex',
                 justifyContent: 'center',
@@ -80,9 +89,9 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
             }}
           >
             <MuiTextField
-              inputValue={Math.round(row?.allocate_amount)}
               type="number"
               disabled={viewOnly}
+              inputValue={Number(getFixedAmount(row?.allocate_amount)).toString()}
               changehandler={(newValue) => handleAllocateAmt(newValue, row, index)}
             />
           </Box>
@@ -96,32 +105,25 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
           },
         },
       ],
-      selector: (row) => row?.english_description || '',
+      selector: (row) => row?.allocate_amount || '',
     },
   ];
-  return (
-    <Box sx={tableInputStyle}>
-      <StyledDataTable
-        title=""
-        columns={tableColums}
-        data={tableData || []}
-        progressPending={loading}
-        progressComponent={<LinearIndeterminate />}
-        direction="auto"
-        responsive
-        subHeaderAlign="right"
-        fixedHeader
-      />
-    </Box>
-  );
-};
 
-const SettleAdvance = ({ viewOnly, handleCIAdvnaceAmt, loading, pId }) => {
-  const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
+  const handleAdvanceAmt = () => {
+    if (!watch('patient_id')?.id) return toast.warn('please select patient first.');
+    setLoading(true);
+    dispatch(
+      GetAdvancePayments({
+        patient_id: watch('patient_id')?.id,
+      })
+    ).then(() => {
+      setLoading(false);
+    });
+  };
 
   return (
     <>
-      <AccordionStyle>
+      <AccordionStyle defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
           <HeadTitle>Settle Advance</HeadTitle>
         </AccordionSummary>
@@ -135,12 +137,25 @@ const SettleAdvance = ({ viewOnly, handleCIAdvnaceAmt, loading, pId }) => {
                   width="12rem"
                   height="2.3rem"
                   marginLeft="0px"
-                  onClick={() => handleCIAdvnaceAmt(pId)}
+                  onClick={() => handleAdvanceAmt()}
                 />
               </Grid>
             )}
             <Grid item xs={12}>
-              <InvAdvancePaymentTable tableData={ciAdvancePaymentsList} loading={loading} viewOnly={viewOnly} />
+              <Box sx={tableInputStyle}>
+                <StyledDataTable
+                  title=""
+                  columns={tableColums}
+                  data={advancePaymentList || []}
+                  progressPending={loading}
+                  progressComponent={<LinearIndeterminate />}
+                  direction="auto"
+                  responsive
+                  subHeaderAlign="right"
+                  fixedHeader
+                  pointerOnHover
+                />
+              </Box>
             </Grid>
           </Grid>
         </AccordionDetails>
