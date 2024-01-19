@@ -29,6 +29,7 @@ const SOPaymentAccountCollapse = ({ control, watch }) => {
         });
     }
   };
+
   const handleOpenAccountPaidFrom = () => {
     if (paidFromList?.length === 0) {
       dispatch(GetPaymentChildChartAccounts())
@@ -40,6 +41,7 @@ const SOPaymentAccountCollapse = ({ control, watch }) => {
         });
     }
   };
+  
   return (
     <>
       <AccordionStyle>

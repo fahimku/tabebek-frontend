@@ -4,71 +4,62 @@ import React from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
-import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import { getFixedAmount } from 'src/constants/helper';
 
-const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, totalObj, setTotalObj }) => {
+const SimplePaymentTable = ({ control, watch, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
+  const { paymentPendingInvoiceList, paymentFooterCalc } = useSelector((state) => state?.BillsPaymentSlice);
   const viewOnly = state?.isView;
 
-  const calcFunc = (arr) => {
-    var diffAmt = 0;
-    var allowAmt = 0;
-    var unallowAmt = 0;
-    var x = parseFloat(watch('receipt_amount'));
-    arr?.map((item) => {
-      var y = parseFloat(item?.allocated);
-      if (y >= x) {
-        diffAmt += y - x;
-      } else {
-        allowAmt = y;
-        unallowAmt = x - y;
-        diffAmt += 0;
-      }
-    });
-    setTotalObj({
-      ...totalObj,
-      allowcated_amt: allowAmt,
-      unAllowcated_amt: unallowAmt,
-      diff_amt: diffAmt,
-    });
-    setTableData(arr);
-  };
-
   const handleAllocatedAmt = (newValue, row, index) => {
-    var arr = [...tableData];
+    dispatch(handleSOPaymentStatus(true));
     var x = parseFloat(newValue);
     var y = parseFloat(row?.pending_amount);
-    if (x <= y) {
-      arr[index].allocated = x;
-    } else {
-      arr[index].allocated = row?.pending_amount;
-    }
-    dispatch(handleSOPaymentStatus(true));
-    calcFunc(arr);
+
+    dispatch(
+      handlePaymentInv({
+        check: 'allocatedInput',
+        newValue: x <= y ? x : row?.pending_amount,
+        index,
+      })
+    );
+
+    dispatch(
+      handlePaymentInv({
+        check: 'paymentCalcFromAdvance',
+        receiptAmt: watch('receipt_amount'),
+      })
+    );
   };
 
   const tableColums = [
     {
-      name: 'Type',
+      name: 'Invoice No.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.type || '-',
+      width: '7rem',
+      selector: (row) => row?.invoice_number || '-',
     },
     {
       name: 'Name',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '-',
+      selector: (row) =>
+        `${row?.patient_information?.patient_mrn || ''} ${row?.patient_information?.first_name || ''} ${
+          row?.patient_information?.family_name || ''
+        }` || '-',
     },
     {
       name: 'Grand Total',
       sortable: false,
       omit: false,
-      selector: (row) => row?.grand_total || 0,
+      selector: (row) => row?.net_amount || 0,
     },
     {
       name: 'Outstanding',
@@ -80,48 +71,50 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       name: 'Allocated',
       sortable: false,
       omit: false,
-      selector: (row, index) => {
+      cell: (row, index) => {
         return (
-          <>
+          <Box
+            sx={{
+              width: '100%',
+              ':hover': {
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                border: viewOnly ? '' : '.3px solid #c5c5c5',
+                height: '100%',
+              },
+            }}
+          >
             <MuiTextField
-              label=""
               type="number"
               disabled={viewOnly}
-              inputValue={row?.allocated}
+              inputValue={Number(getFixedAmount(row?.paid_amount)).toString()}
               changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
             />
-          </>
+          </Box>
         );
       },
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.paid_amount >= 0 || '',
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+      selector: (row) => row?.paid_amount || '',
     },
   ];
 
   const handlePaidAmt = (newValue) => {
-    var arr = [...tableData];
-    var allowAmt = 0;
-    var unallowAmt = 0;
-    var x = parseFloat(newValue);
-    setValue('receipt_amount', newValue);
-    arr?.map((item) => {
-      var y = parseFloat(item?.pending_amount);
-      if (x >= y) {
-        item.allocated = y;
-        allowAmt += y;
-        unallowAmt += x - y;
-      } else {
-        item.allocated = x;
-        allowAmt += x;
-        unallowAmt += 0;
-      }
-    });
-    setTotalObj({
-      ...totalObj,
-      allowcated_amt: allowAmt,
-      unAllowcated_amt: unallowAmt,
-      diff_amt: 0,
-    });
     dispatch(handleSOPaymentStatus(true));
-    setTableData(arr);
+    setValue('receipt_amount', newValue);
+    dispatch(
+      handlePaymentInv({
+        check: 'paymentInvCalc',
+        receiptAmt: newValue,
+      })
+    );
   };
 
   return (
@@ -140,10 +133,10 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
         />
       </Grid>
       <Grid item xs={12}>
-        <Box sx={inputStyle}>
+        <Box sx={tableInputStyle}>
           <StyledDataTable
             columns={tableColums}
-            data={tableData}
+            data={paymentPendingInvoiceList}
             direction="auto"
             responsive
             subHeaderAlign="right"
@@ -157,15 +150,15 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
         <Box sx={calcWrapper}>
           <Box className="calclbl">
             <Box>Total Allocated Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.allowcated_amt || 0)}</Box>
+            <Box className="calcvalue">{fNumber(paymentFooterCalc?.allowcated_amt || 0)}</Box>
           </Box>
           <Box className="calclbl">
             <Box>Unallocated Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.unAllowcated_amt || 0)}</Box>
+            <Box className="calcvalue">{fNumber(paymentFooterCalc?.unAllowcated_amt || 0)}</Box>
           </Box>
           <Box className="calclbl">
             <Box>Difference Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.diff_amt || 0)}</Box>
+            <Box className="calcvalue">{fNumber(paymentFooterCalc?.diff_amt || 0)}</Box>
           </Box>
         </Box>
       </Grid>
@@ -173,11 +166,4 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
   );
 };
 
-export default SOPaymentTable;
-
-const inputStyle = {
-  width: '100%',
-  fieldset: {
-    border: 'none',
-  },
-};
+export default SimplePaymentTable;

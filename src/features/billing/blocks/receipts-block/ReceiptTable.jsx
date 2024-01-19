@@ -10,6 +10,8 @@ import { fNumber } from 'src/utils/formatNumber';
 import MuiChip from 'src/components/form/MuiChip';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { useDispatch } from 'react-redux';
+import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 
 export const receiptStatus = (status) => (
   <MuiChip
@@ -20,16 +22,18 @@ export const receiptStatus = (status) => (
 );
 
 const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handlePerRowsChange, handlePageChange }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment } = roleHasPermissionList;
 
   const handleNavigate = (row) => {
+    dispatch(handlePaymentReset());
     if (row?.receipt_status === 'Draft') {
       if (row?.section === 'Service Order') {
         navigate(`/receipts/service-order-payment/${row?.id}`);
       } else {
-        navigate(`/receipts/draft-receipt/${row?.id}`);
+        navigate(`/receipts/simple-payment/${row?.id}`);
       }
     }
   };

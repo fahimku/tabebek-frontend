@@ -22,6 +22,7 @@ import { handleReceiptStatus } from '../config/BillingSlice';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import SearchCreatedBy from '../blocks/SearchCreatedBy';
 import SearchApprovedBy from '../blocks/SearchApprovedBy';
+import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 
 const Receipts = () => {
   const dispatch = useDispatch();
@@ -282,7 +283,10 @@ const Receipts = () => {
                     color: (t) => t.palette.common.white,
                   },
                 }}
-                onClick={() => navigate('/receipts/simple-payment')}
+                onClick={() => {
+                  dispatch(handlePaymentReset());
+                  navigate('/receipts/simple-payment');
+                }}
               >
                 <AddIcon />
               </IconButton>

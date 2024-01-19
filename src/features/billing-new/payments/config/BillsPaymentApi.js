@@ -147,3 +147,103 @@ export const GetServiceOrderPaymentHistory = createAsyncThunk(
     return result;
   }
 );
+
+export const PaymentCustomers = createAsyncThunk('billspayment/PaymentCustomers', async () => {
+  let result = await AsyncInstance.get(`search-customer`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PaymentPatients = createAsyncThunk('billspayment/PaymentPatients', async (query) => {
+  let result = await AsyncInstance.get(`find-patient?search=${query}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PaymentPendingInvoices = createAsyncThunk('billspayment/PaymentPendingInvoices', async (body) => {
+  let result = await AsyncInstance.post(`pending-invoice-bill`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DraftSimplePayment = createAsyncThunk('billspayment/DraftSimplePayment', async (body) => {
+  let result = await apiInstance
+    .post(`draft-receipt`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSingleSimplePayment = createAsyncThunk('billspayment/GetSingleSimplePayment', async (id) => {
+  let result = await apiInstance
+    .get(`appear-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateSimpleDraftPayment = createAsyncThunk('billspayment/UpdateSimpleDraftPayment', async (body) => {
+  let result = await apiInstance
+    .post(`rephrase-receipt/${body.id}`, body.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApproveSimpleDraftPayment = createAsyncThunk('billspayment/ApproveSimpleDraftPayment', async (body) => {
+  let result = await apiInstance
+    .post(`approve-receipt/${body.id}`, body.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetAdvancePayments = createAsyncThunk('billspayment/GetAdvancePayments', async (body) => {
+  let result = await AsyncInstance.post(`unallocate-receipt`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

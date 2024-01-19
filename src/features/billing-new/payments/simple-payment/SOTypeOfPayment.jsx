@@ -14,6 +14,8 @@ import { useLocation } from 'react-router-dom';
 const SOTypeOfPayment = ({ control, watch }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buObj = logedinBusinessunitList[0];
 
   const viewOnly = state?.isView;
   return (
@@ -59,6 +61,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
           <MuiTextField
             name="business_unit_id"
             label={t('Branch')}
+            inputValue={buObj?.name}
             readOnly={true}
             control={control}
             rules={{

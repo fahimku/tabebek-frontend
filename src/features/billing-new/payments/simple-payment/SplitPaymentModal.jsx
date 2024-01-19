@@ -2,7 +2,6 @@ import { Grid, IconButton } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router-dom';
 import MuiDialog from 'src/components/form/MuiDialog';
-import { BranchPaymentModes } from '../config/BillsPaymentApi';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
@@ -19,15 +18,19 @@ const ModeOfPaymentComp = ({ item, control, index, setValue, paymentModeList }) 
   const { state } = useLocation();
   const viewOnly = state?.isView;
 
+  const [mode, setMode] = useState('');
+
   const handleUpdate = (name, newValue) => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'update',
-        name,
-        index,
-        newValue,
-      })
-    );
+    if (newValue) {
+      dispatch(
+        handleSplitPaymentMode({
+          check: 'update',
+          name,
+          index,
+          newValue,
+        })
+      );
+    }
   };
 
   const handleDelete = () => {
@@ -43,44 +46,41 @@ const ModeOfPaymentComp = ({ item, control, index, setValue, paymentModeList }) 
     <>
       <Grid item xs={12} md={5}>
         <MuiAutoComplete
-          name={`payment_mode_id_${index}`}
           label={t('Mode of Payment')}
-          // disabled={viewOnly}
           list={paymentModeList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option.mode || ''}
+          getOptionLabel={(option) => option?.mode || ''}
+          inputValue={mode}
+          onInputChange={(value) => setMode(value)}
+          value={item?.mode_of_payment}
           changehandler={(newValue) => handleUpdate('mode_of_payment', newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
         />
       </Grid>
       <Grid item xs={12} md={3}>
         <MuiTextField
-          name={`amount_${index}`}
           label={t('Amount')}
-          // disabled={viewOnly}
+          type="number"
+          inputValue={item?.amount}
           changehandler={(newValue) => handleUpdate('amount', newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
         />
       </Grid>
       <Grid item xs={12} md={3}>
         <MuiTextField
-          name={`payment_transaction_id_${index}`}
           label={t('Transaction ID')}
-          // disabled={viewOnly}
+          inputValue={item?.trans_id}
           changehandler={(newValue) => handleUpdate('trans_id', newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
         />
       </Grid>
-      <Grid item xs={12} md={1}>
+      <Grid
+        item
+        xs={12}
+        md={1}
+        sx={{
+          display: 'flex',
+          justifyContent: 'center',
+          alignItems: 'center',
+        }}
+      >
         <IconButton onClick={() => handleDelete()}>
           <DeleteIcon />
         </IconButton>
@@ -95,25 +95,7 @@ const SplitPaymentModal = ({ open, close }) => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { control, setValue, watch } = useForm();
-  const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const buObj = logedinBusinessunitList[0];
-
-  const [paymentModeList, setPaymentModeList] = useState([]);
-
-  useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    if (paymentModeList?.length === 0) {
-      dispatch(BranchPaymentModes(buObj?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPaymentModeList(data?.data);
-          }
-        });
-    }
-  }, []);
+  const { splitPaymentJson, branchPaymentModesList } = useSelector((state) => state?.BillsPaymentSlice);
 
   const handleAddMore = () => {
     dispatch(
@@ -139,11 +121,11 @@ const SplitPaymentModal = ({ open, close }) => {
                 index={index}
                 control={control}
                 setValue={setValue}
-                paymentModeList={paymentModeList}
+                paymentModeList={branchPaymentModesList?.slice(0, branchPaymentModesList?.length - 1)}
               />
             );
           })}
-          {splitPaymentJson?.length < paymentModeList?.length && (
+          {splitPaymentJson?.length < branchPaymentModesList?.length - 1 && (
             <Grid item xs={12}>
               <MuiSubmitBtn
                 variant="text"
