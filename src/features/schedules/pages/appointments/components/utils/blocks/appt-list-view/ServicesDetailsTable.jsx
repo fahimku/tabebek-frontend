@@ -5,7 +5,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 const ServicesDetailsTable = ({ selectedItem }) => {
   const tableColums = [
     {
-      name: 'Code',
+      name: 'Service Code',
       sortable: false,
       width: '100px',
       selector: (row) => row?.code || '-',
@@ -16,10 +16,27 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       selector: (row) => row?.nphies_code || '-',
     },
     {
-      name: 'Descripton',
+      name: 'Service Descripton',
       width: '15.625rem',
       sortable: false,
       selector: (row) => row?.english_description || '-',
+    },
+    {
+      name: 'Service Type',
+      sortable: false,
+      selector: (row) => row?.service_type || '-',
+    },
+    {
+      name: 'Classification',
+      sortable: false,
+      selector: (row) => row?.classification || '-',
+      minWidth: '9.375rem',
+    },
+    {
+      name: 'Sub Classification',
+      sortable: false,
+      selector: (row) => row?.sub_classification || '-',
+      minWidth: '9.375rem',
     },
     {
       name: 'Qty',
@@ -45,6 +62,11 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       name: 'Discount Amount ',
       sortable: false,
       selector: (row) => row?.discount_amount || '0',
+    },
+    {
+      name: 'Net Amount',
+      sortable: false,
+      selector: (row) => row?.net_amount || '0',
     },
   ];
   return (
