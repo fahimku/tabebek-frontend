@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, Button, Typography } from '@mui/material';
+import { Box, Button, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
@@ -14,6 +14,7 @@ import {
 } from 'src/features/clinical/config/ClinicalSlice';
 import { MenuItem, Select } from '@mui/material';
 import { ChangeStatusAppointmentDeliveryNote } from 'src/features/clinical/config/ClinicalApi';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
@@ -97,6 +98,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   const aptId = pathname?.split('/')[3];
 
   const [actionId, setActionId] = useState('');
+
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [displayData, setDisplayData] = useState([]);
@@ -117,15 +119,20 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     const newArrSer = [];
     servicesArr.map((val) => {
       if (val.type === 'Package') {
+        console.log('val--->', val.id);
         val?.services.map((itm) => {
           const nQty = itm?.quantity * val?.quantity;
           newArrSer.push({
             isService: false,
-            ...{ net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id), ...val },
+            deleteRowID: val.id,
+            ...{
+              net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id),
+              ...val,
+            },
           });
         });
       } else {
-        newArrSer.push({ isService: true, ...val });
+        newArrSer.push({ deleteRowID: val.id, isService: true, ...val });
       }
     });
     setDisplayData(newArrSer);
@@ -267,22 +274,22 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
         </>
       ),
     },
-    // {
-    //   name: 'Action',
-    //   cell: (row, index) => (
-    //     <IconButton
-    //       disabled
-    //       onClick={() => {
-    //         setActionId(index);
-    //         setOpenDelete(true);
-    //       }}
-    //     >
-    //       <DeleteIcon />
-    //     </IconButton>
-    //   ),
-    //   allowOverflow: true,
-    //   button: true,
-    // },
+    {
+      name: 'Action',
+      cell: (row, index) => (
+        <IconButton
+          disabled={row?.status === 'Approved'}
+          onClick={() => {
+            setActionId(row.deleteRowID);
+            setOpenDelete(true);
+          }}
+        >
+          <DeleteIcon />
+        </IconButton>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
   ];
 
   const ExpandedComponent = useCallback(

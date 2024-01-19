@@ -424,7 +424,7 @@ const ClinicalSlice = createSlice({
 
     removeSelectedServicesAndPackages: (state, { payload }) => {
       state.selectedServicesAndPackages = state.selectedServicesAndPackages.filter(
-        (_, index) => index !== payload.index
+        (value) => value.id !== payload.index
       );
     },
     handleTreatmentSelectedServicesAndPackages: (state, { payload }) => {
