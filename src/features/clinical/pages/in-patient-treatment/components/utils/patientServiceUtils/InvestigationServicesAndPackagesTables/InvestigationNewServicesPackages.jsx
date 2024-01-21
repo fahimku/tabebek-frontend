@@ -119,7 +119,6 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     const newArrSer = [];
     servicesArr.map((val) => {
       if (val.type === 'Package') {
-        console.log('val--->', val.id);
         val?.services.map((itm) => {
           const nQty = itm?.quantity * val?.quantity;
           newArrSer.push({

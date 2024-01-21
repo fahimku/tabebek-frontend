@@ -5,11 +5,18 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from '../../../../../../../../components/form/MuiTextField';
-import { ApptAssignedPackages, SingleBillingPackageServices } from '../../../../config/AppointmentApi';
-import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
+import {
+  ApptAssignedPackages,
+  SingleBillingPackageServices,
+} from 'src/features/schedules/pages/appointments/config/AppointmentApi';
+import {
+  handleBillPackageService,
+  handleConsentApiCall,
+} from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { handleSelectedServicesAndPackages, handleTreatmentSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 
 const AssignedPackages = ({ isAdded }) => {
   const dispatch = useDispatch();
@@ -19,16 +26,18 @@ const AssignedPackages = ({ isAdded }) => {
       search: '',
     },
   });
-  const { billAssignPackagesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
+  const { billAssignPackagesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+
   // console.log(billAssignPackagesList);
 
   const [list, setList] = useState([]);
 
   const body = {
-    gender: appointmentData?.patient_id?.gender || '',
-    specialty_id: appointmentData?.specialty_id,
-    sub_specialty_id: appointmentData?.sub_specialty_id,
-    practitioner_id: appointmentData?.staff_id?.id,
+    gender: SingleAptClinicObj?.gender || '',
+    specialty_id: SingleAptClinicObj?.specialty_id,
+    sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+    practitioner_id: SingleAptClinicObj?.staff_id,
     unique_id: aptUniqueId,
   };
 
@@ -53,16 +62,17 @@ const AssignedPackages = ({ isAdded }) => {
     dispatch(handleConsentApiCall(false));
     isAdded(true);
     const body = {
-      // patient_id: appointmentData?.patient_id,
-      // bill_type: appointmentData?.patient_type,
-      practitioner_id: appointmentData?.staff_id?.id,
+      // patient_id: SingleAptClinicObj?.patient_id,
+      // bill_type: SingleAptClinicObj?.patient_type,
+      practitioner_id: SingleAptClinicObj?.staff_id,
       package_id: item.id,
     };
     dispatch(SingleBillingPackageServices(body)).then(() => {
       dispatch(
-        handleBillPackageService({
+        handleTreatmentSelectedServicesAndPackages({
+          item: { type: 'Package', services: data?.data?.data || [], ...item },
+          listType: 'Package',
           check: 'addPackage',
-          item,
         })
       );
     });

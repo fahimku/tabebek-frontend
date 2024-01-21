@@ -361,7 +361,8 @@ const ClinicalSlice = createSlice({
         var arr = [...state?.selectedServicesAndPackages];
         console.log('israil', arr);
         const sIndex = arr.findIndex(
-          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
+          // (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
+          (item) => item?.code === payload?.item?.code && item?.type === 'Service'
         );
         if (sIndex > -1) {
           console.log('sIndex', sIndex);
@@ -379,7 +380,8 @@ const ClinicalSlice = createSlice({
       } else if (payload?.check === 'addPackage') {
         var arr = [...state?.selectedServicesAndPackages];
         const pIndex = arr.findIndex(
-          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+          // (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+          (item) => item?.code === payload?.item?.code && item?.type === 'Package'
         );
         if (pIndex > -1) {
           arr[pIndex].quantity++;
@@ -490,6 +492,10 @@ const ClinicalSlice = createSlice({
     },
 
     removeTreatmentSelectedServicesAndPackages: (state, { payload }) => {
+      if (payload.isReset) {
+        state.treatmentSelectedServicesAndPackages = [];
+        return;
+      }
       state.treatmentSelectedServicesAndPackages = state.treatmentSelectedServicesAndPackages.filter(
         (_, index) => index !== payload.index
       );
@@ -666,6 +672,11 @@ const ClinicalSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['clinical/DeleteTreatmentNote/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['clinical/GetTreatmentNotes/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.treatmentNotesList = data?.data;
@@ -698,6 +709,12 @@ const ClinicalSlice = createSlice({
 
           return newValue;
         });
+        toast.success(data.message);
+      }
+    },
+
+    ['clinical/storeAppointmentTemplateNote/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
         toast.success(data.message);
       }
     },

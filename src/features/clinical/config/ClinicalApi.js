@@ -223,6 +223,33 @@ export const DeleteClinicalTreatmentNote = createAsyncThunk('clinical/DeleteClin
 
   return result;
 });
+export const DeleteTreatmentNote = createAsyncThunk('clinical/DeleteTreatmentNote', async (id) => {
+  let result = await apiInstance
+    .get(`delete-appointment-template-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const getSingleAppointmentTemplateNote = createAsyncThunk(
+  'clinical/getSingleAppointmentTemplateNote',
+  async (id) => {
+    let result = await apiInstance
+      .get(`appointment-template-note/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
 
 export const GetTreatmentNotes = createAsyncThunk('clinical/GetTreatmentNotes', async (id) => {
   let result = await AsyncInstance.get(`appointment-template-note/${id}`)
@@ -325,3 +352,16 @@ export const ChangeStatusAppointmentDeliveryNote = createAsyncThunk(
     return result;
   }
 );
+// template note new apis are here
+export const storeAppointmentTemplateNote = createAsyncThunk('clinical/storeAppointmentTemplateNote', async (body) => {
+  let result = await apiInstance
+    .post('store-appointment-template-note', body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

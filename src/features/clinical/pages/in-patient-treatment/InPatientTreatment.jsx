@@ -51,6 +51,7 @@ const InPatientTreatment = () => {
     treatmentNotesList,
     singleNoteId,
     selectedServicesAndPackages,
+    treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const {
@@ -262,48 +263,48 @@ const InPatientTreatment = () => {
 
     const index = treatmentNotesList?.findIndex((item) => item?.id === singleTreatmentNoteObj?.id);
     // let tempArr = [...treatmentNotesList];
-    let tempArr = [];
-    if (selectedTemplate) {
-      // if (index !== -1) {
-      //   tempArr[index] = {
-      //     id: singleTreatmentNoteObj?.id,
-      //     appointment_id: singleTreatmentNoteObj?.appointment_id || '',
-      //     version_code: singleTreatmentNoteObj?.version_code || '',
-      //     version_date: singleTreatmentNoteObj?.updated_at || '',
-      //     patient_id: patientId || '',
-      //     template_id: singleTreatmentNoteObj?.template_note_id || '',
-      //     content: {
-      //       sections: selectedTemplate || [],
-      //     },
-      //   };
-      // } else {
-      //   if (status !== 'Finalize') {
-      //     tempArr.push({
-      //       id: '',
-      //       appointment_id: singleTreatmentNoteObj?.appointment_id || '',
-      //       version_code: singleTreatmentNoteObj?.version_code || '',
-      //       version_date: singleTreatmentNoteObj?.updated_at || '',
-      //       patient_id: patientId || '',
-      //       template_id: singleTreatmentNoteObj?.template_note_id || '',
-      //       content: {
-      //         sections: selectedTemplate || [],
-      //       },
-      //     });
-      //   }
-      // }
+    // let tempArr = [];
+    // if (selectedTemplate) {
+    //   // if (index !== -1) {
+    //   //   tempArr[index] = {
+    //   //     id: singleTreatmentNoteObj?.id,
+    //   //     appointment_id: singleTreatmentNoteObj?.appointment_id || '',
+    //   //     version_code: singleTreatmentNoteObj?.version_code || '',
+    //   //     version_date: singleTreatmentNoteObj?.updated_at || '',
+    //   //     patient_id: patientId || '',
+    //   //     template_id: singleTreatmentNoteObj?.template_note_id || '',
+    //   //     content: {
+    //   //       sections: selectedTemplate || [],
+    //   //     },
+    //   //   };
+    //   // } else {
+    //   //   if (status !== 'Finalize') {
+    //   //     tempArr.push({
+    //   //       id: '',
+    //   //       appointment_id: singleTreatmentNoteObj?.appointment_id || '',
+    //   //       version_code: singleTreatmentNoteObj?.version_code || '',
+    //   //       version_date: singleTreatmentNoteObj?.updated_at || '',
+    //   //       patient_id: patientId || '',
+    //   //       template_id: singleTreatmentNoteObj?.template_note_id || '',
+    //   //       content: {
+    //   //         sections: selectedTemplate || [],
+    //   //       },
+    //   //     });
+    //   //   }
+    //   // }
 
-      tempArr.push({
-        id: index !== -1 ? singleTreatmentNoteObj?.id : '',
-        appointment_id: singleTreatmentNoteObj?.appointment_id || '',
-        version_code: singleTreatmentNoteObj?.version_code || '',
-        version_date: singleTreatmentNoteObj?.updated_at || '',
-        patient_id: patientId || '',
-        template_id: singleTreatmentNoteObj?.template_note_id || '',
-        content: {
-          sections: selectedTemplate || [],
-        },
-      });
-    }
+    //   tempArr.push({
+    //     id: index !== -1 ? singleTreatmentNoteObj?.id : '',
+    //     appointment_id: singleTreatmentNoteObj?.appointment_id || '',
+    //     version_code: singleTreatmentNoteObj?.version_code || '',
+    //     version_date: singleTreatmentNoteObj?.updated_at || '',
+    //     patient_id: patientId || '',
+    //     template_id: singleTreatmentNoteObj?.template_note_id || '',
+    //     content: {
+    //       sections: selectedTemplate || [],
+    //     },
+    //   });
+    // }
 
     // console.log({ tempArr, singleTreatmentNoteObj, treatmentNotesList, selectedTemplate });
 
@@ -393,7 +394,7 @@ const InPatientTreatment = () => {
       provisional_diagnosis,
       final_diagnosis,
       cash_billing: newArr,
-      template_note: tempArr || [],
+      // template_note: tempArr || [],
       billing: makeBillingObject(),
       speciality_id: SingleAptClinicObj?.speciality_id,
     };

@@ -82,7 +82,6 @@ const AllServices = ({ setIsDraft }) => {
   // };
 
   const handleAdd = (listType, item) => {
-    // setIsDraft(true);
     dispatch(
       handleTreatmentSelectedServicesAndPackages({
         check: 'addService',
@@ -90,14 +89,6 @@ const AllServices = ({ setIsDraft }) => {
         listType,
       })
     );
-
-    // dispatch(
-    //   handleServicePackageList({
-    //     type: 'add',
-    //     selectedItem: item,
-    //     listType,
-    //   })
-    // );
   };
 
   const tableColums = [

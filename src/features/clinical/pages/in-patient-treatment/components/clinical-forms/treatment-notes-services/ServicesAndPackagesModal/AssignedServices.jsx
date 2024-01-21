@@ -5,13 +5,13 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from '../../../../../../../../components/form/MuiTextField';
-import { ApptAssignedServices } from '../../../../config/AppointmentApi';
-import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
+import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { handleTreatmentSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 
-const AssignedServices = ({ isAdded }) => {
+const AssignedServices = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -19,14 +19,15 @@ const AssignedServices = ({ isAdded }) => {
       search: '',
     },
   });
-  const { billAssignServicesList, appointmentData, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
+  const { billAssignServicesList, aptUniqueId } = useSelector((state) => state.AppointmentSlice);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [list, setList] = useState([]);
 
   const body = {
-    specialty_id: appointmentData?.specialty_id,
-    sub_specialty_id: appointmentData?.sub_specialty_id,
-    practitioner_id: appointmentData?.staff_id?.id,
+    specialty_id: SingleAptClinicObj?.specialty_id,
+    sub_specialty_id: SingleAptClinicObj?.sub_specialty_id,
+    practitioner_id: SingleAptClinicObj?.staff_id,
     unique_id: aptUniqueId,
   };
 
@@ -47,13 +48,12 @@ const AssignedServices = ({ isAdded }) => {
     fetchList();
   }, []);
 
-  const handleAdd = (item) => {
-    dispatch(handleConsentApiCall(false));
-    isAdded(true);
+  const handleAdd = (listType, item) => {
     dispatch(
-      handleBillPackageService({
+      handleTreatmentSelectedServicesAndPackages({
         check: 'addService',
-        item,
+        item: { type: 'Service', ...item },
+        listType,
       })
     );
   };
@@ -82,7 +82,7 @@ const AssignedServices = ({ isAdded }) => {
     {
       name: 'Action',
       cell: (row, index) => (
-        <IconButton onClick={() => handleAdd(row)}>
+        <IconButton onClick={() => handleAdd('Service', row)}>
           <AddBoxIcon />
         </IconButton>
       ),
