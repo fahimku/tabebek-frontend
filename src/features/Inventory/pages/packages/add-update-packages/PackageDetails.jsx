@@ -19,7 +19,7 @@ import { getDateFormate, getToday } from '../../../../../constants/helper';
 import ServicesInPackageSideModal from './package-detail/ServicesInPackageSideModal';
 import AssignedServiceToPackageTable from './package-detail/AssignedServiceToPackageTable';
 
-const PackageDetails = () => {
+const PackageDetails = ({ handleChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef();
@@ -144,7 +144,8 @@ const PackageDetails = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              handleReset();
+              // handleReset();
+              goToNextStep(data?.data?.id);
             }
           });
       }
@@ -153,7 +154,12 @@ const PackageDetails = () => {
     }
   };
 
-  const handleReset = () => {
+  const goToNextStep = (id) => {
+    navigate(`/services/packages/update/${id}`, { replace: true });
+    handleChange('', 2);
+  };
+
+  const handleReset = (id) => {
     reset();
     dispatch(handlePackageClone(null));
     dispatch(
@@ -161,7 +167,8 @@ const PackageDetails = () => {
         check: 'reset',
       })
     );
-    navigate('/services/packages/list');
+    // navigate(`/services/packages/update/${id}`, { replace: true });
+    // handleChange('', 2);
   };
 
   return (

@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { CircularProgress, Grid, IconButton, Skeleton } from '@mui/material';
+import { Box, Button, CircularProgress, Grid, IconButton, Skeleton } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
+import { useForm } from 'react-hook-form';
 import MuiTextField from 'src/components/form/MuiTextField';
 import {
   GetPrevTreatmentNote,
@@ -8,6 +9,7 @@ import {
   GetTreatmentNotes,
   SingleAptClinicView,
   TemplateNoteSearch,
+  storeAppointmentTemplateNote,
 } from 'src/features/clinical/config/ClinicalApi';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -40,8 +42,34 @@ const ClinicalTreatmentForm = ({
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
-  const { SingleAptClinicObj, treatmentNotesList, singleTreatmentNoteObj, templateNoteSearchList, singleNoteId } =
-    useSelector((state) => state.ClinicalSlice);
+  const {
+    SingleAptClinicObj,
+    prevTreatmentNoteObj,
+    treatmentNotesList,
+    singleTreatmentNoteObj,
+    templateNoteSearchList,
+    singleNoteId,
+    treatmentSelectedServicesAndPackages,
+  } = useSelector((state) => state.ClinicalSlice);
+  const {
+    handleSubmit,
+    control: formControl,
+    setValue,
+    watch,
+    reset: formReset,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      speciality_id: '',
+      sub_speciality_id: '',
+      start_time: '',
+      end_time: '',
+      staff_id: '',
+      note: '',
+    },
+  });
 
   const [loading, setLoading] = useState(false);
   const [tempLoading, setTempLoading] = useState(false);
@@ -99,7 +127,6 @@ const ClinicalTreatmentForm = ({
     }, 1000),
     [SingleAptClinicObj]
   );
-  console.log(selectedTemplate, 'hel;op israil');
 
   const handleTempObj = (newValue) => {
     setTempObj(newValue);
@@ -175,6 +202,37 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate]
   );
 
+  const saveAptTmpltNote = () => {
+    const packages = [];
+    const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {
+      if (type === 'Package') {
+        packages.push({ id, quantity });
+      } else {
+        return { id, quantity };
+      }
+    });
+    const obj = {
+      appointment_id: aptId,
+      bill_type: SingleAptClinicObj?.patient_type,
+      version_code: prevTreatmentNoteObj?.version_code,
+      version_date: prevTreatmentNoteObj?.version_date,
+      patient_id: patientId,
+      id: prevTreatmentNoteObj?.template_note_id,
+      content: prevTreatmentNoteObj?.content,
+      referral_appointment: {
+        staff_id: watch('staff_id')?.id || '',
+        speciality_id: watch('speciality_id')?.id || '',
+        sub_speciality_id: watch('sub_speciality_id')?.id || '',
+        note: watch('note') || '',
+        bill_type: SingleAptClinicObj?.patient_type,
+        services: services,
+        packages: packages,
+      },
+    };
+    // console.log('obj', obj);
+    dispatch(storeAppointmentTemplateNote(obj));
+  };
+
   return (
     <>
       <Grid container spacing={2}>
@@ -244,7 +302,20 @@ const ClinicalTreatmentForm = ({
               }}
             >
               {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
-              <AddUpdateTreatmentServices />
+              {tempObj && (
+                <AddUpdateTreatmentServices
+                  control={formControl}
+                  reset={formReset}
+                  {...{
+                    handleSubmit,
+                    setValue,
+                    watch,
+                    setError,
+                    clearErrors,
+                    formState: { errors },
+                  }}
+                />
+              )}
               {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
             </Grid>
           </Grid>
@@ -272,6 +343,11 @@ const ClinicalTreatmentForm = ({
           })}
         </Grid>
       </Grid>
+      <Box display={'flex'} justifyContent={'flex-end'}>
+        <Button variant="contained" onClick={saveAptTmpltNote}>
+          Save
+        </Button>
+      </Box>
     </>
   );
 };

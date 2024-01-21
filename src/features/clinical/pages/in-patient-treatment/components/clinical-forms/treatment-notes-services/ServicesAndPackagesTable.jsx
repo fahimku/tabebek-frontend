@@ -210,9 +210,9 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
           fixedHeader
           highlightOnHover
           pointerOnHover
-          // expandableRows
-          // expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
-          // expandableRowsComponent={ExpandedComponent}
+          expandableRows
+          expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
+          expandableRowsComponent={ExpandedComponent}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

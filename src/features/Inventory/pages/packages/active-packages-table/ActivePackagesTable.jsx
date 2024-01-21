@@ -23,7 +23,7 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
       omit: false,
       selector: (row) => (
         <Link className={'styledLink'} to={`/services/packages/update/${row?.id}`}>
-          {row?.code}
+          {'PKG - ' + row?.code}
         </Link>
       ),
     },

@@ -15,18 +15,22 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
-import { DeleteClinicalTreatmentNote } from 'src/features/clinical/config/ClinicalApi';
+import { DeleteTreatmentNote, getSingleAppointmentTemplateNote } from 'src/features/clinical/config/ClinicalApi';
 import { useEffect } from 'react';
+import { useLocation } from 'react-router-dom';
 
 const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
   const dispatch = useDispatch();
+  const { pathname } = useLocation();
+  const aptId = pathname?.split('/')[3];
+  const patientId = pathname?.split('/')[4];
 
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteClinicalTreatmentNote(singleNote?.id))
+      dispatch(DeleteTreatmentNote(singleNote?.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -38,6 +42,7 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
   }, [isConfirm]);
 
   const handleEdit = () => {
+    dispatch(getSingleAppointmentTemplateNote(aptId));
     setSelectedTemplate(null);
     setLoading(true);
     dispatch(

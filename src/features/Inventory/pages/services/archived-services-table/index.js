@@ -2,13 +2,14 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GetServices } from '../config/ServicesApi';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
-import { Grid } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
 import ArchivedServicesTable from './ArchivedServicesTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 
 const ArchivedServices = () => {
   const dispatch = useDispatch();
@@ -159,14 +160,16 @@ const ArchivedServices = () => {
   );
   return (
     <>
-      <ArchivedServicesTable
-        tableData={servicesList?.data}
-        filters={filters}
-        loading={loading}
-        totalRows={totalRows}
-        handlePerRowsChange={handlePerRowsChange}
-        handlePageChange={handlePageChange}
-      />
+      <Box sx={boxWrapper}>
+        <ArchivedServicesTable
+          tableData={servicesList?.data}
+          filters={filters}
+          loading={loading}
+          totalRows={totalRows}
+          handlePerRowsChange={handlePerRowsChange}
+          handlePageChange={handlePageChange}
+        />
+      </Box>
     </>
   );
 };
