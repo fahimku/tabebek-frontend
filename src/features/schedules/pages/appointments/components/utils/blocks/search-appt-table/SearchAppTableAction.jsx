@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { IconButton, MenuItem } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
@@ -12,14 +12,27 @@ import {
 import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { createAptStaffList } = useSelector((state) => state.AppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
+  const [isInvView, setIsInvView] = useState(true);
   // console.log(selectedItem);
+
+  // useEffect(() => {
+  //   selectedItem?.services?.forEach((item) => {
+  //     if (
+  //       parseInt(item?.delivery_note_quantity?.total_note) === parseInt(item?.delivery_note_quantity?.completed_note)
+  //     ) {
+  //       setIsInvView(false);
+  //     }
+  //   });
+  // }, [selectedItem]);
 
   const handleViewAppointment = () => {
     setMenu(null);
@@ -74,10 +87,10 @@ const SearchAppTableAction = ({ selectedItem }) => {
         const billBody = {
           appointment_id: selectedItem?.id,
           business_unit_id: userData?.default_login_business_unit_id,
-          bill_type: selectedItem?.patient_type,
-          practitioner_id: selectedItem?.staff_id?.id,
-          patient_id: selectedItem?.patient_id?.id,
-          gender: selectedItem?.patient_id?.gender,
+          bill_type: data?.patient_type,
+          practitioner_id: data?.staff_id?.id,
+          patient_id: data?.patient_id?.id,
+          gender: data?.patient_id?.gender,
         };
         dispatch(GetSingleBillingAppointment(billBody))
           .unwrap()
@@ -94,18 +107,60 @@ const SearchAppTableAction = ({ selectedItem }) => {
       });
   };
 
+  const createInvLink = () => {
+    // dispatch(handleCIAdvance());
+    // dispatch(handleCashInvoiceStatus(false));
+    navigate(`/invoice/cash-invoice`, {
+      state: {
+        appointment_id: selectedItem?.invoice_appt_id,
+        business_unit_id: userData?.default_login_business_unit_id,
+        bill_type: 'Cash',
+        practitioner_id: selectedItem?.staff_id,
+        patient_id: selectedItem?.patient_id,
+        gender: 'Male',
+        aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',
+        section_type: 'Calendar',
+      },
+    });
+  };
+
+  const handleMenu = (event) => {
+    setMenu(event?.currentTarget);
+  };
+
   return (
     <>
-      <IconButton onClick={(event) => setMenu(event?.currentTarget)}>
+      <IconButton onClick={(event) => handleMenu(event)}>
         <MoreVertIcon />
       </IconButton>
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
         <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
+        {/* {isInvView && */}
+        <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>
       </DropDown>
     </>
   );
 };
 
 export default SearchAppTableAction;
+// onClick={() =>createInvLink()
+//   {
+//  navigate(`/invoice/cash-invoice/${selectedItem?.id}`, {
+//    state: {
+//      invBody: {
+//        appointment_id: selectedItem?.appointment_id,
+//        business_unit_id: userData?.default_login_business_unit_id,
+//        bill_type: 'Cash',
+//        practitioner_id: selectedItem?.staff_id,
+//        patient_id: selectedItem?.patient_id,
+//        gender: 'Both',
+//        type: 'Appointment',
+//      },
+//    },
+//  }
+//  );
+
+//  // window.open(`/invoice/create-${row?.patient_type?.toLowerCase()}-invoice#${row?.id}`, '_blank');
+// }}

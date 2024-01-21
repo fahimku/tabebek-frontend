@@ -16,6 +16,8 @@ import DropDown from '../../../../../../components/ui/DropDown';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPrint';
 import { GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
+import moment from 'moment';
+import { fNumber } from 'src/utils/formatNumber';
 
 const InvoicesList = () => {
   const dispatch = useDispatch();
@@ -75,7 +77,7 @@ const InvoicesList = () => {
   const handleOpenPreview = (selectedId, printtype) => {
     const body = {
       invoiceid: selectedId,
-      apiType: 'generate-invoice-pdf',
+      apiType: 'print-branch-invoice',
     };
     dispatch(GenerateInvoicePdf(body))
       .unwrap()
@@ -83,6 +85,7 @@ const InvoicesList = () => {
         // console.log(data);
         setPrintAbleInvoice(data);
       });
+      
   };
 
   return (
@@ -138,23 +141,25 @@ const InvoicesList = () => {
               <MuiTable headlist={invoiceTitles}>
                 {aptInvoicesList?.data?.map((item, index) => (
                   <TableRow key={item?.id}>
-                    <TableCell>{index + 1}</TableCell>
-                    <TableCell>{item?.invoice_id}</TableCell>
-                    <TableCell>{item?.invoice_date}</TableCell>
-                    <TableCell>{item?.insurance_creditor_name}</TableCell>
-                    <TableCell>{item?.doctor_name}</TableCell>
+                    <TableCell>{`INV - ${item?.invoice_number}`}</TableCell>
+                    <TableCell>{moment(item?.invoice_date).format('DD-MM-YYYY')}</TableCell>
+                    {/* <TableCell>{item?.insurance_creditor_name}</TableCell> */}
+                    <TableCell>{item?.invoice_log_information?.practitioner_info}</TableCell>
                     <TableCell>{item?.invoice_type}</TableCell>
-                    <TableCell>{item?.net_amount}</TableCell>
-                    <TableCell>{item?.pending_amount}</TableCell>
+                    <TableCell>{fNumber(item?.net_amount)}</TableCell>
+                    <TableCell>{fNumber(item?.pending_amount)}</TableCell>
                     <TableCell align="center">
-                      <IconButton
+                      <InvoiceToolbar handleOpen={() => handleOpenPreview(item?.id)}>
+                        <CashPrint invoice={printAbleInvoice} />
+                      </InvoiceToolbar>
+                      {/* <IconButton
                         onClick={(event) => {
                           setSelectedItem(item);
                           setMenu1(event.currentTarget);
                         }}
                       >
                         <MoreVertIcon />
-                      </IconButton>
+                      </IconButton> */}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -189,12 +194,11 @@ const InvoicesList = () => {
 export default InvoicesList;
 
 const invoiceTitles = [
-  'Sr. no.',
-  'Invoice no.',
+  'No.',
   'date',
-  'Insurance/Creditor',
-  'Doctor Name',
-  'Invoice Type',
+  // 'Insurance/Creditor',
+  'Practitioner',
+  'Type',
   'Net Amt.',
   'Pending Amt',
   'action',

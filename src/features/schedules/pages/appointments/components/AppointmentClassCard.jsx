@@ -35,7 +35,7 @@ const AppointmentClassCard = ({ classInfo, top, left, width }) => {
         key={classInfo?.id}
         id={classInfo?.id}
         status={checkAptColor(classInfo?.appointment_status)}
-        duration={classInfo?.duration}
+        duration={(parseFloat(classInfo?.duration) + 1) * 2}
         top={top}
         left={left}
         width={width}

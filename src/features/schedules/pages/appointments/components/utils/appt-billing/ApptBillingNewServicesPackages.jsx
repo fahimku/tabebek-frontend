@@ -146,12 +146,24 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       sortable: false,
       cell: (row, index) => {
         return row?.type !== 'Consultation' ? (
-          <MuiTextField
-            inputValue={Math.round(row?.quantity)}
-            type="number"
-            disabled={IsDisableQty(row)}
-            changehandler={(newValue) => handleQty(newValue, row, index)}
-          />
+          <Box
+            sx={{
+              ':hover': {
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                border: '.3px solid #c5c5c5',
+                height: '100%',
+              },
+            }}
+          >
+            <MuiTextField
+              inputValue={Math.round(row?.quantity)}
+              type="number"
+              disabled={IsDisableQty(row)}
+              changehandler={(newValue) => handleQty(newValue, row, index)}
+            />
+          </Box>
         ) : (
           row?.quantity
         );
@@ -161,6 +173,12 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
           when: (row) => IsDisableQty(row),
           style: {
             backgroundColor: '#e0e0e0',
+          },
+        },
+        {
+          when: (row) => row?.quantity >= 0,
+          style: {
+            padding: '0',
           },
         },
       ],

@@ -80,7 +80,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
             }}
           >
             <MuiTextField
-              inputValue={Math.round(row?.allocate_amount)}
+              inputValue={parseFloat(row?.allocate_amount)}
               type="number"
               disabled={viewOnly}
               changehandler={(newValue) => handleAllocateAmt(newValue, row, index)}

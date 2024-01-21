@@ -24,6 +24,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import DoubleCheckModal from 'src/features/schedules/components/DoubleCheckModal';
 import ConfirmDialog from './ConfirmDialog';
 import { toast } from 'react-toastify';
+import { fNumber } from 'src/utils/formatNumber';
 
 const AllServices = () => {
   const [list, setList] = useState([]);
@@ -193,32 +194,38 @@ const AllServices = () => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '',
+      width: '10%',
+      selector: (row) => row?.code || '-',
     },
     {
       name: 'Nphies Code',
       sortable: false,
-      selector: (row) => row?.nphies_code || '',
+      width: '10%',
+      selector: (row) => row?.nphies_code || '-',
     },
     {
-      name: 'Description',
+      name: 'Desc.',
       sortable: false,
+      width: '30%',
       selector: (row) => row[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
     },
     {
       name: 'Price',
       sortable: false,
-      selector: (row) => row?.price || 0,
+      width: '10%',
+      selector: (row) => fNumber(row?.price) || 0,
     },
     {
-      name: 'Discount Amount',
+      name: 'Dis. Amt.',
       sortable: false,
-      selector: (row) => row?.discount_amount || 0,
+      width: '10%',
+      selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
-      name: 'Net Amount',
+      name: 'Net Amt.',
       sortable: false,
-      selector: (row) => row?.net_amount || 0,
+      width: '10%',
+      selector: (row) => fNumber(row?.net_amount) || 0,
     },
     {
       name: 'Action',
@@ -227,6 +234,7 @@ const AllServices = () => {
           <AddBoxIcon />
         </IconButton>
       ),
+      width: '10%',
       allowOverflow: true,
       button: true,
     },

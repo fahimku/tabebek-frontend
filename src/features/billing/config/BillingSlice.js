@@ -785,7 +785,7 @@ const BillingSlice = createSlice({
           });
           state.singlebillAppointmentList = newArr;
         } else {
-          state.singlebillAppointmentList = newArr;
+          state.singlebillAppointmentList = data?.data;
         }
       }
     },

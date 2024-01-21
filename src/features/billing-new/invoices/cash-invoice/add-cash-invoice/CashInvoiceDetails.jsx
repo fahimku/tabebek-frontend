@@ -131,16 +131,40 @@ const CashInvoiceDetails = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if (state?.appointment_id) {
-      // const body = {
-      //   appointment_id: state?.appointment_id,
-      //   business_unit_id: state?.business_unit_id,
-      //   bill_type: state?.bill_type,
-      //   practitioner_id: state?.practitioner_id,
-      //   patient_id: state?.patient_id,
-      //   gender: state?.gender,
-      //   type: 'Appointment',
-      // };
+    if (state?.section_type === 'Calendar') {
+      dispatch(InvDeliveryNotesItems(apiBody))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const newObj = data?.data;
+            var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
+              newObj?.patient_information?.first_name || ''
+            } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
+            setValue('customer_id', newObj?.cash_customer?.name);
+            setValue('invoice_date', newObj?.create_date ? getDateFormate(new Date(newObj?.create_date)) : '');
+            setValue('patient_id', pName);
+            setValue('patient_gender', newObj?.patient_information?.gender);
+            setValue('patient_country', newObj?.patient_information?.name);
+            setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
+
+            setValue('staff_id', newObj?.staff_information?.name);
+            setValue('business_unit_id', newObj?.business_unit_information?.name);
+            dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
+            dispatch(
+              handleAppointmentData({
+                check: 'fill',
+                newObj: {
+                  specialty_id: newObj?.specialty_id,
+                  sub_specialty_id: newObj?.sub_specialty_id,
+                  staff_id: newObj?.staff_information || '',
+                  patient_id: newObj?.patient_information || '',
+                },
+              })
+            );
+            setSingleObjData(newObj);
+          }
+        });
+    } else if (state?.appointment_id) {
       dispatch(GetServiceOrderInvData(apiBody))
         .unwrap()
         .then(({ data }) => {
@@ -524,7 +548,7 @@ const CashInvoiceDetails = () => {
             setValue={setValue}
           />
         </Grid>
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           {!viewOnly && !isDeliveryNote && invoice_add_item?.add && (
             <MuiSubmitBtn
               text="Add Item"
@@ -536,7 +560,7 @@ const CashInvoiceDetails = () => {
               onClick={() => handleAddserviceBtn()}
             />
           )}
-        </Grid>
+        </Grid> */}
         <AddCashInvoiceFooter
           totalObj={totalObj}
           control={control}

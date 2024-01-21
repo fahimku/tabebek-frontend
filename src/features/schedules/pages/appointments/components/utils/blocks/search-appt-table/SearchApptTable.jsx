@@ -1,20 +1,105 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
-import { getDate } from 'date-fns';
 import SearchAppTableAction from './SearchAppTableAction';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
-import { Box, IconButton, MenuItem } from '@mui/material';
+import { Box, Button, IconButton, MenuItem } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
-import { statusArr } from 'src/features/clinical/ClinicalMain';
+import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { MultiApptStatus } from '../../../../config/AppointmentApi';
+import { AppointmentStatus, MultiApptStatus } from '../../../../config/AppointmentApi';
 import ServicesDetailsTable from '../appt-list-view/ServicesDetailsTable';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import DropDown from 'src/components/ui/DropDown';
+import AddUpdateAppointment from '../../../AddUpdateAppointment';
+import moment from 'moment';
+
+const TableApptStatus = ({ selectedItem, fetchList }) => {
+  const dispatch = useDispatch();
+  const [show1, setShow1] = useState(null);
+
+  const handleStatus = (type) => {
+    setShow1(null);
+    const body1 = {
+      id: selectedItem?.id,
+      appointment_status: type,
+    };
+    dispatch(AppointmentStatus(body1))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          fetchList();
+        }
+      });
+  };
+
+  return (
+    <>
+      <Button
+        variant="outlined"
+        disabled={selectedItem?.appointment_status === 'Cancelled' || selectedItem?.appointment_status === 'Completed'}
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          width: '100%',
+          height: '27px',
+          fontSize: '11px',
+          textTransform: 'capitalize',
+          color: checkAptColor(selectedItem?.appointment_status),
+          border: `1px solid ${checkAptColor(selectedItem?.appointment_status)}`,
+          '&:hover': {
+            border: `1px solid ${checkAptColor(selectedItem?.appointment_status)} !important`,
+          },
+
+          '& .MuiButton-endIcon>*:nth-of-type(1)': {
+            fontSize: '11px',
+          },
+        }}
+        onClick={(event) => {
+          setShow1(event.currentTarget);
+        }}
+        endIcon={<KeyboardArrowDownIcon />}
+      >
+        {selectedItem?.appointment_status}
+      </Button>
+      <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
+        {statusArr?.map((item) => (
+          <MenuItem
+            sx={{
+              fontSize: '14px !important',
+              width: '6rem',
+              color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
+              backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
+              '&:hover': {
+                backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
+                color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
+              },
+            }}
+            // sx={{
+            //   fontSize: '14px !important',
+            //   width: '6rem',
+            //   color: item?.appointment_status === item?.title ? '#fff' : '#000',
+            //   backgroundColor: item?.appointment_status === item?.title ? item?.bgColor : '',
+            //   '&:hover': {
+            //     backgroundColor: item?.appointment_status === item?.title ? item?.bgColor : '',
+            //     color: item?.appointment_status === item?.title ? '#fff' : '#000',
+            //   },
+            // }}
+            onClick={() => handleStatus(item?.title)}
+          >
+            {item?.title}
+          </MenuItem>
+        ))}
+      </DropDown>
+    </>
+  );
+};
 
 const SearchApptTable = ({
   tableData,
@@ -30,6 +115,8 @@ const SearchApptTable = ({
   const [status, setStatus] = useState('');
   const [open, setOpen] = useState('');
   const [omittedColumns, setOmittedColumns] = useState([]);
+  const [isTempPatient, setIsTempPatient] = useState(false);
+  const [tempAptData, setTempAptData] = useState(null);
 
   const tableColums = [
     {
@@ -37,7 +124,7 @@ const SearchApptTable = ({
       sortable: false,
       omit: false,
       // selector: (row) => (row?.appointment_date ? getDate(new Date(row?.appointment_date)) : '-'),
-      selector: (row) => row?.appointment_date || '-',
+      selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
       name: 'Appt. ID',
@@ -53,18 +140,6 @@ const SearchApptTable = ({
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
     {
-      name: 'Practitioner',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.staff_information?.name || '-',
-    },
-    {
-      name: 'Appt. Status',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appointment_status || '-',
-    },
-    {
       name: 'Patient',
       sortable: false,
       omit: false,
@@ -72,6 +147,12 @@ const SearchApptTable = ({
         `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
           row?.patient_information?.family_name || ''
         }`,
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.staff_information?.name || '-',
     },
     {
       name: 'Speciality',
@@ -84,6 +165,14 @@ const SearchApptTable = ({
       sortable: false,
       omit: false,
       selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}`,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      width: '8.5rem',
+      cell: (row) => <TableApptStatus selectedItem={row} fetchList={fetchList} />,
+      selector: (row) => row?.appointment_status || '-',
     },
     {
       name: (
@@ -191,6 +280,12 @@ const SearchApptTable = ({
         omittedColumns={omittedColumns}
         preDisabled={['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)']}
         handleCheckboxChange={handleCheckboxChange}
+      />
+      <AddUpdateAppointment
+        isTempPatient={isTempPatient}
+        setIsTempPatient={setIsTempPatient}
+        tempAptData={tempAptData}
+        setTempAptData={setTempAptData}
       />
     </>
   );

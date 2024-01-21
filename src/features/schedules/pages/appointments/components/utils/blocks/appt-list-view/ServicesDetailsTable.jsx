@@ -1,11 +1,19 @@
 import { Box } from '@mui/material';
 import DataTable from 'react-data-table-component';
+import { getDiscountAmount, getGrossAmount, getNetAmount } from 'src/constants/helper';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import { fNumber } from 'src/utils/formatNumber';
 
 const ServicesDetailsTable = ({ selectedItem }) => {
+  const handleNetAmt = (row) => {
+    var discAmt = getDiscountAmount(row?.discount, row?.delivery_note_quantity?.total_note, row?.price);
+    var grossAmt = getGrossAmount(row?.delivery_note_quantity?.total_note, row?.price);
+    var netAmt = grossAmt - discAmt + (row?.vat - row?.vat_exemption);
+    return fNumber(netAmt);
+  };
   const tableColums = [
     {
-      name: 'Service Code',
+      name: 'Code',
       sortable: false,
       width: '100px',
       selector: (row) => row?.code || '-',
@@ -16,13 +24,13 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       selector: (row) => row?.nphies_code || '-',
     },
     {
-      name: 'Service Descripton',
+      name: 'Desc.',
       width: '15.625rem',
       sortable: false,
       selector: (row) => row?.english_description || '-',
     },
     {
-      name: 'Service Type',
+      name: 'Type',
       sortable: false,
       selector: (row) => row?.service_type || '-',
     },
@@ -33,40 +41,35 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       minWidth: '9.375rem',
     },
     {
-      name: 'Sub Classification',
-      sortable: false,
-      selector: (row) => row?.sub_classification || '-',
-      minWidth: '9.375rem',
-    },
-    {
       name: 'Qty',
       sortable: false,
-      selector: (row) => row?.delivery_note_quantity?.total_note || '0',
+      selector: (row) => fNumber(row?.delivery_note_quantity?.total_note) || '0',
     },
     {
       name: 'Delivered Qty',
       sortable: false,
-      selector: (row) => row?.delivery_note_quantity?.completed_note || '0',
+      selector: (row) => fNumber(row?.delivery_note_quantity?.completed_note) || '0',
     },
     {
-      name: 'price',
+      name: 'Gross Amt.',
       sortable: false,
-      selector: (row) => row?.price || '0',
+      selector: (row) => fNumber(getGrossAmount(row?.delivery_note_quantity?.total_note, row?.price)) || '0',
     },
     {
-      name: 'Discount',
+      name: 'Discount Amt.',
       sortable: false,
-      selector: (row) => row?.discount || '0',
+      selector: (row) => getDiscountAmount(row?.discount, row?.delivery_note_quantity?.total_note, row?.price) || '0',
     },
     {
-      name: 'Discount Amount ',
+      name: 'Vat Amt.',
       sortable: false,
-      selector: (row) => row?.discount_amount || '0',
+      selector: (row) => fNumber(row?.vat - row?.vat_exemption) || '0',
     },
     {
       name: 'Net Amount',
       sortable: false,
-      selector: (row) => row?.net_amount || '0',
+      cell: (row) => handleNetAmt(row) || '0',
+      selector: (row) => handleNetAmt(row) || '0',
     },
   ];
   return (

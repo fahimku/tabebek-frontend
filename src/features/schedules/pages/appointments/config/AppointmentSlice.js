@@ -134,7 +134,6 @@ const AppointmentSlice = createSlice({
     paidByCreditCompanyList: [],
     aptInvoicesList: [],
     aptBillsList: [],
-    patientUsedServicesList: [],
     slotObj: {},
     aptList: [],
     classAppts: [],
@@ -148,6 +147,8 @@ const AppointmentSlice = createSlice({
     aptconsentsList: [],
     aptUniqueId: null,
     isConsentApiCall: false,
+    bulkAptsServicesList: [],
+    selectedBulkServices: [],
   },
   reducers: {
     handleConsentApiCall: (state, { payload }) => {
@@ -163,41 +164,42 @@ const AppointmentSlice = createSlice({
       } else if (check === '1') {
         state.dataSet = [];
         var newArr = [];
+        var pracArr = [...state.practitionerList];
         var t1 = toSeconds(state.slotObj?.start_time);
         var t2 = toSeconds(state.slotObj?.end_time);
         var minsPerRows = Number(5) * 60;
+        console.log(current(state.practitionerList), pracArr);
         for (t1; t1 < t2; t1 = t1 + minsPerRows) {
-          var cTime = toHoursAndMinutes(t1);
           var docArr = [];
-          state.practitionerList?.map((docItem) => {
-            var aptArr = state.aptList?.filter(
-              (a) => a?.staff_id === docItem?.id && toSeconds(a?.start_time) === toSeconds(cTime)
-            );
+
+          pracArr?.map((docItem) => {
+            var aptArr = state.aptList?.filter((a) => a?.staff_id === docItem?.id && toSeconds(a?.start_time) === t1);
             var classArr = state.classAppts?.filter(
-              (c) => c?.staff_id === docItem?.id && toSeconds(c?.start_time) === toSeconds(cTime)
+              (c) => c?.staff_id === docItem?.id && toSeconds(c?.start_time) === t1
             );
             // aptArr.push(...classArr);
-            // console.log({ aptArr });
+            // console.log({ aptArr, classArr });
             var findOne = null;
             var findTwo = null;
+            var statusCheck = true;
             if (docItem?.roster?.available_status) {
               findOne = docItem?.break_time?.find(
-                (breakTime) =>
-                  toSeconds(cTime) >= toSeconds(breakTime?.start_time) &&
-                  toSeconds(cTime) < toSeconds(breakTime?.end_time)
+                (breakTime) => t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)
               );
               findTwo = docItem?.temp_break?.find(
-                (tempBreak) =>
-                  toSeconds(cTime) >= toSeconds(tempBreak?.start_time) &&
-                  toSeconds(cTime) < toSeconds(tempBreak?.end_time)
+                (tempBreak) => t1 >= toSeconds(tempBreak?.start_time) && t1 < toSeconds(tempBreak?.end_time)
               );
-            }
 
-            var statusCheck =
-              toSeconds(docItem?.roster?.start_time) <= toSeconds(cTime) &&
-              toSeconds(docItem?.roster?.end_time) >= toSeconds(cTime) &&
-              !findOne?.start_time &&
-              !findTwo?.start_time;
+              statusCheck =
+                toSeconds(docItem?.roster?.start_time) <= t1 &&
+                toSeconds(docItem?.roster?.end_time) >= t1 &&
+                !findOne?.start_time &&
+                !findTwo?.start_time;
+              console.log(1, statusCheck);
+            } else {
+              statusCheck = false;
+              console.log(2, statusCheck);
+            }
 
             docArr.push({
               staff_id: docItem,
@@ -209,7 +211,7 @@ const AppointmentSlice = createSlice({
             });
           });
           newArr.push({
-            time: cTime?.slice(0, 5),
+            time: toHoursAndMinutes(t1)?.slice(0, 5),
             docArr,
           });
         }
@@ -405,6 +407,7 @@ const AppointmentSlice = createSlice({
         state.searchPatientList = [];
         state.aptconsentsList = [];
         state.isConsentApiCall = false;
+        state.selectedBulkServices = [];
       }
     },
     openCreateAppointment: (state, action) => {
@@ -599,6 +602,31 @@ const AppointmentSlice = createSlice({
       //   state.appointmentData.end_time = '';
       // }
     },
+    handleApptBulkServices: (state, { payload }) => {
+      const bulkArr = [...state.selectedBulkServices];
+      if (payload?.check === 'addBulkService') {
+        if (bulkArr?.length < 1) {
+          bulkArr.push({
+            ...payload?.item,
+            code: payload?.item?.service_information?.code,
+            english_description: payload?.item?.service_information?.english_description,
+            quantity: 1,
+            actual_quantity: payload?.item?.service_information?.quantity,
+          });
+        }
+        state.selectedBulkServices = bulkArr;
+      } else if (payload?.check === 'bulkRemove') {
+        var newArr = bulkArr?.filter((_, index) => index !== payload?.index);
+        state.selectedBulkServices = newArr;
+      } else if (payload?.check === 'bulkQty') {
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        bulkArr[payload?.index].quantity = qtyValue;
+        state.selectedBulkServices = bulkArr;
+      } else if (payload?.check === 'list') {
+        state.selectedBulkServices = payload?.newList;
+      }
+    },
   },
   extraReducers: {
     ['appointment/AptInfo/fulfilled']: (state, { payload: { data, status } }) => {
@@ -784,11 +812,6 @@ const AppointmentSlice = createSlice({
         state.aptBillsList = data;
       }
     },
-    ['appointment/GetPatientUsedServices/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.patientUsedServicesList = data?.data;
-      }
-    },
     ['appointment/WaseelInsurance/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.insuranceForCashPatientList = data?.data;
@@ -830,6 +853,11 @@ const AppointmentSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['appointment/GetBulkAptsServices/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.bulkAptsServicesList = data?.data;
+      }
+    },
   },
 });
 
@@ -849,6 +877,7 @@ export const {
   handleAptList,
   handleAptTimeList,
   handleSubSpecList,
+  handleApptBulkServices,
 } = AppointmentSlice.actions;
 
 export default AppointmentSlice.reducer;

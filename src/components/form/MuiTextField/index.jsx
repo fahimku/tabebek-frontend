@@ -66,7 +66,8 @@ const MuiTextField = (props) => {
                     changehandler(e.target.value);
                   }
                 } else if (changehandler) {
-                  changehandler(Number(getFixedAmount(e.target.value)).toString());
+                  // changehandler(Number(getFixedAmount(e.target.value)).toString());
+                  changehandler(parseFloat(e.target.value));
                 } else {
                   field.onChange(e);
                 }

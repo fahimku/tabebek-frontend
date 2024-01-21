@@ -45,7 +45,7 @@ const AddUpdateBUClassificaiton = ({ fetchData }) => {
   const [selectedSubClassfics, setSelectedSubClassfics] = useState([]);
 
   useEffect(() => {
-    handleCancel();
+    // handleCancel();
     dispatch(BUServiceClassification())
       .unwrap()
       .then(({ data }) => {
@@ -56,6 +56,9 @@ const AddUpdateBUClassificaiton = ({ fetchData }) => {
             setSubClassificaitonList(findObj?.sub_classification);
             setSelectedSubClassfics(classificationEditObj?.sub_classification);
             setValue('classification_id', classificationEditObj?.classification_information);
+          } else {
+            setSelectedSubClassfics([]);
+            setValue('classification_id', null);
           }
         }
       });
@@ -71,15 +74,23 @@ const AddUpdateBUClassificaiton = ({ fetchData }) => {
       },
     };
     if (classificationEditObj?.id) {
-      dispatch(UpdateClassification(body)).then(() => {
-        fetchData();
-        handleCancel();
-      });
+      dispatch(UpdateClassification(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchData();
+            handleCancel();
+          }
+        });
     } else {
-      dispatch(AddClassifications(body?.obj)).then(() => {
-        fetchData();
-        handleCancel();
-      });
+      dispatch(AddClassifications(body?.obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchData();
+            handleCancel();
+          }
+        });
     }
   };
 

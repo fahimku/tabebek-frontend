@@ -34,14 +34,14 @@ const CustomOptions = (props, option, { selected }) => {
     </li>
   );
 };
-const InputField = (params) => <TextField focused {...params} label="Sub Classificaton" placeholder="Choose" />;
+const InputField = (params) => <TextField focused {...params} label="Sub Speciality" placeholder="Choose" />;
 
 const AddUpdateBUSpeciality = ({ fetchData }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { id } = useParams();
   const { singleBusinessUnitData, buSpecialityEditObj } = useSelector((state) => state.BusinessUnitProfileSlice);
-  const { handleSubmit, control, setValue } = useForm({
+  const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       speciality_id: null,
       classification_id: null,
@@ -86,9 +86,21 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
         .then(({ data }) => {
           if (data?.success) {
             var uObj = data?.data;
-            setValue('speciality_id', uObj?.speciality_id);
+            dispatch(GetGlobalSpecialities())
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  const findSp = data?.data?.find((i) => i?.id === uObj?.speciality_id?.id);
+                  setSpecialityList(data?.data);
+                  setSubSpecialityList(findSp?.sub_speciality);
+                  setValue('speciality_id', findSp);
+                }
+              });
             setSelectedSubSp(uObj?.sub_speciality_ids);
-            setValue('classification_id', uObj?.classification_id);
+            setValue('classification_id', {
+              classification_id: uObj?.classification_id?.id,
+              classification_information: uObj?.classification_id,
+            });
             setValue('assign_service_invoice', uObj?.assign_service_invoice);
             setValue('chief_complaint_required', uObj?.chief_complaint_required);
             setValue('assessment_required', uObj?.assessment_required);
@@ -137,6 +149,7 @@ const AddUpdateBUSpeciality = ({ fetchData }) => {
     setSelectedSubSp([]);
     setValue('speciality_id', null);
     setValue('classification_id', null);
+    setSubSpecialityList([]);
     dispatch(
       handleBUSpeciality({
         check: 'stash',

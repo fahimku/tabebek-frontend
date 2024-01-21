@@ -5,6 +5,7 @@ import { useParams } from 'react-router-dom';
 import PermissionsGate from '../../../../../routes/permissions/PermissionsGate';
 import AddUpdateBUClassificaiton from './AddUpdateBUClassificaiton';
 import BUClassificationTable from './BUClassificationTable';
+import { handleBUClassification } from '../../config/BusinessUnitSlice';
 
 const Classifications = () => {
   const dispatch = useDispatch();
@@ -21,6 +22,11 @@ const Classifications = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
+    dispatch(
+      handleBUClassification({
+        check: 'stash',
+      })
+    );
     fetchData();
   }, []);
 

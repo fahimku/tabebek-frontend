@@ -335,19 +335,6 @@ export const GetAptBills = createAsyncThunk('appointment/GetAptBills', async (bo
   return result;
 });
 
-export const GetPatientUsedServices = createAsyncThunk('appointment/GetPatientUsedServices', async (id) => {
-  let result = await apiInstance
-    .get(`appointment-service-list/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
 export const AptInfo = createAsyncThunk('appointment/AptInfo', async (body) => {
   let result = await AsyncInstance.post(`appointment-information`, body)
     .then((response) => {
@@ -459,4 +446,16 @@ export const MultiApptStatus = createAsyncThunk('appointment/MultiApptStatus', a
     .post(`multi-appointment-status`, body)
     .then((response) => response)
     .catch((error) => error.response);
+});
+
+export const GetBulkAptsServices = createAsyncThunk('appointment/GetBulkAptsServices', async (body) => {
+  let result = await AsyncInstance.post(`pending-bulk`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
 });

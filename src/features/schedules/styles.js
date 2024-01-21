@@ -147,7 +147,7 @@ export const PatientCardWrapper = styled(Box)(({ status, duration, top, left, wi
   borderRight: `1px solid ${status}`,
   borderBottom: `1px solid ${status}`,
   borderLeft: `5px solid ${status}`,
-  height: `${duration * 2 + 3}px !important`,
+  height: `${duration + 3}px !important`,
   top: `${top}px !important`,
   left: `${left}% !important`,
   width: `${width}% !important`,
@@ -487,7 +487,7 @@ export const CTimeCell = styled(TableCell)(({ theme, isBorder }) => ({
 export const CApptCell = styled(TableCell)(({ theme, isBorder, statusCheck }) => ({
   position: 'relative',
   background: statusCheck ? '#fff' : linerStruc,
-  cursor: statusCheck ? 'pointer' : 'not-allowed',
+  cursor: 'pointer',
   border: 'none !important',
   borderTop: isBorder ? `1px dotted ${theme.palette.gray.light} !important` : 'none !important',
   borderRight: `1px dotted ${theme.palette.gray.light} !important`,

@@ -166,13 +166,8 @@ export const DeleteClassification = createAsyncThunk('businessUnitProfile/Delete
 });
 
 export const UpdateClassification = createAsyncThunk('businessUnitProfile/UpdateClassification', async (body) => {
-  let value = {
-    name: body.name,
-    parent_id: body.parent_id,
-    business_unit_id: body.business_unit_id,
-  };
   let result = await apiInstance
-    .post(`update-classification/${body.id}`, value)
+    .post(`update-classification/${body.id}`, body?.obj)
     .then((response) => {
       return response;
     })

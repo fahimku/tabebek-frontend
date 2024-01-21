@@ -64,9 +64,9 @@ const ServiceOrderTableAction = () => {
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
-      {anchorEl && (
+      {anchorEl && state?.status !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-          {singleServiceOrderObj?.payment_status && (
+          {(state?.status === 'To Deliver' || singleServiceOrderObj?.payment_status) && (
             <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>
           )}
           {(state?.status === 'To Deliver and Bill' || state?.status === 'To Bill') && draft_invoice?.add && (
