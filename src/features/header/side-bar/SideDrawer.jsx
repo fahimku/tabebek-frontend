@@ -207,6 +207,12 @@ export default function MiniDrawer() {
       role: true,
     },
     {
+      name: t('patients'),
+      to: '/patient',
+      icon: clinicalNotesOutline,
+      role: patient?.view,
+    },
+    {
       name: t('appointments'),
       to: '/appointment',
       icon: scheduleOutlined,
@@ -218,36 +224,30 @@ export default function MiniDrawer() {
       icon: accountBalanceOutline,
       role: billings?.view,
     },
-    {
-      name: t('approval'),
-      to: '/approvals',
-      icon: approvalDelegationOutline,
-      role: approvals?.view,
-    },
-    {
-      name: t('patients'),
-      to: '/patient',
-      icon: clinicalNotesOutline,
-      role: patient?.view,
-    },
+    // {
+    //   name: t('approval'),
+    //   to: '/approvals',
+    //   icon: approvalDelegationOutline,
+    //   role: approvals?.view,
+    // },
     {
       name: t('clinical'),
       to: '/clinical',
       icon: stethoscopeOutline,
       role: clinical_module?.view,
     },
-    {
-      name: t('insurance'),
-      to: '/insurance',
-      icon: policyOutline,
-      role: insurance?.view,
-    },
-    {
-      name: t('Gen. Settings'),
-      to: '/tabebek-settings',
-      icon: displaySettingsOutline,
-      role: insurance?.view,
-    },
+    // {
+    //   name: t('insurance'),
+    //   to: '/insurance',
+    //   icon: policyOutline,
+    //   role: insurance?.view,
+    // },
+    // {
+    //   name: t('Gen. Settings'),
+    //   to: '/tabebek-settings',
+    //   icon: displaySettingsOutline,
+    //   role: insurance?.view,
+    // },
     {
       name: t('Accounts'),
       to: '/accounts',

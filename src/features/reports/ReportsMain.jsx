@@ -163,26 +163,26 @@ const ReportsMain = () => {
         // },
       ],
     },
-    {
-      id: 4,
-      name: 'Approvals',
-      isShow: approvals_summary_report?.view && approvals_sale_summary_report?.view,
-      reportImg: <AssessmentIcon />,
-      reports: [
-        {
-          id: 1,
-          name: 'Approvals Summary',
-          to: 'approval-summary',
-          isShow: approvals_summary_report?.view,
-        },
-        {
-          id: 2,
-          name: 'Approvals Sale Summary',
-          to: 'approval-sale-summary',
-          isShow: approvals_sale_summary_report?.view,
-        },
-      ],
-    },
+    // {
+    //   id: 4,
+    //   name: 'Approvals',
+    //   isShow: approvals_summary_report?.view && approvals_sale_summary_report?.view,
+    //   reportImg: <AssessmentIcon />,
+    //   reports: [
+    //     {
+    //       id: 1,
+    //       name: 'Approvals Summary',
+    //       to: 'approval-summary',
+    //       isShow: approvals_summary_report?.view,
+    //     },
+    //     {
+    //       id: 2,
+    //       name: 'Approvals Sale Summary',
+    //       to: 'approval-sale-summary',
+    //       isShow: approvals_sale_summary_report?.view,
+    //     },
+    //   ],
+    // },
     {
       id: 5,
       name: 'Schedules',
@@ -211,68 +211,68 @@ const ReportsMain = () => {
         },
       ],
     },
-    {
-      id: 7,
-      name: 'Insurance',
-      isShow:
-        tawuniya_insurance_summary_report?.view &&
-        bupa_insurance_summary_report?.view &&
-        medgulf_insurance_summary_report?.view &&
-        malath_insurance_summary_report?.view &&
-        tcs_insurance_summary_report?.view &&
-        gig_insurance_summary_report?.view,
-      reportImg: <AssessmentIcon />,
-      reports: [
-        {
-          id: 1,
-          name: 'Tawuniya Insurance Summary',
-          to: 'tawniya-insurance-summary',
-          isShow: tawuniya_insurance_summary_report?.view,
-        },
-        {
-          id: 2,
-          name: 'Bupa Insurance Summary',
-          to: 'bupa-insurance-summary',
-          isShow: bupa_insurance_summary_report?.view,
-        },
-        {
-          id: 3,
-          name: 'Medgulf Insurance Summary',
-          to: 'medgulf-insurance-summary',
-          isShow: medgulf_insurance_summary_report?.view,
-        },
-        {
-          id: 4,
-          name: 'Malath Insurance Summary',
-          to: 'malath-insurance-summary',
-          isShow: malath_insurance_summary_report?.view,
-        },
-        {
-          id: 5,
-          name: 'TCS Insurance Summary',
-          to: 'tcs-insurance-summary',
-          isShow: tcs_insurance_summary_report?.view,
-        },
-        {
-          id: 6,
-          name: 'GIG Insurance Summary',
-          to: 'gig-insurance-summary',
-          isShow: gig_insurance_summary_report?.view,
-        },
-        {
-          id: 7,
-          name: 'Next Care Health Summary',
-          to: 'next-care-health-summary',
-          isShow: gig_insurance_summary_report?.view,
-        },
-        {
-          id: 8,
-          name: 'Al-Rajhi Summary',
-          to: 'alrajhi-summary',
-          isShow: discount_report?.view,
-        },
-      ],
-    },
+    // {
+    //   id: 7,
+    //   name: 'Insurance',
+    //   isShow:
+    //     tawuniya_insurance_summary_report?.view &&
+    //     bupa_insurance_summary_report?.view &&
+    //     medgulf_insurance_summary_report?.view &&
+    //     malath_insurance_summary_report?.view &&
+    //     tcs_insurance_summary_report?.view &&
+    //     gig_insurance_summary_report?.view,
+    //   reportImg: <AssessmentIcon />,
+    //   reports: [
+    //     {
+    //       id: 1,
+    //       name: 'Tawuniya Insurance Summary',
+    //       to: 'tawniya-insurance-summary',
+    //       isShow: tawuniya_insurance_summary_report?.view,
+    //     },
+    //     {
+    //       id: 2,
+    //       name: 'Bupa Insurance Summary',
+    //       to: 'bupa-insurance-summary',
+    //       isShow: bupa_insurance_summary_report?.view,
+    //     },
+    //     {
+    //       id: 3,
+    //       name: 'Medgulf Insurance Summary',
+    //       to: 'medgulf-insurance-summary',
+    //       isShow: medgulf_insurance_summary_report?.view,
+    //     },
+    //     {
+    //       id: 4,
+    //       name: 'Malath Insurance Summary',
+    //       to: 'malath-insurance-summary',
+    //       isShow: malath_insurance_summary_report?.view,
+    //     },
+    //     {
+    //       id: 5,
+    //       name: 'TCS Insurance Summary',
+    //       to: 'tcs-insurance-summary',
+    //       isShow: tcs_insurance_summary_report?.view,
+    //     },
+    //     {
+    //       id: 6,
+    //       name: 'GIG Insurance Summary',
+    //       to: 'gig-insurance-summary',
+    //       isShow: gig_insurance_summary_report?.view,
+    //     },
+    //     {
+    //       id: 7,
+    //       name: 'Next Care Health Summary',
+    //       to: 'next-care-health-summary',
+    //       isShow: gig_insurance_summary_report?.view,
+    //     },
+    //     {
+    //       id: 8,
+    //       name: 'Al-Rajhi Summary',
+    //       to: 'alrajhi-summary',
+    //       isShow: discount_report?.view,
+    //     },
+    //   ],
+    // },
     // {
     //   id: 8,
     //   name: 'users',

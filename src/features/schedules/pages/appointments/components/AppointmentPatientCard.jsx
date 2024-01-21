@@ -5,6 +5,7 @@ import MuiIcon from '../../../../../components/ui/MuiIcon';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
 import {
   handleAppointmentData,
+  handleApptBulkServices,
   handleAptTimeList,
   handleAptUniqueId,
   handleBillPackageService,
@@ -33,6 +34,10 @@ export const checkAptColor = (status) => {
       return '#CD0202';
     case 'No Show':
       return '#483D8B';
+    case 'Completed':
+      return '#32CD32';
+    case 'In Progress':
+      return '#008080';
     // "Walk In"
     default:
       return '#FFC0CB';
@@ -55,7 +60,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
   const { appointment } = roleHasPermissionList;
   const { patient_id, first_name, gender, family_name } = patient_information;
   const patientName = `${first_name === null ? '' : first_name}  ${family_name === null ? '' : family_name}`;
-
+  console.log(patientAppointment);
   const handlePatientCard = () => {
     if (appointment_status === 'Cancelled') toast.warn('Cancelled Appointment not Editable');
     else {
@@ -124,6 +129,12 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
             .unwrap()
             .then(({ data }) => {
               dispatch(
+                handleApptBulkServices({
+                  check: 'list',
+                  newList: data?.data?.bulk_service,
+                })
+              );
+              dispatch(
                 handleBillPackageService({
                   check: 'list',
                   newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
@@ -133,7 +144,6 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
         });
     }
   };
-  console.log(duration);
   return (
     <PatientCardWrapper
       onClick={() => {
@@ -146,7 +156,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
       key={patient_id}
       id={patient_id}
       status={checkAptColor(appointment_status)}
-      duration={duration}
+      duration={(parseFloat(duration) + 1) * 2}
       top={top}
       left={left}
       width={width}

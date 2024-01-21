@@ -72,11 +72,12 @@ const AddUpdatePatient = () => {
         id: null,
       })
     );
-    if (newValue === 5 && isCash === 'Cash') {
-      toast.warn('plase change bill type');
-    } else {
-      setValue(newValue);
-    }
+    setValue(newValue);
+    // if (newValue === 5 && isCash === 'Cash') {
+    //   toast.warn('plase change bill type');
+    // } else {
+    //   setValue(newValue);
+    // }
   };
 
   return (
@@ -98,12 +99,12 @@ const AddUpdatePatient = () => {
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('documents')} {...a11yProps(4)} />
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('packages')} {...a11yProps(5)} />
             {/* <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Treatment Notes')} {...a11yProps(5)} /> */}
-            <Tab
+            {/* <Tab
               disabled={singlePatientView?.id || id ? false : true}
               label={isCash === 'Credit' ? t('credit info') : t('insurance_info')}
               {...a11yProps(6)}
-            />
-            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Appointments')} {...a11yProps(7)} />
+            /> */}
+            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Appointments')} {...a11yProps(6)} />
           </Tabs>
         </Box>
 
@@ -154,15 +155,15 @@ const AddUpdatePatient = () => {
               </Box>
             </TabPanel> */}
             {/* )} */}
-            {isCash !== 'Cash' && patient_insurance_Information?.view && (
+            {/* {isCash !== 'Cash' && patient_insurance_Information?.view && (
               <TabPanel value={value} index={6}>
                 <Box sx={pWrapper}>
                   <PatientInsuranceInfo />
                 </Box>
               </TabPanel>
-            )}
+            )} */}
             {/* {patient_insurance_Information?.view && ( */}
-            <TabPanel value={value} index={7}>
+            <TabPanel value={value} index={6}>
               <Box sx={pWrapper}>
                 <PatientAppointments />
               </Box>

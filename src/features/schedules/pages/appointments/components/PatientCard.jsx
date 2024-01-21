@@ -35,6 +35,10 @@ const checkAptColor = (status) => {
       return '#CD0202';
     case 'No Show':
       return '#483D8B';
+    case 'Completed':
+      return '#32CD32';
+    case 'In Progress':
+      return '#008080';
     // "Walk In"
     default:
       return '#FFC0CB';
@@ -290,6 +294,28 @@ const PatientCard = ({ patientData }) => {
                 onClick={() => handleStatus('Walk In')}
               >
                 Walk in
+              </MenuItem>
+
+              <MenuItem
+                sx={{
+                  fontSize: '14px !important',
+                  width: '6rem',
+                  backgroundColor: patientData?.appointment_status === 'Completed' ? '#32CD32' : '',
+                }}
+                onClick={() => handleStatus('Walk In')}
+              >
+                Completed
+              </MenuItem>
+
+              <MenuItem
+                sx={{
+                  fontSize: '14px !important',
+                  width: '6rem',
+                  backgroundColor: patientData?.appointment_status === 'In Progress' ? '#32CD32' : '',
+                }}
+                onClick={() => handleStatus('Walk In')}
+              >
+                In Progress
               </MenuItem>
             </DropDown>
           )}

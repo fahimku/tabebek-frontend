@@ -1,0 +1,170 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Grid, IconButton } from '@mui/material';
+import AddBoxIcon from '@mui/icons-material/AddBox';
+import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import MuiTextField from '../../../../../../../../components/form/MuiTextField';
+import { GetBulkAptsServices } from '../../../../config/AppointmentApi';
+import {
+  handleApptBulkServices,
+  handleBillPackageService,
+  handleConsentApiCall,
+} from '../../../../config/AppointmentSlice';
+import DataTable from 'react-data-table-component';
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import MuiSideModal from 'src/components/ui/MuiSideModal';
+
+const BulkServicesModal = ({ open, close }) => {
+  const dispatch = useDispatch();
+  const fetchRef = useRef(false);
+  const { control, setValue, watch } = useForm({
+    defaultValues: {
+      search: '',
+    },
+  });
+  const { bulkAptsServicesList, appointmentData } = useSelector((state) => state.AppointmentSlice);
+
+  const [list, setList] = useState([]);
+
+  const body = {
+    start_point: 0,
+    limit: 10,
+    patient_id: appointmentData?.patient_id?.id || '',
+    approval_number: '',
+    invoice_number: '',
+    start_date: '',
+    end_date: '',
+    receipt_number: '',
+    service_order_number: '',
+  };
+
+  const fetchList = () => {
+    dispatch(GetBulkAptsServices(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setList(data?.data);
+          setValue('search', '');
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    fetchList();
+  }, []);
+
+  const handleAdd = (item) => {
+    dispatch(
+      handleApptBulkServices({
+        check: 'addBulkService',
+        item,
+      })
+    );
+  };
+
+  const tableColums = [
+    {
+      name: 'Code',
+      sortable: false,
+      selector: (row) => row?.service_information?.code || '',
+    },
+    {
+      name: 'Description',
+      sortable: false,
+      selector: (row) => row?.service_information?.english_description || '',
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      selector: (row) => row?.service_information?.quantity || 0,
+    },
+    // {
+    //   name: 'Consumed Qty',
+    //   sortable: false,
+    //   selector: (row) => row?.service_information?.quantity || 0,
+    // },
+    // {
+    //   name: 'available Qty',
+    //   sortable: false,
+    //   selector: (row) => row?.service_information?.quantity || 0,
+    // },
+    {
+      name: 'Action',
+      cell: (row, index) => (
+        <IconButton onClick={() => handleAdd(row)}>
+          <AddBoxIcon />
+        </IconButton>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const handleSearch = useCallback(
+    (newValue) => {
+      var filterList = bulkAptsServicesList
+        ?.filter((item) => {
+          if (newValue === '') {
+            return item;
+          } else if (
+            item?.service_information?.code?.toString()?.toLowerCase().includes(newValue?.toString()?.toLowerCase())
+          ) {
+            return item;
+          } else if (
+            item?.service_information?.english_description
+              ?.toString()
+              ?.toLowerCase()
+              .includes(newValue?.toString()?.toLowerCase())
+          ) {
+            return item;
+          }
+        })
+        .map((i) => i);
+      setList(filterList);
+    },
+    [list]
+  );
+
+  const filters = (
+    <Grid container spacing={2} marginTop component="form" noValidate>
+      <Grid item xs={12}>
+        <MuiTextField
+          name="search"
+          label={t('Search')}
+          changehandler={(newValue) => handleSearch(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+    </Grid>
+  );
+
+  return (
+    <>
+      <MuiSideModal open={open} close={close} title="services & packages">
+        <DataTable
+          title=""
+          columns={tableColums}
+          data={list}
+          pagination
+          paginationComponent={CustomTablePagination}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </MuiSideModal>
+    </>
+  );
+};
+
+export default BulkServicesModal;

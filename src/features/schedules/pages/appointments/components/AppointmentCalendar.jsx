@@ -22,7 +22,6 @@ import ApptSkeleton from '../skeletons/ApptSkeleton';
 import AppointmentClassCard from './AppointmentClassCard';
 // import HolidayCard from './utils/blocks/HolidayCard';
 
-
 const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
   const dispatch = useDispatch();
   const {
@@ -196,28 +195,49 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
 
                     {item?.docArr?.map((docItem) => {
                       return (
-                        <Tooltip
-                          title={docItem?.findOne?.reason || docItem?.findTwo?.reason}
-                          arrow
-                          TransitionComponent={Fade}
-                          TransitionProps={{ timeout: 600 }}
-                          followCursor
-                        >
-                          <CApptCell
-                            key={`${docItem?.id}_${item?.time}`}
-                            id={`${docItem?.id}_${item?.time}`}
-                            isBorder={isBorder}
-                            statusCheck={docItem?.statusCheck}
-                            onClick={() => handleCreateAppt(`${docItem?.id}_${item?.time}`, docItem, item)}
-                          >
-                            {docItem?.aptArr?.map((aptItem, aptIndex) =>
-                              renderPatientCard(item, docItem, aptItem, aptIndex)
-                            )}
-                            {docItem?.classArr?.map((aptItem, aptIndex) =>
-                              renderClassCard(item, docItem, aptItem, aptIndex)
-                            )}
-                          </CApptCell>
-                        </Tooltip>
+                        <>
+                          {docItem?.findOne?.reason || docItem?.findTwo?.reason ? (
+                            <Tooltip
+                              title={docItem?.findOne?.reason || docItem?.findTwo?.reason}
+                              arrow
+                              TransitionComponent={Fade}
+                              TransitionProps={{ timeout: 600 }}
+                              followCursor
+                            >
+                              <CApptCell
+                                key={`${docItem?.staff_id?.id}_${item?.time}`}
+                                id={`${docItem?.staff_id?.id}_${item?.time}`}
+                                isBorder={isBorder}
+                                statusCheck={docItem?.statusCheck}
+                                onClick={() =>
+                                  handleCreateAppt(`${docItem?.staff_id?.id}_${item?.time}`, docItem, item)
+                                }
+                              >
+                                {docItem?.aptArr?.map((aptItem, aptIndex) =>
+                                  renderPatientCard(item, docItem, aptItem, aptIndex)
+                                )}
+                                {docItem?.classArr?.map((aptItem, aptIndex) =>
+                                  renderClassCard(item, docItem, aptItem, aptIndex)
+                                )}
+                              </CApptCell>
+                            </Tooltip>
+                          ) : (
+                            <CApptCell
+                              key={`${docItem?.staff_id?.id}_${item?.time}`}
+                              id={`${docItem?.staff_id?.id}_${item?.time}`}
+                              isBorder={isBorder}
+                              statusCheck={docItem?.statusCheck}
+                              onClick={() => handleCreateAppt(`${docItem?.staff_id?.id}_${item?.time}`, docItem, item)}
+                            >
+                              {docItem?.aptArr?.map((aptItem, aptIndex) =>
+                                renderPatientCard(item, docItem, aptItem, aptIndex)
+                              )}
+                              {docItem?.classArr?.map((aptItem, aptIndex) =>
+                                renderClassCard(item, docItem, aptItem, aptIndex)
+                              )}
+                            </CApptCell>
+                          )}
+                        </>
                       );
                     })}
                   </TableRow>
@@ -231,7 +251,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
   );
 };
 
-export default React.memo(AppointmentCalendar);
+export default AppointmentCalendar;
 
 const currentTimeStyle = {
   borderBottom: '2px solid red',

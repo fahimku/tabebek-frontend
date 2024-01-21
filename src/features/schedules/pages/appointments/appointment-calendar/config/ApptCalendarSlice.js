@@ -26,7 +26,6 @@ const ApptCalendarSlice = createSlice({
     paidByCreditCompanyList: [],
     aptInvoicesList: [],
     aptBillsList: [],
-    patientUsedServicesList: [],
     slotObj: {},
     aptList: [],
     dataSet: [],

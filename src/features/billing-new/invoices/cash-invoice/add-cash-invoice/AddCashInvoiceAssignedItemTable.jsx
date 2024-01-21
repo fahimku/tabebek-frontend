@@ -219,7 +219,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : '-' || 0),
+      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
     },
     {
       name: 'Qty',
@@ -289,7 +289,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
           }}
         >
           <MuiTextField
-            inputValue={Math.round(row?.discount)}
+            inputValue={Math.round(row?.discount) || '0'}
             type="number"
             disabled={viewOnly}
             changehandler={(newValue) => handleDiscount(newValue, row, index)}
@@ -298,7 +298,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
       ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount >= 0,
+          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
           style: {
             padding: '0',
           },

@@ -1,6 +1,6 @@
 import { Grid, IconButton, MenuItem, TableCell, TableRow } from '@mui/material';
 import { t } from 'i18next';
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDatePicker from '../../../../../../components/form/MuiDatePicker';
@@ -13,6 +13,10 @@ import { getDateFormate, getToday } from '../../../../../../constants/helper';
 import { GetAptBills } from '../../config/AppointmentApi';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from '../../../../../../components/ui/DropDown';
+import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
+import { PrintReceipt } from 'src/features/billing/config/BillingApi';
 
 const BillsList = () => {
   const dispatch = useDispatch();
@@ -28,6 +32,7 @@ const BillsList = () => {
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [menu1, setMenu1] = useState(null);
+  const [printAbleInvoice, setPrintAbleInvoice] = useState({});
 
   const body = {
     patient_id: appointmentData?.patient_id?.id,
@@ -67,6 +72,16 @@ const BillsList = () => {
     }
   };
 
+  const handleOpenPreview = useCallback((item) => {
+    dispatch(PrintReceipt(item?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+        }
+      });
+  }, []);
+
   return (
     <>
       <Grid
@@ -80,7 +95,7 @@ const BillsList = () => {
         <Grid item xs={12} md={3}>
           <MuiTextField
             name="search"
-            label={t('search')}
+            label={t('Search')}
             control={control}
             rules={{
               required: false,
@@ -120,16 +135,18 @@ const BillsList = () => {
               <MuiTable headlist={invoiceTitles}>
                 {aptBillsList?.data?.map((item, index) => (
                   <TableRow key={item?.id}>
-                    <TableCell>{index + 1}</TableCell>
-                    <TableCell>{item?.receipt_number}</TableCell>
-                    <TableCell>{item?.invoice_number}</TableCell>
-                    <TableCell>{item?.receipt_created_date}</TableCell>
-                    <TableCell>{item?.advance_use}</TableCell>
+                    <TableCell>{`REC - ${item?.receipt_number}`}</TableCell>
+                    <TableCell>{item?.create_date}</TableCell>
+                    <TableCell>{item?.advance_amount}</TableCell>
+                    <TableCell>{item?.unallocated_amount}</TableCell>
                     <TableCell>{item?.receipt_amount}</TableCell>
                     <TableCell align="center">
-                      <IconButton onClick={(event) => setMenu1(event.currentTarget)}>
+                      <InvoiceToolbar handleOpen={() => handleOpenPreview(item)}>
+                        <ReceiptPrint invoice={printAbleInvoice} />
+                      </InvoiceToolbar>
+                      {/* <IconButton onClick={(event) => setMenu1(event.currentTarget)}>
                         <MoreVertIcon />
-                      </IconButton>
+                      </IconButton> */}
                     </TableCell>
                   </TableRow>
                 ))}
@@ -159,4 +176,4 @@ const BillsList = () => {
 
 export default BillsList;
 
-const invoiceTitles = ['SR. No.', 'Receipt No.', 'Invoice No.', 'date', 'Advance Used', 'Receipt amt', 'action'];
+const invoiceTitles = ['No.', 'date', 'Advance Used', 'UnAllocated', 'Receipt amt', 'action'];

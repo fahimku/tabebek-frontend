@@ -218,6 +218,10 @@ const ApptListView = () => {
     setRowsPerPage(newPerPage);
   }, []);
 
+  const clearFilters = () => {
+    reset();
+  };
+
   return (
     <>
       <Box sx={{ width: '100%', display: 'flex', justifyContent: 'flex-end', mb: isShowFilter ? 0 : 2 }}>
@@ -246,7 +250,7 @@ const ApptListView = () => {
                 color: (t) => t.palette.common.white,
               },
             }}
-            // onClick={() => formik.resetForm()}
+            onClick={() => clearFilters()}
           >
             <FilterAltOffIcon />
           </IconButton>

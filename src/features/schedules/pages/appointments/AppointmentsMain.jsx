@@ -51,48 +51,52 @@ const AppointmentsMain = () => {
     dispatch(AptSpecialities(getDateFormate(getToday())))
       .unwrap()
       .then(({ data }) => {
-        const spList = data?.data;
-        dispatch(
-          GetAptPractitioners({
-            sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
-            appointment_date: getDateFormate(getToday()),
-          })
-        )
-          .unwrap()
-          .then(({ data }) => {
-            const doctList = data?.data;
-            const filterObj = {
-              date: getDateFormate(getToday()),
-              day_count: aptFilters?.day_count,
-              speciality_id: spList[0]?.id || '',
+        if (data?.success) {
+          const spList = data?.data;
+          dispatch(
+            GetAptPractitioners({
               sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
-              staff_id: [],
-            };
-            dispatch(AptInfo(filterObj))
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.success) {
-                  dispatch(
-                    handleAptData({
-                      check: '1',
-                    })
-                  );
+              appointment_date: getDateFormate(getToday()),
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                const doctList = data?.data;
+                const filterObj = {
+                  date: getDateFormate(getToday()),
+                  day_count: aptFilters?.day_count,
+                  speciality_id: spList[0]?.id || '',
+                  sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                  staff_id: [],
+                };
+                dispatch(AptInfo(filterObj))
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data?.success) {
+                      dispatch(
+                        handleAptData({
+                          check: '1',
+                        })
+                      );
+                    }
+                  });
+                dispatch(
+                  handleAptFilters({
+                    check: 'calDate',
+                    newValue: getToday(),
+                  })
+                );
+                if (state?.isApptFromPatient) {
+                  handleCreateAppointment(filterObj);
                 }
-              });
-            dispatch(
-              handleAptFilters({
-                check: 'calDate',
-                newValue: getToday(),
-              })
-            );
-            if (state?.isApptFromPatient) {
-              handleCreateAppointment(filterObj);
-            }
-            if (state?.isApptFromPatientEdit) {
-              handleEditAppointment(doctList);
-            }
-            setLoading(false);
-          });
+                if (state?.isApptFromPatientEdit) {
+                  handleEditAppointment(doctList);
+                }
+                setLoading(false);
+              }
+            });
+        }
       });
   };
 

@@ -171,12 +171,12 @@ const styles = StyleSheet.create({
 export default function ReceiptPrint({ invoice }) {
   // console.log(invoice);
 
-  const simpleReceiptTable = (
+  const simpleReceiptTable = invoice?.receipt_invoice?.length > 0 && (
     <View style={styles.table}>
       <View style={styles.tableHeader}>
         <View style={styles.tableRow}>
           <View style={[styles.tableCell_3, styles.tableBorder]}>
-            <Text style={styles.subtitle2}>Invoice No.</Text>
+            <Text style={styles.subtitle2}>No.</Text>
             <Text style={styles.titleArabic1}>رقم الفاتورة</Text>
           </View>
           <View style={[styles.tableCell_5, styles.tableBorder]}>
@@ -203,7 +203,7 @@ export default function ReceiptPrint({ invoice }) {
           return (
             <View style={styles.tableRow} key={item.id}>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{item?.invoice_information?.invoice_number}</Text>
+                <Text style={styles.titleArabic1}>{`INV - ${item?.invoice_information?.invoice_number}`}</Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{item?.invoice_information?.name}</Text>
@@ -226,7 +226,7 @@ export default function ReceiptPrint({ invoice }) {
     </View>
   );
 
-  const advanceReceiptTable = (
+  const advanceReceiptTable = invoice?.advance_service?.length > 0 && (
     <View style={styles.table}>
       <View style={styles.tableHeader}>
         <View style={styles.tableRow}>
@@ -269,6 +269,59 @@ export default function ReceiptPrint({ invoice }) {
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{fNumber(ServicePackageNet)}</Text>
+              </View>
+            </View>
+          );
+        })}
+      </View>
+    </View>
+  );
+
+  const serviceOrderReceiptTable = invoice?.service_order?.length > 0 && (
+    <View style={styles.table}>
+      <View style={styles.tableHeader}>
+        <View style={styles.tableRow}>
+          <View style={[styles.tableCell_3, styles.tableBorder]}>
+            <Text style={styles.subtitle2}>No.</Text>
+            <Text style={styles.titleArabic1}>رقم الفاتورة</Text>
+          </View>
+          <View style={[styles.tableCell_5, styles.tableBorder]}>
+            <Text style={styles.subtitle2}>Business Unit</Text>
+            <Text style={styles.titleArabic1}> فرع</Text>
+          </View>
+          <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.subtitle2}>Grand Total (Amt)</Text>
+            <Text style={styles.titleArabic1}> صافي المبلغ </Text>
+          </View>
+          <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.subtitle2}>Outstanding (Amt)</Text>
+            <Text style={styles.titleArabic1}> متبقي </Text>
+          </View>
+          <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.subtitle2}>Allocated (Amt)</Text>
+            <Text style={styles.titleArabic1}> المجموع</Text>
+          </View>
+        </View>
+      </View>
+
+      <View style={styles.tableBody}>
+        {invoice?.service_order?.map((item) => {
+          return (
+            <View style={styles.tableRow} key={item.id}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{`Order - ${item?.service_order_information?.order_number}`}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{item?.service_order_information?.name}</Text>
+              </View>
+              <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(item?.service_order_information?.grand_total)}</Text>
+              </View>
+              <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(item?.service_order_information?.pending_total)}</Text>
+              </View>
+              <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{fNumber(item?.paid_amount)}</Text>
               </View>
             </View>
           );
@@ -366,6 +419,7 @@ export default function ReceiptPrint({ invoice }) {
         </View>
 
         {invoice?.create_advance_receipt ? advanceReceiptTable : simpleReceiptTable}
+        {serviceOrderReceiptTable}
 
         <View style={[styles.tableRow1, styles.noBorder]}>
           <View style={styles.tableCell_1}></View>

@@ -83,7 +83,7 @@ const PatientProfile = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { patient_basic_Information } = roleHasPermissionList;
   var hijriInput = document.getElementById('calender');
-  if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth || '';
+  // if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth || '';
 
   // const [logoShow, setLogoShow] = useState(null);
   // const [logoObj, setLogoObj] = useState(null);
@@ -116,7 +116,8 @@ const PatientProfile = () => {
             setValue('date_of_birth', data?.date_of_birth);
             setValue('age', data?.age);
             // setValue('hijri_date_of_birth', data?.hijri_date_of_birth);
-            if (hijriInput) hijriInput.value = data?.hijri_date_of_birth;
+            var hijriInput1 = document.getElementById('calender');
+            if (hijriInput1) hijriInput1.value = data?.hijri_date_of_birth;
             setValue('bill_type', data?.bill_type);
             setValue('phone', data?.phone);
             setValue('religion', data?.religion);
@@ -188,29 +189,30 @@ const PatientProfile = () => {
   };
 
   const handleIqamaId = (newValue) => {
+    const strValue = newValue.toString();
     if (watch('id_type') === 'Id') {
-      if (newValue?.charAt(0) <= '1' || newValue?.charAt(0) === '') {
-        setValue('iqama_id_no', newValue);
+      if (strValue?.charAt(0) <= '1' || strValue?.charAt(0) === '') {
+        setValue('iqama_id_no', strValue);
       } else {
         toast.warn('id must start with 1.');
       }
     } else if (watch('id_type') === 'Iqama') {
-      if (newValue?.charAt(0) === '2' || newValue?.charAt(0) === '') {
-        setValue('iqama_id_no', newValue);
+      if (strValue?.charAt(0) === '2' || strValue?.charAt(0) === '') {
+        setValue('iqama_id_no', strValue);
       } else {
         toast.warn('iqama number must start with 2.');
       }
     } else {
-      setValue('iqama_id_no', newValue);
+      setValue('iqama_id_no', strValue);
     }
   };
 
   const handleBillType = (newValue) => {
     dispatch(handlePatienType(newValue));
-    if (newValue !== 'Cash') {
-      setType(newValue);
-      setShow(true);
-    }
+    // if (newValue !== 'Cash') {
+    //   setType(newValue);
+    //   setShow(true);
+    // }
   };
 
   const handlePatientTitle = (newValue) => {
@@ -939,7 +941,8 @@ const marriedList = ['Married', 'Unmarried'];
 
 const religionList = ['Muslim', 'non-Muslim'];
 
-const billTypeList = ['Cash', 'Insurance', 'Credit'];
+const billTypeList = ['Cash', 'Credit'];
+// , 'Insurance'
 
 const bloodGroupList = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
 

@@ -5,13 +5,15 @@ import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
 import BillingCheifComplaints from './blocks/BillingCheifComplaints';
 import BillingDiagnosisCode from './blocks/BillingDiagnosisCode';
 import BillingServicesPackagesModal from './blocks/billing-services-packages-modal/BillingServicesPackagesModal';
-import { ApptAssignedServices, GetPatientUsedServices } from '../../config/AppointmentApi';
+import { ApptAssignedServices } from '../../config/AppointmentApi';
 import { toast } from 'react-toastify';
 import AddIcon from '@mui/icons-material/Add';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import ApptBillingNewServicesPackages from './appt-billing/ApptBillingNewServicesPackages';
 import ApptBillingUsedServicesPackages from './appt-billing/ApptBillingUsedServicesPackages';
+import BulkServicesModal from './blocks/bulk-services-modal';
+import ApptBillingBulkServices from './appt-billing/ApptBillingBulkServices';
 
 const SaveBilling = () => {
   const dispatch = useDispatch();
@@ -21,7 +23,6 @@ const SaveBilling = () => {
     // aptUniqueId,
     cheifComplaintList,
     icdCodeList,
-    patientUsedServicesList,
     singleAppointment,
   } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -30,6 +31,7 @@ const SaveBilling = () => {
   // console.log(singlePackageServicesList);
   const [value, setValue] = useState(0);
   const [show, setShow] = useState(false);
+  const [show1, setShow1] = useState(false);
   const [loading, setLoading] = useState(false);
 
   // useEffect(() => {
@@ -85,10 +87,11 @@ const SaveBilling = () => {
     }
   };
 
+  const handleAddBulkSBtn = () => {
+    setShow1(true);
+  };
+
   const handleChange = (_, newValue) => {
-    if (newValue === 1) {
-      dispatch(GetPatientUsedServices(singleAppointment?.id));
-    }
     setValue(newValue);
   };
 
@@ -116,6 +119,16 @@ const SaveBilling = () => {
           )}
         </Grid>
         <Grid item xs={12} md={8.7} display="flex" justifyContent="flex-end" alignItems="end">
+          <MuiSubmitBtn
+            text="My Packages"
+            variant="contained"
+            type="button"
+            width="9rem"
+            height="2.3rem"
+            // textSize="16px"
+            startIcon={<AddIcon />}
+            onClick={() => handleAddBulkSBtn()}
+          />
           {appointment_services?.view && appointment_services?.add && (
             <MuiSubmitBtn
               text="Add Item"
@@ -133,6 +146,7 @@ const SaveBilling = () => {
           {appointment_services?.view && (
             <>
               <TabPanel value={value} index={0}>
+                <ApptBillingBulkServices />
                 <ApptBillingNewServicesPackages billType={appointmentData?.patient_type} />
               </TabPanel>
               <TabPanel value={value} index={1}>
@@ -142,6 +156,7 @@ const SaveBilling = () => {
           )}
         </Grid>
       </Grid>
+      {show1 && <BulkServicesModal open={show1} close={() => setShow1(false)} pType={appointmentData?.patient_type} />}
       {show && (
         <BillingServicesPackagesModal
           open={show}
@@ -155,167 +170,3 @@ const SaveBilling = () => {
 };
 
 export default SaveBilling;
-
-// sx={{
-//   color:
-//     item?.approval_status !== undefined
-//       ? item?.approval_status === "In-Process"
-//         ? "blue"
-//         : item?.approval_status === "Reviewed"
-//         ? "yellow"
-//         : item?.approval_status === "Rejected"
-//         ? "red"
-//         : "green"
-//       : "",
-// }}
-
-{
-  /* {loading ? (
-            <Skeleton variant="rectangular" height={200} />
-          ) : show1 === 'active' && appointment_services?.view ? (
-            singlePackageServicesList?.length !== 0 ? (
-              <MuiTable headlist={serviceTitles}>
-                {singlePackageServicesList?.map((item, index) => {
-                  var isDisable =
-                    item?.type === 'Package' ||
-                    (appointmentData?.patient_type === 'Insurance' && item?.approval_status === 'Completed');
-                  return (
-                    <TableRow key={item?.id}>
-                      <TableCell>{item?.code}</TableCell>
-                      <TableCell>
-                        {item?.type !== 'Consultation' ? (
-                          <TableTextField
-                            value={Math.round(item?.quantity)}
-                            size="small"
-                            type="number"
-                            disabled={isDisable}
-                            isdisable={isDisable}
-                            // && item?.package_id
-                            onChange={(e) => handleQty(e, item, index)}
-                          />
-                        ) : (
-                          item?.quantity
-                        )}
-                      </TableCell>
-                      <TableCell>{item?.english_description}</TableCell>
-                      <TableCell>{item?.quantity * item?.price}</TableCell>
-                      <TableCell>
-                        {appointmentData?.patient_type === 'Insurance' && (item?.approval_status || 'Pending')}
-                      </TableCell>
-                      <TableCell align="center">
-                        <IconButton
-                          onClick={() => {
-                            setActionId(item);
-                            setOpenDelete(true);
-                          }}
-                        >
-                          <DeleteIcon />
-                        </IconButton>
-                      </TableCell>
-                    </TableRow>
-                  );
-                })}
-              </MuiTable>
-            ) : (
-              <NoData value={t('new services')} />
-            )
-          ) : patientUsedServicesList?.length !== 0 ? (
-            <>
-              <MuiTable headlist={usedTitles}>
-                {patientUsedServicesList?.map((item, index) => (
-                  <TableRow key={item?.id}>
-                    <TableCell>
-                      {item?.invoice_number
-                        ? item?.invoice_number
-                        : item?.performa_number
-                        ? item?.performa_number
-                        : item?.draft_number}
-                    </TableCell>
-                    <TableCell>{item?.code}</TableCell>
-                    <TableCell>{item?.quantity}</TableCell>
-                    <TableCell>{item?.service_description_english}</TableCell>
-                    <TableCell>{item?.net_amount}</TableCell>
-                    <TableCell>{item?.invoice_status}</TableCell>
-                  
-                  </TableRow>
-                ))}
-              </MuiTable>
-            </>
-          ) : (
-            <NoData value={t('used services')} />
-          )} */
-}
-// {singlePackageServicesList?.length !== 0 ? (
-//   <MuiTable headlist={serviceTitles}>
-//     {singlePackageServicesList?.map((item, index) => {
-//       var isDisable =
-//         item?.type === 'Package' ||
-//         (appointmentData?.patient_type === 'Insurance' && item?.approval_status === 'Completed');
-//       return (
-//         <TableRow hover key={item?.id}>
-//           <TableCell>{item?.code}</TableCell>
-//           <TableCell>
-//             {item?.type !== 'Consultation' ? (
-//               <TableTextField
-//                 value={Math.round(item?.quantity)}
-//                 size="small"
-//                 type="number"
-//                 disabled={isDisable}
-//                 isdisable={isDisable}
-//                 // && item?.package_id
-//                 onChange={(e) => handleQty(e, item, index)}
-//               />
-//             ) : (
-//               item?.quantity
-//             )}
-//           </TableCell>
-//           <TableCell>{item?.english_description}</TableCell>
-//           <TableCell>{item?.quantity * item?.price}</TableCell>
-//           <TableCell>
-//             {appointmentData?.patient_type === 'Insurance' && (item?.approval_status || 'Pending')}
-//           </TableCell>
-//           <TableCell align="center">
-//             <IconButton
-//               onClick={() => {
-//                 setActionId(item);
-//                 setOpenDelete(true);
-//               }}
-//             >
-//               <DeleteIcon />
-//             </IconButton>
-//           </TableCell>
-//         </TableRow>
-//       );
-//     })}
-//   </MuiTable>
-// ) : (
-//   <NoData value={t('new services')} />
-// )}
-// {patientUsedServicesList?.length !== 0 ? (
-//   <>
-//     <MuiTable headlist={usedTitles}>
-//       {patientUsedServicesList?.map((item, index) => (
-//         <TableRow hover key={item?.id}>
-//           <TableCell>
-//             {item?.invoice_number
-//               ? item?.invoice_number
-//               : item?.performa_number
-//               ? item?.performa_number
-//               : item?.draft_number}
-//           </TableCell>
-//           <TableCell>{item?.code}</TableCell>
-//           <TableCell>{item?.quantity}</TableCell>
-//           <TableCell>{item?.service_description_english}</TableCell>
-//           <TableCell>{item?.net_amount}</TableCell>
-//           <TableCell>{item?.invoice_status}</TableCell>
-//           <TableCell>
-//           {appointmentData?.patient_type === 'Insurance' &&
-//             (item?.checkbox_status ? item?.approval_status : item?.approval)}
-//         </TableCell>
-//         </TableRow>
-//       ))}
-//     </MuiTable>
-//   </>
-// ) : (
-//   <NoData value={t('used services')} />
-// )}

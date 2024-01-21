@@ -21,7 +21,7 @@ const ReportListingCard = ({ carditem }) => {
           }}
         >
           <IconButton>
-            <SummarizeIcon />
+            <SummarizeIcon color="secondary" />
           </IconButton>
           <span> {carditem?.name}</span>
         </Typography>

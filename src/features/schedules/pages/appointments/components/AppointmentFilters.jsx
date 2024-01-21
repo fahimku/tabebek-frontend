@@ -201,34 +201,38 @@ const AppointmentFilters = ({ getLoading }) => {
         newValue,
       })
     );
-    aptSpecialitiesList?.map((item) => {
-      if (item?.id === newValue) {
-        dispatch(
-          GetAptPractitioners({
-            sub_speciality_id: item?.sub_specialities[0]?.id,
-            appointment_date: getDateFormate(aptFilters?.date) || getToday(),
-          })
-        );
-        dispatch(
-          AptInfo({
-            date: getDateFormate(aptFilters?.date) || getToday(),
-            day_count: aptFilters?.day_count,
-            speciality_id: newValue,
-            sub_speciality_id: item?.sub_specialities[0]?.id,
-            staff_id: [],
-          })
-        ).then(() => {
+    const findObj = aptSpecialitiesList?.find((i) => i?.id === newValue);
+    dispatch(
+      GetAptPractitioners({
+        sub_speciality_id: findObj?.sub_specialities[0]?.id,
+        appointment_date: getDateFormate(aptFilters?.date) || getToday(),
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
           dispatch(
-            handleAptData({
-              check: '1',
+            AptInfo({
+              date: getDateFormate(aptFilters?.date) || getToday(),
+              day_count: aptFilters?.day_count,
+              speciality_id: newValue,
+              sub_speciality_id: findObj?.sub_specialities[0]?.id,
+              staff_id: [],
             })
-          );
-
-          getLoading(false);
-        });
-      }
-      return null;
-    });
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(
+                  handleAptData({
+                    check: '1',
+                  })
+                );
+                getLoading(false);
+              }
+            });
+        }
+      });
   };
 
   const handleSubSpeciality = (newValue) => {
@@ -251,24 +255,31 @@ const AppointmentFilters = ({ getLoading }) => {
         sub_speciality_id: newValue,
         appointment_date: getDateFormate(aptFilters?.date) || getToday(),
       })
-    );
-    dispatch(
-      AptInfo({
-        date: getDateFormate(aptFilters?.date) || getToday(),
-        day_count: aptFilters?.day_count,
-        speciality_id: aptFilters?.speciality_id,
-        sub_speciality_id: newValue,
-        staff_id: aptFilters?.staff_id,
-      })
-    ).then(() => {
-      dispatch(
-        handleAptData({
-          check: '1',
-        })
-      );
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(
+            AptInfo({
+              date: getDateFormate(aptFilters?.date) || getToday(),
+              day_count: aptFilters?.day_count,
+              speciality_id: aptFilters?.speciality_id,
+              sub_speciality_id: newValue,
+              staff_id: aptFilters?.staff_id,
+            })
+          ).then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handleAptData({
+                  check: '1',
+                })
+              );
 
-      getLoading(false);
-    });
+              getLoading(false);
+            }
+          });
+        }
+      });
   };
 
   const handleDoctor = (e, newValue) => {

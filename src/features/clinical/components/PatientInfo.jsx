@@ -13,6 +13,7 @@ import { getDateFormate } from 'src/constants/helper';
 const PatientInfo = () => {
   const [isCollapse, setIsCollapse] = useState(false);
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  console.log(SingleAptClinicObj)
 
   return (
     <>
@@ -22,8 +23,11 @@ const PatientInfo = () => {
             <Grid item xs={12} sm={4} md={2}>
               <CollapseStyle>
                 <Typography className="title">{t('Name')}:</Typography>
-                <Typography className="content">
-                  {SingleAptClinicObj?.date_of_birth | SingleAptClinicObj?.name || '-'}
+                <Typography className="content" sx={{
+                  width:"100%"
+                }}>
+                  {/* SingleAptClinicObj?.date_of_birth |  */}
+                  {SingleAptClinicObj?.name || '-'}
                 </Typography>
               </CollapseStyle>
             </Grid>

@@ -21,6 +21,7 @@ import {
 import { toast } from 'react-toastify';
 import i18n from 'src/i18n/i18n';
 import ConfirmDialog from './ConfirmDialog';
+import { fNumber } from 'src/utils/formatNumber';
 
 const AssignedServices = () => {
   const dispatch = useDispatch();
@@ -155,32 +156,38 @@ const AssignedServices = () => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '',
+      width: '10%',
+      selector: (row) => row?.code || '-',
     },
     {
       name: 'Nphies Code',
       sortable: false,
-      selector: (row) => row?.nphies_code || '',
+      width: '10%',
+      selector: (row) => row?.nphies_code || '-',
     },
     {
-      name: 'Description',
+      name: 'Desc.',
       sortable: false,
+      width: '30%',
       selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '',
     },
     {
       name: 'Price',
       sortable: false,
-      selector: (row) => row?.price || 0,
+      width: '10%',
+      selector: (row) => fNumber(row?.price) || 0,
     },
     {
-      name: 'Discount Amount',
+      name: 'Disc. Amt.',
       sortable: false,
-      selector: (row) => row?.discount_amount || 0,
+      width: '10%',
+      selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
-      name: 'Net Amount',
+      name: 'Net Amt,',
       sortable: false,
-      selector: (row) => row?.net_amount || 0,
+      width: '10%',
+      selector: (row) => fNumber(row?.net_amount) || 0,
     },
     {
       name: 'Action',
@@ -189,6 +196,7 @@ const AssignedServices = () => {
           <AddBoxIcon />
         </IconButton>
       ),
+      width: '10%',
       allowOverflow: true,
       button: true,
     },

@@ -23,9 +23,10 @@ import DropDown from 'src/components/ui/DropDown';
 import { AppointmentStatus } from '../schedules/pages/appointments/config/AppointmentApi';
 import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
+import { boxWrapper } from 'src/services/shared/sharedStyle';
 // import ClinicalListingTable from './clinical-listing-table';
 
-const checkAptColor = (status) => {
+export const checkAptColor = (status) => {
   switch (status) {
     case 'Scheduled':
       return '#17a2b8';
@@ -35,6 +36,8 @@ const checkAptColor = (status) => {
       return '#CD0202';
     case 'Completed':
       return '#12ac3e';
+    case 'In Progress':
+      return '#008080';
     case 'No Show':
       return '#483D8B';
     default:
@@ -52,12 +55,20 @@ export const statusArr = [
     bgColor: '#BC8F8F',
   },
   {
-    title: 'Cancelled',
-    bgColor: '#CD0202',
+    title: 'In Progress',
+    bgColor: '#008080',
+  },
+  {
+    title: 'Arrived',
+    bgColor: '#008080',
   },
   {
     title: 'Completed',
     bgColor: '#12ac3e',
+  },
+  {
+    title: 'Cancelled',
+    bgColor: '#CD0202',
   },
   {
     title: 'No Show',
@@ -158,25 +169,25 @@ const ClinicalMain = () => {
 
   const dashboardList = [
     {
-      name: 'new Patient',
+      name: 'Patients',
       number: aptClinicList?.new_patient || 0,
       bgcolor: '#FFF1F1',
       image: dPatient,
     },
     {
-      name: 'nurse seen',
+      name: 'Arrived',
       number: aptClinicList?.nurse_seen || 0,
       bgcolor: '#EBFFEB',
       image: dNurse,
     },
     {
-      name: 'doctor seen',
+      name: 'In Progress',
       number: aptClinicList?.doctor_seen || 0,
       bgcolor: '#F5F5F4',
       image: dDoctor,
     },
     {
-      name: 'visit complete',
+      name: 'Completed',
       number: aptClinicList?.visit_complete || 0,
       bgcolor: '#F9FFDF',
       image: dCompleteinvoice,
@@ -200,138 +211,144 @@ const ClinicalMain = () => {
 
   return (
     <>
-      <Grid container spacing={2} marginTop>
-        {dashboardList?.map((item) => (
-          <Grid item xs={12} md={3}>
-            <DoctorPatientCard bgcolor={item?.bgcolor}>
-              <Box>
-                <Typography className="title">{item?.name}</Typography>
-                <Typography className="number">{item?.number}</Typography>
-              </Box>
-              <Avatar src={item?.image} />
-            </DoctorPatientCard>
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          {dashboardList?.map((item) => (
+            <Grid item xs={12} md={3}>
+              <DoctorPatientCard bgcolor={item?.bgcolor}>
+                <Box>
+                  <Typography className="title">{item?.name}</Typography>
+                  <Typography className="number">{item?.number}</Typography>
+                </Box>
+                <Avatar src={item?.image} />
+              </DoctorPatientCard>
+            </Grid>
+          ))}
+        </Grid>
+        <Grid container spacing={2} marginTop>
+          <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
+            <MuiDatePicker
+              name="start_date"
+              label={t('From')}
+              inputFormat="dd-MM-yyyy"
+              maxDate={watch('end_date')}
+              handleChange={(newValue) => handleStartDate(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </Grid>
-        ))}
-        <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
-          <MuiDatePicker
-            name="start_date"
-            label={t('From')}
-            inputFormat="dd-MM-yyyy"
-            maxDate={watch('end_date')}
-            handleChange={(newValue) => handleStartDate(newValue)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
-          <MuiDatePicker
-            name="end_date"
-            label={t('To')}
-            inputFormat="dd-MM-yyyy"
-            minDate={watch('start_date')}
-            handleChange={(newValue) => handleEndDate(newValue)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
-          <MuiTextField
-            name="search"
-            label={t('Search by name/MRN')}
-            required={false}
-            changehandler={(newValue) => handleSearch(newValue)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        {/* <Grid item xs={12}>
+          <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
+            <MuiDatePicker
+              name="end_date"
+              label={t('To')}
+              inputFormat="dd-MM-yyyy"
+              minDate={watch('start_date')}
+              handleChange={(newValue) => handleEndDate(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
+            <MuiTextField
+              name="search"
+              label={t('Search by name/MRN')}
+              required={false}
+              changehandler={(newValue) => handleSearch(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          {/* <Grid item xs={12}>
           <ClinicalListingTable tableData ={aptClinicList?.data} />
         </Grid> */}
-        <Grid item xs={12} md={12}>
-          {aptClinicList?.total_rows !== 0 ? (
-            <>
-              <MuiTable headlist={tableHead}>
-                {aptClinicList?.data?.map((item) => (
-                  <TableRow key={item?.id}>
-                    <TableCell>{item?.appointment_date}</TableCell>
-                    <TableCell
-                      sx={{
-                        fontSize: '14px',
-                        fontWeight: '600',
-                        ':hover': {
-                          color: (t) => t.palette.primary.main,
-                          cursor: 'pointer',
-                        },
-                      }}
-                      onClick={() => {
-                        if (clinical_section_module?.view)
-                          navigate(`patient-view/${item?.id}/${item?.patient_id}#vital-signs`);
-                      }}
-                    >
-                      {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${
-                        item?.patient_information?.family_name || ''
-                      } ` || '-'}
-                    </TableCell>
-                    <TableCell>{item?.patient_information?.gender}</TableCell>
-                    <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
-                    <TableCell>{isInvoiceType(item?.patient_type)}</TableCell>
-                    <TableCell>
-                      <Button
-                        variant="outlined"
-                        disabled={item?.appointment_status === 'Cancelled'}
+          <Grid item xs={12} md={12}>
+            {aptClinicList?.total_rows !== 0 ? (
+              <>
+                <MuiTable headlist={tableHead}>
+                  {aptClinicList?.data?.map((item) => (
+                    <TableRow key={item?.id}>
+                      <TableCell>{item?.appointment_date}</TableCell>
+                      <TableCell
                         sx={{
-                          display: 'flex',
-                          justifyContent: 'space-between',
-                          alignItems: 'center',
-                          width: '6rem',
-                          height: '27px',
-                          fontSize: '11px',
-                          textTransform: 'capitalize',
-                          color: checkAptColor(item?.appointment_status),
-                          border: `1px solid ${checkAptColor(item?.appointment_status)}`,
-                          '&:hover': {
-                            border: `1px solid ${checkAptColor(item?.appointment_status)} !important`,
-                          },
-
-                          '& .MuiButton-endIcon>*:nth-of-type(1)': {
-                            fontSize: '11px',
+                          fontSize: '14px',
+                          fontWeight: '600',
+                          ':hover': {
+                            color: (t) => t.palette.primary.main,
+                            cursor: 'pointer',
                           },
                         }}
-                        onClick={(event) => {
-                          setSelectedItem(item);
-                          setShow1(event.currentTarget);
+                        onClick={() => {
+                          if (clinical_section_module?.view)
+                            navigate(`patient-view/${item?.id}/${item?.patient_id}#vital-signs`);
                         }}
-                        endIcon={<KeyboardArrowDownIcon />}
                       >
-                        {item?.appointment_status}
-                      </Button>
-                    </TableCell>
-                    <TableCell>{item?.appointment_time}</TableCell>
-                    <TableCell>{item?.duration}</TableCell>
-                    <TableCell>{item?.visit_type}</TableCell>
-                  </TableRow>
-                ))}
-              </MuiTable>
+                        {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${
+                          item?.patient_information?.family_name || ''
+                        } ` || '-'}
+                      </TableCell>
+                      <TableCell>{item?.patient_information?.gender}</TableCell>
+                      <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
+                      <TableCell>{isInvoiceType(item?.patient_type)}</TableCell>
+                      <TableCell>
+                        <Button
+                          variant="outlined"
+                          disabled={
+                            item?.appointment_status === 'Cancelled' || item?.appointment_status === 'Completed'
+                          }
+                          sx={{
+                            display: 'flex',
+                            justifyContent: 'space-between',
+                            alignItems: 'center',
+                            width: '6rem',
+                            height: '27px',
+                            fontSize: '11px',
+                            textTransform: 'capitalize',
+                            color: checkAptColor(item?.appointment_status),
+                            border: `1px solid ${checkAptColor(item?.appointment_status)}`,
+                            '&:hover': {
+                              border: `1px solid ${checkAptColor(item?.appointment_status)} !important`,
+                            },
 
-              <MuiPagination
-                page={page1}
-                rowsPerPage={rowsPerPage1}
-                setPage={(newValue) => handlePage1(newValue)}
-                setRowsPerPage={(newValue) => handlerowsPerPage1(newValue)}
-                count={aptClinicList?.total_rows}
-              />
-            </>
-          ) : (
-            <NoData value={t('Appointments')} />
-          )}
+                            '& .MuiButton-endIcon>*:nth-of-type(1)': {
+                              fontSize: '11px',
+                            },
+                          }}
+                          onClick={(event) => {
+                            setSelectedItem(item);
+                            setShow1(event.currentTarget);
+                          }}
+                          endIcon={<KeyboardArrowDownIcon />}
+                        >
+                          {item?.appointment_status}
+                        </Button>
+                      </TableCell>
+                      <TableCell>{item?.appointment_time}</TableCell>
+                      <TableCell>{item?.duration}</TableCell>
+                      <TableCell>{item?.visit_type}</TableCell>
+                    </TableRow>
+                  ))}
+                </MuiTable>
+
+                <MuiPagination
+                  page={page1}
+                  rowsPerPage={rowsPerPage1}
+                  setPage={(newValue) => handlePage1(newValue)}
+                  setRowsPerPage={(newValue) => handlerowsPerPage1(newValue)}
+                  count={aptClinicList?.total_rows}
+                />
+              </>
+            ) : (
+              <NoData value={t('Appointments')} />
+            )}
+          </Grid>
         </Grid>
-      </Grid>
+      </Box>
 
       <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
         {statusArr?.map((item) => (

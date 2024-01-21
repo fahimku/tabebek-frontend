@@ -341,17 +341,17 @@ const ServiceOrderDetails = () => {
               check: 'reset',
             })
           );
-          if (type === 'Draft') {
-            navigate('/billings/0');
-          } else {
-            navigate(`/view-service-order`, {
-              state: {
-                isView: true,
-                id: id,
-                status: type,
-              },
-            });
-          }
+          navigate('/billings/0');
+          // if (type === 'Draft') {
+          // } else {
+          //   navigate(`/view-service-order`, {
+          //     state: {
+          //       isView: true,
+          //       id: id,
+          //       status: type,
+          //     },
+          //   });
+          // }
         }
       });
   };
@@ -564,7 +564,7 @@ const ServiceOrderDetails = () => {
             </Box>
             <Box className="calclbl">
               <Box>Citizen VAT Exemption</Box>
-              <Box className="calcvalue">{totalObj?.citizen_vat_exemption}</Box>
+              <Box className="calcvalue">{fNumber(totalObj?.citizen_vat_exemption)}</Box>
             </Box>
             <Box className="calclbl">
               <Box>Net Amount</Box>

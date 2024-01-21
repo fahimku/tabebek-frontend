@@ -117,19 +117,27 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   useEffect(() => {
     const servicesArr = [...selectedServicesAndPackages];
     const newArrSer = [];
-    servicesArr.map((val) => {
-      if (val.type === 'Package') {
-        val?.services.map((itm) => {
-          const nQty = itm?.quantity * val?.quantity;
+    servicesArr?.map((val) => {
+      if (val?.type === 'Package') {
+        if (val?.status !== 'Approved') {
+          val?.services?.map((itm) => {
+            const nQty = itm?.quantity * val?.quantity;
+            newArrSer.push({
+              isService: false,
+              deleteRowID: val.id,
+              ...{
+                net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id),
+                ...val,
+              },
+            });
+          });
+        } else {
           newArrSer.push({
+            ...val,
             isService: false,
             deleteRowID: val.id,
-            ...{
-              net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id),
-              ...val,
-            },
           });
-        });
+        }
       } else {
         newArrSer.push({ deleteRowID: val.id, isService: true, ...val });
       }

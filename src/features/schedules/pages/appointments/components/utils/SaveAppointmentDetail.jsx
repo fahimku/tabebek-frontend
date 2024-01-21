@@ -46,6 +46,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     aptSpecialitiesList,
     aptUniqueId,
     aptconsentsList,
+    selectedBulkServices,
   } = useSelector((state) => state.AppointmentSlice);
   const { randomCode } = useSelector((state) => state.SharedSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -306,7 +307,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   //   }
   // };
 
-  const handleAppointment = () => {
+  const handleBillingArrToSend = () => {
     var sArr = [];
     var grandQty = 0;
     var grandTotal = 0;
@@ -451,6 +452,28 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       bill_services: sArr,
     };
 
+    return billingObj;
+  };
+
+  const handleBulkSToSend = () => {
+    var billingObj = null;
+    selectedBulkServices?.map((item) => {
+      var rs =
+        item?.section === 'Service Order' || item?.section === 'Service Order Item'
+          ? 'Service Order Item'
+          : item?.section === 'Invoice' || item?.section === 'Branch Invioce Item'
+          ? 'Branch Invioce Item'
+          : '';
+      billingObj = {
+        reference_id: item?.reference_id,
+        reference_section: rs,
+        quantity: item?.quantity,
+      };
+    });
+    return billingObj;
+  };
+
+  const handleAppointment = () => {
     const data1 = { ...appointmentData };
 
     data1.duration = appointmentData?.duration;
@@ -463,7 +486,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
 
     data1.diagnosis = icdCodeList;
     data1.chief_complaints = cheifComplaintList;
-    data1.billing = billingObj;
+    data1.billing = handleBillingArrToSend();
+    data1.bulk_service = handleBulkSToSend();
     data1.visit_id = singleAppointment?.visit_id || '';
     data1.request_id = tempAptData?.id || '';
     data1.appointment_unique_id = aptUniqueId;
@@ -778,6 +802,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             disabled={appointment?.appointment_status?.add}
             disableClearable={true}
             // defaultValue={appointmentStatusList[0]}
+            getOptionDisabled={(option) => option === 'Cancelled' && singleAppointment?.transaction_status}
             list={appointmentStatusList}
             getOptionLabel={(option) => option}
             inputValue={aptStatus || appointmentData?.appointment_status}
@@ -964,7 +989,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             alignItems: 'end',
           }}
         >
-          {singleAppointment?.id && (
+          {singleAppointment?.id && !singleAppointment?.transaction_status && (
             <MuiSubmitBtn
               variant="outlined"
               type="button"
@@ -1009,7 +1034,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
 
 export default SaveAppointmentDetail;
 
-const patientTypeList = ['Cash', 'Insurance', 'Credit'];
+const patientTypeList = ['Cash', 'Credit'];
+// 'Insurance',
 const serviceTypeList = ['Consultation', 'Service'];
 
 const visitTypeList = ['Standard', 'Followup'];
@@ -1038,6 +1064,8 @@ export const appointmentStatusList = [
   'Cancelled',
   'No Show',
   'Walk In',
+  'In Progress',
+  'Completed',
 ];
 
 // const closeIcon = {
