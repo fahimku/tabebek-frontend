@@ -1,8 +1,8 @@
 import { Box, Tab, Tabs } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useState } from 'react';
 import { useSelector } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useHistory } from 'react-router-dom';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { HeadTitle, TitleWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
@@ -15,6 +15,7 @@ import AssignedPackageConsentForms from '../AssignedPackageConsentForms';
 const AddUpdatePackage = () => {
   const navigate = useNavigate();
   const { id } = useParams();
+
   const { isPackageClone } = useSelector((state) => state.PackagesSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_service_orders, billing_invoices } = roleHasPermissionList;
@@ -22,14 +23,13 @@ const AddUpdatePackage = () => {
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
-    // navigate(`/billings/${newValue}`);
     setValue(newValue);
   };
 
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,
-      TabPanel: <PackageDetails />,
+      TabPanel: <PackageDetails {...{ handleChange }} />,
       isAllow: billing_service_orders?.view,
     },
     {

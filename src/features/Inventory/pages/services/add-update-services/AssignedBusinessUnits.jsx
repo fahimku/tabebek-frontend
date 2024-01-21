@@ -14,6 +14,8 @@ import {
   BusinessUnitTax,
   GetAssignServicesToBranch,
   SubClassificationBranchWise,
+  ViewSingleService,
+  ViewSingleSharedService,
 } from '../config/ServicesApi';
 import { useParams } from 'react-router-dom';
 import { getDiscountAmount, getDiscountPercent } from 'src/constants/helper';
@@ -103,7 +105,7 @@ const TaxSelect = ({ row, index, handleData, taxList }) => {
 const AssignedBusinessUnits = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { singleService } = useSelector((state) => state.ServiceSlice);
+  const { singleService, isServiceClone } = useSelector((state) => state.ServiceSlice);
 
   const [data, setData] = useState([]);
   const [branchList, setbranchList] = useState([]);
@@ -111,7 +113,16 @@ const AssignedBusinessUnits = () => {
   // console.log(singleService);
   var findTax = null;
 
+  // useEffect(() => {
+  //   if (id) {
+  //     dispatch(ViewSingleService(id || isServiceClone));
+  //   }
+  // }, []);
   useEffect(() => {
+    // if (id || singleService?.id) {
+    //   dispatch(ViewSingleService(id || isServiceClone)).then((data) => {});
+    // }
+
     dispatch(SubClassificationBranchWise(singleService?.sub_classification_id))
       .unwrap()
       .then(({ data }) => {
@@ -380,6 +391,8 @@ const AssignedBusinessUnits = () => {
       toast.warn('Please fill data first.');
     }
   };
+
+  console.log('data', data);
 
   return (
     <>
