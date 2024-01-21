@@ -23,7 +23,7 @@ const ArchivedPackagesTable = ({ tableData, filters, totalRows, loading, handleP
       omit: false,
       selector: (row) => (
         <Link className={'styledLink'} to={`/services/packages/update/${row?.id}`}>
-          {row?.code}
+          {'PKG - ' + row?.code}
         </Link>
       ),
     },

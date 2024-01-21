@@ -5,6 +5,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
+import { Link } from 'react-router-dom';
 import { Box, Typography, IconButton, Checkbox, Button } from '@mui/material';
 import ArchivedTableAction from './ArchivedTableAction';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -51,7 +52,11 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
       name: 'Service Code',
       sortable: false,
       omit: isShowColumn('serviceCode'),
-      selector: (row) => row?.code || '',
+      selector: (row) => (
+        <Link className="styledLink" to={`/services/update/${row?.id}`}>
+          {'SRV - ' + row?.code}
+        </Link>
+      ),
     },
     {
       name: 'Nphies Code',

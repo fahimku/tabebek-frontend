@@ -3,9 +3,9 @@ import { Box, Tab, Tabs } from '@mui/material';
 import MuiSideModal from '../../../../../../../../components/ui/MuiSideModal';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import AllServices from './AllServices';
-// import AllPackages from './AllPackages';
-// import AssignedServices from './AssignedServices';
-// import AssignedPackages from './AssignedPackages';
+import AllPackages from './AllPackages';
+import AssignedServices from './AssignedServices';
+import AssignedPackages from './AssignedPackages';
 import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 
@@ -29,17 +29,17 @@ const ServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
     <MuiSideModal open={open} close={close} title="services">
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services">
-          <Tab label="services" value={0} />
-          {/* <Tab label="assigned services" value={0} />
+          {/* <Tab label="services" value={0} /> */}
+          <Tab label="assigned services" value={0} />
           <Tab label="assigned packages" value={1} />
-           <Tab label="services" value={2} />
-           <Tab label="Packages" value={3} /> */}
+          <Tab label="services" value={2} />
+          <Tab label="Packages" value={3} />
         </Tabs>
       </Box>
-      <TabPanel index={0} value={value}>
-        <AllServices isAdded={isAdded} />
-      </TabPanel>
       {/* <TabPanel index={0} value={value}>
+        <AllServices isAdded={isAdded} />
+      </TabPanel> */}
+      <TabPanel index={0} value={value}>
         <AssignedServices isAdded={isAdded} />
       </TabPanel>
       <TabPanel index={1} value={value}>
@@ -50,7 +50,7 @@ const ServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
       </TabPanel>
       <TabPanel index={3} value={value}>
         <AllPackages isAdded={isAdded} />
-      </TabPanel> */}
+      </TabPanel>
     </MuiSideModal>
   );
 };
