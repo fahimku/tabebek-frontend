@@ -24,6 +24,7 @@ const UserRoleServicesSideModal = () => {
     selectedUserClassification,
     selectedUserSubClassification,
     classificationServicesList,
+    selectedRoleServices,
   } = useSelector((state) => state.UsersSlice);
   const { control, setValue, watch } = useForm({
     defaultValues: {
@@ -92,31 +93,36 @@ const UserRoleServicesSideModal = () => {
     {
       name: 'Code',
       sortable: false,
+      maxWidth: '10%',
       selector: (row) => row?.code || '',
     },
+    // {
+    //   name: 'Nphies Code',
+    //   sortable: false,
+    //   selector: (row) => row?.nphies_code || '',
+    // },
     {
-      name: 'Nphies Code',
+      name: 'Desc.',
       sortable: false,
-      selector: (row) => row?.nphies_code || '',
-    },
-    {
-      name: 'Description',
-      sortable: false,
+      maxWidth: '50%',
       selector: (row) => row[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
     },
     {
       name: 'Price',
       sortable: false,
+      maxWidth: '10%',
       selector: (row) => row?.price || 0,
     },
     {
-      name: 'Discount Amount',
+      name: 'Disc. Amt.',
       sortable: false,
+      maxWidth: '10%',
       selector: (row) => row?.discount_amount || 0,
     },
     {
-      name: 'Net Amount',
+      name: 'Net Amt',
       sortable: false,
+      maxWidth: '10%',
       selector: (row) => row?.net_amount || 0,
     },
     // {
@@ -275,14 +281,35 @@ const UserRoleServicesSideModal = () => {
 
   const contextActions = React.useMemo(() => {
     const handleAssignSelected = () => {
-      selectedRows?.forEach((i) => {
-        dispatch(
-          handleSelectedRoleServices({
-            check: 'add',
-            selectedItem: i,
-          })
-        );
+      const results = selectedRoleServices?.filter((i) => !selectedRows?.some((j) => j?.id === i?.id));
+      console.log(results);
+
+      selectedRoleServices?.map((i) => {
+        var isP = selectedRows?.find((j) => j?.code === i?.code);
+        console.log(isP);
+
+        if (isP) {
+          dispatch(
+            handleSelectedRoleServices({
+              check: 'add',
+              selectedItem: i,
+            })
+          );
+        }
       });
+
+      // selectedRows?.forEach((i) => {
+      //   var isP = selectedRoleServices?.find((j) => i?.id === i?.id);
+
+      //   if (!isP) {
+      //     dispatch(
+      //       handleSelectedRoleServices({
+      //         check: 'add',
+      //         selectedItem: i,
+      //       })
+      //     );
+      //   }
+      // });
       setSelectedRows([]);
     };
 

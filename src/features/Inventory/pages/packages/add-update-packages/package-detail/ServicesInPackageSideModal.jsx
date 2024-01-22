@@ -9,6 +9,7 @@ import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/in
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handlePackageSingleServices } from '../../config/PackagesSlice';
+import { fNumber } from 'src/utils/formatNumber';
 
 const ServicesInPackageSideModal = ({ tableData, open, close }) => {
   const dispatch = useDispatch();
@@ -27,25 +28,29 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
       name: 'Code',
       sortable: false,
       fixed: true,
+      width: '10%',
       selector: (row) => row?.code,
     },
     {
       name: 'Desc.',
       sortable: false,
       fixed: true,
+      width: '50%',
       selector: (row) => row?.english_description,
     },
     {
-      name: 'price',
+      name: 'Price',
       sortable: false,
       fixed: true,
-      selector: (row) => row?.price,
+      width: '10%',
+      selector: (row) => fNumber(row?.price),
     },
     {
-      name: 'Net Amount',
+      name: 'Net Amt',
       sortable: false,
       fixed: true,
-      selector: (row) => row?.net_amount || '-',
+      width: '10%',
+      selector: (row) => fNumber(row?.net_amount) || '-',
     },
     {
       name: 'Action',
@@ -54,6 +59,7 @@ const ServicesInPackageSideModal = ({ tableData, open, close }) => {
           <AddBoxIcon />
         </IconButton>
       ),
+      width: '20%',
       allowOverflow: true,
       button: true,
     },

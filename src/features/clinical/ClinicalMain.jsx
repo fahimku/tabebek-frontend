@@ -305,7 +305,7 @@ const ClinicalMain = () => {
                             display: 'flex',
                             justifyContent: 'space-between',
                             alignItems: 'center',
-                            width: '6rem',
+                            width: '8rem',
                             height: '27px',
                             fontSize: '11px',
                             textTransform: 'capitalize',
@@ -355,7 +355,7 @@ const ClinicalMain = () => {
           <MenuItem
             sx={{
               fontSize: '14px !important',
-              width: '6rem',
+              width: '8rem',
               color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
               backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
               '&:hover': {

@@ -9,7 +9,7 @@ import NoData from '../../../../../components/ui/NoData';
 import { TabPanel, a11yProps } from '../../../../../components/ui/TabPanel';
 
 const PatientsDrawer = ({ open }) => {
-  const { aptList } = useSelector((state) => state.AppointmentSlice);
+  const { aptList, classAppts } = useSelector((state) => state.AppointmentSlice);
   // console.log(aptList);
 
   const existingArr = aptList?.filter((item) => item?.patient_file_type === 'Permanent') || [];

@@ -79,7 +79,7 @@ const Users = () => {
         <Grid container spacing={2}>
           <Grid item xs={12}>
             <TitleWrapper>
-              <HeadTitle>{t('users')}</HeadTitle>
+              <HeadTitle>{`${t('users')} (${allusersList?.length})`}</HeadTitle>
               <Wrapper>
                 {users?.add && (
                   <MuiSubmitBtn

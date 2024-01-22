@@ -3,7 +3,7 @@ import FirstPageIcon from '@mui/icons-material/FirstPage';
 import KeyboardArrowLeft from '@mui/icons-material/KeyboardArrowLeft';
 import KeyboardArrowRight from '@mui/icons-material/KeyboardArrowRight';
 import LastPageIcon from '@mui/icons-material/LastPage';
-import { IconButton } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 
 const getNumberOfPages = (count, rowsPerPage) => Math.ceil(count / rowsPerPage);
 
@@ -72,3 +72,12 @@ const DataTablePagination = (props) => {
 };
 
 export default DataTablePagination;
+
+export const CustomTableCell = ({ value }) => (
+  <Box
+    data-tag="allowRowEvents"
+    style={{ color: 'grey', overflow: 'hidden', whiteSpace: 'wrap', textOverflow: 'ellipses' }}
+  >
+    {value}
+  </Box>
+);

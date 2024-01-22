@@ -61,13 +61,13 @@ const SelectedPackagesTable = ({ tableData }) => {
       name: 'Package Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.code || '-',
+      selector: (row) => row?.code || row?.package_information?.code || '-',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.english_description || '-',
+      selector: (row) => row?.english_description || row?.package_information?.english_description || '-',
     },
     {
       name: 'Qty',

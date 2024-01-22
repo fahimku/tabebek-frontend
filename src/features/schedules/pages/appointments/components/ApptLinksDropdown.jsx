@@ -35,7 +35,7 @@ const ApptLinksDropdown = ({ setIsTempPatient, setTempAptData }) => {
         <MenuItem onClick={() => navigate('/appointment-classes')}>Classes</MenuItem>
         <MenuItem onClick={() => navigate('/bulk-appointment')}>Bulk Appointments</MenuItem>
         {/* online appointment request */}
-        <OnlineAptRequest setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} />
+        {/* <OnlineAptRequest setIsTempPatient={setIsTempPatient} setTempAptData={setTempAptData} /> */}
         {/* <SearchAppointmentModal close={() => setShow(null)} /> */}
         <MenuItem
           onClick={() => {

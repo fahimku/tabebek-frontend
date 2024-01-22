@@ -180,7 +180,7 @@ const AddUpdateUserClinicalRole = () => {
     dispatch(SetRoleShowForm(false));
   };
 
-  const handleAddClinicalRole = (data) => {
+  const handleAddClinicalRole = () => {
     var serviceArr = [];
     var packageArr = [];
     var sp1 = [];
@@ -274,36 +274,140 @@ const AddUpdateUserClinicalRole = () => {
       id: singleClinicalRole?.id,
       clinicObj: {
         user_id: singleUserData?.id || id,
-        default_status: data?.default_status,
-        business_unit_id: data?.business_unit_id,
+        default_status: watch('default_status'),
+        business_unit_id: watch('business_unit_id'),
         speciality_list: sp1,
-        permission_id: data?.permission_id || {},
-        room_id: data?.room_id || {},
+        permission_id: watch('permission_id') || {},
+        room_id: watch('room_id') || {},
         allow_service: watch('allow_service'),
         allow_package: watch('allow_package'),
         service_permission: serviceArr,
         package_permission: packageArr,
       },
     };
-    console.log({ body, selectedRolePackages, selectedUserSpecialities, selectedRoleServices });
 
-    if (singleClinicalRole?.id) {
-      dispatch(UpdateUserClinicalRole(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            handleReset();
-          }
+    dispatch(AddUserClinicalRole(body.clinicObj))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          handleReset();
+        }
+      });
+  };
+
+  const handleUpdateClinicalRole = () => {
+    var serviceArr = [];
+    var packageArr = [];
+    var sp1 = [];
+    selectedRoleServices?.map((item) => {
+      var newArr1 = [];
+      var newArr2 = [];
+      var classificationId = null;
+      selectedUserSpecialities?.map((i) => {
+        if (i?.classification?.parent_classifiction_id === item?.classification_id) {
+          classificationId = i?.classification?.id;
+          newArr1.push(i?.id);
+          i?.sub_specialities?.map((subi) => {
+            if (selectedUserSubSpecialities.indexOf(subi) > -1) {
+              newArr2.push(subi?.id);
+            }
+          });
+        }
+      });
+      serviceArr.push({
+        id: item?.id || item?.service_id, // empty on add
+        classification_id: classificationId,
+        parent_classification_id: item?.classification_id,
+        sub_classification_id: item?.sub_classification_id,
+        speciality_id: newArr1?.toString(),
+        sub_speciality_id: newArr2?.toString(),
+        price: item?.price,
+        discount: item?.discount,
+        max_discount_amount: item?.max_discount_amount,
+        discount_amount: item?.discount_amount,
+        net_amount: item?.net_amount,
+      });
+    });
+
+    selectedRolePackages?.map((item) => {
+      var newArr1 = [];
+      var newArr2 = [];
+      var classificationId = null;
+      var pClassificationId = item?.classification_id;
+      selectedUserSpecialities?.map((i) => {
+        if (i?.classification?.parent_classifiction_id === item?.classification_id) {
+          classificationId = i?.classification?.id;
+          newArr1.push(i?.id);
+          i?.sub_specialities?.map((subi) => {
+            if (selectedUserSubSpecialities.indexOf(subi) > -1) {
+              newArr2.push(subi?.id);
+            }
+          });
+        }
+      });
+
+      var newArr = [];
+      item?.services?.map((item) => {
+        newArr.push({
+          id: item?.id,
+          service_id: item?.service_id,
+          classification_id: classificationId,
+          parent_classification_id: pClassificationId,
+          price: item?.price,
+          quantity: item?.quantity,
+          discount: item?.discount,
+          discount_amount: item?.discount_amount,
+          max_discount_amount: item?.max_discount_amount,
+          net_amount: item?.net_amount,
+          quantity: item?.quantity || item?.quantity,
         });
-    } else {
-      dispatch(AddUserClinicalRole(body.clinicObj))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            handleReset();
-          }
-        });
-    }
+      });
+
+      packageArr.push({
+        id: singleClinicalRole?.id && item?.package_id ? item?.package_id : item?.id, // empty on add
+        classification_id: classificationId,
+        parent_classification_id: pClassificationId,
+        sub_classification_id: item?.sub_classification_id,
+        speciality_id: newArr1?.toString(),
+        sub_speciality_id: newArr2?.toString(),
+        price: item?.price,
+        start_date: item?.start_date,
+        end_date: item?.end_date,
+        services: newArr,
+      });
+    });
+
+    selectedUserSpecialities?.map((item) => {
+      var newArray = item?.sub_specialities.filter((e) => (selectedUserSubSpecialities.indexOf(e) > -1 ? true : false));
+      sp1.push({
+        speciality_id: item?.id,
+        sub_speciality_id: newArray?.map((obj) => obj.id),
+      });
+    });
+
+    const body = {
+      id: singleClinicalRole?.id,
+      clinicObj: {
+        user_id: singleUserData?.id || id,
+        default_status: watch('default_status'),
+        business_unit_id: watch('business_unit_id'),
+        speciality_list: sp1,
+        permission_id: watch('permission_id') || {},
+        room_id: watch('room_id') || {},
+        allow_service: watch('allow_service'),
+        allow_package: watch('allow_package'),
+        service_permission: serviceArr,
+        package_permission: packageArr,
+      },
+    };
+
+    dispatch(UpdateUserClinicalRole(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          handleReset();
+        }
+      });
   };
 
   const handleReset = () => {
@@ -318,7 +422,13 @@ const AddUpdateUserClinicalRole = () => {
 
   return (
     <>
-      <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleAddClinicalRole)}>
+      <Grid
+        container
+        spacing={2}
+        component="form"
+        noValidate
+        // onSubmit={handleSubmit(handleAddClinicalRole)}
+      >
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>
@@ -485,7 +595,16 @@ const AddUpdateUserClinicalRole = () => {
         </Grid>
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn type="button" text={t('Cancel')} onClick={() => handleCancel()} />
-          <MuiSubmitBtn variant="contained" text={singleClinicalRole?.id ? t('update') : t('save')} />
+          {singleClinicalRole?.id ? (
+            <MuiSubmitBtn
+              variant="contained"
+              type="button"
+              text={t('update')}
+              onClick={() => handleUpdateClinicalRole()}
+            />
+          ) : (
+            <MuiSubmitBtn variant="contained" type="button" text={t('save')} onClick={() => handleAddClinicalRole()} />
+          )}
         </Grid>
       </Grid>
     </>
