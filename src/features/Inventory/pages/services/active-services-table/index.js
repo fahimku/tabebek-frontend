@@ -94,8 +94,6 @@ const ActiveServices = () => {
     <Grid
       container
       spacing={2}
-      marginTop
-      marginBottom
       component="form"
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}

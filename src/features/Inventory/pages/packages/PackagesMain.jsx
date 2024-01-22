@@ -12,6 +12,7 @@ import GoBack from 'src/components/ui/GoBack';
 import { handlePackageSingleServices } from './config/PackagesSlice';
 import ActivePackages from './active-packages-table';
 import ArchivedPackages from './archived-packages-table';
+import OptionsDropdown from './components/OptionsDropdown';
 
 const PackagesMain = () => {
   const dispatch = useDispatch();
@@ -20,6 +21,8 @@ const PackagesMain = () => {
   const { packagesList } = useSelector((state) => state.PackagesSlice);
 
   const [value, setValue] = useState(0);
+  const [isImportArchivedPackages, setIsImportArchivedPackages] = useState(false);
+  const [isImportActivePackages, setIsImportActivePackages] = useState(false);
 
   // useEffect(() => {
   //   if (fetchRef.current) return;
@@ -44,11 +47,11 @@ const PackagesMain = () => {
   const tabs = [
     {
       Tab: <Tab label={`${t('Active')} (${packagesList?.active_package || 0})`} value={0} />,
-      TabPanel: <ActivePackages />,
+      TabPanel: <ActivePackages {...{ setIsImportActivePackages, isImportActivePackages }} />,
     },
     {
       Tab: <Tab label={`${t('Archived')} (${packagesList?.archived_package || 0})`} value={1} />,
-      TabPanel: <ArchivedPackages />,
+      TabPanel: <ArchivedPackages {...{ setIsImportArchivedPackages, isImportArchivedPackages }} />,
     },
   ];
 
@@ -65,6 +68,10 @@ const PackagesMain = () => {
           textSize="16px"
           startIcon={<AddIcon />}
           onClick={() => handleNewPackage()}
+        />
+        <OptionsDropdown
+          flag={value === 0 ? isImportActivePackages : isImportArchivedPackages}
+          setFlag={value === 0 ? setIsImportActivePackages : setIsImportArchivedPackages}
         />
       </TitleWrapper>
       <Box sx={tabBox}>

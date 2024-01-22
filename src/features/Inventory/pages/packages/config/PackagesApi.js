@@ -251,6 +251,18 @@ export const RestoreSharedPackage = createAsyncThunk('packages/RestoreSharedPack
 
   return result;
 });
+export const ExportInventoryPackages = createAsyncThunk('packages/ExportInventoryPackages', async (body) => {
+  let result = await apiInstance
+    .post(`export-inventory-packages`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const SharedPackageTable = createAsyncThunk('packages/SharedPackageTable', async (body) => {
   let result = await apiInstance
@@ -282,6 +294,19 @@ export const assignMultipleInventoryPackages = createAsyncThunk(
 export const RestoreMultiplePackages = createAsyncThunk('packages/RestoreMultiplePackages', async (body) => {
   let result = await apiInstance
     .post(`restore-multiple-inventory-package`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ImportInventoryPackages = createAsyncThunk('services/ImportInventoryPackages', async (body) => {
+  let result = await apiInstance
+    .post(`import-inventory-package`, { services: body })
     .then((response) => {
       return response;
     })
