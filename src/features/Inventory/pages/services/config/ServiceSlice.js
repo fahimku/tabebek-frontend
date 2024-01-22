@@ -22,6 +22,13 @@ const ServiceSlice = createSlice({
     handleServicesTable: (state, { payload }) => {
       var arr = state.servicesList?.data.filter((i) => i?.id !== payload?.sId);
       state.servicesList.data = arr;
+      if (payload.flag === 'Archived') {
+        state.servicesList.total_active_service = state.servicesList.total_active_service + 1;
+        state.servicesList.total_archived_service = state.servicesList.total_archived_service - 1;
+      } else if (payload.flag === 'Active') {
+        state.servicesList.total_active_service = state.servicesList.total_active_service - 1;
+        state.servicesList.total_archived_service = state.servicesList.total_archived_service + 1;
+      }
       state.servicesList.total_rows = state.servicesList.total_rows - 1;
     },
     handleServiceClone: (state, action) => {

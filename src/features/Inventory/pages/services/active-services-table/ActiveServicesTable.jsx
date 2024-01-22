@@ -9,6 +9,7 @@ import { Box, IconButton, Typography, Checkbox, Button } from '@mui/material';
 import i18next from 'i18next';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
+import { Link, useNavigate } from 'react-router-dom';
 import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -16,49 +17,78 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { DeleteMultipleService, assignMultipleInventoryService } from '../config/ServicesApi';
 import ActiveTableAction from './ActiveTableAction';
-import { Link, useNavigate } from 'react-router-dom';
 import MuiModal from 'src/components/ui/MuiModal';
 
-const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
+const ActiveServicesTable = ({
+  tableData,
+  filters,
+  totalRows,
+  loading,
+  handlePerRowsChange,
+  handlePageChange,
+  fetchList,
+}) => {
   const navigate = useNavigate();
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
   const [selectedOption, setSelectedOption] = useState(null);
-  const [isConfirm, setIsConfirm] = useState(false);
-  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirmBU, setIsConfirmBU] = useState(false);
+  const [openBU, setOpenBU] = useState(false);
+  const [isConfirmMD, setIsConfirmMD] = useState(false);
+  const [openMD, setOpenMD] = useState(false);
+  const [toggleCleared, setToggleCleared] = useState(false);
+
+  const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
+  const dispatch = useDispatch();
 
   useEffect(() => {
-    if (isConfirm) {
+    if (isConfirmMD) {
+      dispatch(
+        DeleteMultipleService({
+          service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+          type: 'delete',
+        })
+      )
+        .unwrap()
+        .then(({ data: { success } }) => {
+          if (success) setOpenMD(false);
+          setToggleCleared(!toggleCleared);
+          setSelectedRows([]);
+          fetchList();
+        });
+    }
+  }, [isConfirmMD]);
+
+  useEffect(() => {
+    if (isConfirmBU) {
       dispatch(
         assignMultipleInventoryService({
-          services: selectedRows.map(( {
-            id,
-            classification_id,
-            price,
-            discount,
-            discount_amount,
-            net_amount,
-            tax_id,
-          }) => {
-            return {
-              id,
-              classification_id,
-              price,
-              discount,
-              discount_amount,
-              net_amount,
-              tax_id,
+          services: selectedRows.map(
+            ({ id, classification_id, price, discount, discount_amount, net_amount, tax_id }) => {
+              return {
+                id,
+                classification_id,
+                price,
+                discount,
+                discount_amount,
+                net_amount,
+                tax_id,
+              };
             }
-          }) ,
+          ),
           business_unit_id: [selectedOption.id],
         })
-      );
+      )
+        .unwrap()
+        .then(({ data: { success } }) => {
+          if (success) {
+            setOpenBU(false);
+            setToggleCleared(!toggleCleared);
+          }
+        });
     }
-  }, [isConfirm]);
-
-  const dispatch = useDispatch();
-  const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
+  }, [isConfirmBU]);
 
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
@@ -172,12 +202,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
   ];
 
   const handleDeleteAll = () => {
-    dispatch(
-      DeleteMultipleService({
-        service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
-        type: 'delete',
-      })
-    );
+    setOpenMD(true);
   };
 
   const contextActions = useMemo(
@@ -189,7 +214,9 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           sx={{ width: '13rem' }}
           onChange={(event, newValue) => {
             setSelectedOption(newValue);
-            setOpenDelete(true);
+            if (newValue) {
+              setOpenBU(true);
+            }
           }}
           options={logedinBusinessunitList}
           getOptionLabel={(option) => option.name}
@@ -197,7 +224,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
             <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
           )}
         />
-        <Button sx={{ widht: '15rem' }} variant="outlined" onClick={handleDeleteAll}>
+        <Button variant="outlined" onClick={handleDeleteAll}>
           Delete All
         </Button>
       </Box>
@@ -229,6 +256,7 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           onSelectedRowsChange={handleRowSelected}
           selectableRows
           contextActions={contextActions}
+          clearSelectedRows={toggleCleared}
           // selectableRowsNoSelectAll={true}
           // selectableRowSelected={selectedRows}
           customStyles={customStyles}
@@ -335,15 +363,14 @@ const ActiveServicesTable = ({ tableData, filters, totalRows, loading, handlePer
           />
         </Box>
       </MuiDialog>
-      {openDelete && (
-        <MuiModal
-          text2={'Assign'}
-          size="xs"
-          open={openDelete}
-          close={() => setOpenDelete(false)}
-          isdelete={setIsConfirm}
-        >
-          <Typography align="center">{t('Are you sure to assign selected service to this business unit?')}</Typography>
+      {openBU && (
+        <MuiModal text2={'Assign'} size="xs" open={openBU} close={() => setOpenBU(false)} isdelete={setIsConfirmBU}>
+          <Typography align="center">{t('Are you sure to assign selected services to this business unit?')}</Typography>
+        </MuiModal>
+      )}
+      {openMD && (
+        <MuiModal size="xs" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
+          <Typography align="center">{t('Are you sure you want to delete selected services ?')}</Typography>
         </MuiModal>
       )}
     </>

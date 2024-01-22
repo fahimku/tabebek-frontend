@@ -57,6 +57,18 @@ export const ViewSinglePackage = createAsyncThunk('packages/ViewSinglePackage', 
   return result;
 });
 
+export const DeleteMultiplePackage = createAsyncThunk('packages/DeleteMultiplePackage', async (body) => {
+  let result = await apiInstance
+    .post(`delete-multiple-inventory-package`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const DeletePackage = createAsyncThunk('packages/DeletePackage', async (body) => {
   let result = await apiInstance
     .get(`delete-inventory-package/${body.actionId}/${body.type}`)
@@ -243,6 +255,33 @@ export const RestoreSharedPackage = createAsyncThunk('packages/RestoreSharedPack
 export const SharedPackageTable = createAsyncThunk('packages/SharedPackageTable', async (body) => {
   let result = await apiInstance
     .post(`search-package`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const assignMultipleInventoryPackages = createAsyncThunk(
+  'packages/assignMultipleInventoryPackages',
+  async (body) => {
+    let result = await apiInstance
+      .post(`assign-multiple-inventory-package`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+export const RestoreMultiplePackages = createAsyncThunk('packages/RestoreMultiplePackages', async (body) => {
+  let result = await apiInstance
+    .post(`restore-multiple-inventory-package`, body)
     .then((response) => {
       return response;
     })

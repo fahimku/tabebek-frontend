@@ -10,7 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { DeletePackage } from '../config/PackagesApi';
 import { handlePackageClone } from '../config/PackagesSlice';
 
-const ActiveTableAction = ({ selectedItem, index }) => {
+const ActiveTableAction = ({ selectedItem, index, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -25,15 +25,15 @@ const ActiveTableAction = ({ selectedItem, index }) => {
           actionId: selectedItem?.id,
           type: 'delete',
         })
-      ).then(() => {
-        // dispatch(
-        //   handleServicesTable({
-        //     sId: selectedItem?.id,
-        //   })
-        // );
-        setIsConfirm(false);
-        setOpenDelete(false);
-      });
+      )
+        .unwrap()
+        .then((data) => {
+          if (data.status) {
+            fetchList();
+            setIsConfirm(false);
+            setOpenDelete(false);
+          }
+        });
     }
   }, [isConfirm]);
 

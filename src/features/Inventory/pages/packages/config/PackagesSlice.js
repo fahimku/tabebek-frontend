@@ -165,9 +165,12 @@ const PackagesSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['packages/RestorePackageSoftDelete/fulfilled']: (_, { payload: { data, status } }) => {
+    ['packages/RestorePackageSoftDelete/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
+
+        state.packagesList.active_package = state.packagesList.active_package + 1;
+        state.packagesList.archived_package = state.packagesList.archived_package - 1;
       }
     },
     ['packages/SubClassificationWiseServices/fulfilled']: (state, { payload: { data, status } }) => {
@@ -215,6 +218,21 @@ const PackagesSlice = createSlice({
       }
     },
     ['packages/DeleteSharedPackage/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['packages/DeleteMultiplePackage/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['packages/RestoreMultiplePackages/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['packages/assignMultipleInventoryPackages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }

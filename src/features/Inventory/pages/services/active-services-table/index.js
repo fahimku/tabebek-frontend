@@ -170,6 +170,7 @@ const ActiveServices = () => {
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
+          fetchList={fetchList}
         />
       </Box>
     </>

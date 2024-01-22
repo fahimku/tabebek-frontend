@@ -1,5 +1,7 @@
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useMemo, useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { Autocomplete, Box, IconButton, TextField, Button, Typography } from '@mui/material';
 import {
   LinearIndeterminate,
   customStyles,
@@ -9,13 +11,73 @@ import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { getDateFormate } from 'src/constants/helper';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { IconButton } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import i18next from 'i18next';
+import { t } from 'i18next';
+import MuiModal from 'src/components/ui/MuiModal';
+import { DeleteMultiplePackage, assignMultipleInventoryPackages } from '../config/PackagesApi';
 
-const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
+const ActivePackagesTable = ({
+  tableData,
+  filters,
+  fetchList,
+  totalRows,
+  loading,
+  handlePerRowsChange,
+  handlePageChange,
+}) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
+
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [isConfirmBU, setIsConfirmBU] = useState(false);
+  const [openBU, setOpenBU] = useState(false);
+  const [isConfirmMD, setIsConfirmMD] = useState(false);
+  const [openMD, setOpenMD] = useState(false);
+  const [toggleCleared, setToggleCleared] = useState(false);
+
+  const dispatch = useDispatch();
+  const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
+
+  useEffect(() => {
+    if (isConfirmMD) {
+      dispatch(
+        DeleteMultiplePackage({
+          package_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+          type: 'delete', // need to confirm with backend
+        })
+      )
+        .unwrap()
+        .then(({ data: { success } }) => {
+          if (success) setOpenMD(false);
+          setToggleCleared(!toggleCleared);
+          setSelectedRows([]);
+          fetchList();
+        });
+    }
+  }, [isConfirmMD]);
+  useEffect(() => {
+    if (isConfirmBU) {
+      dispatch(
+        assignMultipleInventoryPackages({
+          packages: selectedRows.map(({ id, classification_id }) => {
+            return {
+              id,
+              classification_id,
+            };
+          }),
+          business_unit_id: [selectedOption.id],
+        })
+      )
+        .unwrap()
+        .then(({ data: { success } }) => {
+          setToggleCleared(!toggleCleared);
+          if (success) setOpenBU(false);
+        });
+    }
+  }, [isConfirmBU]);
+
   const tableColums = [
     {
       name: 'Package Code',
@@ -74,7 +136,7 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
           <SettingsIcon />
         </IconButton>
       ),
-      cell: (row, index) => <ActiveTableAction index={index} selectedItem={row} />,
+      cell: (row, index) => <ActiveTableAction index={index} selectedItem={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },
@@ -89,18 +151,39 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
   };
 
   const handleRowSelected = useCallback((state) => {
-    // dispatch(
-    //   handleCreateInvTable({
-    //     check: 'checkUnCheckList',
-    //     selectedRows: state.selectedRows,
-    //   })
-    // );
-    // dispatch(
-    //   handleCreateInvTable({
-    //     check: 'cashEdit',
-    //   })
-    // );
+    setSelectedRows(state.selectedRows);
   }, []);
+
+  const handleDeleteAll = () => {
+    setOpenMD(true);
+  };
+
+  const contextActions = useMemo(
+    () => (
+      <Box sx={{ width: '20rem', display: 'flex', justifyContent: 'space-between' }}>
+        <Autocomplete
+          size="small"
+          value={selectedOption}
+          sx={{ width: '13rem' }}
+          onChange={(event, newValue) => {
+            setSelectedOption(newValue);
+            if (newValue) {
+              setOpenBU(true);
+            }
+          }}
+          options={logedinBusinessunitList}
+          getOptionLabel={(option) => option.name}
+          renderInput={(params) => (
+            <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
+          )}
+        />
+        <Button sx={{ widht: '15rem' }} variant="outlined" onClick={handleDeleteAll}>
+          Delete All
+        </Button>
+      </Box>
+    ),
+    [selectedRows, selectedOption]
+  );
 
   return (
     <>
@@ -128,6 +211,8 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
         // selectableRowsNoSelectAll={true}
         // selectableRowSelected={isSelectedRows}
         customStyles={customStyles}
+        contextActions={contextActions}
+        clearSelectedRows={toggleCleared}
       />
       <DataTableSettingModal
         open={open}
@@ -137,6 +222,16 @@ const ActivePackagesTable = ({ tableData, filters, totalRows, loading, handlePer
         preDisabled={['Package Code', 'Other Code']}
         handleCheckboxChange={handleCheckboxChange}
       />
+      {openBU && (
+        <MuiModal text2={'Assign'} size="xs" open={openBU} close={() => setOpenBU(false)} isdelete={setIsConfirmBU}>
+          <Typography align="center">{t('Are you sure to assign selected packages to this business unit?')}</Typography>
+        </MuiModal>
+      )}
+      {openMD && (
+        <MuiModal size="xs" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
+          <Typography align="center">{t('Are you sure you want to delete selected packages ?')}</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };
