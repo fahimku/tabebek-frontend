@@ -146,6 +146,18 @@ export const DeleteService = createAsyncThunk('services/DeleteService', async (b
   return result;
 });
 
+export const RestoreMultipleSoftDelete = createAsyncThunk('services/RestoreMultipleSoftDelete', async (body) => {
+  let result = await apiInstance
+    .post(`restore-multiple-inventory-service`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const RestoreSoftDelete = createAsyncThunk('services/RestoreSoftDelete', async (id) => {
   let result = await apiInstance
     .get(`restore-inventory-service/${id}`)
@@ -365,17 +377,20 @@ export const GetAssignServicesToConsentForms = createAsyncThunk(
   }
 );
 
-export const assignMultipleInventoryService = createAsyncThunk('services/assignMultipleInventoryService', async (body) => {
-  let result = await apiInstance
-    .post(`assign-multiple-inventory-service`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-  return result;
-});
+export const assignMultipleInventoryService = createAsyncThunk(
+  'services/assignMultipleInventoryService',
+  async (body) => {
+    let result = await apiInstance
+      .post(`assign-multiple-inventory-service`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+    return result;
+  }
+);
 
 // SETTING START FROM HERE
 export const updateServiceSetting = createAsyncThunk('services/updateServiceSetting', async ({ id, ...body }) => {

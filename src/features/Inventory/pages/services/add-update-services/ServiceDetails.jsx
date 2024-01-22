@@ -26,7 +26,7 @@ import { urlPattern } from 'src/utils/urlValidation';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
-const ServiceDetails = ({ setAddedRecord, addedRecord, setIsEnableForClService }) => {
+const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnableForClService }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -162,6 +162,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, setIsEnableForClService }
           if (data?.success) {
             setIsEnableForClService((o) => !o);
             setAddedRecord(data?.data);
+            navigate(`/services/update/${data?.data?.id}`, { replace: true });
+            handleChange('', 1);
           }
         });
     }

@@ -35,6 +35,7 @@ const AddUpdateService = () => {
           setIsEnableForClService={setIsEnableForClService}
           setAddedRecord={setAddedRecord}
           addedRecord={addedRecord}
+          handleChange={handleChange}
         />
       ),
       isAllow: billing_service_orders?.view,
@@ -49,7 +50,7 @@ const AddUpdateService = () => {
           value={1}
         />
       ),
-      TabPanel: <Settings setAddedRecord={setAddedRecord} addedRecord={addedRecord} />,
+      TabPanel: <Settings handleChange={handleChange} setAddedRecord={setAddedRecord} addedRecord={addedRecord} />,
       isAllow: billing_invoices?.view,
     },
     {
@@ -60,7 +61,7 @@ const AddUpdateService = () => {
           value={2}
         />
       ),
-      TabPanel: <AssignedBusinessUnits />,
+      TabPanel: <AssignedBusinessUnits handleChange={handleChange} />,
       isAllow: billing_invoices?.view,
     },
     {
@@ -71,7 +72,7 @@ const AddUpdateService = () => {
           value={3}
         />
       ),
-      TabPanel: <AssignedConsentForms />,
+      TabPanel: <AssignedConsentForms handleChange={handleChange} />,
       isAllow: billing_invoices?.view,
     },
     {
@@ -85,7 +86,7 @@ const AddUpdateService = () => {
           value={5}
         />
       ),
-      TabPanel: <AssignedDiagnosis />,
+      TabPanel: <AssignedDiagnosis handleChange={handleChange} />,
       isAllow: billing_invoices?.view,
     },
   ];

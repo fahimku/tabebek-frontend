@@ -31,6 +31,7 @@ const ActiveTableAction = ({ selectedItem, index }) => {
             dispatch(
               handleServicesTable({
                 sId: selectedItem?.id,
+                flag: 'Active',
               })
             );
             setIsConfirm(false);

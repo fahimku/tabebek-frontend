@@ -1,23 +1,94 @@
-import React, { useCallback, useState, useMemo } from 'react';
-import { useDispatch } from 'react-redux';
+import React, { useCallback, useState, useMemo, useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
 import { Link } from 'react-router-dom';
-import { Box, Typography, IconButton, Checkbox, Button } from '@mui/material';
+import { t } from 'i18next';
+import { Box, Typography, IconButton, Checkbox, Button, TextField, Autocomplete } from '@mui/material';
 import ArchivedTableAction from './ArchivedTableAction';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import SettingsIcon from '@mui/icons-material/Settings';
 import MuiDialog from 'src/components/form/MuiDialog';
-import { DeleteMultipleService } from '../config/ServicesApi';
+import {
+  DeleteMultipleService,
+  RestoreMultipleSoftDelete,
+  assignMultipleInventoryService,
+} from '../config/ServicesApi';
+import MuiModal from 'src/components/ui/MuiModal';
 
-const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handlePerRowsChange, handlePageChange }) => {
+const ArchivedServicesTable = ({
+  tableData,
+  filters,
+  fetchList,
+  totalRows,
+  loading,
+  handlePerRowsChange,
+  handlePageChange,
+}) => {
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [isConfirmBU, setIsConfirmBU] = useState(false);
+  const [openBU, setOpenBU] = useState(false);
+  const [isConfirmMD, setIsConfirmMD] = useState(false);
+  const [openMD, setOpenMD] = useState(false);
+  const [toggleCleared, setToggleCleared] = useState(false);
+
   const dispatch = useDispatch();
+  const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
+
+  useEffect(() => {
+    if (isConfirmMD) {
+      dispatch(
+        RestoreMultipleSoftDelete({
+          service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+          type: 'delete', // need to confirm with backend
+        })
+      )
+        .unwrap()
+        .then(({ data: { success } }) => {
+          if (success) {
+            setToggleCleared(!toggleCleared);
+            setOpenMD(false);
+            setSelectedRows([]);
+            fetchList();
+          }
+        });
+    }
+  }, [isConfirmMD]);
+  useEffect(() => {
+    if (isConfirmBU) {
+      dispatch(
+        assignMultipleInventoryService({
+          services: selectedRows.map(
+            ({ id, classification_id, price, discount, discount_amount, net_amount, tax_id }) => {
+              return {
+                id,
+                classification_id,
+                price,
+                discount,
+                discount_amount,
+                net_amount,
+                tax_id,
+              };
+            }
+          ),
+          business_unit_id: [selectedOption.id],
+        })
+      )
+        .unwrap()
+        .then(({ data: { success } }) => {
+          if (success) {
+            setToggleCleared(!toggleCleared);
+            setOpenBU(false);
+          }
+        });
+    }
+  }, [isConfirmBU]);
 
   if (!localStorage.getItem('ServicesArchiveTableColumns')) {
     localStorage.setItem(
@@ -35,6 +106,7 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
       })
     );
   }
+
   const isShowColumn = (val) => {
     const obj = JSON.parse(localStorage.getItem('ServicesArchiveTableColumns'));
     return obj[val];
@@ -119,34 +191,47 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
           </IconButton>
         </>
       ),
-      cell: (row, index) => <ArchivedTableAction index={index} selectedItem={row} />,
+      cell: (row, index) => <ArchivedTableAction fetchList={fetchList} index={index} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },
   ];
 
-  const handleDeleteAll = () => {
-    dispatch(
-      DeleteMultipleService({
-        service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
-        type: 'forceDelete',
-      })
-    );
+  const handleRestoreAll = () => {
+    setOpenMD(true);
   };
+
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
   }, []);
 
   const contextActions = useMemo(
     () => (
-      <Box sx={{ width: '10rem' }}>
-        <Button variant="outlined" onClick={handleDeleteAll}>
-          Delete All
+      <Box sx={{ width: '20rem', display: 'flex', justifyContent: 'space-between' }}>
+        <Autocomplete
+          size="small"
+          value={selectedOption}
+          sx={{ width: '13rem' }}
+          onChange={(event, newValue) => {
+            setSelectedOption(newValue);
+            if (newValue) {
+              setOpenBU(true);
+            }
+          }}
+          options={logedinBusinessunitList}
+          getOptionLabel={(option) => option.name}
+          renderInput={(params) => (
+            <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
+          )}
+        />
+        <Button sx={{ widht: '15rem' }} variant="outlined" onClick={handleRestoreAll}>
+          Restore All
         </Button>
       </Box>
     ),
-    [selectedRows]
+    [selectedRows, selectedOption]
   );
+
   return (
     <>
       {clmn !== -1 && (
@@ -172,6 +257,7 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
           onSelectedRowsChange={handleRowSelected}
           selectableRows
           contextActions={contextActions}
+          clearSelectedRows={toggleCleared}
           // selectableRowsNoSelectAll={true}
           // selectableRowSelected={isSelectedRows}
           customStyles={customStyles}
@@ -278,6 +364,16 @@ const ArchivedServicesTable = ({ tableData, filters, totalRows, loading, handleP
           />
         </Box>
       </MuiDialog>
+      {openBU && (
+        <MuiModal text2={'Assign'} size="xs" open={openBU} close={() => setOpenBU(false)} isdelete={setIsConfirmBU}>
+          <Typography align="center">{t('Are you sure to assign selected services to this business unit?')}</Typography>
+        </MuiModal>
+      )}
+      {openMD && (
+        <MuiModal size="xs" text2="Restore" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
+          <Typography align="center">{t('Are you sure you want to restore selected services ?')}</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };

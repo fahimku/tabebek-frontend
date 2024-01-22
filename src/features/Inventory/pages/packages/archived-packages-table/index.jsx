@@ -228,6 +228,7 @@ const ArchivedPackages = () => {
           tableData={packagesList?.data}
           filters={filters}
           loading={loading}
+          fetchList={fetchList}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
