@@ -397,7 +397,7 @@ export default function MiniDrawer() {
               sm: 1,
             }}
           >
-            <LanguagePopover />
+            {/* <LanguagePopover /> */}
             {/* <IconButton
               onClick={() => {
                 setCheck(!check);

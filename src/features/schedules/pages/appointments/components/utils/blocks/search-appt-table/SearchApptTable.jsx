@@ -18,6 +18,9 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import DropDown from 'src/components/ui/DropDown';
 import AddUpdateAppointment from '../../../AddUpdateAppointment';
 import moment from 'moment';
+import GroupsIcon from '@mui/icons-material/Groups';
+import PersonIcon from '@mui/icons-material/Person';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const TableApptStatus = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
@@ -118,6 +121,8 @@ const SearchApptTable = ({
   const [isTempPatient, setIsTempPatient] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
 
+
+
   const tableColums = [
     {
       name: 'Date',
@@ -133,16 +138,53 @@ const SearchApptTable = ({
       selector: (row) => row?.appointment_id || '-',
     },
     {
+      name: 'Appt. ID',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        >
+          {row?.appointment_id}
+          <IconButton
+            disableRipple
+            sx={{
+              marginLeft: '1rem',
+              '.MuiSvgIcon-root': {
+                fontsize: '1.5rem',
+                color: '#4fb6bb!important',
+              },
+            }}
+          >
+            {row?.class_relation_id ? <GroupsIcon /> : <PersonIcon />}
+          </IconButton>
+        </Box>
+      ),
+      selector: (row) => row?.appointment_id,
+    },
+    {
       name: 'Service',
       minWidth: '12.5rem',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.services.length > 0 && row?.services[0]?.english_description} />,
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
     {
       name: 'Patient',
       sortable: false,
       omit: false,
+      cell: (row) => (
+        <CustomTableCell
+          value={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+            row?.patient_information?.family_name || ''
+          }`}
+        />
+      ),
       selector: (row) =>
         `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
           row?.patient_information?.family_name || ''
@@ -152,18 +194,21 @@ const SearchApptTable = ({
       name: 'Practitioner',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.staff_information?.name} />,
       selector: (row) => row?.staff_information?.name || '-',
     },
     {
       name: 'Speciality',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality} />,
       selector: (row) => row?.speciality_information?.speciality || '-',
     },
     {
       name: 'Time',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={`${row?.start_time || ''} - ${row?.end_time || ''}`} />,
       selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}`,
     },
     {

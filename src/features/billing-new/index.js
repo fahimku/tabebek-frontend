@@ -31,27 +31,27 @@ const BillingMain = () => {
 
   const tabs = [
     {
-      Tab: <Tab label="Service Orders" value={0} />,
+      label: 'Service Orders',
       TabPanel: <ServiceOrders />,
       isShow: billing_service_order?.view,
     },
     {
-      Tab: <Tab label="Invoices" value={1} />,
+      label: 'Invoices',
       TabPanel: <Invoices />,
       isShow: billing_invoices?.view,
     },
     {
-      Tab: <Tab label="Payments" value={2} />,
+      label: 'Payments',
       TabPanel: <Receipts />,
       isShow: billing_payment?.view,
     },
     {
-      Tab: <Tab label="Proforma Invoices" value={3} />,
+      label: 'Proforma Invoices',
       TabPanel: <PerformaInvoices />,
-      isShow: billing_performa_invoice?.view,
+      isShow: false,
     },
     {
-      Tab: <Tab label="Credit Notes" value={4} />,
+      label: 'Credit Notes',
       TabPanel: <CreditNotes />,
       isShow: billing_credit_notes?.view,
     },
@@ -61,16 +61,18 @@ const BillingMain = () => {
     <>
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
-          {tabs.length > 0 && tabs.map((v) => v.Tab)}
+          {tabs?.map((v, i) => v?.isShow && <Tab label={v?.label} value={i} />)}
         </Tabs>
       </Box>
 
-      {tabs.length > 0 &&
-        tabs.map((v, i) => (
-          <TabPanel value={value} index={i}>
-            {v.TabPanel}
-          </TabPanel>
-        ))}
+      {tabs?.map(
+        (v, i) =>
+          v?.isShow && (
+            <TabPanel value={value} index={i}>
+              {v.TabPanel}
+            </TabPanel>
+          )
+      )}
     </>
   );
 };

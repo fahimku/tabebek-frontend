@@ -14,6 +14,7 @@ import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { DeleteServiceOrder } from '../../config/ServiceOrderApi';
 import { useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
   const tableColums = [
@@ -178,12 +179,15 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       name: 'Code',
       sortable: false,
       omit: false,
+      grow: 0,
       selector: (row) => row?.code || '',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
+      grow: 3,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {

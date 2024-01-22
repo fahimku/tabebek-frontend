@@ -96,21 +96,25 @@ const AssignedPackages = ({ isAdded, setIsDraft }) => {
     {
       name: 'Code',
       sortable: false,
+      maxWidth: '10%',
       selector: (row) => row?.code || '',
     },
     {
-      name: 'Description',
+      name: 'Desc.',
       sortable: false,
+      maxWidth: '50%',
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
       name: 'Price',
       sortable: false,
+      maxWidth: '10%',
       selector: (row) => row?.price || 0,
     },
     {
       name: 'Net Amount',
       sortable: false,
+      maxWidth: '10%',
       selector: (row) => row?.net_amount || 0,
     },
     {
@@ -120,6 +124,7 @@ const AssignedPackages = ({ isAdded, setIsDraft }) => {
           <AddBoxIcon />
         </IconButton>
       ),
+      maxWidth: '20%',
       allowOverflow: true,
       button: true,
     },

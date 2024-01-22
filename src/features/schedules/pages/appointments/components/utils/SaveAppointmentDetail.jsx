@@ -802,7 +802,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             disabled={appointment?.appointment_status?.add}
             disableClearable={true}
             // defaultValue={appointmentStatusList[0]}
-            getOptionDisabled={(option) => option === 'Cancelled' && singleAppointment?.transaction_status}
+            getOptionDisabled={(option) => option === 'Cancelled' && !singleAppointment?.transaction_status}
             list={appointmentStatusList}
             getOptionLabel={(option) => option}
             inputValue={aptStatus || appointmentData?.appointment_status}
@@ -989,7 +989,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             alignItems: 'end',
           }}
         >
-          {singleAppointment?.id && !singleAppointment?.transaction_status && (
+          {singleAppointment?.id && singleAppointment?.transaction_status && (
             <MuiSubmitBtn
               variant="outlined"
               type="button"

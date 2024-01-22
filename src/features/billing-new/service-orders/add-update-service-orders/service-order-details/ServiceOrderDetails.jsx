@@ -95,6 +95,7 @@ const ServiceOrderDetails = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
+    console.log('123');
     if (state?.id) {
       dispatch(GetApprovedServiceOrderView(state?.id))
         .unwrap()
@@ -179,7 +180,7 @@ const ServiceOrderDetails = () => {
           }
         });
     }
-  }, []);
+  }, [state?.id, id]);
 
   const fetchData = () => {
     const body = {
@@ -341,17 +342,17 @@ const ServiceOrderDetails = () => {
               check: 'reset',
             })
           );
-          navigate('/billings/0');
-          // if (type === 'Draft') {
-          // } else {
-          //   navigate(`/view-service-order`, {
-          //     state: {
-          //       isView: true,
-          //       id: id,
-          //       status: type,
-          //     },
-          //   });
-          // }
+          if (type === 'Draft') {
+            navigate('/billings/0');
+          } else {
+            navigate(`/view-service-order`, {
+              state: {
+                isView: true,
+                id: id,
+                status: type,
+              },
+            });
+          }
         }
       });
   };

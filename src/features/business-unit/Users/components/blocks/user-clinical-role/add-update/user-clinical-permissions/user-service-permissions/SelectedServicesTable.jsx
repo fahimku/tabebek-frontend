@@ -88,32 +88,29 @@ const SelectedServicesTable = ({ tableData }) => {
 
   const tableColums = [
     {
-      name: 'Service Code',
+      name: 'Code',
       sortable: false,
       omit: false,
-      width: '10%',
-      selector: (row) => {
-        console.log('row', row);
-        return row?.service_information?.code || '-';
-      },
+      // width: '10%',
+      selector: (row) => row?.service_information?.code || row?.code || '-',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      width: '10%',
+      // width: '50%',
       selector: (row) =>
         i18n.dir() === 'rtl'
-          ? row?.service_information?.arabic_description
-          : row?.service_information?.english_description || '-',
+          ? row?.service_information?.arabic_description || row?.arabic_description
+          : row?.service_information?.english_description || row?.english_description,
     },
-    {
-      name: 'Classification',
-      sortable: false,
-      omit: false,
-      width: '10%',
-      selector: (row) => row?.classification_information?.name || '-',
-    },
+    // {
+    //   name: 'Classification',
+    //   sortable: false,
+    //   omit: false,
+    //   width: '10%',
+    //   selector: (row) => row?.classification_information?.name || '-',
+    // },
     // {
     //   name: 'Sub Classification',
     //   sortable: false,
@@ -125,7 +122,7 @@ const SelectedServicesTable = ({ tableData }) => {
       name: 'Price',
       sortable: false,
       omit: false,
-      width: '10%',
+      // width: '10%',
       // cell: (row, index) => (
       //   <TableTextField
       //     size="small"
@@ -140,14 +137,14 @@ const SelectedServicesTable = ({ tableData }) => {
       name: 'Max. Disc.(%)',
       sortable: false,
       omit: false,
-      width: '10%',
+      // width: '10%',
       selector: (row) => row?.max_discount || row?.service_information?.max_discount || 0,
     },
     {
       name: 'Disc.(%)',
       sortable: false,
       omit: false,
-      width: '10%',
+      // width: '10%',
       cell: (row, index) => (
         <TableTextField
           size="small"
@@ -162,7 +159,7 @@ const SelectedServicesTable = ({ tableData }) => {
       name: 'Disc. Amt.',
       sortable: false,
       omit: false,
-      width: '10%',
+      // width: '10%',
       cell: (row, index) => (
         <TableTextField
           size="small"
@@ -177,7 +174,7 @@ const SelectedServicesTable = ({ tableData }) => {
       name: 'Net Amt.',
       sortable: false,
       omit: false,
-      width: '10%',
+      // width: '10%',
       selector: (row) => row?.net_amount || 0,
     },
     {

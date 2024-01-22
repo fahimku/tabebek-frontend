@@ -168,7 +168,7 @@ const AppointmentSlice = createSlice({
         var t1 = toSeconds(state.slotObj?.start_time);
         var t2 = toSeconds(state.slotObj?.end_time);
         var minsPerRows = Number(5) * 60;
-        console.log(current(state.practitionerList), pracArr);
+        // console.log(current(state.practitionerList), pracArr);
         for (t1; t1 < t2; t1 = t1 + minsPerRows) {
           var docArr = [];
 
@@ -195,10 +195,10 @@ const AppointmentSlice = createSlice({
                 toSeconds(docItem?.roster?.end_time) >= t1 &&
                 !findOne?.start_time &&
                 !findTwo?.start_time;
-              console.log(1, statusCheck);
+              // console.log(1, statusCheck);
             } else {
               statusCheck = false;
-              console.log(2, statusCheck);
+              // console.log(2, statusCheck);
             }
 
             docArr.push({
@@ -548,10 +548,10 @@ const AppointmentSlice = createSlice({
 
         calanderArr?.forEach((i) => {
           if (toSeconds(i?.time) === toSeconds(newList?.start_time?.start_time)) {
-            console.log(1);
+            // console.log(1);
             i?.docArr?.forEach((docI) => {
               if (docI?.staff_id?.id === newList?.staff_id?.id) {
-                console.log(2, current(docI));
+                // console.log(2, current(docI));
                 const copyArr = [...docI?.aptArr];
                 const fArr = copyArr?.filter((item) => item?.id === newList?.id);
                 const res = fArr?.slice(0).sort((a, b) => a.start_time.localeCompare(b.start_time));

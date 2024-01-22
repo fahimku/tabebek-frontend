@@ -1,4 +1,4 @@
-import { Table, TableContainer, TableBody, TableCell, TableHead, TableRow, Paper } from '@mui/material';
+import { Table, TableContainer, TableBody, TableCell, TableHead, TableRow, Paper, Box, Grid } from '@mui/material';
 import React, { useState } from 'react';
 import { customTable, iconStyle } from '../../comapny-profile/profile.style';
 import AddIcon from '@mui/icons-material/Add';
@@ -12,7 +12,7 @@ import { DeleteRole, GetRolesList } from './config/RolesApi';
 import NoData from '../../../components/ui/NoData';
 import MuiPagination from '../../../components/form/MuiPagination';
 import MuiModal from '../../../components/ui/MuiModal';
-import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, boxWrapper } from '../../../services/shared/sharedStyle';
 import GoBack from '../../../components/ui/GoBack';
 import { t } from 'i18next';
 import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
@@ -49,64 +49,72 @@ const Roles = () => {
 
   return (
     <>
-      <TitleWrapper>
-        <HeadTitle>
-          <GoBack to="/users" />
-          {t('manage roles')}
-        </HeadTitle>
-        <MuiSubmitBtn
-          text={t('new role')}
-          type="button"
-          onClick={() => navigate('/users/roles/create')}
-          startIcon={<AddIcon />}
-        />
-      </TitleWrapper>
-      {rolesList?.total_rows !== 0 ? (
-        <>
-          <TableContainer sx={customTable} component={Paper}>
-            <Table aria-label="simple table">
-              <TableHead>
-                <TableRow>
-                  <TableCell>Role</TableCell>
-                  <TableCell>Number of Users</TableCell>
-                  <TableCell align="center">Action</TableCell>
-                </TableRow>
-              </TableHead>
-              <TableBody>
-                {rolesList?.data?.map((item) => (
-                  <TableRow hover key={item.id}>
-                    <TableCell>{item.role}</TableCell>
-                    <TableCell>{item.userCount}</TableCell>
-                    <TableCell>
-                      <DeleteIcon
-                        sx={iconStyle}
-                        onClick={() => {
-                          setActionId(item.id);
-                          setOpenDelete(true);
-                        }}
-                      />
-                      <Link to={`/users/roles/update/${item?.id}`}>
-                        <BorderColorIcon sx={iconStyle} />
-                      </Link>
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </TableBody>
-            </Table>
-          </TableContainer>
-          <MuiPagination
-            page={page1}
-            rowsPerPage={rowsPerPage1}
-            setPage={setPage1}
-            setRowsPerPage={setRowsPerPage1}
-            label="Roles Per Page"
-            count={rolesList?.total_rows}
-          />
-          {console.log(rolesList)}
-        </>
-      ) : (
-        <NoData value="Roles" />
-      )}
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>
+                <GoBack to="/users" />
+                {t('manage roles')}
+              </HeadTitle>
+              <MuiSubmitBtn
+                text={t('new role')}
+                type="button"
+                onClick={() => navigate('/users/roles/create')}
+                startIcon={<AddIcon />}
+              />
+            </TitleWrapper>
+          </Grid>
+          <Grid item xs={12}>
+            {rolesList?.total_rows !== 0 ? (
+              <>
+                <TableContainer sx={customTable} component={Paper}>
+                  <Table aria-label="simple table">
+                    <TableHead>
+                      <TableRow>
+                        <TableCell>Role</TableCell>
+                        <TableCell>Number of Users</TableCell>
+                        <TableCell align="center">Action</TableCell>
+                      </TableRow>
+                    </TableHead>
+                    <TableBody>
+                      {rolesList?.data?.map((item) => (
+                        <TableRow hover key={item.id}>
+                          <TableCell>{item.role}</TableCell>
+                          <TableCell>{item.userCount}</TableCell>
+                          <TableCell align="center">
+                            <DeleteIcon
+                              sx={iconStyle}
+                              onClick={() => {
+                                setActionId(item.id);
+                                setOpenDelete(true);
+                              }}
+                            />
+                            <Link to={`/users/roles/update/${item?.id}`}>
+                              <BorderColorIcon sx={iconStyle} />
+                            </Link>
+                          </TableCell>
+                        </TableRow>
+                      ))}
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+                <MuiPagination
+                  page={page1}
+                  rowsPerPage={rowsPerPage1}
+                  setPage={setPage1}
+                  setRowsPerPage={setRowsPerPage1}
+                  label="Roles Per Page"
+                  count={rolesList?.total_rows}
+                />
+                {console.log(rolesList)}
+              </>
+            ) : (
+              <NoData value="Roles" />
+            )}
+          </Grid>
+        </Grid>
+      </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}></MuiModal>
     </>
   );
