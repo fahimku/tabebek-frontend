@@ -94,6 +94,7 @@ const ClinicalSlice = createSlice({
     selectedServicesAndPackages: [],
     lockedServicesAndPackages: [],
     treatmentSelectedServicesAndPackages: [],
+    recordServicesAndPackages: [],
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
@@ -694,6 +695,15 @@ const ClinicalSlice = createSlice({
           return { ...data, deliverd_quantities: 0 };
         });
         state.selectedServicesAndPackages = [...(draft_services || []), ...(newArrOfAprvdS || [])];
+      }
+    },
+    ['clinical/GetRecordSingleServiceOrderAppointment/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        const { draft_services, approved_services } = data?.data;
+        const newArrOfAprvdS = approved_services.map((data) => {
+          return { ...data, deliverd_quantities: 0 };
+        });
+        state.recordServicesAndPackages = [...(draft_services || []), ...(newArrOfAprvdS || [])];
       }
     },
     ['clinical/ChangeStatusAppointmentDeliveryNote/fulfilled']: (state, { payload: { status, data }, meta }) => {
