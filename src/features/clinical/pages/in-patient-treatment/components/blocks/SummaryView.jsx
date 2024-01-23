@@ -78,11 +78,11 @@ const SummaryView = ({ apptId }) => {
       to: 'invest-proced',
       hasAccess: clinical_investigation_module?.view,
     },
-    {
-      title: 'Prescription Medicine',
-      to: 'presc-medic',
-      hasAccess: clinical_prescription_medicine_module?.view,
-    },
+    // {
+    //   title: 'Prescription Medicine',
+    //   to: 'presc-medic',
+    //   hasAccess: clinical_prescription_medicine_module?.view,
+    // },
     // {
     //   title: "Nurse Activity Report",
     //   to: "nurse-activity-report",
