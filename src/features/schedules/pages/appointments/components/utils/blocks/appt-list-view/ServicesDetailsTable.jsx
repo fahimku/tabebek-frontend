@@ -1,5 +1,6 @@
 import { Box } from '@mui/material';
 import DataTable from 'react-data-table-component';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getGrossAmount, getNetAmount } from 'src/constants/helper';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { fNumber } from 'src/utils/formatNumber';
@@ -15,18 +16,14 @@ const ServicesDetailsTable = ({ selectedItem }) => {
     {
       name: 'Code',
       sortable: false,
-      width: '100px',
+      grow: 0,
       selector: (row) => row?.code || '-',
     },
     {
-      name: 'Nphies Code',
-      sortable: false,
-      selector: (row) => row?.nphies_code || '-',
-    },
-    {
       name: 'Desc.',
-      width: '15.625rem',
       sortable: false,
+      grow: 3,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '-',
     },
     {

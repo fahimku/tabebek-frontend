@@ -13,6 +13,7 @@ import { CreateAppointment, GetCreateAptStaff, UpdateAppointment } from '../../c
 import MuiSelect from 'src/components/form/MuiSelect';
 import {
   handleAppointmentData,
+  handleAptData,
   handleAptList,
   handleAptTimeList,
   handleBillPackageService,
@@ -318,7 +319,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       var servicePkgObj = { ...i };
       var iPrice = parseFloat(i?.price);
       var iQty = parseFloat(i?.quantity);
-      var iDisc = parseFloat(i?.discount);
+      var iDisc = parseFloat(i?.discount || 0);
       // var iDiscAmt = parseFloat(i?.discount_amount);
       var iTax = parseFloat(i?.tax_information?.precentage);
 
@@ -341,7 +342,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         sub_classification: i?.sub_classification_information?.name,
         price: i?.price,
         gross_amount: sGrossAmt,
-        discount: i?.discount,
+        discount: i?.discount || 0,
         discount_amount: sDiscAmt,
         before_vat: sNetBeforeVat,
         vat: sVatAmt,
@@ -372,9 +373,9 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           var taxCountryId = sI?.tax_information?.exclude_nationality
             ?.split(',')
             ?.find((x) => x == appointmentData?.patient_id?.country_id);
-          var sIPrice = parseFloat(sI?.price);
-          var sIQty = parseFloat(sI?.quantity);
-          var sIDisc = parseFloat(sI?.discount);
+          var sIPrice = parseFloat(sI?.price || 0);
+          var sIQty = parseFloat(sI?.quantity || 0);
+          var sIDisc = parseFloat(sI?.discount || 0);
           var iTax = parseFloat(sI?.tax_information?.precentage);
 
           var newQty = iQty * sIQty;
@@ -398,7 +399,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             sub_classification: sI?.sub_classification_information?.name,
             price: sIPrice,
             gross_amount: newGrossAmount,
-            discount: sI?.discount,
+            discount: sI?.discount || 0,
             discount_amount: newDiscAmt,
             before_vat: newBeforeVat,
             vat: newVatAmount,
@@ -511,7 +512,12 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             } else {
               reset();
             }
-            dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
+            dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+            dispatch(
+              handleAptData({
+                check: '1',
+              })
+            );
           }
         });
     } else {
@@ -532,7 +538,12 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               } else {
                 reset();
               }
-              dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
+              dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+              dispatch(
+                handleAptData({
+                  check: '1',
+                })
+              );
               if (tempAptData?.id) {
                 dispatch(
                   handleOnlineRequestList({

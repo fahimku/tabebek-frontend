@@ -290,6 +290,11 @@ const AppointmentFilters = ({ getLoading }) => {
         isChecked: e.target.checked,
       })
     );
+    dispatch(
+      handleAptData({
+        check: '1',
+      })
+    );
   };
 
   return (

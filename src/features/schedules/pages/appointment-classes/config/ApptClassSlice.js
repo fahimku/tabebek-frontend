@@ -348,7 +348,6 @@ const ApptClassSlice = createSlice({
               newArr.push(newObj);
             }
           } else {
-            newObj.status = true;
             mainStartTime.status = true;
           }
 

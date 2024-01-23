@@ -162,6 +162,18 @@ const CashInvoiceDetails = () => {
               })
             );
             setSingleObjData(newObj);
+
+            // dispatch(
+            //   GetCIAdvancePayments({
+            //     patient_id: newObj?.patient_information?.id,
+            //   })
+            // )
+            //   .unwrap()
+            //   .then(({ data }) => {
+            //     if(data?.success){
+            //       console.log("asdf")
+            //     }
+            //   });
           }
         });
     } else if (state?.appointment_id) {

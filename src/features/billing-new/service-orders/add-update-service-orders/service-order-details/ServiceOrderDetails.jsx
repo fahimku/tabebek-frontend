@@ -1,12 +1,12 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, Grid, MenuItem, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, MenuItem } from '@mui/material';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
-import { AccordionStyle, HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { GetApprovedServiceOrderView, GetSingleServiceOrder, UpdateServiceOrder } from '../../config/ServiceOrderApi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
-import { currencyFormate, getDateFormate, getFixedAmount, getGrossAmount, getToday } from 'src/constants/helper';
+import { getDateFormate, getToday } from 'src/constants/helper';
 import { t } from 'i18next';
 import {
   handleAppointmentData,
@@ -92,52 +92,54 @@ const ServiceOrderDetails = () => {
     calcFunc(singlePackageServicesList);
   }, [singlePackageServicesList, singleObjData]);
 
+  const handleStateApi = (stId) => {
+    dispatch(GetApprovedServiceOrderView(stId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          dispatch(
+            handleBillPackageService({
+              check: 'list',
+              newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+            })
+          );
+          dispatch(
+            handleAppointmentData({
+              check: 'fill',
+              newObj: {
+                specialty_id: newObj?.specialty_id,
+                sub_specialty_id: newObj?.sub_specialty_id,
+                staff_id: newObj?.staff_information || '',
+                patient_id: newObj?.patient_information || '',
+              },
+            })
+          );
+
+          var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
+            newObj?.patient_information?.first_name || ''
+          } ${newObj?.patient_information?.family_name || ''}`;
+          setSingleObjData(newObj);
+          setValue('customer_id', newObj?.cusotmers?.cash_customer_information?.name);
+          setValue('date', newObj?.create_date);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('delivery_date', newObj?.approve_date);
+          setValue('warehouses_id', '');
+          setValue('patient_id', pName);
+          setValue('bill_type', newObj?.bill_type);
+          setValue('sp', newObj?.speciality_information?.name);
+          setValue('sub_sp', newObj?.sub_speciality_information?.name);
+          setValue('staff_id', newObj?.staff_information?.name);
+        }
+      });
+  };
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    console.log('123');
     if (state?.id) {
-      dispatch(GetApprovedServiceOrderView(state?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            const newObj = data?.data;
-            console.log(newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs));
-            dispatch(
-              handleBillPackageService({
-                check: 'list',
-                newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
-              })
-            );
-            dispatch(
-              handleAppointmentData({
-                check: 'fill',
-                newObj: {
-                  specialty_id: newObj?.specialty_id,
-                  sub_specialty_id: newObj?.sub_specialty_id,
-                  staff_id: newObj?.staff_information || '',
-                  patient_id: newObj?.patient_information || '',
-                },
-              })
-            );
-
-            var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
-              newObj?.patient_information?.first_name || ''
-            } ${newObj?.patient_information?.family_name || ''}`;
-            setSingleObjData(newObj);
-            setValue('customer_id', newObj?.cusotmers?.cash_customer_information?.name);
-            setValue('date', newObj?.create_date);
-            setValue('customer_purchase_order', '');
-            setValue('order_type', '');
-            setValue('delivery_date', newObj?.approve_date);
-            setValue('warehouses_id', '');
-            setValue('patient_id', pName);
-            setValue('bill_type', newObj?.bill_type);
-            setValue('sp', newObj?.speciality_information?.name);
-            setValue('sub_sp', newObj?.sub_speciality_information?.name);
-            setValue('staff_id', newObj?.staff_information?.name);
-          }
-        });
+      handleStateApi(state?.id);
     } else {
       dispatch(GetSingleServiceOrder(id))
         .unwrap()
@@ -180,7 +182,7 @@ const ServiceOrderDetails = () => {
           }
         });
     }
-  }, [state?.id, id]);
+  }, []);
 
   const fetchData = () => {
     const body = {
@@ -345,11 +347,12 @@ const ServiceOrderDetails = () => {
           if (type === 'Draft') {
             navigate('/billings/0');
           } else {
+            handleStateApi(id);
             navigate(`/view-service-order`, {
               state: {
                 isView: true,
                 id: id,
-                status: type,
+                status: 'To Deliver and Bill',
               },
             });
           }

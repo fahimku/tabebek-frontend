@@ -8,6 +8,7 @@ import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
+import { getFixedAmount } from 'src/constants/helper';
 
 const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, totalObj, setTotalObj }) => {
   const dispatch = useDispatch();
@@ -101,7 +102,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     var allowAmt = 0;
     var unallowAmt = 0;
     var x = parseFloat(newValue);
-    setValue('receipt_amount', newValue);
+    setValue('receipt_amount', Number(getFixedAmount(newValue)).toString());
     arr?.map((item) => {
       var y = parseFloat(item?.pending_amount);
       if (x >= y) {

@@ -31,8 +31,9 @@ import { invoiceWrapper } from '../../components/Invoices';
 import CreditNoteActivityLogs from './CreditNoteActivityLogs';
 import CreditNoteServices from './CreditNoteServices';
 import CreditNoteServicesFooter from './CreditNoteServicesFooter';
+import CreditNotePatientDetails from './CreditNotePatientDetails';
 
-const AddupdateCreditNote = () => {
+const CreditNoteDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const patientRef = useRef(false);
@@ -145,7 +146,7 @@ const AddupdateCreditNote = () => {
           setValue('posting_time', dateSplit ? dateSplit[1] : currentTime());
           setValue('payment_terms', data?.payment_term_information);
           setValue('due_date', data?.due_date);
-          setValue('description', data?.description);
+          setValue('description', data?.description || '');
           handleCalculateTotal();
         });
     }
@@ -343,227 +344,235 @@ const AddupdateCreditNote = () => {
 
   return (
     <>
-      <Box marginBottom={4}>
-        <TitleWrapper>
-          <HeadTitle>
-            <GoBack to="/billings/4" />
-            {id ? (viewOnly ? t('View Credit Note') : t('Update Credit Note')) : t('New Credit Note')}
-          </HeadTitle>
-        </TitleWrapper>
-      </Box>
-      <Box sx={invoiceWrapper}>
-        <Grid
-          container
-          spacing={2}
-          marginTop
-          component="form"
-          noValidate
-          onSubmit={handleSubmit((data) => handleCreditNote(data))}
-        >
-          <Grid item xs={12} md={7}>
-            <Grid container spacing={2}>
-              <Grid item xs={12} md={6}>
-                <MuiAutoComplete
-                  ref={patientRef}
-                  name="patient_id"
-                  label={t('patient_name')}
-                  disabled={viewOnly}
-                  isRequired={true}
-                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                  placeholder="Search patient by name/ MRN/ Phone/ ID"
-                  list={searchPatientList}
-                  getOptionLabel={(option) => option?.name || ''}
-                  onInputChange={(newValue) => {
-                    patientRef.current = newValue;
-                  }}
-                  changehandler={(newValue) => handlePatient(newValue)}
-                  handleKeyDown={(e) => handlePatientSearch(e)}
-                  endIcon={loading && <CircularProgress color="inherit" size={20} />}
-                  control={control}
-                  rules={{
-                    required: true,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <MuiAutoComplete
-                  name="search_invoice"
-                  label="Invoice"
-                  placeholder="search invoices"
-                  isRequired={true}
-                  disabled={!watch('patient_id')?.id || viewOnly}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  list={CNInvoicesList}
-                  getOptionLabel={(option) =>
-                    option?.create_date
-                      ? `${option?.invoice_number ? 'INV' : 'PERFORMA'}-${
-                          option?.invoice_number || option?.performa_number
-                        }, DATE:${getDateFormate(new Date(option?.create_date))}`
-                      : ''
-                  }
-                  changehandler={(newValue) => handleInvoiceChange(newValue)}
-                  control={control}
-                  rules={{
-                    required: true,
-                  }}
-                />
-              </Grid>
-
-              <PermissionsGate access={billing_credit_note_date_time?.add}>
-                <Grid item xs={12}>
-                  <MuiCheckBox
-                    name="show_time_date"
-                    label="Edit date and time?"
-                    disabled={viewOnly}
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                </Grid>
-              </PermissionsGate>
-              <Grid item xs={12} md={6}>
-                <MuiDatePicker
-                  name="posting_date"
-                  label={t('Date')}
-                  readOnly={!watch('show_time_date') || viewOnly}
-                  inputFormat="dd-MM-yyyy"
-                  handleChange={() => handleStatusToDraft()}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <MuiTextField
-                  name="posting_time"
-                  label={t('Time')}
-                  type="time"
-                  disabled={!watch('show_time_date') || viewOnly}
-                  required={false}
-                  changehandler={() => handleStatusToDraft()}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <MuiAutoComplete
-                  name="payment_terms"
-                  label={t('Payment Terms')}
-                  placeholder="search terms"
-                  disabled={viewOnly}
-                  isRequired={true}
-                  list={paymentTermsList}
-                  isOptionEqualToValue={(option, value) => option.id === value.id}
-                  getOptionLabel={(option) => option?.payment_term || ''}
-                  changehandler={() => {
-                    handleStatusToDraft();
-                  }}
-                  control={control}
-                  rules={{
-                    required: true,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12} md={6}>
-                <MuiDatePicker
-                  name="due_date"
-                  label={t('Due Date')}
-                  readOnly={viewOnly}
-                  isRequired={true}
-                  inputFormat="dd-MM-yyyy"
-                  handleChange={() => {
-                    handleStatusToDraft();
-                  }}
-                  control={control}
-                  rules={{
-                    required: true,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={12}>
-                <MuiTextField
-                  name="description"
-                  label={t('Description')}
-                  type="textarea"
-                  disabled={viewOnly}
-                  multiline={true}
-                  rows={3}
-                  changehandler={() => {
-                    handleStatusToDraft();
-                  }}
-                  required={false}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                />
-              </Grid>
+      <Grid
+        container
+        spacing={2}
+        marginTop
+        component="form"
+        noValidate
+        onSubmit={handleSubmit((data) => handleCreditNote(data))}
+      >
+        <Grid item xs={12} md={7}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('Patient')}</HeadTitle>
+              </TitleWrapper>
             </Grid>
-          </Grid>
-          <Grid item xs={12} md={5}>
-            <PatientViewOnCreditNote viewObj={watch('patient_id')} />
-          </Grid>
-          <Grid item xs={12}>
-            {isList ? <PerformaSkeleton /> : <CreditNoteServices handleCalculateTotal={handleCalculateTotal} />}
-          </Grid>
-          <CreditNoteServicesFooter />
-
-          {!viewOnly && (
-            <Grid item xs={12} align="right">
-              {!creditNoteStatus && billing_approve_credit_note?.add && id ? (
-                <MuiSubmitBtn
-                  type="button"
-                  width="9rem"
-                  text="Save as approve"
-                  onClick={() => handleCreditNoteApprove()}
-                />
-              ) : (
-                (creditNoteStatus || billing_credit_note_draft?.add) && (
-                  <MuiSubmitBtn
-                    type="submit"
-                    width="9rem"
-                    disabled={!watch('patient_id')?.id || isTrue}
-                    text="save as draft"
-                  />
-                )
-              )}
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                ref={patientRef}
+                name="patient_id"
+                label={t('patient_name')}
+                disabled={viewOnly}
+                isRequired={true}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                placeholder="Search patient by name/ MRN/ Phone/ ID"
+                list={searchPatientList}
+                getOptionLabel={(option) => option?.name || ''}
+                onInputChange={(newValue) => {
+                  patientRef.current = newValue;
+                }}
+                changehandler={(newValue) => handlePatient(newValue)}
+                handleKeyDown={(e) => handlePatientSearch(e)}
+                endIcon={loading && <CircularProgress color="inherit" size={20} />}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
             </Grid>
-          )}
-
-          <Grid item xs={12}>
-            <Accordion>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-                <Typography>Comments & Logs</Typography>
-              </AccordionSummary>
-              <AccordionDetails>
-                <MuiTextField
-                  name="creditNoteComment"
-                  label={t('Comment')}
-                  rows={3}
-                  disabled={viewOnly}
-                  multiline={true}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                  changehandler={(newValue) => {
-                    handleStatusToDraft();
-                    setValue('creditNoteComment', newValue);
-                  }}
-                />
-                <CreditNoteActivityLogs />
-              </AccordionDetails>
-            </Accordion>
+            <CreditNotePatientDetails pInfo={watch('patient_id')} />
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                name="search_invoice"
+                label="Invoice"
+                placeholder="search invoices"
+                isRequired={true}
+                disabled={!watch('patient_id')?.id || viewOnly}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                list={CNInvoicesList}
+                getOptionLabel={(option) =>
+                  option?.create_date
+                    ? `${option?.invoice_number ? 'INV' : 'PERFORMA'}-${
+                        option?.invoice_number || option?.performa_number
+                      }, DATE:${getDateFormate(new Date(option?.create_date))}`
+                    : ''
+                }
+                changehandler={(newValue) => handleInvoiceChange(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            {/* <Grid item xs={12}>
+              <MuiTextField
+                name="description"
+                label={t('Description')}
+                type="textarea"
+                disabled={viewOnly}
+                multiline={true}
+                rows={3}
+                changehandler={() => {
+                  handleStatusToDraft();
+                }}
+                required={false}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid> */}
           </Grid>
         </Grid>
-      </Box>
+        <Grid item xs={12} md={5}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('Customer')}</HeadTitle>
+              </TitleWrapper>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField name="customer" disabled={true} label={t('Name')} inputValue="Cash" />
+            </Grid>
+
+            <PermissionsGate access={billing_credit_note_date_time?.add}>
+              <Grid item xs={12}>
+                <MuiCheckBox
+                  name="show_time_date"
+                  label="Edit date and time?"
+                  disabled={viewOnly}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            </PermissionsGate>
+            <Grid item xs={12} md={6}>
+              <MuiDatePicker
+                name="posting_date"
+                label={t('Date')}
+                readOnly={!watch('show_time_date') || viewOnly}
+                inputFormat="dd-MM-yyyy"
+                handleChange={() => handleStatusToDraft()}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="posting_time"
+                label={t('Time')}
+                type="time"
+                disabled={!watch('show_time_date') || viewOnly}
+                required={false}
+                changehandler={() => handleStatusToDraft()}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                name="payment_terms"
+                label={t('Payment Terms')}
+                placeholder="search terms"
+                disabled={viewOnly}
+                isRequired={true}
+                list={paymentTermsList}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                getOptionLabel={(option) => option?.payment_term || ''}
+                changehandler={() => {
+                  handleStatusToDraft();
+                }}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiDatePicker
+                name="due_date"
+                label={t('Due Date')}
+                readOnly={viewOnly}
+                isRequired={true}
+                inputFormat="dd-MM-yyyy"
+                handleChange={() => {
+                  handleStatusToDraft();
+                }}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+        <Grid item xs={12}>
+          {isList ? <PerformaSkeleton /> : <CreditNoteServices handleCalculateTotal={handleCalculateTotal} />}
+        </Grid>
+        <CreditNoteServicesFooter />
+
+        {!viewOnly && (
+          <Grid item xs={12} align="right">
+            {!creditNoteStatus && billing_approve_credit_note?.add && id ? (
+              <MuiSubmitBtn
+                type="button"
+                width="9rem"
+                text="Save as approve"
+                onClick={() => handleCreditNoteApprove()}
+              />
+            ) : (
+              (creditNoteStatus || billing_credit_note_draft?.add) && (
+                <MuiSubmitBtn
+                  type="submit"
+                  width="9rem"
+                  disabled={!watch('patient_id')?.id || isTrue}
+                  text="save as draft"
+                />
+              )
+            )}
+          </Grid>
+        )}
+
+        <Grid item xs={12}>
+          <Accordion>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <Typography>Comments & Logs</Typography>
+            </AccordionSummary>
+            <AccordionDetails>
+              <MuiTextField
+                name="creditNoteComment"
+                label={t('Comment')}
+                rows={3}
+                disabled={viewOnly}
+                multiline={true}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+                changehandler={(newValue) => {
+                  handleStatusToDraft();
+                  setValue('creditNoteComment', newValue);
+                }}
+              />
+              <CreditNoteActivityLogs />
+            </AccordionDetails>
+          </Accordion>
+        </Grid>
+      </Grid>
     </>
   );
 };
 
-export default AddupdateCreditNote;
-// {
+export default CreditNoteDetails;
+
+{
+  /* <PatientViewOnCreditNote viewObj={watch('patient_id')} /> */
+}

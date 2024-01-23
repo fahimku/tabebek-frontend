@@ -72,11 +72,11 @@ const AssignedServiceToPackageTable = ({ tableData }) => {
       sortable: false,
       selector: (row) => row?.code || '-',
     },
-    {
-      name: 'Nphies',
-      sortable: false,
-      selector: (row) => row?.nphies_code || '-',
-    },
+    // {
+    //   name: 'Nphies',
+    //   sortable: false,
+    //   selector: (row) => row?.nphies_code || '-',
+    // },
     {
       name: 'Description',
       sortable: false,

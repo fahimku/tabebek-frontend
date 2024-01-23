@@ -36,6 +36,7 @@ var getDaysArray = (start, end, selectedDays) => {
   for (var arr = [], dt = new Date(start); dt <= new Date(end); dt.setDate(dt.getDate() + 1)) {
     let date = new Date(dt);
     let day = date.toLocaleString('en-us', { weekday: 'long' });
+
     let isTrue = selectedDays?.includes(day);
     if (isTrue) arr.push(day);
   }
@@ -398,7 +399,7 @@ const AddUpdateApptClass = () => {
     var sTime = toSeconds(watch('start_time')?.time);
     var eTime = toSeconds(watch('end_time')?.time);
     var diffTime = (eTime - sTime) / 60;
-    console.log({ sDurSum, diffTime });
+    // console.log({ sDurSum, diffTime });
     if (sDurSum !== diffTime)
       return alert(
         `Your service duration is: ${sDurSum} and Time diff. is: ${diffTime}. Please adjust your time like. ${sDurSum} = ${diffTime}`
@@ -477,7 +478,7 @@ const AddUpdateApptClass = () => {
             <TitleWrapper>
               <HeadTitle>
                 <GoBack to="/appointment-classes" />
-                {id ? t('View Class') : t('Add Class')}
+                {viewOnly ? t('View Class') : id ? t('Update Class') : t('Add Class')}
               </HeadTitle>
             </TitleWrapper>
           </Grid>

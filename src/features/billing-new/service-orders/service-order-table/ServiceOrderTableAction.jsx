@@ -59,29 +59,29 @@ const ServiceOrderTableAction = () => {
     });
   };
 
+  const isStatus = state?.status || singleServiceOrderObj?.paid_status;
+
   return (
     <div>
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
-      {anchorEl && state?.status !== 'Completed' && (
+      {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-          {(state?.status === 'To Deliver' || singleServiceOrderObj?.payment_status) && (
+          {(isStatus === 'To Deliver' || singleServiceOrderObj?.payment_status) && (
             <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>
           )}
-          {(state?.status === 'To Deliver and Bill' || state?.status === 'To Bill') && draft_invoice?.add && (
+          {(isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && draft_invoice?.add && (
             <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>
           )}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
-          {state?.status === 'Draft' && billing_service_order?.delete && (
+          {isStatus === 'Draft' && billing_service_order?.delete && (
             <ServiceOrderDeleteReasonModal
               selectedId={singleServiceOrderObj?.id}
               aptid={singleServiceOrderObj?.appointment_id}
             />
           )}
-          {(state?.status === 'To Deliver and Bill' ||
-            state?.status === 'To Bill' ||
-            !singleServiceOrderObj?.payment_status) &&
+          {(isStatus === 'To Deliver and Bill' || isStatus === 'To Bill' || !singleServiceOrderObj?.payment_status) &&
             billing_service_order?.delete && (
               <ServiceOrderCancelModal
                 selectedId={singleServiceOrderObj?.id}

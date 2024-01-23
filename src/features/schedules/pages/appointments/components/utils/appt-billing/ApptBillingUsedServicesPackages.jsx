@@ -3,6 +3,7 @@ import { Box } from '@mui/material';
 import { useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import DataTable from 'react-data-table-component';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const InnerPackageServices = ({ selectedItem }) => {
   const { appointmentData } = useSelector((state) => state.AppointmentSlice);
@@ -77,6 +78,7 @@ const ApptBillingUsedServicesPackages = () => {
     {
       name: 'Code',
       sortable: false,
+      grow: 0,
       selector: (row) => row?.code || '',
     },
     {
@@ -87,6 +89,8 @@ const ApptBillingUsedServicesPackages = () => {
     {
       name: 'Desc.',
       sortable: false,
+      grow: 3,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || 0,
     },
     {

@@ -130,12 +130,12 @@ const ArchivedServicesTable = ({
         </Link>
       ),
     },
-    {
-      name: 'Nphies Code',
-      sortable: false,
-      omit: isShowColumn('nphiesCode'),
-      selector: (row) => row?.nphies_code || '',
-    },
+    // {
+    //   name: 'Nphies Code',
+    //   sortable: false,
+    //   omit: isShowColumn('nphiesCode'),
+    //   selector: (row) => row?.nphies_code || '',
+    // },
     {
       name: 'Service Description',
       sortable: false,

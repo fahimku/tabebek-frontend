@@ -22,7 +22,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   const [menu, setMenu] = useState(null);
   const [isInvView, setIsInvView] = useState(true);
-  console.log(selectedItem);
+  // console.log(selectedItem);
 
   // useEffect(() => {
   //   selectedItem?.services?.forEach((item) => {
@@ -140,7 +140,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
         )}
         {/* {isInvView && */}
-        <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>
+        {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
       </DropDown>
     </>
   );

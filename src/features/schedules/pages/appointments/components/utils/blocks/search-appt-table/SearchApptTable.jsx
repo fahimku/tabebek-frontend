@@ -21,6 +21,8 @@ import moment from 'moment';
 import GroupsIcon from '@mui/icons-material/Groups';
 import PersonIcon from '@mui/icons-material/Person';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import Groups2Icon from '@mui/icons-material/Groups2';
+import Person2Icon from '@mui/icons-material/Person2';
 
 const TableApptStatus = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
@@ -104,6 +106,42 @@ const TableApptStatus = ({ selectedItem, fetchList }) => {
   );
 };
 
+const TableApptType = ({ row }) => {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      {row?.appointment_id}
+      <IconButton
+        disableRipple
+        sx={{
+          marginLeft: '1rem',
+          '.MuiSvgIcon-root': {
+            fontsize: '1.5rem',
+            color: '#4fb6bb!important',
+          },
+        }}
+      >
+        {row?.class_relation_id ? (
+          row?.patient_information?.gender === 'Male' ? (
+            <GroupsIcon />
+          ) : (
+            <Groups2Icon />
+          )
+        ) : row?.patient_information?.gender === 'Male' ? (
+          <PersonIcon />
+        ) : (
+          <Person2Icon />
+        )}
+      </IconButton>
+    </Box>
+  );
+};
+
 const SearchApptTable = ({
   tableData,
   filters,
@@ -121,8 +159,6 @@ const SearchApptTable = ({
   const [isTempPatient, setIsTempPatient] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
 
-
-
   const tableColums = [
     {
       name: 'Date',
@@ -135,35 +171,7 @@ const SearchApptTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_id || '-',
-    },
-    {
-      name: 'Appt. ID',
-      sortable: false,
-      omit: false,
-      cell: (row) => (
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          {row?.appointment_id}
-          <IconButton
-            disableRipple
-            sx={{
-              marginLeft: '1rem',
-              '.MuiSvgIcon-root': {
-                fontsize: '1.5rem',
-                color: '#4fb6bb!important',
-              },
-            }}
-          >
-            {row?.class_relation_id ? <GroupsIcon /> : <PersonIcon />}
-          </IconButton>
-        </Box>
-      ),
+      cell: (row) => <TableApptType row={row} />,
       selector: (row) => row?.appointment_id,
     },
     {
@@ -210,6 +218,12 @@ const SearchApptTable = ({
       omit: false,
       cell: (row) => <CustomTableCell value={`${row?.start_time || ''} - ${row?.end_time || ''}`} />,
       selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}`,
+    },
+    {
+      name: 'Duration',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.duration || '-',
     },
     {
       name: 'Status',

@@ -9,6 +9,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
   var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
@@ -134,11 +135,14 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '',
+      grow: 0,
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
       name: 'Desc.',
       sortable: false,
+      grow: 3,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {

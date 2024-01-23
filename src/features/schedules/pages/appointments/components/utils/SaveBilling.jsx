@@ -147,7 +147,9 @@ const SaveBilling = () => {
             <>
               <TabPanel value={value} index={0}>
                 <ApptBillingBulkServices />
-                <ApptBillingNewServicesPackages billType={appointmentData?.patient_type} />
+                {singlePackageServicesList?.length > 0 && (
+                  <ApptBillingNewServicesPackages billType={appointmentData?.patient_type} />
+                )}
               </TabPanel>
               <TabPanel value={value} index={1}>
                 <ApptBillingUsedServicesPackages />

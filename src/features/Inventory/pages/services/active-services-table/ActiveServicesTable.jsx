@@ -134,12 +134,12 @@ const ActiveServicesTable = ({
         </Link>
       ),
     },
-    {
-      name: 'Nphies Code',
-      omit: isShowColumn('nphiesCode'),
-      sortable: false,
-      selector: (row) => row?.nphies_code || '',
-    },
+    // {
+    //   name: 'Nphies Code',
+    //   omit: isShowColumn('nphiesCode'),
+    //   sortable: false,
+    //   selector: (row) => row?.nphies_code || '',
+    // },
     {
       name: 'Service Description',
       sortable: false,
