@@ -306,7 +306,7 @@ export const RestoreMultiplePackages = createAsyncThunk('packages/RestoreMultipl
 
 export const ImportInventoryPackages = createAsyncThunk('services/ImportInventoryPackages', async (body) => {
   let result = await apiInstance
-    .post(`import-inventory-package`, { services: body })
+    .post(`import-inventory-package`, { packages: body })
     .then((response) => {
       return response;
     })

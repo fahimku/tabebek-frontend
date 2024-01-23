@@ -211,14 +211,15 @@ const ClinicalTreatmentForm = ({
         return { id, quantity };
       }
     });
+    console.log('prevTreatmentNoteObj?.template_note_id', prevTreatmentNoteObj);
     const obj = {
       appointment_id: aptId,
       bill_type: SingleAptClinicObj?.patient_type,
-      version_code: prevTreatmentNoteObj?.version_code,
-      version_date: prevTreatmentNoteObj?.version_date,
+      version_code: singleTreatmentNoteObj?.version_code,
+      version_date: singleTreatmentNoteObj?.updated_at,
       patient_id: patientId,
-      id: prevTreatmentNoteObj?.template_note_id,
-      content: prevTreatmentNoteObj?.content,
+      id: singleTreatmentNoteObj?.template_note_id,
+      content: singleTreatmentNoteObj?.content,
       referral_appointment: {
         staff_id: watch('staff_id')?.id || '',
         speciality_id: watch('speciality_id')?.id || '',

@@ -73,6 +73,7 @@ const MedicalRecords = () => {
                         display: 'flex',
                         justifyContent: 'left',
                         alignItems: 'center',
+                        height:'3rem',
                       }}
                     >
                       {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}

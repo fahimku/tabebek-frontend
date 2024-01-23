@@ -9,12 +9,23 @@ import CheifComplaintView from '../../../medical-records/view-blocks/CheifCompla
 import MedicalHistoryView from '../../../medical-records/view-blocks/MedicalHistoryView';
 import InvestigationView from '../../../medical-records/view-blocks/InvestigationView';
 import FinalDiagnososView from '../../../medical-records/view-blocks/FinalDiagnososView';
+import { useSelector } from 'react-redux';
 
 const SummaryView = ({ apptId }) => {
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const {
+    clinical_vital_signs_module,
+    clinical_allergies_module,
+    clinical_medical_history_module,
+    clinical_cchpi_module,
+    clinical_investigation_module,
+    clinical_prescription_medicine_module,
+    clinical_final_diagnosis_module,
+  } = roleHasPermissionList;
 
   const [active, setActive] = useState();
 
@@ -28,32 +39,143 @@ const SummaryView = ({ apptId }) => {
     setActive(to);
   };
 
+  const patientTreatmentList = [
+    {
+      title: 'Vital Signs',
+      to: 'vital-signs',
+      hasAccess: clinical_vital_signs_module?.view,
+    },
+    {
+      title: 'Allergies',
+      to: 'allergies',
+      hasAccess: clinical_allergies_module?.view,
+    },
+    {
+      title: 'Medical History',
+      to: 'history-and-examination',
+      hasAccess: clinical_medical_history_module?.view,
+    },
+    // {
+    //   title: "Current Medication",
+    //   to: "medication",
+    // },(presenting complaint)
+    {
+      title: 'CCHPI',
+      to: 'complaint',
+      hasAccess: clinical_cchpi_module?.view,
+    },
+
+    // {
+    //   title: "History",
+    //   to: "history",
+    // },
+    // {
+    //   title: "Examination Form",
+    //   to: "exam-form",
+    // },Procedure
+    {
+      title: 'Investigation',
+      to: 'invest-proced',
+      hasAccess: clinical_investigation_module?.view,
+    },
+    {
+      title: 'Prescription Medicine',
+      to: 'presc-medic',
+      hasAccess: clinical_prescription_medicine_module?.view,
+    },
+    // {
+    //   title: "Nurse Activity Report",
+    //   to: "nurse-activity-report",
+    // },
+    // {
+    //   title: "Treatment Plan",
+    //   to: "treatment-plan",
+    // },
+    // {
+    //   title: "Drug Administration",
+    //   to: "drug-administ",
+    // },
+    // {
+    //   title: "HTC and HIV",
+    //   to: "htc-hiv",
+    // },
+    // {
+    //   title: "Doctor Notes",
+    //   to: "doctor-notes",
+    // },
+    {
+      title: 'Final Diagnosis',
+      to: 'diagnosis',
+      hasAccess: clinical_final_diagnosis_module?.view,
+    },
+    // {
+    //   title: "Discharge Summary",
+    //   to: "discharge-summary",
+    // },
+    // {
+    //   title: "Nurse Note",
+    //   to: "nurse-note",
+    // },
+    // {
+    //   title: "Shift History",
+    //   to: "shift-history",
+    // },
+    // {
+    //   title: "Nurse Assessment",
+    //   to: "nurse-asst",
+    // },
+    // {
+    //   title: "Refer to Outside Hostipal",
+    //   to: "refer-outside-hsptl",
+    // },
+    // {
+    //   title: "Medical Certificate",
+    //   to: "med-cerfic",
+    // },
+    // {
+    //   title: "Death Details",
+    //   to: "death-details",
+    // },
+    // {
+    //   title: "Refer to in network Hospital",
+    //   to: "refer-network-hsptl",
+    // },
+    // {
+    //   title: "Referel FeedBack",
+    //   to: "referal-feedback",
+    // },
+  ];
+
   return (
     <>
       <Grid container spacing={0} marginTop={0}>
         <Grid item xs={12} md={3} xl={2}>
           <Box sx={ListWrapper}>
             <List>
-              {patientTreatmentList?.map(({ title, to }, index) => (
-                <span key={index + 2}>
-                  <ListItem disablePadding>
-                    <ListItemButton
-                      selected={to === active ? true : false}
+              {patientTreatmentList?.map(({ title, to, hasAccess }, index) =>
+                hasAccess ? (
+                  <span key={index + 2}>
+                    <ListItem disablePadding>
+                      <ListItemButton
+                        selected={to === active ? true : false}
+                        sx={{
+                          padding: '5px 10px',
+                        }}
+                        onClick={() => handleClick(to)}
+                      >
+                        <ListItemText primary={title} />
+                      </ListItemButton>
+                    </ListItem>
+                    <Divider
                       sx={{
-                        padding: '5px 10px',
+                        borderColor: 'rgb(184 184 184 / 12%)',
                       }}
-                      onClick={() => handleClick(to)}
-                    >
-                      <ListItemText primary={title} />
-                    </ListItemButton>
-                  </ListItem>
-                  <Divider
-                    sx={{
-                      borderColor: 'rgb(184 184 184 / 12%)',
-                    }}
-                  />
-                </span>
-              ))}
+                    />
+                  </span>
+                ) : (
+                  <></>
+                )
+              )}
             </List>
           </Box>
         </Grid>
@@ -95,106 +217,6 @@ const SummaryView = ({ apptId }) => {
 };
 
 export default SummaryView;
-
-const patientTreatmentList = [
-  {
-    title: 'Vital Signs',
-    to: 'vital-signs',
-  },
-  {
-    title: 'Allergies',
-    to: 'allergies',
-  },
-  {
-    title: 'Medical History',
-    to: 'history-and-examination',
-  },
-  // {
-  //   title: "Current Medication",
-  //   to: "medication",
-  // },(presenting complaint)
-  {
-    title: 'CCHPI',
-    to: 'complaint',
-  },
-
-  // {
-  //   title: "History",
-  //   to: "history",
-  // },
-  // {
-  //   title: "Examination Form",
-  //   to: "exam-form",
-  // },Procedure
-  {
-    title: 'Investigation',
-    to: 'invest-proced',
-  },
-  {
-    title: 'Prescription Medicine',
-    to: 'presc-medic',
-  },
-  // {
-  //   title: "Nurse Activity Report",
-  //   to: "nurse-activity-report",
-  // },
-  // {
-  //   title: "Treatment Plan",
-  //   to: "treatment-plan",
-  // },
-  // {
-  //   title: "Drug Administration",
-  //   to: "drug-administ",
-  // },
-  // {
-  //   title: "HTC and HIV",
-  //   to: "htc-hiv",
-  // },
-  // {
-  //   title: "Doctor Notes",
-  //   to: "doctor-notes",
-  // },
-  {
-    title: 'Final Diagnosis',
-    to: 'diagnosis',
-  },
-  // {
-  //   title: "Discharge Summary",
-  //   to: "discharge-summary",
-  // },
-  // {
-  //   title: "Nurse Note",
-  //   to: "nurse-note",
-  // },
-  // {
-  //   title: "Shift History",
-  //   to: "shift-history",
-  // },
-  // {
-  //   title: "Nurse Assessment",
-  //   to: "nurse-asst",
-  // },
-  // {
-  //   title: "Refer to Outside Hostipal",
-  //   to: "refer-outside-hsptl",
-  // },
-  // {
-  //   title: "Medical Certificate",
-  //   to: "med-cerfic",
-  // },
-  // {
-  //   title: "Death Details",
-  //   to: "death-details",
-  // },
-  // {
-  //   title: "Refer to in network Hospital",
-  //   to: "refer-network-hsptl",
-  // },
-  // {
-  //   title: "Referel FeedBack",
-  //   to: "referal-feedback",
-  // },
-];
 
 const ListWrapper = {
   bgcolor: 'background.paper',

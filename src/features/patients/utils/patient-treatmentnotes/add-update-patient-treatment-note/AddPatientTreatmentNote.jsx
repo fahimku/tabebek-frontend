@@ -11,7 +11,7 @@ const AddPatientTreatmentNote = ({ index, sectionCard, sectionContent, setSectio
   const dispatch = useDispatch();
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
-  const [isExpand, setIsExpand] = useState(true);
+  const [isExpand, setIsExpand] = useState(false);
 
   useEffect(() => {
     var newArr = sectionContent?.map((item, secIndex) =>

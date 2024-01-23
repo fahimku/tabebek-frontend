@@ -198,11 +198,11 @@ const PackageDetails = ({ handleChange }) => {
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="nphies_code"
-              isRequired={true}
+              isRequired={false}
               label={t('Nphies Code')}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>

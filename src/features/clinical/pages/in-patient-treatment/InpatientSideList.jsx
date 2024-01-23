@@ -43,11 +43,11 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
     },
-    {
-      title: 'Prescription Medicine',
-      to: 'presc-medic',
-      role: clinical_prescription_medicine_module?.view,
-    },
+    // {
+    //   title: 'Prescription Medicine',
+    //   to: 'presc-medic',
+    //   role: clinical_prescription_medicine_module?.view,
+    // },
     {
       title: 'Final Diagnosis',
       to: 'diagnosis',

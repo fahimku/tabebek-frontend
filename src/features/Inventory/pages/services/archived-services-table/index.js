@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { GetServices } from '../config/ServicesApi';
 import { useDispatch } from 'react-redux';
 import { useForm } from 'react-hook-form';
-import { Box, Grid } from '@mui/material';
+import { Box, Grid, IconButton } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
@@ -10,12 +10,14 @@ import ArchivedServicesTable from './ArchivedServicesTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 
 const ArchivedServices = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { servicesList, servicetypeList, serviceClassificationList } = useSelector((state) => state.ServiceSlice);
-  const { control, watch, handleSubmit, setValue } = useForm({
+  const { control, watch, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
       search: '',
       classification_id: '',
@@ -26,6 +28,7 @@ const ArchivedServices = () => {
   });
 
   const [loading, setLoading] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [subClassificationList, setSubClassificationList] = useState([]);
@@ -161,9 +164,49 @@ const ArchivedServices = () => {
   return (
     <>
       <Box sx={boxWrapper}>
+        <Box sx={{ display: 'flex', justifyContent: 'end', mb: '0.25rem' }}>
+          <IconButton
+            sx={{
+              mt: '0.5625rem',
+              p: '.45rem',
+              ml: '0.3125rem',
+              ':hover': {
+                backgroundColor: (t) => t.palette.primary.main,
+                color: (t) => t.palette.common.white,
+              },
+            }}
+            onClick={() => setIsShowFilter((o) => !o)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton
+            sx={{
+              mt: '0.5625rem',
+              p: '.45rem',
+              ml: '0.3125rem',
+              ':hover': {
+                backgroundColor: (t) => t.palette.primary.main,
+                color: (t) => t.palette.common.white,
+              },
+            }}
+            onClick={() => {
+              if (
+                watch('search') !== '' ||
+                watch('sub_classification_id') !== '' ||
+                watch('service_type') !== '' ||
+                watch('classification_id') !== ''
+              ) {
+                reset();
+                handleFilters();
+              }
+            }}
+          >
+            <FilterAltOffIcon />
+          </IconButton>
+        </Box>
         <ArchivedServicesTable
           tableData={servicesList?.data}
-          filters={filters}
+          filters={isShowFilter ? filters : <></>}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

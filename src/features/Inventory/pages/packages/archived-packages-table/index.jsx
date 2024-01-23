@@ -146,7 +146,7 @@ const ArchivedPackages = ({ setIsImportArchivedPackages, isImportArchivedPackage
                   item.end_date,
                   item.gender,
                   item.created_information?.name,
-                  item.status ? 'Active' : 'Inactive',
+                  item.status ? 'Enable' : 'Disabled',
                 ]);
 
                 return result;

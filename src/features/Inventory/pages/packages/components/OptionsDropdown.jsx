@@ -32,7 +32,7 @@ const OptionsDropdown = ({ setFlag, flag }) => {
       </DropDown>
       {importShow && (
         <ImportFileModel
-          downloadFileName={'servicesList'}
+          downloadFileName={'packagesList'}
           successData={successData}
           failedFileHeaderArr={['Nphies Code', 'English Description', 'Arabic Description', 'Message']}
           successFileHeaderArr={['Nphies Code', 'English Description', 'Arabic Description', 'Message']}
@@ -56,7 +56,7 @@ const OptionsDropdown = ({ setFlag, flag }) => {
             setImportShow(false);
           }}
           name="packages"
-          type="inventory_classification"
+          type="inventory_packages"
           onFileUpload={() => {
             setSuccessData({ disabled: true, data: [] });
             setFailedData({ disabled: true, data: [] });
@@ -98,6 +98,8 @@ const OptionsDropdown = ({ setFlag, flag }) => {
                   };
                 }
               );
+
+              console.log('finalObj -->',finalObj)
             dispatch(ImportInventoryPackages(finalObj)).then(({ payload: { data } }) => {
               if (data.success) {
                 if (data?.success_data.length > 0) {
