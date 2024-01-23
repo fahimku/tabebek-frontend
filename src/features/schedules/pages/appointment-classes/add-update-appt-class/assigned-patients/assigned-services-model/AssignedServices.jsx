@@ -159,12 +159,12 @@ const AssignedServices = () => {
       width: '10%',
       selector: (row) => row?.code || '-',
     },
-    {
-      name: 'Nphies Code',
-      sortable: false,
-      width: '10%',
-      selector: (row) => row?.nphies_code || '-',
-    },
+    // {
+    //   name: 'Nphies Code',
+    //   sortable: false,
+    //   width: '10%',
+    //   selector: (row) => row?.nphies_code || '-',
+    // },
     {
       name: 'Desc.',
       sortable: false,

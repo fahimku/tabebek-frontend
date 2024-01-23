@@ -228,7 +228,7 @@ const PatientProfile = () => {
     data.paid_credit_id = watch('paid_credit_id')?.id || null;
     data.registration_date = id ? '' : getDateFormate(getToday());
     data.hijri_date_of_birth = hijriInput?.value;
-    data.date_of_birth = getDateFormate(data?.date_of_birth);
+    data.date_of_birth = getDateFormate(new Date(data?.date_of_birth));
     if (type === 'Insurance') {
       const { selectedInsurance, selectedPolicy, selectedClass, memberId } = patientInsuranceObj;
       data.insurance_company_id = selectedInsurance;

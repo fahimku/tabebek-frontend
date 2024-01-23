@@ -47,10 +47,10 @@ const PatientsDrawer = ({ open }) => {
             {existingArr?.length !== 0 ? (
               existingArr
                 ?.filter((item) => {
-                  const { first_name, middle_name, family_name } = item?.patient_information;
-                  const patientName = `${first_name === null ? '' : first_name} ${
-                    middle_name === null ? '' : middle_name
-                  } ${family_name === null ? '' : family_name}`;
+                  const fName = item?.patient_information?.first_name || '';
+                  const mName = item?.patient_information?.middle_name || '';
+                  const faName = item?.patient_information?.family_name || '';
+                  const patientName = `${fName} ${mName} ${faName}`;
 
                   if (searchQuery === '') {
                     return item;
@@ -71,10 +71,10 @@ const PatientsDrawer = ({ open }) => {
             {newArr?.length !== 0 ? (
               newArr
                 ?.filter((item) => {
-                  const { first_name, middle_name, family_name } = item?.patient_information;
-                  const patientName = `${first_name === null ? '' : first_name} ${
-                    middle_name === null ? '' : middle_name
-                  } ${family_name === null ? '' : family_name}`;
+                  const fName = item?.patient_information?.first_name || '';
+                  const mName = item?.patient_information?.middle_name || '';
+                  const faName = item?.patient_information?.family_name || '';
+                  const patientName = `${fName} ${mName} ${faName}`;
 
                   if (searchQuery === '') {
                     return item;

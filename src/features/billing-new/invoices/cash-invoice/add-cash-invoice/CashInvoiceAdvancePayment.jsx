@@ -121,7 +121,7 @@ const CashInvoiceAdvancePayment = ({ viewOnly, handleCIAdvnaceAmt, loading, pId 
 
   return (
     <>
-      <AccordionStyle>
+      <AccordionStyle defaultExpanded>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
           <HeadTitle>Advance Payments</HeadTitle>
         </AccordionSummary>

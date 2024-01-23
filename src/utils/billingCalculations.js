@@ -15,9 +15,9 @@ export const cashItemsCalculation = (mainArr, c_id) => {
       ? i?.vat_exemption > 0
       : i?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
     var servicePkgObj = { ...i };
-    var iPrice = parseFloat(i?.price);
-    var iQty = parseFloat(i?.quantity);
-    var iDisc = parseFloat(i?.discount);
+    var iPrice = parseFloat(i?.price || 0);
+    var iQty = parseFloat(i?.quantity || 0);
+    var iDisc = parseFloat(i?.discount || 0);
     // var iDiscAmt = parseFloat(i?.discount_amount);
     var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage);
 
@@ -61,9 +61,9 @@ export const cashItemsCalculation = (mainArr, c_id) => {
         const isExempt = sI?.vat_exemption
           ? sI?.vat_exemption > 0
           : sI?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-        var sIPrice = parseFloat(sI?.price);
-        var sIQty = parseFloat(sI?.actual_quantity);
-        var sIDisc = parseFloat(sI?.discount);
+        var sIPrice = parseFloat(sI?.price || 0);
+        var sIQty = parseFloat(sI?.actual_quantity || 0);
+        var sIDisc = parseFloat(sI?.discount || 0);
         var iTax = parseFloat(sI?.tax ? sI?.tax : sI?.tax_information?.precentage);
 
         var newQty = iQty * sIQty;
@@ -79,7 +79,7 @@ export const cashItemsCalculation = (mainArr, c_id) => {
           ...sI,
           price: sIPrice,
           gross_amount: newGrossAmount,
-          discount: sI?.discount,
+          discount: sI?.discount || 0,
           discount_amount: newDiscAmt,
           before_vat: newBeforeVat,
           tax: iTax,

@@ -36,6 +36,11 @@ const ClassApptPatients = () => {
       selector: (row) => row?.patientData?.iqama_id_no || '-',
     },
     {
+      name: 'Gender',
+      sortable: false,
+      selector: (row) => row?.patientData?.gender || '-',
+    },
+    {
       name: 'Action',
       cell: (row, index) => <AssignedPatientsTableAction row={row} index={index} viewOnly={false} />,
       allowOverflow: true,

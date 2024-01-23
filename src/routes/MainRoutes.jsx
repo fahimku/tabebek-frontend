@@ -156,7 +156,7 @@ import InvoiceView from 'src/features/billing/blocks/invoice-blocks/invoice-tabl
 import Accounts from 'src/pages/Accounts';
 import AccountOutlet from 'src/outlet/AccountOutlet';
 import AddReceipt from 'src/features/billing/utils/add-update-receipt/AddReceipt';
-import AddupdateCreditNote from 'src/features/billing/utils/add-update-credit-note/AddupdateCreditNote';
+import AddupdateCreditNote from 'src/features/billing/utils/add-update-credit-note';
 import TabebekSettings from 'src/pages/TabebekSettings';
 import TabebekSettingsOutlet from 'src/outlet/TabebekSettingsOutlet';
 import AddSimpleInvoice from 'src/features/billing/utils/add-update-performa/AddSimpleInvoice';
