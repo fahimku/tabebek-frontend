@@ -52,10 +52,12 @@ const ActiveServicesTable = ({
       )
         .unwrap()
         .then(({ data: { success } }) => {
-          if (success) setOpenMD(false);
-          setToggleCleared(!toggleCleared);
-          setSelectedRows([]);
-          fetchList();
+          if (success) {
+            setOpenMD(false);
+            setToggleCleared(!toggleCleared);
+            setSelectedRows([]);
+            fetchList();
+          }
         });
     }
   }, [isConfirmMD]);
@@ -233,9 +235,10 @@ const ActiveServicesTable = ({
   );
   return (
     <>
+      {filters}
       {clmn !== -1 && (
         <DataTable
-          title={filters}
+          title={' '}
           columns={tableColums}
           data={tableData}
           pagination

@@ -187,8 +187,9 @@ const ActivePackagesTable = ({
 
   return (
     <>
+      {filters}
       <DataTable
-        title={filters}
+        title={' '}
         columns={visibleColumns}
         data={tableData}
         pagination

@@ -34,6 +34,8 @@ const ArchivedServicesTable = ({
   const [selectedOption, setSelectedOption] = useState(null);
   const [isConfirmBU, setIsConfirmBU] = useState(false);
   const [openBU, setOpenBU] = useState(false);
+  const [isConfirmMR, setIsConfirmMR] = useState(false);
+  const [openMR, setOpenMR] = useState(false);
   const [isConfirmMD, setIsConfirmMD] = useState(false);
   const [openMD, setOpenMD] = useState(false);
   const [toggleCleared, setToggleCleared] = useState(false);
@@ -44,9 +46,9 @@ const ArchivedServicesTable = ({
   useEffect(() => {
     if (isConfirmMD) {
       dispatch(
-        RestoreMultipleSoftDelete({
+        DeleteMultipleService({
           service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
-          type: 'delete', // need to confirm with backend
+          type: 'forceDelete',
         })
       )
         .unwrap()
@@ -60,6 +62,25 @@ const ArchivedServicesTable = ({
         });
     }
   }, [isConfirmMD]);
+  useEffect(() => {
+    if (isConfirmMR) {
+      dispatch(
+        RestoreMultipleSoftDelete({
+          service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+          type: 'delete', // need to confirm with backend
+        })
+      )
+        .unwrap()
+        .then(({ data: { success } }) => {
+          if (success) {
+            setToggleCleared(!toggleCleared);
+            setOpenMR(false);
+            setSelectedRows([]);
+            fetchList();
+          }
+        });
+    }
+  }, [isConfirmMR]);
   useEffect(() => {
     if (isConfirmBU) {
       dispatch(
@@ -198,6 +219,10 @@ const ArchivedServicesTable = ({
   ];
 
   const handleRestoreAll = () => {
+    setOpenMR(true);
+  };
+
+  const handleDeleteAll = () => {
     setOpenMD(true);
   };
 
@@ -207,7 +232,7 @@ const ArchivedServicesTable = ({
 
   const contextActions = useMemo(
     () => (
-      <Box sx={{ width: '20rem', display: 'flex', justifyContent: 'space-between' }}>
+      <Box sx={{ width: '27rem', display: 'flex', justifyContent: 'space-between' }}>
         <Autocomplete
           size="small"
           value={selectedOption}
@@ -224,8 +249,11 @@ const ArchivedServicesTable = ({
             <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
           )}
         />
-        <Button sx={{ widht: '15rem' }} variant="outlined" onClick={handleRestoreAll}>
+        <Button variant="outlined" onClick={handleRestoreAll}>
           Restore All
+        </Button>
+        <Button variant="outlined" onClick={handleDeleteAll}>
+          Delete All
         </Button>
       </Box>
     ),
@@ -234,9 +262,10 @@ const ArchivedServicesTable = ({
 
   return (
     <>
+      {filters}
       {clmn !== -1 && (
         <DataTable
-          title={filters}
+          title={' '}
           columns={tableColums}
           data={tableData}
           pagination
@@ -369,9 +398,14 @@ const ArchivedServicesTable = ({
           <Typography align="center">{t('Are you sure to assign selected services to this business unit?')}</Typography>
         </MuiModal>
       )}
-      {openMD && (
-        <MuiModal size="xs" text2="Restore" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
+      {openMR && (
+        <MuiModal size="xs" text2="Restore" open={openMR} close={() => setOpenMR(false)} isdelete={setIsConfirmMR}>
           <Typography align="center">{t('Are you sure you want to restore selected services ?')}</Typography>
+        </MuiModal>
+      )}
+      {openMD && (
+        <MuiModal size="xs" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
+          <Typography align="center">{t('Are you sure you want to delete selected services ?')}</Typography>
         </MuiModal>
       )}
     </>

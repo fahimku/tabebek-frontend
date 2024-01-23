@@ -15,7 +15,7 @@ import { IconButton, Box, Autocomplete, TextField, Button, Typography } from '@m
 import SettingsIcon from '@mui/icons-material/Settings';
 import i18next from 'i18next';
 import MuiModal from 'src/components/ui/MuiModal';
-import { RestoreMultiplePackages, assignMultipleInventoryPackages } from '../config/PackagesApi';
+import { DeleteMultiplePackage, RestoreMultiplePackages, assignMultipleInventoryPackages } from '../config/PackagesApi';
 
 const ArchivedPackagesTable = ({
   tableData,
@@ -32,8 +32,10 @@ const ArchivedPackagesTable = ({
   const [selectedOption, setSelectedOption] = useState(null);
   const [isConfirmBU, setIsConfirmBU] = useState(false);
   const [openBU, setOpenBU] = useState(false);
-  const [isConfirmMD, setIsConfirmMD] = useState(false);
+  const [isConfirmMR, setIsConfirmMR] = useState(false);
   const [openMD, setOpenMD] = useState(false);
+  const [isConfirmMD, setIsConfirmMD] = useState(false);
+  const [openMR, setOpenMR] = useState(false);
   const [toggleCleared, setToggleCleared] = useState(false);
 
   const dispatch = useDispatch();
@@ -42,19 +44,38 @@ const ArchivedPackagesTable = ({
   useEffect(() => {
     if (isConfirmMD) {
       dispatch(
+        DeleteMultiplePackage({
+          package_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+          type: 'forceDelete',
+        })
+      )
+        .unwrap()
+        .then(({ data: { success } }) => {
+          if (success) {
+            setOpenMD(false);
+            setToggleCleared(!toggleCleared);
+            setSelectedRows([]);
+            fetchList();
+          }
+        });
+    }
+  }, [isConfirmMD]);
+  useEffect(() => {
+    if (isConfirmMR) {
+      dispatch(
         RestoreMultiplePackages({
           package_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
         })
       )
         .unwrap()
         .then(({ data: { success } }) => {
-          if (success) setOpenMD(false);
+          if (success) setOpenMR(false);
           setToggleCleared(!toggleCleared);
           setSelectedRows([]);
           fetchList();
         });
     }
-  }, [isConfirmMD]);
+  }, [isConfirmMR]);
   useEffect(() => {
     if (isConfirmBU) {
       dispatch(
@@ -151,6 +172,9 @@ const ArchivedPackagesTable = ({
   };
 
   const handleRestoreAll = () => {
+    setOpenMR(true);
+  };
+  const handleDeleteAll = () => {
     setOpenMD(true);
   };
 
@@ -160,7 +184,7 @@ const ArchivedPackagesTable = ({
 
   const contextActions = useMemo(
     () => (
-      <Box sx={{ width: '20rem', display: 'flex', justifyContent: 'space-between' }}>
+      <Box sx={{ width: '27rem', display: 'flex', justifyContent: 'space-between' }}>
         <Autocomplete
           size="small"
           value={selectedOption}
@@ -180,6 +204,9 @@ const ArchivedPackagesTable = ({
         <Button sx={{ widht: '15rem' }} variant="outlined" onClick={handleRestoreAll}>
           Restore All
         </Button>
+        <Button sx={{ widht: '15rem' }} variant="outlined" onClick={handleDeleteAll}>
+          Delete All
+        </Button>
       </Box>
     ),
     [selectedRows, selectedOption]
@@ -187,8 +214,9 @@ const ArchivedPackagesTable = ({
 
   return (
     <>
+      {filters}
       <DataTable
-        title={filters}
+        title={' '}
         columns={visibleColumns}
         data={tableData}
         pagination
@@ -227,9 +255,14 @@ const ArchivedPackagesTable = ({
           <Typography align="center">{t('Are you sure to assign selected packages to this business unit?')}</Typography>
         </MuiModal>
       )}
-      {openMD && (
-        <MuiModal size="xs" text2="Restore" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
+      {openMR && (
+        <MuiModal size="xs" text2="Restore" open={openMR} close={() => setOpenMR(false)} isdelete={setIsConfirmMR}>
           <Typography align="center">{t('Are you sure you want to restore selected packages ?')}</Typography>
+        </MuiModal>
+      )}
+      {openMD && (
+        <MuiModal size="xs" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
+          <Typography align="center">{t('Are you sure you want to delete selected packages ?')}</Typography>
         </MuiModal>
       )}
     </>

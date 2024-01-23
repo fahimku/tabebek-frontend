@@ -12,24 +12,22 @@ import GoBack from 'src/components/ui/GoBack';
 import { handlePackageSingleServices } from './config/PackagesSlice';
 import ActivePackages from './active-packages-table';
 import ArchivedPackages from './archived-packages-table';
+import OptionsDropdown from './components/OptionsDropdown';
+import ExpirePackages from './expire-packages-table';
 
 const PackagesMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const fetchRef = useRef(false);
   const { packagesList } = useSelector((state) => state.PackagesSlice);
 
   const [value, setValue] = useState(0);
-
-  // useEffect(() => {
-  //   if (fetchRef.current) return;
-  //   fetchRef.current = true;
-  //   dispatch(ServiceType());
-  //   dispatch(BUServiceClassification());
-  // }, []);
-
+  const [isImportArchivedPackages, setIsImportArchivedPackages] = useState(false);
+  const [isImportActivePackages, setIsImportActivePackages] = useState(false);
+  const [isImportExpirePackages, setIsImportExpirePackages] = useState(false);
   const handleChange = (_, newValue) => {
-    setValue(newValue);
+    if (packagesList.success) {
+      setValue(newValue);
+    }
   };
 
   const handleNewPackage = () => {
@@ -44,11 +42,15 @@ const PackagesMain = () => {
   const tabs = [
     {
       Tab: <Tab label={`${t('Active')} (${packagesList?.active_package || 0})`} value={0} />,
-      TabPanel: <ActivePackages />,
+      TabPanel: <ActivePackages {...{ setIsImportActivePackages, isImportActivePackages }} />,
     },
     {
       Tab: <Tab label={`${t('Archived')} (${packagesList?.archived_package || 0})`} value={1} />,
-      TabPanel: <ArchivedPackages />,
+      TabPanel: <ArchivedPackages {...{ setIsImportArchivedPackages, isImportArchivedPackages }} />,
+    },
+    {
+      Tab: <Tab label={`${t('Expired')} (${packagesList?.expire_package || 0})`} value={2} />,
+      TabPanel: <ExpirePackages {...{ isImportExpirePackages, setIsImportExpirePackages }} />,
     },
   ];
 
@@ -65,6 +67,16 @@ const PackagesMain = () => {
           textSize="16px"
           startIcon={<AddIcon />}
           onClick={() => handleNewPackage()}
+        />
+        <OptionsDropdown
+          flag={value === 0 ? isImportActivePackages : value === 1 ? isImportArchivedPackages : isImportExpirePackages}
+          setFlag={
+            value === 0
+              ? setIsImportActivePackages
+              : value === 1
+              ? setIsImportArchivedPackages
+              : setIsImportExpirePackages
+          }
         />
       </TitleWrapper>
       <Box sx={tabBox}>

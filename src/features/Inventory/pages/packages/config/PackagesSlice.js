@@ -165,6 +165,11 @@ const PackagesSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['packages/ExportInventoryPackages/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
     ['packages/RestorePackageSoftDelete/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
@@ -233,6 +238,11 @@ const PackagesSlice = createSlice({
       }
     },
     ['packages/assignMultipleInventoryPackages/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['packages/ImportInventoryPackages/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }

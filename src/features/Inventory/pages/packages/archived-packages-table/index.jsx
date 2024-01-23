@@ -11,10 +11,11 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import ArchivedPackagesTable from './ArchivedPackagesTable';
-import { GetPackages } from '../config/PackagesApi';
+import { ExportInventoryPackages, GetPackages } from '../config/PackagesApi';
 import { BUServiceClassification, ServiceType } from '../../services/config/ServicesApi';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
-const ArchivedPackages = () => {
+const ArchivedPackages = ({ setIsImportArchivedPackages, isImportArchivedPackages }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { packagesList } = useSelector((state) => state.PackagesSlice);
@@ -112,12 +113,77 @@ const ArchivedPackages = () => {
     setRowsPerPage(newPerPage);
   }, []);
 
+  useEffect(() => {
+    if (isImportArchivedPackages) {
+      const { start_point, limit, ...rest } = body;
+      dispatch(
+        ExportInventoryPackages({
+          type: 'Archived',
+          search: watch('search') || '',
+          classification_id: watch('classification_id')?.id || '',
+          sub_classification_id: watch('sub_classification_id')?.id || '',
+          created_by_id: watch('created_by_id') || '',
+        })
+      )
+        .unwrap()
+        .then(async ({ data }) => {
+          if (data.success) {
+            const flattenedArray =
+              data.data &&
+              data.data.length > 0 &&
+              data.data.reduce((result, item) => {
+                result.push([
+                  item.code,
+                  item.nphies_code,
+                  item.english_description,
+                  item.arabic_description,
+                  item.classification_information?.name,
+                  item.sub_classification_information?.name,
+                  item.price,
+                  item.low_price,
+                  item.note,
+                  item.start_date,
+                  item.end_date,
+                  item.gender,
+                  item.created_information?.name,
+                  item.status ? 'Enable' : 'Disabled',
+                ]);
+
+                return result;
+              }, []);
+            await handleDownloadXLSX(
+              [
+                [
+                  'Code',
+                  'Nphies Code',
+                  'English Description',
+                  'Arabic Description',
+                  'Classification',
+                  'Sub Classification',
+                  'Price',
+                  'Low Price',
+                  'Note',
+                  'Start Date',
+                  'End Date',
+                  'Gender',
+                  'Created Information',
+                  'Status',
+                ],
+                ...(flattenedArray || []),
+              ],
+              'PackagesList'
+            );
+            setIsImportArchivedPackages(false);
+          }
+        });
+    }
+  }, [isImportArchivedPackages]);
+
   const filters = isShowFilter ? (
     <Grid
       container
       spacing={2}
       marginTop
-      marginBottom
       component="form"
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
@@ -184,7 +250,7 @@ const ArchivedPackages = () => {
   return (
     <>
       <Box sx={boxWrapper}>
-        <Box sx={{ display: 'flex', justifyContent: 'end', mb: isShowFilter ? 0 : 2 }}>
+        <Box sx={{ display: 'flex', justifyContent: 'end' }}>
           <IconButton
             sx={{
               mt: '0.5625rem',

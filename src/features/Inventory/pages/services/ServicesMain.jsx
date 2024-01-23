@@ -29,8 +29,9 @@ const ServicesMain = () => {
   }, []);
 
   const handleChange = (_, newValue) => {
-    // navigate(`/dimentions/${newValue}`);
-    setValue(newValue);
+    if (servicesList?.success) {
+      setValue(newValue);
+    }
   };
 
   const handleNewService = () => {
