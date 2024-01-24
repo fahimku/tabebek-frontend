@@ -508,11 +508,18 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             setNewApt(data?.data);
             if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
               if (appointmentData.patient_type === 'Insurance') setShow3(true);
-              else setShow2(true);
+              else if (appointmentData?.appointment_status !== 'Cancelled') setShow2(true);
+              else reset();
             } else {
               reset();
             }
-            dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+            dispatch(
+              handleAptList({
+                type: 'addUpdate',
+                newAptObj: data?.data,
+                prevStartTime: singleAppointment?.start_time?.start_time,
+              })
+            );
             dispatch(
               handleAptData({
                 check: '1',

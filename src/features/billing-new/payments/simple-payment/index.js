@@ -12,8 +12,12 @@ import {
   BranchPaymentModes,
   DraftSimplePayment,
   GetAdvancePayments,
+  GetDraftRefundPayment,
   GetSingleSimplePayment,
   PaymentCustomers,
+  RefundDraftApprovePayment,
+  RefundDraftPayment,
+  RefundDraftUpdatePayment,
   ServiceOrderPaymentApprove,
   ServiceOrderPaymentDraft,
   ServiceOrderPaymentUpdateDraft,
@@ -29,13 +33,16 @@ import SOPaymentActivityLogs from './SOPaymentActivityLogs';
 import {
   handleAdvancePayment,
   handlePaymentInv,
+  handlePaymentReceiveTable,
   handlePaymentReset,
+  handleRefundArrs,
   handleSOPaymentStatus,
   handleSplitPaymentMode,
 } from '../config/BillsPaymentSlice';
 import SettleAdvance from './SettleAdvance';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 import SOPaymentAccountCollapse from '../service-order-payment/SOPaymentAccountCollapse';
+import RefundPaymentTable from './RefundPaymentTable';
 
 const AddUpdateSimplePayment = () => {
   const dispatch = useDispatch();
@@ -80,23 +87,17 @@ const AddUpdateSimplePayment = () => {
     paymentPendingInvoiceList,
     advancePaymentList,
     splitPaymentJson,
+    refundPaymentsList,
   } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
   const buObj = logedinBusinessunitList[0];
 
-  const [tableData, setTableData] = useState([]);
-  const [totalObj, setTotalObj] = useState({
-    allowcated_amt: 0,
-    unAllowcated_amt: 0,
-    diff_amt: 0,
-  });
-
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if (id) {
+    if (id && state?.type === 'Receive') {
       dispatch(GetSingleSimplePayment(id))
         .unwrap()
         .then(({ data }) => {
@@ -209,6 +210,59 @@ const AddUpdateSimplePayment = () => {
             );
           }
         });
+    } else if (id && state?.type === 'Pay') {
+      dispatch(GetDraftRefundPayment(id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const dObj = data?.data;
+            setValue('draft_number', dObj?.draft_number);
+            setValue('receipt_date', dObj?.create_date);
+            setValue('business_unit_id', dObj?.business_unit_information?.name);
+            setValue('receipt_amount', dObj?.receipt_amount);
+            setValue('patient_id', dObj?.patient_information);
+            setValue('staff_id', dObj?.staff_information);
+            setValue('payment_type', dObj?.type);
+            setValue('party_type', 'Customer');
+
+            dispatch(PaymentCustomers())
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  const findOne = data?.data?.find((i) => i?.id === dObj?.customer_information?.id);
+                  setValue('account_paid_from', findOne?.cash_account_information);
+                  setValue('party_name', findOne);
+                  setValue('party_bank_account', findOne?.bank_account_number);
+                }
+              });
+
+            const { mainArr } = handleRefundArrs(
+              dObj?.unallocate_receipt,
+              dObj?.service_order_receipt,
+              dObj?.credit_note_receipt
+            );
+
+            dispatch(
+              handlePaymentReceiveTable({
+                check: 'recvlist',
+                newList: mainArr,
+              })
+            );
+
+            let sumAll = mainArr?.reduce((a, b) => a + parseFloat(b?.allocated_amount || 0), 0);
+
+            dispatch(
+              handlePaymentReceiveTable({
+                check: 'footerRecvCalc',
+                newObj: {
+                  allowcated_amt: sumAll,
+                  unAllowcated_amt: 0,
+                  diff_amt: 0,
+                },
+              })
+            );
+          }
+        });
     } else {
       dispatch(handlePaymentReset());
       dispatch(RandomGeneratedCode('receipt_draft_number'))
@@ -220,7 +274,7 @@ const AddUpdateSimplePayment = () => {
     }
   }, []);
 
-  const handlePayment = (type) => {
+  const handleSimplePayment = (type) => {
     var rAmt = parseFloat(watch('receipt_amount'));
     var totalRecvAmt = rAmt + advanceGrandTotal;
     var isDuplicate = false;
@@ -369,6 +423,81 @@ const AddUpdateSimplePayment = () => {
     }
   };
 
+  const handleRefundPayment = (type) => {
+    if (watch('receipt_amount') <= 0) toast.warn('Paid amount should not be empty.');
+    else if (paymentFooterCalc?.diff_amt > 0) toast.warn('Difference should be 0.');
+    else {
+      var pendingArr = [];
+      refundPaymentsList?.forEach((item) => {
+        if (item?.allocated_amount > 0) {
+          pendingArr.push({
+            id: item?.id,
+            paid_amount: item?.allocated_amount,
+            section: item?.section,
+            entry_id: item?.entry_id,
+          });
+        }
+      });
+
+      const body = {
+        id,
+        obj: {
+          business_unit_id: buObj?.id,
+          receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
+          receipt_time: watch('receipt_time'),
+          customer_id: watch('party_name')?.id,
+          patient_id: watch('patient_id')?.id,
+          staff_id: '',
+          account_paid_to: watch('account_paid_to')?.id,
+          account_paid_from: watch('account_paid_from')?.id,
+          receipt_amount: parseFloat(watch('receipt_amount')),
+          payment_method: [
+            {
+              payment_mode_id: 5,
+              payment_method: 'Cash',
+              payment_transaction_id: '23444',
+              amount: 500,
+            },
+          ],
+          bill_type: watch('patient_id')?.bill_type,
+          comment: watch('comment'),
+          activity_log: '',
+          pending_entry: pendingArr,
+        },
+      };
+      console.log(body);
+      if (id) {
+        if (type === 'Draft') {
+          dispatch(RefundDraftUpdatePayment(body))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(handleSOPaymentStatus(false));
+              }
+            });
+        } else {
+          dispatch(RefundDraftApprovePayment(body))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(handleSOPaymentStatus(false));
+                navigate('/billings/2');
+              }
+            });
+        }
+      } else {
+        dispatch(RefundDraftPayment(body?.obj))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(handleSOPaymentStatus(true));
+              // navigate('/billings/2');
+            }
+          });
+      }
+    }
+  };
+
   return (
     <>
       <TitleWrapper>
@@ -392,23 +521,21 @@ const AddUpdateSimplePayment = () => {
           <Grid item xs={12}>
             <SOPaymentAccountCollapse watch={watch} control={control} />
           </Grid>
-          <Grid item xs={12}>
-            <SettleAdvance control={control} watch={watch} setValue={setValue} viewOnly={viewOnly} />
-          </Grid>
+          {watch('payment_type') === 'Receive' && (
+            <Grid item xs={12}>
+              <SettleAdvance control={control} watch={watch} setValue={setValue} viewOnly={viewOnly} />
+            </Grid>
+          )}
           <Grid item xs={12}>
             <TitleWrapper>
               <HeadTitle>{t('Amount')}</HeadTitle>
             </TitleWrapper>
           </Grid>
-          <SimplePaymentTable
-            control={control}
-            watch={watch}
-            setValue={setValue}
-            tableData={tableData}
-            setTableData={setTableData}
-            totalObj={totalObj}
-            setTotalObj={setTotalObj}
-          />
+          {watch('payment_type') === 'Receive' ? (
+            <SimplePaymentTable control={control} watch={watch} setValue={setValue} />
+          ) : (
+            <RefundPaymentTable control={control} watch={watch} setValue={setValue} />
+          )}
           {!viewOnly && (
             <Grid item xs={12} align="right">
               {!soPaymentStatus && billing_approve_payment?.add && id ? (
@@ -416,7 +543,13 @@ const AddUpdateSimplePayment = () => {
                   variant="contained"
                   width="9rem"
                   text="Save as approve"
-                  onClick={() => handlePayment('Approved')}
+                  onClick={() => {
+                    if (watch('payment_type') === 'Receive') {
+                      handleSimplePayment('Approved');
+                    } else {
+                      handleRefundPayment('Approved');
+                    }
+                  }}
                 />
               ) : (
                 (soPaymentStatus || billing_draft_payment?.add) && (
@@ -424,7 +557,13 @@ const AddUpdateSimplePayment = () => {
                     variant="contained"
                     width="9rem"
                     text="save as draft"
-                    onClick={() => handlePayment('Draft')}
+                    onClick={() => {
+                      if (watch('payment_type') === 'Receive') {
+                        handleSimplePayment('Draft');
+                      } else {
+                        handleRefundPayment('Draft');
+                      }
+                    }}
                   />
                 )
               )}

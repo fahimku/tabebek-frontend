@@ -27,6 +27,8 @@ const BillsPaymentSlice = createSlice({
       unAllowcated_amt: 0,
       diff_amt: 0,
     },
+    refundPaymentsList: [],
+    draftRefundSinglePayment: null,
   },
   reducers: {
     handleSOPaymentStatus: (state, { payload }) => {
@@ -136,6 +138,72 @@ const BillsPaymentSlice = createSlice({
         state.paymentFooterCalc = payload.newObj;
       } else if (payload?.check === 'empty') {
         state.paymentPendingInvoiceList = [];
+      }
+    },
+
+    handlePaymentReceiveTable: (state, { payload }) => {
+      if (payload?.check === 'paymentRecvCalc') {
+        var arr = [...state.refundPaymentsList];
+        var rAmt = parseFloat(payload.receiptAmt);
+        var allowAmt = 0;
+        var unallowAmt = 0;
+        arr?.map((item) => {
+          var y = parseFloat(item?.unallocated_amount);
+          if (rAmt >= y) {
+            item.allocated_amount = y;
+            allowAmt += y;
+            unallowAmt = rAmt - y;
+            rAmt = rAmt - y;
+          } else {
+            item.allocated_amount = rAmt;
+            allowAmt += rAmt;
+            unallowAmt = 0;
+            rAmt = 0;
+          }
+        });
+        state.paymentFooterCalc = {
+          allowcated_amt: allowAmt,
+          unAllowcated_amt: 0,
+          diff_amt: unallowAmt,
+        };
+
+        state.refundPaymentsList = arr;
+      } else if (payload?.check === 'allocatedRecvInput') {
+        var arr = [...state.refundPaymentsList];
+        arr[payload.index].allocated_amount = payload.newValue;
+        state.refundPaymentsList = arr;
+      } else if (payload?.check === 'paymentRecvCalcFromAdvance') {
+        var arr = [...state.refundPaymentsList];
+        var rAmt = parseFloat(payload.receiptAmt);
+        var diffAmt = 0;
+        var allowAmt = 0;
+
+        arr?.map((item) => {
+          var y = parseFloat(item?.allocated_amount);
+          if (rAmt >= y) {
+            allowAmt += y;
+            // diffAmt = rAmt - y;
+            rAmt = rAmt - y;
+          } else {
+            allowAmt += y;
+            diffAmt += y - rAmt;
+            rAmt = 0;
+          }
+        });
+
+        state.paymentFooterCalc = {
+          allowcated_amt: allowAmt,
+          unAllowcated_amt: 0,
+          diff_amt: diffAmt,
+        };
+
+        state.refundPaymentsList = arr;
+      } else if (payload?.check === 'recvlist') {
+        state.refundPaymentsList = payload.newList;
+      } else if (payload?.check === 'footerRecvCalc') {
+        state.paymentFooterCalc = payload.newObj;
+      } else if (payload?.check === 'empty') {
+        state.refundPaymentsList = [];
       }
     },
 
@@ -270,6 +338,36 @@ const BillsPaymentSlice = createSlice({
         state.advancePaymentList = arr;
       }
     },
+    ['billspayment/GetRefundPayments/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        const { mainArr } = handleRefundArrs(
+          data?.data?.unallocate_receipt,
+          data?.data?.service_order_receipt,
+          data?.data?.credit_note_receipt
+        );
+        state.refundPaymentsList = mainArr;
+      }
+    },
+    ['billspayment/RefundDraftPayment/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['billspayment/GetDraftRefundPayment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.draftRefundSinglePayment = data?.data;
+      }
+    },
+    ['billspayment/RefundDraftUpdatePayment/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['billspayment/RefundDraftApprovePayment/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 
@@ -278,7 +376,45 @@ export const {
   handleSplitPaymentMode,
   handleAdvancePayment,
   handlePaymentInv,
+  handlePaymentReceiveTable,
   handlePaymentReset,
 } = BillsPaymentSlice.actions;
 
 export default BillsPaymentSlice.reducer;
+
+export const handleRefundArrs = (arr1, arr2, arr3) => {
+  const mainArr = [];
+  arr1?.forEach((item) => {
+    mainArr.push({
+      id: item?.id,
+      section_number: `REC - ${item?.receipt_information?.receipt_number}`,
+      section: item?.section,
+      unallocated_amount: item?.unallocated_amount,
+      allocated_amount: item?.paid_amout_information?.paid_amount || 0,
+      entry_id: item?.paid_amout_information?.id || '',
+    });
+  });
+
+  arr2?.forEach((item) => {
+    mainArr.push({
+      id: item?.id,
+      section_number: `Order - ${item?.service_order_information?.order_number}`,
+      section: item?.section,
+      unallocated_amount: item?.unallocated_amount,
+      allocated_amount: item?.paid_amout_information?.paid_amount || 0,
+      entry_id: item?.paid_amout_information?.id || '',
+    });
+  });
+
+  arr3?.forEach((item) => {
+    mainArr.push({
+      id: item?.id,
+      section_number: `INV - ${item?.invoice_information?.invoice_number}`,
+      section: item?.section,
+      unallocated_amount: item?.unallocated_amount,
+      allocated_amount: item?.paid_amout_information?.paid_amount || 0,
+      entry_id: item?.paid_amout_information?.id || '',
+    });
+  });
+  return { mainArr };
+};

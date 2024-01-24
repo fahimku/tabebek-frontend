@@ -51,8 +51,8 @@ const SOTypeOfPayment = ({ control, watch }) => {
               required: false,
             }}
           >
-            {/* <MenuItem value="">Choose</MenuItem> */}
-            {['Receive']?.map((item) => (
+            <MenuItem value="">Choose</MenuItem>
+            {paymentTypeList?.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
           </MuiSelect>
@@ -117,3 +117,5 @@ const SOTypeOfPayment = ({ control, watch }) => {
 };
 
 export default SOTypeOfPayment;
+
+const paymentTypeList = ['Receive', 'Pay'];

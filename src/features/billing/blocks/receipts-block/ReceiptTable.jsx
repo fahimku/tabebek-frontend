@@ -30,10 +30,18 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
   const handleNavigate = (row) => {
     dispatch(handlePaymentReset());
     if (row?.receipt_status === 'Draft') {
-      if (row?.section === 'Service Order') {
-        navigate(`/receipts/service-order-payment/${row?.id}`);
+      if (row?.type === 'Receive') {
+        navigate(`/receipts/service-order-payment/${row?.id}`, {
+          state: {
+            type: row?.type,
+          },
+        });
       } else {
-        navigate(`/receipts/simple-payment/${row?.id}`);
+        navigate(`/receipts/simple-payment/${row?.id}`, {
+          state: {
+            type: row?.type,
+          },
+        });
       }
     }
   };
