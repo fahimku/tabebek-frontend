@@ -8,7 +8,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
 import { GetSearchPatients } from 'src/features/billing/config/BillingApi';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { PaymentPatients, PaymentPendingInvoices } from '../config/BillsPaymentApi';
+import { GetRefundPayments, PaymentPatients, PaymentPendingInvoices } from '../config/BillsPaymentApi';
 import { toast } from 'react-toastify';
 import { handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 
@@ -41,12 +41,16 @@ const PatientInfo = ({ watch, control }) => {
   const handlePatient = (newValue) => {
     dispatch(handleSOPaymentStatus(true));
     if (newValue) {
-      dispatch(
-        PaymentPendingInvoices({
-          patient_id: newValue?.id,
-          customer_id: [],
-        })
-      );
+      if (watch('payment_type') === 'Receive') {
+        dispatch(
+          PaymentPendingInvoices({
+            patient_id: newValue?.id,
+            customer_id: [],
+          })
+        );
+      } else {
+        dispatch(GetRefundPayments(newValue?.id));
+      }
     } else {
       dispatch(
         handlePaymentInv({

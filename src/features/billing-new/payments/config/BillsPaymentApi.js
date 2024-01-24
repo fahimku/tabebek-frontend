@@ -247,3 +247,67 @@ export const GetAdvancePayments = createAsyncThunk('billspayment/GetAdvancePayme
 
   return result;
 });
+
+export const GetRefundPayments = createAsyncThunk('billspayment/GetRefundPayments', async (id) => {
+  let result = await AsyncInstance.get(`patient-advance-entry/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const RefundDraftPayment = createAsyncThunk('billspayment/RefundDraftPayment', async (body) => {
+  let result = await apiInstance
+    .post(`draft-pay-receipt`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetDraftRefundPayment = createAsyncThunk('billspayment/GetDraftRefundPayment', async (id) => {
+  let result = await apiInstance
+    .get(`appear-pay-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const RefundDraftUpdatePayment = createAsyncThunk('billspayment/RefundDraftUpdatePayment', async (body) => {
+  let result = await apiInstance
+    .post(`update-pay-receipt/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const RefundDraftApprovePayment = createAsyncThunk('billspayment/RefundDraftApprovePayment', async (body) => {
+  let result = await apiInstance
+    .post(`approve-pay-receipt/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

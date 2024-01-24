@@ -130,13 +130,16 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   return (
     <>
-      <IconButton onClick={(event) => handleMenu(event)}>
-        <MoreVertIcon />
-      </IconButton>
+      {((!selectedItem?.class_relation_id && selectedItem?.appointment_status !== 'Cancelled') ||
+        selectedItem?.invoice_create_status) && (
+        <IconButton onClick={(event) => handleMenu(event)}>
+          <MoreVertIcon />
+        </IconButton>
+      )}
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
-        {!selectedItem?.class_relation_id && (
+        {!selectedItem?.class_relation_id && selectedItem?.appointment_status !== 'Cancelled' && (
           <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
         )}
         {/* {isInvView && */}

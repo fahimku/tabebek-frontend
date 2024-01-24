@@ -116,28 +116,41 @@ const TableApptType = ({ row }) => {
       }}
     >
       {row?.appointment_id}
-      <IconButton
-        disableRipple
-        sx={{
-          marginLeft: '1rem',
-          '.MuiSvgIcon-root': {
-            fontsize: '1.5rem',
-            color: '#4fb6bb!important',
-          },
-        }}
-      >
-        {row?.class_relation_id ? (
-          row?.patient_information?.gender === 'Male' ? (
-            <GroupsIcon />
-          ) : (
-            <Groups2Icon />
-          )
-        ) : row?.patient_information?.gender === 'Male' ? (
-          <PersonIcon />
+      {row?.class_relation_id ? (
+        row?.patient_information?.gender === 'Male' ? (
+          <GroupsIcon
+            sx={{
+              marginLeft: '1rem',
+              fontSize: '1.3rem',
+              color: '#49d364 !important',
+            }}
+          />
         ) : (
-          <Person2Icon />
-        )}
-      </IconButton>
+          <Groups2Icon
+            sx={{
+              marginLeft: '1rem',
+              fontSize: '1.3rem',
+              color: '#f33cc7 !important',
+            }}
+          />
+        )
+      ) : row?.patient_information?.gender === 'Male' ? (
+        <PersonIcon
+          sx={{
+            marginLeft: '1rem',
+            fontSize: '1.3rem',
+            color: '#787878 !important',
+          }}
+        />
+      ) : (
+        <Person2Icon
+          sx={{
+            marginLeft: '1rem',
+            fontSize: '1.3rem',
+            color: '#787878 !important',
+          }}
+        />
+      )}
     </Box>
   );
 };

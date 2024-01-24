@@ -504,8 +504,21 @@ const AppointmentSlice = createSlice({
     handleAptList: (state, { payload }) => {
       if (payload.type === 'addUpdate') {
         const apptArr = [...state.aptList];
+        const staffArr = [...state.practitionerList];
         const findOne = apptArr?.findIndex((i) => i?.id === payload?.newAptObj?.id);
         if (findOne > -1) {
+          const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_information?.id);
+          const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_information?.id);
+
+          var newBreak = [];
+          fintStaff?.break_time?.map((bItem) => {
+            if (toSeconds(bItem?.start_time) !== toSeconds(payload?.prevStartTime)) {
+              newBreak.push(bItem);
+            }
+          });
+          fintStaff.break_time = newBreak;
+          staffArr[staffIndex] = fintStaff;
+          state.practitionerList = staffArr;
           apptArr[findOne] = payload?.newAptObj;
         } else {
           apptArr.push(payload?.newAptObj);

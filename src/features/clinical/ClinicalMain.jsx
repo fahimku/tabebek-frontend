@@ -284,7 +284,7 @@ const ClinicalMain = () => {
                           },
                         }}
                         onClick={() => {
-                          if (clinical_section_module?.view)
+                          if (clinical_section_module?.view && item?.appointment_status !== 'Cancelled')
                             navigate(`patient-view/${item?.id}/${item?.patient_id}#vital-signs`);
                         }}
                       >
