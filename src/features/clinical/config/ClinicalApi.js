@@ -152,6 +152,20 @@ export const GetSingleServiceOrderAppointment = createAsyncThunk(
     return result;
   }
 );
+export const GetRecordSingleServiceOrderAppointment = createAsyncThunk(
+  'clinical/GetRecordSingleServiceOrderAppointment',
+  async (body) => {
+    let result = await AsyncInstance.post(`service-orders-investigation`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
 
 export const GetPhysicalExamNotes = createAsyncThunk(
   'clinical/GetPhysicalExamNotes',
@@ -237,6 +251,21 @@ export const DeleteTreatmentNote = createAsyncThunk('clinical/DeleteTreatmentNot
 });
 export const getSingleAppointmentTemplateNote = createAsyncThunk(
   'clinical/getSingleAppointmentTemplateNote',
+  async (id) => {
+    let result = await apiInstance
+      .get(`appointment-template-note/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+export const getRecordSingleAppointmentTemplateNote = createAsyncThunk(
+  'clinical/getRecordSingleAppointmentTemplateNote',
   async (id) => {
     let result = await apiInstance
       .get(`appointment-template-note/${id}`)

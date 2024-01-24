@@ -9,6 +9,7 @@ import NoData from 'src/components/ui/NoData';
 import { getDateFormate } from 'src/constants/helper';
 import { GetClinicalPresentComplaint } from 'src/features/clinical/config/ClinicalApi';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
+import moment from 'moment';
 
 const CheifComplaintView = ({ apptId }) => {
   const dispatch = useDispatch();
@@ -88,15 +89,15 @@ const CheifComplaintView = ({ apptId }) => {
             <MuiTable headlist={tableHead4}>
               {present_illness?.map((item, index) => (
                 <TableRow key={index + 1}>
-                <TableCell>{item?.location}</TableCell>
-                <TableCell>{item?.duration}</TableCell>
-                <TableCell>{item?.duration_type}</TableCell>
-                <TableCell>{item?.quality}</TableCell>
-                <TableCell>{getDateFormate(item?.date_of_onset)}</TableCell>
-                <TableCell>{item?.sign}</TableCell>
-                <TableCell>{item?.severity}</TableCell>
-                <TableCell>{item?.modifying_factors}</TableCell>
-                <TableCell>{item?.notes}</TableCell>
+                  <TableCell>{item?.location || '-'}</TableCell>
+                  <TableCell>{item?.duration || '-'}</TableCell>
+                  <TableCell>{item?.quality || '-'}</TableCell>
+                  <TableCell>{moment(item?.date_of_onset).format('MM-DD-YYYY') || '-'}</TableCell>
+                  <TableCell>{item?.context || '-'}</TableCell>
+                  <TableCell>{item?.sign || '-'}</TableCell>
+                  <TableCell>{item?.severity || '-'}</TableCell>
+                  <TableCell>{item?.modifying_factors || '-'}</TableCell>
+                  <TableCell>{item?.notes || '-'}</TableCell>
                 </TableRow>
               ))}
             </MuiTable>

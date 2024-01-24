@@ -10,6 +10,7 @@ import MedicalHistoryView from '../../../medical-records/view-blocks/MedicalHist
 import InvestigationView from '../../../medical-records/view-blocks/InvestigationView';
 import FinalDiagnososView from '../../../medical-records/view-blocks/FinalDiagnososView';
 import { useSelector } from 'react-redux';
+import TreatmentForms from '../../../medical-records/view-blocks/TreatmentForms';
 
 const SummaryView = ({ apptId }) => {
   const navigate = useNavigate();
@@ -25,6 +26,7 @@ const SummaryView = ({ apptId }) => {
     clinical_investigation_module,
     clinical_prescription_medicine_module,
     clinical_final_diagnosis_module,
+    clinical_treatment_forms_module,
   } = roleHasPermissionList;
 
   const [active, setActive] = useState();
@@ -78,11 +80,11 @@ const SummaryView = ({ apptId }) => {
       to: 'invest-proced',
       hasAccess: clinical_investigation_module?.view,
     },
-    {
-      title: 'Prescription Medicine',
-      to: 'presc-medic',
-      hasAccess: clinical_prescription_medicine_module?.view,
-    },
+    // {
+    //   title: 'Prescription Medicine',
+    //   to: 'presc-medic',
+    //   hasAccess: clinical_prescription_medicine_module?.view,
+    // },
     // {
     //   title: "Nurse Activity Report",
     //   to: "nurse-activity-report",
@@ -144,6 +146,11 @@ const SummaryView = ({ apptId }) => {
     //   title: "Referel FeedBack",
     //   to: "referal-feedback",
     // },
+    {
+      title: 'Treatment Forms',
+      to: 'treatment-forms',
+      hasAccess: clinical_treatment_forms_module?.view,
+    },
   ];
 
   return (
@@ -208,6 +215,11 @@ const SummaryView = ({ apptId }) => {
           {active === 'diagnosis' && (
             <Box sx={ListDisplay}>
               <FinalDiagnososView apptId={apptId} />
+            </Box>
+          )}
+          {active === 'treatment-forms' && (
+            <Box sx={ListDisplay}>
+              <TreatmentForms apptId={apptId} />
             </Box>
           )}
         </Grid>

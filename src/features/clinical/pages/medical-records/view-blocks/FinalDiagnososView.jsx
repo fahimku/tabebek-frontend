@@ -15,7 +15,7 @@ const FinalDiagnososView = ({ apptId }) => {
 
   useEffect(() => {
     dispatch(GetClinicalFinalDiagosis(apptId)).then(() => {
-      setSkeletonLoading(false);
+      // setSkeletonLoading(false);
     });
   }, []);
 

@@ -3,21 +3,58 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import MuiTable from 'src/components/ui/MuiTable';
-import { GetServicesClinicNotes } from 'src/features/clinical/config/ClinicalApi';
+import { GetRecordSingleServiceOrderAppointment } from 'src/features/clinical/config/ClinicalApi';
 
 const InvestigationView = ({ apptId }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  // const aptId = pathname?.split('/')[3];
-  const { selectedServicesPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const aptId = pathname?.split('/')[3];
+  const { selectedServicesPackages, SingleAptClinicObj, recordServicesAndPackages } = useSelector(
+    (state) => state.ClinicalSlice
+  );
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [loading, setLoading] = useState(true);
+  const [displayData, setDisplayData] = useState([]);
 
   useEffect(() => {
-    dispatch(GetServicesClinicNotes(apptId)).then(() => {
+    dispatch(
+      GetRecordSingleServiceOrderAppointment({
+        appointment_id: aptId,
+        business_unit_id: userData?.default_login_business_unit_id,
+        bill_type: SingleAptClinicObj?.patient_type,
+        practitioner_id: SingleAptClinicObj?.staff_id,
+        patient_id: SingleAptClinicObj?.id,
+        gender: SingleAptClinicObj?.gender,
+        type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
+      })
+    ).then(() => {
       setLoading(false);
     });
   }, []);
+
+  useEffect(() => {
+    const servicesArr = [...recordServicesAndPackages];
+    const newArrSer = [];
+    servicesArr.map((val) => {
+      if (val.type === 'Package') {
+        val?.services.map((itm) => {
+          const nQty = itm?.quantity * val?.quantity;
+          newArrSer.push({
+            isService: false,
+            deleteRowID: val.id,
+            ...{
+              net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id),
+              ...val,
+            },
+          });
+        });
+      } else {
+        newArrSer.push({ deleteRowID: val.id, isService: true, ...val });
+      }
+    });
+    setDisplayData(newArrSer);
+  }, [recordServicesAndPackages]);
 
   const serviceTitles = [
     'Service Code',
@@ -30,18 +67,19 @@ const InvestigationView = ({ apptId }) => {
   const mainContent = (
     <>
       <MuiTable headlist={serviceTitles}>
-        {selectedServicesPackages?.map((item, index) => (
-          <TableRow key={item?.id}>
-            <TableCell>{item?.service_code}</TableCell>
-            <TableCell>{item?.quantity}</TableCell>
-            <TableCell>{item?.service_description_english}</TableCell>
-            <TableCell>{item?.net_amount}</TableCell>
-            <TableCell>
-              {SingleAptClinicObj?.patient_type === 'Insurance' &&
-                (item?.checkbox_status ? item?.approval_status : item?.approval)}
-            </TableCell>
-          </TableRow>
-        ))}
+        {displayData.length > 0 &&
+          displayData?.map((item, index) => (
+            <TableRow key={item?.id}>
+              <TableCell>{item?.code}</TableCell>
+              <TableCell>{item?.quantity}</TableCell>
+              <TableCell>{item?.english_description}</TableCell>
+              <TableCell>{item?.net_amount}</TableCell>
+              <TableCell>
+                {SingleAptClinicObj?.patient_type === 'Insurance' &&
+                  (item?.checkbox_status ? item?.approval_status : item?.approval)}
+              </TableCell>
+            </TableRow>
+          ))}
       </MuiTable>
     </>
   );
