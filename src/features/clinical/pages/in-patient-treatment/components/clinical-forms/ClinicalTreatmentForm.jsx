@@ -9,6 +9,7 @@ import {
   GetTreatmentNotes,
   SingleAptClinicView,
   TemplateNoteSearch,
+  UpdateAppointmentTemplateNote,
   storeAppointmentTemplateNote,
 } from 'src/features/clinical/config/ClinicalApi';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
@@ -24,6 +25,7 @@ import PatientProgressNoteHistory from './patient-progress-notes-history/Patient
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import AddUpdateTreatmentServices from './treatment-notes-services/AddUpdateTreatmentServices';
+import { toast } from 'react-toastify';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -170,6 +172,7 @@ const ClinicalTreatmentForm = ({
         staff_id: SingleAptClinicObj?.staff_id,
       })
     );
+    formReset();
   };
 
   const handleCopyPrevious = () => {
@@ -201,8 +204,10 @@ const ClinicalTreatmentForm = ({
     },
     [selectedTemplate]
   );
-
   const saveAptTmpltNote = () => {
+    // if (treatmentSelectedServicesAndPackages && treatmentSelectedServicesAndPackages.length === 0) {
+    //   return toast.warning('please select at least one service or package.');
+    // }
     const packages = [];
     const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {
       if (type === 'Package') {
@@ -211,15 +216,15 @@ const ClinicalTreatmentForm = ({
         return { id, quantity };
       }
     });
-    console.log('prevTreatmentNoteObj?.template_note_id', prevTreatmentNoteObj);
     const obj = {
       appointment_id: aptId,
       bill_type: SingleAptClinicObj?.patient_type,
       version_code: singleTreatmentNoteObj?.version_code,
-      version_date: singleTreatmentNoteObj?.updated_at,
+      version_date: singleTreatmentNoteObj[singleNoteId ? 'version_date' : 'updated_at'],
       patient_id: patientId,
-      id: singleTreatmentNoteObj?.template_note_id,
-      content: singleTreatmentNoteObj?.content,
+      // id: singleTreatmentNoteObj?.template_note_id,
+      id: singleNoteId ? SingleAptClinicObj?.id : singleTreatmentNoteObj?.template_note_id,
+      content: { sections: selectedTemplate },
       referral_appointment: {
         staff_id: watch('staff_id')?.id || '',
         speciality_id: watch('speciality_id')?.id || '',
@@ -230,8 +235,21 @@ const ClinicalTreatmentForm = ({
         packages: packages,
       },
     };
-    // console.log('obj', obj);
-    dispatch(storeAppointmentTemplateNote(obj));
+    console.log('obj-->', obj, SingleAptClinicObj, singleNoteId);
+    // return;
+
+    dispatch(
+      singleNoteId
+        ? UpdateAppointmentTemplateNote({ urlId: SingleAptClinicObj?.id, ...obj })
+        : storeAppointmentTemplateNote(obj)
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          handleRefresh();
+          dispatch(GetTreatmentNotes(aptId));
+        }
+      });
   };
 
   return (
@@ -319,6 +337,13 @@ const ClinicalTreatmentForm = ({
               )}
               {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
             </Grid>
+
+            <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
+              {/* <Button disabled={!Boolean(tempSearch)} variant="contained" onClick={saveAptTmpltNote}> */}
+              <Button variant="contained" onClick={saveAptTmpltNote}>
+                Save
+              </Button>
+            </Grid>
           </Grid>
         </Grid>
         <Grid
@@ -344,11 +369,6 @@ const ClinicalTreatmentForm = ({
           })}
         </Grid>
       </Grid>
-      <Box display={'flex'} justifyContent={'flex-end'}>
-        <Button variant="contained" onClick={saveAptTmpltNote}>
-          Save
-        </Button>
-      </Box>
     </>
   );
 };

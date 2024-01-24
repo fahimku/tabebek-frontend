@@ -394,3 +394,19 @@ export const storeAppointmentTemplateNote = createAsyncThunk('clinical/storeAppo
 
   return result;
 });
+
+export const UpdateAppointmentTemplateNote = createAsyncThunk(
+  'clinical/UpdateAppointmentTemplateNote',
+  async ({ urlId, ...body }) => {
+    let result = await apiInstance
+      .post(`update-appointment-template-note/${urlId}`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);

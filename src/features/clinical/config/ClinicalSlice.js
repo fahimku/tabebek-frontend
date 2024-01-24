@@ -728,6 +728,11 @@ const ClinicalSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['clinical/UpdateAppointmentTemplateNote/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
