@@ -13,6 +13,7 @@ import {
   handleTreatmentSelectedServicesAndPackages,
   removeTreatmentSelectedServicesAndPackages,
 } from 'src/features/clinical/config/ClinicalSlice';
+import { fNumber } from 'src/utils/formatNumber';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
   var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
@@ -167,7 +168,7 @@ const ServicesAndPackagesTable = ({ billType, loading }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => handleNetAmount(row),
+      selector: (row) => fNumber(handleNetAmount(row)),
     },
     {
       name: 'Approval Status',

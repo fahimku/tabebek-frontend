@@ -19,11 +19,16 @@ import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
-  var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+  // var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+  const taxCountryId =
+    row?.vat_exemption && row?.vat_exemption > 0
+      ? row?.vat_exemption
+      : row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+  console.log('taxCountryId', taxCountryId);
   var sGrossAmt = getGrossAmount(nQty, row?.price);
   var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
   var sNetBeforeVat = sGrossAmt - sDiscAmt;
-  var sVatAmt = (sNetBeforeVat / 100) * row?.tax_information?.precentage;
+  var sVatAmt = (sNetBeforeVat / 100) * row?.vat_exemption ? row?.vat_exemption : row?.tax_information?.precentage;
   var sVatExmpt = taxCountryId ? sVatAmt : 0;
   var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
   return sNetAmt;
@@ -125,10 +130,9 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
             newArrSer.push({
               isService: false,
               deleteRowID: val.id,
-              ...{
-                net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id),
-                ...val,
-              },
+              ...itm,
+              net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id),
+              quantity: nQty,
             });
           });
         } else {
@@ -144,7 +148,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     });
     setDisplayData(newArrSer);
   }, [selectedServicesAndPackages]);
-
+  console.log('displayData', displayData);
   useEffect(() => {
     if (isConfirm) {
       dispatch(removeSelectedServicesAndPackages({ index: actionId }));
@@ -155,9 +159,11 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
 
   const handleNetAmount = (row) => {
     if (row?.type === 'Service') {
+      // console.log('ig:::::', SingleAptClinicObj?.country_id,"::::>", row?.quantity);
       var nQty = row?.quantity;
       return handleServiceNetAmt(row, nQty, SingleAptClinicObj?.country_id);
     } else {
+      console.log('ig::::: else');
       var newNetAmt = 0;
       row?.services?.forEach((i) => {
         var nQty = row?.quantity * i?.quantity;
@@ -184,6 +190,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       name: 'Order Qty',
       sortable: false,
       cell: (row, index) => {
+        console.log('row -->', row);
         return row?.type !== 'Consultation' ? (
           <MuiTextField
             inputValue={Math.round(row?.quantity)}
@@ -235,7 +242,8 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => (row?.status === 'Approved' ? row?.net_amount : handleNetAmount(row)),
+      // selector: (row) => (row?.status === 'Approved' ? row?.net_amount : handleNetAmount(row)),
+      selector: (row) => (row?.isService ? handleNetAmount(row) : row?.net_amount),
     },
     {
       name: 'Approval Status',

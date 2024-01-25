@@ -485,7 +485,7 @@ const InPatientTreatment = () => {
               <MuiSubmitBtn
                 text="Save as draft"
                 // disabled={!isDraft}
-                width="7rem"
+                width="7.1rem"
                 height="2rem"
                 onClick={() => handleSave('Save')}
               />

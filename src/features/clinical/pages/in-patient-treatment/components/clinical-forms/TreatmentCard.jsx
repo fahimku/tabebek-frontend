@@ -7,7 +7,11 @@ import Typography from '@mui/material/Typography';
 import { Box } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import BorderColorIcon from '@mui/icons-material/BorderColor';
-import { handleTreatmentNote, handleTreatmentNoteList } from 'src/features/clinical/config/ClinicalSlice';
+import {
+  handleTreatmentNote,
+  handleTreatmentNoteList,
+  handleTreatmentSelectedServicesAndPackages,
+} from 'src/features/clinical/config/ClinicalSlice';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import TreatmentNoteInvoicePDF from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 import { getDateFormate } from 'src/constants/helper';
@@ -43,6 +47,7 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
 
   const handleEdit = () => {
     dispatch(getSingleAppointmentTemplateNote(aptId));
+
     setSelectedTemplate(null);
     setLoading(true);
     dispatch(

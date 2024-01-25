@@ -492,6 +492,9 @@ const ClinicalSlice = createSlice({
       }
     },
 
+    autoFillTreatmentSelectedServicesAndPackages: (state, { payload }) => {
+      state.treatmentSelectedServicesAndPackages = payload?.newList;
+    },
     removeTreatmentSelectedServicesAndPackages: (state, { payload }) => {
       if (payload.isReset) {
         state.treatmentSelectedServicesAndPackages = [];
@@ -755,6 +758,7 @@ export const {
   handleTreatmentSelectedServicesAndPackages,
   removeSelectedServicesAndPackages,
   removeTreatmentSelectedServicesAndPackages,
+  autoFillTreatmentSelectedServicesAndPackages,
   updateDeliverdQuantities,
 } = ClinicalSlice.actions;
 
