@@ -9,10 +9,13 @@ import { useDispatch } from 'react-redux';
 import { Grid } from '@mui/material';
 import { t } from 'i18next';
 import AssignedPatientsTableAction from '../../pages/appointment-classes/add-update-appt-class/assigned-patients/AssignedPatientsTableAction';
+import { toast } from 'react-toastify';
 
 const ClassApptPatients = () => {
   const dispatch = useDispatch();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
+  const { classApptObj } = useSelector((state) => state.ClassApptSlice);
+  console.log(classApptObj);
 
   const tableColums = [
     {
@@ -49,11 +52,15 @@ const ClassApptPatients = () => {
   ];
 
   const handleAddRow = () => {
-    dispatch(
-      handlePatientJson({
-        check: 'addPatient',
-      })
-    );
+    if (assignPatientJson?.length < classApptObj?.patient_count) {
+      dispatch(
+        handlePatientJson({
+          check: 'addPatient',
+        })
+      );
+    } else {
+      toast.warn(`You can link only ${classApptObj?.patient_count} Patients with this class.`);
+    }
   };
 
   return (

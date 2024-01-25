@@ -7,7 +7,7 @@ import {
 import DataTable from 'react-data-table-component';
 import SearchAppTableAction from './SearchAppTableAction';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
-import { Box, Button, IconButton, MenuItem } from '@mui/material';
+import { Box, Button, IconButton, MenuItem, Typography } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -18,9 +18,9 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import DropDown from 'src/components/ui/DropDown';
 import AddUpdateAppointment from '../../../AddUpdateAppointment';
 import moment from 'moment';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import GroupsIcon from '@mui/icons-material/Groups';
 import PersonIcon from '@mui/icons-material/Person';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import Person2Icon from '@mui/icons-material/Person2';
 
@@ -139,7 +139,7 @@ const TableApptType = ({ row }) => {
           sx={{
             marginLeft: '1rem',
             fontSize: '1.3rem',
-            color: '#787878 !important',
+            color: '#49d364 !important',
           }}
         />
       ) : (
@@ -147,7 +147,7 @@ const TableApptType = ({ row }) => {
           sx={{
             marginLeft: '1rem',
             fontSize: '1.3rem',
-            color: '#787878 !important',
+            color: '#f33cc7 !important',
           }}
         />
       )}
@@ -199,13 +199,27 @@ const SearchApptTable = ({
       name: 'Patient',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <CustomTableCell
-          value={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          }`}
-        />
-      ),
+      cell: (row) => {
+        const iValue = (
+          <Box
+            sx={{
+              fontWeight: 'bold',
+              '.MuiTypography-root': {
+                color: (t) => t.palette.primary.main,
+                fontWeight: 'bold',
+                fontSize: '13px',
+              },
+            }}
+          >
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.family_name || ''
+            } `}
+            <br />
+            <Typography component="span">{row?.patient_information?.phone || ''}</Typography>
+          </Box>
+        );
+        return <CustomTableCell value={iValue} />;
+      },
       selector: (row) =>
         `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
           row?.patient_information?.family_name || ''

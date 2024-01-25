@@ -94,7 +94,8 @@ export const GetApprovedServiceOrderView = createAsyncThunk('serviceorder/GetApp
 });
 
 export const UpdateServiceOrder = createAsyncThunk('serviceorder/UpdateServiceOrder', async (body) => {
-  let result = await AsyncInstance.post(`update-service-order/${body.id}`, body?.obj)
+  let result = await apiInstance
+    .post(`update-service-order/${body.id}`, body?.obj)
     .then((response) => {
       return response;
     })

@@ -14,6 +14,8 @@ import { handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import GroupsIcon from '@mui/icons-material/Groups';
 import PersonIcon from '@mui/icons-material/Person';
+import Groups2Icon from '@mui/icons-material/Groups2';
+import Person2Icon from '@mui/icons-material/Person2';
 
 const handleStatus = (status) => {
   var color = '';
@@ -51,6 +53,55 @@ const handleStatus = (status) => {
     <>
       <MuiChip color={color} bgColor={bgColor} label={status} />
     </>
+  );
+};
+
+const ApptIdWithIcon = ({ row }) => {
+  return (
+    <Box
+      sx={{
+        display: 'flex',
+        justifyContent: 'center',
+        alignItems: 'center',
+      }}
+    >
+      {row?.appt_class_information?.appointment_id || ''}
+      {row?.type === 'Class' ? (
+        row?.patient_information?.gender === 'Male' ? (
+          <GroupsIcon
+            sx={{
+              marginLeft: '1rem',
+              fontSize: '1.3rem',
+              color: '#49d364 !important',
+            }}
+          />
+        ) : (
+          <Groups2Icon
+            sx={{
+              marginLeft: '1rem',
+              fontSize: '1.3rem',
+              color: '#f33cc7 !important',
+            }}
+          />
+        )
+      ) : row?.patient_information?.gender === 'Male' ? (
+        <PersonIcon
+          sx={{
+            marginLeft: '1rem',
+            fontSize: '1.3rem',
+            color: '#49d364 !important',
+          }}
+        />
+      ) : (
+        <Person2Icon
+          sx={{
+            marginLeft: '1rem',
+            fontSize: '1.3rem',
+            color: '#f33cc7 !important',
+          }}
+        />
+      )}
+    </Box>
   );
 };
 
@@ -120,29 +171,31 @@ const ServiceOrderTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
-      cell: (row) => (
-        <Box
-          sx={{
-            display: 'flex',
-            justifyContent: 'center',
-            alignItems: 'center',
-          }}
-        >
-          {row?.appt_class_information?.appointment_id}
-          <IconButton
-            disableRipple
-            sx={{
-              marginLeft: '1rem',
-              '.MuiSvgIcon-root': {
-                fontsize: '1.5rem',
-                color: '#4fb6bb!important',
-              },
-            }}
-          >
-            {row?.type === 'Class' ? <GroupsIcon /> : <PersonIcon />}
-          </IconButton>
-        </Box>
-      ),
+      cell: (row) => <ApptIdWithIcon row={row} />,
+
+      // (
+      //   <Box
+      //     sx={{
+      //       display: 'flex',
+      //       justifyContent: 'center',
+      //       alignItems: 'center',
+      //     }}
+      //   >
+      //     {row?.appt_class_information?.appointment_id}
+      //     <IconButton
+      //       disableRipple
+      //       sx={{
+      //         marginLeft: '1rem',
+      //         '.MuiSvgIcon-root': {
+      //           fontsize: '1.5rem',
+      //           color: '#4fb6bb!important',
+      //         },
+      //       }}
+      //     >
+      //       {row?.type === 'Class' ? <GroupsIcon /> : <PersonIcon />}
+      //     </IconButton>
+      //   </Box>
+      // ),
       selector: (row) => row?.appt_class_information?.appointment_id,
     },
     {

@@ -38,7 +38,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
           <MuiSelect
             name="payment_type"
             label={t('Payment Type')}
-            readOnly={viewOnly}
+            disabled={true}
             defaultValue="Receive"
             changeHandler={(newValue) => {
               dispatch(handleSOPaymentStatus(true));
@@ -59,17 +59,6 @@ const SOTypeOfPayment = ({ control, watch }) => {
             name="business_unit_id"
             label={t('Branch')}
             readOnly={true}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} lg={4}>
-          <MuiCheckBox
-            name="show_time_date"
-            label="Edit date and time?"
-            disabled={viewOnly}
             control={control}
             rules={{
               required: false,
@@ -101,6 +90,17 @@ const SOTypeOfPayment = ({ control, watch }) => {
             changehandler={() => {
               dispatch(handleSOPaymentStatus(true));
             }}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} lg={4}>
+          <MuiCheckBox
+            name="show_time_date"
+            label="Edit date and time?"
+            disabled={viewOnly}
             control={control}
             rules={{
               required: false,

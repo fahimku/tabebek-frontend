@@ -137,7 +137,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
   const handleQty = (newValue, row, index) => {
     Object.freeze(row);
     var fObj = { ...row };
-    fObj.quantity = newValue > 0 ? newValue : 1;
+    fObj.quantity = newValue > 0 && newValue <= row?.actual_quantity ? newValue : 1;
     var arr = [...tableData];
     arr[index] = fObj;
     setValue('receipt_amount', 0);

@@ -43,6 +43,8 @@ const BreakStartTime = ({ row, index }) => {
     setTimeList(listFunc(lastOne?.end_time?.time, breakTimeTableList, 'open'));
   }, [selectedBreakTime]);
 
+  // console.log(timeList);
+
   const handleStartTime = (newValue) => {
     dispatch(
       handleDocBreakTimeList({
@@ -58,7 +60,7 @@ const BreakStartTime = ({ row, index }) => {
         label=""
         disableClearable={true}
         list={timeList || []}
-        getOptionDisabled={(option) => option.status}
+        getOptionDisabled={(option) => !option.status}
         isOptionEqualToValue={(option, value) => option.time === value.time}
         getOptionLabel={(option) => option?.time || ''}
         inputValue={search}
@@ -143,6 +145,7 @@ const BreakTimeAction = ({ index }) => {
 };
 
 const AddUpdateBreakTable = ({ data }) => {
+  console.log(data);
   const dispatch = useDispatch();
   const tableColums = [
     {

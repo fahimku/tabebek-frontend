@@ -6,14 +6,13 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
-import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { AptDoctors, AptPatients, SearchAppointment } from '../../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useCallback } from 'react';
 import SearchApptTable from '../search-appt-table/SearchApptTable';
-import { Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 
@@ -31,9 +30,6 @@ const ApptListView = () => {
   });
   const { aptDoctorsList, aptPatientsList, searchAppointmentList } = useSelector((state) => state.AppointmentSlice);
 
-  const [show, setShow] = useState(false);
-  const [page1, setPage1] = useState(0);
-  const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [isPatient, setIsPatient] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(false);
@@ -46,8 +42,8 @@ const ApptListView = () => {
     appointment_status: watch('appointment_status'),
     patient_id: watch('patient_id'),
     staff_id: watch('staff_id'),
-    start_point: page1,
-    limit: rowsPerPage1,
+    start_point: 0,
+    limit: 10,
     specialty_id: '',
     sub_specialty_id: '',
   };
@@ -100,10 +96,8 @@ const ApptListView = () => {
   const handleFilter = (data) => {
     // console.log(data);
     setLoading(true);
-    setPage1(0);
-    setRowsPerPage1(10);
     data.start_point = 0;
-    data.limit = 10;
+    data.limit = rowsPerPage;
     data.start_date = getDateFormate(data.start_date);
     data.end_date = getDateFormate(data.end_date);
     dispatch(SearchAppointment(data))
@@ -116,7 +110,7 @@ const ApptListView = () => {
       });
   };
 
-  const filters = isShowFilter ? (
+  const filters = (
     <Grid
       container
       spacing={2}
@@ -201,8 +195,6 @@ const ApptListView = () => {
         <MuiSubmitBtn text="Filter" marginLeft="0px" />
       </Grid>
     </Grid>
-  ) : (
-    ''
   );
 
   const handlePageChange = useCallback((page) => {
@@ -224,51 +216,57 @@ const ApptListView = () => {
 
   return (
     <>
-      <Box sx={{ width: '100%', display: 'flex', justifyContent: 'flex-end', mb: isShowFilter ? 0 : 2 }}>
-        <Wrapper>
-          <IconButton
-            sx={{
-              mt: '0.125rem',
-              p: '0.4325rem',
-              ml: '0.3125rem',
-              ':hover': {
-                backgroundColor: (t) => t.palette.primary.main,
-                color: (t) => t.palette.common.white,
-              },
-            }}
-            onClick={() => setIsShowFilter((o) => !o)}
-          >
-            <FilterAltIcon />
-          </IconButton>
-          <IconButton
-            sx={{
-              mt: '0.125rem',
-              p: '0.4325rem',
-              ml: '0.3125rem',
-              ':hover': {
-                backgroundColor: (t) => t.palette.primary.main,
-                color: (t) => t.palette.common.white,
-              },
-            }}
-            onClick={() => clearFilters()}
-          >
-            <FilterAltOffIcon />
-          </IconButton>
-        </Wrapper>
-      </Box>
-
-      <SearchApptTable
-        tableData={searchAppointmentList?.data}
-        filters={filters}
-        loading={loading}
-        totalRows={totalRows}
-        handlePerRowsChange={handlePerRowsChange}
-        handlePageChange={handlePageChange}
-        fetchList={fetchList}
-        expandableRows
-        expandableRowDisabled={true}
-        // expandableRowsComponent={ExpandedComponent}
-      />
+      <Grid container>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>Appointments</HeadTitle>
+            <Wrapper>
+              <IconButton
+                sx={{
+                  mt: '0.125rem',
+                  p: '0.4325rem',
+                  ml: '0.3125rem',
+                  ':hover': {
+                    backgroundColor: (t) => t.palette.primary.main,
+                    color: (t) => t.palette.common.white,
+                  },
+                }}
+                onClick={() => setIsShowFilter((o) => !o)}
+              >
+                <FilterAltIcon />
+              </IconButton>
+              <IconButton
+                sx={{
+                  mt: '0.125rem',
+                  p: '0.4325rem',
+                  ml: '0.3125rem',
+                  ':hover': {
+                    backgroundColor: (t) => t.palette.primary.main,
+                    color: (t) => t.palette.common.white,
+                  },
+                }}
+                onClick={() => clearFilters()}
+              >
+                <FilterAltOffIcon />
+              </IconButton>
+            </Wrapper>
+          </TitleWrapper>
+        </Grid>
+        <Grid item xs={12}>
+          <SearchApptTable
+            tableData={searchAppointmentList?.data}
+            filters={isShowFilter ? filters : ''}
+            loading={loading}
+            totalRows={totalRows}
+            handlePerRowsChange={handlePerRowsChange}
+            handlePageChange={handlePageChange}
+            fetchList={fetchList}
+            expandableRows
+            expandableRowDisabled={true}
+            // expandableRowsComponent={ExpandedComponent}
+          />
+        </Grid>
+      </Grid>
     </>
   );
 };

@@ -80,7 +80,6 @@ const CashInvoiceDetails = () => {
     invoice_paid_credit_company,
   } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
-  console.log(logedInBUObj);
 
   const [singleObjData, setSingleObjData] = useState(null);
   const [servicePkgMainArr, setServicePkgMainArr] = useState([]);
@@ -461,7 +460,14 @@ const CashInvoiceDetails = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              handleReset();
+              if (approve_invoice?.add) {
+                navigate('/billings/1');
+                // navigate(`/invoice/cash-invoice/${data?.data?.id}`);
+                dispatch(handleCashInvoiceStatus(false));
+              } else {
+                // handleReset();
+                dispatch(handleCashInvoiceStatus(true));
+              }
             }
           });
       } else {
@@ -471,7 +477,12 @@ const CashInvoiceDetails = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                handleReset();
+                // handleReset();
+                if (approve_invoice?.add) {
+                  dispatch(handleCashInvoiceStatus(false));
+                } else {
+                  dispatch(handleCashInvoiceStatus(true));
+                }
               }
             });
         } else {
@@ -480,6 +491,7 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 handleReset();
+                navigate('/billings/1');
               }
             });
         }
@@ -489,13 +501,11 @@ const CashInvoiceDetails = () => {
 
   const handleReset = () => {
     dispatch(handleCIAdvance());
-    dispatch(handleCashInvoiceStatus(false));
     dispatch(
       handleAppointmentData({
         check: 'reset',
       })
     );
-    navigate('/billings/1');
   };
 
   const handleAdded = (value) => {

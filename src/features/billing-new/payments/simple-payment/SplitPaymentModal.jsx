@@ -97,6 +97,16 @@ const SplitPaymentModal = ({ open, close }) => {
   const { control, setValue, watch } = useForm();
   const { splitPaymentJson, branchPaymentModesList } = useSelector((state) => state?.BillsPaymentSlice);
 
+  useEffect(() => {
+    if (splitPaymentJson?.length <= 0) {
+      dispatch(
+        handleSplitPaymentMode({
+          check: 'add',
+        })
+      );
+    }
+  }, []);
+
   const handleAddMore = () => {
     dispatch(
       handleSplitPaymentMode({

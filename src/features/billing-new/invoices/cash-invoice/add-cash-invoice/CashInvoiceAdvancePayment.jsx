@@ -46,9 +46,11 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
       sortable: false,
       omit: false,
       selector: (row) =>
-        row?.section === 'Service Order Amount'
-          ? row?.service_order_information?.order_number
-          : row?.receipt_information?.receipt_number || '-',
+        `${
+          row?.section === 'Service Order Amount'
+            ? row?.service_order_information?.order_number
+            : row?.receipt_information?.receipt_number
+        } - ${row?.section}` || '-',
     },
     {
       name: 'Remarks',

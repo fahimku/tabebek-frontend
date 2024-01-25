@@ -128,7 +128,6 @@ const AddUpdateApptClass = () => {
       end_date: getToday(),
       start_time: '',
       end_time: '',
-      patient_count: '',
       patient_limit: 0,
       session_count: 0,
       speciality_id: '',
@@ -174,7 +173,6 @@ const AddUpdateApptClass = () => {
               status: false,
             });
 
-            setValue('patient_count', dataObj?.patient_count);
             setValue('patient_limit', dataObj?.patient_count);
 
             setValue('session_count', dataObj?.session_count);
@@ -244,9 +242,9 @@ const AddUpdateApptClass = () => {
     );
   }, [watch('speciality_id'), watch('sub_speciality_id'), watch('staff_id')]);
 
-  useEffect(() => {
-    setValue('patient_count', assignPatientJson?.length);
-  }, [assignPatientJson?.length]);
+  // useEffect(() => {
+  //   setValue('patient_limit', assignPatientJson?.length);
+  // }, [assignPatientJson?.length]);
 
   useEffect(() => {
     dispatch(resetServicesFlow());
@@ -428,7 +426,7 @@ const AddUpdateApptClass = () => {
         other_name: watch('other_name'),
         session_interval: 'Day',
         days_values: daysArr?.toString(),
-        patient_count: patientArr?.length,
+        patient_count: parseFloat(watch('patient_limit')),
         session_count: availabilityClassList?.length,
         start_date: moment(watch('start_date')).format('DD-MM-YYYY'),
         end_date: moment(watch('end_date')).format('DD-MM-YYYY'),
@@ -676,7 +674,7 @@ const AddUpdateApptClass = () => {
           <Grid item xs={12}>
             <AssignedPatients
               formData={watch('speciality_id')}
-              addPatientCount={watch('patient_count')}
+              addPatientCount={parseFloat(watch('patient_limit'))}
               viewOnly={viewOnly}
             />
           </Grid>
@@ -699,26 +697,3 @@ const AddUpdateApptClass = () => {
 };
 
 export default AddUpdateApptClass;
-
-// useEffect(() => {
-//   if (!watch('speciality_id') || !watch('sub_speciality_id')) {
-//     setValue('staff_id', '');
-//   }
-// }, [watch('speciality_id'), watch('sub_speciality_id')]);
-
-{
-  /* <Grid item xs={12} md={4} lg={3}>
-            <MuiTextField
-              name="patient_count"
-              label={t('Patient Count')}
-              disabled
-              type="number"
-              inputValue={assignPatientJson?.length}
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid> */
-}
