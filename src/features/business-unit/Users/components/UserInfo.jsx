@@ -219,30 +219,26 @@ const UserInfo = ({ newtStep }) => {
                 }}
               />
             </Grid>
-            {id ? (
-              ''
-            ) : (
-              <Grid item xs={12} md={6}>
-                <MuiTextField
-                  isRequired={false}
-                  name="password"
-                  label="Password"
-                  type={showPassword ? 'password' : 'text'}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={false}
+                name="password"
+                label="Password"
+                type={showPassword ? 'password' : 'text'}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              >
+                <IconButton
+                  aria-label="toggle password visibility"
+                  onClick={() => setShowPassword(!showPassword)}
+                  edge="end"
                 >
-                  <IconButton
-                    aria-label="toggle password visibility"
-                    onClick={() => setShowPassword(!showPassword)}
-                    edge="end"
-                  >
-                    {showPassword ? <VisibilityOff /> : <Visibility />}
-                  </IconButton>
-                </MuiTextField>
-              </Grid>
-            )}
+                  {showPassword ? <VisibilityOff /> : <Visibility />}
+                </IconButton>
+              </MuiTextField>
+            </Grid>
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
                 label={t('Nationality')}

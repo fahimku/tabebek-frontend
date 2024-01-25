@@ -7,7 +7,15 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PatientTNoteQuestionAccordion from './PatientTNoteQuestionAccordion';
 import { useEffect } from 'react';
 
-const AddPatientTreatmentNote = ({ index, sectionCard, sectionContent, setSectionContent, control }) => {
+const AddPatientTreatmentNote = ({
+  // questionCards,
+  // setQuestionCards,
+  index,
+  sectionCard,
+  sectionContent,
+  setSectionContent,
+  control,
+}) => {
   const dispatch = useDispatch();
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
