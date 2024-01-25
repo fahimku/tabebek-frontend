@@ -18,12 +18,13 @@ import {
 } from '../config/BillsPaymentApi';
 import SOTypeOfPayment from './SOTypeOfPayment';
 import SOPaymentMode from './SOPaymentMode';
-import SOPaymentFromToCollapse from './SOPaymentFromToCollapse';
+import SOPaymentFromTo from './SOPaymentFromTo';
 import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SOPaymentActivityLogs from './SOPaymentActivityLogs';
 import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
@@ -98,9 +99,20 @@ const AddUpdateServiceOrderPayment = () => {
                 name: dObj?.order_number,
                 grand_total: dObj?.grand_total,
                 pending_amount: dObj?.pending_total,
-                allocated: 0,
+                allocated: dObj?.pending_total,
               },
             ]);
+            setValue('receipt_amount', dObj?.pending_total);
+            setTotalObj({
+              allowcated_amt: dObj?.pending_total,
+              unAllowcated_amt: 0,
+              diff_amt: 0,
+            });
+            dispatch(RandomGeneratedCode('receipt_draft_number'))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) setValue('draft_number', data?.data?.code);
+              });
           }
         });
     } else {
@@ -109,7 +121,6 @@ const AddUpdateServiceOrderPayment = () => {
         .then(({ data }) => {
           if (data?.success) {
             const dObj = data?.data;
-            console.log(dObj);
             setValue('draft_number', dObj?.draft_number);
             setValue('payment_mode_id', dObj?.payment_mode_information);
             setValue('payment_transaction_id', dObj?.payment_transaction_id);
@@ -273,38 +284,8 @@ const AddUpdateServiceOrderPayment = () => {
           <Grid item xs={12} md={6}>
             <SOPaymentMode control={control} setValue={setValue} />
           </Grid>
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>{t('Patient Info')}</HeadTitle>
-            </TitleWrapper>
-          </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField
-              readOnly={true}
-              inputValue={`${watch('patient_id')?.patient_mrn || ''} - ${watch('patient_id')?.first_name || ''} ${
-                watch('patient_id')?.middle_name || ''
-              } ${watch('patient_id')?.family_name || ''} `}
-              label={t('Name')}
-            />
-          </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField readOnly={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
-          </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField readOnly={true} label={t('Country')} inputValue={watch('patient_id')?.name} />
-          </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField readOnly={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
-          </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField
-              readOnly={true}
-              inputValue={singleSOPaymentObj?.advance_balance}
-              label={t('Advance Amount')}
-            />
-          </Grid>
-          <Grid item xs={12} md={6} lg={2}>
-            <MuiTextField readOnly={true} inputValue={singleSOPaymentObj?.due_balance} label={t('Due Amount')} />
+          <Grid item xs={12} md={6}>
+            <SOPaymentFromTo watch={watch} control={control} />
           </Grid>
           <Grid item xs={12}>
             <SOPaymentAccountCollapse control={control} watch={watch} />
@@ -344,9 +325,6 @@ const AddUpdateServiceOrderPayment = () => {
               )}
             </Grid>
           )}
-          <Grid item xs={12}>
-            <SOPaymentFromToCollapse control={control} />
-          </Grid>
           <Grid item xs={12}>
             <SOPaymentActivityLogs control={control} />
           </Grid>

@@ -9,7 +9,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { PatientSection } from '../../../../styles';
 import AddIcon from '@mui/icons-material/Add';
 import CreateIcon from '@mui/icons-material/Create';
-import { CreateAppointment, GetCreateAptStaff, UpdateAppointment } from '../../config/AppointmentApi';
+import { AptInfo, CreateAppointment, GetCreateAptStaff, UpdateAppointment } from '../../config/AppointmentApi';
 import MuiSelect from 'src/components/form/MuiSelect';
 import {
   handleAppointmentData,
@@ -453,7 +453,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       bill_services: sArr,
     };
 
-    return billingObj;
+    return sArr?.length > 0 ? billingObj : null;
   };
 
   const handleBulkSToSend = () => {
@@ -471,7 +471,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         quantity: item?.quantity,
       };
     });
-    return billingObj;
+    return selectedBulkServices?.length > 0 ? billingObj : null;
   };
 
   const handleAppointment = () => {
@@ -513,18 +513,35 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             } else {
               reset();
             }
-            dispatch(
-              handleAptList({
-                type: 'addUpdate',
-                newAptObj: data?.data,
-                prevStartTime: singleAppointment?.start_time?.start_time,
-              })
-            );
-            dispatch(
-              handleAptData({
-                check: '1',
-              })
-            );
+            if (appointmentData?.appointment_status === 'Cancelled') {
+              console.log(appointmentData?.appointment_status);
+
+              dispatch(
+                handleAptList({
+                  type: 'aptDelete',
+                  newAptObj: data?.data,
+                  prevStartTime: singleAppointment?.start_time?.start_time,
+                })
+              );
+              dispatch(
+                handleAptData({
+                  check: '1',
+                })
+              );
+            } else {
+              dispatch(
+                handleAptList({
+                  type: 'addUpdate',
+                  newAptObj: data?.data,
+                  prevStartTime: singleAppointment?.start_time?.start_time,
+                })
+              );
+              dispatch(
+                handleAptData({
+                  check: '1',
+                })
+              );
+            }
           }
         });
     } else {
@@ -820,7 +837,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             disabled={appointment?.appointment_status?.add}
             disableClearable={true}
             // defaultValue={appointmentStatusList[0]}
-            getOptionDisabled={(option) => option === 'Cancelled' && !singleAppointment?.transaction_status}
+            getOptionDisabled={(option) => option === 'Cancelled' && singleAppointment?.transaction_status}
             list={appointmentStatusList}
             getOptionLabel={(option) => option}
             inputValue={aptStatus || appointmentData?.appointment_status}
@@ -1007,7 +1024,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             alignItems: 'end',
           }}
         >
-          {singleAppointment?.id && singleAppointment?.transaction_status && (
+          {singleAppointment?.id && !singleAppointment?.transaction_status && (
             <MuiSubmitBtn
               variant="outlined"
               type="button"
@@ -1052,8 +1069,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
 
 export default SaveAppointmentDetail;
 
-const patientTypeList = ['Cash', 'Credit'];
-// 'Insurance',
+const patientTypeList = ['Cash'];
+// 'Insurance',, 'Credit'
 const serviceTypeList = ['Consultation', 'Service'];
 
 const visitTypeList = ['Standard', 'Followup'];

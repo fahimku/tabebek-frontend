@@ -23,6 +23,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     arr?.map((item) => {
       var y = parseFloat(item?.allocated);
       if (y >= x) {
+        allowAmt = y;
         diffAmt += y - x;
       } else {
         allowAmt = y;

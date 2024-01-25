@@ -1,5 +1,5 @@
 import { Grid } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
@@ -15,6 +15,13 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
   const { state } = useLocation();
   const { paymentCustomerList } = useSelector((state) => state?.BillsPaymentSlice);
   const viewOnly = state?.isView;
+
+  useEffect(() => {
+    setValue('party_name', paymentCustomerList[0]);
+    setValue('account_paid_from', paymentCustomerList[0]?.cash_account_information);
+    setValue('party_bank_account', paymentCustomerList[0]?.bank_account_number);
+  }, [paymentCustomerList]);
+
   return (
     <>
       <Grid container spacing={2}>
@@ -46,6 +53,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
           <MuiAutoComplete
             name="party_name"
             label={t('Party')}
+            disableClearable={true}
             disabled={viewOnly}
             list={paymentCustomerList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}

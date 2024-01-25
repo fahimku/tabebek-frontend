@@ -6,6 +6,8 @@ import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-tab
 import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
 import CreditNoteTableAction from './CreditNoteTableAction';
 import CreditNoteTableAccordion from './CreditNoteTableAccordion';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 const companyType = (row) => {
   var newValue = '';
@@ -83,26 +85,43 @@ const CreditNoteListTable = ({
   handlePerRowsChange,
   handlePageChange,
 }) => {
+  const navigate = useNavigate();
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_credit_note_draft } = roleHasPermissionList;
+
+  const handleEdit = (row) => {
+    if (row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.edit) {
+      navigate(`/credit-note/update-credit-note/${row?.id}`);
+    }
+  };
+
   const tableColums = [
     {
-      name: 'Date',
+      name: 'Credit Note',
       sortable: false,
       omit: false,
-      width: '10%',
-      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {`Note - ${row?.credit_number ? row?.credit_number : row?.draft_number || ''}`}
+          </Box>
+        );
+      },
+      selector: (row) => `Note - ${row?.credit_number ? row?.credit_number : row?.draft_number || ''}`,
     },
     {
       name: 'Invoice',
       sortable: false,
       omit: false,
       width: '10%',
-      selector: (row) => row?.invoice_information?.invoice_number || '-',
+      selector: (row) => `INV - ${row?.invoice_information?.invoice_number}` || '-',
     },
     {
-      name: 'Credit Note',
+      name: 'Date',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.credit_number ? row?.credit_number : row?.draft_number || '-'),
+      width: '10%',
+      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
     },
     {
       name: 'Patient',
@@ -205,3 +224,18 @@ const CreditNoteListTable = ({
 };
 
 export default CreditNoteListTable;
+
+{
+  /* <Tooltip
+placement="left"
+enterDelay={500}
+leaveDelay={200}
+title={
+  row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.edit
+    ? ''
+    : "You don't have permission"
+}
+>
+
+</Tooltip> */
+}

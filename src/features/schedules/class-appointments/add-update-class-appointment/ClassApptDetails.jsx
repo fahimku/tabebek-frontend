@@ -54,6 +54,7 @@ const ClassApptDetails = ({ id, close }) => {
                 family_name: i?.patient_information?.family_name,
                 patient_mrn: i?.patient_information?.patient_mrn,
                 iqama_id_no: i?.patient_information?.iqama_id_no,
+                gender: i?.patient_information?.gender,
               };
               filterData.push({
                 patientData: obj,
@@ -164,24 +165,24 @@ const ClassApptDetails = ({ id, close }) => {
         noValidate
         onSubmit={handleSubmit((data) => handleClassAptSave(data))}
       >
-        <Grid item xs={12} sx={6} md={3}>
+        <Grid item xs={12} sx={6} md={4}>
           <MuiTextField
             label={t('Speciality')}
             disabled={true}
             inputValue={classApptObj?.speciality_information?.name}
           />
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        <Grid item xs={12} sx={6} md={4}>
           <MuiTextField
             label={t('Sub Speciality')}
             disabled={true}
             inputValue={classApptObj?.sub_speciality_information?.name}
           />
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        <Grid item xs={12} sx={6} md={4}>
           <MuiTextField label={t('Duration')} disabled={true} inputValue={classApptObj?.duration} />
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        <Grid item xs={12} sx={6} md={4}>
           <MuiDatePicker
             name="date"
             label={t('Date')}
@@ -192,7 +193,7 @@ const ClassApptDetails = ({ id, close }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        <Grid item xs={12} sx={6} md={4}>
           <MuiAutoComplete
             name="staff_id"
             label={t('Practitioner')}
@@ -207,7 +208,7 @@ const ClassApptDetails = ({ id, close }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        <Grid item xs={12} sx={6} md={4}>
           <MuiAutoComplete
             name="start_time"
             label={t('Start Time')}
@@ -230,7 +231,7 @@ const ClassApptDetails = ({ id, close }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        <Grid item xs={12} sx={6} md={4}>
           <MuiAutoComplete
             name="end_time"
             label={t('End Time')}
@@ -253,7 +254,7 @@ const ClassApptDetails = ({ id, close }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} sx={6} md={3}>
+        <Grid item xs={12} sx={6} md={4}>
           <MuiAutoComplete
             name="appointment_status"
             label={t('Appointment Status')}

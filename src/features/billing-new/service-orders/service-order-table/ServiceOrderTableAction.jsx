@@ -68,7 +68,7 @@ const ServiceOrderTableAction = () => {
       </IconButton>
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-          {(isStatus === 'To Deliver' || singleServiceOrderObj?.payment_status) && (
+          {(isStatus !== 'To Deliver' || singleServiceOrderObj?.payment_status) && (
             <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>
           )}
           {(isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && draft_invoice?.add && (
@@ -81,13 +81,13 @@ const ServiceOrderTableAction = () => {
               aptid={singleServiceOrderObj?.appointment_id}
             />
           )}
-          {(isStatus === 'To Deliver and Bill' || isStatus === 'To Bill' || !singleServiceOrderObj?.payment_status) &&
+          {/* {(isStatus === 'To Deliver and Bill' || isStatus === 'To Bill' || !singleServiceOrderObj?.payment_status) &&
             billing_service_order?.delete && (
               <ServiceOrderCancelModal
                 selectedId={singleServiceOrderObj?.id}
                 billType={singleServiceOrderObj?.bill_type}
               />
-            )}
+            )} */}
         </DropDown>
       )}
     </div>

@@ -8,6 +8,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   handleAppointmentData,
+  handleAptData,
   handleAptList,
   handleAptTimeList,
   handleBillPackageService,
@@ -66,7 +67,12 @@ const PatientCard = ({ patientData }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
+          dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+          dispatch(
+            handleAptData({
+              check: '1',
+            })
+          );
         }
       });
   };
@@ -199,7 +205,7 @@ const PatientCard = ({ patientData }) => {
           </Tooltip>
           <Button
             variant="outlined"
-            disabled={patientData?.appointment_status === 'Cancelled'}
+            disabled={patientData?.appointment_status === 'Cancelled' && !patientData?.transaction_status}
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
@@ -266,6 +272,7 @@ const PatientCard = ({ patientData }) => {
                 Visited
               </MenuItem>
               <MenuItem
+                disabled={patientData?.appointment_status === 'Cancelled'}
                 sx={{
                   fontSize: '14px !important',
                   width: '6rem',
@@ -313,7 +320,7 @@ const PatientCard = ({ patientData }) => {
                   width: '6rem',
                   backgroundColor: patientData?.appointment_status === 'In Progress' ? '#32CD32' : '',
                 }}
-                onClick={() => handleStatus('Walk In')}
+                onClick={() => handleStatus('In Progress')}
               >
                 In Progress
               </MenuItem>

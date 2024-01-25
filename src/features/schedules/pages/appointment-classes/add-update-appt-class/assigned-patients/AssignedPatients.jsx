@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { AccordionDetails, AccordionSummary, Box, Grid } from '@mui/material';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { toast } from 'react-toastify';
 
 const AssignedPatients = ({ addPatientCount, formData, viewOnly }) => {
   const dispatch = useDispatch();
@@ -16,11 +17,15 @@ const AssignedPatients = ({ addPatientCount, formData, viewOnly }) => {
   // console.log(assignPatientJson);
 
   const handleAddRow = () => {
-    dispatch(
-      handlePatientJson({
-        check: 'addPatient',
-      })
-    );
+    if (assignPatientJson?.length < addPatientCount) {
+      dispatch(
+        handlePatientJson({
+          check: 'addPatient',
+        })
+      );
+    }else{
+      toast.warn('To add more patients increase your limit.')
+    }
   };
 
   return (

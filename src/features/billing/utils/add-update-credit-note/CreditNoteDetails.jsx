@@ -124,9 +124,12 @@ const CreditNoteDetails = () => {
 
       dispatch(CreditNoteInvoices(state?.invId))
         .unwrap()
-        .then(({ data }) => {
+        .then(({ data: { data } }) => {
           if (data?.success) {
+            console.log(data);
             setIsList(false);
+            const pName = ``;
+            patientRef.current = data?.patient_information;
             setValue('patient_id', data?.patient_information);
             setValue('search_invoice', data?.insurance_credit_information);
             handleCalculateTotal();
@@ -139,8 +142,15 @@ const CreditNoteDetails = () => {
         .unwrap()
         .then(({ data: { data } }) => {
           var dateSplit = data?.create_date?.split(' ');
-          patientRef.current = data?.patient_information;
-          setValue('patient_id', data?.patient_information);
+          const pName = `${data?.patient_information?.patient_mrn || ''} - ${
+            data?.patient_information?.first_name || ''
+          } ${data?.patient_information?.family_name || ''} ${data?.family_name || ''}`;
+          var newPObj = {
+            ...data?.patient_information,
+            name: pName,
+          };
+          patientRef.current = newPObj;
+          setValue('patient_id', newPObj);
           setValue('search_invoice', data?.invoice_information);
           setValue('posting_date', dateSplit ? dateSplit[0] : getToday());
           setValue('posting_time', dateSplit ? dateSplit[1] : currentTime());
@@ -309,10 +319,15 @@ const CreditNoteDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            setValue('search_invoice', '');
-            setCNInvoicesList([]);
-            dispatch(handleNoteInvoiceList());
-            navigate('/billings/4');
+            if (billing_approve_credit_note?.add) {
+              dispatch(handleCreditNoteStatus(false));
+            } else {
+              dispatch(handleCreditNoteStatus(true));
+            }
+            // setValue('search_invoice', '');
+            // setCNInvoicesList([]);
+            // dispatch(handleNoteInvoiceList());
+            // navigate('/billings/4');
           }
         });
     } else {
@@ -524,6 +539,7 @@ const CreditNoteDetails = () => {
             {!creditNoteStatus && billing_approve_credit_note?.add && id ? (
               <MuiSubmitBtn
                 type="button"
+                variant="contained"
                 width="9rem"
                 text="Save as approve"
                 onClick={() => handleCreditNoteApprove()}
@@ -532,6 +548,7 @@ const CreditNoteDetails = () => {
               (creditNoteStatus || billing_credit_note_draft?.add) && (
                 <MuiSubmitBtn
                   type="submit"
+                  variant="contained"
                   width="9rem"
                   disabled={!watch('patient_id')?.id || isTrue}
                   text="save as draft"

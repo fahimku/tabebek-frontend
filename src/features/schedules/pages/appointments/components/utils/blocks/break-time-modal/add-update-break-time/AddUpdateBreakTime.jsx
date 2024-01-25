@@ -1,5 +1,5 @@
 import { Grid, Typography } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
@@ -20,6 +20,7 @@ import { AddDocBreakTime, UpdateBreakTime } from '../config/DocBreakTimeApi';
 
 const AddUpdateBreakTime = ({ setIsEdit }) => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { selectedBreakTime, docBreakTimeObj } = useSelector((state) => state?.DocBreakTimeSlice);
   const {
@@ -41,13 +42,13 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     },
   });
 
-  // console.log(selectedBreakTime);
-
   const [spList, setSpList] = useState([]);
   const [subSpList, setSubSpList] = useState([]);
   const [docList, setDocList] = useState([]);
 
   useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
     if (docBreakTimeObj?.id) {
       const body = {
         user_id: userData?.id,

@@ -81,6 +81,7 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
   const handleEdit = () => {
     setMenu(null);
     setIsEdit(true);
+    console.log(1);
     dispatch(
       handleUpdateDocBreakTime({
         check: 'edit',

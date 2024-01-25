@@ -42,7 +42,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
             name="payment_type"
             label={t('Payment Type')}
             readOnly={viewOnly}
-            defaultValue="Receive"
+            // defaultValue="Receive"
             changeHandler={(newValue) => {
               dispatch(handleSOPaymentStatus(true));
             }}

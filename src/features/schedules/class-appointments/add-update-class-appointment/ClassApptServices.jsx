@@ -7,6 +7,7 @@ import { Grid, IconButton } from '@mui/material';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const ClassApptServices = () => {
   const { classApptObj } = useSelector((state) => state.ClassApptSlice);
@@ -26,6 +27,16 @@ const ClassApptServices = () => {
       sortable: false,
       minWidth: '20%',
       omit: false,
+      grow: 3,
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] ||
+            row[i18n.dir() === 'ltr' ? 'service_description_english' : 'service_description_arabic'] ||
+            '-'
+          }
+        />
+      ),
       selector: (row) =>
         row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] ||
         row[i18n.dir() === 'ltr' ? 'service_description_english' : 'service_description_arabic'] ||

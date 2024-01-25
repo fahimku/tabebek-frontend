@@ -941,8 +941,8 @@ const marriedList = ['Married', 'Unmarried'];
 
 const religionList = ['Muslim', 'non-Muslim'];
 
-const billTypeList = ['Cash', 'Credit'];
-// , 'Insurance'
+const billTypeList = ['Cash'];
+// , 'Insurance'  'Credit'
 
 const bloodGroupList = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
 

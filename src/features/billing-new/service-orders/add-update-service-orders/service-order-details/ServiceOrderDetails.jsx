@@ -24,7 +24,7 @@ import { useSelector } from 'react-redux';
 import { fNumber } from 'src/utils/formatNumber';
 import ServiceOrderActivityLogs from './ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
-import { cashItemsCalculation } from 'src/utils/billingCalculations';
+import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
 const ServiceOrderDetails = () => {
@@ -79,10 +79,15 @@ const ServiceOrderDetails = () => {
     (arr) => {
       var c_id = singleObjData?.patient_information?.country_id;
       if (c_id) {
-        const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
-        setTotalObj(footerObj);
-        if (!viewOnly) setServicePkgMainArr(newArr);
-        else setServicePkgMainArr(singlePackageServicesList);
+        if (!viewOnly) {
+          const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
+          setServicePkgMainArr(newArr);
+          setTotalObj(footerObj);
+        } else {
+          const { newArr, footerObj } = cashApproveItemsCalc(arr, c_id);
+          setServicePkgMainArr(newArr);
+          setTotalObj(footerObj);
+        }
       }
     },
     [singlePackageServicesList, singleObjData]
@@ -135,52 +140,56 @@ const ServiceOrderDetails = () => {
       });
   };
 
+  const handleDraftSingleApi = (dId) => {
+    dispatch(GetSingleServiceOrder(dId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          dispatch(
+            handleBillPackageService({
+              check: 'list',
+              newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+            })
+          );
+          dispatch(
+            handleAppointmentData({
+              check: 'fill',
+              newObj: {
+                specialty_id: newObj?.specialty_id,
+                sub_specialty_id: newObj?.sub_specialty_id,
+                staff_id: newObj?.staff_information || '',
+                patient_id: newObj?.patient_information || '',
+              },
+            })
+          );
+
+          var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
+            newObj?.patient_information?.first_name || ''
+          } ${newObj?.patient_information?.family_name || ''}`;
+          setSingleObjData(newObj);
+          setValue('customer_id', newObj?.cash_customer?.name);
+          setValue('date', newObj?.create_date);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('delivery_date', newObj?.create_date);
+          setValue('warehouses_id', '');
+          setValue('patient_id', pName);
+          setValue('bill_type', newObj?.bill_type);
+          setValue('sp', newObj?.speciality_information?.name);
+          setValue('sub_sp', newObj?.sub_speciality_information?.name);
+          setValue('staff_id', newObj?.staff_information?.name);
+        }
+      });
+  };
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.id) {
       handleStateApi(state?.id);
     } else {
-      dispatch(GetSingleServiceOrder(id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            const newObj = data?.data;
-            dispatch(
-              handleBillPackageService({
-                check: 'list',
-                newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
-              })
-            );
-            dispatch(
-              handleAppointmentData({
-                check: 'fill',
-                newObj: {
-                  specialty_id: newObj?.specialty_id,
-                  sub_specialty_id: newObj?.sub_specialty_id,
-                  staff_id: newObj?.staff_information || '',
-                  patient_id: newObj?.patient_information || '',
-                },
-              })
-            );
-
-            var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
-              newObj?.patient_information?.first_name || ''
-            } ${newObj?.patient_information?.family_name || ''}`;
-            setSingleObjData(newObj);
-            setValue('customer_id', newObj?.cash_customer?.name);
-            setValue('date', newObj?.create_date);
-            setValue('customer_purchase_order', '');
-            setValue('order_type', '');
-            setValue('delivery_date', newObj?.create_date);
-            setValue('warehouses_id', '');
-            setValue('patient_id', pName);
-            setValue('bill_type', newObj?.bill_type);
-            setValue('sp', newObj?.speciality_information?.name);
-            setValue('sub_sp', newObj?.sub_speciality_information?.name);
-            setValue('staff_id', newObj?.staff_information?.name);
-          }
-        });
+      handleDraftSingleApi(id);
     }
   }, []);
 
@@ -215,8 +224,8 @@ const ServiceOrderDetails = () => {
         service_type: i?.service_type,
         english_description: i?.english_description,
         arabic_description: i?.arabic_description,
-        classification: i?.classification_information?.name,
-        sub_classification: i?.sub_classification_information?.name,
+        classification: i?.classification_information?.name || i?.classification,
+        sub_classification: i?.sub_classification_information?.name || i?.sub_classification,
         price: i?.price,
         gross_amount: i?.gross_amount,
         discount: i?.discount,
@@ -226,7 +235,7 @@ const ServiceOrderDetails = () => {
         vat_exemption: i?.vat_exemption,
         net_amount: i?.net_amount,
         service_duration: i?.service_duration,
-        tax: i?.tax_information?.precentage,
+        tax: i?.tax_information?.precentage || i?.tax,
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
         type: i?.type,
@@ -257,8 +266,8 @@ const ServiceOrderDetails = () => {
             service_type: sI?.service_type,
             english_description: sI?.english_description,
             arabic_description: sI?.arabic_description,
-            classification: sI?.classification_information?.name,
-            sub_classification: sI?.sub_classification_information?.name,
+            classification: sI?.classification_information?.name || sI?.classification,
+            sub_classification: sI?.sub_classification_information?.name || sI?.sub_classification,
             price: sI?.price,
             gross_amount: sI?.gross_amount,
             discount: sI?.discount,
@@ -268,7 +277,7 @@ const ServiceOrderDetails = () => {
             vat_exemption: sI?.vat_exemption,
             net_amount: sI?.net_amount,
             service_duration: sI?.service_duration,
-            tax: sI?.tax_information?.precentage,
+            tax: sI?.tax_information?.precentage || sI?.tax,
             no_of_session: sI?.no_of_session || '',
             quantity: sI?.quantity,
             type: sI?.type,
@@ -338,16 +347,17 @@ const ServiceOrderDetails = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(handleServiceOrderStatus(false));
-          dispatch(
-            handleAppointmentData({
-              check: 'reset',
-            })
-          );
           if (type === 'Draft') {
-            navigate('/billings/0');
+            handleDraftSingleApi(id);
+            if (approve_service_order?.add) {
+              dispatch(handleServiceOrderStatus(false));
+            } else {
+              dispatch(handleServiceOrderStatus(true));
+            }
+            // navigate('/billings/0');
           } else {
             handleStateApi(id);
+            dispatch(handleServiceOrderStatus(false));
             navigate(`/view-service-order`, {
               state: {
                 isView: true,
@@ -355,6 +365,11 @@ const ServiceOrderDetails = () => {
                 status: 'To Deliver and Bill',
               },
             });
+            dispatch(
+              handleAppointmentData({
+                check: 'reset',
+              })
+            );
           }
         }
       });

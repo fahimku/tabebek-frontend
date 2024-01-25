@@ -525,8 +525,26 @@ const AppointmentSlice = createSlice({
         }
         state.aptList = apptArr;
       } else if (payload.type === 'aptDelete') {
-        // const { newList } = payload;
-        // state.dataSet = calanderArr;
+        const apptArr = [...state.aptList];
+        const staffArr = [...state.practitionerList];
+        const findOne = apptArr?.findIndex((i) => i?.id === payload?.newAptObj?.id);
+        const filterArr = apptArr?.filter((i) => i?.id !== payload?.newAptObj?.id);
+        if (findOne > -1) {
+          const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_information?.id);
+          const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_information?.id);
+
+          var newBreak = [];
+          fintStaff?.break_time?.map((bItem) => {
+            if (toSeconds(bItem?.start_time) !== toSeconds(payload?.prevStartTime)) {
+              newBreak.push(bItem);
+            }
+          });
+          fintStaff.break_time = newBreak;
+          staffArr[staffIndex] = fintStaff;
+          state.practitionerList = staffArr;
+          // apptArr[findOne] = payload?.newAptObj;
+          state.aptList = filterArr;
+        }
       }
     },
     handleAptTimeList: (state, { payload }) => {
