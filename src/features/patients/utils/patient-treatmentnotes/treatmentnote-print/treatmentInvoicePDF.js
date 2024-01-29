@@ -179,7 +179,7 @@ const tablePrintCell = (item) => {
         style={[
           styles.tableRow,
           {
-            backgroundColor: item?.service_type === 'Service' && '#f5f7fa',
+            backgroundColor: item?.service_type !== 'Service' && '#f5f7fa',
           },
         ]}
         key={item?.id}
