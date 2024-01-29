@@ -19,7 +19,11 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
-import { DeleteTreatmentNote, getSingleAppointmentTemplateNote } from 'src/features/clinical/config/ClinicalApi';
+import {
+  DeleteTreatmentNote,
+  getSingleAppointmentTemplateNote,
+  viewAppointmentTemplateNote,
+} from 'src/features/clinical/config/ClinicalApi';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
@@ -31,6 +35,8 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
 
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [invoiceData, setInvoiceData] = useState(null);
 
   useEffect(() => {
     if (isConfirm) {
@@ -46,23 +52,38 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
   }, [isConfirm]);
 
   const handleEdit = () => {
-    dispatch(getSingleAppointmentTemplateNote(aptId));
-
-    setSelectedTemplate(null);
-    setLoading(true);
-    dispatch(
-      handleTreatmentNote({
-        type: 'edit',
-        singleObj: singleNote,
-        id: singleNote?.template_note_id,
-      })
-    );
-    setTimeout(() => {
-      setLoading(false);
-    }, 1000);
+    // dispatch(getSingleAppointmentTemplateNote(aptId));
+    dispatch(viewAppointmentTemplateNote(singleNote?.id))
+      .unwrap()
+      .then(({ data }) => {
+        console.log('viewAppointmentTemplateNote', data);
+        if (data.success) {
+          setSelectedTemplate(null);
+          setLoading(true);
+          dispatch(
+            handleTreatmentNote({
+              type: 'edit',
+              singleObj: data.data,
+              id: data.data?.template_note_id,
+            })
+          );
+          setTimeout(() => {
+            setLoading(false);
+          }, 1000);
+        }
+      });
   };
 
-  const handleOpen = () => {};
+  const handleOpen = () => {
+    dispatch(viewAppointmentTemplateNote(singleNote?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setInvoiceData(data.data);
+          console.log('data.data', data.data);
+        }
+      });
+  };
 
   const cardSubheader =
     `Apt No.${singleNote?.appointment_id}, ${
@@ -72,7 +93,7 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
   const actionBtns = (
     <Box className="btnWrapper">
       <InvoiceToolbar handleOpen={handleOpen}>
-        <TreatmentNoteInvoicePDF invoice={singleNote} />
+        <TreatmentNoteInvoicePDF invoice={invoiceData} />
       </InvoiceToolbar>
       {singleNote?.clinic_note_status !== 'Finalize' && (
         <IconButton onClick={() => handleEdit()} mb={0}>

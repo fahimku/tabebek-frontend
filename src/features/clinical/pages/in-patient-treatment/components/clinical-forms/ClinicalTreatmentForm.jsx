@@ -208,7 +208,12 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate]
   );
   const saveAptTmpltNote = () => {
-    if (treatmentSelectedServicesAndPackages && treatmentSelectedServicesAndPackages.length === 0) {
+    if (
+      watch('sub_speciality_id') &&
+      watch('speciality_id') &&
+      treatmentSelectedServicesAndPackages &&
+      treatmentSelectedServicesAndPackages.length === 0
+    ) {
       return toast.warning('please select at least one service or package.');
     }
     const packages = [];
@@ -251,7 +256,11 @@ const ClinicalTreatmentForm = ({
         }
       });
   };
-
+  // useEffect(() => {
+  //   if (singleNoteId) {
+  //     handleRefresh();
+  //   }
+  // }, []);
   useEffect(() => {
     if (singleNoteId) {
       setValue('staff_id', singleTreatmentNoteObj?.referral_appointment?.staff_information),
@@ -262,13 +271,14 @@ const ClinicalTreatmentForm = ({
         handleTreatmentSelectedServicesAndPackages({
           check: 'list',
           newList: [
-            ...singleTreatmentNoteObj?.referral_appointment?.services,
-            ...singleTreatmentNoteObj?.referral_appointment?.packages,
+            ...(singleTreatmentNoteObj?.referral_appointment?.services || []),
+            ...(singleTreatmentNoteObj?.referral_appointment?.packages || []),
           ],
         })
       );
     }
   }, [singleNoteId]);
+
   return (
     <>
       <Grid container spacing={2}>

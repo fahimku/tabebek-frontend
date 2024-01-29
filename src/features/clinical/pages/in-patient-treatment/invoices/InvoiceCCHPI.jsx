@@ -1,0 +1,387 @@
+import PropTypes from 'prop-types';
+import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
+import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
+
+const moment = require('moment');
+
+// utils
+
+const styles = StyleSheet.create({
+  col3: { width: '33%' },
+  col4: { width: '25%' },
+  col8: { width: '100%' },
+  col6: { width: '50%' },
+  mb8: { marginBottom: 8 },
+  mb40: { marginBottom: 30 },
+  mTB50: { marginBottom: 50, marginTop: 50 },
+  mTB40: { marginBottom: 40, marginTop: 40 },
+  mTB30: { marginBottom: 30, marginTop: 30 },
+  mtb3: { marginBottom: 2, marginTop: 2 },
+  headEng: {
+    color: '#354058',
+    fontSize: 20,
+    fontWeight: 700,
+  },
+  headArabic: {
+    color: '#354058',
+    fontSize: 12,
+    fontWeight: 600,
+  },
+  titleEng: {
+    color: '#354058',
+    fontSize: 12,
+    fontWeight: 600,
+  },
+  titleEng1: {
+    color: '#354058',
+    fontSize: 10,
+    fontWeight: 500,
+    lineHeight: 1,
+    marginBottom: 3,
+  },
+  titleArabic1: {
+    color: '#69788f',
+    fontSize: 8,
+  },
+  subTitle: {
+    color: '#354058',
+    fontSize: 10,
+    fontFamily: 'Abel',
+  },
+  lowerTitle: {
+    color: '#354058',
+    fontSize: 10,
+    fontWeight: 500,
+    lineHeight: 1,
+  },
+  sectionTitle: {
+    width: '100%',
+    fontSize: 8,
+    marginBottom: 8,
+    padding: 5,
+    fontWeight: 700,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+    backgroundColor: 'gray',
+    color: '#fff',
+  },
+  overline: {
+    fontSize: 8,
+    marginBottom: 8,
+    fontWeight: 700,
+    letterSpacing: 1.2,
+    textTransform: 'uppercase',
+  },
+  h3: { fontSize: 16, fontWeight: 700 },
+  h4: { fontSize: 13, fontWeight: 700 },
+  body1: { fontSize: 10 },
+  subtitle2: { fontSize: 9, fontWeight: 700 },
+  alignRight: { textAlign: 'right' },
+  alignCenter: { textAlign: 'center' },
+  page: {
+    paddingTop: 20,
+    paddingBottom: 30,
+    paddingHorizontal: 25,
+    fontSize: 9,
+    lineHeight: 1.6,
+    fontFamily: 'Tajawal',
+    backgroundColor: '#fff',
+    textTransform: 'capitalize',
+  },
+  footer: {
+    left: 0,
+    right: 0,
+    bottom: 0,
+    padding: 24,
+    margin: 'auto',
+    borderTopWidth: 1,
+    borderStyle: 'solid',
+    position: 'absolute',
+    borderColor: '#DFE3E8',
+  },
+  gridContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+  },
+  table: { display: 'flex', width: 'auto', marginBottom: 10 },
+  tableHeader: {
+    backgroundColor: '#EBEAEA',
+    padding: 1,
+  },
+  tableBody: {},
+  tableRow: {
+    flexDirection: 'row',
+  },
+  tableRow1: {
+    padding: '1px 0',
+    flexDirection: 'row',
+    borderBottomWidth: 1,
+    borderStyle: 'solid',
+    borderColor: '#DFE3E8',
+  },
+  tableInnerRow: {
+    flexDirection: 'row',
+    marginRight: '5px',
+  },
+  noBorder: { paddingTop: 8, paddingBottom: 0, borderBottomWidth: 0 },
+  tableCell_1: { width: '40%' },
+  tableCell_2: { width: '30%' },
+  tableCell_3: { width: '50%' },
+  tableCell_4: { width: '20%' },
+  tableCell_5: { width: '90%' },
+  tableCell_6: { width: '25%' },
+  tableBorder: {
+    borderTopWidth: '.3px',
+    borderBottomWidth: '.3px',
+    borderLeftWidth: '.3px',
+    borderRightWidth: '.3px',
+    padding: '5px',
+    borderColor: '#DFE3E8',
+  },
+  padding_r: {
+    paddingRight: 10,
+  },
+  checkboxStyle: {
+    marginRight: '5px',
+    marginTop: '2.5px',
+    width: '10px',
+    height: '10px',
+  },
+  pageNumber: {
+    position: 'absolute',
+    fontSize: 8,
+    bottom: 5,
+    right: 10,
+    textAlign: 'right',
+    color: '#354058',
+  },
+  createdBy: {
+    position: 'absolute',
+    fontSize: 8,
+    bottom: 5,
+    left: 10,
+    textAlign: 'left',
+    color: '#354058',
+  },
+
+  ul: {
+    flexDirection: 'column',
+    margin: 10,
+  },
+  listItem: {
+    flexDirection: 'row',
+    marginBottom: 5,
+  },
+  bullet: {
+    width: 10,
+    marginRight: 5,
+    fontSize: 10,
+  },
+  text: {
+    fontSize: 10,
+  },
+  titleMain: {
+    fontSize: 10,
+    marginBottom: 10,
+  },
+});
+
+// ----------------------------------------------------------------------
+
+export default function InvoiceCCHPI({
+  invoice,
+  SingleAptClinicObj,
+  body_sites,
+  hpi_remarks,
+  present_illness,
+  provisional_diagnosis,
+  chief_complaints,
+}) {
+  console.log('invoice ->', body_sites, hpi_remarks, present_illness, provisional_diagnosis, chief_complaints);
+
+  return (
+    <Document>
+      <Page style={styles.page}>
+        <View>
+          <Text style={styles.titleEng1}>
+            Present Complaint / <Text style={styles.titleArabic1}>تاريخ </Text>
+          </Text>
+          <View style={styles.ul}>
+            {chief_complaints &&
+              chief_complaints.length > 0 &&
+              chief_complaints.map((val) => (
+                <View style={styles.listItem}>
+                  <Text style={styles.bullet}>•</Text>
+                  <Text style={styles.text}>{val?.chief_complaint}</Text>
+                </View>
+              ))}
+          </View>
+        </View>
+        <View>
+          <Text style={styles.titleEng1}>
+            Provisional Diagonisis / <Text style={styles.titleArabic1}>تاريخ </Text>
+          </Text>
+          <View style={styles.ul}>
+            {provisional_diagnosis &&
+              provisional_diagnosis.length > 0 &&
+              provisional_diagnosis.map((val) => (
+                <View style={styles.listItem}>
+                  <Text style={styles.bullet}>•</Text>
+                  <Text style={styles.text}>{val?.icd_description}</Text>
+                </View>
+              ))}
+          </View>
+        </View>
+
+        <Text style={styles.titleMain}>
+          Body Site/ <Text style={styles.titleArabic1}>تاريخ </Text>
+        </Text>
+
+        <View style={styles.table}>
+          <View style={styles.tableHeader}>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Body Site</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Laterality</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Onset</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Onset Type</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Pain Score</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View style={styles.tableBody}>
+          {body_sites.length > 0 &&
+            body_sites?.map((item) => (
+              <View style={styles.tableRow}>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item?.body_site || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item?.laterality || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item?.onset || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}> {item?.onset_type || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item?.pain_score || '-'}</Text>
+                </View>
+              </View>
+            ))}
+        </View>
+
+        <View style={styles.mTB30}>
+          <Text style={styles.titleEng1}>
+            History Of Present Illness / <Text style={styles.titleArabic1}>تاريخ </Text>
+          </Text>
+          <Text style={styles.titleArabic1}>{hpi_remarks?.title || '-'}</Text>
+        </View>
+
+        <Text style={styles.titleMain}>
+          Present illness / <Text style={styles.titleArabic1}>تاريخ </Text>
+        </Text>
+
+        <View style={styles.table}>
+          <View style={styles.tableHeader}>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Location</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Duration</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Quality</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Date Of Onset</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Signs</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Severity</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Modifying Factors</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Notes</Text>
+                <Text style={styles.titleArabic1}> وصف </Text>
+              </View>
+            </View>
+          </View>
+        </View>
+        <View style={styles.tableBody}>
+          {present_illness.length > 0 &&
+            present_illness?.map((item) => (
+              <View style={styles.tableRow}>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item.location || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item.duration || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item.quality || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{moment(item.date_of_onset).format('DD-MM-YYYY HH:mm') || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item.sign || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item.severity || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item.modifying_factors || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item.notes || '-'}</Text>
+                </View>
+              </View>
+            ))}
+        </View>
+      </Page>
+    </Document>
+  );
+}
+
+InvoiceCCHPI.propTypes = {
+  invoice: PropTypes.object.isRequired,
+};
+
+Font.register({
+  family: 'Abel',
+  src: pdfAbelFont,
+});
+
+// Register Font
+Font.register({
+  family: 'Tajawal',
+  src: pdfTajawalMediumFont,
+});

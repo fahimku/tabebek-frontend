@@ -2,6 +2,7 @@ import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
 import { getDateFormate } from 'src/constants/helper';
+import { fNumber } from 'src/utils/formatNumber';
 // utils
 
 const styles = StyleSheet.create({
@@ -168,8 +169,60 @@ TreatmentNoteInvoicePDF.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
+const tablePrintCell = (item) => {
+  {
+    console.log('item', item);
+  }
+  return (
+    <>
+      <View
+        style={[
+          styles.tableRow,
+          {
+            backgroundColor: item?.service_type === 'Service' && '#f5f7fa',
+          },
+        ]}
+        key={item?.id}
+      >
+        <View style={[styles.tableCell_3, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>
+            {item?.type === 'Service' || item?.service_type === 'Service'
+              ? `SER - ${item?.code}`
+              : `PKG - ${item?.code}` || '-'}
+          </Text>
+        </View>
+        <View style={[styles.tableCell_5, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{item?.english_description || '-'}</Text>
+        </View>
+        <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{fNumber(item?.quantity)}</Text>
+        </View>
+        <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
+        </View>
+        <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
+        </View>
+        <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
+        </View>
+        <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
+        </View>
+        <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+        </View>
+        <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
+        </View>
+      </View>
+      {item?.services?.map((sItem) => tablePrintCell(sItem))}
+    </>
+  );
+};
+
 export default function TreatmentNoteInvoicePDF({ invoice }) {
-  console.log({ invoice });
+  console.log('HELO ISRAIL', invoice);
   return (
     <Document>
       <Page style={styles.page}>
@@ -302,6 +355,55 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
           render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
           fixed
         />
+        <View style={styles.table}>
+          <View style={styles.tableHeader}>
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Code</Text>
+                <Text style={styles.titleArabic1}>الكود</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Desc.</Text>
+                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+              </View>
+              <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Qty</Text>
+                <Text style={styles.titleArabic1}> العدد</Text>
+              </View>
+              <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>price</Text>
+                <Text style={styles.titleArabic1}> السعر الواحده</Text>
+              </View>
+              <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Gross</Text>
+                <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+              </View>
+
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Dis.(Amt)</Text>
+                <Text style={styles.titleArabic1}> الخصم</Text>
+              </View>
+              <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>VAT(%)</Text>
+                <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>VAT(Amt)</Text>
+                <Text style={styles.titleArabic1}> ض ق م</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Net(Amt)</Text>
+                <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
+              </View>
+            </View>
+          </View>
+          <View style={styles.tableBody}>
+            {[
+              ...(invoice?.referral_appointment?.services || []),
+              ...(invoice?.referral_appointment?.packages || []),
+            ]?.map((item) => tablePrintCell(item))}
+          </View>
+        </View>
       </Page>
     </Document>
   );

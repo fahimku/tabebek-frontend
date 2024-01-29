@@ -19,13 +19,22 @@ import { useDispatch, useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { useForm } from 'react-hook-form';
 import { handleTreatmentNote, handleVitalSigns } from '../../config/ClinicalSlice';
-import { CreateAptNotes, GetTreatmentNotes } from '../../config/ClinicalApi';
+import { CreateAptNotes, GetTreatmentNotes, SingleAptClinicVitalSigns } from '../../config/ClinicalApi';
 import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatmentForm';
 import InPatientDrawer from './InPatientDrawer';
 import InpatientSideList from './InpatientSideList';
 import SoapForms from './components/SoapForms';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import VitalSignsPrint from './invoices/InvoiceVitalSigns';
+import InvoiceAlergies from './invoices/InvoiceAllergies';
+import InvoiceAllergies from './invoices/InvoiceAllergies';
+import InvoiceDiagnosis from './invoices/InvoiceDiagnosis';
+import InvoiceMedicalHistory from './invoices/InvoiceMedicalHistory';
+import InvoiceSoapNotes from './invoices/InvoiceSoapNotes';
+import InvoiceInvestigation from './invoices/InvoiceInvestigation';
+import InvoiceCCHPI from './invoices/InvoiceCCHPI';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -412,6 +421,9 @@ const InPatientTreatment = () => {
       setTempObj(null);
       setPrevNote(null);
       reset();
+      if (active === 'vital-signs') {
+        dispatch(SingleAptClinicVitalSigns(aptId));
+      }
     });
   };
 
@@ -496,6 +508,57 @@ const InPatientTreatment = () => {
                 height="2rem"
                 onClick={() => handleSave('Finalize')}
               />
+              {active === 'vital-signs' && (
+                <InvoiceToolbar handleOpen={() => {}}>
+                  <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} />
+                </InvoiceToolbar>
+              )}
+              {active === 'invest-proced' && (
+                <InvoiceToolbar handleOpen={() => {}}>
+                  <InvoiceInvestigation
+                    invoice={SingleAptClinicObj}
+                    tableData={selectedServicesAndPackages}
+                    SingleAptClinicObj={SingleAptClinicObj}
+                  />
+                </InvoiceToolbar>
+              )}
+
+              {active === 'allergies' && (
+                <InvoiceToolbar handleOpen={() => {}}>
+                  <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} />
+                </InvoiceToolbar>
+              )}
+              {active === 'diagnosis' && (
+                <InvoiceToolbar handleOpen={() => {}}>
+                  <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+                </InvoiceToolbar>
+              )}
+              {active === 'history-and-examination' && (
+                <InvoiceToolbar handleOpen={() => {}}>
+                  <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} />
+                </InvoiceToolbar>
+              )}
+              {active === 'soap-notes' && (
+                <InvoiceToolbar handleOpen={() => {}}>
+                  <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} />
+                </InvoiceToolbar>
+              )}
+              {active === 'complaint' && (
+                <InvoiceToolbar handleOpen={() => {}}>
+                  <InvoiceCCHPI
+                    invoice={SingleAptClinicObj}
+                    {...{
+                      body_sites,
+                      hpi_remarks,
+                      present_illness,
+                      provisional_diagnosis,
+                      chief_complaints,
+                    }}
+                  />
+                </InvoiceToolbar>
+              )}
+
+              <InvoiceToolbar handleOpen={() => {}}></InvoiceToolbar>
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
                 <MoreVertIcon />
               </IconButton>
