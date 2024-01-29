@@ -129,7 +129,8 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     }
   };
 
-  const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
+  const IsDisableQty = (row) =>
+    (billType === 'Insurance' && row?.approval_status === 'Completed') || row?.service_type === 'Consultation';
 
   const tableColums = [
     {

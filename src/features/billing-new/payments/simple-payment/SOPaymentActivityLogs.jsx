@@ -12,10 +12,12 @@ import { useSelector } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
 
 const SOLogs = () => {
-  const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singleSOPaymentObj, draftRefundSinglePayment } = useSelector((state) => state?.BillsPaymentSlice);
+
+  const newObj = singleSOPaymentObj || draftRefundSinglePayment;
   return (
     <StyledTimeLine>
-      {singleSOPaymentObj?.receipt_log?.map((item) => {
+      {newObj?.receipt_log?.map((item) => {
         const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';

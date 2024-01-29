@@ -118,6 +118,30 @@ const CreditNoteDetails = () => {
     }
   }, []);
 
+  const GetSingleCreditNote = (id) => {
+    dispatch(SingleCreditNote(id))
+      .unwrap()
+      .then(({ data: { data } }) => {
+        var dateSplit = data?.create_date?.split(' ');
+        const pName = `${data?.patient_information?.patient_mrn || ''} - ${
+          data?.patient_information?.first_name || ''
+        } ${data?.patient_information?.family_name || ''} ${data?.family_name || ''}`;
+        var newPObj = {
+          ...data?.patient_information,
+          name: pName,
+        };
+        patientRef.current = newPObj;
+        setValue('patient_id', newPObj);
+        setValue('search_invoice', data?.invoice_information);
+        setValue('posting_date', dateSplit ? dateSplit[0] : getToday());
+        setValue('posting_time', dateSplit ? dateSplit[1] : currentTime());
+        setValue('payment_terms', data?.payment_term_information);
+        setValue('due_date', data?.due_date);
+        setValue('description', data?.description || '');
+        handleCalculateTotal();
+      });
+  };
+
   useEffect(() => {
     if (state?.isInvoiceCredit) {
       setIsList(true);
@@ -138,27 +162,7 @@ const CreditNoteDetails = () => {
     } else if (id) {
       if (fetchRef.current) return;
       fetchRef.current = true;
-      dispatch(SingleCreditNote(id))
-        .unwrap()
-        .then(({ data: { data } }) => {
-          var dateSplit = data?.create_date?.split(' ');
-          const pName = `${data?.patient_information?.patient_mrn || ''} - ${
-            data?.patient_information?.first_name || ''
-          } ${data?.patient_information?.family_name || ''} ${data?.family_name || ''}`;
-          var newPObj = {
-            ...data?.patient_information,
-            name: pName,
-          };
-          patientRef.current = newPObj;
-          setValue('patient_id', newPObj);
-          setValue('search_invoice', data?.invoice_information);
-          setValue('posting_date', dateSplit ? dateSplit[0] : getToday());
-          setValue('posting_time', dateSplit ? dateSplit[1] : currentTime());
-          setValue('payment_terms', data?.payment_term_information);
-          setValue('due_date', data?.due_date);
-          setValue('description', data?.description || '');
-          handleCalculateTotal();
-        });
+      GetSingleCreditNote(id);
     }
     if (paymentTermsList?.length === 0) {
       dispatch(GetBUPaymentTerms())
@@ -324,6 +328,7 @@ const CreditNoteDetails = () => {
             } else {
               dispatch(handleCreditNoteStatus(true));
             }
+            GetSingleCreditNote(id);
             // setValue('search_invoice', '');
             // setCNInvoicesList([]);
             // dispatch(handleNoteInvoiceList());
@@ -335,10 +340,16 @@ const CreditNoteDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            setValue('search_invoice', '');
-            setCNInvoicesList([]);
-            dispatch(handleNoteInvoiceList());
-            navigate('/billings/4');
+            if (billing_approve_credit_note?.add) {
+              dispatch(handleCreditNoteStatus(false));
+            } else {
+              dispatch(handleCreditNoteStatus(true));
+            }
+            GetSingleCreditNote(data?.data?.id);
+            navigate(`/credit-note/update-credit-note/${data?.data?.id}`);
+            // setValue('search_invoice', '');
+            // setCNInvoicesList([]);
+            // dispatch(handleNoteInvoiceList());
           }
         });
     }

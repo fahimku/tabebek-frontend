@@ -1,12 +1,15 @@
 import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import ServiceOrderPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderPrint';
+import { GetApprovedServiceOrderView } from '../config/ServiceOrderApi';
 
 const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();
@@ -17,6 +20,7 @@ const ServiceOrderTableAction = () => {
   const { billing_service_order, draft_invoice } = roleHasPermissionList;
 
   const [anchorEl, setAnchorEl] = React.useState(null);
+  const [printableObj, setPrintableObj] = React.useState(null);
 
   const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -58,17 +62,33 @@ const ServiceOrderTableAction = () => {
       },
     });
   };
+  console.log(singleServiceOrderObj);
+
+  const handleDraftPreview = React.useCallback((selectedId) => {
+    setPrintableObj(singleServiceOrderObj);
+    // dispatch(GetApprovedServiceOrderView(selectedId))
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data?.success) {
+    //       setPrintableObj(data?.data);
+    //     }
+    //   });
+  }, []);
 
   const isStatus = state?.status || singleServiceOrderObj?.paid_status;
 
   return (
-    <div>
+    <Box display="flex">
+      <InvoiceToolbar handleOpen={() => handleDraftPreview(singleServiceOrderObj?.id)}>
+        <ServiceOrderPrint printObj={singleServiceOrderObj} />
+      </InvoiceToolbar>
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
       </IconButton>
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-          {(isStatus !== 'To Deliver' || singleServiceOrderObj?.payment_status) && (
+          {/* previous {(isStatus !== 'To Deliver' || singleServiceOrderObj?.paid_status !== 'Paid') && ( */}
+          {isStatus !== 'To Deliver' && singleServiceOrderObj?.paid_status !== 'Paid' && (
             <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>
           )}
           {(isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && draft_invoice?.add && (
@@ -90,7 +110,7 @@ const ServiceOrderTableAction = () => {
             )} */}
         </DropDown>
       )}
-    </div>
+    </Box>
   );
 };
 export default ServiceOrderTableAction;

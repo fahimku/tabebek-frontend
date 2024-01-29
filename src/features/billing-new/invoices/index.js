@@ -21,6 +21,7 @@ import { handleInvoiceStatus } from './config/InvoiceSlice';
 import SearchCreatedBy from 'src/features/billing/blocks/SearchCreatedBy';
 import SearchApprovedBy from 'src/features/billing/blocks/SearchApprovedBy';
 import InvoiceTable from './invoice-table';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 
 const Invoices = () => {
   const dispatch = useDispatch();
@@ -53,7 +54,7 @@ const Invoices = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [isShow, setIsShow] = useState(false);
+  const [isShow, setIsShow] = useState(true);
 
   const body = {
     start_point: 0,
@@ -285,6 +286,8 @@ const Invoices = () => {
     </Grid>
   );
 
+  const clearFilters = () => {};
+
   return (
     <>
       <Box sx={invoiceWrapper}>
@@ -315,15 +318,15 @@ const Invoices = () => {
           <Wrapper>
             <IconButton
               sx={{
-                marginLeft: '5px',
-                ':hover': {
-                  backgroundColor: (t) => t.palette.primary.main,
-                  color: (t) => t.palette.common.white,
-                },
+                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                color: (t) => (isShow ? t.palette.secondary.main : ''),
               }}
               onClick={() => setIsShow(!isShow)}
             >
               <FilterAltIcon />
+            </IconButton>
+            <IconButton onClick={() => clearFilters()}>
+              <FilterAltOffIcon />
             </IconButton>
           </Wrapper>
         </TitleWrapper>

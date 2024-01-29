@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from '../../../../../../../../components/form/MuiTextField';
 import { GetBulkAptsServices } from '../../../../config/AppointmentApi';
 import {
+  handleAppointmentData,
   handleApptBulkServices,
   handleBillPackageService,
   handleConsentApiCall,
@@ -15,6 +16,7 @@ import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
+import { toSeconds } from 'src/constants/helper';
 
 const BulkServicesModal = ({ open, close }) => {
   const dispatch = useDispatch();
@@ -95,7 +97,7 @@ const BulkServicesModal = ({ open, close }) => {
     {
       name: 'Action',
       cell: (row, index) => (
-        <IconButton onClick={() => handleAdd(row)}>
+        <IconButton disabled={row?.service_information?.quantity <= 0} onClick={() => handleAdd(row)}>
           <AddBoxIcon />
         </IconButton>
       ),

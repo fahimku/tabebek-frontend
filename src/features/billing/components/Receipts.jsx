@@ -23,6 +23,7 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import SearchCreatedBy from '../blocks/SearchCreatedBy';
 import SearchApprovedBy from '../blocks/SearchApprovedBy';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 
 const Receipts = () => {
   const dispatch = useDispatch();
@@ -50,7 +51,7 @@ const Receipts = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [isShow, setIsShow] = useState(false);
+  const [isShow, setIsShow] = useState(true);
 
   const body = {
     start_point: 0,
@@ -268,6 +269,8 @@ const Receipts = () => {
     </Grid>
   );
 
+  const clearFilters = () => {};
+
   return (
     <>
       <Box sx={invoiceWrapper}>
@@ -276,13 +279,6 @@ const Receipts = () => {
             {t('Payments')}
             <PermissionsGate access={billing_draft_payment?.add}>
               <IconButton
-                sx={{
-                  marginLeft: '5px',
-                  ':hover': {
-                    backgroundColor: (t) => t.palette.primary.main,
-                    color: (t) => t.palette.common.white,
-                  },
-                }}
                 onClick={() => {
                   dispatch(handlePaymentReset());
                   navigate('/receipts/simple-payment');
@@ -295,15 +291,15 @@ const Receipts = () => {
           <Wrapper>
             <IconButton
               sx={{
-                marginLeft: '5px',
-                ':hover': {
-                  backgroundColor: (t) => t.palette.primary.main,
-                  color: (t) => t.palette.common.white,
-                },
+                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                color: (t) => (isShow ? t.palette.secondary.main : ''),
               }}
               onClick={() => setIsShow(!isShow)}
             >
               <FilterAltIcon />
+            </IconButton>
+            <IconButton onClick={() => clearFilters()}>
+              <FilterAltOffIcon />
             </IconButton>
           </Wrapper>
         </TitleWrapper>

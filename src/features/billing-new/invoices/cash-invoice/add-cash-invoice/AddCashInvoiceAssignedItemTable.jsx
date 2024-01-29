@@ -207,12 +207,14 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
       name: 'Code',
       sortable: false,
       omit: false,
+      grow: '0',
       selector: (row) => row?.code || '',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
+      grow: '3',
       selector: (row) => row?.english_description || '',
     },
     {

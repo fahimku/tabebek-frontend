@@ -53,7 +53,7 @@ const Invoices = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [isShow, setIsShow] = useState(false);
+  const [isShow, setIsShow] = useState(true);
 
   const body = {
     start_point: 0,
@@ -294,11 +294,8 @@ const Invoices = () => {
             <PermissionsGate access={billing_performa_invoice?.add}>
               <IconButton
                 sx={{
-                  marginLeft: '5px',
-                  ':hover': {
-                    backgroundColor: (t) => t.palette.primary.main,
-                    color: (t) => t.palette.common.white,
-                  },
+                  backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                  color: (t) => (isShow ? t.palette.secondary.main : ''),
                 }}
                 onClick={() =>
                   navigate(`/performa/create-simple-invoice`, {
@@ -313,16 +310,7 @@ const Invoices = () => {
             </PermissionsGate>
           </HeadTitle>
           <Wrapper>
-            <IconButton
-              sx={{
-                marginLeft: '5px',
-                ':hover': {
-                  backgroundColor: (t) => t.palette.primary.main,
-                  color: (t) => t.palette.common.white,
-                },
-              }}
-              onClick={() => setIsShow(!isShow)}
-            >
+            <IconButton onClick={() => setIsShow(!isShow)}>
               <FilterAltIcon />
             </IconButton>
           </Wrapper>

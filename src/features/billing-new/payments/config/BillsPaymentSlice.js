@@ -175,18 +175,15 @@ const BillsPaymentSlice = createSlice({
       } else if (payload?.check === 'paymentRecvCalcFromAdvance') {
         var arr = [...state.refundPaymentsList];
         var rAmt = parseFloat(payload.receiptAmt);
-        var diffAmt = 0;
         var allowAmt = 0;
 
         arr?.map((item) => {
           var y = parseFloat(item?.allocated_amount);
           if (rAmt >= y) {
             allowAmt += y;
-            // diffAmt = rAmt - y;
             rAmt = rAmt - y;
           } else {
             allowAmt += y;
-            diffAmt += y - rAmt;
             rAmt = 0;
           }
         });
@@ -194,7 +191,7 @@ const BillsPaymentSlice = createSlice({
         state.paymentFooterCalc = {
           allowcated_amt: allowAmt,
           unAllowcated_amt: 0,
-          diff_amt: diffAmt,
+          diff_amt: rAmt,
         };
 
         state.refundPaymentsList = arr;

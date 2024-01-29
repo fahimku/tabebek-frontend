@@ -30,6 +30,7 @@ import { GetBuSpSubSpAndStaff } from 'src/features/reports/config/ReportsApi';
 import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
@@ -339,6 +340,7 @@ const PatientAppointmentList = () => {
       </Grid>
     </Grid>
   );
+  const clearFilters = () => {};
 
   return (
     <>
@@ -362,15 +364,15 @@ const PatientAppointmentList = () => {
         <Wrapper>
           <IconButton
             sx={{
-              marginLeft: '5px',
-              ':hover': {
-                backgroundColor: (t) => t.palette.primary.main,
-                color: (t) => t.palette.common.white,
-              },
+              backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+              color: (t) => (isShow ? t.palette.secondary.main : ''),
             }}
             onClick={() => setIsShow(!isShow)}
           >
             <FilterAltIcon />
+          </IconButton>
+          <IconButton onClick={() => clearFilters()}>
+            <FilterAltOffIcon />
           </IconButton>
         </Wrapper>
       </TitleWrapper>

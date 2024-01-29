@@ -104,7 +104,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
             dispatch(
               handleAppointmentData({
                 check: 'duration',
-                value: staffdurationList[0],
+                value: '15',
               })
             );
 
