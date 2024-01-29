@@ -16,6 +16,8 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import PersonIcon from '@mui/icons-material/Person';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import Person2Icon from '@mui/icons-material/Person2';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import MoneyOffIcon from '@mui/icons-material/MoneyOff';
 
 const handleStatus = (status) => {
   var color = '';
@@ -200,6 +202,12 @@ const ServiceOrderTable = ({
       selector: (row) => row?.appt_class_information?.appointment_id,
     },
     {
+      name: 'Qty',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.quantity || '-',
+    },
+    {
       name: 'Patient',
       sortable: false,
       omit: false,
@@ -232,6 +240,30 @@ const ServiceOrderTable = ({
       name: 'Bill Type',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        return (
+          <>
+            {`  ${row?.bill_type}`}
+            <Box
+              sx={{
+                display: 'flex',
+                padding: '6px',
+                '.MuiSvgIcon-root': {
+                  fontSize: '1.2rem',
+                },
+              }}
+            >
+              <Tooltip title={row?.paid_status === 'Paid' ? 'Paid' : 'UnPaid'}>
+                {row?.paid_status === 'Paid' ? (
+                  <AttachMoneyIcon color="primary" />
+                ) : (
+                  <MoneyOffIcon color="secondary" /> || ''
+                )}
+              </Tooltip>
+            </Box>
+          </>
+        );
+      },
       selector: (row) => row?.bill_type,
       style: {
         minWidth: '0 !important',

@@ -117,7 +117,6 @@ const CashInvoiceDetails = () => {
       if (c_id) {
         const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
         setTotalObj(footerObj);
-        console.log({ footerObj, newArr, singlePackageServicesList });
         setServicePkgMainArr(newArr);
       }
     },
@@ -286,6 +285,12 @@ const CashInvoiceDetails = () => {
                     if (data?.data[indx]?.service_order_id) {
                       dispatch(
                         handleCIAdvance({
+                          check: 'list',
+                          newList: [data?.data[indx]],
+                        })
+                      );
+                      dispatch(
+                        handleCIAdvance({
                           check: 'allowAmt',
                           newValue: data?.data[indx]?.unallocated_amount,
                           index: indx,
@@ -337,13 +342,13 @@ const CashInvoiceDetails = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   newObj?.services?.forEach((item, index) => {
-                    const findone = data?.data?.find((i) => i?.service_order_id === item?.service_order_id);
-                    if (findone?.service_order_id) {
+                    const findIdx = data?.data?.findIndex((i) => i?.service_order_id === item?.service_order_id);
+                    if (data?.data[findIdx]?.service_order_id) {
                       dispatch(
                         handleCIAdvance({
                           check: 'allowAmt',
-                          newValue: findone?.unallocated_amount,
-                          index,
+                          newValue: data?.data[findIdx]?.unallocated_amount,
+                          index: data?.data[findIdx],
                         })
                       );
                     }
@@ -640,15 +645,17 @@ const CashInvoiceDetails = () => {
         <Grid item xs={12}>
           <CashInvoiceAccountDimentions viewOnly={viewOnly} />
         </Grid>
-        <Grid item xs={12}>
-          <CashInvoiceAdvancePayment
-            setValue={setValue}
-            viewOnly={viewOnly}
-            handleCIAdvnaceAmt={handleCIAdvnaceAmt}
-            loading={loading}
-            pId={singleObjData?.patient_id}
-          />
-        </Grid>
+        {!viewOnly && (
+          <Grid item xs={12}>
+            <CashInvoiceAdvancePayment
+              setValue={setValue}
+              viewOnly={viewOnly}
+              handleCIAdvnaceAmt={handleCIAdvnaceAmt}
+              loading={loading}
+              pId={singleObjData?.patient_id}
+            />
+          </Grid>
+        )}
         {!viewOnly && state?.section_type !== 'Calendar' && (
           <Grid item xs={12}>
             <MuiSubmitBtn

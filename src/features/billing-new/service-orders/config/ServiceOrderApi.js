@@ -118,3 +118,16 @@ export const OpeningBalanceApi = createAsyncThunk('serviceorder/OpeningBalanceAp
 
   return result;
 });
+
+export const SOApprovedPrint = createAsyncThunk('serviceorder/SOApprovedPrint', async (id) => {
+  let result = await apiInstance
+    .get(`service-orders-print/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

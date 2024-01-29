@@ -186,7 +186,6 @@ const SearchApptTable = ({
       qty1 += i?.delivery_note_quantity?.total_note;
       qty2 += i?.delivery_note_quantity?.completed_note;
     });
-    console.log({ qty1, qty2, row });
 
     const handleNavigate = (row) => {
       // var invStatus =
@@ -231,12 +230,25 @@ const SearchApptTable = ({
     },
     {
       name: 'Service',
-      minWidth: '12.5rem',
       sortable: false,
       omit: false,
+      grow: '3',
       cell: (row) => <ShowSvrc row={row} />,
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
+    // {
+    //   name: 'Payment Status',
+    //   sortable: false,
+    //   omit: false,
+    //   grow: '1',
+    //   cell: (row) =>
+    //     row?.paid_status ? (
+    //       <PaidIcon fontSize="1rem" color="secondary" />
+    //     ) : (
+    //       <PaidIcon fontSize="1rem" color="secondary" />
+    //     ),
+    //   selector: (row) => row?.services || '-',
+    // },
     {
       name: 'Patient',
       sortable: false,

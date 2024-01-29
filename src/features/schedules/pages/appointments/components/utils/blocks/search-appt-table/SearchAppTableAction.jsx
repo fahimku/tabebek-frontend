@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { IconButton, MenuItem } from '@mui/material';
+import { Box, IconButton, MenuItem, Tooltip } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import { GetCodeAndComplaints, ViewSingleAppointment } from '../../../../config/AppointmentApi';
@@ -13,6 +13,8 @@ import { GetSingleBillingAppointment } from 'src/features/billing/config/Billing
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
+import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import MoneyOffIcon from '@mui/icons-material/MoneyOff';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -129,7 +131,20 @@ const SearchAppTableAction = ({ selectedItem }) => {
   };
 
   return (
-    <>
+    <Box display="flex" justifyContent="center" alignItems="center">
+      <Box
+        sx={{
+          display: 'flex',
+          padding: '6px',
+          '.MuiSvgIcon-root': {
+            fontSize: '1.2rem',
+          },
+        }}
+      >
+        <Tooltip title={selectedItem?.paid_status ? 'UnPaid' : 'Paid'}>
+          {selectedItem?.paid_status ? <MoneyOffIcon color="secondary" /> : <AttachMoneyIcon color="primary" /> || ''}
+        </Tooltip>
+      </Box>
       {((!selectedItem?.class_relation_id && selectedItem?.appointment_status !== 'Cancelled') ||
         selectedItem?.invoice_create_status) && (
         <IconButton onClick={(event) => handleMenu(event)}>
@@ -145,7 +160,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         {/* {isInvView && */}
         {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
       </DropDown>
-    </>
+    </Box>
   );
 };
 

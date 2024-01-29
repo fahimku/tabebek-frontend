@@ -1,8 +1,10 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
+import { currencyFormate } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
+import moment from 'moment';
+import { useEffect, useState } from 'react';
 // utils
 
 const styles = StyleSheet.create({
@@ -186,7 +188,7 @@ const tablePrintCell = (item) => {
           <Text style={styles.titleArabic1}>{item?.english_description || '-'}</Text>
         </View>
         <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.quantity)}</Text>
+          <Text style={styles.titleArabic1}>{item?.quantity}</Text>
         </View>
         <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
           <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
@@ -197,14 +199,17 @@ const tablePrintCell = (item) => {
         <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
           <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
         </View>
-        <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
-        </View>
         <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
           <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
         </View>
         <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
           <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
+        </View>
+        <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{item?.consume_quantity}</Text>
+        </View>
+        <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+          <Text style={styles.titleArabic1}>{Number(item?.quantity) - Number(item?.consume_quantity)}</Text>
         </View>
       </View>
       {item?.services?.map((sItem) => tablePrintCell(sItem))}
@@ -212,8 +217,30 @@ const tablePrintCell = (item) => {
   );
 };
 
-export default function ServiceOrderPrint({ printObj }) {
-  console.log(printObj);
+export default function ServiceOrderApprovedPrint({ printObj }) {
+  const [totalConsumed, setTotalConsumed] = useState(0);
+  const [totalOutStanding, setTotalOutStanding] = useState(0);
+
+  useEffect(() => {
+    var main_qty = parseFloat(printObj?.quantity);
+    var totalValue = parseFloat(printObj?.grand_total);
+    var t_consumed_qty = 0;
+    var t_remaining_qty = 0;
+    printObj?.bill_services?.forEach((i) => {
+      t_consumed_qty += Number(i?.consume_quantity) || 0;
+      t_remaining_qty += Number(i?.quantity) - Number(i?.consume_quantity) || 0;
+      i?.services?.length > 0 &&
+        i?.services?.forEach((j) => {
+          t_consumed_qty += Number(j?.consume_quantity) || 0;
+          t_remaining_qty += Number(j?.quantity) - Number(j?.consume_quantity) || 0;
+        });
+    });
+
+    var singleItemValue = totalValue / main_qty;
+    setTotalConsumed(singleItemValue * t_consumed_qty);
+    setTotalOutStanding(singleItemValue * t_remaining_qty);
+  }, [printObj]);
+
   return (
     <Document>
       <Page style={styles.page}>
@@ -281,8 +308,9 @@ export default function ServiceOrderPrint({ printObj }) {
             <Text style={styles.titleArabic1}>{`${printObj?.business_unit_information?.tax_number}` || '-'}</Text>
           </View>
         </View>
-
+        {/* items (services package) */}
         <View style={styles.table}>
+          <Text style={[styles.titleEng, { marginBottom: 5, marginTop: 5 }]}>Items:</Text>
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
@@ -310,10 +338,6 @@ export default function ServiceOrderPrint({ printObj }) {
                 <Text style={styles.subtitle2}>Dis.(Amt)</Text>
                 <Text style={styles.titleArabic1}> الخصم</Text>
               </View>
-              <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>VAT(%)</Text>
-                <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
-              </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>VAT(Amt)</Text>
                 <Text style={styles.titleArabic1}> ض ق م</Text>
@@ -322,17 +346,83 @@ export default function ServiceOrderPrint({ printObj }) {
                 <Text style={styles.subtitle2}>Net(Amt)</Text>
                 <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
               </View>
+
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Consumed (sess.)</Text>
+                <Text style={styles.titleArabic1}> ض ق م</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Remaining (sess.)</Text>
+                <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
+              </View>
             </View>
           </View>
           <View style={styles.tableBody}>{printObj?.bill_services?.map((item) => tablePrintCell(item))}</View>
         </View>
 
+        {/* appointments */}
+        {printObj?.appointments?.length > 0 && (
+          <View style={styles.table}>
+            <Text style={[styles.titleEng, { marginBottom: 5, marginTop: 5 }]}>Appointments:</Text>
+            <View style={styles.tableHeader}>
+              <View style={styles.tableRow}>
+                <View style={[styles.tableCell_1, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Code</Text>
+                  <Text style={styles.titleArabic1}>الكود</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Desc.</Text>
+                  <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+                </View>
+                <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Date</Text>
+                  <Text style={styles.titleArabic1}> العدد</Text>
+                </View>
+                <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Time</Text>
+                  <Text style={styles.titleArabic1}> السعر الواحده</Text>
+                </View>
+                <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Status</Text>
+                  <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+                </View>
+              </View>
+            </View>
+            {printObj?.appointments?.map((item) => {
+              return (
+                <View style={styles.tableBody} key={item?.appointment_id}>
+                  <View style={[styles.tableRow]}>
+                    <View style={[styles.tableCell_1, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{item?.appointment_id}</Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>
+                        {`${item?.duration}m ${item?.english_description}` || '-'}
+                      </Text>
+                    </View>
+                    <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{moment(item?.appointment_date).format('DD-MM-YYYY')}</Text>
+                    </View>
+                    <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{`${item?.start_time} - ${item?.end_time}`}</Text>
+                    </View>
+                    <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{item?.appointment_status}</Text>
+                    </View>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        )}
+
+        {/* calc */}
         <View style={[styles.tableRow1, styles.noBorder]}>
           <View style={styles.tableCell_4}>
             {/* <Image source={invoice?.cash_barcode} style={{ marginBottom: 10 }} /> */}
             <View style={[styles.mtb3, { marginLeft: 9 }]}>
               <Text style={styles.titleEng1}>Order Created by:</Text>
-              <Text style={styles.titleArabic1}>{`${printObj?.invoice_information?.created_by || '-'}`}</Text>
+              <Text style={styles.titleArabic1}>{`${printObj?.created_by_information?.name || '-'}`}</Text>
             </View>
           </View>
           <View style={styles.tableCell_5}>
@@ -340,37 +430,50 @@ export default function ServiceOrderPrint({ printObj }) {
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
-                  Gross Amount / <Text style={styles.titleArabic1}>المبلغ الإجمالي</Text>
+                  Paid Amount / <Text style={styles.titleArabic1}>المبلغ الإجمالي</Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>{currencyFormate(printObj?.gross_amount) || 0}</Text>
+                <Text style={styles.titleArabic1}>{currencyFormate(printObj?.paid_total) || 0}</Text>
               </View>
             </View>
             <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
-                  Discount Amount / <Text style={styles.titleArabic1}>الخصم</Text>
+                  Outstanding Amount / <Text style={styles.titleArabic1}>الخصم</Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>{currencyFormate(printObj?.discount_amount || 0)}</Text>
-              </View>
-            </View>
-            <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  Before Vat / <Text style={styles.titleArabic1}> قبل ض ق م</Text>
-                </Text>
-              </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>{currencyFormate(printObj?.net_before_vat || 0)}</Text>
+                <Text style={styles.titleArabic1}>{currencyFormate(printObj?.pending_total || 0)}</Text>
               </View>
             </View>
 
             <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Total Consumed / <Text style={styles.titleArabic1}>صافي المبلغ </Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{currencyFormate(totalConsumed || 0)}</Text>
+              </View>
+            </View>
+
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Total Outstanding / <Text style={styles.titleArabic1}>صافي المبلغ </Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{currencyFormate(totalOutStanding || 0)}</Text>
+              </View>
+            </View>
+
+            {/* <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
@@ -378,150 +481,19 @@ export default function ServiceOrderPrint({ printObj }) {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>
-                  {currencyFormate(printObj?.cash_invoice_information?.vat_on_co_insurance || 0)}
-                </Text>
+                <Text style={styles.titleArabic1}>{currencyFormate(printObj?.vat || 0)}</Text>
               </View>
-            </View>
-
-            <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  VAT Exemption / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
-                </Text>
-              </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>
-                  {currencyFormate(printObj?.cash_invoice_information?.citizen_vat_exemption || 0)}
-                </Text>
-              </View>
-            </View>
-
-            <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  Net Amount / <Text style={styles.titleArabic1}>صافي المبلغ </Text>
-                </Text>
-              </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>
-                  {currencyFormate(printObj?.cash_invoice_information?.net_amount || 0)}
-                </Text>
-              </View>
-            </View>
-
-            <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  Credit Applied / <Text style={styles.titleArabic1}>تم تطبيق الائتمان</Text>
-                </Text>
-              </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>
-                  {currencyFormate(printObj?.cash_invoice_information?.credit_applied) || 0}
-                </Text>
-              </View>
-            </View>
-
-            <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  Receipt Amount / <Text style={styles.titleArabic1}>قيمة الوصل</Text>
-                </Text>
-              </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>
-                  {currencyFormate(printObj?.cash_invoice_information?.receipt_amount || 0)}
-                </Text>
-              </View>
-            </View>
-
-            <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  Due Amount / <Text style={styles.titleArabic1}>مبلغ مستحق</Text>
-                </Text>
-              </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>
-                  {currencyFormate(printObj?.cash_invoice_information?.pending_amount || 0)}
-                </Text>
-              </View>
-            </View>
-
-            <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={styles.h4}>Total</Text>
-              </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={[styles.h4, styles.titleArabic1]}>
-                  {currencyFormate(printObj?.cash_invoice_information?.net_amount || '-')}
-                </Text>
-              </View>
-            </View>
+            </View> */}
           </View>
         </View>
 
-        {/*<View style={[styles.gridContainer, { marginTop: 5 }]}>
-          <View>
-            {invoice?.receipt_info?.length !== 0 && <Text style={[styles.titleEng]}>Payment Details:</Text>}
-            {invoice?.receipt_info?.slice(0, 2)?.map((receiptInfo) => {
-              var totatRec = parseFloat(receiptInfo?.advance_amount || 0) + parseFloat(receiptInfo?.paid_amount || 0);
-
-              return (
-                <>
-                  <View style={{ marginTop: 5 }}>
-                    <Text style={styles.titleEng1}>{`Receipt Number: ${receiptInfo?.receipt_number || '-'}`}</Text>
-                    <Text style={[styles.subTitle]}>
-                      {`${receiptInfo?.payment_method || ''}  ${`SAR: ${totatRec || '-'}  | `}  Ref. No. : ${
-                        receiptInfo?.payment_transaction_id || '-'
-                      }`}
-                    </Text>
-                    <Text style={[styles.subTitle]}>{`Created : ${receiptInfo?.created_by || '-'} | ${
-                      receiptInfo?.create_date ? getDateFormate(new Date(receiptInfo?.create_date)) : '-'
-                    }`}</Text>
-                    {receiptInfo?.payment_method === 'Split Payment' && (
-                      <Text style={[styles.subTitle]}>{`Mode 1:  ${receiptInfo?.split_payment_method_one || ''}`}</Text>
-                    )}
-                    {receiptInfo?.payment_method === 'Split Payment' && (
-                      <Text style={[styles.subTitle]}>{`Mode 2:  ${receiptInfo?.split_payment_method_two || ''}`}</Text>
-                    )}
-                  </View>
-                </>
-              );
-            })}
-            {invoice?.receipt_info?.slice(2, invoice?.receipt_info?.length)?.map((receiptInfo) => {
-              var totatRec = parseFloat(receiptInfo?.advance_amount || 0) + parseFloat(receiptInfo?.paid_amount || 0);
-              return (
-                <View style={{ marginTop: 5 }}>
-                  <>
-                    <Text style={styles.titleEng1}>{`Receipt Number: ${receiptInfo?.receipt_number || '-'}`}</Text>
-                    <Text style={[styles.subTitle]}>
-                      {`${receiptInfo?.payment_method || ''}  ${`SAR: ${totatRec || '-'}  | `}  Ref. No. : ${
-                        receiptInfo?.payment_transaction_id || '-'
-                      }`}
-                    </Text>
-                    <Text style={[styles.subTitle]}>{`Created : ${receiptInfo?.created_by || '-'} | ${
-                      receiptInfo?.create_date ? getDateFormate(new Date(receiptInfo?.create_date)) : '-'
-                    }`}</Text>
-                    {receiptInfo?.payment_method === 'Split Payment' && (
-                      <Text style={[styles.subTitle]}>{`Mode 1:  ${receiptInfo?.split_payment_method_one || ''}`}</Text>
-                    )}
-                    {receiptInfo?.payment_method === 'Split Payment' && (
-                      <Text style={[styles.subTitle]}>{`Mode 2:  ${receiptInfo?.split_payment_method_two || ''}`}</Text>
-                    )}
-                  </>
-                </View>
-              );
-            })}
+        <View style={[styles.tableRow1, styles.noBorder, styles.mtb3]}>
+          <View style={[styles.tableCell_5, styles.alignCenter]}>
+            <Text>
+              <Image source={printObj?.myo_stamp} style={{ height: 70, width: 80 }} alt="stamp" />
+            </Text>
           </View>
-        </View> */}
+        </View>
 
         {/* page numbering */}
         <Text
@@ -534,7 +506,7 @@ export default function ServiceOrderPrint({ printObj }) {
   );
 }
 
-ServiceOrderPrint.propTypes = {
+ServiceOrderApprovedPrint.propTypes = {
   printObj: PropTypes.object.isRequired,
 };
 

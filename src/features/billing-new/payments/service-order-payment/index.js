@@ -15,6 +15,7 @@ import {
   ServiceOrderPaymentApprove,
   ServiceOrderPaymentDraft,
   ServiceOrderPaymentUpdateDraft,
+  ServiceOrderPaymentView,
 } from '../config/BillsPaymentApi';
 import SOTypeOfPayment from './SOTypeOfPayment';
 import SOPaymentMode from './SOPaymentMode';
@@ -134,6 +135,68 @@ const AddUpdateServiceOrderPayment = () => {
       });
   };
 
+  const GetViewObj = (id) => {
+    dispatch(ServiceOrderPaymentView(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const dObj = data?.data;
+          setValue('draft_number', dObj?.draft_number);
+          setValue('payment_mode_id', dObj?.payment_mode_information);
+          setValue('payment_transaction_id', dObj?.payment_transaction_id);
+          setValue('receipt_date', dObj?.create_date);
+          // setValue('receipt_time', dObj?.payment_transaction_id);
+          setValue('receipt_amount', dObj?.receipt_amount);
+          setValue('business_unit_id', dObj?.business_unit_information?.name);
+          setValue('patient_id', dObj?.patient_information);
+          setValue('staff_id', dObj?.staff_information);
+          setValue('account_paid_to', dObj?.account_paid_to_information);
+          setValue('account_paid_from', dObj?.account_paid_from_information);
+          setValue('party_type', 'Customer');
+          setValue(
+            'party_name',
+            `${dObj?.customer_information?.customer_code || ''} - ${dObj?.customer_information?.name || ''}`
+          );
+          setValue('party_bank_account', dObj?.customer_information?.bank_account_number);
+
+          var arr = [];
+          var totalValue = {
+            allowcated_amt: 0,
+            unAllowcated_amt: 0,
+            diff_amt: 0,
+          };
+
+          var needToSaveObj = {
+            type: 'Service Order',
+            name: '',
+            grand_total: 0,
+            pending_amount: 0,
+            allocated: 0,
+          };
+
+          dObj?.service_order?.map((item) => {
+            needToSaveObj.name = item?.service_order_information?.order_number;
+            needToSaveObj.grand_total = item?.service_order_information?.grand_total;
+            needToSaveObj.pending_amount = item?.service_order_information?.pending_total;
+            if (dObj?.receipt_amount > item?.service_order_information?.pending_total) {
+              needToSaveObj.allocated = item?.service_order_information?.pending_total;
+
+              totalValue.allowcated_amt = item?.service_order_information?.pending_total;
+              totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.service_order_information?.pending_total;
+            } else {
+              needToSaveObj.allocated = item?.paid_amount;
+              totalValue.allowcated_amt = dObj?.allocated_amount;
+              totalValue.unAllowcated_amt = dObj?.unallocated_amount;
+            }
+            arr.push(needToSaveObj);
+          });
+
+          setTableData(arr);
+          setTotalObj(totalValue);
+        }
+      });
+  };
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -178,7 +241,11 @@ const AddUpdateServiceOrderPayment = () => {
           }
         });
     } else {
-      GetSinglePaymentWithId(id);
+      if (viewOnly) {
+        GetViewObj(id);
+      } else {
+        GetSinglePaymentWithId(id);
+      }
     }
   }, []);
 

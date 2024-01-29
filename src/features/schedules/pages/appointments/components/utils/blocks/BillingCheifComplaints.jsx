@@ -26,7 +26,7 @@ const BillingCheifComplaints = ({ dataloading }) => {
           <MuiTextField
             name="search"
             label={t('Chief Complaints')}
-            disabled={!appointment_chief_complaints?.add}
+            disabled={!appointment_chief_complaints?.add || true}
             inputValue={value}
             changehandler={(newValue) => {
               setValue(newValue);

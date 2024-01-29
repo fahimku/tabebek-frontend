@@ -366,6 +366,11 @@ const BillsPaymentSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['billspayment/ServiceOrderPaymentView/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleSOPaymentObj = data?.data;
+      }
+    },
   },
 });
 
