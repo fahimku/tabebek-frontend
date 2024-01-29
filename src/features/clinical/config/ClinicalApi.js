@@ -264,6 +264,21 @@ export const getSingleAppointmentTemplateNote = createAsyncThunk(
     return result;
   }
 );
+export const viewAppointmentTemplateNote = createAsyncThunk(
+  'clinical/viewAppointmentTemplateNote',
+  async (id) => {
+    let result = await apiInstance
+      .get(`view-appointment-template-note/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
 export const getRecordSingleAppointmentTemplateNote = createAsyncThunk(
   'clinical/getRecordSingleAppointmentTemplateNote',
   async (id) => {

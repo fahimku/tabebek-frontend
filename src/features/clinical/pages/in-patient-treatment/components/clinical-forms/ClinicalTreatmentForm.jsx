@@ -15,7 +15,10 @@ import {
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc } from 'src/constants/helper';
-import { handleTreatmentNote } from 'src/features/clinical/config/ClinicalSlice';
+import {
+  handleTreatmentNote,
+  handleTreatmentSelectedServicesAndPackages,
+} from 'src/features/clinical/config/ClinicalSlice';
 import { t } from 'i18next';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { useLocation } from 'react-router-dom';
@@ -205,9 +208,14 @@ const ClinicalTreatmentForm = ({
     [selectedTemplate]
   );
   const saveAptTmpltNote = () => {
-    // if (treatmentSelectedServicesAndPackages && treatmentSelectedServicesAndPackages.length === 0) {
-    //   return toast.warning('please select at least one service or package.');
-    // }
+    if (
+      watch('sub_speciality_id') &&
+      watch('speciality_id') &&
+      treatmentSelectedServicesAndPackages &&
+      treatmentSelectedServicesAndPackages.length === 0
+    ) {
+      return toast.warning('please select at least one service or package.');
+    }
     const packages = [];
     const services = treatmentSelectedServicesAndPackages.filter(({ type, quantity, id }) => {
       if (type === 'Package') {
@@ -222,8 +230,7 @@ const ClinicalTreatmentForm = ({
       version_code: singleTreatmentNoteObj?.version_code,
       version_date: singleTreatmentNoteObj[singleNoteId ? 'version_date' : 'updated_at'],
       patient_id: patientId,
-      // id: singleTreatmentNoteObj?.template_note_id,
-      id: singleNoteId ? SingleAptClinicObj?.id : singleTreatmentNoteObj?.template_note_id,
+      id: singleTreatmentNoteObj?.template_note_id,
       content: { sections: selectedTemplate },
       referral_appointment: {
         staff_id: watch('staff_id')?.id || '',
@@ -235,12 +242,10 @@ const ClinicalTreatmentForm = ({
         packages: packages,
       },
     };
-    console.log('obj-->', obj, SingleAptClinicObj, singleNoteId);
-    // return;
 
     dispatch(
       singleNoteId
-        ? UpdateAppointmentTemplateNote({ urlId: SingleAptClinicObj?.id, ...obj })
+        ? UpdateAppointmentTemplateNote({ urlId: singleTreatmentNoteObj?.id, ...obj })
         : storeAppointmentTemplateNote(obj)
     )
       .unwrap()
@@ -251,6 +256,28 @@ const ClinicalTreatmentForm = ({
         }
       });
   };
+  // useEffect(() => {
+  //   if (singleNoteId) {
+  //     handleRefresh();
+  //   }
+  // }, []);
+  useEffect(() => {
+    if (singleNoteId) {
+      setValue('staff_id', singleTreatmentNoteObj?.referral_appointment?.staff_information),
+        setValue('speciality_id', singleTreatmentNoteObj?.referral_appointment?.speciality_information),
+        setValue('sub_speciality_id', singleTreatmentNoteObj?.referral_appointment?.sub_speciality_information),
+        setValue('note', singleTreatmentNoteObj?.referral_appointment?.note);
+      dispatch(
+        handleTreatmentSelectedServicesAndPackages({
+          check: 'list',
+          newList: [
+            ...(singleTreatmentNoteObj?.referral_appointment?.services || []),
+            ...(singleTreatmentNoteObj?.referral_appointment?.packages || []),
+          ],
+        })
+      );
+    }
+  }, [singleNoteId]);
 
   return (
     <>
@@ -321,7 +348,8 @@ const ClinicalTreatmentForm = ({
               }}
             >
               {/* {selectedTemplate && <AddUpdateTreatmentServices />} */}
-              {tempObj && (
+
+              {singleNoteId || tempObj ? (
                 <AddUpdateTreatmentServices
                   control={formControl}
                   reset={formReset}
@@ -334,15 +362,18 @@ const ClinicalTreatmentForm = ({
                     formState: { errors },
                   }}
                 />
-              )}
+              ) : null}
               {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
-            </Grid>
-
-            <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
-              {/* <Button disabled={!Boolean(tempSearch)} variant="contained" onClick={saveAptTmpltNote}> */}
-              <Button variant="contained" onClick={saveAptTmpltNote}>
-                Save
-              </Button>
+              <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
+                <Button
+                  disabled={singleNoteId ? false : !Boolean(tempSearch)}
+                  variant="contained"
+                  onClick={saveAptTmpltNote}
+                >
+                  {/* <Button variant="contained" onClick={saveAptTmpltNote}> */}
+                  Save
+                </Button>
+              </Grid>
             </Grid>
           </Grid>
         </Grid>
