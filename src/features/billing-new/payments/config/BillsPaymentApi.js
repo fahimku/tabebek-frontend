@@ -41,6 +41,19 @@ export const ServiceOrderPaymentDraft = createAsyncThunk('billspayment/ServiceOr
   return result;
 });
 
+export const ServiceOrderPaymentView = createAsyncThunk('billspayment/ServiceOrderPaymentView', async (id) => {
+  let result = await apiInstance
+    .get(`view-approve-service-order-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const ServiceOrderPaymentUpdateDraft = createAsyncThunk(
   'billspayment/ServiceOrderPaymentUpdateDraft',
   async (body) => {

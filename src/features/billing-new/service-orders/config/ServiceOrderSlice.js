@@ -7,10 +7,16 @@ const ServiceOrderSlice = createSlice({
     serviceOrderList: [],
     singlebillAppointmentList: [],
     serviceOrderStatus: false,
+    footerTotalObj: null,
+    servicePkgList: [],
   },
   reducers: {
     handleServiceOrderStatus: (state, { payload }) => {
       state.serviceOrderStatus = payload;
+    },
+    handleServiceOrderCalcArr: (state, { payload }) => {
+      state.footerTotalObj = payload?.fObj;
+      state.servicePkgList = payload?.sArr;
     },
   },
   extraReducers: {
@@ -54,9 +60,14 @@ const ServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['serviceorder/SOApprovedPrint/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // toast.success(data.message);
+      }
+    },
   },
 });
 
-export const { handleServiceOrderStatus } = ServiceOrderSlice.actions;
+export const { handleServiceOrderStatus, handleServiceOrderCalcArr } = ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;

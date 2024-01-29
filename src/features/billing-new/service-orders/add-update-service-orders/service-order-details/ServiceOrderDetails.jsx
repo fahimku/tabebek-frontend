@@ -25,7 +25,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import ServiceOrderActivityLogs from './ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
-import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderCalcArr, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
 const ServiceOrderDetails = () => {
   const dispatch = useDispatch();
@@ -43,6 +43,7 @@ const ServiceOrderDetails = () => {
       delivery_date: getToday(),
       warehouses_id: '',
       patient_id: '',
+      iqama_id_no: '',
       bill_type: '',
       staff_id: '',
       sp: '',
@@ -83,8 +84,20 @@ const ServiceOrderDetails = () => {
           const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
           setServicePkgMainArr(newArr);
           setTotalObj(footerObj);
+          dispatch(
+            handleServiceOrderCalcArr({
+              fObj: footerObj,
+              sArr: newArr,
+            })
+          );
         } else {
           const { newArr, footerObj } = cashApproveItemsCalc(arr, c_id);
+          dispatch(
+            handleServiceOrderCalcArr({
+              fObj: footerObj,
+              sArr: newArr,
+            })
+          );
           setServicePkgMainArr(newArr);
           setTotalObj(footerObj);
         }
@@ -132,6 +145,7 @@ const ServiceOrderDetails = () => {
           setValue('delivery_date', newObj?.approve_date);
           setValue('warehouses_id', '');
           setValue('patient_id', pName);
+          setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
           setValue('bill_type', newObj?.bill_type);
           setValue('sp', newObj?.speciality_information?.name);
           setValue('sub_sp', newObj?.sub_speciality_information?.name);
@@ -175,6 +189,7 @@ const ServiceOrderDetails = () => {
           setValue('delivery_date', newObj?.create_date);
           setValue('warehouses_id', '');
           setValue('patient_id', pName);
+          setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
           setValue('bill_type', newObj?.bill_type);
           setValue('sp', newObj?.speciality_information?.name);
           setValue('sub_sp', newObj?.sub_speciality_information?.name);
@@ -471,6 +486,17 @@ const ServiceOrderDetails = () => {
           <MuiTextField
             name="patient_id"
             label={t('Name')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <MuiTextField
+            name="iqama_id_no"
+            label={t('Iqama/ID')}
             disabled={true}
             control={control}
             rules={{

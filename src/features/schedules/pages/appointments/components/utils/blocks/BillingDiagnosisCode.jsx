@@ -55,7 +55,7 @@ const BillingDiagnosisCode = ({ dataloading }) => {
           <MuiAutoComplete
             label={t('Diagnosis Code')}
             placeholder="search code"
-            disabled={!appointment_diagnosis_code?.add}
+            disabled={!appointment_diagnosis_code?.add || true}
             disableClearable={true}
             list={icdList || []}
             getOptionLabel={(option) => option?.code_description || ''}

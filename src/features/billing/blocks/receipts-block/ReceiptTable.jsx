@@ -45,6 +45,24 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
           },
         });
       }
+    } else {
+      if (row?.type === 'Receive' && row?.section === 'Service Order') {
+        navigate(`/receipts/service-order-payment/${row?.id}`, {
+          state: {
+            isView: true,
+            section: row?.section,
+            type: row?.type,
+          },
+        });
+      } else {
+        navigate(`/receipts/simple-payment/${row?.id}`, {
+          state: {
+            isView: true,
+            section: row?.section,
+            type: row?.type,
+          },
+        });
+      }
     }
   };
 

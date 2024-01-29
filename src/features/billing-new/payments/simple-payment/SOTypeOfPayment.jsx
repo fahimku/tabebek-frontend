@@ -41,7 +41,8 @@ const SOTypeOfPayment = ({ control, watch }) => {
           <MuiSelect
             name="payment_type"
             label={t('Payment Type')}
-            readOnly={viewOnly}
+            // readOnly={viewOnly}
+            disabled={viewOnly}
             // defaultValue="Receive"
             changeHandler={(newValue) => {
               dispatch(handleSOPaymentStatus(true));

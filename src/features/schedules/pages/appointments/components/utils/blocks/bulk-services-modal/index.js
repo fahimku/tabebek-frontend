@@ -72,17 +72,24 @@ const BulkServicesModal = ({ open, close }) => {
     {
       name: 'Code',
       sortable: false,
+      grow: '0',
       selector: (row) => row?.service_information?.code || '',
     },
     {
       name: 'Description',
       sortable: false,
+      grow: '3',
       selector: (row) => row?.service_information?.english_description || '',
     },
     {
       name: 'Qty',
       sortable: false,
       selector: (row) => row?.service_information?.quantity || 0,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      selector: (row) => (row?.service_information?.quantity <= 0 ? 'Completed' : 'Pending'),
     },
     // {
     //   name: 'Consumed Qty',

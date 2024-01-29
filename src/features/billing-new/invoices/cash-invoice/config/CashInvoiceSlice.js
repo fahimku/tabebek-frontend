@@ -19,8 +19,12 @@ const CashInvoiceSlice = createSlice({
     handleCIAdvance: (state, { payload }) => {
       var arr = [...state.ciAdvancePaymentsList];
       if (payload?.check === 'allowAmt') {
-        arr[payload.index].allocate_amount = payload.newValue;
-        state.ciAdvancePaymentsList = arr;
+        if (arr[payload.index]) {
+          arr[payload.index].allocate_amount = payload?.newValue;
+          state.ciAdvancePaymentsList = arr;
+        }
+      } else if (payload?.check === 'list') {
+        state.ciAdvancePaymentsList = payload?.newList;
       } else {
         state.ciAdvancePaymentsList = [];
       }

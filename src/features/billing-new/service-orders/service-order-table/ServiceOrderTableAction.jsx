@@ -8,14 +8,15 @@ import DropDown from 'src/components/ui/DropDown';
 import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import ServiceOrderPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderPrint';
-import { GetApprovedServiceOrderView } from '../config/ServiceOrderApi';
+import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
+import { GetApprovedServiceOrderView, SOApprovedPrint } from '../config/ServiceOrderApi';
+import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
 
 const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj, footerTotalObj, servicePkgList } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_service_order, draft_invoice } = roleHasPermissionList;
 
@@ -62,25 +63,47 @@ const ServiceOrderTableAction = () => {
       },
     });
   };
+
   console.log(singleServiceOrderObj);
 
-  const handleDraftPreview = React.useCallback((selectedId) => {
-    setPrintableObj(singleServiceOrderObj);
-    // dispatch(GetApprovedServiceOrderView(selectedId))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.success) {
-    //       setPrintableObj(data?.data);
-    //     }
-    //   });
-  }, []);
+  const handleDraftPreview = React.useCallback(
+    (selectedId) => {
+      if (state?.status === 'Draft') {
+        setPrintableObj(singleServiceOrderObj);
+        // dispatch(GetApprovedServiceOrderView(selectedId))
+        //   .unwrap()
+        //   .then(({ data }) => {
+        //     if (data?.success) {
+        //       setPrintableObj(data?.data);
+        //     }
+        //   });
+      } else {
+        dispatch(SOApprovedPrint(selectedId))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setPrintableObj(data?.data);
+            }
+          });
+      }
+    },
+    [singleServiceOrderObj]
+  );
 
   const isStatus = state?.status || singleServiceOrderObj?.paid_status;
 
   return (
     <Box display="flex">
       <InvoiceToolbar handleOpen={() => handleDraftPreview(singleServiceOrderObj?.id)}>
-        <ServiceOrderPrint printObj={singleServiceOrderObj} />
+        {state?.status === 'Draft' ? (
+          <ServiceOrderDraftPrint
+            printObj={printableObj}
+            footerTotalObj={footerTotalObj}
+            servicePkgList={servicePkgList}
+          />
+        ) : (
+          <ServiceOrderApprovedPrint printObj={printableObj} />
+        )}
       </InvoiceToolbar>
       <IconButton onClick={(event) => handleOpen(event)}>
         <MoreVertIcon />
