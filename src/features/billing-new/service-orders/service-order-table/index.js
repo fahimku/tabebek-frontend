@@ -162,10 +162,11 @@ const ServiceOrderTable = ({
       name: 'Date',
       sortable: false,
       omit: false,
-      selector: (row) =>
-        row?.appt_class_information?.appointment_date
-          ? getDateFormate(new Date(row?.appt_class_information?.appointment_date))
-          : '-',
+      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+      // selector: (row) => Changed by bagicha sir
+      //   row?.appt_class_information?.appointment_date
+      //     ? getDateFormate(new Date(row?.appt_class_information?.appointment_date))
+      //     : '-',
     },
     {
       name: 'Appt. ID',

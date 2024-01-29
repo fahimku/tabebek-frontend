@@ -61,11 +61,13 @@ const ApptBillingBulkServices = ({ billType }) => {
     {
       name: 'Code',
       sortable: false,
+      grow: '0',
       selector: (row) => row?.code || '',
     },
     {
       name: 'Desc.',
       sortable: false,
+      grow: '3',
       selector: (row) => row?.english_description || '',
     },
     {

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, ToggleButton } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -14,6 +14,8 @@ import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import SearchInvoicePatient from '../components/SearchInvoicePatient';
 import CreatedByAutoComplete from '../components/CreatedByAutoComplete';
 import ServiceOrderTable from './service-order-table';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import SOImportDropdown from './service-order-table/SOImportDropdown';
 
 const ServiceOrders = () => {
   const dispatch = useDispatch();
@@ -40,7 +42,7 @@ const ServiceOrders = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [isShow, setIsShow] = useState(false);
+  const [isShow, setIsShow] = useState(true);
 
   const body = {
     start_point: 0,
@@ -162,6 +164,8 @@ const ServiceOrders = () => {
     fetchList();
   };
 
+  const clearFilters = () => {};
+
   const filters = (
     // <Grow in={isShow} style={{ transformOrigin: '0 0 0' }} {...(isShow ? { timeout: 1000 } : {})}>
     <Grid container spacing={2} marginTop component="form" noValidate>
@@ -272,15 +276,17 @@ const ServiceOrders = () => {
           <Wrapper>
             <IconButton
               sx={{
-                ':hover': {
-                  backgroundColor: (t) => t.palette.primary.main,
-                  color: (t) => t.palette.common.white,
-                },
+                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                color: (t) => (isShow ? t.palette.secondary.main : ''),
               }}
               onClick={() => setIsShow(!isShow)}
             >
               <FilterAltIcon />
             </IconButton>
+            <IconButton onClick={() => clearFilters()}>
+              <FilterAltOffIcon />
+            </IconButton>
+            <SOImportDropdown fetchList={fetchList} />
           </Wrapper>
         </TitleWrapper>
         <ServiceOrderTable

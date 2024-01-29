@@ -15,7 +15,6 @@ import { ExportInventoryPackages, GetPackages } from '../config/PackagesApi';
 import { BUServiceClassification, ServiceType } from '../../services/config/ServicesApi';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
-
 const ExpirePackages = ({ isImportExpirePackages, setIsImportExpirePackages }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
@@ -27,7 +26,7 @@ const ExpirePackages = ({ isImportExpirePackages, setIsImportExpirePackages }) =
       sub_classification_id: '',
       service_type: '',
       created_by_id: '',
-    },  
+    },
   });
 
   const [loading, setLoading] = useState(false);
@@ -253,28 +252,14 @@ const ExpirePackages = ({ isImportExpirePackages, setIsImportExpirePackages }) =
         <Box sx={{ display: 'flex', justifyContent: 'end' }}>
           <IconButton
             sx={{
-              mt: '0.5625rem',
-              p: '.45rem',
-              ml: '0.3125rem',
-              ':hover': {
-                backgroundColor: (t) => t.palette.primary.main,
-                color: (t) => t.palette.common.white,
-              },
+              backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
             }}
             onClick={() => setIsShowFilter((o) => !o)}
           >
             <FilterAltIcon />
           </IconButton>
           <IconButton
-            sx={{
-              mt: '0.5625rem',
-              p: '.45rem',
-              ml: '0.3125rem',
-              ':hover': {
-                backgroundColor: (t) => t.palette.primary.main,
-                color: (t) => t.palette.common.white,
-              },
-            }}
             onClick={() => {
               if (
                 watch('search') !== '' ||

@@ -22,7 +22,7 @@ import {
 } from '../../config/AppointmentSlice';
 import AppointmentDeleteModal from './blocks/AppointmentDeleteModal';
 import { toast } from 'react-toastify';
-import { getDateFormate, getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
+import { getDateFormate, getDiscountAmount, getFixedAmount, getGrossAmount, toSeconds } from 'src/constants/helper';
 import SearchAptPatient from './SearchAptPatient';
 import { TempRandomMrn } from '../../../temporary-appointments/config/TemporaryAptApi';
 import { handleOnlineRequestList } from '../../../temporary-appointments/config/TemporaryAptSlice';
@@ -66,7 +66,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const [aptType, setAptType] = useState();
   const [aptStatus, setAptStatus] = useState();
   const [startTime, setStartTime] = useState('');
-  const [staffDuration, setStaffDuration] = useState('');
+  const [staffDuration, setStaffDuration] = useState('15');
   const [startTimeLoading, setStartTimeLoading] = useState(false);
   const [isHoliday, setIsHoliday] = useState(false);
 
@@ -75,6 +75,27 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   // useEffect(() => {
   //   handleSpeciality(aptFilters?.speciality_id);
   // }, [aptFilters?.speciality_id]);
+
+  useEffect(() => {
+    if (selectedBulkServices?.length > 0) {
+      var serDuration = 0;
+      selectedBulkServices?.forEach((item) => {
+        if (item?.quantity > 0) {
+          serDuration +=
+            (Number(item?.quantity) *
+              toSeconds(item?.service_information?.service_duration || item?.service_duration)) /
+            60;
+        }
+      });
+      setStaffDuration(serDuration);
+      dispatch(
+        handleAppointmentData({
+          check: 'duration',
+          value: serDuration,
+        })
+      );
+    }
+  }, [selectedBulkServices]);
 
   const handleDate = (newValue) => {
     dispatch(
@@ -477,6 +498,11 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const handleAppointment = () => {
     const data1 = { ...appointmentData };
 
+    if (selectedBulkServices?.length > 0) {
+      const isDur = staffdurationList?.find((i) => i?.toString() === appointmentData?.duration?.toString());
+      if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
+    }
+
     data1.duration = appointmentData?.duration;
     data1.start_time = appointmentData?.start_time?.start_time
       ? appointmentData?.start_time?.start_time
@@ -514,8 +540,6 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               reset();
             }
             if (appointmentData?.appointment_status === 'Cancelled') {
-              console.log(appointmentData?.appointment_status);
-
               dispatch(
                 handleAptList({
                   type: 'aptDelete',
@@ -837,7 +861,9 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             disabled={appointment?.appointment_status?.add}
             disableClearable={true}
             // defaultValue={appointmentStatusList[0]}
-            getOptionDisabled={(option) => option === 'Cancelled' && singleAppointment?.transaction_status}
+            getOptionDisabled={(option) =>
+              option === 'Cancelled' && (singleAppointment?.transaction_status || !singleAppointment?.id)
+            }
             list={appointmentStatusList}
             getOptionLabel={(option) => option}
             inputValue={aptStatus || appointmentData?.appointment_status}
@@ -877,9 +903,9 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             list={staffdurationList || []}
             isOptionEqualToValue={(option, value) => option === value}
             getOptionLabel={(option) => option || ''}
-            inputValue={staffDuration || appointmentData?.duration}
+            inputValue={staffDuration || ''}
             onInputChange={(newValue) => setStaffDuration(newValue)}
-            value={appointmentData?.duration}
+            value={appointmentData?.duration || ''}
             changehandler={(newValue) => {
               dispatch(
                 handleAppointmentData({

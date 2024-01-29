@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import {
   LinearIndeterminate,
@@ -23,6 +23,8 @@ import GroupsIcon from '@mui/icons-material/Groups';
 import PersonIcon from '@mui/icons-material/Person';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import Person2Icon from '@mui/icons-material/Person2';
+import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 const TableApptStatus = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
@@ -165,12 +167,52 @@ const SearchApptTable = ({
   fetchList,
 }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_service_order } = roleHasPermissionList;
+
   const [selectedRows, setSelectedRows] = useState([]);
   const [status, setStatus] = useState('');
   const [open, setOpen] = useState('');
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [isTempPatient, setIsTempPatient] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
+
+  const ShowSvrc = ({ row }) => {
+    var qty1 = 0;
+    var qty2 = 0;
+
+    row?.services?.forEach((i) => {
+      qty1 += i?.delivery_note_quantity?.total_note;
+      qty2 += i?.delivery_note_quantity?.completed_note;
+    });
+    console.log({ qty1, qty2, row });
+
+    const handleNavigate = (row) => {
+      // var invStatus =
+      //   row?.status === 'To Deliver and Bill' ||
+      //   row?.status === 'To Deliver' ||
+      //   row?.status === 'To Bill' ||
+      //   row?.status === 'Completed';
+      if (billing_service_order?.view) {
+        navigate(`/view-service-order`, {
+          state: {
+            isView: true,
+            id: row?.services[0]?.service_order_id,
+            status: 'Completed',
+          },
+        });
+      }
+    };
+    return (
+      <Box>
+        <Box className="styledLink" onClick={() => handleNavigate(row)}>
+          {`${qty2} / ${qty1}`}
+        </Box>
+        <CustomTableCell value={row?.services.length > 0 ? row?.services[0]?.english_description : 'N/A'} />
+      </Box>
+    );
+  };
 
   const tableColums = [
     {
@@ -192,7 +234,7 @@ const SearchApptTable = ({
       minWidth: '12.5rem',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.services.length > 0 && row?.services[0]?.english_description} />,
+      cell: (row) => <ShowSvrc row={row} />,
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
     {
@@ -349,8 +391,8 @@ const SearchApptTable = ({
         fixedHeader
         highlightOnHover
         pointerOnHover
-        onSelectedRowsChange={handleRowSelected}
-        selectableRows
+        // onSelectedRowsChange={handleRowSelected}
+        // selectableRows
         contextActions={contextActions}
         // selectableRowsNoSelectAll={true}
         // selectableRowSelected={isSelectedRows}
@@ -364,7 +406,7 @@ const SearchApptTable = ({
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Code', 'Desc.', 'Qty', 'Price', 'Disc.(%)']}
+        preDisabled={['Date', 'Appt. ID', 'Service', 'Patient', 'Time', 'Status']}
         handleCheckboxChange={handleCheckboxChange}
       />
       <AddUpdateAppointment

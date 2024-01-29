@@ -33,6 +33,7 @@ import { handleCIAdvance, handleCashInvoiceStatus, handleIsDeliveryNote } from '
 import CashInvoiceAdvancePayment from './CashInvoiceAdvancePayment';
 import { toast } from 'react-toastify';
 import { BranchPaymentModes } from 'src/features/billing-new/payments/config/BillsPaymentApi';
+import { GenerateInvoicePdf } from '../../config/InvoiceApi';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -116,7 +117,7 @@ const CashInvoiceDetails = () => {
       if (c_id) {
         const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
         setTotalObj(footerObj);
-        // console.log({ footerObj, newArr });
+        console.log({ footerObj, newArr, singlePackageServicesList });
         setServicePkgMainArr(newArr);
       }
     },
@@ -126,6 +127,117 @@ const CashInvoiceDetails = () => {
   useEffect(() => {
     calcFunc(singlePackageServicesList);
   }, [singlePackageServicesList, singleObjData]);
+
+  const GetSingleDrftInv = (id) => {
+    dispatch(AppearDraftInv(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          setSingleObjData(newObj);
+          var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
+            newObj?.patient_information?.first_name || ''
+          } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
+          setValue('customer_id', newObj?.cash_customer?.name);
+          setValue('invoice_date', newObj?.invoice_date || getToday());
+          setValue('invoice_time', newObj?.invoice_time || currentTime());
+          setValue('patient_id', pName);
+          setValue('patient_gender', newObj?.patient_information?.gender);
+          setValue('patient_country', newObj?.patient_information?.name);
+          setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
+          setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
+          setValue('staff_id', newObj?.staff_information?.name);
+          setValue('business_unit_id', newObj?.business_unit_information?.name);
+          setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied);
+          setValue('payment_transaction_id', newObj?.cash_invoice_information?.payment_transaction_id);
+
+          dispatch(BranchPaymentModes(newObj?.business_unit_id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                setValue(
+                  'payment_mode_id',
+                  data?.data?.find((i) => i?.id === newObj?.cash_invoice_information?.payment_mode_id)
+                );
+              }
+            });
+          // table listing
+          dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
+          // for add new item service , package
+          dispatch(
+            handleAppointmentData({
+              check: 'fill',
+              newObj: {
+                specialty_id: newObj?.specialty_id,
+                sub_specialty_id: newObj?.sub_specialty_id,
+                staff_id: newObj?.staff_information || '',
+                patient_id: newObj?.patient_information || '',
+              },
+            })
+          );
+          // for loading advance payments
+          handleCIAdvnaceAmt(newObj?.patient_id);
+        }
+      });
+  };
+
+  const GetViewInv = (id) => {
+    const body = {
+      invoiceid: id,
+      apiType: 'print-branch-invoice',
+    };
+    dispatch(GenerateInvoicePdf(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          const buInfo = JSON.parse(newObj?.invoice_information?.business_unit_info || null);
+          setSingleObjData(newObj);
+          var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
+            newObj?.patient_information?.first_name || ''
+          } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
+          setValue('customer_id', newObj?.cash_customer?.name);
+          setValue('invoice_date', newObj?.invoice_date || getToday());
+          setValue('invoice_time', newObj?.invoice_time || currentTime());
+          setValue('patient_id', pName);
+          setValue('patient_gender', newObj?.patient_information?.gender);
+          setValue('patient_country', newObj?.patient_information?.name);
+          setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
+          setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
+          setValue('staff_id', newObj?.staff_information?.name);
+          setValue('business_unit_id', buInfo?.name);
+          setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied);
+          setValue('payment_transaction_id', newObj?.cash_invoice_information?.payment_transaction_id);
+
+          dispatch(BranchPaymentModes(buInfo?.id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                setValue(
+                  'payment_mode_id',
+                  data?.data?.find((i) => i?.id === newObj?.cash_invoice_information?.payment_mode_id)
+                );
+              }
+            });
+          // table listing
+          dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
+          // for add new item service , package
+          dispatch(
+            handleAppointmentData({
+              check: 'fill',
+              newObj: {
+                specialty_id: newObj?.specialty_id,
+                sub_specialty_id: newObj?.sub_specialty_id,
+                staff_id: newObj?.staff_information || '',
+                patient_id: newObj?.patient_information || '',
+              },
+            })
+          );
+          // for loading advance payments
+          handleCIAdvnaceAmt(newObj?.patient_id);
+        }
+      });
+  };
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -161,18 +273,28 @@ const CashInvoiceDetails = () => {
               })
             );
             setSingleObjData(newObj);
-
-            // dispatch(
-            //   GetCIAdvancePayments({
-            //     patient_id: newObj?.patient_information?.id,
-            //   })
-            // )
-            //   .unwrap()
-            //   .then(({ data }) => {
-            //     if(data?.success){
-            //       console.log("asdf")
-            //     }
-            //   });
+            dispatch(
+              GetCIAdvancePayments({
+                patient_id: newObj?.patient_id,
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  newObj?.services?.forEach((item, index) => {
+                    const indx = data?.data?.findIndex((i) => i?.service_order_id === item?.service_order_id);
+                    if (data?.data[indx]?.service_order_id) {
+                      dispatch(
+                        handleCIAdvance({
+                          check: 'allowAmt',
+                          newValue: data?.data[indx]?.unallocated_amount,
+                          index: indx,
+                        })
+                      );
+                    }
+                  });
+                }
+              });
           }
         });
     } else if (state?.appointment_id) {
@@ -206,59 +328,36 @@ const CashInvoiceDetails = () => {
               })
             );
             setSingleObjData(newObj);
-          }
-        });
-    } else {
-      dispatch(AppearDraftInv(id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            const newObj = data?.data;
-            setSingleObjData(newObj);
-            var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
-              newObj?.patient_information?.first_name || ''
-            } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
-            setValue('customer_id', newObj?.cash_customer?.name);
-            setValue('invoice_date', newObj?.invoice_date || getToday());
-            setValue('invoice_time', newObj?.invoice_time || currentTime());
-            setValue('patient_id', pName);
-            setValue('patient_gender', newObj?.patient_information?.gender);
-            setValue('patient_country', newObj?.patient_information?.name);
-            setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
-            setValue('receipt_amount', newObj?.cash_invoice_information?.receipt_amount);
-            setValue('staff_id', newObj?.staff_information?.name);
-            setValue('business_unit_id', newObj?.business_unit_information?.name);
-            setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied);
-            setValue('payment_transaction_id', newObj?.cash_invoice_information?.payment_transaction_id);
-
-            dispatch(BranchPaymentModes(newObj?.business_unit_id))
+            dispatch(
+              GetCIAdvancePayments({
+                patient_id: newObj?.patient_id,
+              })
+            )
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
-                  setValue(
-                    'payment_mode_id',
-                    data?.data?.find((i) => i?.id === newObj?.cash_invoice_information?.payment_mode_id)
-                  );
+                  newObj?.services?.forEach((item, index) => {
+                    const findone = data?.data?.find((i) => i?.service_order_id === item?.service_order_id);
+                    if (findone?.service_order_id) {
+                      dispatch(
+                        handleCIAdvance({
+                          check: 'allowAmt',
+                          newValue: findone?.unallocated_amount,
+                          index,
+                        })
+                      );
+                    }
+                  });
                 }
               });
-            // table listing
-            dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
-            // for add new item service , package
-            dispatch(
-              handleAppointmentData({
-                check: 'fill',
-                newObj: {
-                  specialty_id: newObj?.specialty_id,
-                  sub_specialty_id: newObj?.sub_specialty_id,
-                  staff_id: newObj?.staff_information || '',
-                  patient_id: newObj?.patient_information || '',
-                },
-              })
-            );
-            // for loading advance payments
-            handleCIAdvnaceAmt(newObj?.patient_id);
           }
         });
+    } else {
+      if (viewOnly) {
+        GetViewInv(id);
+      } else {
+        GetSingleDrftInv(id);
+      }
     }
   }, []);
 
@@ -461,13 +560,13 @@ const CashInvoiceDetails = () => {
           .then(({ data }) => {
             if (data?.success) {
               if (approve_invoice?.add) {
-                navigate('/billings/1');
-                // navigate(`/invoice/cash-invoice/${data?.data?.id}`);
                 dispatch(handleCashInvoiceStatus(false));
               } else {
                 // handleReset();
                 dispatch(handleCashInvoiceStatus(true));
               }
+              navigate(`/invoice/cash-invoice/${data?.data?.id}`);
+              GetSingleDrftInv(data?.data?.id);
             }
           });
       } else {
@@ -483,6 +582,7 @@ const CashInvoiceDetails = () => {
                 } else {
                   dispatch(handleCashInvoiceStatus(true));
                 }
+                GetSingleDrftInv(id);
               }
             });
         } else {
@@ -549,7 +649,7 @@ const CashInvoiceDetails = () => {
             pId={singleObjData?.patient_id}
           />
         </Grid>
-        {!viewOnly && (
+        {!viewOnly && state?.section_type !== 'Calendar' && (
           <Grid item xs={12}>
             <MuiSubmitBtn
               text="Get from Delivery Notes"

@@ -22,7 +22,7 @@ const CreditNotePatientDetails = ({ pInfo }) => {
           name="advance_Amt"
           label={t('Advance Balance')}
           disabled={true}
-          inputValue={pInfo?.advance_balance}
+          inputValue={pInfo?.advance_amount}
         />
       </Grid>
       <Grid item xs={12} md={6}>
@@ -30,7 +30,7 @@ const CreditNotePatientDetails = ({ pInfo }) => {
           name="outstaingg_amt"
           label={t('Outstanding Amount')}
           disabled={true}
-          inputValue={pInfo?.due_balance}
+          inputValue={pInfo?.due_amount}
         />
       </Grid>
       <Grid item xs={12} md={6}>

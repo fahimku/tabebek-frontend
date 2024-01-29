@@ -20,6 +20,7 @@ import CreditNoteListTable from '../blocks/credit-note-block/CreditNoteListTable
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import SearchCreatedBy from '../blocks/SearchCreatedBy';
 import SearchApprovedBy from '../blocks/SearchApprovedBy';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 
 const CreditNotes = () => {
   const dispatch = useDispatch();
@@ -47,7 +48,7 @@ const CreditNotes = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [isShow, setIsShow] = useState(false);
+  const [isShow, setIsShow] = useState(true);
 
   const body = {
     start_point: 0,
@@ -259,6 +260,7 @@ const CreditNotes = () => {
     </Grid>
   );
 
+  const clearFilters = () => {};
   return (
     <>
       <Box sx={invoiceWrapper}>
@@ -266,16 +268,7 @@ const CreditNotes = () => {
           <HeadTitle>
             {t('Credit Notes')}
             <PermissionsGate access={billing_credit_note?.add}>
-              <IconButton
-                sx={{
-                  marginLeft: '5px',
-                  ':hover': {
-                    backgroundColor: (t) => t.palette.primary.main,
-                    color: (t) => t.palette.common.white,
-                  },
-                }}
-                onClick={() => navigate('/credit-note/create-credit-note')}
-              >
+              <IconButton onClick={() => navigate('/credit-note/create-credit-note')}>
                 <AddIcon />
               </IconButton>
             </PermissionsGate>
@@ -283,15 +276,15 @@ const CreditNotes = () => {
           <Wrapper>
             <IconButton
               sx={{
-                marginLeft: '5px',
-                ':hover': {
-                  backgroundColor: (t) => t.palette.primary.main,
-                  color: (t) => t.palette.common.white,
-                },
+                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                color: (t) => (isShow ? t.palette.secondary.main : ''),
               }}
               onClick={() => setIsShow(!isShow)}
             >
               <FilterAltIcon />
+            </IconButton>
+            <IconButton onClick={() => clearFilters()}>
+              <FilterAltOffIcon />
             </IconButton>
           </Wrapper>
         </TitleWrapper>

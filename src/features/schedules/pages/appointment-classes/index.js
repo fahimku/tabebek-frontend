@@ -147,26 +147,14 @@ const AppointmentClassesMain = () => {
               <Wrapper>
                 <IconButton
                   sx={{
-                    p: '0.3875rem',
-                    ml: '0.3125rem',
-                    ':hover': {
-                      backgroundColor: (t) => t.palette.primary.main,
-                      color: (t) => t.palette.common.white,
-                    },
+                    backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                    color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
                   }}
                   onClick={() => setIsShowFilter((o) => !o)}
                 >
                   <FilterAltIcon />
                 </IconButton>
                 <IconButton
-                  sx={{
-                    p: '0.3875rem',
-                    ml: '0.3125rem',
-                    ':hover': {
-                      backgroundColor: (t) => t.palette.primary.main,
-                      color: (t) => t.palette.common.white,
-                    },
-                  }}
                   onClick={() => {
                     setValue('search', '');
                     setValue('date', null);
