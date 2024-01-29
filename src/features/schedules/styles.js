@@ -139,7 +139,7 @@ export const LeftWrapper = styled(Box)(({ theme }) => ({
   },
 }));
 
-export const PatientCardWrapper = styled(Box)(({ status, duration, top, left, width, theme }) => ({
+export const PatientCardWrapper = styled(Box)(({ status, duration, top, left, width, theme, bgColor }) => ({
   display: 'flex',
   justifyContent: 'space-between',
 
@@ -157,13 +157,14 @@ export const PatientCardWrapper = styled(Box)(({ status, duration, top, left, wi
   zIndex: '1',
   padding: '5px 5px 5px 10px',
   overflow: 'hidden',
-  background: `${theme.palette.gray.light}`,
+  background: bgColor ? bgColor : `${theme.palette.gray.lighter}`,
   borderRadius: '2px',
   // height: "80px",
   '& .greenIcons': {
-    fill: `${theme.palette.green.dark} !important`,
+    fill: `#49d364 !important`,
     width: '14px',
-    height: '16px',
+    height: '20px',
+    fontSize: '1.3rem',
   },
 }));
 

@@ -75,7 +75,7 @@ const ImportFileModel = ({
     return true;
   }
 
-  console.log('failedData', failedData)
+  // console.log('failedData', failedData);
 
   const handleSubmit = () => {
     if (file !== null) {
@@ -88,11 +88,12 @@ const ImportFileModel = ({
         const sheetName = workbook.SheetNames[0];
         const sheet = workbook.Sheets[sheetName];
         const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1 });
+        // console.log({ data, jsonData, sheet, sheetName, workbook });
         //set header here
-        if (jsonData.length < 2 || !arraysEqual(jsonData[0])) {
-          err = true;
-          toast.error('please upload valid file.');
-        }
+        // if (jsonData.length < 2 || !arraysEqual(jsonData[0])) {
+        //   err = true;
+        //   toast.error('please upload valid file.');
+        // }
 
         getRecords(jsonData, err);
       };

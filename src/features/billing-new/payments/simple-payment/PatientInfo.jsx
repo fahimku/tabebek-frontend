@@ -6,8 +6,6 @@ import { useSelector } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
-import { GetSearchPatients } from 'src/features/billing/config/BillingApi';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { GetRefundPayments, PaymentPatients, PaymentPendingInvoices } from '../config/BillsPaymentApi';
 import { toast } from 'react-toastify';
 import { handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
@@ -75,6 +73,7 @@ const PatientInfo = ({ watch, control }) => {
           name="patient_id"
           // disabled={!watch('party_name')?.id}
           label={t('patient_name')}
+          disableClearable={true}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           placeholder="Search patient by name/ MRN/ Phone/ ID"
           list={paymentPatientList || []}

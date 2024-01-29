@@ -1,6 +1,6 @@
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
@@ -32,8 +32,34 @@ import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const moment = require('moment');
 
+const handleETimeList = (arr, sTime, breakList) => {
+  var newArr = [];
+  var isBreak = breakList?.find((i) => toSeconds(i?.start_time) >= toSeconds(sTime?.time));
+  arr?.map((item) => {
+    if (
+      toSeconds(item?.time) >= toSeconds(isBreak?.start_time) ||
+      toSeconds(`${item?.time}`) <= toSeconds(`${sTime?.time}`)
+    ) {
+      newArr.push({
+        ...item,
+        status: true,
+      });
+    } else {
+      newArr.push({
+        ...item,
+        status: false,
+      });
+    }
+  });
+  return newArr;
+};
+
 var getDaysArray = (start, end, selectedDays) => {
-  for (var arr = [], dt = new Date(start); dt <= new Date(end); dt.setDate(dt.getDate() + 1)) {
+  for (
+    var arr = [], dt = new Date(start);
+    new Date(dt.toDateString()) <= new Date(new Date(end).toDateString());
+    dt.setDate(dt.getDate() + 1)
+  ) {
     let date = new Date(dt);
     let day = date.toLocaleString('en-us', { weekday: 'long' });
 
@@ -149,6 +175,8 @@ const AddUpdateApptClass = () => {
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedBuID = logedinBusinessunitList[0]?.id;
 
+  const [endTimeList, setEndTimeList] = useState([]);
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -164,14 +192,6 @@ const AddUpdateApptClass = () => {
             setValue('other_name', dataObj?.other_name);
             setValue('start_date', dataObj?.start_date);
             setValue('end_date', dataObj?.end_date);
-            setValue('start_time', {
-              time: `${sHour}:${sMinute}`,
-              status: false,
-            });
-            setValue('end_time', {
-              time: `${eHour}:${eMinute}`,
-              status: false,
-            });
 
             setValue('patient_limit', dataObj?.patient_count);
 
@@ -182,6 +202,15 @@ const AddUpdateApptClass = () => {
             });
             setValue('sub_speciality_id', dataObj?.sub_speciality_information);
             // setValue('staff_id', dataObj?.staff_information);
+
+            setValue('start_time', {
+              time: `${sHour}:${sMinute}`,
+              status: false,
+            });
+            setValue('end_time', {
+              time: `${eHour}:${eMinute}`,
+              status: false,
+            });
 
             dispatch(
               handleClassDays({
@@ -250,6 +279,11 @@ const AddUpdateApptClass = () => {
     dispatch(resetServicesFlow());
   }, []);
 
+  useEffect(() => {
+    const newArr = handleETimeList(BUTimingList, watch('start_time'), watch('staff_id')?.break_time);
+    setEndTimeList(newArr);
+  }, [watch('start_time')]);
+
   const handleStartTimeOpen = () => {
     if (!watch('end_date')) {
       setError('end_date', true);
@@ -269,6 +303,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleSTChange = (newValue) => {
+    setValue('end_time', null);
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     if (!watch('staff_id')) {
       setError('staff_id', true);
@@ -314,6 +349,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleStaffChange = (newValue) => {
+    console.log(newValue);
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     clearErrors('staff_id');
     dispatch(
@@ -460,6 +496,26 @@ const AddUpdateApptClass = () => {
           }
         });
     }
+  };
+
+  // const isStartTimeDisabled = (value) => {
+  //   setValue('end_time', '');
+  //   if (watch('end_time')) {
+  //     return value?.status || toSeconds(`${value?.time}`) >= toSeconds(`${watch('end_time')?.time}`);
+  //   } else {
+  //     return false;
+  //   }
+  // };
+
+  const isEndTimeDisabled = (value) => {
+    // const breakList = watch('staff_id')?.break_time;
+    // console.log(watch('staff_id'));
+    // breakList?.find(i=> )
+    // if (watch('start_time')) {
+    //   return toSeconds(`${value?.time}`) <= toSeconds(`${watch('start_time')?.time}`);
+    // } else {
+    //   return false;
+    // }
   };
 
   return (
@@ -629,13 +685,7 @@ const AddUpdateApptClass = () => {
               disabled={viewOnly}
               list={BUTimingList}
               isOptionEqualToValue={(option, value) => option?.time === value?.time}
-              getOptionDisabled={(value) => {
-                if (watch('end_time')) {
-                  return value?.status || toSeconds(`${value?.time}`) >= toSeconds(`${watch('end_time')?.time}`);
-                } else {
-                  return false;
-                }
-              }}
+              getOptionDisabled={(value) => value?.status}
               getOptionLabel={(option) => option?.time || ''}
               changehandler={(newValue) => handleSTChange(newValue)}
               onOpen={() => handleStartTimeOpen()}
@@ -651,16 +701,9 @@ const AddUpdateApptClass = () => {
               label={t('End Time')}
               isRequired={true}
               disableClearable={true}
-              disabled={viewOnly}
-              getOptionDisabled={(value) => {
-                // return false;
-                if (watch('start_time')) {
-                  return toSeconds(`${value?.time}`) <= toSeconds(`${watch('start_time')?.time}`);
-                } else {
-                  return false;
-                }
-              }}
-              list={BUTimingList}
+              disabled={viewOnly || !watch('start_time')}
+              getOptionDisabled={(value) => value?.status}
+              list={endTimeList}
               isOptionEqualToValue={(option, value) => option?.time === value?.time}
               getOptionLabel={(option) => option?.time || ''}
               changehandler={() => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}

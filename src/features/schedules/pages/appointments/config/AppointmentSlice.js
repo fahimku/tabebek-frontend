@@ -24,7 +24,6 @@ const AppointmentSlice = createSlice({
     appointmentTypeList: [],
     staffTimeSlotList: [],
     staffdurationList: [10, 20, 30, 40, 50, 60, 70],
-    staffdurCopy: [10, 20, 30, 40, 50, 60, 70],
     singleAppointment: {},
     appointmentStatusList: [],
     searchPatientList: [],
@@ -149,8 +148,12 @@ const AppointmentSlice = createSlice({
     isConsentApiCall: false,
     bulkAptsServicesList: [],
     selectedBulkServices: [],
+    isCalendarView: 'Calendar',
   },
   reducers: {
+    handleCalendarView: (state, { payload }) => {
+      state.isCalendarView = payload;
+    },
     handleConsentApiCall: (state, { payload }) => {
       state.isConsentApiCall = payload;
     },
@@ -222,7 +225,7 @@ const AppointmentSlice = createSlice({
       state.aptLoading = payload;
     },
     handleStaffDurationList: (state, { payload }) => {
-      var durList = [...state.staffdurCopy];
+      var durList = state.slotObj?.duration?.split(',');
       var timeList = [...state.staffTimeSlotList];
       var selectedTime = toSeconds(payload.newValue?.start_time);
       var newduration = 0;
@@ -359,7 +362,7 @@ const AppointmentSlice = createSlice({
       } else if (payload?.check === 'duration') {
         state.appointmentData.duration = payload?.value;
         var t1 = toSeconds(state.appointmentData.start_time?.start_time);
-        var d1 = Number(payload?.value) * 60;
+        var d1 = parseFloat(payload?.value || 0) * 60;
         state.appointmentData.end_time = toHoursAndMinutes(t1 + d1);
       } else if (payload?.check === 'resource') {
         state.appointmentData.resource = payload?.value;
@@ -597,6 +600,8 @@ const AppointmentSlice = createSlice({
             quantity: 1,
             actual_quantity: payload?.item?.service_information?.quantity,
           });
+        } else {
+          toast.warn('Only one service allowed.');
         }
         state.selectedBulkServices = bulkArr;
       } else if (payload?.check === 'bulkRemove') {
@@ -747,6 +752,7 @@ const AppointmentSlice = createSlice({
       if (status === 200) {
         var arrList = data?.data;
         state.slotObj = data?.slot_info;
+        state.staffdurationList = data?.slot_info?.duration?.split(',');
         state.aptSpecialitiesList = arrList;
         state.subspecialitiesWithIdList = arrList[0]?.sub_specialities;
         state.subspecialitiesList = arrList[0]?.sub_specialities;
@@ -846,6 +852,7 @@ const AppointmentSlice = createSlice({
 });
 
 export const {
+  handleCalendarView,
   handleAptLoading,
   handleStaffDurationList,
   handleAptFilters,

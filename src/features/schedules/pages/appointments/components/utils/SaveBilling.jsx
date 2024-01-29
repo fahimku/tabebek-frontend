@@ -24,6 +24,7 @@ const SaveBilling = () => {
     cheifComplaintList,
     icdCodeList,
     singleAppointment,
+    selectedBulkServices,
   } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_services, appointment_chief_complaints, appointment_diagnosis_code } = roleHasPermissionList;
@@ -133,6 +134,7 @@ const SaveBilling = () => {
             <MuiSubmitBtn
               text="Add Item"
               variant="contained"
+              disabled={selectedBulkServices?.length > 0}
               type="button"
               width="7rem"
               height="2.3rem"

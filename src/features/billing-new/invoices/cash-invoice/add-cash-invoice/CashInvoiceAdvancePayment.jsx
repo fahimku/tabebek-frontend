@@ -8,6 +8,7 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { useLocation } from 'react-router-dom';
 
 const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   const dispatch = useDispatch();
@@ -16,29 +17,20 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
     dispatch(handleCashInvoiceStatus(true));
     const advanceAmt = parseFloat(row?.unallocated_amount);
     const value = parseFloat(newValue);
-    if (value <= advanceAmt) {
-      dispatch(
-        handleCIAdvance({
-          check: 'allowAmt',
-          newValue,
-          index,
-        })
-      );
-    } else {
-      dispatch(
-        handleCIAdvance({
-          check: 'allowAmt',
-          newValue: advanceAmt,
-          index,
-        })
-      );
-    }
+    dispatch(
+      handleCIAdvance({
+        check: 'allowAmt',
+        newValue: value <= advanceAmt ? newValue : advanceAmt,
+        index,
+      })
+    );
   };
   const tableColums = [
     {
       name: 'No.',
       sortable: false,
       omit: false,
+      grow: '0',
       selector: (_, index) => index + 1 || '-',
     },
     {
@@ -120,10 +112,11 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
 
 const CashInvoiceAdvancePayment = ({ viewOnly, handleCIAdvnaceAmt, loading, pId }) => {
   const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
+  const { state } = useLocation();
 
   return (
     <>
-      <AccordionStyle defaultExpanded>
+      <AccordionStyle defaultExpanded={state?.section_type === 'Calendar' ? true : false}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
           <HeadTitle>Advance Payments</HeadTitle>
         </AccordionSummary>

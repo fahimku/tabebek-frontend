@@ -5,12 +5,16 @@ import CalendarViewMonthIcon from '@mui/icons-material/CalendarViewMonth';
 import AppointmentsMain from './AppointmentsMain';
 import ApptListView from './components/utils/blocks/appt-list-view';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
+import { useDispatch } from 'react-redux';
+import { handleCalendarView } from './config/AppointmentSlice';
+import { useSelector } from 'react-redux';
 
 const AppointmentDashboard = () => {
-  const [isView, setIsView] = useState('Calendar');
+  const dispatch = useDispatch();
+  const { isCalendarView } = useSelector((state) => state.AppointmentSlice);
 
   const handleView = (type) => {
-    setIsView(type);
+    dispatch(handleCalendarView(type));
   };
   return (
     <>
@@ -23,10 +27,9 @@ const AppointmentDashboard = () => {
       >
         <IconButton
           sx={{
-            backgroundColor: (t) => (isView === 'Calendar' ? t.palette.gray.lighter : ''),
+            backgroundColor: (t) => (isCalendarView === 'Calendar' ? t.palette.gray.lighter : ''),
             '.MuiSvgIcon-root': {
-              color: (t) => (isView === 'Calendar' ? t.palette.secondary.main : ''),
-              //   fontSize: '1.7rem',
+              color: (t) => (isCalendarView === 'Calendar' ? t.palette.secondary.main : ''),
             },
           }}
           onClick={() => handleView('Calendar')}
@@ -35,10 +38,9 @@ const AppointmentDashboard = () => {
         </IconButton>
         <IconButton
           sx={{
-            backgroundColor: (t) => (isView === 'list' ? t.palette.gray.lighter : ''),
+            backgroundColor: (t) => (isCalendarView === 'list' ? t.palette.gray.lighter : ''),
             '.MuiSvgIcon-root': {
-              color: (t) => (isView === 'list' ? t.palette.secondary.main : ''),
-              //   fontSize: '1.7rem',
+              color: (t) => (isCalendarView === 'list' ? t.palette.secondary.main : ''),
             },
           }}
           onClick={() => handleView('list')}
@@ -46,7 +48,7 @@ const AppointmentDashboard = () => {
           <ListIcon />
         </IconButton>
       </Box>
-      {isView === 'Calendar' ? (
+      {isCalendarView === 'Calendar' ? (
         <Box sx={boxWrapper}>
           <AppointmentsMain />
         </Box>

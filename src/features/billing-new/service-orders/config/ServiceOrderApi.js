@@ -105,3 +105,16 @@ export const UpdateServiceOrder = createAsyncThunk('serviceorder/UpdateServiceOr
 
   return result;
 });
+
+export const OpeningBalanceApi = createAsyncThunk('serviceorder/OpeningBalanceApi', async (body) => {
+  let result = await apiInstance
+    .post(`manage-opening-balance`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

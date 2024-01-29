@@ -156,7 +156,7 @@ const AssignedServices = () => {
     {
       name: 'Code',
       sortable: false,
-      width: '10%',
+      grow: '0',
       selector: (row) => row?.code || '-',
     },
     // {
@@ -168,25 +168,22 @@ const AssignedServices = () => {
     {
       name: 'Desc.',
       sortable: false,
-      width: '30%',
+      grow: '3',
       selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '',
     },
     {
       name: 'Price',
       sortable: false,
-      width: '10%',
       selector: (row) => fNumber(row?.price) || 0,
     },
     {
       name: 'Disc. Amt.',
       sortable: false,
-      width: '10%',
       selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
       name: 'Net Amt,',
       sortable: false,
-      width: '10%',
       selector: (row) => fNumber(row?.net_amount) || 0,
     },
     {
@@ -196,7 +193,6 @@ const AssignedServices = () => {
           <AddBoxIcon />
         </IconButton>
       ),
-      width: '10%',
       allowOverflow: true,
       button: true,
     },

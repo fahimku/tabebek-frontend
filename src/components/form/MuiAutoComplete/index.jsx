@@ -120,7 +120,7 @@ const MuiAutoComplete = ({
           onInputChange(value);
         }
       }}
-      value={value}
+      value={value || ''}
       onChange={(_, data) => changehandler(data)}
       renderOption={renderOption !== null && renderOption}
       renderInput={(params) => {

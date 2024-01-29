@@ -1,4 +1,4 @@
-import { IconButton, Typography } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import React, { useState } from 'react';
 import { PatientCardWrapper, PatientCardLeftSide } from '../../../styles';
 import { useDispatch, useSelector } from 'react-redux';
@@ -9,6 +9,7 @@ import AddUpdateClassAppointment from 'src/features/schedules/class-appointments
 import { handleCleanData } from '../../appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import GroupsIcon from '@mui/icons-material/Groups';
+import Groups2Icon from '@mui/icons-material/Groups2';
 
 const AppointmentClassCard = ({ classInfo, top, left, width }) => {
   const dispatch = useDispatch();
@@ -39,6 +40,7 @@ const AppointmentClassCard = ({ classInfo, top, left, width }) => {
         top={top}
         left={left}
         width={width}
+        bgColor={classInfo?.gender === 'Male' ? '#c6ffd1 !important' : '#ffc3f1 !important'}
       >
         {classInfo?.appointment_status === 'Cancelled' && (
           <img
@@ -53,23 +55,33 @@ const AppointmentClassCard = ({ classInfo, top, left, width }) => {
             }}
           />
         )}
-        <span>
-          <IconButton
-            disableRipple
-            sx={{
-              marginLeft: '1rem',
-              '.MuiSvgIcon-root': {
-                fontsize: '1.5rem',
-                color: '#4fb6bb!important',
-              },
-            }}
-          >
-            <GroupsIcon />
-          </IconButton>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'center',
+          }}
+        >
+          {classInfo?.gender === 'Male' ? (
+            <GroupsIcon
+              sx={{
+                marginRight: '.5rem',
+                fontSize: '1.3rem',
+                color: '#49d364 !important',
+              }}
+            />
+          ) : (
+            <Groups2Icon
+              sx={{
+                marginRight: '.5rem',
+                fontSize: '1.3rem',
+                color: '#f33cc7 !important',
+              }}
+            />
+          )}
           {`${classInfo?.name || ''} ${classInfo?.other_name || ''}`}
 
           {classInfo?.session_count || ''}
-        </span>
+        </Box>
         <Typography className="cardTitle">
           <span
             style={{

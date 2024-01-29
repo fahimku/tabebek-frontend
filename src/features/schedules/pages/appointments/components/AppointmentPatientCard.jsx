@@ -19,6 +19,8 @@ import { CircularProgressbar } from 'react-circular-progressbar';
 import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
 import { toast } from 'react-toastify';
 import { generateUniqueId } from 'src/utils/uniqueIds';
+import Person2Icon from '@mui/icons-material/Person2';
+import PersonIcon from '@mui/icons-material/Person';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -197,7 +199,24 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           </IconButton>
         </Tooltip> */}
         <Tooltip title={gender}>
-          <img src={gender === 'Male' ? greenMale : volitWomen} className="greenIcons" alt="greenmale" />
+          {gender === 'Male' && (
+            <PersonIcon
+              sx={{
+                margin: '0 .5rem',
+                fontSize: '1.3rem',
+                color: '#49d364 !important',
+              }}
+            />
+          )}
+          {gender === 'Female' && (
+            <Person2Icon
+              sx={{
+                margin: '0 .5rem',
+                fontSize: '1.3rem',
+                color: '#f33cc7 !important',
+              }}
+            />
+          )}
         </Tooltip>
         {payment_status_display !== 'No' && (
           <Tooltip title={payment_staus < 100 ? 'partialy paid' : 'complete paid'}>
@@ -213,24 +232,9 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
           </Tooltip>
         )}
         <Tooltip title={bill_type}>
-          <IconButton
-            disableRipple
-            sx={{
-              padding: '0',
-            }}
-          >
-            <MuiIcon
-              statusImage={
-                bill_type === 'Cash' ? (
-                  <MonetizationOnIcon className="greenIcons" />
-                ) : bill_type === 'Credit' ? (
-                  <CreditCardIcon className="greenIcons" />
-                ) : (
-                  <img src={insuranceIcon} className="greenIcons" alt="greenmale" />
-                )
-              }
-            />
-          </IconButton>
+          {bill_type === 'Cash' && <MonetizationOnIcon className="greenIcons" />}
+          {bill_type === 'Credit' && <CreditCardIcon className="greenIcons" />}
+          {bill_type === 'Insurance' && <img src={insuranceIcon} className="greenIcons" alt="greenmale" />}
         </Tooltip>
       </PatientCardLeftSide>
     </PatientCardWrapper>

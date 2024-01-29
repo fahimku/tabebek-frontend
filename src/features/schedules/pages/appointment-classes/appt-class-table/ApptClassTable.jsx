@@ -9,6 +9,7 @@ import { Box } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { handleCleanData } from '../config/ApptClassSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const ApptClassTable = ({
   tableData,
@@ -63,6 +64,11 @@ const ApptClassTable = ({
       name: 'Date',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        var date1 = row?.start_date ? getDateFormate(new Date(row?.start_date)) : '';
+        var date2 = row?.end_date ? getDateFormate(new Date(row?.end_date)) : '';
+        return <CustomTableCell value={`${date1 || ''} - ${date2 || ''}`} />;
+      },
       selector: (row) => {
         var date1 = row?.start_date ? getDateFormate(new Date(row?.start_date)) : '';
         var date2 = row?.end_date ? getDateFormate(new Date(row?.end_date)) : '';

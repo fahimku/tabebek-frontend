@@ -50,7 +50,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
 
   const tableColums = [
     {
-      name: 'Receipt',
+      name: 'ID',
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -147,10 +147,10 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       },
     },
     {
-      name: 'Receipt Type',
+      name: 'Payment Type',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.create_advance_receipt ? 'Advance Receipt' : 'Receipt' || '-'),
+      selector: (row) => row?.type || '-',
       style: {
         minWidth: '0 !important',
       },
