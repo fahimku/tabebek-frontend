@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState } from 'react';
-import { Box, Grid, IconButton } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import VitalSigns from './components/VitalSigns';
@@ -19,7 +19,13 @@ import { useDispatch, useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { useForm } from 'react-hook-form';
 import { handleTreatmentNote, handleVitalSigns } from '../../config/ClinicalSlice';
-import { CreateAptNotes, GetTreatmentNotes, SingleAptClinicVitalSigns } from '../../config/ClinicalApi';
+import {
+  CreateAptNotes,
+  GetRecordSingleServiceOrderAppointment,
+  GetTreatmentNotes,
+  SingleAptClinicVitalSigns,
+  getPrintClinicalNote,
+} from '../../config/ClinicalApi';
 import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatmentForm';
 import InPatientDrawer from './InPatientDrawer';
 import InpatientSideList from './InpatientSideList';
@@ -35,6 +41,7 @@ import InvoiceMedicalHistory from './invoices/InvoiceMedicalHistory';
 import InvoiceSoapNotes from './invoices/InvoiceSoapNotes';
 import InvoiceInvestigation from './invoices/InvoiceInvestigation';
 import InvoiceCCHPI from './invoices/InvoiceCCHPI';
+import InvoiceVisitSummary from './invoices/InvoiceVisitSummary';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -62,7 +69,8 @@ const InPatientTreatment = () => {
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -87,6 +95,8 @@ const InPatientTreatment = () => {
   const [prevNote, setPrevNote] = useState(null);
   const [tempObj, setTempObj] = useState(null);
   const [isDraft, setIsDraft] = useState(false);
+  const [printData, setPrintData] = useState(null);
+  const [servicesData, setServicesData] = useState(null);
   // console.log({ singleTreatmentNoteObj, selectedTemplate });
 
   useEffect(() => {
@@ -558,11 +568,69 @@ const InPatientTreatment = () => {
                 </InvoiceToolbar>
               )}
 
-              <InvoiceToolbar handleOpen={() => {}}></InvoiceToolbar>
+              {/* <InvoiceToolbar handleOpen={() => {}}></InvoiceToolbar> */}
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
                 <MoreVertIcon />
               </IconButton>
-              <DropDown ddlist={list} control={show} setcontrol={setShow} />
+              <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+                <MenuItem
+                  onClick={() => {
+                    setShow(null);
+                  }}
+                >
+                  Visit summary
+                  <InvoiceToolbar
+                    handleOpen={() => {
+                      dispatch(getPrintClinicalNote(aptId))
+                        .unwrap()
+                        .then(({ data }) => {
+                          if (data.success) {
+                            setPrintData(data?.data);
+                            dispatch(
+                              GetRecordSingleServiceOrderAppointment({
+                                appointment_id: aptId,
+                                business_unit_id: userData?.default_login_business_unit_id,
+                                bill_type: SingleAptClinicObj?.patient_type,
+                                practitioner_id: SingleAptClinicObj?.staff_id,
+                                patient_id: SingleAptClinicObj?.id,
+                                gender: SingleAptClinicObj?.gender,
+                                type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
+                              })
+                            )
+                              .unwrap()
+                              .then(({ data }) => {
+                                if (data.success) {
+                                  setServicesData(data?.data);
+                                }
+                              });
+                          }
+                        });
+                    }}
+                  >
+                    {printData && (
+                      <InvoiceVisitSummary
+                        invoice={SingleAptClinicObj}
+                        printData={printData}
+                        servicesData={servicesData}
+                      />
+                    )}
+                  </InvoiceToolbar>
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    setShow(null);
+                  }}
+                >
+                  View appointment
+                </MenuItem>
+                <MenuItem
+                  onClick={() => {
+                    setShow(null);
+                  }}
+                >
+                  Add image
+                </MenuItem>
+              </DropDown>
             </Wrapper>
           </TitleWrapper>
         </Grid>

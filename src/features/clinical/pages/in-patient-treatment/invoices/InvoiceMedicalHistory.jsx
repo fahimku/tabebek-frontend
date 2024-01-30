@@ -3,6 +3,7 @@ import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
+import InvoiceCommonHeader from './InvoiceCommonHeader';
 // utils
 
 const styles = StyleSheet.create({
@@ -163,51 +164,61 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceMedicalHistory({ invoice, data }) {
+export default function InvoiceMedicalHistory({ invoice, data, isPrintAll }) {
   console.log('invoice ->', invoice, data);
-  // const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
-  // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-
-  return (
-    <Document>
-      <Page style={styles.page}>
-        <View style={[styles.gridContainer, { marginTop: 10 }]}>
-          <View>
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Past medical history / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
-              <Text style={styles.titleArabic1}>{data?.past_medical_history}</Text>
+  const PrintView = (
+    <>
+      <View style={{ marginTop: 10 }}>{/* <Text style={styles.titleEng}>SOAP NOTE</Text> */}</View>
+      <View style={[styles.gridContainer]}>
+        <View>
+          <View style={[styles.mtb3]}>
+            <Text style={styles.titleEng1}>
+              Past medical history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', width: '100%', padding: 10, marginBottom: 10 }}>
+              <Text style={[styles.titleArabic1]}>{data?.past_medical_history}</Text>
             </View>
-
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Past surgical history / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
+          </View>
+          <View style={styles.mtb3}>
+            <Text style={styles.titleEng1}>
+              Past surgical history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', width: '100%', padding: 10, marginBottom: 10 }}>
               <Text style={styles.titleArabic1}>{data?.past_surgical_history}</Text>
             </View>
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Past birth history / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
+          </View>
+          <View style={styles.mtb3}>
+            <Text style={styles.titleEng1}>
+              Past birth history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', width: '100%', padding: 10, marginBottom: 10 }}>
               <Text style={styles.titleArabic1}>{data?.birth_history}</Text>
             </View>
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Past vaccination history / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
+          </View>
+          <View style={styles.mtb3}>
+            <Text style={styles.titleEng1}>
+              Past vaccination history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', width: '100%', padding: 10, marginBottom: 10 }}>
               <Text style={styles.titleArabic1}>{data?.vaccination_history}</Text>
             </View>
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Past dental history / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
+          </View>
+          <View style={styles.mtb3}>
+            <Text style={styles.titleEng1}>
+              Past dental history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', width: '100%', padding: 10, marginBottom: 10 }}>
               <Text style={styles.titleArabic1}>{data?.past_dental_history}</Text>
             </View>
           </View>
         </View>
-      </Page>
-    </Document>
+      </View>
+    </>
+  );
+  return isPrintAll ? (
+    PrintView
+  ) : (
+    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Medical History'} child={PrintView} />
   );
 }
 

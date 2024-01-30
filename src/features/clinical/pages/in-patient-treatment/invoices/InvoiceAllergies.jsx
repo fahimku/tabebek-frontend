@@ -3,6 +3,7 @@ import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
+import InvoiceCommonHeader from './InvoiceCommonHeader';
 // utils
 
 const styles = StyleSheet.create({
@@ -163,57 +164,58 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceAllergies({ invoice, tableData }) {
+export default function InvoiceAllergies({ invoice, tableData, isPrintAll }) {
   console.log('invoice ->', invoice, tableData);
-  // const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
-  // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-
-  return (
-    <Document>
-      <Page style={styles.page}>
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <View style={styles.tableRow}>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>SN</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Allergy Type</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Allergy</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Reaction</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
+  const PrintView = (
+    <>
+      <Text style={[styles.titleEng]}>Allergies:</Text>
+      <View style={styles.table}>
+        <View style={styles.tableHeader}>
+          <View style={styles.tableRow}>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>SN</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Allergy Type</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Allergy</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Reaction</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
             </View>
           </View>
-          <View style={styles.tableBody}>
-            {tableData.length > 0 &&
-              tableData?.map((item, i) => (
-                <View style={styles.tableRow}>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{i + 1}</Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.allergy_type || '-'}</Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.allergen || '-'}</Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.reaction || '-'}</Text>
-                  </View>
-                </View>
-              ))}
-          </View>
         </View>
-      </Page>
-    </Document>
+        <View style={styles.tableBody}>
+          {tableData.length > 0 &&
+            tableData?.map((item, i) => (
+              <View style={styles.tableRow}>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{i + 1}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item?.allergy_type || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item?.allergen || '-'}</Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>{item?.reaction || '-'}</Text>
+                </View>
+              </View>
+            ))}
+        </View>
+      </View>
+    </>
+  );
+  return isPrintAll ? (
+    PrintView
+  ) : (
+    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Allergies'} child={PrintView} />
   );
 }
 

@@ -14,7 +14,7 @@ import { handleBodySiteList } from 'src/features/clinical/config/ClinicalSlice';
 
 const BodySite = ({ loading, setIsDraft }) => {
   const dispatch = useDispatch();
-  const { body_sites } = useSelector((state) => state.ClinicalSlice);
+  const { body_sites, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { control, handleSubmit, watch } = useForm({
     defaultValues: {
       body_site: '',
@@ -59,6 +59,8 @@ const BodySite = ({ loading, setIsDraft }) => {
     </MuiTable>
   );
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <PatientHistoryBox>
       <Box className="head">{t('Body Site')}</Box>
@@ -70,6 +72,7 @@ const BodySite = ({ loading, setIsDraft }) => {
             ) : (
               <MuiAutoComplete
                 name="body_site"
+                disabled={disabledStatus}
                 label={t('body site')}
                 disableClearable={true}
                 required={true}
@@ -87,6 +90,7 @@ const BodySite = ({ loading, setIsDraft }) => {
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiTextField
+                disabled={disabledStatus}
                 name="laterality"
                 label={t('laterailty')}
                 required={true}
@@ -102,6 +106,7 @@ const BodySite = ({ loading, setIsDraft }) => {
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiTextField
+                disabled={disabledStatus}
                 name="onset"
                 label={t('on set')}
                 required={true}
@@ -118,6 +123,7 @@ const BodySite = ({ loading, setIsDraft }) => {
             ) : (
               <MuiSelect
                 name="onset_type"
+                disabled={disabledStatus}
                 label={t('type')}
                 required={true}
                 control={control}
@@ -138,6 +144,7 @@ const BodySite = ({ loading, setIsDraft }) => {
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiSelect
+                disabled={disabledStatus}
                 name="pain_score"
                 label={t('pain score')}
                 required={true}
@@ -158,7 +165,7 @@ const BodySite = ({ loading, setIsDraft }) => {
             {loading ? (
               <Skeleton variant="text" width="5rem" sx={{ fontSize: '2.5rem' }} />
             ) : (
-              <MuiSubmitBtn text={t('add')} width="5rem" />
+              <MuiSubmitBtn disabled={disabledStatus} text={t('add')} width="5rem" />
             )}
           </Grid>
           <Grid item xs={12}>

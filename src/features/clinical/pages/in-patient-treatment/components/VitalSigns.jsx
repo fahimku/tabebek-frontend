@@ -17,23 +17,24 @@ const VitalSign = ({ setIsDraft }) => {
   const dataFetchRef = useRef(false);
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { vital_sign, vitalSignsList } = useSelector((state) => state.ClinicalSlice);
+  const { vital_sign, vitalSignsList, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    // if (vitalSignsList?.length === 0) {
-    if (dataFetchRef.current) return;
-    dataFetchRef.current = true;
-    dispatch(handleClinicalReset());
-    dispatch(SingleAptClinicVitalSigns(aptId))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setLoading(true);
-        }
-      });
-    // }
+    if (vitalSignsList?.length === 0) {
+      if (dataFetchRef.current) return;
+      setLoading(true);
+      dataFetchRef.current = true;
+      dispatch(handleClinicalReset());
+      dispatch(SingleAptClinicVitalSigns(aptId))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setLoading(false);
+          }
+        });
+    }
   }, []);
 
   const calculateBmi = (height, weight) => {
@@ -73,12 +74,17 @@ const VitalSign = ({ setIsDraft }) => {
     );
   };
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <>
       {loading ? (
+        <VitalSkeleton />
+      ) : (
         <Grid container spacing={2} marginBottom={0} marginTop={0}>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="bp_systollc"
               label={t('systolic B.P.')}
               inputValue={vital_sign?.bp_systollc}
@@ -89,6 +95,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="bp_diastolic"
               label={t('Diastolic B.P')}
               inputValue={vital_sign?.bp_diastolic}
@@ -99,6 +106,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="temperature"
               label={t('temperature')}
               type="number"
@@ -120,6 +128,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="height"
               label={t('height')}
               type="number"
@@ -134,6 +143,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="weight"
               label={t('weight')}
               type="number"
@@ -147,10 +157,17 @@ const VitalSign = ({ setIsDraft }) => {
             </MuiTextField>
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
-            <MuiTextField name="bmi" label={t('bmi')} readOnly={true} inputValue={vital_sign?.bmi} />
+            <MuiTextField
+              disabled={disabledStatus}
+              name="bmi"
+              label={t('bmi')}
+              readOnly={true}
+              inputValue={vital_sign?.bmi}
+            />
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="bmi_status"
               label={t('bmi(status)')}
               readOnly={true}
@@ -159,6 +176,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="respiratory_rate"
               label={t('Respiratory Rate')}
               type="number"
@@ -168,6 +186,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="heart_rate"
               label={t('Heart Rate(BPM)')}
               type="number"
@@ -179,11 +198,13 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               name="urine_output"
               label={t('Urine Output')}
+              disabled={disabledStatus}
               changehandler={(newValue) => handleChange(newValue, 'urine_output')}
             />
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="blood_sugar"
               label={t('Blood Sugar(R)')}
               changehandler={(newValue) => handleChange(newValue, 'blood_sugar')}
@@ -193,11 +214,13 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               name="spo_two"
               label={t('SPO2')}
+              disabled={disabledStatus}
               changehandler={(newValue) => handleChange(newValue, 'spo_two')}
             />
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiSelect
+              disabled={disabledStatus}
               name="avpu"
               label={t('AVPU')}
               inputValue={vital_sign?.avpu}
@@ -210,6 +233,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiSelect
+              disabled={disabledStatus}
               name="trauma"
               label={t('Trauma')}
               inputValue={vital_sign?.trauma}
@@ -222,6 +246,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiSelect
+              disabled={disabledStatus}
               name="mobility"
               label={t('Mobility')}
               inputValue={vital_sign?.mobility}
@@ -234,6 +259,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiSelect
+              disabled={disabledStatus}
               name="oxygen_supplementation"
               label={t('Oxygen Supplementation')}
               inputValue={vital_sign?.oxygen_supplementation}
@@ -246,6 +272,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiSelect
+              disabled={disabledStatus}
               name="vital_taken"
               label={t('Vital Taken')}
               inputValue={vital_sign?.vital_taken}
@@ -258,6 +285,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="waist"
               label={t('Waist(cm)')}
               type="number"
@@ -267,6 +295,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="pulse"
               label={t('pulse')}
               type="number"
@@ -279,6 +308,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="sugar_level"
               label={t('sugar level')}
               type="number"
@@ -290,6 +320,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="head_circumference"
               label={t('head circumference')}
               type="number"
@@ -301,6 +332,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="o_two_saturation"
               label={t('O2 saturation')}
               type="number"
@@ -312,6 +344,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="respiration"
               label={t('respiration')}
               type="number"
@@ -323,6 +356,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="waist_size"
               label={t('waist size')}
               type="number"
@@ -334,6 +368,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiSelect
+              disabled={disabledStatus}
               name="blood_group"
               label={t('blood_group')}
               inputValue={vital_sign?.blood_group}
@@ -346,6 +381,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiTextField
+              disabled={disabledStatus}
               name="emi_status"
               label={t('emi status')}
               type="number"
@@ -357,6 +393,7 @@ const VitalSign = ({ setIsDraft }) => {
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
+              disabled={disabledStatus}
               rows={3}
               multiline={true}
               name="comment"
@@ -407,8 +444,6 @@ const VitalSign = ({ setIsDraft }) => {
             )}
           </Grid>
         </Grid>
-      ) : (
-        <VitalSkeleton />
       )}
     </>
   );

@@ -1,5 +1,5 @@
 import PropTypes from 'prop-types';
-import { View, Text, Font, Image, StyleSheet } from '@react-pdf/renderer';
+import { View, Text, Font, Image, StyleSheet, Document, Page } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 
 const moment = require('moment');
@@ -188,79 +188,81 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceCommonHeader({ invoice, titleEng, titleArab }) {
+export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, child }) {
   return (
-    <View style={styles.tableBorder}>
-      <View style={[styles.gridContainer, styles.mb40]}>
-        <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-          <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{titleEng || '-'}</Text>
-          <Text style={styles.headArabic}>{titleArab || ''} فاتورة ضريبيةالمبسطة</Text>
-        </View>
-        <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
-      </View>
-      <View style={[styles.gridContainer, { marginTop: -45 }]}>
-        <View style={styles.col3}>
-          <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Name / <Text style={styles.titleArabic1}>اسم </Text>
-            </Text>
-            <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.first_name || ''} ${
-              invoice?.name || ''
-            }`}</Text>
+    <Document>
+      <Page style={styles.page}>
+        <View style={styles.tableBorder}>
+          <View style={[styles.gridContainer, styles.mb40]}>
+            <View style={{ alignItems: 'right', flexDirection: 'column' }}>
+              <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{titleEng || '-'}</Text>
+              <Text style={styles.headArabic}>{titleArab || ''} فاتورة ضريبيةالمبسطة</Text>
+            </View>
+            <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
           </View>
+          <View style={[styles.gridContainer, { marginTop: -45 }]}>
+            <View style={styles.col3}>
+              <Text style={[styles.titleEng, { marginTop: -5 }]}>Patient Details:</Text>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Name / <Text style={styles.titleArabic1}>اسم </Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.first_name || ''} ${
+                  invoice?.name || ''
+                }`}</Text>
+              </View>
 
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              MRN / <Text style={styles.titleArabic1}>رقم الملف </Text>
-            </Text>
-            <Text style={styles.titleArabic1}>{`${invoice?.patient_mrn || '-'}`}</Text>
-          </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  MRN / <Text style={styles.titleArabic1}>رقم الملف </Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.patient_mrn || '-'}`}</Text>
+              </View>
 
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
-            </Text>
-            <Text style={styles.titleArabic1}>{`${invoice?.country_name || '-'}`}</Text>
-          </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.country_name || '-'}`}</Text>
+              </View>
 
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Identification No / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
-            </Text>
-            <Text style={styles.titleArabic1}>{`${invoice?.iqama_id_no || '-'}`}</Text>
-          </View>
-        </View>
-        <View style={[styles.col3, { marginTop: 20 }]}>
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
-            </Text>
-            <Text style={styles.titleArabic1}>{`${invoice?.staff_information?.name || '-'}`}</Text>
-          </View>
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Invoice Date / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
-            </Text>
-            <Text style={styles.titleArabic1}>{invoice?.appointment_date || '-'}</Text>
-          </View>
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Speciality / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
-            </Text>
-            <Text style={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Text>
-          </View>
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Visit No / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
-            </Text>
-            <Text style={styles.titleArabic1}>{`${invoice?.visit_id || '-'}`}</Text>
-          </View>
-        </View>
-        <View style={[{ marginTop: 20 }]}>
-          {/* <Text style={styles.titleEng}>{invoice?.business_unit_information?.name}</Text> */}
-          <Text style={styles.titleEng1}>{`${invoice?.business_unit_information?.name}` || '-'}</Text>
-          {/* <Text style={styles.titleEng1}>Vat Registration No.</Text>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Identification No / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.iqama_id_no || '-'}`}</Text>
+              </View>
+            </View>
+            <View style={[styles.col3, { marginTop: 20 }]}>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.staff_information?.name || '-'}`}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Invoice Date / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{invoice?.appointment_date || '-'}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Speciality / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Text>
+              </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Visit No / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${invoice?.visit_id || '-'}`}</Text>
+              </View>
+            </View>
+            <View style={[{ marginTop: 20 }]}>
+              {/* <Text style={styles.titleEng}>{invoice?.business_unit_information?.name}</Text> */}
+              <Text style={styles.titleEng1}>{`${invoice?.business_unit_information?.name}` || '-'}</Text>
+              {/* <Text style={styles.titleEng1}>Vat Registration No.</Text>
       <Text style={styles.titleArabic1}>رقم تسجيل ضريبة القيمة المضافة</Text>
       <Text style={styles.titleArabic1}>{`${invoice?.tax_number}` || '-'}</Text>
       <View style={[{ marginTop: 20 }]}>
@@ -268,9 +270,29 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab }) {
           Total due. / <Text style={styles.titleArabic1}>رقم اﻻﺟﻤﺎﻟﻲ اﻟﻤﺴﺘﺤﻖ </Text>
         </Text>
       </View> */}
+            </View>
+          </View>
         </View>
-      </View>
-    </View>
+        <>{child}</>
+        <View style={[styles.tableRow1, styles.noBorder, styles.mtb3]}>
+          <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+            <Text>
+              <Image source={invoice?.myo_stamp} style={{ height: 70, width: 80 }} alt="stamp" />
+            </Text>
+            <Text>
+              <Image
+                source={invoice?.staff_basic_information?.signature}
+                style={{ height: 70, width: 80 }}
+                alt="stamp"
+              />
+            </Text>
+            <Text>
+              <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
+            </Text>
+          </View>
+        </View>
+      </Page>
+    </Document>
   );
 }
 

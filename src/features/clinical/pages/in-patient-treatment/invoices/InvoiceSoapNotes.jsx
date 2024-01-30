@@ -164,81 +164,57 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceSoapNotes({ invoice, data }) {
+export default function InvoiceSoapNotes({ invoice, data, isPrintAll }) {
   console.log('invoice ->', invoice, data);
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-
-  return (
-    <Document>
-      <Page style={styles.page}>
-        <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Soap Note'} />
-        <View style={{ marginTop: 10 }}>
-          <Text
-            style={{
-              color: '#354058',
-              fontSize: 15,
-              fontWeight: 700,
-            }}
-          >
-            SOAP NOTE
-          </Text>
-        </View>
-        <View style={[styles.gridContainer]}>
-          <View>
-            <View style={[styles.mtb3]}>
-              <Text style={styles.titleEng1}>
-                Subjective / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
-              <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
-                <Text style={[styles.titleArabic1]}>{data?.subjective_soap}</Text>
-              </View>
+  const PrintView = (
+    <>
+      <View style={{ marginTop: 10 }}>
+        <Text style={styles.titleEng}>SOAP NOTE</Text>
+      </View>
+      <View style={[styles.gridContainer]}>
+        <View>
+          <View style={[styles.mtb3]}>
+            <Text style={styles.titleEng1}>
+              Subjective / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
+              <Text style={[styles.titleArabic1]}>{data?.subjective_soap}</Text>
             </View>
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Objective / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
-              <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
-                <Text style={styles.titleArabic1}>{data?.objective_soap}</Text>
-              </View>
+          </View>
+          <View style={styles.mtb3}>
+            <Text style={styles.titleEng1}>
+              Objective / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
+              <Text style={styles.titleArabic1}>{data?.objective_soap}</Text>
             </View>
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Assessment / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
-              <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
-                <Text style={styles.titleArabic1}>{data?.assessment_soap}</Text>
-              </View>
+          </View>
+          <View style={styles.mtb3}>
+            <Text style={styles.titleEng1}>
+              Assessment / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
+              <Text style={styles.titleArabic1}>{data?.assessment_soap}</Text>
             </View>
-            <View style={styles.mtb3}>
-              <Text style={styles.titleEng1}>
-                Plan / <Text style={styles.titleArabic1}>تاريخ </Text>
-              </Text>
-              <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
-                <Text style={styles.titleArabic1}>{data?.plan_soap}</Text>
-              </View>
+          </View>
+          <View style={styles.mtb3}>
+            <Text style={styles.titleEng1}>
+              Plan / <Text style={styles.titleArabic1}>تاريخ </Text>
+            </Text>
+            <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
+              <Text style={styles.titleArabic1}>{data?.plan_soap}</Text>
             </View>
           </View>
         </View>
-        <View style={[styles.tableRow1, styles.noBorder, styles.mtb3]}>
-          <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
-            <Text>
-              <Image source={invoice?.myo_stamp} style={{ height: 70, width: 80 }} alt="stamp" />
-            </Text>
-            <Text>
-              <Image
-                source={invoice?.staff_basic_information?.signature}
-                style={{ height: 70, width: 80 }}
-                alt="stamp"
-              />
-            </Text>
-            <Text>
-              <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
-            </Text>
-          </View>
-        </View>
-      </Page>
-    </Document>
+      </View>
+    </>
+  );
+  return isPrintAll ? (
+    PrintView
+  ) : (
+    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Soap Note'} child={PrintView} />
   );
 }
 

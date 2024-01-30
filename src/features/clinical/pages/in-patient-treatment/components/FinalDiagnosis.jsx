@@ -24,7 +24,8 @@ const FinalDiagnosis = ({ setIsDraft }) => {
   const dataFetchedRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { final_diagnosis } = useSelector((state) => state.ClinicalSlice);
+  const { final_diagnosis, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+
   const { control, handleSubmit, setValue } = useForm({
     defaultValues: {
       search: '',
@@ -98,9 +99,11 @@ const FinalDiagnosis = ({ setIsDraft }) => {
     }
   };
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <PatientHistoryBox>
-      <Box className="head">{t('Provisional Disagoisis')}</Box>
+      <Box className="head">{t('Provisional Disagos')}</Box>
       <Box className="body">
         <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleCode)}>
           <Grid item xs={12} md={4} xl={3}>
@@ -110,6 +113,7 @@ const FinalDiagnosis = ({ setIsDraft }) => {
               <MuiAutoComplete
                 label={t('Diagonisis Code')}
                 name="search"
+                disabled={disabledStatus}
                 open={open}
                 onOpen={() => {
                   setOpen(true);
@@ -133,6 +137,7 @@ const FinalDiagnosis = ({ setIsDraft }) => {
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiSelect
+                disabled={disabledStatus}
                 name="status"
                 label={t('status')}
                 isRequired={true}
@@ -153,7 +158,7 @@ const FinalDiagnosis = ({ setIsDraft }) => {
             {skeletonLoading ? (
               <Skeleton variant="text" width="5rem" sx={{ fontSize: '2.5rem' }} />
             ) : (
-              <MuiSubmitBtn text={t('add')} width="5rem" />
+              <MuiSubmitBtn disabled={disabledStatus} text={t('add')} width="5rem" />
             )}
           </Grid>
           <Grid item xs={12} xl={6}>
@@ -165,7 +170,7 @@ const FinalDiagnosis = ({ setIsDraft }) => {
                   {/* <IconButton>
                 <EditIcon />
               </IconButton> */}
-                  <IconButton>
+                  <IconButton disabled={disabledStatus}>
                     <DeleteIcon onClick={() => handleRemove(item)} />
                   </IconButton>
                 </Box>

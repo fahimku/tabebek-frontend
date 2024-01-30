@@ -3,7 +3,7 @@ import React, { useEffect } from 'react';
 import { useState } from 'react';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { useDispatch } from 'react-redux';
+import { useDispatch, useSelector } from 'react-redux';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import TreatmentNoteInvoicePDF from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 import MuiModal from 'src/components/ui/MuiModal';
@@ -13,10 +13,14 @@ import { handleTreatmentNote, handleTreatmentNoteList } from 'src/features/clini
 
 const PatientTNoteHistoryAction = ({ singleNote, setOpen }) => {
   const dispatch = useDispatch();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [menu, setMenu] = useState(null);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+
+  // console.log('singleNote', singleNote?.staff_id);
 
   useEffect(() => {
     if (isConfirm) {
@@ -44,6 +48,8 @@ const PatientTNoteHistoryAction = ({ singleNote, setOpen }) => {
     setOpen(false);
   };
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <>
       <Box
@@ -59,6 +65,8 @@ const PatientTNoteHistoryAction = ({ singleNote, setOpen }) => {
 
         {singleNote?.clinic_note_status !== 'Finalize' && (
           <IconButton
+            disabled={disabledStatus}
+            sx={{ display: userData?.id === singleNote?.staff_id ? 'block' : 'none' }}
             onClick={(event) => {
               setMenu(event.currentTarget);
             }}
