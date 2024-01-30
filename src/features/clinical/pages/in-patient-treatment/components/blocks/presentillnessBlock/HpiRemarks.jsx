@@ -8,17 +8,19 @@ import { handleHpiRemarks } from 'src/features/clinical/config/ClinicalSlice';
 
 const HpiRemarks = () => {
   const dispatch = useDispatch();
-  const { hpi_remarks } = useSelector((state) => state.ClinicalSlice);
+  const { hpi_remarks, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const handleChange = (newValue) => {
     dispatch(handleHpiRemarks(newValue));
   };
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   return (
     <PatientHistoryBox>
       <Box className="body">
         <MuiTextField
           name="search"
+          disabled={disabledStatus}
           label={t('HPI Notes')}
           rows="3"
           multiline={true}

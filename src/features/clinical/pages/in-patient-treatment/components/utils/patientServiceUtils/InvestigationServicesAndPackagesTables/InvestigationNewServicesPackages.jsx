@@ -175,6 +175,8 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
   const handleDeliveryQty = (qty, row) => {};
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   const tableColums = [
     {
       name: 'Code',
@@ -190,12 +192,11 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       name: 'Order Qty',
       sortable: false,
       cell: (row, index) => {
-        console.log('row -->', row);
         return row?.type !== 'Consultation' ? (
           <MuiTextField
             inputValue={Math.round(row?.quantity)}
             type="number"
-            disabled={row?.status === 'Approved' ? true : !row.isService || IsDisableQty(row)}
+            disabled={disabledStatus ? true : row?.status === 'Approved' ? true : !row.isService || IsDisableQty(row)}
             changehandler={(newValue) => handleQty(newValue, row, index)}
           />
         ) : (
@@ -227,7 +228,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
           <MuiTextField
             inputValue={row?.deliverd_quantities}
             type="number"
-            disabled={row?.status !== 'Approved'}
+            disabled={disabledStatus ? true : row?.status !== 'Approved'}
             changehandler={(newValue) => {
               if (Number(newValue) <= Number(row?.quantity - row?.delivery_note_quantity)) {
                 dispatch(updateDeliverdQuantities({ qty: newValue, row }));
@@ -259,7 +260,13 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
               labelId="dropdown-label"
               variant="contained"
               id="dropdown"
-              disabled={row?.status === 'Approved' && Number(row?.deliverd_quantities) !== 0 ? false : true}
+              disabled={
+                disabledStatus
+                  ? true
+                  : row?.status === 'Approved' && Number(row?.deliverd_quantities) !== 0
+                  ? false
+                  : true
+              }
               onClick={() => {
                 if (row?.status === 'Approved') {
                   dispatch(
@@ -293,7 +300,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       name: 'Action',
       cell: (row, index) => (
         <IconButton
-          disabled={row?.status === 'Approved'}
+          disabled={disabledStatus ? true : row?.status === 'Approved'}
           onClick={() => {
             setActionId(row.deleteRowID);
             setOpenDelete(true);

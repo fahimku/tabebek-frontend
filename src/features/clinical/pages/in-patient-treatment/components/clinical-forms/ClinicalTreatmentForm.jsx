@@ -279,10 +279,12 @@ const ClinicalTreatmentForm = ({
     }
   }, [singleNoteId]);
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <>
       <Grid container spacing={2}>
-        <Grid item xs={12} md={7} xl={8}>
+        <Grid display={disabledStatus ? 'none' : 'block'} item xs={12} md={7} xl={8}>
           <Grid container sx={treatmentFormStyle} spacing={1}>
             <Grid item xs={12}>
               <TitleWrapper>
@@ -306,6 +308,7 @@ const ClinicalTreatmentForm = ({
                 <Grid item xs={12} marginBottom={2}>
                   <MuiAutoComplete
                     innerRef={tempSearchRef}
+                    disabled={disabledStatus}
                     name="search_template"
                     label="Select Template"
                     placeholder="search..."
@@ -328,6 +331,7 @@ const ClinicalTreatmentForm = ({
                 {prevNote?.id && (
                   <Grid item xs={12}>
                     <MuiSubmitBtn
+                      disabled={disabledStatus}
                       text="Copy Previous Note"
                       width="11rem"
                       marginLeft="0px"
@@ -377,11 +381,13 @@ const ClinicalTreatmentForm = ({
             </Grid>
           </Grid>
         </Grid>
+
+        {/* right side */}
         <Grid
           item
           xs={12}
-          md={5}
-          xl={4}
+          md={disabledStatus ? 12 : 5}
+          xl={disabledStatus ? 12 : 4}
           sx={{
             height: '75vh',
             overflow: 'scroll',

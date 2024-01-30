@@ -1,6 +1,7 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
+import InvoiceCommonHeader from './InvoiceCommonHeader';
 
 const moment = require('moment');
 
@@ -196,178 +197,181 @@ export default function InvoiceCCHPI({
   present_illness,
   provisional_diagnosis,
   chief_complaints,
+  isPrintAll,
 }) {
-  console.log('invoice ->', body_sites, hpi_remarks, present_illness, provisional_diagnosis, chief_complaints);
-
-  return (
-    <Document>
-      <Page style={styles.page}>
-        <View>
-          <Text style={styles.titleEng1}>
-            Present Complaint / <Text style={styles.titleArabic1}>تاريخ </Text>
-          </Text>
-          <View style={styles.ul}>
-            {chief_complaints &&
-              chief_complaints.length > 0 &&
-              chief_complaints.map((val) => (
-                <View style={styles.listItem}>
-                  <Text style={styles.bullet}>•</Text>
-                  <Text style={styles.text}>{val?.chief_complaint}</Text>
-                </View>
-              ))}
-          </View>
-        </View>
-        <View>
-          <Text style={styles.titleEng1}>
-            Provisional Diagonisis / <Text style={styles.titleArabic1}>تاريخ </Text>
-          </Text>
-          <View style={styles.ul}>
-            {provisional_diagnosis &&
-              provisional_diagnosis.length > 0 &&
-              provisional_diagnosis.map((val) => (
-                <View style={styles.listItem}>
-                  <Text style={styles.bullet}>•</Text>
-                  <Text style={styles.text}>{val?.icd_description}</Text>
-                </View>
-              ))}
-          </View>
-        </View>
-
-        <Text style={styles.titleMain}>
-          Body Site/ <Text style={styles.titleArabic1}>تاريخ </Text>
+  // console.log('invoice ->', body_sites, hpi_remarks, present_illness, provisional_diagnosis, chief_complaints);
+  const PrintView = (
+    <View style={{ paddingTop: 10 }}>
+      <View>
+        <Text style={styles.titleEng}>
+          Present Complaint / <Text style={styles.titleArabic1}>تاريخ </Text>
         </Text>
-
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <View style={styles.tableRow}>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Body Site</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Laterality</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Onset</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Onset Type</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Pain Score</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-            </View>
-          </View>
-        </View>
-        <View style={styles.tableBody}>
-          {body_sites.length > 0 &&
-            body_sites?.map((item) => (
-              <View style={styles.tableRow}>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item?.body_site || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item?.laterality || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item?.onset || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}> {item?.onset_type || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item?.pain_score || '-'}</Text>
-                </View>
+        <View style={styles.ul}>
+          {chief_complaints &&
+            chief_complaints.length > 0 &&
+            chief_complaints.map((val) => (
+              <View style={styles.listItem}>
+                <Text style={styles.bullet}>•</Text>
+                <Text style={styles.text}>{val?.chief_complaint}</Text>
               </View>
             ))}
         </View>
-
-        <View style={styles.mTB30}>
-          <Text style={styles.titleEng1}>
-            History Of Present Illness / <Text style={styles.titleArabic1}>تاريخ </Text>
-          </Text>
-          <Text style={styles.titleArabic1}>{hpi_remarks?.title || '-'}</Text>
-        </View>
-
-        <Text style={styles.titleMain}>
-          Present illness / <Text style={styles.titleArabic1}>تاريخ </Text>
+      </View>
+      <View>
+        <Text style={styles.titleEng}>
+          Provisional Diagonisis / <Text style={styles.titleArabic1}>تاريخ </Text>
         </Text>
-
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <View style={styles.tableRow}>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Location</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Duration</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Quality</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Date Of Onset</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Signs</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Severity</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Modifying Factors</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Notes</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-            </View>
-          </View>
-        </View>
-        <View style={styles.tableBody}>
-          {present_illness.length > 0 &&
-            present_illness?.map((item) => (
-              <View style={styles.tableRow}>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item.location || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item.duration || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item.quality || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{moment(item.date_of_onset).format('DD-MM-YYYY HH:mm') || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item.sign || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item.severity || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item.modifying_factors || '-'}</Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>{item.notes || '-'}</Text>
-                </View>
+        <View style={styles.ul}>
+          {provisional_diagnosis &&
+            provisional_diagnosis.length > 0 &&
+            provisional_diagnosis.map((val) => (
+              <View style={styles.listItem}>
+                <Text style={styles.bullet}>•</Text>
+                <Text style={styles.text}>{val?.icd_description}</Text>
               </View>
             ))}
         </View>
-      </Page>
-    </Document>
+      </View>
+
+      <Text style={styles.titleEng}>
+        Body Site/ <Text style={styles.titleArabic1}>تاريخ </Text>
+      </Text>
+
+      <View style={styles.table}>
+        <View style={styles.tableHeader}>
+          <View style={styles.tableRow}>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Body Site</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Laterality</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Onset</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Onset Type</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Pain Score</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+      <View style={styles.tableBody}>
+        {body_sites.length > 0 &&
+          body_sites?.map((item) => (
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item?.body_site || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item?.laterality || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item?.onset || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}> {item?.onset_type || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item?.pain_score || '-'}</Text>
+              </View>
+            </View>
+          ))}
+      </View>
+
+      <View style={styles.mTB30}>
+        <Text style={styles.titleEng}>
+          History Of Present Illness / <Text style={styles.titleArabic1}>تاريخ </Text>
+        </Text>
+        <Text style={styles.titleArabic1}>{hpi_remarks?.title || '-'}</Text>
+      </View>
+
+      <Text style={styles.titleEng}>
+        Present illness / <Text style={styles.titleArabic1}>تاريخ </Text>
+      </Text>
+
+      <View style={styles.table}>
+        <View style={styles.tableHeader}>
+          <View style={styles.tableRow}>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Location</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Duration</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Quality</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Date Of Onset</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Signs</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Severity</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Modifying Factors</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+            <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <Text style={styles.subtitle2}>Notes</Text>
+              <Text style={styles.titleArabic1}> وصف </Text>
+            </View>
+          </View>
+        </View>
+      </View>
+      <View style={styles.tableBody}>
+        {present_illness.length > 0 &&
+          present_illness?.map((item) => (
+            <View style={styles.tableRow}>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item.location || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item.duration || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item.quality || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{moment(item.date_of_onset).format('DD-MM-YYYY HH:mm') || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item.sign || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item.severity || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item.modifying_factors || '-'}</Text>
+              </View>
+              <View style={[styles.tableCell_5, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>{item.notes || '-'}</Text>
+              </View>
+            </View>
+          ))}
+      </View>
+    </View>
+  );
+  return isPrintAll ? (
+    PrintView
+  ) : (
+    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'CCHPI'} child={PrintView} />
   );
 }
 

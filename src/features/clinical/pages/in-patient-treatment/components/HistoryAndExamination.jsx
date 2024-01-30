@@ -13,7 +13,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { medicalHistory } = useSelector((state) => state.ClinicalSlice);
+  const { medicalHistory, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
 
@@ -41,10 +41,12 @@ const HistoryAndExamination = ({ setIsDraft }) => {
     );
   };
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} md={6}>
         <MuiTextField
+          disabled={disabledStatus}
           name="past_medical_history"
           label={t('Past Medical History')}
           multiline={true}
@@ -57,6 +59,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
+          disabled={disabledStatus}
           name="past_surgical_history"
           label={t('Past Surgical History')}
           multiline={true}
@@ -69,6 +72,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
+          disabled={disabledStatus}
           name="birth_history"
           label={t('Past Birth History')}
           multiline={true}
@@ -84,6 +88,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
           name="vaccination_history"
           label={t('Past Vaccination History')}
           multiline={true}
+          disabled={disabledStatus}
           rows={3}
           inputValue={medicalHistory?.vaccination_history}
           changehandler={(newValue) => {
@@ -96,6 +101,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
           name="past_dental_history"
           label={t('Past dental History')}
           multiline={true}
+          disabled={disabledStatus}
           rows={3}
           inputValue={medicalHistory?.past_dental_history}
           changehandler={(newValue) => {

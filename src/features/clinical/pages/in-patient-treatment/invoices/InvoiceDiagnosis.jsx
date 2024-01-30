@@ -3,6 +3,7 @@ import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
+import InvoiceCommonHeader from './InvoiceCommonHeader';
 // utils
 
 const styles = StyleSheet.create({
@@ -163,34 +164,37 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceDiagnosis({ invoice, tableData }) {
+export default function InvoiceDiagnosis({ invoice, tableData, isPrintAll }) {
   console.log('invoice ->', invoice, tableData);
-  // const buInfo = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
-  // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
 
-  return (
-    <Document>
-      <Page style={styles.page}>
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <View style={styles.tableRow}>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Diagnosis Code</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Diagnosis Description</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
-              </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Diagnosis Status</Text>
-                <Text style={styles.titleArabic1}> وصف </Text>
+  const PrintView = (
+    <>
+      <View style={{ marginTop: 10 }}>
+        <Text style={styles.titleEng}>
+          Provisional Disagoisis / <Text style={styles.titleArabic1}>تاريخ </Text>
+        </Text>
+      </View>
+      <View style={{ paddingTop: 10 }}>
+        {tableData.length > 0 && (
+          <View style={styles.table}>
+            <View style={styles.tableHeader}>
+              <View style={styles.tableRow}>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Diagnosis Code</Text>
+                  <Text style={styles.titleArabic1}> وصف </Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Diagnosis Description</Text>
+                  <Text style={styles.titleArabic1}> وصف </Text>
+                </View>
+                <View style={[styles.tableCell_5, styles.tableBorder]}>
+                  <Text style={styles.subtitle2}>Diagnosis Status</Text>
+                  <Text style={styles.titleArabic1}> وصف </Text>
+                </View>
               </View>
             </View>
-          </View>
-          <View style={styles.tableBody}>
-            {tableData.length > 0 &&
-              tableData?.map((item) => (
+            <View style={styles.tableBody}>
+              {tableData?.map((item) => (
                 <View style={styles.tableRow}>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
                     <Text style={styles.subtitle2}>{item?.icd_code}</Text>
@@ -203,10 +207,17 @@ export default function InvoiceDiagnosis({ invoice, tableData }) {
                   </View>
                 </View>
               ))}
+            </View>
           </View>
-        </View>
-      </Page>
-    </Document>
+        )}
+      </View>
+    </>
+  );
+
+  return isPrintAll ? (
+    PrintView
+  ) : (
+    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Provisional Disagoisis'} child={PrintView} />
   );
 }
 

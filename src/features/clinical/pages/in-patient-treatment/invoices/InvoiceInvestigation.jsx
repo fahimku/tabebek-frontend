@@ -5,6 +5,7 @@ import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
+import InvoiceCommonHeader from './InvoiceCommonHeader';
 // utils
 
 const styles = StyleSheet.create({
@@ -165,7 +166,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceInvestigation({ invoice, tableData, SingleAptClinicObj }) {
+export default function InvoiceInvestigation({ invoice, tableData, SingleAptClinicObj, isPrintAll }) {
   console.log('invoice ->', invoice, tableData);
   const [displayData, setDisplayData] = useState([]);
 
@@ -223,10 +224,15 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
       return newNetAmt;
     }
   };
-  
-  return (
-    <Document>
-      <Page style={styles.page}>
+
+  const PrintView = (
+    <>
+      <View style={{ marginTop: 10 }}>
+        <Text style={styles.titleEng}>
+          Investigations / <Text style={styles.titleArabic1}>تاريخ </Text>
+        </Text>
+      </View>
+      <View style={{ paddingTop: 10 }}>
         <View style={styles.table}>
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
@@ -299,8 +305,14 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
               </View>
             ))}
         </View>
-      </Page>
-    </Document>
+      </View>
+    </>
+  );
+
+  return isPrintAll ? (
+    PrintView
+  ) : (
+    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Investigation'} child={PrintView} />
   );
 }
 

@@ -13,7 +13,7 @@ const SoapForms = ({ setIsDraft }) => {
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { soapNoteObj } = useSelector((state) => state.ClinicalSlice);
+  const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
 
@@ -40,11 +40,12 @@ const SoapForms = ({ setIsDraft }) => {
       })
     );
   };
-
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   const mainContent = (
     <Grid container spacing={2} marginTop={2}>
       <Grid item xs={12} md={6}>
         <MuiTextField
+          disabled={disabledStatus}
           name="subjective_soap"
           label={t('Subjective')}
           multiline={true}
@@ -57,6 +58,7 @@ const SoapForms = ({ setIsDraft }) => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
+          disabled={disabledStatus}
           name="objective_soap"
           label={t('Objective')}
           multiline={true}
@@ -72,6 +74,7 @@ const SoapForms = ({ setIsDraft }) => {
           name="assessment_soap"
           label={t('Assessment')}
           multiline={true}
+          disabled={disabledStatus}
           rows={3}
           inputValue={soapNoteObj?.assessment_soap}
           changehandler={(newValue) => {
@@ -85,6 +88,7 @@ const SoapForms = ({ setIsDraft }) => {
           label={t('Plan')}
           multiline={true}
           rows={3}
+          disabled={disabledStatus}
           inputValue={soapNoteObj?.plan_soap}
           changehandler={(newValue) => {
             handleChange(newValue, 'plan_soap');

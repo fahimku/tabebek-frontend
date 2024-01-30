@@ -16,7 +16,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { allergies } = useSelector((state) => state.ClinicalSlice);
+  const { allergies, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { control, handleSubmit } = useForm({
     defaultValues: {
       allergy_type: '',
@@ -49,6 +49,8 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
     );
   };
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <>
       <Collapse in={open} timeout="auto" unmountOnExit>
@@ -63,6 +65,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
         >
           <Grid item xs={12} md={3} xl={2}>
             <MuiSelect
+              disabled={disabledStatus}
               name="allergy_type"
               label={t('allergy type')}
               required={true}
@@ -80,6 +83,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
             <MuiSelect
               name="allergen"
               label={t('allergen')}
+              disabled={disabledStatus}
               required={true}
               control={control}
               rules={{
@@ -93,6 +97,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
             <MuiSelect
+              disabled={disabledStatus}
               name="reaction"
               label={t('reaction')}
               required={true}
@@ -107,7 +112,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
             </MuiSelect>
           </Grid>
           <Grid item xs={6} sm={4} md={3} xl={2}>
-            <MuiSubmitBtn text="Add" />
+            <MuiSubmitBtn text="Add" disabled={disabledStatus} />
           </Grid>
           <Grid item xs={12}>
             {allergies?.length !== 0 ? (

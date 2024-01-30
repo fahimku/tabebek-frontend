@@ -83,7 +83,7 @@ const PatientTNoteHistoryTable = ({
       allowOverflow: true,
     },
   ];
-
+  console.log('tableData->', tableData);
   return (
     <>
       <DataTable

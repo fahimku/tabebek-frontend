@@ -11,7 +11,7 @@ import { PatientHistoryBox } from 'src/features/clinical/styles';
 
 const AddCComplain = ({ loading, setIsDraft }) => {
   const dispatch = useDispatch();
-  const { chief_complaints } = useSelector((state) => state.ClinicalSlice);
+  const { chief_complaints, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const [value, setValue] = useState('');
 
   const handleAdd = () => {
@@ -31,7 +31,7 @@ const AddCComplain = ({ loading, setIsDraft }) => {
   const handleRemove = (deleteItem) => {
     dispatch(handleCheifComplaints({ type: 'remove', title: deleteItem }));
   };
-
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   return (
     <PatientHistoryBox>
       <Box className="head">{t('Present Complaint')}</Box>
@@ -41,11 +41,12 @@ const AddCComplain = ({ loading, setIsDraft }) => {
         <Box className="body">
           <MuiTextField
             name="search"
+            disabled={disabledStatus}
             label={t('Cheif Complaint')}
             inputValue={value}
             changehandler={(newValue) => setValue(newValue)}
           >
-            <IconButton aria-label="icon" onClick={() => handleAdd()} edge="end">
+            <IconButton disabled={disabledStatus} aria-label="icon" onClick={() => handleAdd()} edge="end">
               <AddIcon />
             </IconButton>
           </MuiTextField>
@@ -56,7 +57,7 @@ const AddCComplain = ({ loading, setIsDraft }) => {
                 {/* <IconButton>
                 <EditIcon />
               </IconButton> */}
-                <IconButton>
+                <IconButton disabled={disabledStatus}>
                   <DeleteIcon onClick={() => handleRemove(item?.chief_complaint)} />
                 </IconButton>
               </Box>

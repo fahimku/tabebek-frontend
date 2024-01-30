@@ -85,6 +85,13 @@ export const GetClinicalPresentComplaint = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const getPrintClinicalNote = createAsyncThunk(
+  'clinical/GetPrintClinicalNote',
+  async (id) =>
+    await AsyncInstance.get(`print-clincal-note/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 export const GetClinicalFinalDiagosis = createAsyncThunk(
   'clinical/GetClinicalFinalDiagosis',
@@ -154,6 +161,21 @@ export const GetSingleServiceOrderAppointment = createAsyncThunk(
 );
 export const GetRecordSingleServiceOrderAppointment = createAsyncThunk(
   'clinical/GetRecordSingleServiceOrderAppointment',
+  async (body) => {
+    let result = await AsyncInstance.post(`service-orders-investigation`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+
+export const GetServiceOrderForPrintAppointment = createAsyncThunk(
+  'clinical/GetServiceOrderForPrintAppointment',
   async (body) => {
     let result = await AsyncInstance.post(`service-orders-investigation`, body)
       .then((response) => {
@@ -264,21 +286,18 @@ export const getSingleAppointmentTemplateNote = createAsyncThunk(
     return result;
   }
 );
-export const viewAppointmentTemplateNote = createAsyncThunk(
-  'clinical/viewAppointmentTemplateNote',
-  async (id) => {
-    let result = await apiInstance
-      .get(`view-appointment-template-note/${id}`)
-      .then((response) => {
-        return response;
-      })
-      .catch((error) => {
-        return error.response;
-      });
+export const viewAppointmentTemplateNote = createAsyncThunk('clinical/viewAppointmentTemplateNote', async (id) => {
+  let result = await apiInstance
+    .get(`view-appointment-template-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
-    return result;
-  }
-);
+  return result;
+});
 export const getRecordSingleAppointmentTemplateNote = createAsyncThunk(
   'clinical/getRecordSingleAppointmentTemplateNote',
   async (id) => {

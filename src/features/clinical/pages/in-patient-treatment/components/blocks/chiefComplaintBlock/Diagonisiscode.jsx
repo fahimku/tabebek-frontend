@@ -19,7 +19,7 @@ function sleep(delay = 0) {
 
 const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
   const dispatch = useDispatch();
-  const { provisional_diagnosis } = useSelector((state) => state.ClinicalSlice);
+  const { provisional_diagnosis, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { control, handleSubmit, setValue } = useForm({
     defaultValues: {
       search: '',
@@ -80,6 +80,8 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
     setValue('');
   };
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <PatientHistoryBox>
       <Box className="head">{t('Provisional Diagonisis')}</Box>
@@ -90,6 +92,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiAutoComplete
+                disabled={disabledStatus}
                 label={t('Diagonisis Code')}
                 name="search"
                 open={open}
@@ -115,6 +118,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiSelect
+                disabled={disabledStatus}
                 name="status"
                 label={t('status')}
                 required={true}
@@ -135,7 +139,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
             {skeletonLoading ? (
               <Skeleton variant="text" width="5rem" sx={{ fontSize: '2.5rem' }} />
             ) : (
-              <MuiSubmitBtn text={t('add')} width="5rem" />
+              <MuiSubmitBtn disabled={disabledStatus} text={t('add')} width="5rem" />
             )}
           </Grid>
           <Grid item xs={12} xl={6}>
@@ -147,7 +151,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
                   {/* <IconButton>
                 <EditIcon />
               </IconButton> */}
-                  <IconButton>
+                  <IconButton disabled={disabledStatus}>
                     <DeleteIcon onClick={() => handleRemove(item)} />
                   </IconButton>
                 </Box>
