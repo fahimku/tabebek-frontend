@@ -19,7 +19,7 @@ const HistoryOfPresentIllness = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>{t("History of present illness121")}</HeadTitle>
+        <HeadTitle>{t("History of present illness")}</HeadTitle>
       </TitleWrapper>
       <Grid container spacing={2} marginBottom={2}>
         <Grid item xs={12} md={3}>

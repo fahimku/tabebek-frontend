@@ -193,10 +193,10 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
     <Document>
       <Page style={styles.page}>
         <View style={styles.tableBorder}>
-          <View style={[styles.gridContainer, styles.mb40]}>
+          <View style={[styles.gridContainer, { marginBottom: 30 }]}>
             <View style={{ alignItems: 'right', flexDirection: 'column' }}>
               <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{titleEng || '-'}</Text>
-              <Text style={styles.headArabic}>{titleArab || ''} فاتورة ضريبيةالمبسطة</Text>
+              {/* <Text style={styles.headArabic}>{titleArab || ''} فاتورة ضريبيةالمبسطة</Text> */}
             </View>
             <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
           </View>
@@ -242,13 +242,13 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
               </View>
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
-                  Invoice Date / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
+                  Date / <Text style={styles.titleArabic1}>تاريخ</Text>
                 </Text>
                 <Text style={styles.titleArabic1}>{invoice?.appointment_date || '-'}</Text>
               </View>
               <View style={styles.mtb3}>
                 <Text style={styles.titleEng1}>
-                  Speciality / <Text style={styles.titleArabic1}>تاريخ الفاتورة</Text>
+                  Speciality / <Text style={styles.titleArabic1}>تخصص </Text>
                 </Text>
                 <Text style={styles.titleArabic1}>{invoice?.speciality_information?.speciality_name || '-'}</Text>
               </View>

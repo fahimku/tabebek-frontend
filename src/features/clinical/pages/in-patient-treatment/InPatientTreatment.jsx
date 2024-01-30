@@ -485,6 +485,8 @@ const InPatientTreatment = () => {
     },
   ];
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
   return (
     <>
       <Grid container spacing={1} marginTop={0}>
@@ -507,6 +509,7 @@ const InPatientTreatment = () => {
               <MuiSubmitBtn
                 text="Save as draft"
                 // disabled={!isDraft}
+                disabled={disabledStatus}
                 width="7.1rem"
                 height="2rem"
                 onClick={() => handleSave('Save')}
@@ -514,59 +517,43 @@ const InPatientTreatment = () => {
               <MuiSubmitBtn
                 text="Save as finalize"
                 // disabled={isDraft}
+                disabled={disabledStatus}
                 width="8rem"
                 height="2rem"
                 onClick={() => handleSave('Finalize')}
               />
-              {active === 'vital-signs' && (
-                <InvoiceToolbar handleOpen={() => {}}>
-                  <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} />
-                </InvoiceToolbar>
-              )}
-              {active === 'invest-proced' && (
-                <InvoiceToolbar handleOpen={() => {}}>
-                  <InvoiceInvestigation
-                    invoice={SingleAptClinicObj}
-                    tableData={selectedServicesAndPackages}
-                    SingleAptClinicObj={SingleAptClinicObj}
-                  />
-                </InvoiceToolbar>
-              )}
-
-              {active === 'allergies' && (
-                <InvoiceToolbar handleOpen={() => {}}>
-                  <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} />
-                </InvoiceToolbar>
-              )}
-              {active === 'diagnosis' && (
-                <InvoiceToolbar handleOpen={() => {}}>
-                  <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
-                </InvoiceToolbar>
-              )}
-              {active === 'history-and-examination' && (
-                <InvoiceToolbar handleOpen={() => {}}>
-                  <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} />
-                </InvoiceToolbar>
-              )}
-              {active === 'soap-notes' && (
-                <InvoiceToolbar handleOpen={() => {}}>
-                  <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} />
-                </InvoiceToolbar>
-              )}
-              {active === 'complaint' && (
-                <InvoiceToolbar handleOpen={() => {}}>
-                  <InvoiceCCHPI
-                    invoice={SingleAptClinicObj}
-                    {...{
-                      body_sites,
-                      hpi_remarks,
-                      present_illness,
-                      provisional_diagnosis,
-                      chief_complaints,
-                    }}
-                  />
-                </InvoiceToolbar>
-              )}
+              <InvoiceToolbar
+                handleOpen={() => {
+                  dispatch(getPrintClinicalNote(aptId))
+                    .unwrap()
+                    .then(({ data }) => {
+                      if (data.success) {
+                        setPrintData(data?.data);
+                        dispatch(
+                          GetRecordSingleServiceOrderAppointment({
+                            appointment_id: aptId,
+                            business_unit_id: userData?.default_login_business_unit_id,
+                            bill_type: SingleAptClinicObj?.patient_type,
+                            practitioner_id: SingleAptClinicObj?.staff_id,
+                            patient_id: SingleAptClinicObj?.id,
+                            gender: SingleAptClinicObj?.gender,
+                            type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
+                          })
+                        )
+                          .unwrap()
+                          .then(({ data }) => {
+                            if (data.success) {
+                              setServicesData(data?.data);
+                            }
+                          });
+                      }
+                    });
+                }}
+              >
+                {printData && (
+                  <InvoiceVisitSummary invoice={SingleAptClinicObj} printData={printData} servicesData={servicesData} />
+                )}
+              </InvoiceToolbar>
 
               {/* <InvoiceToolbar handleOpen={() => {}}></InvoiceToolbar> */}
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -579,42 +566,6 @@ const InPatientTreatment = () => {
                   }}
                 >
                   Visit summary
-                  <InvoiceToolbar
-                    handleOpen={() => {
-                      dispatch(getPrintClinicalNote(aptId))
-                        .unwrap()
-                        .then(({ data }) => {
-                          if (data.success) {
-                            setPrintData(data?.data);
-                            dispatch(
-                              GetRecordSingleServiceOrderAppointment({
-                                appointment_id: aptId,
-                                business_unit_id: userData?.default_login_business_unit_id,
-                                bill_type: SingleAptClinicObj?.patient_type,
-                                practitioner_id: SingleAptClinicObj?.staff_id,
-                                patient_id: SingleAptClinicObj?.id,
-                                gender: SingleAptClinicObj?.gender,
-                                type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
-                              })
-                            )
-                              .unwrap()
-                              .then(({ data }) => {
-                                if (data.success) {
-                                  setServicesData(data?.data);
-                                }
-                              });
-                          }
-                        });
-                    }}
-                  >
-                    {printData && (
-                      <InvoiceVisitSummary
-                        invoice={SingleAptClinicObj}
-                        printData={printData}
-                        servicesData={servicesData}
-                      />
-                    )}
-                  </InvoiceToolbar>
                 </MenuItem>
                 <MenuItem
                   onClick={() => {

@@ -1,11 +1,39 @@
 import { List, ListItem, ListItemText } from '@mui/material';
 import React from 'react';
 import { useSelector } from 'react-redux';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import { ListSideBarStyle, ListSimpleStyle } from 'src/features/tabebek-settings/styles';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import InvoiceMedicalHistory from './invoices/InvoiceMedicalHistory';
+import InvoiceSoapNotes from './invoices/InvoiceSoapNotes';
+import InvoiceAllergies from './invoices/InvoiceAllergies';
+import InvoiceDiagnosis from './invoices/InvoiceDiagnosis';
+import InvoiceCCHPI from './invoices/InvoiceCCHPI';
+import VitalSignsPrint from './invoices/InvoiceVitalSigns';
+import InvoiceInvestigation from './invoices/InvoiceInvestigation';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const {
+    vital_sign,
+    vitalSignsList,
+    allergies,
+    medicalHistory,
+    soapNoteObj,
+    chief_complaints,
+    body_sites,
+    hpi_remarks,
+    present_illness,
+    provisional_diagnosis,
+    final_diagnosis,
+    selectedServicesPackages,
+    SingleAptClinicObj,
+    singleTreatmentNoteObj,
+    treatmentNotesList,
+    singleNoteId,
+    selectedServicesAndPackages,
+    treatmentSelectedServicesAndPackages,
+  } = useSelector((state) => state.ClinicalSlice);
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -22,26 +50,79 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Vital Signs',
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
+      print:
+        active === 'vital-signs' ? (
+          <InvoiceToolbar handleOpen={() => {}}>
+            <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} />
+          </InvoiceToolbar>
+        ) : (
+          <></>
+        ),
     },
     {
       title: 'Allergies',
       to: 'allergies',
       role: clinical_allergies_module?.view,
+      print:
+        active === 'allergies' ? (
+          <InvoiceToolbar handleOpen={() => {}}>
+            <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} />
+          </InvoiceToolbar>
+        ) : (
+          <></>
+        ),
     },
     {
       title: 'Medical History',
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
+      print:
+        active === 'history-and-examination' ? (
+          <InvoiceToolbar handleOpen={() => {}}>
+            <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} />
+          </InvoiceToolbar>
+        ) : (
+          <></>
+        ),
     },
     {
       title: 'CCHPI',
       to: 'complaint',
       role: clinical_cchpi_module?.view,
+      print:
+        active === 'complaint' ? (
+          <InvoiceToolbar handleOpen={() => {}}>
+            <InvoiceCCHPI
+              invoice={SingleAptClinicObj}
+              {...{
+                body_sites,
+                hpi_remarks,
+                present_illness,
+                provisional_diagnosis,
+                chief_complaints,
+              }}
+            />
+          </InvoiceToolbar>
+        ) : (
+          <></>
+        ),
     },
     {
       title: 'Investigation',
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
+      print:
+        active === 'invest-proced' ? (
+          <InvoiceToolbar handleOpen={() => {}}>
+            <InvoiceInvestigation
+              invoice={SingleAptClinicObj}
+              tableData={selectedServicesAndPackages}
+              SingleAptClinicObj={SingleAptClinicObj}
+            />
+          </InvoiceToolbar>
+        ) : (
+          <></>
+        ),
     },
     // {
     //   title: 'Prescription Medicine',
@@ -52,23 +133,40 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Final Diagnosis',
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
+      print:
+        active === 'diagnosis' ? (
+          <InvoiceToolbar handleOpen={() => {}}>
+            <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+          </InvoiceToolbar>
+        ) : (
+          <></>
+        ),
     },
     {
       title: 'Treatment Forms',
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
+      print: <></>,
     },
     {
       title: 'Soap Notes',
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
+      print:
+        active === 'soap-notes' ? (
+          <InvoiceToolbar handleOpen={() => {}}>
+            <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} />
+          </InvoiceToolbar>
+        ) : (
+          <></>
+        ),
     },
   ];
 
   return (
     <>
       <List>
-        {patientTreatmentList?.map(({ title, to, role }, index) => (
+        {patientTreatmentList?.map(({ title, to, role, print }, index) => (
           <span key={index + to}>
             <PermissionsGate access={role}>
               <ListItem
@@ -86,6 +184,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                   <ListSimpleStyle selected={to === active} onClick={() => handleClick(to)}>
                     {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
                     <ListItemText primary={title} />
+                    {print}
                   </ListSimpleStyle>
                 )}
               </ListItem>

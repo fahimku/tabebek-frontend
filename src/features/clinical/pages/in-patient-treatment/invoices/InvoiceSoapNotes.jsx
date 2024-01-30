@@ -177,7 +177,7 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll }) {
         <View>
           <View style={[styles.mtb3]}>
             <Text style={styles.titleEng1}>
-              Subjective / <Text style={styles.titleArabic1}>تاريخ </Text>
+              Subjective / <Text style={styles.titleArabic1}>ملاحظة ذاتية</Text>
             </Text>
             <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
               <Text style={[styles.titleArabic1]}>{data?.subjective_soap}</Text>
@@ -185,7 +185,7 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll }) {
           </View>
           <View style={styles.mtb3}>
             <Text style={styles.titleEng1}>
-              Objective / <Text style={styles.titleArabic1}>تاريخ </Text>
+              Objective / <Text style={styles.titleArabic1}>ملاحظة موضوعية </Text>
             </Text>
             <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
               <Text style={styles.titleArabic1}>{data?.objective_soap}</Text>
@@ -193,7 +193,7 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll }) {
           </View>
           <View style={styles.mtb3}>
             <Text style={styles.titleEng1}>
-              Assessment / <Text style={styles.titleArabic1}>تاريخ </Text>
+              Assessment / <Text style={styles.titleArabic1}>ملاحظة التقييم </Text>
             </Text>
             <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
               <Text style={styles.titleArabic1}>{data?.assessment_soap}</Text>
@@ -201,7 +201,7 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll }) {
           </View>
           <View style={styles.mtb3}>
             <Text style={styles.titleEng1}>
-              Plan / <Text style={styles.titleArabic1}>تاريخ </Text>
+              Plan / <Text style={styles.titleArabic1}>ملاحظة الخطة </Text>
             </Text>
             <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
               <Text style={styles.titleArabic1}>{data?.plan_soap}</Text>
@@ -214,7 +214,12 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll }) {
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Soap Note'} child={PrintView} />
+    <InvoiceCommonHeader
+      invoice={invoice}
+      titleArab={'مذكرة ذاتية وموضوعية وتقييم وخطة'}
+      titleEng={'SOAP NOTE'}
+      child={PrintView}
+    />
   );
 }
 

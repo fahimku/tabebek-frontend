@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalFont } from 'src/fonts/fonts';
-import { getDateFormate } from 'src/constants/helper';
+import { getDateFormate, getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { fNumber } from 'src/utils/formatNumber';
 // utils
 
@@ -169,54 +169,6 @@ TreatmentNoteInvoicePDF.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-const tablePrintCell = (item) => {
-  return (
-    <>
-      <View
-        style={[
-          styles.tableRow,
-          {
-            backgroundColor: item?.flag === 'PKG' && '#f5f7fa',
-          },
-        ]}
-        key={item?.id}
-      >
-        <View style={[styles.tableCell_3, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>
-            {/* {item?.type === 'Service' || item?.service_type === 'Service' */}
-            {item?.flag === 'PKG' ? `PKG - ${item?.code}` : `SER - ${item?.code}` || '-'}
-          </Text>
-        </View>
-        <View style={[styles.tableCell_5, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{item?.english_description || '-'}</Text>
-        </View>
-        <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.quantity)}</Text>
-        </View>
-        <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
-        </View>
-        <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
-        </View>
-        <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
-        </View>
-        <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
-        </View>
-        <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
-        </View>
-        <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
-        </View>
-      </View>
-      {item?.services?.map((sItem) => tablePrintCell(sItem))}
-    </>
-  );
-};
-
 export default function TreatmentNoteInvoicePDF({ invoice }) {
   const newServices = invoice?.referral_appointment?.services.map((value) => {
     return { flag: 'SER', ...value };
@@ -225,6 +177,70 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
     return { flag: 'PKG', ...value };
   });
   const serAndPkgs = [...(newServices || []), ...(newPackages || [])];
+
+  const handleServiceNetAmt = (row, nQty, c_id) => {
+    var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+    var sGrossAmt = getGrossAmount(nQty, row?.price);
+    var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
+    var sNetBeforeVat = sGrossAmt - sDiscAmt;
+    var sVatAmt = (sNetBeforeVat / 100) * row?.tax_information?.precentage;
+    var sVatExmpt = taxCountryId ? sVatAmt : 0;
+    var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+    return sNetAmt;
+  };
+
+  const tablePrintCell = (item) => {
+    const showNetAmount = () => {
+      handleServiceNetAmt(item, item?.quantity * selectedItem?.quantity, invoice?.country_id);
+    };
+    return (
+      <>
+        <View
+          style={[
+            styles.tableRow,
+            {
+              backgroundColor: item?.flag === 'PKG' && '#f5f7fa',
+            },
+          ]}
+          key={item?.id}
+        >
+          <View style={[styles.tableCell_3, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>
+              {/* {item?.type === 'Service' || item?.service_type === 'Service' */}
+              {item?.flag === 'PKG' ? `PKG - ${item?.code}` : `SER - ${item?.code}` || '-'}
+            </Text>
+          </View>
+          <View style={[styles.tableCell_5, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{item?.english_description || '-'}</Text>
+          </View>
+          <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.quantity)}</Text>
+          </View>
+          <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
+          </View>
+          <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
+          </View>
+          <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
+          </View>
+          <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
+          </View>
+          <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+          </View>
+          <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>
+              {item?.flag === 'PKG' ? showNetAmount() : fNumber(item?.net_amount)}
+            </Text>
+          </View>
+        </View>
+        {item?.services?.map((sItem) => tablePrintCell(sItem))}
+      </>
+    );
+  };
   return (
     <Document>
       <Page style={styles.page}>

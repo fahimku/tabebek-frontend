@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import MuiTable from 'src/components/ui/MuiTable';
+import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { GetRecordSingleServiceOrderAppointment } from 'src/features/clinical/config/ClinicalApi';
 
 const InvestigationView = ({ apptId }) => {
@@ -17,6 +18,21 @@ const InvestigationView = ({ apptId }) => {
   const [loading, setLoading] = useState(true);
   const [displayData, setDisplayData] = useState([]);
 
+  const handleServiceNetAmt = (row, nQty, c_id) => {
+    // var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+    const taxCountryId =
+      row?.vat_exemption && row?.vat_exemption > 0
+        ? row?.vat_exemption
+        : row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+    console.log('taxCountryId', taxCountryId);
+    var sGrossAmt = getGrossAmount(nQty, row?.price);
+    var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
+    var sNetBeforeVat = sGrossAmt - sDiscAmt;
+    var sVatAmt = (sNetBeforeVat / 100) * row?.vat_exemption ? row?.vat_exemption : row?.tax_information?.precentage;
+    var sVatExmpt = taxCountryId ? sVatAmt : 0;
+    var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+    return sNetAmt;
+  };
   useEffect(() => {
     dispatch(
       GetRecordSingleServiceOrderAppointment({
