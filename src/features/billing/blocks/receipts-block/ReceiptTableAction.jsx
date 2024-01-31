@@ -22,7 +22,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
 
-  const handleOpenPreview = useCallback(() => {
+  const handleOpenPreview = () => {
     dispatch(PrintReceipt(row?.id))
       .unwrap()
       .then(({ data }) => {
@@ -30,7 +30,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
           setPrintAbleInvoice(data?.data);
         }
       });
-  }, []);
+  };
 
   const handleMenu = (event) => {
     setMenu(event.currentTarget);

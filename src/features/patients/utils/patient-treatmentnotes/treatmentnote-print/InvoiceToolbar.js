@@ -10,7 +10,7 @@ import PrintIcon from '@mui/icons-material/Print';
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceToolbar({ handleOpen, children,  }) {
+export default function InvoiceToolbar({ handleOpen, children }) {
   const [openPDF, setOpenPDF] = useState(false);
 
   const handleOpenPreview = (e) => {

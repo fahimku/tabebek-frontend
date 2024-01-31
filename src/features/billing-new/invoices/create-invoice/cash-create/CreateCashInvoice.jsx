@@ -463,6 +463,7 @@ export const calcWrapper = {
     justifyContent: 'center',
     alignItems: 'center',
     flexDirection: 'row',
+    marginBottom: '0 5px',
   },
   '.calcvalue': {
     width: '168px',

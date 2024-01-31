@@ -10,9 +10,11 @@ import { useDispatch } from 'react-redux';
 import { toast } from 'react-toastify';
 import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { useSelector } from 'react-redux';
+import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 
-const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOnly }) => {
+const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOnly, handleAdded }) => {
   const dispatch = useDispatch();
+  const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
 
   const [paymentModeList, setPaymentModeList] = useState([]);
@@ -50,63 +52,64 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
   };
   return (
     <>
-      <Grid item xs={12}>
-        <Box sx={calcWrapper}>
-          <Box className="calclbl">
-            <Box>Gross Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.gross_amount)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Discount Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.discount_amount)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Total Before VAT</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.before_vat)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Total VAT</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.vat)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Citizen VAT Exemption</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.citizen_vat_exemption)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Net Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.net_amount)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Advance Amount</Box>
-            <Box className="calcvalue">
-              <MuiTextField
-                name="advance_amount"
-                label=""
-                disabled={true}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Receipt Amount</Box>
-            <Box className="calcvalue">
-              <MuiTextField
-                name="receipt_amount"
-                label=""
-                type="number"
-                disabled={viewOnly}
-                changehandler={(newValue) => handleReceiptAmt(newValue)}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Box>
-          </Box>
-          <Box className="calclbl">
+      <Grid container spacing={2}>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField label="Gross Amount" disabled={true} inputValue={fNumber(totalObj?.gross_amount)} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField label="Discount Amount" disabled={true} inputValue={fNumber(totalObj?.discount_amount)} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField label="Total Before VAT" disabled={true} inputValue={fNumber(totalObj?.before_vat)} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(totalObj?.vat)} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField
+            label="Citizen VAT Exemption"
+            disabled={true}
+            inputValue={fNumber(totalObj?.citizen_vat_exemption)}
+          />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField
+            name="advance_amount"
+            label="Advance Amount"
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField
+            name="receipt_amount"
+            label="Receipt Amount"
+            type="number"
+            disabled={viewOnly}
+            changehandler={(newValue) => handleReceiptAmt(newValue)}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default AddCashInvoiceFooter;
+{
+  /* <Box className="calclbl">
             <Box>Payment Method</Box>
             <Box className="calcvalue">
               <MuiAutoComplete
@@ -146,11 +149,5 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
                 }}
               />
             </Box>
-          </Box>
-        </Box>
-      </Grid>
-    </>
-  );
-};
-
-export default AddCashInvoiceFooter;
+          </Box> */
+}

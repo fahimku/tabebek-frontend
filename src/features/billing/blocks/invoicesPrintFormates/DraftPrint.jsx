@@ -646,6 +646,45 @@ export default function DraftPrint({ invoice }) {
                 </View>
               </>
             </View>
+            {invoice?.payment_method?.map((modeItem) => {
+              return (
+                <>
+                  <View style={[styles.tableRow1, styles.noBorder]}>
+                    {dummyBox}
+                    <View style={styles.tableCell_5}>
+                      <Text style={[styles.lowerTitle]}>
+                        Payment Mode / <Text style={styles.titleArabic1}>طريقه الدفع أ ولا</Text>
+                      </Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignRight, styles.lowerTitle]}>
+                      <Text style={styles.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                    </View>
+                  </View>
+                  <View style={[styles.tableRow1, styles.noBorder]}>
+                    {dummyBox}
+                    <View style={styles.tableCell_5}>
+                      <Text style={[styles.lowerTitle]}>
+                        Amount / <Text style={styles.titleArabic1}>طريقه الدفع المبلغ</Text>
+                      </Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignRight, styles.lowerTitle]}>
+                      <Text style={styles.titleArabic1}>{modeItem?.amount || '-'}</Text>
+                    </View>
+                  </View>
+                  <View style={[styles.tableRow1, styles.noBorder]}>
+                    {dummyBox}
+                    <View style={styles.tableCell_5}>
+                      <Text style={[styles.lowerTitle]}>
+                        Reference ID / <Text style={styles.titleArabic1}> الرقم المرجعي</Text>
+                      </Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignRight, styles.lowerTitle]}>
+                      <Text style={styles.titleArabic1}>{modeItem?.payment_transaction_id || '-'}</Text>
+                    </View>
+                  </View>
+                </>
+              );
+            })}
           </View>
         </View>
 

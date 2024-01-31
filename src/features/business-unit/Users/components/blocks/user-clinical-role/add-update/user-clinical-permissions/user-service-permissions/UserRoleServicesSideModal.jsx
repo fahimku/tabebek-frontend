@@ -105,7 +105,8 @@ const UserRoleServicesSideModal = () => {
       name: 'Desc.',
       sortable: false,
       maxWidth: '50%',
-      selector: (row) => row[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
+      selector: (row) => row?.english_description || '',
+      // [i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
     },
     {
       name: 'Price',
@@ -281,14 +282,13 @@ const UserRoleServicesSideModal = () => {
 
   const contextActions = React.useMemo(() => {
     const handleAssignSelected = () => {
-      const results = selectedRoleServices?.filter((i) => !selectedRows?.some((j) => j?.id === i?.id));
-      console.log(results);
+      // const results = selectedRoleServices?.filter((i) => !selectedRows?.some((j) => j?.id === i?.id));
+      // console.log(results, selectedRoleServices);
 
-      selectedRoleServices?.map((i) => {
-        var isP = selectedRows?.find((j) => j?.code === i?.code);
-        console.log(isP);
+      selectedRows?.map((i) => {
+        var isP = selectedRoleServices?.find((j) => j?.code === i?.code);
 
-        if (isP) {
+        if (!isP) {
           dispatch(
             handleSelectedRoleServices({
               check: 'add',
@@ -318,7 +318,7 @@ const UserRoleServicesSideModal = () => {
         <MuiSubmitBtn text="Assign Selected" type="button" onClick={() => handleAssignSelected()} />
       </>
     );
-  }, [classificationServicesList, selectedRows]);
+  }, [classificationServicesList, selectedRows, selectedRoleServices]);
 
   const isSelectedRows = useCallback((row) => row?.status, [classificationServicesList, selectedRows]);
 

@@ -510,17 +510,57 @@ export default function CashPrint({ invoice }) {
                 </View>
               </View>
             ) : (
-              <View style={[styles.tableRow1, styles.noBorder]}>
-                <View style={styles.tableCell_3} />
-                <View style={styles.tableCell_2}>
-                  <Text style={[styles.lowerTitle]}>
-                    Payment Mode / <Text style={styles.titleArabic1}>طريقة الدفع </Text>
-                  </Text>
-                </View>
-                <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                  <Text style={styles.titleArabic1}>{invoice?.cash_invoice_information?.payment_method || '-'}</Text>
-                </View>
-              </View>
+              // <View style={[styles.tableRow1, styles.noBorder]}>
+              //   <View style={styles.tableCell_3} />
+              //   <View style={styles.tableCell_2}>
+              //     <Text style={[styles.lowerTitle]}>
+              //       Payment Mode / <Text style={styles.titleArabic1}>طريقة الدفع </Text>
+              //     </Text>
+              //   </View>
+              //   <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+              //     <Text style={styles.titleArabic1}>{invoice?.cash_invoice_information?.payment_method || '-'}</Text>
+              //   </View>
+              // </View>
+
+              invoice?.payment_method?.map((modeItem) => {
+                return (
+                  <>
+                    <View style={[styles.tableRow1, styles.noBorder]}>
+                      <View style={styles.tableCell_3} />
+                      <View style={styles.tableCell_2}>
+                        <Text style={[styles.lowerTitle]}>
+                          Payment Mode / <Text style={styles.titleArabic1}>طريقه الدفع أ ولا</Text>
+                        </Text>
+                      </View>
+                      <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                        <Text style={styles.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                      </View>
+                    </View>
+                    <View style={[styles.tableRow1, styles.noBorder]}>
+                      <View style={styles.tableCell_3} />
+                      <View style={styles.tableCell_2}>
+                        <Text style={[styles.lowerTitle]}>
+                          Amount / <Text style={styles.titleArabic1}>طريقه الدفع المبلغ</Text>
+                        </Text>
+                      </View>
+                      <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                        <Text style={styles.titleArabic1}>{modeItem?.amount || '-'}</Text>
+                      </View>
+                    </View>
+                    <View style={[styles.tableRow1, styles.noBorder]}>
+                      <View style={styles.tableCell_3} />
+                      <View style={styles.tableCell_2}>
+                        <Text style={[styles.lowerTitle]}>
+                          Reference ID / <Text style={styles.titleArabic1}> الرقم المرجعي</Text>
+                        </Text>
+                      </View>
+                      <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                        <Text style={styles.titleArabic1}>{modeItem?.payment_transaction_id || '-'}</Text>
+                      </View>
+                    </View>
+                  </>
+                );
+              })
             )}
 
             <View style={[styles.tableRow1, styles.noBorder]}>
@@ -537,7 +577,7 @@ export default function CashPrint({ invoice }) {
           </View>
         </View>
 
-        <View style={[styles.gridContainer, { marginTop: 5 }]}>
+        {/* <View style={[styles.gridContainer, { marginTop: 5 }]}>
           <View>
             {invoice?.receipt_info?.length !== 0 && <Text style={[styles.titleEng]}>Payment Details:</Text>}
             {invoice?.receipt_info?.slice(0, 2)?.map((receiptInfo) => {
@@ -547,7 +587,6 @@ export default function CashPrint({ invoice }) {
                 <>
                   <View style={{ marginTop: 5 }}>
                     <Text style={styles.titleEng1}>{`Receipt Number: ${receiptInfo?.receipt_number || '-'}`}</Text>
-                    {/* <Text style={[styles.titleEng1]}>{receiptInfo?.create_date?.split(' ')[0]}</Text> */}
 
                     <Text style={[styles.subTitle]}>
                       {`${receiptInfo?.payment_method || ''}  ${`SAR: ${totatRec || '-'}  | `}  Ref. No. : ${
@@ -573,7 +612,6 @@ export default function CashPrint({ invoice }) {
                 <View style={{ marginTop: 5 }}>
                   <>
                     <Text style={styles.titleEng1}>{`Receipt Number: ${receiptInfo?.receipt_number || '-'}`}</Text>
-                    {/* <Text style={[styles.titleEng1]}>{receiptInfo?.create_date?.split(' ')[0]}</Text> */}
 
                     <Text style={[styles.subTitle]}>
                       {`${receiptInfo?.payment_method || ''}  ${`SAR: ${totatRec || '-'}  | `}  Ref. No. : ${
@@ -594,7 +632,7 @@ export default function CashPrint({ invoice }) {
               );
             })}
           </View>
-        </View>
+        </View> */}
 
         {/* <View style={[styles.gridContainer, { marginTop: 5 }]}>
           <View>

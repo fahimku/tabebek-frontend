@@ -8,7 +8,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
 import { GetRefundPayments, PaymentPatients, PaymentPendingInvoices } from '../config/BillsPaymentApi';
 import { toast } from 'react-toastify';
-import { handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { handleAdvancePayment, handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 
 const PatientInfo = ({ watch, control }) => {
   const dispatch = useDispatch();
@@ -49,12 +49,14 @@ const PatientInfo = ({ watch, control }) => {
       } else {
         dispatch(GetRefundPayments(newValue?.id));
       }
+      dispatch(handleAdvancePayment());
     } else {
       dispatch(
         handlePaymentInv({
           check: 'empty',
         })
       );
+      dispatch(handleAdvancePayment());
     }
   };
 

@@ -34,6 +34,7 @@ import CashInvoiceAdvancePayment from './CashInvoiceAdvancePayment';
 import { toast } from 'react-toastify';
 import { BranchPaymentModes } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 import { GenerateInvoicePdf } from '../../config/InvoiceApi';
+import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -63,6 +64,7 @@ const CashInvoiceDetails = () => {
       payment_transaction_id: '',
     },
   });
+  const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
   const { cashInvoiceStatus, ciAdvancePaymentsList, isDeliveryNote } = useSelector((state) => state.CashInvoiceSlice);
@@ -148,18 +150,33 @@ const CashInvoiceDetails = () => {
           setValue('staff_id', newObj?.staff_information?.name);
           setValue('business_unit_id', newObj?.business_unit_information?.name);
           setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied);
-          setValue('payment_transaction_id', newObj?.cash_invoice_information?.payment_transaction_id);
 
-          dispatch(BranchPaymentModes(newObj?.business_unit_id))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                setValue(
-                  'payment_mode_id',
-                  data?.data?.find((i) => i?.id === newObj?.cash_invoice_information?.payment_mode_id)
-                );
-              }
+          var pArr = [];
+          newObj?.payment_method?.map((i) => {
+            pArr.push({
+              mode_of_payment: i?.mode_information,
+              amount: i?.amount,
+              trans_id: i?.payment_transaction_id,
             });
+          });
+          dispatch(
+            handleSplitPaymentMode({
+              check: 'list',
+              newArr: pArr,
+            })
+          );
+
+          // dispatch(BranchPaymentModes(newObj?.business_unit_id))
+          //   .unwrap()
+          //   .then(({ data }) => {
+          //     if (data?.success) {
+          //       setValue(
+          //         'payment_mode_id',
+          //         data?.data?.find((i) => i?.id === newObj?.cash_invoice_information?.payment_mode_id)
+          //       );
+          //     }
+          //   });
+
           // table listing
           dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
           // for add new item service , package
@@ -394,10 +411,29 @@ const CashInvoiceDetails = () => {
     var totalReceived = receiptAmt + advanceAmt;
     var pendingAmt = netAmt - totalReceived;
 
+    var modeArr = [];
+    var isFilled = [];
+    var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
+    var isDuplicate = false;
+    var valueArr = splitPaymentJson?.map((i) => {
+      if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
+        isFilled.push(true);
+      } else {
+        modeArr.push({
+          payment_mode_id: i?.mode_of_payment?.id,
+          payment_method: i?.mode_of_payment?.type,
+          payment_transaction_id: i?.trans_id,
+          amount: parseFloat(i?.amount),
+        });
+      }
+      return i.mode_of_payment?.type;
+    });
+    isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
+
     if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
-    else if (!watch('payment_mode_id')?.id && receiptAmt > 0) toast.warn('please Select Payment Method');
-    else if (watch('payment_mode_id')?.type !== 'Cash' && !watch('payment_transaction_id' && receiptAmt > 0))
-      toast.warn('please Fill Reference Number');
+    else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');
+    else if (isDuplicate) toast.warn('Duplicate mode of payment.');
+    else if (modeAmtSum !== receiptAmt) toast.warn('Payment mode amount incorrect.');
     else {
       var usedAdvance = [];
       var soArr = [];
@@ -541,16 +577,9 @@ const CashInvoiceDetails = () => {
             citizen_vat_exemption: totalObj?.citizen_vat_exemption,
             credit_applied: advanceAmt,
             credit_by_id: null,
-            payment_method: 'Cash',
-            payment_mode_id: watch('payment_mode_id')?.id || '',
-            payment_transaction_id_two: '',
-            payment_transaction_id: watch('payment_transaction_id') || '',
-            split_payment_method_one: '',
-            split_payment_method_two: '',
-            split_payment_method_one_amount: '',
-            split_payment_method_two_amount: '',
           },
           comment: watch('comment'),
+          payment_method: modeArr,
           activity_log: '',
           status: type,
           advance_amount: usedAdvance,
@@ -690,14 +719,18 @@ const CashInvoiceDetails = () => {
             />
           )}
         </Grid> */}
-        <AddCashInvoiceFooter
-          totalObj={totalObj}
-          control={control}
-          watch={watch}
-          setValue={setValue}
-          buID={singleObjData?.business_unit_id}
-          viewOnly={viewOnly}
-        />
+        <Grid item xs={12} md={6} lg={8}></Grid>
+        <Grid item xs={12} md={6} lg={4}>
+          <AddCashInvoiceFooter
+            totalObj={totalObj}
+            control={control}
+            watch={watch}
+            setValue={setValue}
+            buID={singleObjData?.business_unit_id}
+            viewOnly={viewOnly}
+            handleAdded={handleAdded}
+          />
+        </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">
             {!cashInvoiceStatus && approve_invoice?.add && id ? (
