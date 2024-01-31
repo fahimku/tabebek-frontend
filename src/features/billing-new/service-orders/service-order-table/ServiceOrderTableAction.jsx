@@ -64,7 +64,7 @@ const ServiceOrderTableAction = () => {
     });
   };
 
-  console.log(singleServiceOrderObj);
+  // console.log(singleServiceOrderObj);
 
   const handleDraftPreview = React.useCallback(
     (selectedId) => {

@@ -17,7 +17,6 @@ import PersonIcon from '@mui/icons-material/Person';
 import Groups2Icon from '@mui/icons-material/Groups2';
 import Person2Icon from '@mui/icons-material/Person2';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import MoneyOffIcon from '@mui/icons-material/MoneyOff';
 
 const handleStatus = (status) => {
   var color = '';
@@ -257,7 +256,7 @@ const ServiceOrderTable = ({
                 {row?.paid_status === 'Paid' ? (
                   <AttachMoneyIcon color="primary" />
                 ) : (
-                  <MoneyOffIcon color="secondary" /> || ''
+                  <AttachMoneyIcon color="secondary" /> || ''
                 )}
               </Tooltip>
             </Box>

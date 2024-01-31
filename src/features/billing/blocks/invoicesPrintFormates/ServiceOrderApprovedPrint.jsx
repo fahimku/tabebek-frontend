@@ -489,9 +489,7 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
 
         <View style={[styles.tableRow1, styles.noBorder, styles.mtb3]}>
           <View style={[styles.tableCell_5, styles.alignCenter]}>
-            <Text>
-              <Image source={printObj?.myo_stamp} style={{ height: 70, width: 80 }} alt="stamp" />
-            </Text>
+            <Image source={printObj?.myo_stamp} style={{ height: 70, width: 80 }} alt="stamp" />
           </View>
         </View>
 

@@ -14,7 +14,6 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import MoneyOffIcon from '@mui/icons-material/MoneyOff';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -142,7 +141,11 @@ const SearchAppTableAction = ({ selectedItem }) => {
         }}
       >
         <Tooltip title={selectedItem?.paid_status ? 'UnPaid' : 'Paid'}>
-          {selectedItem?.paid_status ? <MoneyOffIcon color="secondary" /> : <AttachMoneyIcon color="primary" /> || ''}
+          {selectedItem?.paid_status ? (
+            <AttachMoneyIcon color="secondary" />
+          ) : (
+            <AttachMoneyIcon color="primary" /> || ''
+          )}
         </Tooltip>
       </Box>
       {((!selectedItem?.class_relation_id && selectedItem?.appointment_status !== 'Cancelled') ||

@@ -26,6 +26,7 @@ import ServiceOrderActivityLogs from './ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
 import { handleServiceOrderCalcArr, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import ServiceOrderFooter from './ServiceOrderFooter';
 
 const ServiceOrderDetails = () => {
   const dispatch = useDispatch();
@@ -588,34 +589,9 @@ const ServiceOrderDetails = () => {
             />
           )}
         </Grid>
-
-        <Grid item xs={12}>
-          <Box sx={calcWrapper}>
-            <Box className="calclbl">
-              <Box>Gross Amount</Box>
-              <Box className="calcvalue">{fNumber(totalObj?.gross_amount)}</Box>
-            </Box>
-            <Box className="calclbl">
-              <Box>Discount Amount</Box>
-              <Box className="calcvalue">{fNumber(totalObj?.discount_amount)}</Box>
-            </Box>
-            <Box className="calclbl">
-              <Box>Total Before VAT</Box>
-              <Box className="calcvalue">{fNumber(totalObj?.before_vat)}</Box>
-            </Box>
-            <Box className="calclbl">
-              <Box>Total VAT</Box>
-              <Box className="calcvalue">{fNumber(totalObj?.vat)}</Box>
-            </Box>
-            <Box className="calclbl">
-              <Box>Citizen VAT Exemption</Box>
-              <Box className="calcvalue">{fNumber(totalObj?.citizen_vat_exemption)}</Box>
-            </Box>
-            <Box className="calclbl">
-              <Box>Net Amount</Box>
-              <Box className="calcvalue">{fNumber(totalObj?.net_amount)}</Box>
-            </Box>
-          </Box>
+        <Grid item xs={12} md={6} lg={8}></Grid>
+        <Grid item xs={12} md={6} lg={4}>
+          <ServiceOrderFooter totalObj={totalObj} />
         </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">

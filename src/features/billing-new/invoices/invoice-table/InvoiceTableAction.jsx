@@ -2,7 +2,7 @@ import { Box, IconButton, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
 import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { DraftPDF, GenerateInvoicePdf, ViewPerformaTaxInvoice } from 'src/features/billing/config/BillingApi';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import DraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/DraftPrint';
@@ -20,6 +20,7 @@ import CashPrint from 'src/features/billing/blocks/invoicesPrintFormates/CashPri
 const InvoiceTableAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { id } = useParams();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment } = roleHasPermissionList;
@@ -28,9 +29,9 @@ const InvoiceTableAction = () => {
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
 
-  const handleOpenPreview = useCallback((selectedId) => {
+  const handleOpenPreview = (selectedId) => {
     const body = {
-      invoiceid: selectedId,
+      invoiceid: id,
       apiType:
         SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit'
           ? 'print-insurance-credit-invoice'
@@ -43,7 +44,7 @@ const InvoiceTableAction = () => {
           setPrintAbleInvoice(data?.data);
         }
       });
-  }, []);
+  };
 
   const handleDraftPreview = useCallback((selectedId) => {
     if (SOInvData?.invoice_type === 'Insurance' || SOInvData?.invoice_type === 'Credit') {

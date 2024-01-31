@@ -10,7 +10,7 @@ import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
 
 const HistoryAndExamination = ({ setIsDraft }) => {
   const dispatch = useDispatch();
-  const dataFetchRef = useRef();
+  const dataFetchRef = useRef(false);
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const { medicalHistory, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);

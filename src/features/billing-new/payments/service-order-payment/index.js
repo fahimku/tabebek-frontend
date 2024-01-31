@@ -24,7 +24,7 @@ import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SOPaymentActivityLogs from './SOPaymentActivityLogs';
-import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { handleSOPaymentStatus, handleSplitPaymentMode } from '../config/BillsPaymentSlice';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 
 const AddUpdateServiceOrderPayment = () => {
@@ -62,7 +62,7 @@ const AddUpdateServiceOrderPayment = () => {
       payment_type: 'Receive',
     },
   });
-  const { singleSOPaymentObj, soPaymentStatus } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singleSOPaymentObj, soPaymentStatus, splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
 
@@ -80,7 +80,7 @@ const AddUpdateServiceOrderPayment = () => {
         if (data?.success) {
           const dObj = data?.data;
           setValue('draft_number', dObj?.draft_number);
-          setValue('payment_mode_id', dObj?.payment_mode_information);
+          // setValue('payment_mode_id', dObj?.payment_mode_information);
           setValue('payment_transaction_id', dObj?.payment_transaction_id);
           setValue('receipt_date', dObj?.create_date);
           // setValue('receipt_time', dObj?.payment_transaction_id);
@@ -96,6 +96,20 @@ const AddUpdateServiceOrderPayment = () => {
             `${dObj?.customer_information?.customer_code || ''} - ${dObj?.customer_information?.name || ''}`
           );
           setValue('party_bank_account', dObj?.customer_information?.bank_account_number);
+          var pArr = [];
+          dObj?.payment_method?.map((i) => {
+            pArr.push({
+              mode_of_payment: i?.mode_information,
+              amount: i?.amount,
+              trans_id: i?.payment_transaction_id,
+            });
+          });
+          dispatch(
+            handleSplitPaymentMode({
+              check: 'list',
+              newArr: pArr,
+            })
+          );
 
           var arr = [];
           var totalValue = {
@@ -142,7 +156,7 @@ const AddUpdateServiceOrderPayment = () => {
         if (data?.success) {
           const dObj = data?.data;
           setValue('draft_number', dObj?.draft_number);
-          setValue('payment_mode_id', dObj?.payment_mode_information);
+          // setValue('payment_mode_id', dObj?.payment_mode_information);
           setValue('payment_transaction_id', dObj?.payment_transaction_id);
           setValue('receipt_date', dObj?.create_date);
           // setValue('receipt_time', dObj?.payment_transaction_id);
@@ -158,6 +172,21 @@ const AddUpdateServiceOrderPayment = () => {
             `${dObj?.customer_information?.customer_code || ''} - ${dObj?.customer_information?.name || ''}`
           );
           setValue('party_bank_account', dObj?.customer_information?.bank_account_number);
+
+          var pArr = [];
+          dObj?.payment_method?.map((i) => {
+            pArr.push({
+              mode_of_payment: i?.mode_information,
+              amount: i?.amount,
+              trans_id: i?.payment_transaction_id,
+            });
+          });
+          dispatch(
+            handleSplitPaymentMode({
+              check: 'list',
+              newArr: pArr,
+            })
+          );
 
           var arr = [];
           var totalValue = {
@@ -250,11 +279,31 @@ const AddUpdateServiceOrderPayment = () => {
   }, []);
 
   const handleServiceOrderPayment = (type) => {
-    if (!watch('receipt_amount')) toast.warn('Paid amount should not be empty.');
+    var rAmt = parseFloat(watch('receipt_amount'));
+    var modeArr = [];
+    var isFilled = [];
+    var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
+    var isDuplicate = false;
+    var valueArr = splitPaymentJson?.map((i) => {
+      if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
+        isFilled.push(true);
+      } else {
+        modeArr.push({
+          payment_mode_id: i?.mode_of_payment?.id,
+          payment_method: i?.mode_of_payment?.type,
+          payment_transaction_id: i?.trans_id,
+          amount: parseFloat(i?.amount),
+        });
+      }
+      return i.mode_of_payment?.type;
+    });
+    isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
+
+    if (!rAmt) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
-    else if (!watch('payment_mode_id')?.id) toast.warn('Please select mode of payment.');
-    else if (watch('payment_mode_id')?.type !== 'Cash' && !watch('payment_transaction_id'))
-      toast.warn('Please add payment reference.');
+    else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');
+    else if (isDuplicate) toast.warn('Duplicate mode of payment.');
+    else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
     else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
     else {
       const body = {
@@ -267,16 +316,10 @@ const AddUpdateServiceOrderPayment = () => {
           patient_id: singleSOPaymentObj?.patient_id,
           staff_id: singleSOPaymentObj?.staff_id,
           advance_amount: 0,
-          receipt_amount: watch('receipt_amount'),
+          receipt_amount: rAmt,
           allocated_amount: totalObj?.allowcated_amt,
           unallocated_amount: totalObj?.unAllowcated_amt,
-          payment_mode_id: watch('payment_mode_id')?.id,
-          payment_method: watch('payment_mode_id')?.mode,
-          payment_transaction_id: watch('payment_transaction_id'),
-          split_payment_method_one: watch('split_payment_method_one'),
-          split_payment_method_two: watch('split_payment_method_two'),
-          split_payment_method_one_amount: watch('split_payment_method_one_amount'),
-          split_payment_method_two_amount: watch('split_payment_method_two_amount'),
+          payment_method: modeArr,
           bill_type: watch('bill_type'),
           account_paid_to: watch('account_paid_to')?.id,
           account_paid_from: watch('account_paid_from')?.id,
@@ -285,7 +328,6 @@ const AddUpdateServiceOrderPayment = () => {
           activity_log: '',
         },
       };
-      // console.log(body);
 
       if (id) {
         var soArr = [];
@@ -315,6 +357,11 @@ const AddUpdateServiceOrderPayment = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
+                dispatch(
+                  handleSplitPaymentMode({
+                    check: 'add',
+                  })
+                );
                 dispatch(handleSOPaymentStatus(false));
                 navigate('/billings/2');
               }
@@ -347,6 +394,10 @@ const AddUpdateServiceOrderPayment = () => {
     }
   };
 
+  const handleAdded = (value) => {
+    dispatch(handleSOPaymentStatus(value));
+  };
+
   return (
     <>
       <TitleWrapper>
@@ -362,7 +413,7 @@ const AddUpdateServiceOrderPayment = () => {
             <SOTypeOfPayment control={control} watch={watch} />
           </Grid>
           <Grid item xs={12} md={6}>
-            <SOPaymentMode control={control} setValue={setValue} />
+            <SOPaymentMode handleAdded={handleAdded} />
           </Grid>
           <Grid item xs={12} md={6}>
             <SOPaymentFromTo watch={watch} control={control} />
