@@ -95,7 +95,10 @@ export const DownloadDocument = createAsyncThunk('shared/DownloadDocument', asyn
     .get(`download-document/${body.id}`, {
       responseType: 'blob',
     })
-    .then((response) => DownloadImageLink(response.data, body.document));
+    .then((response) => {
+      console.log('response', response);
+      return DownloadImageLink(response.data, body.document);
+    });
 });
 
 export const GetLanguages = createAsyncThunk('shared/GetLanguages', async () => {

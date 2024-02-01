@@ -42,6 +42,8 @@ import InvoiceSoapNotes from './invoices/InvoiceSoapNotes';
 import InvoiceInvestigation from './invoices/InvoiceInvestigation';
 import InvoiceCCHPI from './invoices/InvoiceCCHPI';
 import InvoiceVisitSummary from './invoices/InvoiceVisitSummary';
+import NoteForms from './components/NoteForms';
+import DocumentForm from './components/DocumentForm';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -65,6 +67,7 @@ const InPatientTreatment = () => {
     SingleAptClinicObj,
     singleTreatmentNoteObj,
     treatmentNotesList,
+    clinic_comment,
     singleNoteId,
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
@@ -416,6 +419,7 @@ const InPatientTreatment = () => {
       // template_note: tempArr || [],
       billing: makeBillingObject(),
       speciality_id: SingleAptClinicObj?.speciality_id,
+      clinic_comment,
     };
 
     dispatch(CreateAptNotes(body)).then(() => {
@@ -621,6 +625,8 @@ const InPatientTreatment = () => {
               />
             )}
             {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
+            {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
+            {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
           </Box>
         </Grid>
       </Grid>

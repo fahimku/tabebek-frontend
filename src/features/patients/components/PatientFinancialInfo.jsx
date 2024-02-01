@@ -24,8 +24,8 @@ const PatientFinancialInfo = () => {
   const { id } = useParams();
   const { control, watch } = useForm({
     defaultValues: {
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: null,
+      end_date: null,
       business_unit_id: null,
     },
   });

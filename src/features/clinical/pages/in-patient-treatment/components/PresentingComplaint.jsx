@@ -20,7 +20,7 @@ const PresentingComplaint = ({ setIsDraft }) => {
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    dispatch(handleClinicalReset());
+    // dispatch(handleClinicalReset());
     dispatch(GetClinicalPresentComplaint(aptId)).then(() => {
       setLoading(false);
     });

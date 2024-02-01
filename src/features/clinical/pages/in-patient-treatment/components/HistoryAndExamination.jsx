@@ -7,6 +7,7 @@ import { useLocation } from 'react-router-dom';
 import { handleClinicalReset, handleMedicalHistory } from 'src/features/clinical/config/ClinicalSlice';
 import { GetClinicalMedicalhistory } from 'src/features/clinical/config/ClinicalApi';
 import MedicalHistorySkeleton from '../skeletons/MedicalHistorySkeleton';
+import { object } from 'yup';
 
 const HistoryAndExamination = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -16,11 +17,21 @@ const HistoryAndExamination = ({ setIsDraft }) => {
   const { medicalHistory, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
-
   useEffect(() => {
+    let stopApiCall = false;
+    Object.keys(medicalHistory).map((key) => {
+      if (medicalHistory[key]) {
+        if (!stopApiCall) {
+          stopApiCall = true;
+        }
+      }
+    });
+    if (stopApiCall) {
+      return;
+    }
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    dispatch(handleClinicalReset());
+    // dispatch(handleClinicalReset());
     setLoading(true);
     dispatch(GetClinicalMedicalhistory(aptId))
       .unwrap()

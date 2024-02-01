@@ -41,11 +41,14 @@ const FinalDiagnosis = ({ setIsDraft }) => {
   const loading = open && searchedICDCodeList.length === 0 && search?.length !== 0;
 
   useEffect(() => {
+    if (final_diagnosis.length > 0) {
+      return;
+    }
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    dispatch(handleClinicalReset());
+    // dispatch(handleClinicalReset());
     dispatch(GetClinicalFinalDiagosis(aptId)).then(() => {
-      setSkeletonLoading(false);
+      setSkeletonLoading(true);
     });
   }, []);
 
@@ -107,7 +110,7 @@ const FinalDiagnosis = ({ setIsDraft }) => {
       <Box className="body">
         <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleCode)}>
           <Grid item xs={12} md={4} xl={3}>
-            {skeletonLoading ? (
+            {!skeletonLoading ? (
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiAutoComplete
@@ -133,7 +136,7 @@ const FinalDiagnosis = ({ setIsDraft }) => {
             )}
           </Grid>
           <Grid item xs={12} md={4} xl={3}>
-            {skeletonLoading ? (
+            {!skeletonLoading ? (
               <Skeleton variant="text" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiSelect
@@ -155,7 +158,7 @@ const FinalDiagnosis = ({ setIsDraft }) => {
             )}
           </Grid>
           <Grid item xs={12} md={3}>
-            {skeletonLoading ? (
+            {!skeletonLoading ? (
               <Skeleton variant="text" width="5rem" sx={{ fontSize: '2.5rem' }} />
             ) : (
               <MuiSubmitBtn disabled={disabledStatus} text={t('add')} width="5rem" />

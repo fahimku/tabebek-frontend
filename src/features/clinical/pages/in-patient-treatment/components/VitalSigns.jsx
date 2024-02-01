@@ -26,7 +26,7 @@ const VitalSign = ({ setIsDraft }) => {
       if (dataFetchRef.current) return;
       setLoading(true);
       dataFetchRef.current = true;
-      dispatch(handleClinicalReset());
+      // dispatch(handleClinicalReset());
       dispatch(SingleAptClinicVitalSigns(aptId))
         .unwrap()
         .then(({ data }) => {

@@ -12,6 +12,7 @@ import InvoiceInvestigation from './InvoiceInvestigation';
 import InvoiceDiagnosis from './InvoiceDiagnosis';
 import InvoiceSoapNotes from './InvoiceSoapNotes';
 import { useSelector } from 'react-redux';
+import InvoiceNotes from './InvoiceNotes';
 // utils
 
 const styles = StyleSheet.create({
@@ -224,6 +225,8 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData }
             }}
             isPrintAll={true}
           />
+          <InvoiceNotes invoice={invoice} data={printData?.clinic_comment} isPrintAll={true} />
+          {/* <InvoiceDocuments invoice={invoice} data={printData?.clinicDocuments} isPrintAll={true} /> */}
         </>
       }
     />

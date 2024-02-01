@@ -20,6 +20,7 @@ import CashCollectionRptTable from './CashCollectionRptTable';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import CashTableFooter from './CashTableFooter';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const CashCollectionReport = () => {
   const dispatch = useDispatch();
@@ -116,20 +117,76 @@ const CashCollectionReport = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const downloadExcel = () => {
-    var arr1 = [];
-    selectedReceptionist?.map((item) => {
-      arr1.push(item?.id);
-    });
-    const body = {
-      business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-      userIds: arr1,
-      start_point: 0,
-      limit: 10,
-      start_date: getDateFormate(watch('start_date')),
-      end_date: getDateFormate(watch('end_date')),
-    };
-    dispatch(ExportCashCollectionSummary(body));
+  const downloadExcel = async () => {
+    // Flatten the array
+    const flattenedArray =
+      dailyCashSummaryList?.data &&
+      dailyCashSummaryList?.data.length > 0 &&
+      dailyCashSummaryList?.data.reduce((result, item) => {
+        // Add speciality to the result array
+        result.push([
+          item.create_date,
+          `${item?.patient_information?.patient_mrn || ''} - ${item?.patient_information?.first_name || ''} ${
+            item?.patient_information?.family_name || ''
+          }`,
+          item.arabic_description,
+          item.service_type,
+          item.classification_information?.name,
+          item.sub_classification_information?.name,
+          item.price,
+          item.max_discount,
+          item.max_discount_amount,
+          item.minmum_price,
+          item.discount,
+          item.discount_amount,
+          item.net_amount,
+          item.tax_information?.description,
+          'Number Of Session',
+          item.special_url,
+        ]);
+
+        return result;
+      }, []);
+
+    await handleDownloadXLSX(
+      [
+        [
+          'Nphies Code',
+          'English Description',
+          'Arabic Description',
+          'Service Type',
+          'Classification',
+          'Sub Classification',
+          'Service Duration',
+          'Price',
+          'Max Discount',
+          'Max Discount Amount',
+          'Minimum Price',
+          'Discount',
+          'Discount Amount',
+          'Net Amount',
+          'Tax',
+          'Number Of Session',
+          'Nphies Url',
+        ],
+        ...(flattenedArray || []),
+      ],
+      'ServiceList'
+    );
+
+    // var arr1 = [];
+    // selectedReceptionist?.map((item) => {
+    //   arr1.push(item?.id);
+    // });
+    // const body = {
+    //   business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
+    //   userIds: arr1,
+    //   start_point: 0,
+    //   limit: 10,
+    //   start_date: getDateFormate(watch('start_date')),
+    //   end_date: getDateFormate(watch('end_date')),
+    // };
+    // dispatch(ExportCashCollectionSummary(body));
   };
 
   const filters = (

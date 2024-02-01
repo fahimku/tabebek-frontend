@@ -20,7 +20,18 @@ const SoapForms = ({ setIsDraft }) => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    dispatch(handleClinicalReset());
+    // dispatch(handleClinicalReset());
+    let stopApiCall = false;
+    Object.keys(soapNoteObj).map((key) => {
+      if (soapNoteObj[key]) {
+        if (!stopApiCall) {
+          stopApiCall = true;
+        }
+      }
+    });
+    if (stopApiCall) {
+      return;
+    }
     setLoading(true);
     dispatch(GetClinicalSoapNoteHistory(aptId))
       .unwrap()
