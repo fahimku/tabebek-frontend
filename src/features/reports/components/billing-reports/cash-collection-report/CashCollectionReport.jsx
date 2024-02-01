@@ -88,6 +88,7 @@ const CashCollectionReport = () => {
 
           const body = {
             business_unit_id: buId,
+            staff_id: watch('staff_id')?.id || '',
             userIds: [],
             start_point: 0,
             limit: 10,
@@ -122,27 +123,80 @@ const CashCollectionReport = () => {
 
   const downloadExcel = async () => {
     // Flatten the array
+    const getSection = (row) => {
+      let section = '';
+      if (row.section === 'Invoice') {
+        row?.receipt_invoice.length > 0 &&
+          row?.receipt_invoice.map((v, i, Arr) => {
+            if (i === 1 || i === Arr[Arr.length - 1]) {
+              section += `INV-${v?.invoice_number || '-'} `;
+            } else {
+              section += `INV-${v?.invoice_number || '-'}, `;
+            }
+          });
+      } else {
+        row?.service_order.length > 0 &&
+          row?.service_order.map((v, i, Arr) => {
+            if (i === 1 || i === Arr[Arr.length - 1]) {
+              section += `SO-${v?.order_number || '-'} `;
+            } else {
+              section += `SO-${v?.order_number || '-'}, `;
+            }
+          });
+      }
+      return section;
+    };
+
+    const getRcptAmount = (row) => {
+      let amount = 0;
+      row?.payment_method.length > 0 &&
+        row?.payment_method.map((v) => {
+          amount += v.amount;
+        });
+      return amount || '-';
+    };
+    const getPmntMethod = (row) => {
+      let method = '';
+      row?.payment_method.map((v, i, Arr) => {
+        if (i === 1 || i === Arr[Arr.length - 1]) {
+          method += v.payment_method + ' ';
+        } else {
+          method += `${v.payment_method || '-'}, `;
+        }
+      });
+      return method || '-';
+    };
+    const getPmntRefNo = (row) => {
+      let tId = '';
+      row?.payment_method.map((v, i, Arr) => {
+        if (i === 1 || i === Arr[Arr.length - 1]) {
+          tId += `${v.payment_transaction_id} ` || '-';
+        } else {
+          tId += `${v.payment_transaction_id || '-'}, `;
+        }
+      });
+      return tId;
+    };
+
     const flattenedArray =
       dailyCashSummaryList?.data &&
       dailyCashSummaryList?.data.length > 0 &&
-      dailyCashSummaryList?.data.reduce((result, item) => {
+      dailyCashSummaryList?.data.reduce((result, row) => {
         // Add speciality to the result array
         result.push([
-          item.create_date,
-          `${item?.patient_information?.patient_mrn || ''} - ${item?.patient_information?.first_name || ''} ${
-            item?.patient_information?.family_name || ''
-          }`,
-          item.patient_information?.iqama_id_no,
-          item.created_information?.national_id,
-          item.created_information?.name,
-          item.receipt_type,
-          item.invoice_information?.invoice_number,
-          item.receipt_number,
-          getFixedAmount(item.advance_amount),
-          getFixedAmount(item.advance_amount),
-          getFixedAmount(item?.paid_amount),
-          getFixedAmount(item?.advance_amount + item?.paid_amount),
-          item.payment_transaction_id,
+          row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
+          row?.receipt_number || '-',
+          row?.business_unit_name || '-',
+          row?.patient_mrn || '-',
+          row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
+          row?.patient_information?.iqama_id_no || '-',
+          row?.doctor || '-',
+          row?.receipt_type || '-',
+          getSection(row) || '-',
+          getRcptAmount(row) || '-',
+          getPmntMethod(row) || '-',
+          getPmntRefNo(row) || '-',
+          row?.created_by,
         ]);
 
         return result;
@@ -151,21 +205,23 @@ const CashCollectionReport = () => {
     await handleDownloadXLSX(
       [
         [
-          'Date',
-          'Patient',
-          'Patient ID',
-          'User Code',
-          'User Name',
-          'Bill Type',
-          'Invoice Number',
-          'Receipt No.',
-          'Credit Applied',
-          'Receipt Type',
-          'Advance Amt.',
-          'Receipt Amt.',
-          'Net Receipt',
-          'Payment Method',
-          'Reference',
+          'Nphies Code',
+          'English Description',
+          'Arabic Description',
+          'Service Type',
+          'Classification',
+          'Sub Classification',
+          'Service Duration',
+          'Price',
+          'Max Discount',
+          'Max Discount Amount',
+          'Minimum Price',
+          'Discount',
+          'Discount Amount',
+          'Net Amount',
+          'Tax',
+          'Number Of Session',
+          'Nphies Url',
         ],
         ...(flattenedArray || []),
       ],
