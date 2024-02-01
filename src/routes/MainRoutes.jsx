@@ -143,6 +143,7 @@ import InsuranceSalesReport from 'src/features/reports/components/billing-report
 import InvServiceSalesReport from 'src/features/reports/components/billing-reports/invoice-service-sales-report/InvServiceSalesReport';
 import InvSalesReport from 'src/features/reports/components/billing-reports/invoice-sales-report/InvSalesReport';
 import PackageReport from 'src/features/reports/components/package-report/PackageReport';
+import PackageAssignment from 'src/features/reports/components/package-report/package-assignment/PackageAssignment';
 import DiscountReport from 'src/features/reports/components/billing-reports/discount-report/DiscountReport';
 import SalesReport from 'src/features/reports/components/billing-reports/sales-report/SalesReport';
 import PatientAnalysisSummary from 'src/features/reports/components/patient-reports/PatientAnalysisSummary';
@@ -526,6 +527,7 @@ const MainRoutes = () => {
             <Route path="approval-summary" element={<ApprovalReport />} />
             <Route path="daily-cash-collection-summary" element={<CashCollectionReport />} />
             <Route path="package-summary" element={<PackageReport />} />
+            <Route path="package-assignment" element={<PackageAssignment />} />
             <Route path="credit-company-invoice-summary" element={<CreditInvoiceReport />} />
             <Route path="scheduled-booked-summary" element={<ScheduledBookedReport />} />
             <Route path="appointment-summary" element={<AppointmentReport />} />
