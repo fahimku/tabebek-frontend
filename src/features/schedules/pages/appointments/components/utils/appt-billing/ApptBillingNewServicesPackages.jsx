@@ -29,11 +29,13 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '-',
+      grow: '0',
+      selector: (row) => `SER - ${row?.code}` || '-',
     },
     {
       name: 'Desc.',
       sortable: false,
+      grow: '3',
       selector: (row) => row?.english_description || '-',
     },
     {

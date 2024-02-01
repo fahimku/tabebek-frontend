@@ -1,12 +1,12 @@
 import { Box, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
-import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { handleSOPaymentStatus, handleSplitPaymentMode } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 
@@ -14,6 +14,17 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+
+  // useEffect(() => {
+  //   dispatch(
+  //     handleSplitPaymentMode({
+  //       check: 'update',
+  //       name: 'amount',
+  //       index: 0,
+  //       newValue: watch('receipt_amount'),
+  //     })
+  //   );
+  // }, [watch('receipt_amount')]);
 
   const calcFunc = (arr) => {
     var diffAmt = 0;
@@ -64,7 +75,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       name: 'Name',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '-',
+      selector: (row) => `SO - ${row?.name}` || '-',
     },
     {
       name: 'Grand Total',
@@ -88,7 +99,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
             <MuiTextField
               label=""
               type="number"
-              disabled={viewOnly}
+              disabled={viewOnly || true}
               inputValue={row?.allocated}
               changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
             />
@@ -124,6 +135,15 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     });
     dispatch(handleSOPaymentStatus(true));
     setTableData(arr);
+
+    // dispatch(
+    //   handleSplitPaymentMode({
+    //     check: 'update',
+    //     name: 'amount',
+    //     index: 0,
+    //     newValue: newValue,
+    //   })
+    // );
   };
 
   return (

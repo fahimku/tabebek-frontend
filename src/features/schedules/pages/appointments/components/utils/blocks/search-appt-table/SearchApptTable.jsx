@@ -7,7 +7,7 @@ import {
 import DataTable from 'react-data-table-component';
 import SearchAppTableAction from './SearchAppTableAction';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
-import { Box, Button, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Button, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -25,6 +25,8 @@ import Groups2Icon from '@mui/icons-material/Groups2';
 import Person2Icon from '@mui/icons-material/Person2';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import MessageIcon from '@mui/icons-material/Message';
+import Fade from '@mui/material/Fade';
 
 const TableApptStatus = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
@@ -184,7 +186,7 @@ const SearchApptTable = ({
 
     row?.services?.forEach((i) => {
       qty1 += i?.delivery_note_quantity?.total_note;
-      qty2 += i?.delivery_note_quantity?.completed_note;
+      qty2 += i?.delivery_note_quantity?.total_note - i?.delivery_note_quantity?.completed_note;
     });
 
     const handleNavigate = (row) => {
@@ -193,23 +195,43 @@ const SearchApptTable = ({
       //   row?.status === 'To Deliver' ||
       //   row?.status === 'To Bill' ||
       //   row?.status === 'Completed';
-      if (billing_service_order?.view) {
-        navigate(`/view-service-order`, {
-          state: {
-            isView: true,
-            id: row?.services[0]?.service_order_id,
-            status: 'Completed',
-          },
-        });
+
+      if (row?.services[0]?.status === 'Draft') {
+        navigate(`/update-service-order/${row?.services[0]?.service_order_id}`);
+        // window.open(`/update-service-order/${row?.services[0]?.service_order_id}`, '_blank');
+      } else {
+        if (billing_service_order?.view) {
+          navigate(`/view-service-order`, {
+            state: {
+              isView: true,
+              id: row?.services[0]?.service_order_id,
+              // status: 'Completed',
+            },
+          });
+        }
       }
     };
     return (
-      <Box>
-        <Box className="styledLink" onClick={() => handleNavigate(row)}>
-          {`${qty2} / ${qty1}`}
+      <>
+        <Box
+          className="styledLink"
+          sx={{
+            marginRight: '.2rem',
+            width: '4.5rem',
+            color: row?.services[0]?.type === 'Service' ? 'orange !important' : 'green !important',
+            display: row?.services?.length > 0 ? 'block' : 'none',
+          }}
+          onClick={() => handleNavigate(row)}
+        >
+          {`${qty2} / ${qty1} `}
         </Box>
         <CustomTableCell value={row?.services.length > 0 ? row?.services[0]?.english_description : 'N/A'} />
-      </Box>
+        <Tooltip arrow TransitionComponent={Fade} enterDelay={500} leaveDelay={200} title={row?.comment || ''}>
+          <IconButton disabled={!row?.comment}>
+            <MessageIcon />
+          </IconButton>
+        </Tooltip>
+      </>
     );
   };
 

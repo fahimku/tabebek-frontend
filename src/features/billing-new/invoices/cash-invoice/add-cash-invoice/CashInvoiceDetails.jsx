@@ -166,17 +166,6 @@ const CashInvoiceDetails = () => {
             })
           );
 
-          // dispatch(BranchPaymentModes(newObj?.business_unit_id))
-          //   .unwrap()
-          //   .then(({ data }) => {
-          //     if (data?.success) {
-          //       setValue(
-          //         'payment_mode_id',
-          //         data?.data?.find((i) => i?.id === newObj?.cash_invoice_information?.payment_mode_id)
-          //       );
-          //     }
-          //   });
-
           // table listing
           dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
           // for add new item service , package
@@ -193,6 +182,35 @@ const CashInvoiceDetails = () => {
           );
           // for loading advance payments
           handleCIAdvnaceAmt(newObj?.patient_id);
+          // dispatch(
+          //   GetCIAdvancePayments({
+          //     patient_id: newObj?.patient_id,
+          //   })
+          // )
+          //   .unwrap()
+          //   .then(({ data }) => {
+          //     if (data?.success) {
+          //       newObj?.services?.forEach((item, index) => {
+          //         const indx = data?.data?.findIndex((i) => i?.service_order_id === item?.service_order_id);
+          //         if (data?.data[indx]?.service_order_id) {
+          //           dispatch(
+          //             handleCIAdvance({
+          //               check: 'list',
+          //               newList: [data?.data[indx]],
+          //             })
+          //           );
+
+          //           dispatch(
+          //             handleCIAdvance({
+          //               check: 'allowAmt',
+          //               newValue: data?.data[indx]?.unallocated_amount,
+          //               index: indx,
+          //             })
+          //           );
+          //         }
+          //       });
+          //     }
+          //   });
         }
       });
   };
@@ -223,18 +241,22 @@ const CashInvoiceDetails = () => {
           setValue('staff_id', newObj?.staff_information?.name);
           setValue('business_unit_id', buInfo?.name);
           setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied);
-          setValue('payment_transaction_id', newObj?.cash_invoice_information?.payment_transaction_id);
 
-          dispatch(BranchPaymentModes(buInfo?.id))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                setValue(
-                  'payment_mode_id',
-                  data?.data?.find((i) => i?.id === newObj?.cash_invoice_information?.payment_mode_id)
-                );
-              }
+          var pArr = [];
+          newObj?.payment_method?.map((i) => {
+            pArr.push({
+              mode_of_payment: i?.mode_information,
+              amount: i?.amount,
+              trans_id: i?.payment_transaction_id,
             });
+          });
+          dispatch(
+            handleSplitPaymentMode({
+              check: 'list',
+              newArr: pArr,
+            })
+          );
+
           // table listing
           dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
           // for add new item service , package
@@ -297,20 +319,22 @@ const CashInvoiceDetails = () => {
               .unwrap()
               .then(({ data }) => {
                 if (data?.success) {
+                  var c_id = newObj?.patient_information?.country_id;
+                  const { newArr, footerObj } = cashItemsCalculation(newObj?.services, c_id);
+
                   newObj?.services?.forEach((item, index) => {
                     const indx = data?.data?.findIndex((i) => i?.service_order_id === item?.service_order_id);
                     if (data?.data[indx]?.service_order_id) {
+                      Object.freeze(data?.data[indx]);
+                      var newValue = { ...data?.data[indx] };
+                      newValue.allocate_amount =
+                        data?.data[indx]?.unallocated_amount < footerObj?.net_amount
+                          ? data?.data[indx]?.unallocated_amount
+                          : footerObj?.net_amount;
                       dispatch(
                         handleCIAdvance({
                           check: 'list',
-                          newList: [data?.data[indx]],
-                        })
-                      );
-                      dispatch(
-                        handleCIAdvance({
-                          check: 'allowAmt',
-                          newValue: data?.data[indx]?.unallocated_amount,
-                          index: indx,
+                          newList: [newValue],
                         })
                       );
                     }
@@ -375,11 +399,12 @@ const CashInvoiceDetails = () => {
           }
         });
     } else {
-      if (viewOnly) {
-        GetViewInv(id);
-      } else {
-        GetSingleDrftInv(id);
-      }
+      GetSingleDrftInv(id);
+      // if (viewOnly) {
+      // GetViewInv(id);
+      // } else {
+      //   GetSingleDrftInv(id);
+      // }
     }
   }, []);
 
@@ -431,9 +456,9 @@ const CashInvoiceDetails = () => {
     isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
     if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
-    else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');
-    else if (isDuplicate) toast.warn('Duplicate mode of payment.');
-    else if (modeAmtSum !== receiptAmt) toast.warn('Payment mode amount incorrect.');
+    else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
+    else if (isDuplicate && receiptAmt > 0) toast.warn('Duplicate mode of payment.');
+    else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
     else {
       var usedAdvance = [];
       var soArr = [];

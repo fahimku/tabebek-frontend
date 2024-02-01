@@ -81,16 +81,12 @@ const SOPaymentFromTo = ({ control, watch }) => {
         <Grid item xs={12} md={6} lg={4}>
           <MuiTextField
             readOnly={true}
-            inputValue={watch('patient_id')?.advance_balance || singleSOPaymentObj?.advance_balance}
+            inputValue={watch('patient_id')?.advance_amount || 0}
             label={t('Advance Amount')}
           />
         </Grid>
         <Grid item xs={12} md={6} lg={4}>
-          <MuiTextField
-            readOnly={true}
-            inputValue={watch('patient_id')?.due_balance || singleSOPaymentObj?.due_balance}
-            label={t('Due Amount')}
-          />
+          <MuiTextField readOnly={true} inputValue={watch('patient_id')?.due_amount || 0} label={t('Due Amount')} />
         </Grid>
       </Grid>
     </>

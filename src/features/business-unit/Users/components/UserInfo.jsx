@@ -100,7 +100,7 @@ const UserInfo = ({ newtStep }) => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     dispatch(GetAllowedPayableAccount());
-    dispatch(GetConsultationCharge());
+    (isClone || id || singleUserData?.id) && dispatch(GetConsultationCharge(isClone || id || singleUserData?.id));
     dispatch(GetUserRoles());
   }, []);
 
@@ -136,6 +136,7 @@ const UserInfo = ({ newtStep }) => {
 
   const handleUser = (data) => {
     data.inactive_user = watch('inactive_user') ? 'InActive' : 'Active';
+    data.consultation_charge_id = watch('consultation_charge')?.id;
     const body = {
       id: id || singleUserData?.id,
       userObj: data,
@@ -326,10 +327,12 @@ const UserInfo = ({ newtStep }) => {
               <MuiAutoComplete
                 label={t('Consultation Charge')}
                 name="consultation_charge"
+                disabled={!id}
                 list={consultationChargeList}
-                getOptionLabel={(option) =>
-                  option?.service_code ? `${option?.service_code}${option?.service_description_english}` : ''
-                }
+                getOptionLabel={(option) => {
+                  var optionName = option?.code ? `${option?.code || ''}${option?.english_description || ''}` : '';
+                  return optionName;
+                }}
                 control={control}
                 rules={{
                   required: false,

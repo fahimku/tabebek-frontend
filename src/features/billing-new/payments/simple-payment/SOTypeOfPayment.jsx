@@ -8,16 +8,62 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { handleSOPaymentStatus } from '../config/BillsPaymentSlice';
-import { useLocation } from 'react-router-dom';
+import {
+  handleAdvancePayment,
+  handlePaymentInv,
+  handlePaymentReceiveTable,
+  handleSOPaymentStatus,
+} from '../config/BillsPaymentSlice';
+import { useLocation, useParams } from 'react-router-dom';
+import { GetAdvancePayments, GetRefundPayments, PaymentPendingInvoices } from '../config/BillsPaymentApi';
 
-const SOTypeOfPayment = ({ control, watch }) => {
+const SOTypeOfPayment = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
+  const { id } = useParams();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const buObj = logedinBusinessunitList[0];
 
   const viewOnly = state?.isView;
+
+  const handlePaymentType = (newValue) => {
+    dispatch(handleSOPaymentStatus(true));
+    if (watch('patient_id')?.id) {
+      if (newValue === 'Receive') {
+        dispatch(
+          PaymentPendingInvoices({
+            patient_id: watch('patient_id')?.id,
+            customer_id: [],
+          })
+        );
+        dispatch(
+          GetAdvancePayments({
+            patient_id: watch('patient_id')?.id,
+          })
+        );
+
+        dispatch(
+          handlePaymentReceiveTable({
+            check: 'empty',
+          })
+        );
+      } else {
+        dispatch(GetRefundPayments(watch('patient_id')?.id));
+        dispatch(
+          handlePaymentInv({
+            check: 'empty',
+          })
+        );
+      }
+    } else {
+      dispatch(
+        handlePaymentInv({
+          check: 'empty',
+        })
+      );
+      dispatch(handleAdvancePayment());
+    }
+  };
   return (
     <>
       <Grid container spacing={2}>
@@ -42,11 +88,9 @@ const SOTypeOfPayment = ({ control, watch }) => {
             name="payment_type"
             label={t('Payment Type')}
             // readOnly={viewOnly}
-            disabled={viewOnly}
+            disabled={viewOnly || id}
             // defaultValue="Receive"
-            changeHandler={(newValue) => {
-              dispatch(handleSOPaymentStatus(true));
-            }}
+            changeHandler={(newValue) => handlePaymentType(newValue)}
             control={control}
             rules={{
               required: false,

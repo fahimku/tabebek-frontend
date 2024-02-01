@@ -11,7 +11,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '',
+      selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Qty',
@@ -79,12 +79,7 @@ const ApptBillingUsedServicesPackages = () => {
       name: 'Code',
       sortable: false,
       grow: 0,
-      selector: (row) => row?.code || '',
-    },
-    {
-      name: 'quantity',
-      sortable: false,
-      selector: (row) => row?.quantity || 0,
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
       name: 'Desc.',
@@ -92,6 +87,11 @@ const ApptBillingUsedServicesPackages = () => {
       grow: 3,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || 0,
+    },
+    {
+      name: 'quantity',
+      sortable: false,
+      selector: (row) => row?.quantity || 0,
     },
     {
       name: 'Net Amt.',

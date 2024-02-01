@@ -6,11 +6,23 @@ import { useSelector } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
-import { GetRefundPayments, PaymentPatients, PaymentPendingInvoices } from '../config/BillsPaymentApi';
+import {
+  GetAdvancePayments,
+  GetRefundPayments,
+  PaymentPatients,
+  PaymentPendingInvoices,
+} from '../config/BillsPaymentApi';
 import { toast } from 'react-toastify';
-import { handleAdvancePayment, handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import {
+  handleAdvancePayment,
+  handlePaymentInv,
+  handlePaymentReceiveTable,
+  handleRefundArrs,
+  handleSOPaymentStatus,
+  handleSplitPaymentMode,
+} from '../config/BillsPaymentSlice';
 
-const PatientInfo = ({ watch, control }) => {
+const PatientInfo = ({ watch, control, setValue }) => {
   const dispatch = useDispatch();
   const patientRef = useRef();
   const { singleSOPaymentObj, paymentPatientList } = useSelector((state) => state?.BillsPaymentSlice);
@@ -45,11 +57,60 @@ const PatientInfo = ({ watch, control }) => {
             patient_id: newValue?.id,
             customer_id: [],
           })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              const total = data?.data?.reduce((a, c) => a + parseFloat(c?.pending_amount), 0);
+              setValue('receipt_amount', total);
+              dispatch(
+                handlePaymentInv({
+                  check: 'paymentInvCalc',
+                  receiptAmt: total,
+                })
+              );
+              // dispatch(
+              //   handleSplitPaymentMode({
+              //     check: 'update',
+              //     name: 'amount',
+              //     index: 0,
+              //     newValue: total,
+              //   })
+              // );
+            }
+          });
+        dispatch(
+          GetAdvancePayments({
+            patient_id: newValue?.id,
+          })
         );
       } else {
-        dispatch(GetRefundPayments(newValue?.id));
+        dispatch(GetRefundPayments(newValue?.id))
+          .unwrap()
+          .then(({ data }) => {
+            const dObj = data?.data;
+            if (data?.success) {
+              const { mainArr } = handleRefundArrs(
+                dObj?.unallocate_receipt,
+                dObj?.service_order_receipt,
+                dObj?.credit_note_receipt
+              );
+              const total = mainArr?.reduce((a, c) => a + parseFloat(c?.unallocated_amount), 0);
+              setValue('receipt_amount', total);
+              dispatch(
+                handlePaymentReceiveTable({
+                  check: 'paymentRecvCalc',
+                  receiptAmt: total > 0 ? total : 0,
+                })
+              );
+            }
+          });
+        dispatch(
+          handlePaymentInv({
+            check: 'empty',
+          })
+        );
       }
-      dispatch(handleAdvancePayment());
     } else {
       dispatch(
         handlePaymentInv({

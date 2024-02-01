@@ -21,11 +21,13 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '',
+      grow: '0',
+      selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Desc.',
       sortable: false,
+      grow: '3',
       selector: (row) => row?.english_description || '',
     },
     {
@@ -134,9 +136,13 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
 
   const handleQty = useCallback(
     (newValue, index) => {
+      Object.freeze(tableData);
       var arr = [...tableData];
-      arr[index].quantity = newValue > 0 ? newValue : 1;
-      arr[index].dQty = newValue > 0 ? newValue : 1;
+      Object.freeze(arr[index]);
+      var newObj = { ...arr[index] };
+      newObj.quantity = newValue > 0 ? newValue : 1;
+      newObj.dQty = newValue > 0 ? newValue : 1;
+      arr[index] = newObj;
       calcFunc(arr);
       dispatch(handleServiceOrderStatus(true));
     },
@@ -153,21 +159,35 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
         delete_reason: '',
         delete_comment: '',
       };
-      dispatch(DeleteServiceOrder(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            dispatch(handleServiceOrderStatus(true));
-            dispatch(
-              handleBillPackageService({
-                check: 'remove',
-                index: actionId?.index,
-              })
-            );
-            setIsConfirm(false);
-            setOpenDelete(false);
-          }
-        });
+      if (actionId?.row?.order_item_id || actionId?.row?.order_package_id) {
+        dispatch(DeleteServiceOrder(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(handleServiceOrderStatus(true));
+              dispatch(
+                handleBillPackageService({
+                  check: 'remove',
+                  index: actionId?.index,
+                })
+              );
+              setIsConfirm(false);
+              setOpenDelete(false);
+              setActionId(null);
+            }
+          });
+      } else {
+        dispatch(handleServiceOrderStatus(true));
+        dispatch(
+          handleBillPackageService({
+            check: 'remove',
+            index: actionId?.index,
+          })
+        );
+        setIsConfirm(false);
+        setOpenDelete(false);
+        setActionId(null);
+      }
     }
   }, [isConfirm]);
 
@@ -180,7 +200,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       sortable: false,
       omit: false,
       grow: 0,
-      selector: (row) => row?.code || '',
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
       name: 'Desc.',

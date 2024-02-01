@@ -82,7 +82,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
             }}
           />
         </Grid>
-        <PatientInfo watch={watch} control={control} />
+        <PatientInfo watch={watch} control={control} setValue={setValue} />
       </Grid>
     </>
   );

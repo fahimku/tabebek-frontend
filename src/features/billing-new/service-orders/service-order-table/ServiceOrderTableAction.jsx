@@ -90,7 +90,10 @@ const ServiceOrderTableAction = () => {
     [singleServiceOrderObj]
   );
 
-  const isStatus = state?.status || singleServiceOrderObj?.paid_status;
+  const isStatus = state?.status || singleServiceOrderObj?.status;
+  const isPaymentCreate = isStatus !== 'To Deliver' && singleServiceOrderObj?.paid_status !== 'Paid';
+  const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && draft_invoice?.add;
+  const isDelete = isStatus === 'Draft' && billing_service_order?.delete;
 
   return (
     <Box display="flex">
@@ -105,20 +108,18 @@ const ServiceOrderTableAction = () => {
           <ServiceOrderApprovedPrint printObj={printableObj} />
         )}
       </InvoiceToolbar>
-      <IconButton onClick={(event) => handleOpen(event)}>
-        <MoreVertIcon />
-      </IconButton>
+      {(isPaymentCreate || isInvCreate) && (
+        <IconButton onClick={(event) => handleOpen(event)}>
+          <MoreVertIcon />
+        </IconButton>
+      )}
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {/* previous {(isStatus !== 'To Deliver' || singleServiceOrderObj?.paid_status !== 'Paid') && ( */}
-          {isStatus !== 'To Deliver' && singleServiceOrderObj?.paid_status !== 'Paid' && (
-            <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>
-          )}
-          {(isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && draft_invoice?.add && (
-            <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>
-          )}
+          {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
+          {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
-          {isStatus === 'Draft' && billing_service_order?.delete && (
+          {isDelete && (
             <ServiceOrderDeleteReasonModal
               selectedId={singleServiceOrderObj?.id}
               aptid={singleServiceOrderObj?.appointment_id}

@@ -355,7 +355,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               changehandler={(newValue) => {
                 console.log(newValue);
                 var val = parseInt(newValue);
-                if (val <= 100 && val > 0 && watch('price') > 0 && newValue.charAt(0) !== '-') {
+                //&& newValue.charAt(0) !== '-'
+                if (val <= 100 && val > 0 && watch('price') > 0) {
                   setValue('max_discount', newValue);
                   handleServiceCal('max_disc_percent');
                 } else {
@@ -417,7 +418,8 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               changehandler={(newValue) => {
                 let val = parseInt(newValue);
                 let maxDisc = parseInt(watch('max_discount'));
-                if (val > 0 && val <= maxDisc && newValue.charAt(0) !== '-') {
+                //&& newValue.charAt(0) !== '-'
+                if (val > 0 && val <= maxDisc) {
                   setValue('discount', newValue);
                   handleServiceCal('disc_percent');
                 } else {

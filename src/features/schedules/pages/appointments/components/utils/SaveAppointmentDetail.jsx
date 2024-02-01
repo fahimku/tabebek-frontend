@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { Button, Grid, IconButton, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -9,7 +9,13 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { PatientSection } from '../../../../styles';
 import AddIcon from '@mui/icons-material/Add';
 import CreateIcon from '@mui/icons-material/Create';
-import { AptInfo, CreateAppointment, GetCreateAptStaff, UpdateAppointment } from '../../config/AppointmentApi';
+import {
+  AppointmentConsCharges,
+  AptInfo,
+  CreateAppointment,
+  GetCreateAptStaff,
+  UpdateAppointment,
+} from '../../config/AppointmentApi';
 import MuiSelect from 'src/components/form/MuiSelect';
 import {
   handleAppointmentData,
@@ -29,6 +35,9 @@ import { handleOnlineRequestList } from '../../../temporary-appointments/config/
 import WantToCreateInvoiceModal from './blocks/WantToCreateInvoiceModal';
 import WantToGoApprovalModal from './blocks/WantToGoApprovalModal';
 import { useEffect } from 'react';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import CancelApptModal from './blocks/CancelApptModal';
+import WantToCreateServiceOrderModal from './blocks/WantToCreateServiceOrderModal';
 
 const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const dispatch = useDispatch();
@@ -59,6 +68,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const [show1, setShow1] = useState();
   const [show2, setShow2] = useState(false);
   const [show3, setShow3] = useState(false);
+  const [consultShow, setconsultShow] = useState(false);
   const [newApt, setNewApt] = useState(null);
   const [consultationService, setConsultationService] = useState();
 
@@ -288,181 +298,246 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     );
   };
 
-  // const handleChargeConsultation = (newValue) => {
-  //   const chargeBody = {
-  //     patient_id: appointmentData?.patient_id,
-  //     staff_id: appointmentData?.staff_id,
-  //     bill_type: appointmentData?.patient_type,
-  //   };
-  //   if (newValue) {
-  //     dispatch(AppointmentConsCharges(chargeBody))
-  //       .unwrap()
-  //       .then(({ data: { data, success } }) => {
-  //         if (success) {
-  //           dispatch(
-  //             handleAppointmentData({
-  //               check: 'chargeConsultation',
-  //               value: newValue,
-  //             })
-  //           );
-  //           setConsultationService(data);
-  //           dispatch(
-  //             handleBillPackageService({
-  //               check: 'add',
-  //               item: data,
-  //             })
-  //           );
-  //         }
-  //       });
-  //   } else {
-  //     dispatch(
-  //       handleBillPackageService({
-  //         check: 'removeConst',
-  //       })
-  //     );
-  //     dispatch(
-  //       handleAppointmentData({
-  //         check: 'chargeConsultation',
-  //         value: newValue,
-  //       })
-  //     );
-  //   }
-  // };
+  const handleChargeConsultation = (newValue) => {
+    if (newValue) {
+      dispatch(AppointmentConsCharges(appointmentData?.staff_id?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handleAppointmentData({
+                check: 'chargeConsultation',
+                value: newValue,
+              })
+            );
+            setConsultationService(data?.data);
+            dispatch(
+              handleBillPackageService({
+                check: 'addService',
+                item: data?.data,
+              })
+            );
+          }
+        });
+    } else {
+      dispatch(
+        handleBillPackageService({
+          check: 'removeConst',
+        })
+      );
+      dispatch(
+        handleAppointmentData({
+          check: 'chargeConsultation',
+          value: newValue,
+        })
+      );
+    }
+  };
 
   const handleBillingArrToSend = () => {
     var sArr = [];
     var grandQty = 0;
     var grandTotal = 0;
     singlePackageServicesList?.map((i) => {
-      var taxCountryId = i?.tax_information?.exclude_nationality
-        ?.split(',')
-        ?.find((x) => x == appointmentData?.patient_id?.country_id);
-      var servicePkgObj = { ...i };
-      var iPrice = parseFloat(i?.price);
-      var iQty = parseFloat(i?.quantity);
-      var iDisc = parseFloat(i?.discount || 0);
-      // var iDiscAmt = parseFloat(i?.discount_amount);
-      var iTax = parseFloat(i?.tax_information?.precentage);
+      if (i?.service_type !== 'Consultation') {
+        var taxCountryId = i?.tax_information?.exclude_nationality
+          ?.split(',')
+          ?.find((x) => x == appointmentData?.patient_id?.country_id);
+        var servicePkgObj = { ...i };
+        var iPrice = parseFloat(i?.price);
+        var iQty = parseFloat(i?.quantity);
+        var iDisc = parseFloat(i?.discount || 0);
+        // var iDiscAmt = parseFloat(i?.discount_amount);
+        var iTax = parseFloat(i?.tax_information?.precentage);
 
-      var sGrossAmt = getGrossAmount(iQty, iPrice);
-      var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
-      var sNetBeforeVat = sGrossAmt - sDiscAmt;
-      var sVatAmt = (sNetBeforeVat / 100) * iTax;
-      var sVatExmpt = taxCountryId ? sVatAmt : 0;
-      var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+        var sGrossAmt = getGrossAmount(iQty, iPrice);
+        var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
+        var sNetBeforeVat = sGrossAmt - sDiscAmt;
+        var sVatAmt = (sNetBeforeVat / 100) * iTax;
+        var sVatExmpt = taxCountryId ? sVatAmt : 0;
+        var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
 
-      var servicePkgObj = {
-        id: i?.id,
-        code: i?.code,
-        nphies_code: i?.nphies_code,
-        other_code: i?.other_code || '',
-        service_type: i?.service_type,
-        english_description: i?.english_description,
-        arabic_description: i?.arabic_description,
-        classification: i?.classification_information?.name,
-        sub_classification: i?.sub_classification_information?.name,
-        price: i?.price,
-        gross_amount: sGrossAmt,
-        discount: i?.discount || 0,
-        discount_amount: sDiscAmt,
-        before_vat: sNetBeforeVat,
-        vat: sVatAmt,
-        vat_exemption: sVatExmpt,
-        net_amount: sNetAmt,
-        service_duration: i?.service_duration || '',
-        tax: i?.tax_information?.precentage || '',
-        no_of_session: i?.no_of_session || '',
-        quantity: i?.quantity,
-        type: i?.type || '',
-        approval: 'No',
-        allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
-      };
-      if (i?.type === 'Service') {
+        var servicePkgObj = {
+          id: i?.id,
+          code: i?.code,
+          nphies_code: i?.nphies_code,
+          other_code: i?.other_code || '',
+          service_type: i?.service_type,
+          english_description: i?.english_description,
+          arabic_description: i?.arabic_description,
+          classification: i?.classification_information?.name,
+          sub_classification: i?.sub_classification_information?.name,
+          price: i?.price,
+          gross_amount: sGrossAmt,
+          discount: i?.discount || 0,
+          discount_amount: sDiscAmt,
+          before_vat: sNetBeforeVat,
+          vat: sVatAmt,
+          vat_exemption: sVatExmpt,
+          net_amount: sNetAmt,
+          service_duration: i?.service_duration || '',
+          tax: i?.tax_information?.precentage || '',
+          no_of_session: i?.no_of_session || '',
+          quantity: i?.quantity,
+          type: i?.type || '',
+          approval: 'No',
+          allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+        };
+        if (i?.type === 'Service') {
+          servicePkgObj.service_type = i?.service_type;
+          grandQty += i?.quantity;
+          grandTotal += sNetAmt;
+        } else {
+          var pkgPrice = 0;
+          var pkgNetAmt = 0;
+          var pkgGross = 0;
+          var pkgBeforeVat = 0;
+          var pkgDiscAmt = 0;
+          var pkgVatExmpt = 0;
+          var pkgVatAmt = 0;
+          var pkgServices = [];
+          var orderTypeList = i?.services?.map((sI) => {
+            var taxCountryId = sI?.tax_information?.exclude_nationality
+              ?.split(',')
+              ?.find((x) => x == appointmentData?.patient_id?.country_id);
+            var sIPrice = parseFloat(sI?.price || 0);
+            var sIQty = parseFloat(sI?.quantity || 0);
+            var sIDisc = parseFloat(sI?.discount || 0);
+            var iTax = parseFloat(sI?.tax_information?.precentage);
+
+            var newQty = iQty * sIQty;
+            var newGrossAmount = getGrossAmount(newQty, sIPrice);
+            var newDiscAmt = getDiscountAmount(sIDisc, newQty, sIPrice);
+            // var newDiscAmt = iQty * sI?.discount_amount;
+            var newBeforeVat = newGrossAmount - newDiscAmt;
+            var newVatAmount = (newBeforeVat / 100) * iTax;
+            var newVatExmpt = taxCountryId ? newVatAmount : 0;
+            var newNetAmt = newBeforeVat + newVatAmount - newVatExmpt;
+
+            var innerServiceObj = {
+              id: sI?.id,
+              code: sI?.code,
+              nphies_code: sI?.nphies_code,
+              other_code: sI?.other_code || '',
+              service_type: sI?.service_type,
+              english_description: sI?.english_description,
+              arabic_description: sI?.arabic_description,
+              classification: sI?.classification_information?.name,
+              sub_classification: sI?.sub_classification_information?.name,
+              price: sIPrice,
+              gross_amount: newGrossAmount,
+              discount: sI?.discount || 0,
+              discount_amount: newDiscAmt,
+              before_vat: newBeforeVat,
+              vat: newVatAmount,
+              vat_exemption: newVatExmpt,
+              net_amount: newNetAmt,
+              service_duration: sI?.service_duration || '',
+              tax: sI?.tax_information?.precentage || '',
+              no_of_session: sI?.no_of_session || '',
+              quantity: newQty,
+              type: sI?.type || '',
+              approval: 'No',
+              allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
+            };
+
+            pkgServices.push(innerServiceObj);
+
+            pkgPrice += sIPrice;
+            pkgNetAmt += newNetAmt;
+            pkgGross += newGrossAmount;
+            pkgBeforeVat += newBeforeVat;
+            pkgDiscAmt += newDiscAmt;
+            pkgVatExmpt += newVatExmpt;
+            pkgVatAmt += newVatAmount;
+
+            grandQty += newQty;
+            grandTotal += newNetAmt;
+            return sI?.service_type;
+          });
+          const uniqueArray = [...new Set(orderTypeList)];
+          servicePkgObj.price = pkgPrice;
+          servicePkgObj.net_amount = pkgNetAmt;
+          servicePkgObj.gross_amount = pkgGross;
+          servicePkgObj.before_vat = pkgBeforeVat;
+          servicePkgObj.discount_amount = pkgDiscAmt;
+          servicePkgObj.vat_exemption = pkgVatExmpt;
+          servicePkgObj.vat = pkgVatAmt;
+          servicePkgObj.services = pkgServices;
+          servicePkgObj.start_date = i?.start_date;
+          servicePkgObj.end_date = i?.end_date;
+          servicePkgObj.service_type = uniqueArray?.toString();
+        }
+        sArr.push(servicePkgObj);
+      }
+    });
+
+    var mainOrderTypeList = sArr?.map((sI) => sI?.service_type);
+    const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
+    const billingObj = {
+      grand_total: grandTotal,
+      quantity: grandQty,
+      service_type: getUniqueOrderArr?.toString(),
+      bill_services: sArr,
+    };
+
+    return sArr?.length > 0 ? billingObj : null;
+  };
+
+  const handleBillingConsultArr = () => {
+    var sArr = [];
+    var grandQty = 0;
+    var grandTotal = 0;
+    singlePackageServicesList?.map((i) => {
+      if (i?.service_type === 'Consultation') {
+        var taxCountryId = i?.tax_information?.exclude_nationality
+          ?.split(',')
+          ?.find((x) => x == appointmentData?.patient_id?.country_id);
+        var servicePkgObj = { ...i };
+        var iPrice = parseFloat(i?.price);
+        var iQty = parseFloat(i?.quantity);
+        var iDisc = parseFloat(i?.discount || 0);
+        // var iDiscAmt = parseFloat(i?.discount_amount);
+        var iTax = parseFloat(i?.tax_information?.precentage);
+
+        var sGrossAmt = getGrossAmount(iQty, iPrice);
+        var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
+        var sNetBeforeVat = sGrossAmt - sDiscAmt;
+        var sVatAmt = (sNetBeforeVat / 100) * iTax;
+        var sVatExmpt = taxCountryId ? sVatAmt : 0;
+        var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+
+        var servicePkgObj = {
+          id: i?.id,
+          code: i?.code,
+          nphies_code: i?.nphies_code,
+          other_code: i?.other_code || '',
+          service_type: i?.service_type,
+          english_description: i?.english_description,
+          arabic_description: i?.arabic_description,
+          classification: i?.classification_information?.name,
+          sub_classification: i?.sub_classification_information?.name,
+          price: i?.price,
+          gross_amount: sGrossAmt,
+          discount: i?.discount || 0,
+          discount_amount: sDiscAmt,
+          before_vat: sNetBeforeVat,
+          vat: sVatAmt,
+          vat_exemption: sVatExmpt,
+          net_amount: sNetAmt,
+          service_duration: i?.service_duration || '',
+          tax: i?.tax_information?.precentage || '',
+          no_of_session: i?.no_of_session || '',
+          quantity: i?.quantity,
+          type: i?.type || '',
+          approval: 'No',
+          allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+        };
         servicePkgObj.service_type = i?.service_type;
         grandQty += i?.quantity;
         grandTotal += sNetAmt;
-      } else {
-        var pkgPrice = 0;
-        var pkgNetAmt = 0;
-        var pkgGross = 0;
-        var pkgBeforeVat = 0;
-        var pkgDiscAmt = 0;
-        var pkgVatExmpt = 0;
-        var pkgVatAmt = 0;
-        var pkgServices = [];
-        var orderTypeList = i?.services?.map((sI) => {
-          var taxCountryId = sI?.tax_information?.exclude_nationality
-            ?.split(',')
-            ?.find((x) => x == appointmentData?.patient_id?.country_id);
-          var sIPrice = parseFloat(sI?.price || 0);
-          var sIQty = parseFloat(sI?.quantity || 0);
-          var sIDisc = parseFloat(sI?.discount || 0);
-          var iTax = parseFloat(sI?.tax_information?.precentage);
-
-          var newQty = iQty * sIQty;
-          var newGrossAmount = getGrossAmount(newQty, sIPrice);
-          var newDiscAmt = getDiscountAmount(sIDisc, newQty, sIPrice);
-          // var newDiscAmt = iQty * sI?.discount_amount;
-          var newBeforeVat = newGrossAmount - newDiscAmt;
-          var newVatAmount = (newBeforeVat / 100) * iTax;
-          var newVatExmpt = taxCountryId ? newVatAmount : 0;
-          var newNetAmt = newBeforeVat + newVatAmount - newVatExmpt;
-
-          var innerServiceObj = {
-            id: sI?.id,
-            code: sI?.code,
-            nphies_code: sI?.nphies_code,
-            other_code: sI?.other_code || '',
-            service_type: sI?.service_type,
-            english_description: sI?.english_description,
-            arabic_description: sI?.arabic_description,
-            classification: sI?.classification_information?.name,
-            sub_classification: sI?.sub_classification_information?.name,
-            price: sIPrice,
-            gross_amount: newGrossAmount,
-            discount: sI?.discount || 0,
-            discount_amount: newDiscAmt,
-            before_vat: newBeforeVat,
-            vat: newVatAmount,
-            vat_exemption: newVatExmpt,
-            net_amount: newNetAmt,
-            service_duration: sI?.service_duration || '',
-            tax: sI?.tax_information?.precentage || '',
-            no_of_session: sI?.no_of_session || '',
-            quantity: newQty,
-            type: sI?.type || '',
-            approval: 'No',
-            allow_bulk: sI?.inventory_setting_information?.allow_bulk || false,
-          };
-
-          pkgServices.push(innerServiceObj);
-
-          pkgPrice += sIPrice;
-          pkgNetAmt += newNetAmt;
-          pkgGross += newGrossAmount;
-          pkgBeforeVat += newBeforeVat;
-          pkgDiscAmt += newDiscAmt;
-          pkgVatExmpt += newVatExmpt;
-          pkgVatAmt += newVatAmount;
-
-          grandQty += newQty;
-          grandTotal += newNetAmt;
-          return sI?.service_type;
-        });
-        const uniqueArray = [...new Set(orderTypeList)];
-        servicePkgObj.price = pkgPrice;
-        servicePkgObj.net_amount = pkgNetAmt;
-        servicePkgObj.gross_amount = pkgGross;
-        servicePkgObj.before_vat = pkgBeforeVat;
-        servicePkgObj.discount_amount = pkgDiscAmt;
-        servicePkgObj.vat_exemption = pkgVatExmpt;
-        servicePkgObj.vat = pkgVatAmt;
-        servicePkgObj.services = pkgServices;
-        servicePkgObj.start_date = i?.start_date;
-        servicePkgObj.end_date = i?.end_date;
-        servicePkgObj.service_type = uniqueArray?.toString();
+        sArr.push(servicePkgObj);
       }
-      sArr.push(servicePkgObj);
     });
 
     var mainOrderTypeList = sArr?.map((sI) => sI?.service_type);
@@ -503,12 +578,16 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
     }
 
+    const consultArr = handleBillingConsultArr();
+
     data1.duration = appointmentData?.duration;
     data1.start_time = appointmentData?.start_time?.start_time
       ? appointmentData?.start_time?.start_time
       : appointmentData?.start_time;
     data1.staff_id = appointmentData?.staff_id?.id;
     data1.comment = appointmentData?.comment || '';
+    data1.reminder_profile = appointmentData?.reminder_profile || '';
+    data1.consent_form = appointmentData?.consent_form || '';
     data1.appointment_date = getDateFormate(new Date(appointmentData?.appointment_date));
 
     data1.diagnosis = icdCodeList;
@@ -519,6 +598,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     data1.request_id = tempAptData?.id || '';
     data1.appointment_unique_id = aptUniqueId;
     data1.consent_form_service = aptconsentsList;
+    data1.consultation_billing = consultArr;
 
     const body = {
       id: singleAppointment?.id,
@@ -535,37 +615,39 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
               if (appointmentData.patient_type === 'Insurance') setShow3(true);
               else if (appointmentData?.appointment_status !== 'Cancelled') setShow2(true);
-              else reset();
+              else if (consultArr?.bill_services?.length > 0) {
+                setconsultShow(true);
+              } else reset();
             } else {
               reset();
             }
-            if (appointmentData?.appointment_status === 'Cancelled') {
-              dispatch(
-                handleAptList({
-                  type: 'aptDelete',
-                  newAptObj: data?.data,
-                  prevStartTime: singleAppointment?.start_time?.start_time,
-                })
-              );
-              dispatch(
-                handleAptData({
-                  check: '1',
-                })
-              );
-            } else {
-              dispatch(
-                handleAptList({
-                  type: 'addUpdate',
-                  newAptObj: data?.data,
-                  prevStartTime: singleAppointment?.start_time?.start_time,
-                })
-              );
-              dispatch(
-                handleAptData({
-                  check: '1',
-                })
-              );
-            }
+            dispatch(
+              handleAptList({
+                type: 'addUpdate',
+                newAptObj: data?.data,
+                prevStartTime: singleAppointment?.start_time?.start_time,
+              })
+            );
+            dispatch(
+              handleAptData({
+                check: '1',
+              })
+            );
+            // if (appointmentData?.appointment_status === 'Cancelled') {
+            //   dispatch(
+            //     handleAptList({
+            //       type: 'aptDelete',
+            //       newAptObj: data?.data,
+            //       prevStartTime: singleAppointment?.start_time?.start_time,
+            //     })
+            //   );
+            //   dispatch(
+            //     handleAptData({
+            //       check: '1',
+            //     })
+            //   );
+            // } else {
+            // }
           }
         });
     } else {
@@ -582,7 +664,9 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               setNewApt(data?.data);
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
                 if (appointmentData.patient_type === 'Insurance') setShow3(true);
-                else setShow2(true);
+                else if (consultArr?.bill_services?.length > 0) {
+                  setconsultShow(true);
+                } else setShow2(true);
               } else {
                 reset();
               }
@@ -960,41 +1044,6 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           </MuiSelect>
         </Grid>
         {/* <Grid item xs={12} md={4}>
-          {appointmentData?.visit_type === 'Followup' ? null : (
-            <MuiCheckBox
-              label={t('charge_consultation')}
-              name="charge_consultation"
-              disabled={appointmentData?.patient_id?.id ? false : true}
-              value={appointmentData?.charge_consultation}
-              changehandler={(newValue) => handleChargeConsultation(newValue)}
-            />
-          )}
-          {singlePackageServicesList?.length !== 0 && appointmentData?.duration !== '' && !isHoliday ? (
-            <sub>
-              <CreateInvoiceChip label={t('create invoice')} onClick={() => handleQuickCreateInvoice()} />
-            </sub>
-          ) : null}
-        </Grid> */}
-        {/* just for now opr wala sahi h */}
-        {/* <Grid item xs={12} md={4}>
-          {appointmentData?.visit_type === 'Followup' ? null : (
-            <MuiCheckBox
-              label={t('charge_consultation')}
-              name="charge_consultation"
-              disabled={appointmentData?.patient_id?.id ? false : true}
-              value={appointmentData?.charge_consultation}
-              changehandler={(newValue) => handleChargeConsultation(newValue)}
-            />
-          )}
-        </Grid> */}
-        {/* {singlePackageServicesList?.length !== 0 && appointmentData?.duration !== '' && !isHoliday ? (
-          <Grid item xs={12} md={4}>
-            <sub>
-              <CreateInvoiceChip label={t('create invoice')} onClick={() => handleQuickCreateInvoice()} />
-            </sub>
-          </Grid>
-        ) : null} */}
-        <Grid item xs={12} md={4}>
           <MuiTextField
             label={t('consent_form')}
             name="consent_form"
@@ -1008,8 +1057,24 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               )
             }
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} md={4}>
+          {appointmentData?.visit_type === 'Followup' ? null : (
+            <MuiCheckBox
+              label={t('charge_consultation')}
+              name="charge_consultation"
+              disabled={!appointmentData?.patient_id?.id || singleAppointment?.charge_consultation}
+              value={appointmentData?.charge_consultation}
+              changehandler={(newValue) => handleChargeConsultation(newValue)}
+            />
+          )}
+          {/* {singlePackageServicesList?.length !== 0 && appointmentData?.duration !== '' && !isHoliday ? (
+            <sub>
+              <CreateInvoiceChip label={t('create invoice')} onClick={() => handleQuickCreateInvoice()} />
+            </sub>
+          ) : null} */}
+        </Grid>
+        {/* <Grid item xs={12} md={4}>
           <MuiTextField
             label={t('reminder_profile')}
             name="reminder_profile"
@@ -1023,7 +1088,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               )
             }
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} align="right">
           <MuiTextField
             label={t('Notes')}
@@ -1050,7 +1115,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             alignItems: 'end',
           }}
         >
-          {singleAppointment?.id && !singleAppointment?.transaction_status && (
+          {/* {singleAppointment?.id && !singleAppointment?.transaction_status && (
             <MuiSubmitBtn
               variant="outlined"
               type="button"
@@ -1059,6 +1124,11 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               text={t('delete')}
               onClick={() => setShow1(true)}
             />
+          )} */}
+          {singleAppointment?.id && (
+            <Button variant="outlined" color="error" type="button" height="2.2rem" onClick={() => setShow1(true)}>
+              Cancel
+            </Button>
           )}
           <MuiSubmitBtn
             width="6rem"
@@ -1071,11 +1141,21 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         </Grid>
       </Grid>
       {/* Modal */}
-      {show1 && <AppointmentDeleteModal open={show1} close={() => setShow1(false)} />}
+      {/* {show1 && <AppointmentDeleteModal open={show1} close={() => setShow1(false)} />} */}
+      {show1 && <CancelApptModal open={show1} close={() => setShow1(false)} />}
       {show2 && (
-        <WantToCreateInvoiceModal
+        <WantToCreateServiceOrderModal
           open={show2}
           close={() => setShow2(false)}
+          newApt={newApt}
+          type={appointmentData.patient_type}
+          reset={reset}
+        />
+      )}
+      {consultShow && (
+        <WantToCreateInvoiceModal
+          open={consultShow}
+          close={() => setconsultShow(false)}
           newApt={newApt}
           type={appointmentData.patient_type}
           reset={reset}
@@ -1224,3 +1304,29 @@ export const appointmentStatusList = [
 // } else {
 //   toast.warn('Please select sub speciality.');
 // }
+
+{
+  /* just for now opr wala sahi h */
+}
+{
+  /* <Grid item xs={12} md={4}>
+          {appointmentData?.visit_type === 'Followup' ? null : (
+            <MuiCheckBox
+              label={t('charge_consultation')}
+              name="charge_consultation"
+              disabled={appointmentData?.patient_id?.id ? false : true}
+              value={appointmentData?.charge_consultation}
+              changehandler={(newValue) => handleChargeConsultation(newValue)}
+            />
+          )}
+        </Grid> */
+}
+{
+  /* {singlePackageServicesList?.length !== 0 && appointmentData?.duration !== '' && !isHoliday ? (
+          <Grid item xs={12} md={4}>
+            <sub>
+              <CreateInvoiceChip label={t('create invoice')} onClick={() => handleQuickCreateInvoice()} />
+            </sub>
+          </Grid>
+        ) : null} */
+}

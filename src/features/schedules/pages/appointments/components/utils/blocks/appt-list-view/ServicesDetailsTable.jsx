@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { getDiscountAmount, getGrossAmount, getNetAmount } from 'src/constants/helper';
+import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import { fNumber } from 'src/utils/formatNumber';
 
@@ -34,18 +34,19 @@ const ServicesDetailsTable = ({ selectedItem }) => {
     {
       name: 'Classification',
       sortable: false,
+      grow: 3,
       selector: (row) => row?.classification || '-',
       minWidth: '9.375rem',
     },
     {
       name: 'Qty',
       sortable: false,
-      selector: (row) => fNumber(row?.delivery_note_quantity?.total_note) || '0',
+      selector: (row) => row?.delivery_note_quantity?.total_note || 0,
     },
     {
       name: 'Delivered Qty',
       sortable: false,
-      selector: (row) => fNumber(row?.delivery_note_quantity?.completed_note) || '0',
+      selector: (row) => row?.delivery_note_quantity?.completed_note || 0,
     },
     {
       name: 'Gross Amt.',

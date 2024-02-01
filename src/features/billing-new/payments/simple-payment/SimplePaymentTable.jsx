@@ -108,7 +108,7 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
 
   const handlePaidAmt = (newValue) => {
     dispatch(handleSOPaymentStatus(true));
-    setValue('receipt_amount', newValue);
+    setValue('receipt_amount', Number(getFixedAmount(newValue)).toString());
     dispatch(
       handlePaymentInv({
         check: 'paymentInvCalc',

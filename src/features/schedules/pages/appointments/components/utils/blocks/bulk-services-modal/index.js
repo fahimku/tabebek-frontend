@@ -73,7 +73,7 @@ const BulkServicesModal = ({ open, close }) => {
       name: 'Code',
       sortable: false,
       grow: '0',
-      selector: (row) => row?.service_information?.code || '',
+      selector: (row) => `SER - ${row?.service_information?.code}` || '',
     },
     {
       name: 'Description',

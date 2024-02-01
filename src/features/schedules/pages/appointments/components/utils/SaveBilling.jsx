@@ -102,13 +102,13 @@ const SaveBilling = () => {
 
   return (
     <>
-      <Grid container spacing={2} marginBottom={2}>
-        <Grid item xs={12} md={6}>
+      <Grid container spacing={2} marginTop={2} marginBottom={2}>
+        {/* <Grid item xs={12} md={6}>
           {appointment_chief_complaints?.view && <BillingCheifComplaints dataloading={loading} />}
         </Grid>
         <Grid item xs={12} md={6}>
           {appointment_diagnosis_code?.view && <BillingDiagnosisCode dataloading={loading} />}
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} md={3.3}>
           {appointment_services?.view && (
             <Box sx={tabBox}>
