@@ -1,13 +1,8 @@
-import { Box, Grid } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import { Grid } from '@mui/material';
+import React, { useEffect } from 'react';
 import { fNumber } from 'src/utils/formatNumber';
-import { calcWrapper } from '../../create-invoice/cash-create/CreateCashInvoice';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { BranchPaymentModes } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 import { useDispatch } from 'react-redux';
-import { toast } from 'react-toastify';
 import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
@@ -17,17 +12,25 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
 
-  const [paymentModeList, setPaymentModeList] = useState([]);
-
   useEffect(() => {
     if (ciAdvancePaymentsList?.length > 0) {
-      const newAdvance = ciAdvancePaymentsList.reduce(
-        (accumulator, item) => accumulator + parseFloat(item?.allocate_amount),
-        0
-      );
+      const newAdvance = ciAdvancePaymentsList.reduce((a, item) => a + parseFloat(item?.allocate_amount), 0);
       setValue('advance_amount', fNumber(newAdvance));
     }
   }, [ciAdvancePaymentsList]);
+
+  console.log(ciAdvancePaymentsList);
+
+  // setValue('advance_amount', fNumber(totalObj?.net_amount));
+  //     ciAdvancePaymentsList?.map((item, indx) => {
+  //       dispatch(
+  //         handleCIAdvance({
+  //           check: 'allowAmt',
+  //           newValue: totalObj?.net_amount,
+  //           index: indx,
+  //         })
+  //       );
+  //     });
 
   const handleReceiptAmt = (newValue) => {
     var netAmt = parseFloat(totalObj?.net_amount);
@@ -39,17 +42,6 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
     dispatch(handleCashInvoiceStatus(true));
   };
 
-  const handleModeOpen = () => {
-    if (paymentModeList?.length === 0) {
-      dispatch(BranchPaymentModes(buID))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setPaymentModeList(data?.data);
-          }
-        });
-    }
-  };
   return (
     <>
       <Grid container spacing={2}>
@@ -106,6 +98,18 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
     </>
   );
 };
+
+// const handleModeOpen = () => {
+//   if (paymentModeList?.length === 0) {
+//     dispatch(BranchPaymentModes(buID))
+//       .unwrap()
+//       .then(({ data }) => {
+//         if (data?.success) {
+//           setPaymentModeList(data?.data);
+//         }
+//       });
+//   }
+// };
 
 export default AddCashInvoiceFooter;
 {

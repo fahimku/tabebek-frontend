@@ -150,7 +150,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       name: 'Payment Method',
       sortable: false,
       omit: false,
-      selector: (row) => row?.payment_method || '-',
+      selector: (row) => row?.payment_method_information?.map((i) => i?.payment_method)?.toString() || '-',
       style: {
         minWidth: '0 !important',
       },
@@ -159,7 +159,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       name: 'Reference No.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.payment_transaction_id || '-',
+      selector: (row) => row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
       style: {
         minWidth: '0 !important',
       },
@@ -183,15 +183,15 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
         minWidth: '0 !important',
       },
     },
-    {
-      name: 'Action',
-      sortable: false,
-      omit: false,
-      cell: (row) => <ReceiptTableAction row={row} fetchList={fetchList} />,
-      style: {
-        minWidth: '0 !important',
-      },
-    },
+    // {
+    //   name: 'Action',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row) => <ReceiptTableAction row={row} fetchList={fetchList} />,
+    //   style: {
+    //     minWidth: '0 !important',
+    //   },
+    // },
   ];
 
   const ExpandedComponent = ({ data }) => <ReceiptTableAccordion selectedItem={data} />;

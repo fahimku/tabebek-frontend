@@ -44,7 +44,9 @@ const BillsPaymentSlice = createSlice({
         });
         state.splitPaymentJson = arr;
       } else if (payload.check === 'update') {
-        arr[payload.index][payload.name] = payload.newValue;
+        if (arr?.length > 0) {
+          arr[payload.index][payload.name] = payload.newValue;
+        }
         state.splitPaymentJson = arr;
       } else if (payload.check === 'list') {
         state.splitPaymentJson = payload?.newArr;
@@ -78,25 +80,33 @@ const BillsPaymentSlice = createSlice({
         var totalRecvAmt = rAmt + aAmt;
         var allowAmt = 0;
         var unallowAmt = 0;
-        arr?.map((item) => {
-          var y = parseFloat(item?.pending_amount);
-          if (totalRecvAmt >= y) {
-            item.paid_amount = y;
-            allowAmt += y;
-            unallowAmt = totalRecvAmt - y;
-            totalRecvAmt = totalRecvAmt - y;
-          } else {
-            item.paid_amount = totalRecvAmt;
-            allowAmt += totalRecvAmt;
-            unallowAmt = 0;
-            totalRecvAmt = 0;
-          }
-        });
-        state.paymentFooterCalc = {
-          allowcated_amt: allowAmt,
-          unAllowcated_amt: unallowAmt,
-          diff_amt: 0,
-        };
+        if (arr?.length > 0) {
+          arr?.map((item) => {
+            var y = parseFloat(item?.pending_amount);
+            if (totalRecvAmt >= y) {
+              item.paid_amount = y;
+              allowAmt += y;
+              unallowAmt = totalRecvAmt - y;
+              totalRecvAmt = totalRecvAmt - y;
+            } else {
+              item.paid_amount = totalRecvAmt;
+              allowAmt += totalRecvAmt;
+              unallowAmt = 0;
+              totalRecvAmt = 0;
+            }
+          });
+          state.paymentFooterCalc = {
+            allowcated_amt: allowAmt,
+            unAllowcated_amt: unallowAmt,
+            diff_amt: 0,
+          };
+        } else {
+          state.paymentFooterCalc = {
+            allowcated_amt: 0,
+            unAllowcated_amt: rAmt,
+            diff_amt: 0,
+          };
+        }
 
         state.paymentPendingInvoiceList = arr;
       } else if (payload?.check === 'allocatedInput') {
@@ -210,7 +220,13 @@ const BillsPaymentSlice = createSlice({
       state.branchPaymentModesList = [];
       state.paymentChartAccountsList = [];
       state.paymentChildChartAccountsList = [];
-      state.splitPaymentJson = [];
+      state.splitPaymentJson = [
+        {
+          mode_of_payment: null,
+          amount: 0,
+          trans_id: '',
+        },
+      ];
       state.paymentCustomerList = [];
       state.paymentPatientList = [];
       state.paymentPendingInvoiceList = [];

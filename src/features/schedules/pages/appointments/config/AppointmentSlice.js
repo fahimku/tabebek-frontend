@@ -38,6 +38,7 @@ const AppointmentSlice = createSlice({
     icdList: [],
     icdCodeList: [],
     aptDeleteReasonList: [],
+    consulServiceObj: null,
     appointmentData: {
       appointment_id: '',
       patient_type: '',
@@ -446,9 +447,8 @@ const AppointmentSlice = createSlice({
     handleBillPackageService: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state?.singlePackageServicesList];
-        const sIndex = arr.findIndex(
-          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
-        );
+        const sIndex = arr.findIndex((item) => !item?.service_order_id && item?.code === payload?.item?.code);
+        //&& item?.type === 'Service'
         if (sIndex > -1) arr[sIndex].quantity++;
         else {
           arr.push({
@@ -495,9 +495,9 @@ const AppointmentSlice = createSlice({
         state.singlePackageServicesList = newArr;
       } else if (payload?.check === 'removeConst') {
         var arr = [...state?.singlePackageServicesList];
-        var newArr = arr?.filter((item) => item?.type !== 'consultation');
-
+        var newArr = arr?.filter((item) => item?.id !== state.consulServiceObj?.id);
         state.singlePackageServicesList = newArr;
+        state.consulServiceObj = null;
       } else if (payload?.check === 'empty') {
         state.singlePackageServicesList = [];
       } else if (payload?.check === 'list') {
@@ -536,13 +536,15 @@ const AppointmentSlice = createSlice({
           const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_information?.id);
           const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_information?.id);
 
-          var newBreak = [];
-          fintStaff?.break_time?.map((bItem) => {
-            if (toSeconds(bItem?.start_time) !== toSeconds(payload?.prevStartTime)) {
-              newBreak.push(bItem);
-            }
-          });
-          fintStaff.break_time = newBreak;
+          if (fintStaff) {
+            var newBreak = [];
+            fintStaff?.break_time?.map((bItem) => {
+              if (toSeconds(bItem?.start_time) !== toSeconds(payload?.prevStartTime)) {
+                newBreak.push(bItem);
+              }
+            });
+            fintStaff.break_time = newBreak;
+          }
           staffArr[staffIndex] = fintStaff;
           state.practitionerList = staffArr;
           // apptArr[findOne] = payload?.newAptObj;
@@ -713,9 +715,9 @@ const AppointmentSlice = createSlice({
         state.aptDeleteReasonList = data?.data;
       }
     },
-    ['appointment/AppointmentConsCharges/fulfilled']: (_, { payload: { data, status } }) => {
+    ['appointment/AppointmentConsCharges/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // toast.success(data?.message);
+        state.consulServiceObj = data?.data;
       }
     },
     ['appointment/ApptServices/fulfilled']: (state, { payload: { data, status } }) => {

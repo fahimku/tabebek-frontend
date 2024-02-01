@@ -120,6 +120,11 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
   };
 
   const handleCreateAppt = (cell_id, docItem, item) => {
+    dispatch(
+      handleAppointmentData({
+        check: 'reset',
+      })
+    );
     if (document.getElementById(cell_id).innerHTML === '') {
       if (!appointment?.add) toast.warn("you don't have add appointment access.");
       else handleAppointFromCalendar(docItem, docItem?.statusCheck, item?.time);

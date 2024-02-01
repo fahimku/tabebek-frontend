@@ -14,6 +14,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { BUServiceClassification } from 'src/features/Inventory/pages/services/config/ServicesApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const AllPackages = ({ isAdded }) => {
   const dispatch = useDispatch();
@@ -92,26 +93,25 @@ const AllPackages = ({ isAdded }) => {
     {
       name: 'Code',
       sortable: false,
-      maxWidth: '10%',
-      selector: (row) => row?.code || '',
+      grow: '0',
+      selector: (row) => `PKG - ${row?.code}` || '',
     },
     {
       name: 'Desc.',
       sortable: false,
-      maxWidth: '50%',
+      grow: '3',
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
       name: 'Price',
       sortable: false,
-      maxWidth: '10%',
       selector: (row) => row?.price || 0,
     },
     {
       name: 'Net Amount',
       sortable: false,
-      maxWidth: '10%',
-      selector: (row) => row?.net_amount || 0,
+      selector: (row) => row?.price || 0,
     },
     {
       name: 'Action',
@@ -120,7 +120,6 @@ const AllPackages = ({ isAdded }) => {
           <AddBoxIcon />
         </IconButton>
       ),
-      maxWidth: '20%',
       allowOverflow: true,
       button: true,
     },

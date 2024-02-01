@@ -77,7 +77,7 @@ export const handleServiceArr = (arr, aptLen) => {
     var serviceObj = { ...i };
     var iPrice = parseFloat(i?.price);
     var iQty = parseFloat(aptLen);
-    var iDisc = parseFloat(i?.discount);
+    var iDisc = parseFloat(i?.discount || 0);
     var iTax = parseFloat(i?.tax_information?.precentage) || 0;
 
     var sGrossAmt = getGrossAmount(iQty, iPrice);

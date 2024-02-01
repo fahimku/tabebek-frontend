@@ -11,7 +11,6 @@ const SearchApprovedBy = ({ fetchData, modName }) => {
   const [search, setSearch] = useState();
   const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
-  console.log(approveByList);
 
   const handleSearchBy = (newValue) => {
     setLoading(false);
@@ -30,7 +29,6 @@ const SearchApprovedBy = ({ fetchData, modName }) => {
       )
         .unwrap()
         .then(({ data }) => {
-          console.log(data);
           if (data?.success) {
             setLoading(false);
           }

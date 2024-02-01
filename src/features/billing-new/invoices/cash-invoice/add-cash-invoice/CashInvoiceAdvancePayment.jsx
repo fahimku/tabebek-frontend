@@ -1,6 +1,6 @@
 import React from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { AccordionDetails, AccordionSummary, Box, Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, Typography } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -118,7 +118,23 @@ const CashInvoiceAdvancePayment = ({ viewOnly, handleCIAdvnaceAmt, loading, pId 
     <>
       <AccordionStyle defaultExpanded={state?.section_type === 'Calendar' ? true : false}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-          <HeadTitle>Advance Payments</HeadTitle>
+          <HeadTitle>
+            Advance Payments
+            <Typography
+              component="span"
+              sx={{
+                color: (t) => t.palette.gray.dark,
+                fontSize: '12px',
+                marginLeft: '.3rem',
+                fontStyle: 'oblique',
+                textTransform: 'initial',
+              }}
+            >
+              {ciAdvancePaymentsList?.length > 0
+                ? `(This patient have ${ciAdvancePaymentsList?.length} advance amounts.)`
+                : `(This patient have no advance amount.)`}
+            </Typography>
+          </HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={2}>

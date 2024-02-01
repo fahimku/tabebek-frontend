@@ -10,6 +10,7 @@ import { handleBillPackageService, handleConsentApiCall } from '../../../../conf
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const AssignedPackages = ({ isAdded }) => {
   const dispatch = useDispatch();
@@ -72,25 +73,24 @@ const AssignedPackages = ({ isAdded }) => {
     {
       name: 'Code',
       sortable: false,
-      maxWidth: '10%',
-      selector: (row) => row?.code || '',
+      grow: '0',
+      selector: (row) => `PKG - ${row?.code}` || '',
     },
     {
       name: 'Desc.',
       sortable: false,
-      maxWidth: '50%',
+      grow: '3',
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
       name: 'Price',
       sortable: false,
-      maxWidth: '10%',
       selector: (row) => row?.price || 0,
     },
     {
       name: 'Net Amount',
       sortable: false,
-      maxWidth: '10%',
       selector: (row) => row?.net_amount || 0,
     },
     {
@@ -100,7 +100,6 @@ const AssignedPackages = ({ isAdded }) => {
           <AddBoxIcon />
         </IconButton>
       ),
-      maxWidth: '20%',
       allowOverflow: true,
       button: true,
     },

@@ -32,7 +32,7 @@ import ApptNewButton from './components/ApptNewButton';
 const AppointmentsMain = () => {
   const dispatch = useDispatch();
   const { state } = useLocation();
-  const dataFetchedRef = useRef(false);
+  const dataFetchedRef = useRef();
   const { aptFilters, staffdurationList, staffTimeSlotList } = useSelector((state) => state.AppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -42,68 +42,88 @@ const AppointmentsMain = () => {
   const [tempAptData, setTempAptData] = useState(null);
 
   const handleRefresh = () => {
-    dispatch(
-      handleAppointmentData({
-        check: 'reset',
-      })
-    );
-    setLoading(true);
-    dispatch(AptSpecialities(getDateFormate(getToday())))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          const spList = data?.data;
-          dispatch(
-            GetAptPractitioners({
-              sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
-              appointment_date: getDateFormate(getToday()),
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                const doctList = data?.data;
-                const filterObj = {
-                  date: getDateFormate(getToday()),
-                  day_count: aptFilters?.day_count,
-                  speciality_id: spList[0]?.id || '',
-                  sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
-                  staff_id: [],
-                };
-                dispatch(AptInfo(filterObj))
-                  .unwrap()
-                  .then(({ data }) => {
-                    if (data?.success) {
-                      dispatch(
-                        handleAptData({
-                          check: '1',
-                        })
-                      );
-                    }
-                  });
-                dispatch(
-                  handleAptFilters({
-                    check: 'calDate',
-                    newValue: getToday(),
-                  })
-                );
-                if (state?.isApptFromPatient) {
-                  handleCreateAppointment(filterObj);
+    if (!aptFilters?.speciality_id) {
+      dispatch(
+        handleAppointmentData({
+          check: 'reset',
+        })
+      );
+      setLoading(true);
+      dispatch(AptSpecialities(getDateFormate(getToday())))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            const spList = data?.data;
+            dispatch(
+              GetAptPractitioners({
+                sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                appointment_date: getDateFormate(getToday()),
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  const doctList = data?.data;
+                  const filterObj = {
+                    date: getDateFormate(getToday()),
+                    day_count: aptFilters?.day_count,
+                    speciality_id: spList[0]?.id || '',
+                    sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                    staff_id: [],
+                  };
+                  dispatch(AptInfo(filterObj))
+                    .unwrap()
+                    .then(({ data }) => {
+                      if (data?.success) {
+                        dispatch(
+                          handleAptData({
+                            check: '1',
+                          })
+                        );
+                      }
+                    });
+                  dispatch(
+                    handleAptFilters({
+                      check: 'calDate',
+                      newValue: getToday(),
+                    })
+                  );
+                  if (state?.isApptFromPatient) {
+                    handleCreateAppointment(filterObj);
+                  }
+                  if (state?.isApptFromPatientEdit) {
+                    handleEditAppointment(doctList);
+                  }
+                  setLoading(false);
                 }
-                if (state?.isApptFromPatientEdit) {
-                  handleEditAppointment(doctList);
-                }
-                setLoading(false);
-              }
-            });
-        }
-      });
+              });
+          }
+        });
+    } else {
+      const filterObj = {
+        date: getDateFormate(getToday()),
+        day_count: aptFilters?.day_count,
+        speciality_id: aptFilters?.speciality_id || '',
+        sub_speciality_id: aptFilters?.sub_speciality_id || '',
+        staff_id: [],
+      };
+      dispatch(AptInfo(filterObj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handleAptData({
+                check: '1',
+              })
+            );
+          }
+        });
+    }
   };
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    // console.log(2);
     handleRefresh();
   }, []);
 

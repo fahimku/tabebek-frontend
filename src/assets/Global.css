@@ -151,6 +151,6 @@ input[type='time']::-webkit-calendar-picker-indicator {
 }
 
 .styledLink:hover {
-  color: #4fb6bb;
+  color: #fe506a !important;
   cursor: 'pointer';
 }

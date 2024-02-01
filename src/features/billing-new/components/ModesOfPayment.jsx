@@ -12,12 +12,13 @@ import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { handleSOPaymentStatus, handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
+import { getFixedAmount } from 'src/constants/helper';
 
 const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm();
-  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [paymentModeList, setPaymentModeList] = useState([]);
 
@@ -32,10 +33,10 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
   };
 
   useEffect(() => {
-    if (fetchRef.current && !logedinBusinessunitList[0]?.id) return;
+    if (fetchRef.current && !userData?.default_login_business_unit_id) return;
     fetchRef.current = true;
     if (paymentModeList?.length === 0) {
-      dispatch(BranchPaymentModes(logedinBusinessunitList[0]?.id))
+      dispatch(BranchPaymentModes(userData?.default_login_business_unit_id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -43,24 +44,24 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
           }
         });
     }
-  }, [logedinBusinessunitList[0]?.id]);
+  }, [userData?.default_login_business_unit_id]);
 
   const handleUpdate = (name, newValue, index) => {
-    handleAdded();
-    if (newValue) {
-      dispatch(
-        handleSplitPaymentMode({
-          check: 'update',
-          name,
-          index,
-          newValue,
-        })
-      );
-    }
+    handleAdded(true);
+    // if (newValue) {
+    dispatch(
+      handleSplitPaymentMode({
+        check: 'update',
+        name,
+        index,
+        newValue,
+      })
+    );
+    // }
   };
 
   const handleDelete = (index) => {
-    handleAdded();
+    handleAdded(true);
     setValue(`payment_mode_id${index}`, null);
     dispatch(
       handleSplitPaymentMode({
@@ -75,25 +76,33 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
       name: 'Mode',
       sortable: false,
       omit: false,
-      cell: (row, index) => (
-        <Box sx={tableCellBoxStyle}>
-          <MuiAutoComplete
-            name={`payment_mode_id${index}`}
-            label=""
-            disabled={viewOnly}
-            disableClearable={true}
-            list={paymentModeList}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.mode || ''}
-            value={row?.mode_of_payment}
-            changehandler={(newValue) => handleUpdate('mode_of_payment', newValue, index)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Box>
-      ),
+      cell: (row, index) => {
+        setValue(`payment_mode_id${index}`, row?.mode_of_payment);
+        return (
+          <Box sx={tableCellBoxStyle}>
+            <MuiAutoComplete
+              name={`payment_mode_id${index}`}
+              label=""
+              disabled={viewOnly}
+              disableClearable={true}
+              list={paymentModeList}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              getOptionLabel={(option) => option?.mode || ''}
+              value={row?.mode_of_payment}
+              changehandler={(newValue) => {
+                handleUpdate('mode_of_payment', newValue, index);
+                if (newValue?.mode === 'Cash') {
+                  handleUpdate('trans_id', '', index);
+                }
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Box>
+        );
+      },
       style: {
         padding: '0',
       },
@@ -102,16 +111,24 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
       name: 'Amount',
       sortable: false,
       omit: false,
-      cell: (row, index) => (
-        <Box sx={tableCellBoxStyle}>
-          <MuiTextField
-            type="number"
-            disabled={viewOnly}
-            inputValue={row?.amount}
-            changehandler={(newValue) => handleUpdate('amount', newValue, index)}
-          />
-        </Box>
-      ),
+      cell: (row, index) => {
+        setValue(`amount${index}`, row?.amount);
+        return (
+          <Box sx={tableCellBoxStyle}>
+            <MuiTextField
+              name={`amount${index}`}
+              type="number"
+              disabled={viewOnly}
+              inputValue={row?.amount}
+              changehandler={(newValue) => handleUpdate('amount', Number(getFixedAmount(newValue)).toString(), index)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Box>
+        );
+      },
       style: {
         padding: '0',
       },
@@ -120,16 +137,24 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
       name: 'Transaction ID',
       sortable: false,
       omit: false,
-      cell: (row, index) => (
-        <Box sx={tableCellBoxStyle}>
-          <MuiTextField
-            label=""
-            disabled={viewOnly || row?.mode_of_payment?.type === 'Cash'}
-            inputValue={row?.trans_id}
-            changehandler={(newValue) => handleUpdate('trans_id', newValue, index)}
-          />
-        </Box>
-      ),
+      cell: (row, index) => {
+        setValue(`trans_id${index}`, row?.trans_id);
+        return (
+          <Box sx={tableCellBoxStyle}>
+            <MuiTextField
+              name={`trans_id${index}`}
+              label=""
+              disabled={viewOnly || row?.mode_of_payment?.type === 'Cash'}
+              inputValue={row?.trans_id}
+              changehandler={(newValue) => handleUpdate('trans_id', newValue, index)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Box>
+        );
+      },
       style: {
         padding: '0',
       },
@@ -147,14 +172,14 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
     },
   ];
 
-  const handleAddMore = useCallback(() => {
-    handleAdded();
+  const handleAddMore = () => {
+    handleAdded(true);
     dispatch(
       handleSplitPaymentMode({
         check: 'add',
       })
     );
-  }, []);
+  };
 
   return (
     <>
@@ -169,7 +194,7 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
           fixedHeader
           noHeader={true}
         />
-        {tableData?.length < paymentModeList?.length && (
+        {tableData?.length < paymentModeList?.length && !viewOnly && (
           <Box mt={1}>
             <MuiSubmitBtn
               variant="text"

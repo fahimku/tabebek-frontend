@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { AccordionDetails, AccordionSummary, Box, Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip, Typography } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -11,6 +11,7 @@ import { GetAdvancePayments } from '../config/BillsPaymentApi';
 import { toast } from 'react-toastify';
 import { handleAdvancePayment, handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { getFixedAmount } from 'src/constants/helper';
+import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
   const dispatch = useDispatch();
@@ -123,9 +124,35 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
 
   return (
     <>
-      <AccordionStyle defaultExpanded>
+      <AccordionStyle defaultExpanded={advancePaymentList > 0 ? true : false}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-          <HeadTitle>Settle Advance</HeadTitle>
+          <HeadTitle>
+            Settle Advance
+            <Typography
+              component="span"
+              sx={{
+                color: (t) => t.palette.gray.dark,
+                fontSize: '12px',
+                marginLeft: '.3rem',
+                fontStyle: 'oblique',
+                textTransform: 'initial',
+              }}
+            >
+              {watch('patient_id')?.id
+                ? advancePaymentList?.length > 0
+                  ? `(This patient have ${advancePaymentList?.length} advance amounts.)`
+                  : `(This patient have no advance amount.)`
+                : ''}
+            </Typography>
+            {/* <ShowInfoIcon
+              title={
+                advancePaymentList?.length > 0
+                  ? `This patient has ${advancePaymentList?.length} advance amount.`
+                  : 'This patient has no advance amount.'
+              }
+              type="hover"
+            /> */}
+          </HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={2}>
@@ -142,20 +169,22 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
               </Grid>
             )}
             <Grid item xs={12}>
-              <Box sx={tableInputStyle}>
-                <StyledDataTable
-                  title=""
-                  columns={tableColums}
-                  data={advancePaymentList || []}
-                  progressPending={loading}
-                  progressComponent={<LinearIndeterminate />}
-                  direction="auto"
-                  responsive
-                  subHeaderAlign="right"
-                  fixedHeader
-                  pointerOnHover
-                />
-              </Box>
+              {advancePaymentList?.length > 0 && (
+                <Box sx={tableInputStyle}>
+                  <StyledDataTable
+                    title=""
+                    columns={tableColums}
+                    data={advancePaymentList || []}
+                    progressPending={loading}
+                    progressComponent={<LinearIndeterminate />}
+                    direction="auto"
+                    responsive
+                    subHeaderAlign="right"
+                    fixedHeader
+                    pointerOnHover
+                  />
+                </Box>
+              )}
             </Grid>
           </Grid>
         </AccordionDetails>

@@ -152,6 +152,19 @@ export const DeleteAppointment = createAsyncThunk('appointment/DeleteAppointment
   return result;
 });
 
+export const CancelAppointment = createAsyncThunk('appointment/CancelAppointment', async (body) => {
+  let result = await apiInstance
+    .post(`cancel-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const AppointmentStatus = createAsyncThunk('appointment/AppointmentStatus', async (body) => {
   const { id, appointment_status } = body;
   const aptStatus = {
@@ -181,9 +194,9 @@ export const AppointmentDeleteReason = createAsyncThunk('appointment/Appointment
   return result;
 });
 
-export const AppointmentConsCharges = createAsyncThunk('appointment/AppointmentConsCharges', async (body) => {
+export const AppointmentConsCharges = createAsyncThunk('appointment/AppointmentConsCharges', async (id) => {
   let result = await apiInstance
-    .post(`appointment-consultation-charges`, body)
+    .get(`appointment-consultation-charges/${id}`)
     .then((response) => {
       return response;
     })

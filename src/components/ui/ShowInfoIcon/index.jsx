@@ -1,10 +1,10 @@
 import React from 'react';
 import Tooltip from '@mui/material/Tooltip';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
-import { IconButton } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 
-const ShowInfoIcon = ({ title }) => {
+const ShowInfoIcon = ({ title, type }) => {
   const [open, setOpen] = React.useState(false);
 
   const handleTooltipClose = () => {
@@ -17,21 +17,10 @@ const ShowInfoIcon = ({ title }) => {
 
   return (
     <>
-      <ClickAwayListener onClickAway={handleTooltipClose}>
+      {type === 'hover' ? (
         <div>
-          <Tooltip
-            // PopperProps={{
-            //   disablePortal: true,
-            // }}
-            // onClose={handleTooltipClose}
-            open={open}
-            // disableFocusListener
-            // disableHoverListener
-            // disableTouchListener
-            title={title}
-          >
+          <Tooltip title={title}>
             <IconButton
-              onClick={handleTooltipOpen}
               sx={{
                 '.MuiSvgIcon-root': {
                   fontSize: '1rem',
@@ -42,7 +31,34 @@ const ShowInfoIcon = ({ title }) => {
             </IconButton>
           </Tooltip>
         </div>
-      </ClickAwayListener>
+      ) : (
+        <ClickAwayListener onClickAway={handleTooltipClose}>
+          <div>
+            <Tooltip
+              // PopperProps={{
+              //   disablePortal: true,
+              // }}
+              // onClose={handleTooltipClose}
+              open={open}
+              // disableFocusListener
+              // disableHoverListener
+              // disableTouchListener
+              title={title}
+            >
+              <IconButton
+                onClick={handleTooltipOpen}
+                sx={{
+                  '.MuiSvgIcon-root': {
+                    fontSize: '1rem',
+                  },
+                }}
+              >
+                <InfoOutlinedIcon />
+              </IconButton>
+            </Tooltip>
+          </div>
+        </ClickAwayListener>
+      )}
     </>
   );
 };

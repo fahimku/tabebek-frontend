@@ -47,9 +47,9 @@ export const GetAllowedPayableAccount = createAsyncThunk('users/GetAllowedPayabl
   return result;
 });
 
-export const GetConsultationCharge = createAsyncThunk('users/GetConsultationCharge', async () => {
+export const GetConsultationCharge = createAsyncThunk('users/GetConsultationCharge', async (id) => {
   let result = await apiInstance
-    .get(`user-consultation-charge`)
+    .get(`user-consultation-charge/${id}`)
     .then((response) => {
       return response;
     })

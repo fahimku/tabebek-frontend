@@ -14,6 +14,9 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
+import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
+import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -23,6 +26,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   const [menu, setMenu] = useState(null);
   const [isInvView, setIsInvView] = useState(true);
+  const [openClassAppt, setOpenClassAppt] = useState(false);
   // console.log(selectedItem);
 
   // useEffect(() => {
@@ -108,6 +112,12 @@ const SearchAppTableAction = ({ selectedItem }) => {
       });
   };
 
+  const handleClassCard = () => {
+    dispatch(handleCleanData());
+    dispatch(handleClsObj());
+    setOpenClassAppt(true);
+  };
+
   const createInvLink = () => {
     // dispatch(handleCIAdvance());
     // dispatch(handleCashInvoiceStatus(false));
@@ -130,44 +140,63 @@ const SearchAppTableAction = ({ selectedItem }) => {
   };
 
   return (
-    <Box display="flex" justifyContent="center" alignItems="center">
-      <Box
-        sx={{
-          display: 'flex',
-          padding: '6px',
-          '.MuiSvgIcon-root': {
-            fontSize: '1.2rem',
-          },
-        }}
-      >
-        <Tooltip title={selectedItem?.paid_status ? 'UnPaid' : 'Paid'}>
-          {selectedItem?.paid_status ? (
-            <AttachMoneyIcon color="secondary" />
-          ) : (
-            <AttachMoneyIcon color="primary" /> || ''
+    <>
+      <Box display="flex" justifyContent="center" alignItems="center">
+        <Box
+          sx={{
+            display: 'flex',
+            padding: '6px',
+            '.MuiSvgIcon-root': {
+              fontSize: '1.2rem',
+            },
+          }}
+        >
+          {selectedItem?.payment_icon_status && (
+            <Tooltip title={selectedItem?.paid_status ? 'UnPaid' : 'Paid'}>
+              {selectedItem?.paid_status ? (
+                <AttachMoneyIcon color="error" />
+              ) : (
+                <AttachMoneyIcon color="success" /> || ''
+              )}
+            </Tooltip>
           )}
-        </Tooltip>
-      </Box>
-      {((!selectedItem?.class_relation_id && selectedItem?.appointment_status !== 'Cancelled') ||
-        selectedItem?.invoice_create_status) && (
-        <IconButton onClick={(event) => handleMenu(event)}>
-          <MoreVertIcon />
-        </IconButton>
-      )}
-
-      {/* three dot dropdown */}
-      <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
-        {!selectedItem?.class_relation_id && selectedItem?.appointment_status !== 'Cancelled' && (
-          <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
+        </Box>
+        {(selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.invoice_create_status) && (
+          <IconButton onClick={(event) => handleMenu(event)}>
+            <MoreVertIcon />
+          </IconButton>
         )}
-        {/* {isInvView && */}
-        {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
-      </DropDown>
-    </Box>
+
+        {/* three dot dropdown */}
+        <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
+          {selectedItem?.class_relation_id ? (
+            <MenuItem onClick={() => handleClassCard()}>View Appointment</MenuItem>
+          ) : (
+            selectedItem?.appointment_status !== 'Cancelled' && (
+              <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
+            )
+          )}
+          {/* {isInvView && */}
+          {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
+        </DropDown>
+      </Box>
+
+      {openClassAppt && (
+        <AddUpdateClassAppointment
+          open={openClassAppt}
+          close={() => setOpenClassAppt(false)}
+          id={selectedItem?.class_appt_id}
+        />
+      )}
+    </>
   );
 };
 
 export default SearchAppTableAction;
+
+// {!selectedItem?.class_relation_id && selectedItem?.appointment_status !== 'Cancelled' && (
+//   <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
+// )}
 // onClick={() =>createInvLink()
 //   {
 //  navigate(`/invoice/cash-invoice/${selectedItem?.id}`, {
