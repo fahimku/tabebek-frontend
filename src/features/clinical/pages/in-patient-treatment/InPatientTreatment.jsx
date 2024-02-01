@@ -44,6 +44,7 @@ import InvoiceCCHPI from './invoices/InvoiceCCHPI';
 import InvoiceVisitSummary from './invoices/InvoiceVisitSummary';
 import NoteForms from './components/NoteForms';
 import DocumentForm from './components/DocumentForm';
+import Referral from './components/Referral';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -627,6 +628,7 @@ const InPatientTreatment = () => {
             {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
             {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
             {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
+            {active === 'referral' && <Referral setIsDraft={setIsDraft} />}
           </Box>
         </Grid>
       </Grid>

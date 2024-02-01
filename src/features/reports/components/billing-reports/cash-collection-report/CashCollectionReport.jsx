@@ -27,6 +27,7 @@ const CashCollectionReport = () => {
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       business_unit_id: '',
+      staff_id: '',
       start_point: 0,
       limit: 10,
       start_date: getToday(),
@@ -46,6 +47,7 @@ const CashCollectionReport = () => {
 
   const body = {
     business_unit_id: watch('business_unit_id')?.id || '',
+    staff_id: watch('staff_id')?.id || '',
     userIds: [],
     start_point: 0,
     limit: rowsPerPage,
@@ -60,6 +62,7 @@ const CashCollectionReport = () => {
       arr1.push(item?.id);
     });
     body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
+    body.staff_id = watch('staff_id')?.id || '';
     body.userIds = arr1;
     // body.limit = rowsPerPage;
     body.start_date = getDateFormate(watch('start_date'));
@@ -129,20 +132,17 @@ const CashCollectionReport = () => {
           `${item?.patient_information?.patient_mrn || ''} - ${item?.patient_information?.first_name || ''} ${
             item?.patient_information?.family_name || ''
           }`,
-          item.arabic_description,
-          item.service_type,
-          item.classification_information?.name,
-          item.sub_classification_information?.name,
-          item.price,
-          item.max_discount,
-          item.max_discount_amount,
-          item.minmum_price,
-          item.discount,
-          item.discount_amount,
-          item.net_amount,
-          item.tax_information?.description,
-          'Number Of Session',
-          item.special_url,
+          item.patient_information?.iqama_id_no,
+          item.created_information?.national_id,
+          item.created_information?.name,
+          item.receipt_type,
+          item.invoice_information?.invoice_number,
+          item.receipt_number,
+          getFixedAmount(item.advance_amount),
+          getFixedAmount(item.advance_amount),
+          getFixedAmount(item?.paid_amount),
+          getFixedAmount(item?.advance_amount + item?.paid_amount),
+          item.payment_transaction_id,
         ]);
 
         return result;
@@ -151,23 +151,21 @@ const CashCollectionReport = () => {
     await handleDownloadXLSX(
       [
         [
-          'Nphies Code',
-          'English Description',
-          'Arabic Description',
-          'Service Type',
-          'Classification',
-          'Sub Classification',
-          'Service Duration',
-          'Price',
-          'Max Discount',
-          'Max Discount Amount',
-          'Minimum Price',
-          'Discount',
-          'Discount Amount',
-          'Net Amount',
-          'Tax',
-          'Number Of Session',
-          'Nphies Url',
+          'Date',
+          'Patient',
+          'Patient ID',
+          'User Code',
+          'User Name',
+          'Bill Type',
+          'Invoice Number',
+          'Receipt No.',
+          'Credit Applied',
+          'Receipt Type',
+          'Advance Amt.',
+          'Receipt Amt.',
+          'Net Receipt',
+          'Payment Method',
+          'Reference',
         ],
         ...(flattenedArray || []),
       ],
@@ -202,6 +200,24 @@ const CashCollectionReport = () => {
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
+          disableClearable={true}
+          list={reportBUList}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
+          changehandler={(newValue) => {
+            dispatch(handleSelectedReceptionist([]));
+            dispatch(GetReportReceptionistUsers(newValue?.id));
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <MuiAutoComplete
+          name="staff_id"
+          label={t('Doctor')}
           disableClearable={true}
           list={reportBUList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}

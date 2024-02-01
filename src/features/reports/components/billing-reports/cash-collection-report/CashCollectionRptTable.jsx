@@ -81,6 +81,18 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => getFixedAmount(row?.advance_amount) || '-',
     },
     {
+      name: 'Receipt Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.receipt_type,
+    },
+    {
+      name: 'Advance Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => getFixedAmount(row?.advance_amount),
+    },
+    {
       name: 'Receipt Amt.',
       sortable: false,
       omit: false,

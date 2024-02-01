@@ -158,6 +158,12 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: <></>,
     },
+    {
+      title: 'Referral',
+      to: 'referral',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: <></>,
+    },
   ];
 
   return (
