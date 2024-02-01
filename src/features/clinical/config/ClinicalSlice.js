@@ -46,6 +46,7 @@ const ClinicalSlice = createSlice({
       past_dental_history: null,
     },
     soapNoteObj: { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null },
+    clinic_comment: { title: '' },
     body_sites: [],
     chief_complaints: [],
     provisional_diagnosis: [],
@@ -95,6 +96,7 @@ const ClinicalSlice = createSlice({
     lockedServicesAndPackages: [],
     treatmentSelectedServicesAndPackages: [],
     recordServicesAndPackages: [],
+    clinicDocuments: [],
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
@@ -513,6 +515,12 @@ const ClinicalSlice = createSlice({
         return newObj;
       });
     },
+    handleChangeNote: (state, { payload }) => {
+      state.clinic_comment[payload.type] = payload.value;
+    },
+    handleChangeDocument: (state, { payload }) => {
+      state.clinic_comment[payload.type] = payload.value; //
+    },
   },
   extraReducers: {
     ['clinical/CreateAptClinicNote/fulfilled']: (state, { payload: { status, data } }) => {
@@ -572,6 +580,14 @@ const ClinicalSlice = createSlice({
           objective_soap: data?.data?.objective_soap?.title,
           assessment_soap: data?.data?.assessment_soap?.title,
           plan_soap: data?.data?.plan_soap?.title,
+        };
+      }
+    },
+    ['clinical/GetClinicalAppointmentNotes/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        console.log('dasta', data);
+        state.clinic_comment = {
+          title: data?.data[0]?.title,
         };
       }
     },
@@ -736,6 +752,21 @@ const ClinicalSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['clinical/UploadClinicDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['clinical/DeleteClinicDocument/fulfilled']: (state, { payload: { status, data }, meta }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['clinical/GetClinicDocument/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.clinicDocuments = data?.data;
+      }
+    },
   },
 });
 
@@ -760,6 +791,8 @@ export const {
   removeTreatmentSelectedServicesAndPackages,
   autoFillTreatmentSelectedServicesAndPackages,
   updateDeliverdQuantities,
+  handleChangeNote,
+  handleChangeDocument,
 } = ClinicalSlice.actions;
 
 export default ClinicalSlice.reducer;

@@ -1,0 +1,281 @@
+import React, { useEffect, useRef, useState } from 'react';
+import { Box, Button, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
+import { t } from 'i18next';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { useDispatch, useSelector } from 'react-redux';
+import { useLocation } from 'react-router-dom';
+import { handleChangeDocument, handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
+import {
+  DeleteClinicDocument,
+  GetClinicDocument,
+  UploadClinicDocument,
+} from 'src/features/clinical/config/ClinicalApi';
+import { Controller, useForm } from 'react-hook-form';
+import { toast } from 'react-toastify';
+import DataTable from 'react-data-table-component';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import MuiModal from 'src/components/ui/MuiModal';
+import DropDown from 'src/components/ui/DropDown';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
+import VisibilityIcon from '@mui/icons-material/Visibility';
+import { DownloadImageLink } from 'src/constants/helper';
+
+const Referral = ({ setIsDraft }) => {
+  const dispatch = useDispatch();
+  const dataFetchRef = useRef();
+  const { pathname } = useLocation();
+  const aptId = pathname?.split('/')[3];
+  const {
+    soapNoteObj,
+    SingleAptClinicObj,
+    clinic_comment: { title },
+    clinicDocuments,
+  } = useSelector((state) => state.ClinicalSlice);
+
+  const [loading, setLoading] = useState(false);
+  const [customerDoc, setCustomerDoc] = useState(null);
+  const [titleDocument, setTitleDocument] = useState('');
+  const [recordID, setRecordID] = useState('');
+  const { control, reset, watch } = useForm({});
+
+  useEffect(() => {
+    if (dataFetchRef.current) return;
+    dataFetchRef.current = true;
+    // dispatch(handleClinicalReset());
+    // if (title) {
+    //   return;
+    // }
+    // setLoading(true);
+    dispatch(GetClinicDocument(aptId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+        }
+      });
+  }, []);
+  console.log(watch('document'), 'isril');
+
+  const handleChange = (newValue, type) => {
+    setIsDraft(true);
+    dispatch(
+      handleChangeDocument({
+        value: newValue,
+        type,
+      })
+    );
+  };
+
+  const formeSubmit = () => {
+    if (customerDoc === null || titleDocument === '') {
+      return toast.warn('Please fill the form');
+    }
+    const obj = {
+      id: recordID || '',
+      title: titleDocument,
+      document: customerDoc,
+      staff_id: SingleAptClinicObj?.staff_id,
+      patient_id: SingleAptClinicObj?.id,
+      clinic_note_id: null,
+      appointment_id: aptId,
+    };
+
+    dispatch(UploadClinicDocument(obj))
+      .unwrap()
+      .then((data) => {
+        if (data.data.success) {
+          dispatch(GetClinicDocument(aptId));
+          resetForm();
+        }
+      });
+  };
+  const resetForm = () => {
+    document.querySelector('input[type="file"]').value = '';
+    setCustomerDoc(null);
+    setTitleDocument('');
+    setRecordID('');
+    reset();
+  };
+  function isPDFUrl(url) {
+    // Get the file extension from the URL
+    const fileExtension = url.split('.').pop().toLowerCase();
+
+    // Check if the file extension is 'pdf'
+    return fileExtension === 'pdf';
+  }
+
+  const columns = [
+    {
+      name: 'Title',
+      sortable: false,
+      selector: (row) => row?.title || '',
+    },
+    {
+      name: 'Document',
+      sortable: false,
+      cell: (row) => (
+        <>
+          {isPDFUrl(row?.document) ? (
+            <>
+              <IconButton onClick={() => DownloadImageLink(row?.document, row?.document)}>
+                <SystemUpdateAltIcon />
+              </IconButton>
+              <IconButton onClick={() => window.open(row?.document, '_blank')}>
+                <VisibilityIcon />
+              </IconButton>
+            </>
+          ) : (
+            <Box height={45} width={45}>
+              <img src={row?.document} style={{ width: '100%', height: '100%' }} alt="document" />
+            </Box>
+          )}
+        </>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+
+    {
+      name: 'Action',
+      cell: (row) => <TableAction selectedItem={row} />,
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
+  const TableAction = ({ selectedItem, index, fetchList }) => {
+    const [menu, setMenu] = useState(false);
+    const [openDelete, setOpenDelete] = useState(false);
+    const [isConfirm, setIsConfirm] = useState(false);
+
+    useEffect(() => {
+      if (isConfirm) {
+        dispatch(DeleteClinicDocument(selectedItem.id))
+          .unwrap()
+          .then((data) => {
+            if (data.status === 200) {
+              setIsConfirm(false);
+              setOpenDelete(false);
+              dispatch(GetClinicDocument(aptId));
+            }
+          });
+      }
+    }, [isConfirm]);
+
+    const handleClone = () => {
+      dispatch(handlePackageClone(selectedItem?.id));
+      navigate(`/services/packages/list/create`);
+      setMenu(null);
+    };
+
+    const handleDelete = () => {
+      setOpenDelete(true);
+      setMenu(null);
+    };
+
+    const handleEdit = () => {
+      setMenu(null);
+      setCustomerDoc(selectedItem.document);
+      setTitleDocument(selectedItem.title);
+      setRecordID(selectedItem.id);
+      // console.log('title', selectedItem.document);
+      // const arr = selectedItem.document.split('/');
+      // document.querySelector('input[type="file"]').value = ;
+    };
+
+    return (
+      <>
+        <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+          <MoreVertIcon />
+        </IconButton>
+
+        {menu && (
+          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+            <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+            <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+          </DropDown>
+        )}
+
+        {openDelete && (
+          <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+            <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+          </MuiModal>
+        )}
+      </>
+    );
+  };
+
+  return (
+    <Grid container spacing={2} marginTop={2}>
+      <Grid item xs={12} md={6}>
+        <MuiTextField
+          disabled={disabledStatus}
+          name="title"
+          label={t('Title')}
+          inputValue={titleDocument}
+          changehandler={(newValue) => {
+            setTitleDocument(newValue);
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6}>
+        <Controller
+          name="document"
+          control={control}
+          render={({ field }) => {
+            return (
+              <TextField
+                fullWidth
+                {...field}
+                size="small"
+                required={false}
+                focused
+                label={t('upload_file')}
+                type="file"
+                value={field.value}
+                onChange={(e) => {
+                  field.onChange(e.target.value);
+                  setCustomerDoc(e.target.files[0]);
+                }}
+              />
+            );
+          }}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} display={'flex'}>
+        <Button sx={{ ml: 'auto', mr: 1 }} variant="outlined" onClick={resetForm}>
+          Reset
+        </Button>
+        <Button variant="contained" onClick={formeSubmit}>
+          Save
+        </Button>
+      </Grid>
+
+      <Grid item xs={12}>
+        <DataTable
+          title={''}
+          columns={columns}
+          data={clinicDocuments}
+          pagination
+          paginationComponent={CustomTablePagination}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </Grid>
+    </Grid>
+  );
+};
+
+export default Referral;

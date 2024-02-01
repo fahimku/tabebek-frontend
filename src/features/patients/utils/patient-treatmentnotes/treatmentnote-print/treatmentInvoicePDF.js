@@ -189,10 +189,16 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
     return sNetAmt;
   };
 
+  const handlePkgNetAmount = (row) => {
+    var newNetAmt = 0;
+    row?.services?.forEach((i) => {
+      var nQty = row?.quantity * i?.quantity;
+      newNetAmt += handleServiceNetAmt(i, nQty, invoice?.country_id);
+    });
+    return fNumber(newNetAmt);
+  };
+
   const tablePrintCell = (item) => {
-    const showNetAmount = () => {
-      handleServiceNetAmt(item, item?.quantity * selectedItem?.quantity, invoice?.country_id);
-    };
     return (
       <>
         <View
@@ -233,7 +239,8 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
           </View>
           <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
             <Text style={styles.titleArabic1}>
-              {item?.flag === 'PKG' ? showNetAmount() : fNumber(item?.net_amount)}
+              {item?.flag === 'PKG' ? handlePkgNetAmount(item) : fNumber(item?.net_amount)}
+              {/* {handleNetAmount(item)} */}
             </Text>
           </View>
         </View>

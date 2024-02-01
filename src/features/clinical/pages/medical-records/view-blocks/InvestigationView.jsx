@@ -24,7 +24,6 @@ const InvestigationView = ({ apptId }) => {
       row?.vat_exemption && row?.vat_exemption > 0
         ? row?.vat_exemption
         : row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-    console.log('taxCountryId', taxCountryId);
     var sGrossAmt = getGrossAmount(nQty, row?.price);
     var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
     var sNetBeforeVat = sGrossAmt - sDiscAmt;
@@ -53,7 +52,7 @@ const InvestigationView = ({ apptId }) => {
     const servicesArr = [...recordServicesAndPackages];
     const newArrSer = [];
     servicesArr.map((val) => {
-      if (val.type === 'Package') {
+      if (val?.services && val?.services.length > 0) {
         val?.services.map((itm) => {
           const nQty = itm?.quantity * val?.quantity;
           newArrSer.push({

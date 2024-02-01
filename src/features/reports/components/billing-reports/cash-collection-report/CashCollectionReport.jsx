@@ -20,12 +20,14 @@ import CashCollectionRptTable from './CashCollectionRptTable';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import CashTableFooter from './CashTableFooter';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const CashCollectionReport = () => {
   const dispatch = useDispatch();
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       business_unit_id: '',
+      staff_id: '',
       start_point: 0,
       limit: 10,
       start_date: getToday(),
@@ -45,6 +47,7 @@ const CashCollectionReport = () => {
 
   const body = {
     business_unit_id: watch('business_unit_id')?.id || '',
+    staff_id: watch('staff_id')?.id || '',
     userIds: [],
     start_point: 0,
     limit: rowsPerPage,
@@ -59,6 +62,7 @@ const CashCollectionReport = () => {
       arr1.push(item?.id);
     });
     body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
+    body.staff_id = watch('staff_id')?.id || '';
     body.userIds = arr1;
     // body.limit = rowsPerPage;
     body.start_date = getDateFormate(watch('start_date'));
@@ -84,6 +88,7 @@ const CashCollectionReport = () => {
 
           const body = {
             business_unit_id: buId,
+            staff_id: watch('staff_id')?.id || '',
             userIds: [],
             start_point: 0,
             limit: 10,
@@ -116,20 +121,126 @@ const CashCollectionReport = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const downloadExcel = () => {
-    var arr1 = [];
-    selectedReceptionist?.map((item) => {
-      arr1.push(item?.id);
-    });
-    const body = {
-      business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-      userIds: arr1,
-      start_point: 0,
-      limit: 10,
-      start_date: getDateFormate(watch('start_date')),
-      end_date: getDateFormate(watch('end_date')),
+  const downloadExcel = async () => {
+    // Flatten the array
+    const getSection = (row) => {
+      let section = '';
+      if (row.section === 'Invoice') {
+        row?.receipt_invoice.length > 0 &&
+          row?.receipt_invoice.map((v, i, Arr) => {
+            if (i === 1 || i === Arr[Arr.length - 1]) {
+              section += `INV-${v?.invoice_number || '-'} `;
+            } else {
+              section += `INV-${v?.invoice_number || '-'}, `;
+            }
+          });
+      } else {
+        row?.service_order.length > 0 &&
+          row?.service_order.map((v, i, Arr) => {
+            if (i === 1 || i === Arr[Arr.length - 1]) {
+              section += `SO-${v?.order_number || '-'} `;
+            } else {
+              section += `SO-${v?.order_number || '-'}, `;
+            }
+          });
+      }
+      return section;
     };
-    dispatch(ExportCashCollectionSummary(body));
+
+    const getRcptAmount = (row) => {
+      let amount = 0;
+      row?.payment_method.length > 0 &&
+        row?.payment_method.map((v) => {
+          amount += v.amount;
+        });
+      return amount || '-';
+    };
+    const getPmntMethod = (row) => {
+      let method = '';
+      row?.payment_method.map((v, i, Arr) => {
+        if (i === 1 || i === Arr[Arr.length - 1]) {
+          method += v.payment_method + ' ';
+        } else {
+          method += `${v.payment_method || '-'}, `;
+        }
+      });
+      return method || '-';
+    };
+    const getPmntRefNo = (row) => {
+      let tId = '';
+      row?.payment_method.map((v, i, Arr) => {
+        if (i === 1 || i === Arr[Arr.length - 1]) {
+          tId += `${v.payment_transaction_id} ` || '-';
+        } else {
+          tId += `${v.payment_transaction_id || '-'}, `;
+        }
+      });
+      return tId;
+    };
+
+    const flattenedArray =
+      dailyCashSummaryList?.data &&
+      dailyCashSummaryList?.data.length > 0 &&
+      dailyCashSummaryList?.data.reduce((result, row) => {
+        // Add speciality to the result array
+        result.push([
+          row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
+          row?.receipt_number || '-',
+          row?.business_unit_name || '-',
+          row?.patient_mrn || '-',
+          row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
+          row?.patient_information?.iqama_id_no || '-',
+          row?.doctor || '-',
+          row?.receipt_type || '-',
+          getSection(row) || '-',
+          getRcptAmount(row) || '-',
+          getPmntMethod(row) || '-',
+          getPmntRefNo(row) || '-',
+          row?.created_by,
+        ]);
+
+        return result;
+      }, []);
+
+    await handleDownloadXLSX(
+      [
+        [
+          'Nphies Code',
+          'English Description',
+          'Arabic Description',
+          'Service Type',
+          'Classification',
+          'Sub Classification',
+          'Service Duration',
+          'Price',
+          'Max Discount',
+          'Max Discount Amount',
+          'Minimum Price',
+          'Discount',
+          'Discount Amount',
+          'Net Amount',
+          'Tax',
+          'Number Of Session',
+          'Nphies Url',
+        ],
+        ...(flattenedArray || []),
+      ],
+      'ServiceList'
+    );
+
+    // var arr1 = [];
+    // selectedReceptionist?.map((item) => {
+    //   arr1.push(item?.id);
+    // });
+    // const body = {
+    //   business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
+    //   userIds: arr1,
+    //   start_point: 0,
+    //   limit: 10,
+    //   start_date: getDateFormate(watch('start_date')),
+    //   end_date: getDateFormate(watch('end_date')),
+    // };
+    // dispatch(ExportCashCollectionSummary(body));
   };
 
   const filters = (
@@ -145,6 +256,24 @@ const CashCollectionReport = () => {
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
+          disableClearable={true}
+          list={reportBUList}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
+          changehandler={(newValue) => {
+            dispatch(handleSelectedReceptionist([]));
+            dispatch(GetReportReceptionistUsers(newValue?.id));
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <MuiAutoComplete
+          name="staff_id"
+          label={t('Doctor')}
           disableClearable={true}
           list={reportBUList}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}

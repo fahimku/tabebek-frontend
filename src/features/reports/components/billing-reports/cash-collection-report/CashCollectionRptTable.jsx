@@ -22,87 +22,125 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
     },
     {
-      name: 'Patient',
-      sortable: false,
-      omit: false,
-      selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          }`}
-        >
-          <span>{`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          }`}</span>
-        </Tooltip>
-      ),
-    },
-    {
-      name: 'Patient ID',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.patient_information?.iqama_id_no || '-',
-    },
-    {
-      name: 'User Code',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.created_information?.national_id || '-',
-    },
-    {
-      name: 'User Name',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.created_information?.name || '-',
-    },
-    {
-      name: 'Bill Type',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.receipt_type || '-',
-    },
-    {
-      name: 'Invoice Number',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.invoice_information?.invoice_number || '-',
-    },
-    {
-      name: 'Receipt No.',
+      name: 'Receipt Number',
       sortable: false,
       omit: false,
       selector: (row) => row?.receipt_number || '-',
     },
     {
-      name: 'Credit Applied',
+      name: 'Branch',
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.advance_amount) || '-',
+      selector: (row) => row?.business_unit_name || '-',
     },
     {
-      name: 'Receipt Amt.',
+      name: 'Patient',
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.paid_amount) || '-',
+      selector: (row) => row?.patient_mrn || '-',
     },
     {
-      name: 'Net Receipt',
+      name: 'Patient Name',
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.advance_amount + row?.paid_amount) || '-',
+      selector: (row) => row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
+    },
+    {
+      name: 'Paitnet Iqama',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_information?.iqama_id_no || '-',
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.doctor || '-',
+    },
+    {
+      name: 'Receipt Type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.receipt_type || '-',
+    },
+    {
+      name: 'Section',
+      sortable: false,
+      omit: false,
+      // selector: (row) => row?.receipt_type || '-',
+      selector: (row) => {
+        let section = '';
+        if (row.section === 'Invoice') {
+          row?.receipt_invoice.length > 0 &&
+            row?.receipt_invoice.map((v, i, Arr) => {
+              if (i === 1 || i === Arr[Arr.length - 1]) {
+                section += `INV-${v?.invoice_number || '-'} `;
+              } else {
+                section += `INV-${v?.invoice_number || '-'}, `;
+              }
+            });
+        } else {
+          row?.service_order.length > 0 &&
+            row?.service_order.map((v, i, Arr) => {
+              if (i === 1 || i === Arr[Arr.length - 1]) {
+                section += `SO-${v?.order_number || '-'} `;
+              } else {
+                section += `SO-${v?.order_number || '-'}, `;
+              }
+            });
+        }
+        return section;
+      },
+    },
+    {
+      name: 'Receipt Amount',
+      sortable: false,
+      omit: false,
+      selector: (row) => {
+        let amount = 0;
+        row?.payment_method.map((v) => {
+          amount += v.amount;
+        });
+        return amount || '-';
+      },
     },
     {
       name: 'Payment Method',
       sortable: false,
       omit: false,
-      selector: (row) => row?.payment_method || '-',
+      selector: (row) => {
+        let method = '';
+        row?.payment_method.map((v, i, Arr) => {
+          if (i === 1 || i === Arr[Arr.length - 1]) {
+            method += v.payment_method + ' ';
+          } else {
+            method += `${v.payment_method || '-'}, `;
+          }
+        });
+        return method || '-';
+      },
     },
     {
-      name: 'Reference',
+      name: 'Payment Reference Number',
       sortable: false,
       omit: false,
-      selector: (row) => row?.payment_transaction_id || '-',
+      selector: (row) => {
+        let tId = '';
+        row?.payment_method.map((v, i, Arr) => {
+          if (i === 1 || i === Arr[Arr.length - 1]) {
+            tId += `${v.payment_transaction_id} ` || '-';
+          } else {
+            tId += `${v.payment_transaction_id || '-'}, `;
+          }
+        });
+        return tId;
+      },
+    },
+    {
+      name: 'Create By',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.created_by || '-',
     },
   ];
 

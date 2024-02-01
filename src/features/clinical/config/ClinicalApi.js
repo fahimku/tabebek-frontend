@@ -78,6 +78,14 @@ export const GetClinicalSoapNoteHistory = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const GetClinicalAppointmentNotes = createAsyncThunk(
+  'clinical/GetClinicalAppointmentNotes',
+  async (id) =>
+    await AsyncInstance.get(`appointment-clinic-comment/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 export const GetClinicalPresentComplaint = createAsyncThunk(
   'clinical/GetClinicalPresentComplaint',
   async (id) =>
@@ -444,3 +452,65 @@ export const UpdateAppointmentTemplateNote = createAsyncThunk(
     return result;
   }
 );
+export const UploadClinicDocument = createAsyncThunk('clinical/UploadClinicDocument', async (body) => {
+  console.log('body', body);
+  const config = {
+    headers: {
+      'content-type': 'multipart/form-data',
+    },
+  };
+  if (typeof body.document === 'string') {
+    let result = await apiInstance
+      .post(`upload-clinic-document`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+  const formData = new FormData();
+  formData.append('id', body.id);
+  formData.append('title', body.title);
+  formData.append('document', typeof body.document === 'string' ? null : body.document);
+  formData.append('staff_id', body.staff_id);
+  formData.append('patient_id', body.patient_id);
+  formData.append('clinic_note_id', body.clinic_note_id);
+  formData.append('appointment_id', body?.appointment_id);
+
+  let result = await apiInstance
+    .post(`upload-clinic-document`, formData, config)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetClinicDocument = createAsyncThunk('clinical/GetClinicDocument', async (id) => {
+  let result = await AsyncInstance.get(`clinic-document/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const DeleteClinicDocument = createAsyncThunk('clinical/DeleteClinicDocument', async (id) => {
+  let result = await AsyncInstance.get(`delete-clinic-document/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

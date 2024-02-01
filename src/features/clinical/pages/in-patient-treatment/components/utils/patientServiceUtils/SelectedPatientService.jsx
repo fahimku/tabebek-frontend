@@ -21,7 +21,7 @@ const SelectedPatientService = ({ setIsDraft }) => {
   const dataFetchedRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const { selectedServicesPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { selectedServicesAndPackages, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const [loading, setLoading] = useState(true);
   const [value, setValue] = React.useState('1');
@@ -41,7 +41,9 @@ const SelectedPatientService = ({ setIsDraft }) => {
 
   useEffect(() => {
     if (!SingleAptClinicObj?.patient_type) return;
-
+    // if (selectedServicesAndPackages.length > 0) {
+    //   return false;
+    // }
     dispatch(
       GetSingleServiceOrderAppointment({
         appointment_id: aptId,
@@ -58,6 +60,8 @@ const SelectedPatientService = ({ setIsDraft }) => {
         setLoading(false);
       });
   }, [SingleAptClinicObj]);
+
+  console.log('selectedServicesAndPackages', selectedServicesAndPackages);
 
   return (
     <Box mt={3}>

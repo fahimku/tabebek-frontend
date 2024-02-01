@@ -27,14 +27,18 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
   // console.log(allergies)
 
   useEffect(() => {
+    if (allergies.length > 0) {
+      return;
+    }
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    dispatch(handleClinicalReset());
+    // dispatch(handleClinicalReset());
+    setLoading(true);
     dispatch(GetClinicalAllergies(aptId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setLoading(true);
+          setLoading(false);
         }
       });
   }, []);

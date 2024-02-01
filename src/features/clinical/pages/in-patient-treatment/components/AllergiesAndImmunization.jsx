@@ -13,7 +13,7 @@ const AllergiesAndImmunization = ({ setIsDraft }) => {
 
   return (
     <>
-      {loading ? (
+      {!loading ? (
         <Box
           onClick={() => {
             setOpen1(!open1);
