@@ -195,7 +195,7 @@ const AllServices = () => {
       name: 'Code',
       sortable: false,
       grow: '0',
-      selector: (row) => row?.code || '-',
+      selector: (row) => `SER - ${row?.code}` || '-',
     },
     // {
     //   name: 'Nphies Code',
@@ -207,7 +207,8 @@ const AllServices = () => {
       name: 'Desc.',
       sortable: false,
       grow: '3',
-      selector: (row) => row[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
+      selector: (row) => row?.english_description || '',
+      //  row[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description']
     },
     {
       name: 'Price',

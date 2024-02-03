@@ -77,7 +77,8 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
             placement="left"
             enterDelay={500}
             leaveDelay={200}
-            title={billing_draft_payment?.edit && row?.receipt_status !== 'Approved' ? '' : "You don't have permission"}
+            title={billing_draft_payment?.edit && row?.receipt_status !== 'Approved' ? '' : ''}
+            //You don't have permission
           >
             <Box className="styledLink" onClick={() => handleNavigate(row)}>
               {row?.receipt_status === 'Approved'
@@ -183,15 +184,15 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
         minWidth: '0 !important',
       },
     },
-    // {
-    //   name: 'Action',
-    //   sortable: false,
-    //   omit: false,
-    //   cell: (row) => <ReceiptTableAction row={row} fetchList={fetchList} />,
-    //   style: {
-    //     minWidth: '0 !important',
-    //   },
-    // },
+    {
+      name: 'Action',
+      sortable: false,
+      omit: false,
+      cell: (row) => <ReceiptTableAction row={row} fetchList={fetchList} />,
+      style: {
+        minWidth: '0 !important',
+      },
+    },
   ];
 
   const ExpandedComponent = ({ data }) => <ReceiptTableAccordion selectedItem={data} />;

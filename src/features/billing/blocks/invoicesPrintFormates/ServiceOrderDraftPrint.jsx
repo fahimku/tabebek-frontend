@@ -407,12 +407,12 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, servi
             </View>
           </View>
         </View>
-
+        {/* 
         <View style={[styles.tableRow1, styles.noBorder]}>
           <View style={styles.tableCell_4}></View>
           <View style={styles.tableCell_5}></View>
           <Image source={cancelStamp} style={{ height: 70, width: 70 }} alt="stamp" />
-        </View>
+        </View> */}
 
         {/* page numbering */}
         <Text

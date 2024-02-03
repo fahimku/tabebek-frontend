@@ -591,7 +591,7 @@ const ServiceOrderDetails = () => {
         </Grid>
         <Grid item xs={12} md={6} lg={8}></Grid>
         <Grid item xs={12} md={6} lg={4}>
-          <ServiceOrderFooter totalObj={totalObj} />
+          <ServiceOrderFooter totalObj={totalObj} tableData={servicePkgMainArr} />
         </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">

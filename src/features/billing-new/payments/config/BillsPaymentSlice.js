@@ -53,6 +53,14 @@ const BillsPaymentSlice = createSlice({
       } else if (payload.check === 'del') {
         const newArr = arr.filter((_, i) => i !== payload.index);
         state.splitPaymentJson = newArr;
+      } else if (payload.check === 'empty') {
+        state.splitPaymentJson = [
+          {
+            mode_of_payment: null,
+            amount: 0,
+            trans_id: '',
+          },
+        ];
       }
     },
     handleAdvancePayment: (state, { payload }) => {

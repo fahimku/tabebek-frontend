@@ -136,7 +136,7 @@ const UserInfo = ({ newtStep }) => {
 
   const handleUser = (data) => {
     data.inactive_user = watch('inactive_user') ? 'InActive' : 'Active';
-    data.consultation_charge_id = watch('consultation_charge')?.id;
+    data.consultation_charge_id = watch('consultation_charge')?.id || '';
     const body = {
       id: id || singleUserData?.id,
       userObj: data,

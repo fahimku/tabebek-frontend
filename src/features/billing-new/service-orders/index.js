@@ -157,10 +157,14 @@ const ServiceOrders = () => {
     fetchList();
     setRowsPerPage(newPerPage);
   }, []);
+  console.log(watch('patient_id'));
 
   const handleReset = () => {
     reset();
-    setValue('patient_id', '');
+    setIsShow(true);
+    setValue('patient_id', null);
+    console.log(document.getElementById(`autocomplete-patient_id`));
+    // document.getElementById(`autocomplete-patient_id`).innerHTML = '';
     fetchList();
   };
 
@@ -283,7 +287,7 @@ const ServiceOrders = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            <IconButton onClick={() => clearFilters()}>
+            <IconButton onClick={() => handleReset()}>
               <FilterAltOffIcon />
             </IconButton>
             <SOImportDropdown fetchList={fetchList} />

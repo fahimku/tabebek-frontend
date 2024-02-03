@@ -10,6 +10,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { handleCleanData } from '../config/ApptClassSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { fTimeString } from 'src/utils/formatTime';
 
 const ApptClassTable = ({
   tableData,
@@ -55,7 +56,7 @@ const ApptClassTable = ({
       selector: (row) => row?.patient_count || '-',
     },
     {
-      name: 'Service Count',
+      name: 'Session Count',
       sortable: false,
       omit: false,
       selector: (row) => row?.session_count || '-',
@@ -79,7 +80,7 @@ const ApptClassTable = ({
       name: 'Time',
       sortable: false,
       omit: false,
-      selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}` || '-',
+      selector: (row) => `${fTimeString(row?.start_time) || ''} - ${fTimeString(row?.end_time) || ''}` || '-',
     },
     {
       name: 'Status',

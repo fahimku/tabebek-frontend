@@ -20,6 +20,12 @@ export function fDateTimeSuffix(date) {
 
 export function fToNow(date) {
   return formatDistanceToNow(new Date(date), {
-    addSuffix: true
+    addSuffix: true,
   });
+}
+
+export function fTimeString(timeString) {
+  const [hourString, minute] = timeString.split(':');
+  const hour = +hourString % 24;
+  return (hour % 12 || 12) + ':' + minute + (hour < 12 ? 'AM' : 'PM');
 }

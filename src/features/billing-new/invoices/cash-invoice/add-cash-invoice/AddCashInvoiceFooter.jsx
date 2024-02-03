@@ -19,7 +19,7 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
     }
   }, [ciAdvancePaymentsList]);
 
-  console.log(ciAdvancePaymentsList);
+  // console.log(ciAdvancePaymentsList);
 
   // setValue('advance_amount', fNumber(totalObj?.net_amount));
   //     ciAdvancePaymentsList?.map((item, indx) => {
