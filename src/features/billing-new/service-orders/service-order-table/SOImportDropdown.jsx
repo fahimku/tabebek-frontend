@@ -37,6 +37,7 @@ const SOImportDropdown = ({ fetchList }) => {
     'Description',
     'Item Code',
     'Item Name',
+    'Service Duration',
     'Mode Of Payment',
     'Cheque/Reference No',
   ];
@@ -114,8 +115,8 @@ const SOImportDropdown = ({ fetchList }) => {
           };
         }
       );
+    console.log(finalObj);
 
-    // console.log(bodyData, finalObj);
     dispatch(
       OpeningBalanceApi({
         balance: finalObj,
