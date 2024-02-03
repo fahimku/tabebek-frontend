@@ -78,6 +78,7 @@ const MuiAutoComplete = ({
               return (
                 <TextField
                   {...params}
+                  id={`autocomplete-${name}`}
                   label={label}
                   placeholder={placeholder}
                   required={isRequired}
@@ -102,6 +103,7 @@ const MuiAutoComplete = ({
     <Autocomplete
       size="small"
       inputref={ref || null}
+      id={`autocomplete-${name}`}
       options={list}
       defaultValue={defaultValue}
       disabled={disabled}
@@ -131,7 +133,16 @@ const MuiAutoComplete = ({
             {params.InputProps.endAdornment}
           </>
         );
-        return <TextField {...params} label={label} placeholder={placeholder} focused variant="outlined" />;
+        return (
+          <TextField
+            {...params}
+            id={`autocomplete-${name}`}
+            label={label}
+            placeholder={placeholder}
+            focused
+            variant="outlined"
+          />
+        );
       }}
     />
   );

@@ -157,13 +157,12 @@ const ServiceOrders = () => {
     fetchList();
     setRowsPerPage(newPerPage);
   }, []);
-  console.log(watch('patient_id'));
 
   const handleReset = () => {
     reset();
     setIsShow(true);
     setValue('patient_id', null);
-    console.log(document.getElementById(`autocomplete-patient_id`));
+    // console.log(document.getElementById(`autocomplete-patient_id`));
     // document.getElementById(`autocomplete-patient_id`).innerHTML = '';
     fetchList();
   };
