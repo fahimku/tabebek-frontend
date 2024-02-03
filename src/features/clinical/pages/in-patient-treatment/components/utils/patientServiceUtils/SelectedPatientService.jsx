@@ -50,7 +50,7 @@ const SelectedPatientService = ({ setIsDraft }) => {
         business_unit_id: userData?.default_login_business_unit_id,
         bill_type: SingleAptClinicObj?.patient_type,
         practitioner_id: SingleAptClinicObj?.staff_id,
-        patient_id: SingleAptClinicObj?.id,
+        patient_id: SingleAptClinicObj?.id, 
         gender: SingleAptClinicObj?.gender,
         type: SingleAptClinicObj?.class_relation_id ? 'Class' : 'Appointment',
       })

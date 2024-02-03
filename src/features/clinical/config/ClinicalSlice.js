@@ -35,6 +35,7 @@ const ClinicalSlice = createSlice({
       comment: '',
     },
     allergies: [],
+    allergiesViewPrint: [],
     non_drug_allergy: [],
     habits: [],
     special_nursing_notes: {},
@@ -45,13 +46,27 @@ const ClinicalSlice = createSlice({
       vaccination_history: null,
       past_dental_history: null,
     },
+    medicalHistoryViewPrint: {
+      past_medical_history: null,
+      past_surgical_history: null,
+      birth_history: null,
+      vaccination_history: null,
+      past_dental_history: null,
+    },
     soapNoteObj: { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null },
+    soapNoteObjPrintView: { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null },
     clinic_comment: { title: '' },
+    clinic_comment_view_print: { title: '' },
     body_sites: [],
+    body_sites_view_print: [],
     chief_complaints: [],
+    chief_complaints_view_print: [],
     provisional_diagnosis: [],
+    provisional_diagnosis_view_print: [],
     hpi_remarks: '',
+    hpi_remarks_view_print: '',
     present_illness: [],
+    present_illness_view_print: [],
     physical_examinations: [
       {
         description: 'Head',
@@ -76,6 +91,7 @@ const ClinicalSlice = createSlice({
       },
     ],
     final_diagnosis: [],
+    final_diagnosis_view_print: [],
     caseSummaryList: [],
     aptClinicList: [],
     BUStaffList: [],
@@ -86,6 +102,7 @@ const ClinicalSlice = createSlice({
     servicesPackagesList: [],
     selectedServicesPackages: [],
     vitalSignsList: [],
+    vitalSignsListViewPrint: [],
     templateNoteSearchList: [],
     singlePatientAptList: [],
     singleTreatmentNoteObj: {},
@@ -93,10 +110,18 @@ const ClinicalSlice = createSlice({
     singleNoteId: null,
     prevTreatmentNoteObj: null,
     selectedServicesAndPackages: [],
+    selectedServicesAndPackagesViewPrint: [],
     lockedServicesAndPackages: [],
     treatmentSelectedServicesAndPackages: [],
     recordServicesAndPackages: [],
     clinicDocuments: [],
+    referralObject: {
+      referralServicesAndPackages: [],
+      speciality_id: null,
+      sub_speciality_id: null,
+      staff_id: null,
+      note: '',
+    },
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
@@ -493,9 +518,79 @@ const ClinicalSlice = createSlice({
         state.treatmentSelectedServicesAndPackages = payload?.newList;
       }
     },
+    handleReferralServicesAndPackages: (state, { payload }) => {
+      if (payload?.check === 'addService') {
+        var arr = [...state?.referralObject.referralServicesAndPackages];
+        const sIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
+        );
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            actual_quantity: 1,
+            type: 'Service',
+          });
+        }
+        state.referralObject.referralServicesAndPackages = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.referralObject.referralServicesAndPackages];
+        const pIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+        );
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          // var serviceArr = [];
+          // state?.referralObject.referralServicesAndPackages?.map((si) => {
+          //   serviceArr.push({ ...si, actual_quantity: si?.quantity });
+          // });
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            type: 'Package',
+            // services: serviceArr,
+          });
+        }
+        state.referralObject.referralServicesAndPackages = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.referralObject.referralServicesAndPackages];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        arr[payload?.index].quantity = qtyValue;
+        state.referralObject.referralServicesAndPackages = arr;
+      } else if (payload?.check === 'remove') {
+        var arr = [...state?.referralObject.referralServicesAndPackages];
+        if (payload?.item?.type === 'Consultation') {
+          state.appointmentData.charge_consultation = false;
+        }
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.referralObject.referralServicesAndPackages = newArr;
+      } else if (payload?.check === 'removeConst') {
+        var arr = [...state?.referralObject.referralServicesAndPackages];
+        var newArr = arr?.filter((item) => item?.type !== 'consultation');
+
+        state.referralObject.referralServicesAndPackages = newArr;
+      } else if (payload?.check === 'empty') {
+        state.referralObject.referralServicesAndPackages = [];
+      } else if (payload?.check === 'list') {
+        state.referralObject.referralServicesAndPackages = payload?.newList;
+      }
+    },
 
     autoFillTreatmentSelectedServicesAndPackages: (state, { payload }) => {
       state.treatmentSelectedServicesAndPackages = payload?.newList;
+    },
+    removeReferralServicesAndPackages: (state, { payload }) => {
+      if (payload.isReset) {
+        state.treatmentSelectedServicesAndPackages = [];
+        return;
+      }
+      state.treatmentSelectedServicesAndPackages = state.treatmentSelectedServicesAndPackages.filter(
+        (_, index) => index !== payload.index
+      );
     },
     removeTreatmentSelectedServicesAndPackages: (state, { payload }) => {
       if (payload.isReset) {
@@ -520,6 +615,9 @@ const ClinicalSlice = createSlice({
     },
     handleChangeDocument: (state, { payload }) => {
       state.clinic_comment[payload.type] = payload.value; //
+    },
+    handleReferralObject: (state, { payload }) => {
+      state.referralObject[payload.type] = payload.value; //
     },
   },
   extraReducers: {
@@ -553,9 +651,19 @@ const ClinicalSlice = createSlice({
         state.vitalSignsList = data?.data;
       }
     },
+    ['clinical/SingleAptClinicVitalSignsViewPrint/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.vitalSignsListViewPrint = data?.data;
+      }
+    },
     ['clinical/GetClinicalAllergies/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.allergies = data?.data?.allergies;
+      }
+    },
+    ['clinical/GetClinicalAllergiesViewPrint/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.allergiesViewPrint = data?.data?.allergies;
       }
     },
 
@@ -564,6 +672,19 @@ const ClinicalSlice = createSlice({
         const { past_medical_history, past_surgical_history, birth_history, vaccination_history, past_dental_history } =
           data?.data;
         state.medicalHistory = {
+          past_medical_history: past_medical_history?.title,
+          past_surgical_history: past_surgical_history?.title,
+          birth_history: birth_history?.title,
+          vaccination_history: vaccination_history?.title,
+          past_dental_history: past_dental_history?.title,
+        };
+      }
+    },
+    ['clinical/GetClinicalMedicalhistoryViewPrint/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        const { past_medical_history, past_surgical_history, birth_history, vaccination_history, past_dental_history } =
+          data?.data;
+        state.medicalHistoryViewPrint = {
           past_medical_history: past_medical_history?.title,
           past_surgical_history: past_surgical_history?.title,
           birth_history: birth_history?.title,
@@ -583,10 +704,28 @@ const ClinicalSlice = createSlice({
         };
       }
     },
+    ['clinical/GetClinicalSoapNoteHistoryPrintView/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.soapNoteObjPrintView = {
+          subjective_soap: data?.data?.subjective_soap?.title,
+          objective_soap: data?.data?.objective_soap?.title,
+          assessment_soap: data?.data?.assessment_soap?.title,
+          plan_soap: data?.data?.plan_soap?.title,
+        };
+      }
+    },
     ['clinical/GetClinicalAppointmentNotes/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         console.log('dasta', data);
         state.clinic_comment = {
+          title: data?.data[0]?.title,
+        };
+      }
+    },
+    ['clinical/GetClinicalAppointmentNotesViewPrint/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        console.log('dasta', data);
+        state.clinic_comment_view_print = {
           title: data?.data[0]?.title,
         };
       }
@@ -610,15 +749,41 @@ const ClinicalSlice = createSlice({
         state.provisional_diagnosis = arr;
       }
     },
+    ['clinical/GetClinicalPresentComplaintPrintView/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        const { body_sites, hpi_remarks, present_illness, presenting_complaint, provisional_diagnosis } = data?.data;
+        state.body_sites_view_print = body_sites;
+        state.hpi_remarks_view_print = hpi_remarks;
+        state.present_illness_view_print = present_illness;
+        state.chief_complaints_view_print = presenting_complaint;
+        var arr = [];
+        provisional_diagnosis?.forEach((item) => {
+          arr.push({
+            icd_code: item?.icd_code,
+            icd_description: item?.icd_description,
+            status: item?.diagnosis_status,
+          });
+        });
+        state.provisional_diagnosis_view_print = arr;
+      }
+    },
 
     ['clinical/GetClinicalFinalDiagosis/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.final_diagnosis = data?.data;
       }
     },
-
-    ['clinical/CreateAptNotes/fulfilled']: (_, { payload: { status, data } }) => {
+    ['clinical/GetClinicalFinalDiagosisViewPrint/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
+        state.final_diagnosis_view_print = data?.data;
+      }
+    },
+
+    ['clinical/CreateAptNotes/fulfilled']: (state, { payload: { status, data }, meta: { arg } }) => {
+      if (status === 200) {
+        if (arg.status === 'Finalize') {
+          state.SingleAptClinicObj.clinic_note_status = arg.status;
+        }
         toast.success(data?.message);
       }
     },
@@ -716,6 +881,15 @@ const ClinicalSlice = createSlice({
         state.selectedServicesAndPackages = [...(draft_services || []), ...(newArrOfAprvdS || [])];
       }
     },
+    ['clinical/GetSingleServiceOrderAppointmentViewPrint/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        const { draft_services, approved_services } = data?.data;
+        const newArrOfAprvdS = approved_services.map((data) => {
+          return { ...data, deliverd_quantities: 0 };
+        });
+        state.selectedServicesAndPackagesViewPrint = [...(draft_services || []), ...(newArrOfAprvdS || [])];
+      }
+    },
     ['clinical/GetRecordSingleServiceOrderAppointment/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         const { draft_services, approved_services } = data?.data;
@@ -789,10 +963,13 @@ export const {
   handleTreatmentSelectedServicesAndPackages,
   removeSelectedServicesAndPackages,
   removeTreatmentSelectedServicesAndPackages,
+  removeReferralServicesAndPackages,
   autoFillTreatmentSelectedServicesAndPackages,
   updateDeliverdQuantities,
   handleChangeNote,
   handleChangeDocument,
+  handleReferralServicesAndPackages,
+  handleReferralObject,
 } = ClinicalSlice.actions;
 
 export default ClinicalSlice.reducer;

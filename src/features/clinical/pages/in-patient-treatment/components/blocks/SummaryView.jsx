@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { Box, Divider, Grid, List, ListItem, ListItemButton, ListItemText } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
-import VitalSignView from '../../../medical-records/view-blocks/VitalSignView';
+import VitalSignView from '../../../medical-records/view-blocks/VitalSignView.jsx';
 import AllergyView from '../../../medical-records/view-blocks/AllergyView';
 import CheifComplaintView from '../../../medical-records/view-blocks/CheifComplaintView';
 import MedicalHistoryView from '../../../medical-records/view-blocks/MedicalHistoryView';
@@ -11,13 +11,55 @@ import InvestigationView from '../../../medical-records/view-blocks/Investigatio
 import FinalDiagnososView from '../../../medical-records/view-blocks/FinalDiagnososView';
 import { useSelector } from 'react-redux';
 import TreatmentForms from '../../../medical-records/view-blocks/TreatmentForms';
+import SoapFormsView from '../../../medical-records/view-blocks/SoapFormsView';
+import NoteFormView from '../../../medical-records/view-blocks/NoteFormView.jsx';
+import DocumentView from '../../../medical-records/view-blocks/DocumentView.jsx';
+import InvoiceToolbar from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/InvoiceToolbar.js';
+import VitalSignsPrint from '../../invoices/InvoiceVitalSigns.jsx';
+import {
+  GetClinicalAllergiesViewPrint,
+  GetClinicalAppointmentNotesViewPrint,
+  GetClinicalFinalDiagosisViewPrint,
+  GetClinicalMedicalhistoryViewPrint,
+  GetClinicalPresentComplaintPrintView,
+  GetClinicalSoapNoteHistoryPrintView,
+  GetSingleServiceOrderAppointmentViewPrint,
+  SingleAptClinicVitalSignsViewPrint,
+} from 'src/features/clinical/config/ClinicalApi.js';
+import { useDispatch } from 'react-redux';
+import InvoiceAllergies from '../../invoices/InvoiceAllergies.jsx';
+import InvoiceMedicalHistory from '../../invoices/InvoiceMedicalHistory.jsx';
+import InvoiceSoapNotes from '../../invoices/InvoiceSoapNotes.jsx';
+import InvoiceNotes from '../../invoices/InvoiceNotes.jsx';
+import InvoiceDiagnosis from '../../invoices/InvoiceDiagnosis.jsx';
+import InvoiceInvestigation from '../../invoices/InvoiceInvestigation.jsx';
+import InvoiceCCHPI from '../../invoices/InvoiceCCHPI.jsx';
 
 const SummaryView = ({ apptId }) => {
   const navigate = useNavigate();
   const { hash, pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const dispatch = useDispatch();
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+
+  const {
+    vital_sign,
+    // vitalSignsList,
+    allergiesViewPrint,
+    vitalSignsListViewPrint,
+    body_sites_view_print,
+    hpi_remarks_view_print,
+    present_illness_view_print,
+    provisional_diagnosis_view_print,
+    chief_complaints_view_print,
+    medicalHistoryViewPrint,
+    clinic_comment_view_print,
+    soapNoteObjPrintView,
+    final_diagnosis,
+    SingleAptClinicObj,
+    selectedServicesAndPackagesViewPrint,
+  } = useSelector((state) => state.ClinicalSlice);
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -30,6 +72,7 @@ const SummaryView = ({ apptId }) => {
   } = roleHasPermissionList;
 
   const [active, setActive] = useState();
+  const [vitalSignsList, setVitalSignsList] = useState();
 
   useEffect(() => {
     setActive(hash?.split('#')[1] || 'vital-signs');
@@ -46,16 +89,43 @@ const SummaryView = ({ apptId }) => {
       title: 'Vital Signs',
       to: 'vital-signs',
       hasAccess: clinical_vital_signs_module?.view,
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(SingleAptClinicVitalSignsViewPrint(apptId));
+          }}
+        >
+          <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsListViewPrint} />
+        </InvoiceToolbar>
+      ),
     },
     {
       title: 'Allergies',
       to: 'allergies',
       hasAccess: clinical_allergies_module?.view,
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(GetClinicalAllergiesViewPrint(apptId));
+          }}
+        >
+          <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergiesViewPrint} />
+        </InvoiceToolbar>
+      ),
     },
     {
       title: 'Medical History',
       to: 'history-and-examination',
       hasAccess: clinical_medical_history_module?.view,
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(GetClinicalMedicalhistoryViewPrint(apptId));
+          }}
+        >
+          <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistoryViewPrint} />
+        </InvoiceToolbar>
+      ),
     },
     // {
     //   title: "Current Medication",
@@ -65,6 +135,24 @@ const SummaryView = ({ apptId }) => {
       title: 'CCHPI',
       to: 'complaint',
       hasAccess: clinical_cchpi_module?.view,
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(GetClinicalPresentComplaintPrintView(apptId));
+          }}
+        >
+          <InvoiceCCHPI
+            invoice={SingleAptClinicObj}
+            {...{
+              body_sites: body_sites_view_print,
+              hpi_remarks: hpi_remarks_view_print,
+              present_illness: present_illness_view_print,
+              provisional_diagnosis: provisional_diagnosis_view_print,
+              chief_complaints: chief_complaints_view_print,
+            }}
+          />
+        </InvoiceToolbar>
+      ),
     },
 
     // {
@@ -79,6 +167,29 @@ const SummaryView = ({ apptId }) => {
       title: 'Investigation',
       to: 'invest-proced',
       hasAccess: clinical_investigation_module?.view,
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(
+              GetSingleServiceOrderAppointmentViewPrint({
+                appointment_id: apptId,
+                business_unit_id: userData?.default_login_business_unit_id,
+                bill_type: SingleAptClinicObj?.patient_type,
+                practitioner_id: SingleAptClinicObj?.staff_id,
+                patient_id: SingleAptClinicObj?.id,
+                gender: SingleAptClinicObj?.gender,
+                type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
+              })
+            );
+          }}
+        >
+          <InvoiceInvestigation
+            invoice={SingleAptClinicObj}
+            tableData={selectedServicesAndPackagesViewPrint}
+            SingleAptClinicObj={SingleAptClinicObj}
+          />
+        </InvoiceToolbar>
+      ),
     },
     // {
     //   title: 'Prescription Medicine',
@@ -109,6 +220,15 @@ const SummaryView = ({ apptId }) => {
       title: 'Final Diagnosis',
       to: 'diagnosis',
       hasAccess: clinical_final_diagnosis_module?.view,
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(GetClinicalFinalDiagosisViewPrint(apptId));
+          }}
+        >
+          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+        </InvoiceToolbar>
+      ),
     },
     // {
     //   title: "Discharge Summary",
@@ -151,6 +271,39 @@ const SummaryView = ({ apptId }) => {
       to: 'treatment-forms',
       hasAccess: clinical_treatment_forms_module?.view,
     },
+    {
+      title: 'Soap Notes',
+      to: 'soap-notes',
+      hasAccess: clinical_treatment_forms_module?.view,
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(GetClinicalSoapNoteHistoryPrintView(apptId));
+          }}
+        >
+          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObjPrintView} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'Notes',
+      to: 'notes',
+      hasAccess: clinical_treatment_forms_module?.view,
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(GetClinicalAppointmentNotesViewPrint(apptId));
+          }}
+        >
+          <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment_view_print} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'Documents',
+      to: 'documents',
+      hasAccess: clinical_treatment_forms_module?.view,
+    },
   ];
 
   return (
@@ -159,7 +312,7 @@ const SummaryView = ({ apptId }) => {
         <Grid item xs={12} md={3} xl={2}>
           <Box sx={ListWrapper}>
             <List>
-              {patientTreatmentList?.map(({ title, to, hasAccess }, index) =>
+              {patientTreatmentList?.map(({ title, to, hasAccess, print }, index) =>
                 hasAccess ? (
                   <span key={index + 2}>
                     <ListItem disablePadding>
@@ -171,6 +324,7 @@ const SummaryView = ({ apptId }) => {
                         onClick={() => handleClick(to)}
                       >
                         <ListItemText primary={title} />
+                        {print}
                       </ListItemButton>
                     </ListItem>
                     <Divider
@@ -220,6 +374,21 @@ const SummaryView = ({ apptId }) => {
           {active === 'treatment-forms' && (
             <Box sx={ListDisplay}>
               <TreatmentForms apptId={apptId} />
+            </Box>
+          )}
+          {active === 'soap-notes' && (
+            <Box sx={ListDisplay}>
+              <SoapFormsView apptId={apptId} />
+            </Box>
+          )}
+          {active === 'notes' && (
+            <Box sx={ListDisplay}>
+              <NoteFormView apptId={apptId} />
+            </Box>
+          )}
+          {active === 'documents' && (
+            <Box sx={ListDisplay}>
+              <DocumentView apptId={apptId} />
             </Box>
           )}
         </Grid>

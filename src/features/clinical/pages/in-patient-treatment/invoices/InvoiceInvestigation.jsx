@@ -257,7 +257,7 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
                 <Text style={styles.titleArabic1}> وصف </Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Neat Amount</Text>
+                <Text style={styles.subtitle2}>Net Amount</Text>
                 <Text style={styles.titleArabic1}> وصف </Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>

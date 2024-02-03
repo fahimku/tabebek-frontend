@@ -21,6 +21,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { DownloadImageLink } from 'src/constants/helper';
+import ReferralForm from './ReferralForm';
 
 const Referral = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -211,53 +212,9 @@ const Referral = ({ setIsDraft }) => {
 
   return (
     <Grid container spacing={2} marginTop={2}>
-      <Grid item xs={12} md={6}>
-        <MuiTextField
-          disabled={disabledStatus}
-          name="title"
-          label={t('Title')}
-          inputValue={titleDocument}
-          changehandler={(newValue) => {
-            setTitleDocument(newValue);
-          }}
-        />
+      <Grid item xs={12}>
+        <ReferralForm />
       </Grid>
-      <Grid item xs={12} md={6}>
-        <Controller
-          name="document"
-          control={control}
-          render={({ field }) => {
-            return (
-              <TextField
-                fullWidth
-                {...field}
-                size="small"
-                required={false}
-                focused
-                label={t('upload_file')}
-                type="file"
-                value={field.value}
-                onChange={(e) => {
-                  field.onChange(e.target.value);
-                  setCustomerDoc(e.target.files[0]);
-                }}
-              />
-            );
-          }}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} display={'flex'}>
-        <Button sx={{ ml: 'auto', mr: 1 }} variant="outlined" onClick={resetForm}>
-          Reset
-        </Button>
-        <Button variant="contained" onClick={formeSubmit}>
-          Save
-        </Button>
-      </Grid>
-
       <Grid item xs={12}>
         <DataTable
           title={''}
