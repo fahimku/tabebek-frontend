@@ -1,0 +1,229 @@
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Autocomplete,
+  Grid,
+  IconButton,
+  TextField,
+} from '@mui/material';
+import { t } from 'i18next';
+import React, { useEffect, useState } from 'react';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { sectionAccStyle } from 'src/features/patients/utils/patient-treatmentnotes/add-update-patient-treatment-note/AddPatientTreatmentNote';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useSelector } from 'react-redux';
+import { GetClassDocs, GetClassSpeciality } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
+import { useDispatch } from 'react-redux';
+import { getDateFormate, getToday } from 'src/constants/helper';
+import BillingServicesPackagesModal from 'src/features/schedules/pages/appointments/components/utils/blocks/billing-services-packages-modal/BillingServicesPackagesModal';
+import ReferralServicesAndPackagesModal from './ReferralServicesAndPackagesModal';
+import ReferralServicesAndPackagesTable from './ReferralServicesAndPackagesTable';
+import { useLocation } from 'react-router-dom';
+import MuiTextField from 'src/components/form/MuiTextField';
+import {
+  handleReferralObject,
+  removeTreatmentSelectedServicesAndPackages,
+} from 'src/features/clinical/config/ClinicalSlice';
+import { Controller, useForm } from 'react-hook-form';
+
+const ReferralForm = () => {
+  const dispatch = useDispatch();
+
+  const {
+    handleSubmit,
+    control: formControl,
+    setValue,
+    watch,
+    control,
+    reset,
+    setError,
+    clearErrors,
+    formState: { errors },
+  } = useForm({
+    defaultValues: {
+      speciality_id: '',
+      sub_speciality_id: '',
+      start_time: '',
+      end_time: '',
+      staff_id: '',
+      note: '',
+    },
+  });
+  const { pathname } = useLocation();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+
+  //   console.log(SingleAptClinicObj);
+
+  const [isExpand, setIsExpand] = useState(false);
+  const [show, setShow] = useState(false);
+  const [spList, setSpList] = useState([]);
+  const [subSpList, setSubSpList] = useState([]);
+  const [docList, setDocList] = useState([]);
+
+  const handleSpChange = (newValue) => {
+    setValue('sub_speciality_id', null);
+    setValue('staff_id', null);
+    setSubSpList(newValue?.sub_specialities);
+  };
+
+  const handleSubSpChange = (newValue) => {
+    setValue('staff_id', null);
+    const body = {
+      sub_speciality_id: newValue?.id,
+      appointment_date: getDateFormate(getToday()),
+    };
+    dispatch(GetClassDocs(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setDocList(data?.data);
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (!watch('staff_id')) {
+      dispatch(removeTreatmentSelectedServicesAndPackages({ isReset: true }));
+    }
+  }, [watch('staff_id')]);
+
+  const handleSpOpen = () => {
+    const body = {
+      user_id: userData?.id,
+      business_unit_id: userData?.default_login_business_unit_id,
+    };
+    dispatch(GetClassSpeciality(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setSpList(data?.data);
+        }
+      });
+  };
+
+  const handleAssignServices = () => {
+    setShow(true);
+  };
+
+  const handleAdded = (value) => {
+    console.log(value);
+  };
+
+  const handleReferralObjectRdx = (args) => {
+    dispatch(handleReferralObject(args));
+  };
+
+  return (
+    <>
+      <Grid container spacing={2} marginTop>
+        <Grid item xs={12} lg={6}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <Autocomplete
+                name="speciality_id"
+                options={subSpList || []}
+                size="small"
+                getOptionLabel={(option) => option?.speciality_name || ''}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                value={''}
+                onChange={(_, newValue) => handleReferralObjectRdx({ type: 'speciality_id', value: newValue })}
+                renderInput={(params) => (
+                  <TextField
+                    label={t('Speciality')}
+                    InputLabelProps={{ shrink: true }}
+                    {...params}
+                    placeholder="chose"
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <Autocomplete
+                name="sub_speciality_id"
+                options={subSpList || []}
+                size="small"
+                getOptionLabel={(option) => option?.name || ''}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                value={''}
+                onChange={(_, newValue) => handleReferralObjectRdx({ type: 'sub_speciality_id', value: newValue })}
+                renderInput={(params) => (
+                  <TextField
+                    label={t('Sub Speciality')}
+                    InputLabelProps={{ shrink: true }}
+                    {...params}
+                    placeholder="chose"
+                  />
+                )}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <Autocomplete
+                name="staff_id"
+                options={docList || []}
+                size="small"
+                getOptionLabel={(option) => option?.name || ''}
+                value={''}
+                onChange={(_, newValue) => handleReferralObjectRdx({ type: 'staff_id', value: newValue })}
+                renderInput={(params) => (
+                  <TextField
+                    label={t('Practitioner')}
+                    InputLabelProps={{ shrink: true }}
+                    {...params}
+                    placeholder="chose"
+                  />
+                )}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TextField
+                multiline
+                fullWidth
+                label={t('Note')}
+                rows={3.4}
+                InputLabelProps={{
+                  shrink: true,
+                }}
+                onChange={(e) => {
+                  handleReferralObjectRdx({ type: 'Note', value: e.target.value });
+                }}
+                size="small"
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <MuiSubmitBtn
+                text="Assign Services"
+                variant="contained"
+                // disabled={!watch('staff_id')}
+                width="100%"
+                type="button"
+                marginLeft="0px"
+                onClick={() => handleAssignServices()}
+              />
+            </Grid>
+          </Grid>
+        </Grid>
+        <Grid item xs={12}>
+          <ReferralServicesAndPackagesTable />
+        </Grid>
+      </Grid>
+
+      {show && (
+        <ReferralServicesAndPackagesModal
+          open={show}
+          close={() => setShow(false)}
+          pType={SingleAptClinicObj?.patient_type}
+          isAdded={handleAdded}
+        />
+      )}
+    </>
+  );
+};
+
+export default ReferralForm;

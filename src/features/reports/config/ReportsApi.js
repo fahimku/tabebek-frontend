@@ -52,6 +52,13 @@ export const GetPackageAssignment = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const ExportPackageAssignment = createAsyncThunk(
+  'reports/ExportPackageAssignment',
+  async (body) =>
+    await AsyncInstance.post(`package-assignment`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 // credit company summary
 export const GetCreditCompanySummary = createAsyncThunk(

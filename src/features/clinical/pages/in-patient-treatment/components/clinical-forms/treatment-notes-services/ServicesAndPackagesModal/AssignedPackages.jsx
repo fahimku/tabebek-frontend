@@ -16,7 +16,10 @@ import {
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { handleSelectedServicesAndPackages, handleTreatmentSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
+import {
+  handleSelectedServicesAndPackages,
+  handleTreatmentSelectedServicesAndPackages,
+} from 'src/features/clinical/config/ClinicalSlice';
 
 const AssignedPackages = ({ isAdded }) => {
   const dispatch = useDispatch();
@@ -67,15 +70,17 @@ const AssignedPackages = ({ isAdded }) => {
       practitioner_id: SingleAptClinicObj?.staff_id,
       package_id: item.id,
     };
-    dispatch(SingleBillingPackageServices(body)).then(() => {
-      dispatch(
-        handleTreatmentSelectedServicesAndPackages({
-          item: { type: 'Package', services: data?.data?.data || [], ...item },
-          listType: 'Package',
-          check: 'addPackage',
-        })
-      );
-    });
+    dispatch(SingleBillingPackageServices(body))
+      .unwrap()
+      .then((data) => {
+        dispatch(
+          handleTreatmentSelectedServicesAndPackages({
+            item: { type: 'Package', services: data?.data?.data || [], ...item },
+            listType: 'Package',
+            check: 'addPackage',
+          })
+        );
+      });
   };
 
   const tableColums = [

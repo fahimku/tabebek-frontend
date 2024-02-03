@@ -118,19 +118,13 @@ const DocumentForm = ({ setIsDraft }) => {
       sortable: false,
       cell: (row) => (
         <>
-          {isPDFUrl(row?.document) ? (
-            <>
-              <IconButton onClick={() => DownloadImageLink(row?.document, row?.document)}>
-                <SystemUpdateAltIcon />
-              </IconButton>
-              <IconButton onClick={() => window.open(row?.document, '_blank')}>
-                <VisibilityIcon />
-              </IconButton>
-            </>
-          ) : (
-            <Box height={45} width={45}>
-              <img src={row?.document} style={{ width: '100%', height: '100%' }} alt="document" />
-            </Box>
+          <IconButton onClick={() => window.open(row?.document, '_blank')}>
+            <VisibilityIcon />
+          </IconButton>
+          {isPDFUrl(row?.document) && (
+            <IconButton onClick={() => DownloadImageLink(row?.document, row?.document)}>
+              <SystemUpdateAltIcon />
+            </IconButton>
           )}
         </>
       ),
@@ -171,10 +165,12 @@ const DocumentForm = ({ setIsDraft }) => {
                 {...field}
                 size="small"
                 required={false}
+                disabled={disabledStatus}
                 focused
                 label={t('upload_file')}
                 type="file"
                 value={field.value}
+                InputLabelProps={{ shrink: true }}
                 onChange={(e) => {
                   field.onChange(e.target.value);
                   setCustomerDoc(e.target.files[0]);
@@ -188,10 +184,10 @@ const DocumentForm = ({ setIsDraft }) => {
         />
       </Grid>
       <Grid item xs={12} display={'flex'}>
-        <Button sx={{ ml: 'auto', mr: 1 }} variant="outlined" onClick={resetForm}>
+        <Button disabled={disabledStatus} sx={{ ml: 'auto', mr: 1 }} variant="outlined" onClick={resetForm}>
           Reset
         </Button>
-        <Button variant="contained" onClick={formeSubmit}>
+        <Button variant="contained" disabled={disabledStatus} onClick={formeSubmit}>
           Save
         </Button>
       </Grid>

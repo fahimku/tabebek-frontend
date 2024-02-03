@@ -53,9 +53,23 @@ export const SingleAptClinicVitalSigns = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const SingleAptClinicVitalSignsViewPrint = createAsyncThunk(
+  'clinical/SingleAptClinicVitalSignsViewPrint',
+  async (id) =>
+    await AsyncInstance.get(`appointment-vital-sign/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 export const GetClinicalAllergies = createAsyncThunk(
   'clinical/GetClinicalAllergies',
+  async (id) =>
+    await AsyncInstance.get(`appointment-allergies-immunization/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const GetClinicalAllergiesViewPrint = createAsyncThunk(
+  'clinical/GetClinicalAllergiesViewPrint',
   async (id) =>
     await AsyncInstance.get(`appointment-allergies-immunization/${id}`)
       .then((response) => response)
@@ -69,9 +83,30 @@ export const GetClinicalMedicalhistory = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const GetClinicalMedicalhistoryViewPrint = createAsyncThunk(
+  'clinical/GetClinicalMedicalhistoryViewPrint',
+  async (id) =>
+    await AsyncInstance.get(`appointment-medical-history/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
+export const GetClinicalSoapNoteHistoryPrintView = createAsyncThunk(
+  'clinical/GetClinicalSoapNoteHistoryPrintView',
+  async (id) =>
+    await AsyncInstance.get(`appointment-soap-history/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 export const GetClinicalSoapNoteHistory = createAsyncThunk(
   'clinical/GetClinicalSoapNoteHistory',
+  async (id) =>
+    await AsyncInstance.get(`appointment-soap-history/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const GetMdRptSoapNoteHistory = createAsyncThunk(
+  'clinical/GetMdRptSoapNoteHistory',
   async (id) =>
     await AsyncInstance.get(`appointment-soap-history/${id}`)
       .then((response) => response)
@@ -85,9 +120,31 @@ export const GetClinicalAppointmentNotes = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const GetClinicalAppointmentNotesViewPrint = createAsyncThunk(
+  'clinical/GetClinicalAppointmentNotesViewPrint',
+  async (id) =>
+    await AsyncInstance.get(`appointment-clinic-comment/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetViewClinicalAppointmentNotes = createAsyncThunk(
+  'clinical/GetViewClinicalAppointmentNotes',
+  async (id) =>
+    await AsyncInstance.get(`appointment-clinic-comment/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 export const GetClinicalPresentComplaint = createAsyncThunk(
   'clinical/GetClinicalPresentComplaint',
+  async (id) =>
+    await AsyncInstance.get(`appointment-presenting-complaint/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const GetClinicalPresentComplaintPrintView = createAsyncThunk(
+  'clinical/GetClinicalPresentComplaintPrintView',
   async (id) =>
     await AsyncInstance.get(`appointment-presenting-complaint/${id}`)
       .then((response) => response)
@@ -103,6 +160,13 @@ export const getPrintClinicalNote = createAsyncThunk(
 
 export const GetClinicalFinalDiagosis = createAsyncThunk(
   'clinical/GetClinicalFinalDiagosis',
+  async (id) =>
+    await AsyncInstance.get(`appointment-final-diagnosis/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const GetClinicalFinalDiagosisViewPrint = createAsyncThunk(
+  'clinical/GetClinicalFinalDiagosisViewPrint',
   async (id) =>
     await AsyncInstance.get(`appointment-final-diagnosis/${id}`)
       .then((response) => response)
@@ -155,6 +219,20 @@ export const GetServicesClinicNotes = createAsyncThunk(
 
 export const GetSingleServiceOrderAppointment = createAsyncThunk(
   'clinical/GetSingleServiceOrderAppointment',
+  async (body) => {
+    let result = await AsyncInstance.post(`service-orders-investigation`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+export const GetSingleServiceOrderAppointmentViewPrint = createAsyncThunk(
+  'clinical/GetSingleServiceOrderAppointmentViewPrint',
   async (body) => {
     let result = await AsyncInstance.post(`service-orders-investigation`, body)
       .then((response) => {
@@ -503,6 +581,18 @@ export const GetClinicDocument = createAsyncThunk('clinical/GetClinicDocument', 
 
   return result;
 });
+export const GetClinicDocumentView = createAsyncThunk('clinical/GetClinicDocumentView', async (id) => {
+  let result = await AsyncInstance.get(`clinic-document/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const DeleteClinicDocument = createAsyncThunk('clinical/DeleteClinicDocument', async (id) => {
   let result = await AsyncInstance.get(`delete-clinic-document/${id}`)
     .then((response) => {

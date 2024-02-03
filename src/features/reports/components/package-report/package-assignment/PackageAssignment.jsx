@@ -19,8 +19,10 @@ import {
   ExportPackageSummary,
   GetDoctorsBUApi,
   GetPackageAssignment,
+  ExportPackageAssignment,
 } from '../../../config/ReportsApi';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const PackageAssignment = () => {
   const dispatch = useDispatch();
@@ -56,7 +58,7 @@ const PackageAssignment = () => {
     staff_id: watch('staff_id')?.id || '',
     start_point: 0,
     limit: rowsPerPage,
-    patient_id: watch('patient_id'),
+    patient_id: watch('patient_id') || '',
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
   };
@@ -65,7 +67,7 @@ const PackageAssignment = () => {
     setLoading(true);
 
     body.business_unit_id = watch('business_unit_id').id || '';
-    body.patient_id = watch('patient_id').id || '';
+    body.patient_id = watch('patient_id') || '';
     body.staff_id = watch('staff_id').id || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
@@ -99,12 +101,12 @@ const PackageAssignment = () => {
             staff_id: watch('staff_id').id || '',
             start_point: 0,
             limit: 10,
-            package_type: selectedPackageType || [],
-            patient_id: watch('patient_id').id || '',
+            patient_id: watch('patient_id') || '',
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
             order_number: watch('order_number'),
           };
+
           dispatch(GetPackageAssignment(body))
             .unwrap()
             .then(({ data }) => {
@@ -135,29 +137,139 @@ const PackageAssignment = () => {
     setValue('patient_id', newValue || '');
     body.patient_id = newValue || '';
   };
-
-  const handleSearch = debounceFunc((newValue) => {
-    searchRef.current = newValue;
-    body.patient_id = searchRef.current;
-    // return dispatch(GetReviewApr(body));
-  }, 1000);
+  const handleBusinessUnitId = (newValue) => {
+    setValue('business_unit_id', newValue || '');
+    body.business_unit_id = newValue || '';
+  };
+  const handleStaffId = (newValue) => {
+    setValue('staff_id', newValue || '');
+    body.staff_id = newValue || '';
+  };
 
   const downloadExcel = () => {
-    var arr2 = [];
-    selectedBranches?.map((item) => {
-      arr2.push(item?.id);
-    });
     const body = {
       search: watch('search'),
-      business_unit_id: arr2 || [],
+      business_unit_id: watch('business_unit_id').id || '',
+      staff_id: watch('staff_id').id || '',
+      patient_id: watch('patient_id') || '',
+      start_date: getDateFormate(getToday()),
+      end_date: getDateFormate(getToday()),
+      order_number: watch('order_number'),
       start_point: 0,
-      limit: 10,
-      package_type: selectedPackageType || [],
-      patient_id: watch('patient_id'),
-      start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-      end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+      limit: 99999999999999,
     };
-    dispatch(ExportPackageSummary(body));
+
+    dispatch(ExportPackageAssignment(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        const getText = (row) => {
+          let tax = 0,
+            taxE = 0,
+            sessionAmount = 0,
+            discountAmount = 0,
+            grossAmount = 0,
+            avldAmount = 0,
+            blncSessions = 0;
+          row?.services?.forEach((i) => {
+            i?.services?.length > 0 &&
+              i?.services?.forEach((j) => {
+                tax += j.vat;
+                taxE += j.vat_exemption;
+                grossAmount += j.gross_amount;
+                sessionAmount += j.gross_amount;
+                discountAmount += j.discount_amount;
+                avldAmount += j.price * j.consume_quantity;
+                const getPaidQty = j.quantity - j.consume_quantity;
+                blncSessions += j.price * getPaidQty;
+              });
+          });
+          return { tax, taxE, grossAmount, blncSessions, avldAmount, sessionAmount, discountAmount };
+        };
+
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            // Add speciality to the result array
+            result.push([
+              getDateFormate(new Date(row?.create_date)),
+              row?.speciality_name,
+              row?.patient_mrn,
+              `${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
+              row?.country_name,
+              row?.iqama_id_no,
+              row?.practitioner_name,
+              'asking',
+              row?.status,
+              row?.grand_total,
+              getText(row).tax,
+              getText(row).taxE,
+              getText(row).grossAmount,
+              row?.paid_total,
+              row?.pending_total,
+              'Availed Amount without Tax',
+              'Availed Amount with Tax',
+              'Package Balance Amount without tax',
+              'Package Balance Amount with tax',
+              row?.pending_total,
+              row?.quantity,
+              getText(row).session,
+              getText(row).discount,
+              getText(row).avld,
+              getText(row).blncSe,
+              row?.pending_total,
+              row?.services.map((v) => v.english_description).join(', '),
+              row?.services?.map((val) => val?.services?.map((v) => v.code).join(', ')).join(', '),
+              row?.services?.map((val) => val?.services?.map((v) => v.english_description).join(', ')).join(', '),
+              row?.paid_total,
+              'Payment mode',
+              'referecnce',
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            [
+              'From Date',
+              'Department',
+              'Patient MRN',
+              'Patient Name',
+              'Nationality',
+              'NID or Iqama ID',
+              'Healthcare Practitioner',
+              'Package Code',
+              'Status',
+              'Package price with Tax',
+              'Tax',
+              'Tax Exemption',
+              'Package Price without Tax',
+              'Paid Amount',
+              'OutStanding Amount',
+              'Availed Amount without Tax',
+              'Availed Amount with Tax',
+              'Package Balance Amount without tax',
+              'Package Balance Amount with tax',
+              'Patient Balance',
+              'Sessions',
+              'Session Amount',
+              'Availed Sessions',
+              'Availed Amount',
+              'Balance Sessions',
+              'Healthcare Package Assignment: Balance Amount',
+              'Description',
+              'Item Code',
+              'Item Name',
+              'Healthcare Package Assignment: Paid Amount',
+              'Mode Of Payment',
+              'Cheque/Reference No',
+            ],
+            ...(flattenedArray || []),
+          ],
+          'AppointmentSummaryList'
+        );
+      });
   };
 
   const filters = (
@@ -174,8 +286,7 @@ const PackageAssignment = () => {
           sx={insuranceStyle}
           size="small"
           options={logedinBusinessunitList}
-          value={watch('business_unit_id')}
-          onChange={(_, newValue) => setValue('business_unit_id', newValue)}
+          onChange={(_, newValue) => handleBusinessUnitId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => <TextField focused {...params} label={t('Business Unites')} placeholder="chose" />}
         />
@@ -185,8 +296,7 @@ const PackageAssignment = () => {
           sx={insuranceStyle}
           size="small"
           options={doctors}
-          value={watch('staff_id')}
-          onChange={(_, newValue) => setValue('staff_id', newValue)}
+          onChange={(_, newValue) => handleStaffId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="chose" />}
         />

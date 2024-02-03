@@ -339,7 +339,7 @@ const CashCollectionReport = () => {
           )}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={6} md={3}>
         <MuiDatePicker
           name="start_date"
           label={t('Start date')}
@@ -351,7 +351,7 @@ const CashCollectionReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={6} md={3}>
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
