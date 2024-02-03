@@ -913,7 +913,7 @@ export const DownloadImageLink = (linkObj, linkPath) => {
   const url = window.URL.createObjectURL(new Blob([linkObj]));
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', `file.${linkPath ? getExtension(linkPath) : 'png'}`);
+  link.setAttribute('download', `file.${linkPath ? getExtension(linkPath) : 'pdf'}`);
   document.body.appendChild(link);
   link.click();
 };

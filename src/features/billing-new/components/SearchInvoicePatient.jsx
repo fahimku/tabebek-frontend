@@ -8,7 +8,7 @@ import { GetSearchInvoicePatient } from 'src/features/billing/config/BillingApi'
 
 const SearchInvoicePatient = ({ fetchData }) => {
   const dispatch = useDispatch();
-  const searchRef = useRef();
+  const searchRef = useRef(false);
   const { invoicePatientList } = useSelector((state) => state.BillingSlice);
   const [search, setSearch] = useState();
   const [searchObj, setSearchObj] = useState();

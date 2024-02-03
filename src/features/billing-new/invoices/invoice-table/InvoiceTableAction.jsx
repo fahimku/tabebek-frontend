@@ -116,14 +116,14 @@ const InvoiceTableAction = () => {
         ) : (
           <Box padding="1rem"></Box>
         )}
-        {/* <IconButton onClick={(event) => handleMenu(event)}>
+        <IconButton onClick={(event) => handleMenu(event)}>
           <MoreVertIcon />
-        </IconButton> */}
+        </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (
+            {/* {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(SOInvData)} serviceid={SOInvData?.id} />
-            )}
+            )} */}
             {SOInvData?.invoice_status !== 'Draft' &&
               SOInvData?.paid_status !== 'Paid' &&
               billing_draft_payment?.add && <MenuItem onClick={() => handleMoveToReceipt()}>Receipt</MenuItem>}

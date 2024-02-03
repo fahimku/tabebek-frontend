@@ -92,11 +92,11 @@ const ReceiptTableAction = ({ row, fetchList }) => {
           </InvoiceToolbar>
         </PermissionsGate>
 
-        <PermissionsGate access={billing_draft_payment?.edit || billing_draft_payment?.delete || billing_payment?.view}>
+        {/* <PermissionsGate access={billing_draft_payment?.edit || billing_draft_payment?.delete || billing_payment?.view}>
           <IconButton onClick={(event) => handleMenu(event)}>
             <MoreVertIcon />
           </IconButton>
-        </PermissionsGate>
+        </PermissionsGate> */}
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>

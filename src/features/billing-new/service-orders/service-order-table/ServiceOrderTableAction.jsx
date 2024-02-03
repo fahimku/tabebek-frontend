@@ -91,8 +91,14 @@ const ServiceOrderTableAction = () => {
   );
 
   const isStatus = state?.status || singleServiceOrderObj?.status;
-  const isPaymentCreate = isStatus !== 'To Deliver' && singleServiceOrderObj?.paid_status !== 'Paid';
-  const isInvCreate = (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && draft_invoice?.add;
+  const isPaymentCreate =
+    isStatus !== 'Draft' &&
+    singleServiceOrderObj?.paid_status !== 'To Deliver' &&
+    singleServiceOrderObj?.paid_status !== 'Paid';
+
+  const isInvCreate =
+    (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && isStatus !== 'Draft' && draft_invoice?.add;
+
   const isDelete = isStatus === 'Draft' && billing_service_order?.delete;
 
   return (

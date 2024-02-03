@@ -21,7 +21,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
     {
       name: 'Code',
       sortable: false,
-      selector: (row) => row?.code || '',
+      selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Desc.',
@@ -208,7 +208,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
       sortable: false,
       omit: false,
       grow: '0',
-      selector: (row) => row?.code || '',
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
       name: 'Desc.',

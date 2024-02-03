@@ -52,7 +52,7 @@ const SelectedPatientService = ({ setIsDraft }) => {
         practitioner_id: SingleAptClinicObj?.staff_id,
         patient_id: SingleAptClinicObj?.id,
         gender: SingleAptClinicObj?.gender,
-        type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
+        type: SingleAptClinicObj?.class_relation_id ? 'Class' : 'Appointment',
       })
     )
       .unwrap()

@@ -157,7 +157,7 @@ const AssignedServices = () => {
       name: 'Code',
       sortable: false,
       grow: '0',
-      selector: (row) => row?.code || '-',
+      selector: (row) => `SER - ${row?.code}` || '-',
     },
     // {
     //   name: 'Nphies Code',
