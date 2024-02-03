@@ -6,6 +6,7 @@ const ReportsSlice = createSlice({
     approvalSummaryList: [],
     dailyCashSummaryList: [],
     packageSummaryList: [],
+    packageAssignmentList: [],
     creditCompanySummaryList: [],
     scheduledBookedSummaryList: [],
     appointmentSummaryList: [],
@@ -95,6 +96,11 @@ const ReportsSlice = createSlice({
     ['reports/GetPackageSummary/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.packageSummaryList = data;
+      }
+    },
+    ['reports/GetPackageAssignment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.packageAssignmentList = data;
       }
     },
     ['reports/GetCreditCompanySummary/fulfilled']: (state, { payload: { data, status } }) => {

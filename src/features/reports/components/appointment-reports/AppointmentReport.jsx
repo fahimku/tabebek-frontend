@@ -35,6 +35,7 @@ import MuiSelect from '../../../../components/form/MuiSelect';
 import DropDown from '../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import AppointmentReportTable from './AppointmentReportTable';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const AppointmentReport = () => {
   const dispatch = useDispatch();
@@ -168,7 +169,7 @@ const AppointmentReport = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const downloadExcel = () => {
+  const downloadExcel = async () => {
     var arr = [];
     selectedStaff?.map((item) => {
       arr.push(item?.id);
@@ -184,6 +185,54 @@ const AppointmentReport = () => {
     body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
 
     dispatch(ExportAppointmentSummary(body));
+
+    // Flatten the array
+
+    const flattenedArray =
+      appointmentSummaryList?.data &&
+      appointmentSummaryList?.data?.length > 0 &&
+      appointmentSummaryList?.data?.reduce((result, row) => {
+        // Add speciality to the result array
+        result.push([
+          row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
+          row?.receipt_number || '-',
+          row?.business_unit_name || '-',
+          row?.patient_mrn || '-',
+          row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
+          row?.patient_information?.iqama_id_no || '-',
+          row?.doctor || '-',
+          row?.receipt_type || '-',
+          getSection(row) || '-',
+          getRcptAmount(row) || '-',
+          getPmntMethod(row) || '-',
+          getPmntRefNo(row) || '-',
+          row?.created_by,
+        ]);
+
+        return result;
+      }, []);
+
+    await handleDownloadXLSX(
+      [
+        [
+          'Date',
+          'Patient Name',
+          'Doctor',
+          'Speciality',
+          'Sub Speciality',
+          'Appt Date',
+          'Appt Time',
+          'Status Time',
+          'Canceled Time',
+          'Canceled Reason',
+          'Delete Date',
+          'Delete Comment',
+          'Create By',
+        ],
+        ...(flattenedArray || []),
+      ],
+      'AppointmentSummaryList'
+    );
   };
 
   const filters = (

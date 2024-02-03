@@ -44,6 +44,14 @@ export const GetPackageSummary = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+// package-assignment
+export const GetPackageAssignment = createAsyncThunk(
+  'reports/GetPackageAssignment',
+  async (body) =>
+    await AsyncInstance.post(`package-assignment`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 // credit company summary
 export const GetCreditCompanySummary = createAsyncThunk(
@@ -287,6 +295,20 @@ export const GetReportBUApi = createAsyncThunk(
   'reports/GetReportBUApi',
   async (id) =>
     await AsyncInstance.get(`user-business-unit/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const GetDoctorsBUApi = createAsyncThunk(
+  'reports/GetDoctorsBUApi',
+  async (id) =>
+    await AsyncInstance.get(`business-unit-practitioner/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const GetPaymentsBUApi = createAsyncThunk(
+  'reports/GetPaymentsBUApi',
+  async (id) =>
+    await AsyncInstance.get(`branch-payment-mode/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );

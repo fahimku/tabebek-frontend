@@ -134,6 +134,12 @@ const ReportsMain = () => {
           to: 'package-summary',
           isShow: package_summary_report?.view,
         },
+        {
+          id: 2,
+          name: 'Package Assignment',
+          to: 'package-assignment',
+          isShow: package_summary_report?.view,
+        },
       ],
     },
     {

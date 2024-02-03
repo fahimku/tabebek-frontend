@@ -11,6 +11,8 @@ import { getDateFormate, getToday } from 'src/constants/helper';
 import {
   ExportCashCollectionSummary,
   GetDailyCashSummary,
+  GetDoctorsBUApi,
+  GetPaymentsBUApi,
   GetReportBUApi,
   GetReportReceptionistUsers,
 } from '../../../config/ReportsApi';
@@ -28,6 +30,7 @@ const CashCollectionReport = () => {
     defaultValues: {
       business_unit_id: '',
       staff_id: '',
+      payment_type: '',
       start_point: 0,
       limit: 10,
       start_date: getToday(),
@@ -40,17 +43,19 @@ const CashCollectionReport = () => {
   );
 
   const [show, setShow] = useState(false);
-
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
+  const [doctors, setDoctors] = useState([]);
+  const [payments, setPayments] = useState([]);
+  const [displayData, setDisplayData] = useState([]);
 
   const body = {
     business_unit_id: watch('business_unit_id')?.id || '',
     staff_id: watch('staff_id')?.id || '',
     userIds: [],
-    start_point: 0,
-    limit: rowsPerPage,
+    // start_point: 0,
+    // limit: rowsPerPage,
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
   };
@@ -62,7 +67,7 @@ const CashCollectionReport = () => {
       arr1.push(item?.id);
     });
     body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.staff_id = watch('staff_id')?.id || '';
+    body.staff_id = '';
     body.userIds = arr1;
     // body.limit = rowsPerPage;
     body.start_date = getDateFormate(watch('start_date'));
@@ -79,6 +84,7 @@ const CashCollectionReport = () => {
   useEffect(() => {
     if (userData?.id) {
       setLoading(true);
+
       dispatch(GetReportBUApi(userData?.id))
         .unwrap()
         .then(({ data: { data } }) => {
@@ -103,6 +109,16 @@ const CashCollectionReport = () => {
             });
         });
     }
+    dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+      .unwrap()
+      .then(({ data }) => {
+        setDoctors(data?.data || []);
+      });
+    dispatch(GetPaymentsBUApi(userData?.default_login_business_unit_id))
+      .unwrap()
+      .then(({ data }) => {
+        setPayments(data?.data || []);
+      });
   }, []);
 
   const handleFilters = () => {
@@ -126,62 +142,32 @@ const CashCollectionReport = () => {
     const getSection = (row) => {
       let section = '';
       if (row.section === 'Invoice') {
-        row?.receipt_invoice.length > 0 &&
-          row?.receipt_invoice.map((v, i, Arr) => {
-            if (i === 1 || i === Arr[Arr.length - 1]) {
-              section += `INV-${v?.invoice_number || '-'} `;
-            } else {
-              section += `INV-${v?.invoice_number || '-'}, `;
-            }
-          });
+        section = row?.receipt_invoice.map((v) => `INV-${v?.invoice_number || '-'}`).join(', ');
       } else {
-        row?.service_order.length > 0 &&
-          row?.service_order.map((v, i, Arr) => {
-            if (i === 1 || i === Arr[Arr.length - 1]) {
-              section += `SO-${v?.order_number || '-'} `;
-            } else {
-              section += `SO-${v?.order_number || '-'}, `;
-            }
-          });
+        section = row?.service_order.map((v) => `SO-${v?.order_number || '-'}`).join(', ');
       }
       return section;
     };
 
     const getRcptAmount = (row) => {
-      let amount = 0;
-      row?.payment_method.length > 0 &&
-        row?.payment_method.map((v) => {
-          amount += v.amount;
-        });
+      const amount = row?.payment_method.reduce((sum, v) => sum + v.amount, 0);
       return amount || '-';
     };
+
     const getPmntMethod = (row) => {
-      let method = '';
-      row?.payment_method.map((v, i, Arr) => {
-        if (i === 1 || i === Arr[Arr.length - 1]) {
-          method += v.payment_method + ' ';
-        } else {
-          method += `${v.payment_method || '-'}, `;
-        }
-      });
+      const method = row?.payment_method.map((v) => v.payment_method).join(', ');
       return method || '-';
     };
+
     const getPmntRefNo = (row) => {
-      let tId = '';
-      row?.payment_method.map((v, i, Arr) => {
-        if (i === 1 || i === Arr[Arr.length - 1]) {
-          tId += `${v.payment_transaction_id} ` || '-';
-        } else {
-          tId += `${v.payment_transaction_id || '-'}, `;
-        }
-      });
+      const tId = row?.payment_method.map((v) => v.payment_transaction_id || '-').join(', ');
       return tId;
     };
 
     const flattenedArray =
-      dailyCashSummaryList?.data &&
-      dailyCashSummaryList?.data.length > 0 &&
-      dailyCashSummaryList?.data.reduce((result, row) => {
+      displayData &&
+      displayData?.length > 0 &&
+      displayData?.reduce((result, row) => {
         // Add speciality to the result array
         result.push([
           row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
@@ -205,43 +191,48 @@ const CashCollectionReport = () => {
     await handleDownloadXLSX(
       [
         [
-          'Nphies Code',
-          'English Description',
-          'Arabic Description',
-          'Service Type',
-          'Classification',
-          'Sub Classification',
-          'Service Duration',
-          'Price',
-          'Max Discount',
-          'Max Discount Amount',
-          'Minimum Price',
-          'Discount',
-          'Discount Amount',
-          'Net Amount',
-          'Tax',
-          'Number Of Session',
-          'Nphies Url',
+          'Date',
+          'Receipt Number',
+          'Branch',
+          'Patient',
+          'Patient Name',
+          'Patient Iqama',
+          'Practitioner',
+          'Receipt Type',
+          'Section',
+          'Receipt Amount',
+          'Payment Method',
+          'Payment Reference Number',
+          'Create By',
         ],
         ...(flattenedArray || []),
       ],
-      'ServiceList'
+      'CashCollectionSummary'
     );
-
-    // var arr1 = [];
-    // selectedReceptionist?.map((item) => {
-    //   arr1.push(item?.id);
-    // });
-    // const body = {
-    //   business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-    //   userIds: arr1,
-    //   start_point: 0,
-    //   limit: 10,
-    //   start_date: getDateFormate(watch('start_date')),
-    //   end_date: getDateFormate(watch('end_date')),
-    // };
-    // dispatch(ExportCashCollectionSummary(body));
   };
+
+  useEffect(() => {
+    setDisplayData(dailyCashSummaryList?.data);
+  }, [dailyCashSummaryList?.data]);
+
+  useEffect(() => {
+    const newArr = dailyCashSummaryList?.data?.filter((item) => {
+      const isStaff =
+        !watch('staff_id') ||
+        (watch('staff_id').name && watch('staff_id').name.toLowerCase() === item.doctor.toLowerCase());
+
+      const isPaymentType =
+        !watch('payment_type') ||
+        (watch('payment_type').type &&
+          item?.payment_method.some(
+            (item) => watch('payment_type').type.toLowerCase() === item?.payment_method.toLowerCase()
+          ));
+
+      return isStaff && isPaymentType;
+    });
+
+    setDisplayData(newArr);
+  }, [watch('staff_id'), watch('payment_type')]);
 
   const filters = (
     <Grid
@@ -274,13 +265,49 @@ const CashCollectionReport = () => {
         <MuiAutoComplete
           name="staff_id"
           label={t('Doctor')}
-          disableClearable={true}
-          list={reportBUList}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
+          list={doctors}
+          getOptionLabel={(option) => option?.name || ''}
           changehandler={(newValue) => {
-            dispatch(handleSelectedReceptionist([]));
-            dispatch(GetReportReceptionistUsers(newValue?.id));
+            setValue('staff_id', newValue);
+            console.log('newValue', newValue);
+
+            if (newValue === null) {
+              // If the user clears the filter, display all actual records
+              setDisplayData(dailyCashSummaryList?.data || []);
+              return; // Exit early to avoid unnecessary filtering
+            }
+
+            // Use filter directly with the condition
+            const newArr = dailyCashSummaryList?.data.filter((item) => item.doctor === newValue?.name);
+
+            setDisplayData(newArr || []);
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <MuiAutoComplete
+          name="payment_type"
+          label={t('Payment Mode')}
+          list={payments}
+          getOptionLabel={(option) => option?.type || ''}
+          changehandler={(newValue) => {
+            setValue('payment_type', newValue);
+            console.log('newValue', newValue);
+
+            if (newValue === null) {
+              // If the user clears the filter, display all actual records
+              setDisplayData(dailyCashSummaryList?.data || []);
+              return; // Exit early to avoid unnecessary filtering
+            }
+
+            // Use filter directly with the condition
+            const newArr = dailyCashSummaryList?.data.filter((item) => item.doctor === newValue?.name);
+
+            setDisplayData(newArr || []);
           }}
           control={control}
           rules={{
@@ -360,7 +387,7 @@ const CashCollectionReport = () => {
           </Wrapper>
         </TitleWrapper>
         <CashCollectionRptTable
-          tableData={dailyCashSummaryList?.data}
+          tableData={displayData}
           filters={filters}
           loading={loading}
           totalRows={totalRows}

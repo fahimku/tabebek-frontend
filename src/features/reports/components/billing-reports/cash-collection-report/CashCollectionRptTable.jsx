@@ -14,6 +14,15 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
   // const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
   //   const policyInfo = (row) => JSON.parse(row?.invoice_information?.policy_info);
 
+  const formatInvoiceOrServiceOrder = (items, prefix) => {
+    return items
+      .map((v, i, arr) => {
+        const separator = i === 1 || i === arr.length - 1 ? '' : ', ';
+        return `${prefix}-${v?.invoice_number || v?.order_number || '-'}${separator}`;
+      })
+      .join('');
+  };
+
   const tableColums = [
     {
       name: 'Date',
@@ -46,10 +55,10 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
     },
     {
-      name: 'Paitnet Iqama',
+      name: 'Patient Iqama',
       sortable: false,
       omit: false,
-      selector: (row) => row?.patient_information?.iqama_id_no || '-',
+      selector: (row) => row?.iqama_id_no || '-',
     },
     {
       name: 'Practitioner',
@@ -69,27 +78,11 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       omit: false,
       // selector: (row) => row?.receipt_type || '-',
       selector: (row) => {
-        let section = '';
         if (row.section === 'Invoice') {
-          row?.receipt_invoice.length > 0 &&
-            row?.receipt_invoice.map((v, i, Arr) => {
-              if (i === 1 || i === Arr[Arr.length - 1]) {
-                section += `INV-${v?.invoice_number || '-'} `;
-              } else {
-                section += `INV-${v?.invoice_number || '-'}, `;
-              }
-            });
+          return formatInvoiceOrServiceOrder(row?.receipt_invoice, 'INV');
         } else {
-          row?.service_order.length > 0 &&
-            row?.service_order.map((v, i, Arr) => {
-              if (i === 1 || i === Arr[Arr.length - 1]) {
-                section += `SO-${v?.order_number || '-'} `;
-              } else {
-                section += `SO-${v?.order_number || '-'}, `;
-              }
-            });
+          return formatInvoiceOrServiceOrder(row?.service_order, 'SO');
         }
-        return section;
       },
     },
     {
@@ -109,14 +102,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       selector: (row) => {
-        let method = '';
-        row?.payment_method.map((v, i, Arr) => {
-          if (i === 1 || i === Arr[Arr.length - 1]) {
-            method += v.payment_method + ' ';
-          } else {
-            method += `${v.payment_method || '-'}, `;
-          }
-        });
+        const method = row?.payment_method.map((v) => v.payment_method).join(', ');
         return method || '-';
       },
     },
@@ -125,14 +111,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       selector: (row) => {
-        let tId = '';
-        row?.payment_method.map((v, i, Arr) => {
-          if (i === 1 || i === Arr[Arr.length - 1]) {
-            tId += `${v.payment_transaction_id} ` || '-';
-          } else {
-            tId += `${v.payment_transaction_id || '-'}, `;
-          }
-        });
+        const tId = row?.payment_method.map((v) => v.payment_transaction_id || '-').join(', ');
         return tId;
       },
     },
@@ -146,6 +125,20 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
 
   return (
     <>
+      {/* <DataTable
+        title={filters}
+        columns={tableColums}
+        data={displayData}
+        pagination
+        paginationComponent={CustomTablePagination}
+        direction="auto"
+        responsive
+        subHeaderAlign="right"
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+        customStyles={customStyles}
+      /> */}
       <DataTable
         title={filters}
         columns={tableColums}
@@ -154,10 +147,10 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
         paginationComponent={CustomTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
-        paginationServer
-        paginationTotalRows={totalRows}
-        onChangeRowsPerPage={handlePerRowsChange}
-        onChangePage={handlePageChange}
+        // paginationServer
+        // paginationTotalRows={totalRows}
+        // onChangeRowsPerPage={handlePerRowsChange}
+        // onChangePage={handlePageChange}
         direction="auto"
         fixedHeaderScrollHeight="75vh"
         responsive
