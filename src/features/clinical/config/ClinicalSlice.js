@@ -5,6 +5,7 @@ import { getDiscountAmount, getDiscountPercent } from '../../../constants/helper
 const ClinicalSlice = createSlice({
   name: 'clinical',
   initialState: {
+    appointmentID: '',
     vital_sign: {
       temperature: null,
       height: '',
@@ -125,6 +126,7 @@ const ClinicalSlice = createSlice({
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
+      state.appointmentID = '';
       state.vital_sign = {
         temperature: null,
         height: '',
@@ -154,10 +156,11 @@ const ClinicalSlice = createSlice({
         waist: '',
         comment: '',
       };
-      state.singleTreatmentNoteObj = {};
-      state.templateNoteSearchList = [];
-      state.singleTreatmentNoteObj = {};
       state.allergies = [];
+      state.allergiesViewPrint = [];
+      state.non_drug_allergy = [];
+      state.habits = [];
+      state.special_nursing_notes = {};
       state.medicalHistory = {
         past_medical_history: null,
         past_surgical_history: null,
@@ -165,19 +168,92 @@ const ClinicalSlice = createSlice({
         vaccination_history: null,
         past_dental_history: null,
       };
-      state.soapNoteObj = { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null };
-      state.chief_complaints = [];
-      state.provisional_diagnosis = [];
-      state.hpi_remarks = {
-        title: '',
+      state.medicalHistoryViewPrint = {
+        past_medical_history: null,
+        past_surgical_history: null,
+        birth_history: null,
+        vaccination_history: null,
+        past_dental_history: null,
       };
+      state.soapNoteObj = { subjective_soap: null, objective_soap: null, assessment_soap: null, plan_soap: null };
+      state.soapNoteObjPrintView = {
+        subjective_soap: null,
+        objective_soap: null,
+        assessment_soap: null,
+        plan_soap: null,
+      };
+      state.clinic_comment = { title: '' };
+      state.clinic_comment_view_print = { title: '' };
       state.body_sites = [];
+      state.body_sites_view_print = [];
+      state.chief_complaints = [];
+      state.chief_complaints_view_print = [];
+      state.provisional_diagnosis = [];
+      state.provisional_diagnosis_view_print = [];
+      state.hpi_remarks = '';
+      state.hpi_remarks_view_print = '';
       state.present_illness = [];
+      state.present_illness_view_print = [];
+      state.physical_examinations = [
+        {
+          description: 'Head',
+          normal: true,
+          abnormal: false,
+          notes: 'test',
+        },
+      ];
+      state.physical_examination_remarks = [
+        {
+          title: 'remarks 1',
+        },
+      ];
+      state.plan_of_care = [
+        {
+          title: 'plan care  1',
+        },
+      ];
+      state.progress_note = [
+        {
+          title: 'progress note  1',
+        },
+      ];
       state.final_diagnosis = [];
+      state.final_diagnosis_view_print = [];
+      state.caseSummaryList = [];
+      state.aptClinicList = [];
+      state.BUStaffList = [];
+      state.SingleAptClinicObj = null;
+      state.aptNursingNotesList = [];
+      state.diseasesClinicNotesList = [];
+      state.physicalExamNotesList = [];
+      state.servicesPackagesList = [];
       state.selectedServicesPackages = [];
+      state.vitalSignsList = [];
+      state.vitalSignsListViewPrint = [];
+      state.templateNoteSearchList = [];
+      state.singlePatientAptList = [];
+      state.singleTreatmentNoteObj = {};
+      state.treatmentNotesList = [];
+      state.singleNoteId = null;
+      state.prevTreatmentNoteObj = null;
       state.selectedServicesAndPackages = [];
+      state.selectedServicesAndPackagesViewPrint = [];
       state.lockedServicesAndPackages = [];
       state.treatmentSelectedServicesAndPackages = [];
+      state.recordServicesAndPackages = [];
+      state.clinicDocuments = [];
+      state.referralObject = {
+        referralServicesAndPackages: [],
+        speciality_id: null,
+        sub_speciality_id: null,
+        staff_id: null,
+        business_unit_id: null,
+        note: '',
+      };
+    },
+
+    storeAppointmentID: (state, { payload }) => {
+      state.appointmentID = payload;
     },
     handleVitalSigns: (state, { payload }) => {
       const { name, newValue, type } = payload;
@@ -641,7 +717,7 @@ const ClinicalSlice = createSlice({
         state.BUStaffList = data?.data;
       }
     },
-    ['clinical/SingleAptClinicView/fulfilled']: (state, { payload: { status, data } }) => {
+    ['clinical/SingleAptClinicView/fulfilled']: (state, { payload: { status, data }, meta }) => {
       if (status === 200) {
         state.SingleAptClinicObj = data?.data;
       }
@@ -950,6 +1026,7 @@ export const {
   handleAllergies,
   handleMedicalHistory,
   handleSoapNote,
+  storeAppointmentID,
   handleCheifComplaints,
   handleDiagonisisCode,
   handleHpiRemarks,

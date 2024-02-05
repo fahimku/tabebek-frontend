@@ -174,7 +174,8 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function InvoiceVisitSummary({ invoice, printData, servicesData }) {
-  console.log('invoice ->', invoice, printData);
+  // console.log('invoice printData --- ->', invoice, printData);
+  console.log('printData?.clinic_comment[0]', printData?.clinic_comment[0].title);
 
   return (
     <InvoiceCommonHeader
@@ -225,7 +226,11 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData }
             }}
             isPrintAll={true}
           />
-          <InvoiceNotes invoice={invoice} data={printData?.clinic_comment} isPrintAll={true} />
+          <InvoiceNotes
+            invoice={invoice}
+            data={printData?.clinic_comment && printData?.clinic_comment.length > 0 && printData?.clinic_comment[0]}
+            isPrintAll={true}
+          />
           {/* <InvoiceDocuments invoice={invoice} data={printData?.clinicDocuments} isPrintAll={true} /> */}
         </>
       }

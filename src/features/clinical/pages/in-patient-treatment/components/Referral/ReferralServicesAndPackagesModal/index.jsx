@@ -29,16 +29,13 @@ const ReferralServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
     <MuiSideModal open={open} close={close} title="services">
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services">
-          {/* <Tab label="services" value={0} /> */}
           <Tab label="assigned services" value={0} />
           <Tab label="assigned packages" value={1} />
           <Tab label="services" value={2} />
           <Tab label="Packages" value={3} />
         </Tabs>
       </Box>
-      {/* <TabPanel index={0} value={value}>
-        <AllServices isAdded={isAdded} />
-      </TabPanel> */}
+
       <TabPanel index={0} value={value}>
         <AssignedServices isAdded={isAdded} />
       </TabPanel>
