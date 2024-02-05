@@ -104,9 +104,15 @@ const UserRoleServicesSideModal = () => {
     {
       name: 'Desc.',
       sortable: false,
-      maxWidth: '50%',
+      // maxWidth: '50%',
       selector: (row) => row?.english_description || '',
       // [i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
+    },
+    {
+      name: 'Classification',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.classification_information?.name || '-',
     },
     {
       name: 'Price',
@@ -339,7 +345,7 @@ const UserRoleServicesSideModal = () => {
             return item;
           } else if (
             item?.code?.toString().toLowerCase().includes(newValue.toString().toLowerCase()) ||
-            item?.nphies_code?.toString().toLowerCase().includes(newValue.toString().toLowerCase()) ||
+            // item?.nphies_code?.toString().toLowerCase().includes(newValue.toString().toLowerCase()) ||
             item[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description']
               ?.toString()
               .toLowerCase()
