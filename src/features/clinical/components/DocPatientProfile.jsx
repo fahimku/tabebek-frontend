@@ -1,28 +1,24 @@
-import React, { useState } from "react";
-import { Grid } from "@mui/material";
-import { t } from "i18next";
-import {
-  HeadTitle,
-  MoreIcon,
-  TitleWrapper,
-  Wrapper,
-} from "../../../services/shared/sharedStyle";
-import MuiSubmitBtn from "../../../components/form/MuiSubmitBtn";
-import AddUpdateDocPatientProfile from "./AddUpdateDocPatientProfile";
-import DropDown from "../../../components/ui/DropDown";
-import PatientInfo from "./PatientInfo";
-import { useDispatch } from "react-redux";
-import { useEffect } from "react";
-import { GetCaseSummary, SingleAptClinicView } from "../config/ClinicalApi";
-import { useLocation } from "react-router-dom";
-import { useRef } from "react";
-import GoBack from "../../../components/ui/GoBack";
+import React, { useState } from 'react';
+import { Grid } from '@mui/material';
+import { t } from 'i18next';
+import { HeadTitle, TitleWrapper, Wrapper } from '../../../services/shared/sharedStyle';
+import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
+import AddUpdateDocPatientProfile from './AddUpdateDocPatientProfile';
+import DropDown from '../../../components/ui/DropDown';
+import PatientInfo from './PatientInfo';
+import { useDispatch } from 'react-redux';
+import { useEffect } from 'react';
+import { GetCaseSummary, SingleAptClinicView } from '../config/ClinicalApi';
+import { useLocation } from 'react-router-dom';
+import { useRef } from 'react';
+import GoBack from '../../../components/ui/GoBack';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const DocPatientProfile = () => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const patientId = pathname?.split("/")[3];
-  const aptId = pathname?.split("/")[4];
+  const patientId = pathname?.split('/')[3];
+  const aptId = pathname?.split('/')[4];
   const dataFetchedRef = useRef();
   const [show, setShow] = useState();
 
@@ -49,13 +45,13 @@ const DocPatientProfile = () => {
           <TitleWrapper>
             <HeadTitle>
               <GoBack to="/clinical" />
-              {t("patient demographic details")}
+              {t('patient demographic details')}
             </HeadTitle>
             <Wrapper>
               <MuiSubmitBtn text="save" height="2.2rem" />
               <MuiSubmitBtn text="finalize" height="2.2rem" />
               <MuiSubmitBtn text="exit" height="2.2rem" />
-              <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
+              <MoreVertIcon onClick={(event) => setShow(event.currentTarget)} />
               {/* menu */}
               <DropDown ddlist={list} control={show} setcontrol={setShow} />
             </Wrapper>
@@ -72,17 +68,17 @@ export default DocPatientProfile;
 const list = [
   {
     id: 1,
-    title: "visit summary",
-    to: "#",
+    title: 'visit summary',
+    to: '#',
   },
   {
     id: 2,
-    title: "view appointment",
-    to: "#",
+    title: 'view appointment',
+    to: '#',
   },
   {
     id: 2,
-    title: "add image",
-    to: "#",
+    title: 'add image',
+    to: '#',
   },
 ];

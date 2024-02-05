@@ -17,7 +17,7 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       name: 'Code',
       sortable: false,
       grow: 0,
-      selector: (row) => row?.code || '-',
+      selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || '-'),
     },
     {
       name: 'Desc.',

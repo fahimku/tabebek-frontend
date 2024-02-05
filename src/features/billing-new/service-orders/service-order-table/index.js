@@ -1,6 +1,6 @@
 import React, { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
@@ -242,22 +242,21 @@ const ServiceOrderTable = ({
       cell: (row) => {
         return (
           <>
-            {`  ${row?.bill_type}`}
             <Box
               sx={{
                 display: 'flex',
-                padding: '6px',
+                alignItems: 'center',
                 '.MuiSvgIcon-root': {
+                  // padding: '6px',
                   fontSize: '1.2rem',
                 },
               }}
             >
-              <Tooltip title={row?.paid_status === 'Paid' ? 'Paid' : 'UnPaid'}>
-                {row?.paid_status === 'Paid' ? (
-                  <AttachMoneyIcon color="primary" />
-                ) : (
-                  <AttachMoneyIcon color="secondary" /> || ''
-                )}
+              <Typography>{`${row?.bill_type}`}</Typography>
+              <Tooltip title={row?.paid_status || ''}>
+                {row?.paid_status === 'Paid' && <AttachMoneyIcon color="success" />}
+                {row?.paid_status === 'Unpaid' && <AttachMoneyIcon color="error" />}
+                {row?.paid_status === 'Partially Paid' && <AttachMoneyIcon sx={{ color: '#ffa500' }} />}
               </Tooltip>
             </Box>
           </>

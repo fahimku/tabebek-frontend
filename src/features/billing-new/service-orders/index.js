@@ -16,9 +16,16 @@ import CreatedByAutoComplete from '../components/CreatedByAutoComplete';
 import ServiceOrderTable from './service-order-table';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import SOImportDropdown from './service-order-table/SOImportDropdown';
+import AddIcon from '@mui/icons-material/Add';
+import { useNavigate } from 'react-router-dom';
+import {
+  handleAppointmentData,
+  handleBillPackageService,
+} from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 
 const ServiceOrders = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const aptId = useRef();
   const fetchData = useRef(false);
   const { control, watch, setValue, reset } = useForm({
@@ -152,6 +159,7 @@ const ServiceOrders = () => {
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
     // console.log(body);
+    page = 0;
     body.start_point = 0;
     body.limit = newPerPage;
     fetchList();
@@ -166,8 +174,6 @@ const ServiceOrders = () => {
     // document.getElementById(`autocomplete-patient_id`).innerHTML = '';
     fetchList();
   };
-
-  const clearFilters = () => {};
 
   const filters = (
     // <Grow in={isShow} style={{ transformOrigin: '0 0 0' }} {...(isShow ? { timeout: 1000 } : {})}>
@@ -271,11 +277,41 @@ const ServiceOrders = () => {
     // </Grow>
   );
 
+  const handleCreateOrder = () => {
+    dispatch(
+      handleBillPackageService({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleAppointmentData({
+        check: 'reset',
+      })
+    );
+    navigate(`/add-service-order`);
+  };
+
   return (
     <>
       <Box sx={boxWrapper}>
         <TitleWrapper>
-          <HeadTitle>{t('Service Orders')}</HeadTitle>
+          <HeadTitle>
+            {t('Service Orders')}
+            {/* <PermissionsGate access={billing_performa_invoice?.add}> */}
+            <IconButton
+              sx={{
+                marginLeft: '5px',
+                ':hover': {
+                  backgroundColor: (t) => t.palette.primary.main,
+                  color: (t) => t.palette.common.white,
+                },
+              }}
+              onClick={() => handleCreateOrder()}
+            >
+              <AddIcon />
+            </IconButton>
+            {/* </PermissionsGate> */}
+          </HeadTitle>
           <Wrapper>
             <IconButton
               sx={{
@@ -286,9 +322,9 @@ const ServiceOrders = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            <IconButton onClick={() => handleReset()}>
+            {/* <IconButton onClick={() => handleReset()}>
               <FilterAltOffIcon />
-            </IconButton>
+            </IconButton> */}
             <SOImportDropdown fetchList={fetchList} />
           </Wrapper>
         </TitleWrapper>
@@ -310,4 +346,5 @@ const ServiceOrders = () => {
 
 export default ServiceOrders;
 
-const billTypeList = ['Cash', 'Insurance', 'Credit'];
+const billTypeList = ['Cash'];
+// , 'Insurance', 'Credit'

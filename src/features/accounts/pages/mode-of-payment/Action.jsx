@@ -7,6 +7,7 @@ import { MoreIcon } from 'src/services/shared/sharedStyle';
 import { Navigate, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import { deletePaymentMethod, getPaymentMode } from './config/ModeOfPaymentApi';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const Action = ({ index, data }) => {
 
@@ -31,7 +32,7 @@ const Action = ({ index, data }) => {
     <>
       <div>
         <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-          <MoreIcon />
+          <MoreVertIcon />
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>

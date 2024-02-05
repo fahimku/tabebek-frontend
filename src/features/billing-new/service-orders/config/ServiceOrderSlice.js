@@ -9,6 +9,12 @@ const ServiceOrderSlice = createSlice({
     serviceOrderStatus: false,
     footerTotalObj: null,
     servicePkgList: [],
+    serviceOrderCustomerList: [],
+    serviceOrderPatientList: [],
+    singleServiceOrderObj: null,
+    serviceOrderSpList: [],
+    serviceOrderSubSpList: [],
+    serviceOrderDoctorList: [],
   },
   reducers: {
     handleServiceOrderStatus: (state, { payload }) => {
@@ -17,6 +23,14 @@ const ServiceOrderSlice = createSlice({
     handleServiceOrderCalcArr: (state, { payload }) => {
       state.footerTotalObj = payload?.fObj;
       state.servicePkgList = payload?.sArr;
+    },
+    handleSOSubSpList: (state, { payload }) => {
+      if (payload) {
+        state.serviceOrderSubSpList = payload;
+      }
+    },
+    handleSODocList: (state, { payload }) => {
+      state.serviceOrderDoctorList = payload;
     },
   },
   extraReducers: {
@@ -60,14 +74,40 @@ const ServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['serviceorder/ServiceOrderCustomers/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.serviceOrderCustomerList = data?.data;
+      }
+    },
+    ['serviceorder/ServiceOrderPatients/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.serviceOrderPatientList = data?.data;
+      }
+    },
     ['serviceorder/SOApprovedPrint/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         // toast.success(data.message);
       }
     },
+    ['serviceorder/GetServiceOrderSpeciality/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.serviceOrderSpList = data?.data;
+      }
+    },
+    ['serviceorder/GetServiceOrderDoctors/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.serviceOrderDoctorList = data?.data;
+      }
+    },
+    ['serviceorder/CreateServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
-export const { handleServiceOrderStatus, handleServiceOrderCalcArr } = ServiceOrderSlice.actions;
+export const { handleServiceOrderStatus, handleServiceOrderCalcArr, handleSOSubSpList, handleSODocList } =
+  ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;

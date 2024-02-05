@@ -1,23 +1,36 @@
 import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
-import React, { useCallback, useState } from 'react';
+import React from 'react';
 import { fNumber } from 'src/utils/formatNumber';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-const ServiceOrderFooter = ({ tableData, totalObj }) => {
-  const [newFields, setNewFields] = useState({
-    availed_session: 0,
-    availed_session: 0,
-    availed_amt: 0,
-    balance_amt: 0,
-  });
-  const footerCalc = useCallback(() => {
-    console.log(tableData);
-    // setNewFields;
-  }, [tableData]);
+const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) => {
+  const footerCalc = () => {
+    var availed_amt = 0;
+    var balance_amt = 0;
+    tableData?.map((item) => {
+      if (item?.type === 'Service') {
+        var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
+        availed_amt += parseFloat(item?.consume_quantity) * singlePrice;
+      } else {
+        item?.services?.length > 0 &&
+          item?.services?.map((innerItem) => {
+            var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+            availed_amt += parseFloat(innerItem?.consume_quantity) * singlePrice || 0;
+          });
+      }
+    });
+    balance_amt = parseFloat(singleObjData?.grand_total) - availed_amt;
+    return {
+      availed_amt,
+      balance_amt,
+    };
+  };
 
-  tableData?.length > 0 && footerCalc();
+  // useEffect(() => {
+  //   tableData?.length > 0 && viewOnly && footerCalc();
+  // }, [tableData]);
 
   return (
     <>
@@ -45,35 +58,57 @@ const ServiceOrderFooter = ({ tableData, totalObj }) => {
           <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
         </Grid>
 
-        <Grid item xs={12}>
-          <AccordionStyle>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle>Session Calc</HeadTitle>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Grid container spacing={2}>
-                <Grid item xs={12} md={12} lg={6}>
-                  <MuiTextField label="Paid Amount" disabled={true} inputValue={fNumber(totalObj?.paid_amount)} />
+        {viewOnly && (
+          <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>Package Details</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Grid container spacing={2}>
+                  <Grid item xs={12} md={12} lg={6}>
+                    <MuiTextField label="Paid Amount" disabled={true} inputValue={fNumber(singleObjData?.paid_total)} />
+                  </Grid>
+                  <Grid item xs={12} md={12} lg={6}>
+                    <MuiTextField
+                      label="Outstanding Amount"
+                      disabled={true}
+                      inputValue={fNumber(singleObjData?.pending_total)}
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={12} lg={6}>
+                    <MuiTextField
+                      label="Availed Session"
+                      disabled={true}
+                      inputValue={singleObjData?.consumed_qty || 0}
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={12} lg={6}>
+                    <MuiTextField
+                      label="Balance Session"
+                      disabled={true}
+                      inputValue={singleObjData?.quantity - parseFloat(singleObjData?.consumed_qty || 0)}
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={12} lg={6}>
+                    <MuiTextField
+                      label="Availed Amount"
+                      disabled={true}
+                      inputValue={fNumber(footerCalc()?.availed_amt)}
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={12} lg={6}>
+                    <MuiTextField
+                      label="Balance Amount"
+                      disabled={true}
+                      inputValue={fNumber(footerCalc()?.balance_amt)}
+                    />
+                  </Grid>
                 </Grid>
-                <Grid item xs={12} md={12} lg={6}>
-                  <MuiTextField label="Outstanding Amount" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
-                </Grid>
-                <Grid item xs={12} md={12} lg={6}>
-                  <MuiTextField label="Availed Session" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
-                </Grid>
-                <Grid item xs={12} md={12} lg={6}>
-                  <MuiTextField label="Balance Session" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
-                </Grid>
-                <Grid item xs={12} md={12} lg={6}>
-                  <MuiTextField label="Availed Amount" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
-                </Grid>
-                <Grid item xs={12} md={12} lg={6}>
-                  <MuiTextField label="Balance Amount" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
-                </Grid>
-              </Grid>
-            </AccordionDetails>
-          </AccordionStyle>
-        </Grid>
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>
+        )}
       </Grid>
     </>
   );

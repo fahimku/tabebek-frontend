@@ -40,6 +40,8 @@ export const checkAptColor = (status) => {
       return '#008080';
     case 'No Show':
       return '#483D8B';
+    case 'Confirmed':
+      return '#483D8B';
     default:
       return '#FFC0CB';
   }
@@ -51,29 +53,33 @@ export const statusArr = [
     bgColor: '#17a2b8',
   },
   {
-    title: 'Visited',
-    bgColor: '#BC8F8F',
+    title: 'Confirmed',
+    bgColor: '#483D8B',
   },
   {
-    title: 'In Progress',
-    bgColor: '#008080',
+    title: 'No Show',
+    bgColor: '#483D8B',
   },
   {
     title: 'Arrived',
     bgColor: '#008080',
   },
   {
+    title: 'In Progress',
+    bgColor: '#008080',
+  },
+  // {
+  //   title: 'Visited',
+  //   bgColor: '#BC8F8F',
+  // },
+  {
     title: 'Completed',
     bgColor: '#12ac3e',
   },
-  {
-    title: 'Cancelled',
-    bgColor: '#CD0202',
-  },
-  {
-    title: 'No Show',
-    bgColor: '#483D8B',
-  },
+  // {
+  //   title: 'Cancelled',
+  //   bgColor: '#CD0202',
+  // },
 ];
 
 const ClinicalMain = () => {

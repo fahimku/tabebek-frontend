@@ -31,7 +31,7 @@ const Receipts = () => {
   const navigate = useNavigate();
   const receiptRef = useRef();
   const draftRef = useRef();
-  const { control, watch, setValue } = useForm({
+  const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       start_date: null,
       end_date: null,
@@ -269,7 +269,14 @@ const Receipts = () => {
     </Grid>
   );
 
-  const clearFilters = () => {};
+  const clearFilters = () => {
+    reset();
+    setIsShow(true);
+    setValue('patient_id', null);
+    // console.log(document.getElementById(`autocomplete-patient_id`));
+    // document.getElementById(`autocomplete-patient_id`).innerHTML = '';
+    fetchData();
+  };
 
   return (
     <>
@@ -298,9 +305,9 @@ const Receipts = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            <IconButton onClick={() => clearFilters()}>
+            {/* <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
-            </IconButton>
+            </IconButton> */}
           </Wrapper>
         </TitleWrapper>
         <ReceiptTable

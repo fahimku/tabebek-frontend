@@ -1,4 +1,5 @@
 import { useNavigate } from 'react-router-dom';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const EntryListActions = ({ row, setItem, fetchList }) => {
   const [menu, setMenu] = useState(false);
@@ -12,7 +13,7 @@ const EntryListActions = ({ row, setItem, fetchList }) => {
   return (
     <div>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-        <MoreIcon color="primary" />
+        <MoreVertIcon color="primary" />
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>

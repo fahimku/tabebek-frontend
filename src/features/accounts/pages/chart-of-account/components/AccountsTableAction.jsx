@@ -11,8 +11,8 @@ import { DeleteCategory, GetAccountById } from 'src/features/accounts/config/Acc
 // import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 // import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined';
 // import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import { MoreIcon } from 'src/services/shared/sharedStyle';
 import AddUpdateAccount from './AddUpdateChartOfAccount';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const AccountsTableAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -62,7 +62,7 @@ const AccountsTableAction = ({ row }) => {
   return (
     <>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-        <MoreIcon />
+        <MoreVertIcon />
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>

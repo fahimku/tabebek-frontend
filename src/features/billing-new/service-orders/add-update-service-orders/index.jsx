@@ -22,6 +22,7 @@ const AddUpdateServiceOrder = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
+  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
   //   const { singleProduct } = useSelector((s) => s.InventoryProductsSlice);
 
   const [value, setValue] = useState(0);
@@ -119,7 +120,7 @@ const AddUpdateServiceOrder = () => {
               onClick={() => handleEditServiceOrder()}
             />
           </PermissionsGate> */}
-          <ServiceOrderTableAction />
+          {singleServiceOrderObj?.id && <ServiceOrderTableAction />}
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>

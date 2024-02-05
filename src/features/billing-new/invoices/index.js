@@ -29,7 +29,7 @@ const Invoices = () => {
   const fetchRef = useRef(false);
   const invNoRef = useRef();
   const draftNoRef = useRef();
-  const { control, watch, setValue } = useForm({
+  const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       start_point: 0,
       limit: 10,
@@ -286,7 +286,14 @@ const Invoices = () => {
     </Grid>
   );
 
-  const clearFilters = () => {};
+  const clearFilters = () => {
+    reset();
+    setIsShow(true);
+    setValue('patient_id', null);
+    // console.log(document.getElementById(`autocomplete-patient_id`));
+    // document.getElementById(`autocomplete-patient_id`).innerHTML = '';
+    fetchList();
+  };
 
   return (
     <>
@@ -325,9 +332,9 @@ const Invoices = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            <IconButton onClick={() => clearFilters()}>
+            {/* <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
-            </IconButton>
+            </IconButton> */}
           </Wrapper>
         </TitleWrapper>
         <InvoiceTable

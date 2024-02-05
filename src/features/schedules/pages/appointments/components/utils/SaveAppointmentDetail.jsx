@@ -1200,13 +1200,13 @@ export const appointmentTypeList = [
 export const appointmentStatusList = [
   'Scheduled',
   'Confirmed',
-  'Arrived',
-  'Visited',
-  'Cancelled',
   'No Show',
-  'Walk In',
+  'Arrived',
   'In Progress',
   'Completed',
+  // 'Visited',
+  // 'Cancelled',
+  // 'Walk In',
 ];
 
 // const closeIcon = {
