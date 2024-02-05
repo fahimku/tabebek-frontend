@@ -232,6 +232,9 @@ const ServiceOrderDetails = () => {
   };
 
   useEffect(() => {
+    if (state.fromStatus) {
+      handleStateApi(state?.id);
+    }
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.id) {
@@ -245,7 +248,7 @@ const ServiceOrderDetails = () => {
       id: 106,
       name: 'Cash',
     });
-  }, []);
+  }, [state]);
 
   const fetchData = () => {
     const body = {

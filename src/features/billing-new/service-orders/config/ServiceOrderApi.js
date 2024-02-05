@@ -192,3 +192,29 @@ export const CreateServiceOrder = createAsyncThunk('serviceorder/CreateServiceOr
 
   return result;
 });
+
+export const CloseOrHoldServiceOrder = createAsyncThunk('serviceorder/CloseOrHoldServiceOrder', async (body) => {
+  let result = await apiInstance
+    .post(`close-service-order/${body.id}`, body.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ReOpenResumeServiceOrder = createAsyncThunk('serviceorder/ReOpenResumeServiceOrder', async (id) => {
+  let result = await apiInstance
+    .get(`reopen-service-order/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

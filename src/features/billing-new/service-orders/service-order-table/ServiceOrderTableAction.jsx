@@ -11,6 +11,7 @@ import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnot
 import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
 import { GetApprovedServiceOrderView, SOApprovedPrint } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
+import ServiceOrderStatus from '../add-update-service-orders/service-order-details/ServiceOrderStatus';
 
 const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();
@@ -20,26 +21,15 @@ const ServiceOrderTableAction = () => {
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_service_order, draft_invoice } = roleHasPermissionList;
 
+  const isStatus = singleServiceOrderObj?.status;
+
   const [anchorEl, setAnchorEl] = React.useState(null);
   const [printableObj, setPrintableObj] = React.useState(null);
 
   const handleOpen = (event) => {
     setAnchorEl(event.currentTarget);
   };
-  const handleConsents = () => {
-    // dispatch(SingleAptConsentForms(singleServiceOrderObj?.appointment_id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.success) {
-    //       navigate('/appointment', {
-    //         state: {
-    //           isApptFromPatientEdit: true,
-    //           apptId: singleServiceOrderObj?.appointment_id,
-    //         },
-    //       });
-    //     }
-    //   });
-  };
+
   const handleSOPayment = () => {
     navigate(`/receipts/service-order-payment`, {
       state: {
@@ -64,19 +54,10 @@ const ServiceOrderTableAction = () => {
     });
   };
 
-  // console.log(singleServiceOrderObj);
-
   const handleDraftPreview = React.useCallback(
     (selectedId) => {
-      if (state?.status === 'Draft') {
+      if (isStatus === 'Draft') {
         setPrintableObj(singleServiceOrderObj);
-        // dispatch(GetApprovedServiceOrderView(selectedId))
-        //   .unwrap()
-        //   .then(({ data }) => {
-        //     if (data?.success) {
-        //       setPrintableObj(data?.data);
-        //     }
-        //   });
       } else {
         dispatch(SOApprovedPrint(selectedId))
           .unwrap()
@@ -90,21 +71,26 @@ const ServiceOrderTableAction = () => {
     [singleServiceOrderObj]
   );
 
-  const isStatus = state?.status || singleServiceOrderObj?.status;
+  //  state?.status ||
   const isPaymentCreate =
     isStatus !== 'Draft' &&
+    isStatus !== 'Closed' &&
     singleServiceOrderObj?.paid_status !== 'To Deliver' &&
     singleServiceOrderObj?.paid_status !== 'Paid';
 
   const isInvCreate =
-    (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') && isStatus !== 'Draft' && draft_invoice?.add;
+    (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') &&
+    isStatus !== 'Draft' &&
+    isStatus !== 'On Hold' &&
+    isStatus !== 'Closed' &&
+    draft_invoice?.add;
 
   const isDelete = isStatus === 'Draft' && billing_service_order?.delete;
 
   return (
     <Box display="flex">
       <InvoiceToolbar handleOpen={() => handleDraftPreview(singleServiceOrderObj?.id)}>
-        {state?.status === 'Draft' ? (
+        {isStatus === 'Draft' ? (
           <ServiceOrderDraftPrint
             printObj={printableObj}
             footerTotalObj={footerTotalObj}
@@ -114,14 +100,16 @@ const ServiceOrderTableAction = () => {
           <ServiceOrderApprovedPrint printObj={printableObj} />
         )}
       </InvoiceToolbar>
+      {isStatus !== 'Completed' && <ServiceOrderStatus />}
+
       {(isPaymentCreate || isInvCreate) && (
         <IconButton onClick={(event) => handleOpen(event)}>
           <MoreVertIcon />
         </IconButton>
       )}
+
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
-          {/* previous {(isStatus !== 'To Deliver' || singleServiceOrderObj?.paid_status !== 'Paid') && ( */}
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
           {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
@@ -144,3 +132,17 @@ const ServiceOrderTableAction = () => {
   );
 };
 export default ServiceOrderTableAction;
+// const handleConsents = () => {
+// dispatch(SingleAptConsentForms(singleServiceOrderObj?.appointment_id))
+//   .unwrap()
+//   .then(({ data }) => {
+//     if (data?.success) {
+//       navigate('/appointment', {
+//         state: {
+//           isApptFromPatientEdit: true,
+//           apptId: singleServiceOrderObj?.appointment_id,
+//         },
+//       });
+//     }
+//   });
+// };

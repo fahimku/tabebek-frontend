@@ -18,7 +18,7 @@ import Groups2Icon from '@mui/icons-material/Groups2';
 import Person2Icon from '@mui/icons-material/Person2';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 
-const handleStatus = (status) => {
+export const handleStatus = (status) => {
   var color = '';
   var bgColor = '';
   if (status === 'Approved') {
@@ -50,11 +50,7 @@ const handleStatus = (status) => {
     bgColor = 'rgba(145, 158, 171, 0.16)';
   }
 
-  return (
-    <>
-      <MuiChip color={color} bgColor={bgColor} label={status} />
-    </>
-  );
+  return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
 const ApptIdWithIcon = ({ row }) => {

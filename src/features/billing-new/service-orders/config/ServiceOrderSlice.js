@@ -99,7 +99,17 @@ const ServiceOrderSlice = createSlice({
         state.serviceOrderDoctorList = data?.data;
       }
     },
-    ['serviceorder/CreateServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+    ['serviceorder/CreateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['serviceorder/CloseOrHoldServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['serviceorder/ReOpenResumeServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }

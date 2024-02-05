@@ -15,6 +15,8 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import ServiceOrderTableAction from '../service-order-table/ServiceOrderTableAction';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
+import ServiceOrderStatus from './service-order-details/ServiceOrderStatus';
+import { handleStatus } from '../service-order-table';
 
 const AddUpdateServiceOrder = () => {
   const dispatch = useDispatch();
@@ -90,38 +92,11 @@ const AddUpdateServiceOrder = () => {
     <>
       <TitleWrapper>
         <GoBack to="/billings/0" />
-        <HeadTitle>{t(id ? 'Update Service Order' : viewOnly ? 'Service Order' : 'New Service Order')}</HeadTitle>
-        <Wrapper>
-          {/* <IconButton
-            sx={{
-              '.MuiSvgIcon-root': {
-                fontSize: '1rem',
-              },
-            }}
-          >
-            <ArrowBackIosNewIcon />
-          </IconButton>
-          <IconButton
-            sx={{
-              '.MuiSvgIcon-root': {
-                fontSize: '1rem',
-              },
-            }}
-          >
-            <ArrowForwardIosIcon />
-          </IconButton> */}
-          {/* <PermissionsGate access={!viewOnly}>
-            <MuiSubmitBtn
-              text="Edit"
-              type="button"
-              width="4.5rem"
-              height="2rem"
-              textSize="16px"
-              onClick={() => handleEditServiceOrder()}
-            />
-          </PermissionsGate> */}
-          {singleServiceOrderObj?.id && <ServiceOrderTableAction />}
-        </Wrapper>
+        <HeadTitle>
+          <Box marginRight={1}>{t(id ? 'Update Service Order' : viewOnly ? 'Service Order' : 'New Service Order')}</Box>
+          {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}
+        </HeadTitle>
+        <Wrapper>{singleServiceOrderObj?.id && <ServiceOrderTableAction />}</Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>
@@ -154,3 +129,36 @@ const AddUpdateServiceOrder = () => {
 };
 
 export default AddUpdateServiceOrder;
+
+{
+  /* <IconButton
+            sx={{
+              '.MuiSvgIcon-root': {
+                fontSize: '1rem',
+              },
+            }}
+          >
+            <ArrowBackIosNewIcon />
+          </IconButton>
+          <IconButton
+            sx={{
+              '.MuiSvgIcon-root': {
+                fontSize: '1rem',
+              },
+            }}
+          >
+            <ArrowForwardIosIcon />
+          </IconButton> */
+}
+{
+  /* <PermissionsGate access={!viewOnly}>
+            <MuiSubmitBtn
+              text="Edit"
+              type="button"
+              width="4.5rem"
+              height="2rem"
+              textSize="16px"
+              onClick={() => handleEditServiceOrder()}
+            />
+          </PermissionsGate> */
+}
