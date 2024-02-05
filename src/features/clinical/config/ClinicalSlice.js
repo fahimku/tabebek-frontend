@@ -661,10 +661,10 @@ const ClinicalSlice = createSlice({
     },
     removeReferralServicesAndPackages: (state, { payload }) => {
       if (payload.isReset) {
-        state.treatmentSelectedServicesAndPackages = [];
+        state.referralObject.referralServicesAndPackages = [];
         return;
       }
-      state.treatmentSelectedServicesAndPackages = state.treatmentSelectedServicesAndPackages.filter(
+      state.referralObject.referralServicesAndPackages = state.referralObject.referralServicesAndPackages.filter(
         (_, index) => index !== payload.index
       );
     },
