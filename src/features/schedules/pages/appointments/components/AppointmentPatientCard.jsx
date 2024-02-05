@@ -26,21 +26,18 @@ export const checkAptColor = (status) => {
   switch (status) {
     case 'Scheduled':
       return '#17a2b8';
-    case 'Confirmed':
-      return '#32CD32';
-    case 'Arrived':
-      return '#008080';
     case 'Visited':
       return '#BC8F8F';
     case 'Cancelled':
       return '#CD0202';
-    case 'No Show':
-      return '#483D8B';
     case 'Completed':
-      return '#32CD32';
+      return '#12ac3e';
     case 'In Progress':
       return '#008080';
-    // "Walk In"
+    case 'No Show':
+      return '#483D8B';
+    case 'Confirmed':
+      return '#483D8B';
     default:
       return '#FFC0CB';
   }

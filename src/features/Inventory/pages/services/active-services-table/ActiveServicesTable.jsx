@@ -18,6 +18,8 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { DeleteMultipleService, assignMultipleInventoryService } from '../config/ServicesApi';
 import ActiveTableAction from './ActiveTableAction';
 import MuiModal from 'src/components/ui/MuiModal';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { fNumber } from 'src/utils/formatNumber';
 
 const ActiveServicesTable = ({
   tableData,
@@ -127,12 +129,12 @@ const ActiveServicesTable = ({
 
   const tableColums = [
     {
-      name: 'Service Code',
+      name: 'Code',
       sortable: false,
       omit: isShowColumn('serviceCode'),
       selector: (row) => (
         <Link className="styledLink" to={`/services/update/${row?.id}`}>
-          {'SRV - ' + row?.code}
+          {'SER - ' + row?.code}
         </Link>
       ),
     },
@@ -143,15 +145,17 @@ const ActiveServicesTable = ({
     //   selector: (row) => row?.nphies_code || '',
     // },
     {
-      name: 'Service Description',
+      name: 'Description',
       sortable: false,
       omit: isShowColumn('serviceDescription'),
-      width: '12.5rem',
+      grow: 2,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
-      name: 'Service Type',
+      name: 'Type',
       sortable: false,
+      grow: 1,
       omit: isShowColumn('serviceType'),
       selector: (row) => row?.service_type || '',
     },
@@ -159,31 +163,34 @@ const ActiveServicesTable = ({
       name: 'Classification',
       sortable: false,
       omit: isShowColumn('classification'),
+      grow: 2,
+      cell: (row) => <CustomTableCell value={row?.classification_information?.name} />,
       selector: (row) => row?.classification_information?.name || '',
     },
     {
-      name: 'Sub Classification Information',
+      name: 'Sub Classification',
       sortable: false,
       omit: isShowColumn('subClassificationInformation'),
+      cell: (row) => <CustomTableCell value={row?.sub_classification_information?.name} />,
       selector: (row) => row?.sub_classification_information?.name || '',
     },
     {
       name: 'Price',
       sortable: false,
       omit: isShowColumn('price'),
-      selector: (row) => row?.price || '',
+      selector: (row) => fNumber(row?.price) || '',
     },
     {
-      name: 'discount',
+      name: 'Discount',
       sortable: false,
       omit: isShowColumn('discount'),
-      selector: (row) => row?.discount || '0',
+      selector: (row) => fNumber(row?.discount) || '0',
     },
     {
       name: 'Discount Amount',
       sortable: false,
       omit: isShowColumn('discountAmount'),
-      selector: (row) => row?.discount_amount || '0',
+      selector: (row) => fNumber(row?.discount_amount) || '0',
     },
     {
       name: (

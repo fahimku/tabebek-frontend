@@ -5,10 +5,11 @@ import { useNavigate } from 'react-router-dom';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import DropDown from 'src/components/ui/DropDown';
 import AddIcon from '@mui/icons-material/Add';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import ChartOfAccountsTable from './components/ChartOfAccountsTable';
 import AddUpdateChartOfAccount from './components/AddUpdateChartOfAccount';
 import GoBack from 'src/components/ui/GoBack';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const ChartOfAccount = () => {
   const navigate = useNavigate();
@@ -35,7 +36,7 @@ const ChartOfAccount = () => {
                   onClick={() => setShow(true)}
                 />
                 <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
-                  <MoreIcon />
+                  <MoreVertIcon />
                 </IconButton>
               </Wrapper>
             </TitleWrapper>

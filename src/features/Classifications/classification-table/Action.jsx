@@ -5,9 +5,9 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { DeleteClassifications, GetClassifications } from '../config/ClassificationApi';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
-import { MoreIcon } from 'src/services/shared/sharedStyle';
 import DropDown from 'src/components/ui/DropDown';
 import { handleEditData } from '../config/ClassificationSlice';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const Action = ({ index, data, show, setShow, mode, setMode, loading, setLoading }) => {
   const dispatch = useDispatch();
@@ -31,7 +31,7 @@ const Action = ({ index, data, show, setShow, mode, setMode, loading, setLoading
     <>
       <div>
         <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-          <MoreIcon />
+          <MoreVertIcon />
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>

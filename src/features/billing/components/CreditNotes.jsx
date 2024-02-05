@@ -283,9 +283,9 @@ const CreditNotes = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            <IconButton onClick={() => clearFilters()}>
+            {/* <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
-            </IconButton>
+            </IconButton> */}
           </Wrapper>
         </TitleWrapper>
         <CreditNoteListTable

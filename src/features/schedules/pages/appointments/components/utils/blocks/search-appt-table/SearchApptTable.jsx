@@ -181,13 +181,8 @@ const SearchApptTable = ({
   const [tempAptData, setTempAptData] = useState(null);
 
   const ShowSvrc = ({ row }) => {
-    var qty1 = 0;
-    var qty2 = 0;
-
-    row?.services?.forEach((i) => {
-      qty1 += i?.delivery_note_quantity?.total_note;
-      qty2 += i?.delivery_note_quantity?.total_note - i?.delivery_note_quantity?.completed_note;
-    });
+    var qty1 = row?.services[0]?.actual_quantity;
+    var qty2 = row?.services[0]?.actual_quantity - parseFloat(row?.consumed_qty);
 
     const handleNavigate = (row) => {
       // var invStatus =
@@ -226,11 +221,13 @@ const SearchApptTable = ({
           {`${qty2} / ${qty1} `}
         </Box>
         <CustomTableCell value={row?.services.length > 0 ? row?.services[0]?.english_description : 'N/A'} />
-        <Tooltip arrow TransitionComponent={Fade} enterDelay={500} leaveDelay={200} title={row?.comment || ''}>
-          <IconButton disabled={!row?.comment}>
-            <MessageIcon />
-          </IconButton>
-        </Tooltip>
+        {row?.comment && (
+          <Tooltip arrow TransitionComponent={Fade} enterDelay={500} leaveDelay={200} title={row?.comment || ''}>
+            <IconButton>
+              <MessageIcon />
+            </IconButton>
+          </Tooltip>
+        )}
       </>
     );
   };

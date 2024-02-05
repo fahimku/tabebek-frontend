@@ -1,33 +1,38 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
+import { getDateFormate, getToday } from 'src/constants/helper';
 import DropDown from 'src/components/ui/DropDown';
-import { useRef } from 'react';
 // import PackageRptTableFooter from './PackageRptTableFooter';
-import PackageAssignmentTable from './PackageAssignmentTable';
+import PackageAssignmentTable, {
+  getPaymentMethods,
+  getPkgCode,
+  getServiceCode,
+  getText,
+  withOutTaxCalc,
+  withTaxCalc,
+} from './PackageAssignmentTable';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import MuiTextField from 'src/components/form/MuiTextField';
 import {
   GetReportBUApi,
-  ExportPackageSummary,
   GetDoctorsBUApi,
   GetPackageAssignment,
   ExportPackageAssignment,
 } from '../../../config/ReportsApi';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import moment from 'moment';
 
 const PackageAssignment = () => {
   const dispatch = useDispatch();
-  const fetchRef = useRef();
-  const searchRef = useRef();
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       search: '',
@@ -44,9 +49,6 @@ const PackageAssignment = () => {
   const { reportBUList, packageAssignmentList } = useSelector((state) => state.ReportsSlice);
 
   const [show, setShow] = useState(false);
-
-  const [selectedBranches, setSelectedBranches] = useState([]);
-  const [selectedPackageType, setSelectedPackageType] = useState([]);
   const [doctors, setDoctors] = useState([]);
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -93,8 +95,6 @@ const PackageAssignment = () => {
       dispatch(GetReportBUApi(userData?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          setSelectedBranches([data[0]]);
-
           const body = {
             search: watch('search'),
             business_unit_id: watch('business_unit_id').id || '',
@@ -152,78 +152,56 @@ const PackageAssignment = () => {
       business_unit_id: watch('business_unit_id').id || '',
       staff_id: watch('staff_id').id || '',
       patient_id: watch('patient_id') || '',
-      start_date: getDateFormate(getToday()),
-      end_date: getDateFormate(getToday()),
+      start_date: getDateFormate(watch('start_date')),
+      end_date: getDateFormate(watch('end_date')),
       order_number: watch('order_number'),
       start_point: 0,
-      limit: 99999999999999,
+      limit: 10000,
     };
 
     dispatch(ExportPackageAssignment(body))
       .unwrap()
       .then(async ({ data }) => {
-        const getText = (row) => {
-          let tax = 0,
-            taxE = 0,
-            sessionAmount = 0,
-            discountAmount = 0,
-            grossAmount = 0,
-            avldAmount = 0,
-            blncSessions = 0;
-          row?.services?.forEach((i) => {
-            i?.services?.length > 0 &&
-              i?.services?.forEach((j) => {
-                tax += j.vat;
-                taxE += j.vat_exemption;
-                grossAmount += j.gross_amount;
-                sessionAmount += j.gross_amount;
-                discountAmount += j.discount_amount;
-                avldAmount += j.price * j.consume_quantity;
-                const getPaidQty = j.quantity - j.consume_quantity;
-                blncSessions += j.price * getPaidQty;
-              });
-          });
-          return { tax, taxE, grossAmount, blncSessions, avldAmount, sessionAmount, discountAmount };
-        };
-
         const flattenedArray =
           data?.data &&
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
             // Add speciality to the result array
             result.push([
-              getDateFormate(new Date(row?.create_date)),
-              row?.speciality_name,
-              row?.patient_mrn,
+              moment(row?.create_date).format('DD-MM-YYYY'),
               `${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
-              row?.country_name,
+              row?.patient_mrn,
               row?.iqama_id_no,
+              row?.country_name,
               row?.practitioner_name,
-              'asking',
+              row?.speciality_name,
+              getPkgCode(row)?.codeString,
+              getPkgCode(row)?.descString,
               row?.status,
               row?.grand_total,
               getText(row).tax,
               getText(row).taxE,
-              getText(row).grossAmount,
+              getText(row).pkgPriceWithoutTax,
               row?.paid_total,
               row?.pending_total,
-              'Availed Amount without Tax',
-              'Availed Amount with Tax',
-              'Package Balance Amount without tax',
-              'Package Balance Amount with tax',
+              withOutTaxCalc(row).availed_amt,
+              withTaxCalc(row).availed_amt,
+              withOutTaxCalc(row).balance_amt,
+              withTaxCalc(row).balance_amt,
               row?.pending_total,
               row?.quantity,
-              getText(row).session,
-              getText(row).discount,
-              getText(row).avld,
-              getText(row).blncSe,
+              getText(row).grossAmount,
+              getText(row).discountAmount,
+              getText(row).availed_amt,
+              row?.consumed_qty,
+              withTaxCalc(row).balance_amt,
+              parseFloat(row?.quantity) - parseFloat(row?.consumed_qty),
               row?.pending_total,
-              row?.services.map((v) => v.english_description).join(', '),
-              row?.services?.map((val) => val?.services?.map((v) => v.code).join(', ')).join(', '),
-              row?.services?.map((val) => val?.services?.map((v) => v.english_description).join(', ')).join(', '),
+              getServiceCode(row)?.codeString,
+              getServiceCode(row)?.descString,
               row?.paid_total,
-              'Payment mode',
-              'referecnce',
+              getPaymentMethods(row)?.methodString,
+              getPaymentMethods(row)?.transIDString,
             ]);
 
             return result;
@@ -233,13 +211,14 @@ const PackageAssignment = () => {
           [
             [
               'From Date',
-              'Department',
-              'Patient MRN',
               'Patient Name',
-              'Nationality',
+              'Patient MRN',
               'NID or Iqama ID',
+              'Nationality',
               'Healthcare Practitioner',
+              'Department',
               'Package Code',
+              'Description',
               'Status',
               'Package price with Tax',
               'Tax',
@@ -254,13 +233,14 @@ const PackageAssignment = () => {
               'Patient Balance',
               'Sessions',
               'Session Amount',
-              'Availed Sessions',
+              'Discount Amount',
               'Availed Amount',
+              'Availed Sessions',
+              'Balance Amount',
               'Balance Sessions',
               'Healthcare Package Assignment: Balance Amount',
+              'Service Code',
               'Description',
-              'Item Code',
-              'Item Name',
               'Healthcare Package Assignment: Paid Amount',
               'Mode Of Payment',
               'Cheque/Reference No',
@@ -288,7 +268,7 @@ const PackageAssignment = () => {
           options={logedinBusinessunitList}
           onChange={(_, newValue) => handleBusinessUnitId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Business Unites')} placeholder="chose" />}
+          renderInput={(params) => <TextField focused {...params} label={t('Business Unites')} placeholder="Choose" />}
         />
       </Grid>
       <Grid item xs={12} md={3}>
@@ -298,7 +278,7 @@ const PackageAssignment = () => {
           options={doctors}
           onChange={(_, newValue) => handleStaffId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="chose" />}
+          renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="Choose" />}
         />
       </Grid>
       <Grid item xs={12} md={3}>
@@ -357,12 +337,9 @@ const PackageAssignment = () => {
             Package Assignment
           </HeadTitle>
           <Wrapper>
-            <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
-            {/* menu */}
-            <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
-            </DropDown>
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
           </Wrapper>
         </TitleWrapper>
         <PackageAssignmentTable
@@ -375,6 +352,13 @@ const PackageAssignment = () => {
         />
         {/* <PackageRptTableFooter calcInfo={packageSummaryList?.calculation_Info} /> */}
       </Box>
+      {/* menu */}
+      {show && (
+        <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+          <MenuItem>Export as pdf</MenuItem>
+          <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+        </DropDown>
+      )}
     </>
   );
 };

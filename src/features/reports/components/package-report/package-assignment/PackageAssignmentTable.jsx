@@ -1,161 +1,226 @@
-import { Tooltip } from '@mui/material';
+import moment from 'moment';
 import React from 'react';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { getDateFormate } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { fNumber } from 'src/utils/formatNumber';
 
-const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
-  const getText = (row) => {
-    let tax = 0,
-      taxE = 0,
-      sessionAmount = 0,
-      discountAmount = 0,
-      grossAmount = 0,
-      avldAmount = 0,
-      blncSessions = 0;
-    row?.services?.forEach((i) => {
+export const getPkgCode = (row) => {
+  var codeArr = [];
+  var descArr = [];
+  row?.services?.map((i) => {
+    if (i?.type === 'Package') {
+      codeArr.push(`PKG - ${i?.code}`);
+      descArr.push(i?.english_description);
+    }
+  });
+  return {
+    codeString: codeArr.toString(),
+    descString: descArr.toString(),
+  };
+};
+
+export const getServiceCode = (row) => {
+  var codeArr = [];
+  var descArr = [];
+  row?.services?.map((i) => {
+    if (i?.type === 'Service') {
+      codeArr.push(`SER - ${i?.code}`);
+      descArr.push(i?.english_description);
+    } else {
+      i?.services?.length > 0 &&
+        i?.services?.map((j) => {
+          codeArr.push(`SER - ${j?.code}`);
+          descArr.push(j?.english_description);
+        });
+    }
+  });
+  return {
+    codeString: codeArr.toString(),
+    descString: descArr.toString(),
+  };
+};
+
+export const getPaymentMethods = (row) => {
+  var methodArr = [];
+  var transIdArr = [];
+  row?.service_order_receipts?.map((i) => {
+    i?.payment_method?.map((p) => {
+      methodArr.push(p?.payment_method);
+      transIdArr.push(p?.payment_transaction_id);
+    });
+  });
+  return {
+    methodString: methodArr.toString(),
+    transIDString: transIdArr.toString(),
+  };
+};
+
+export const getText = (row) => {
+  let tax = 0,
+    taxE = 0,
+    discountAmount = 0,
+    grossAmount = 0,
+    pkgPriceWithoutTax = 0;
+  row?.services?.forEach((i) => {
+    if (i?.type === 'Service') {
+      tax += parseFloat(i?.vat);
+      taxE += parseFloat(i?.vat_exemption);
+      grossAmount += parseFloat(i?.gross_amount);
+      discountAmount += parseFloat(i?.discount_amount);
+    } else {
       i?.services?.length > 0 &&
         i?.services?.forEach((j) => {
-          tax += j.vat;
-          taxE += j.vat_exemption;
-          grossAmount += j.gross_amount;
-          sessionAmount += j.gross_amount;
-          discountAmount += j.discount_amount;
-          avldAmount += j.price * j.consume_quantity;
-          const getPaidQty = j.quantity - j.consume_quantity;
-          blncSessions += j.price * getPaidQty;
+          tax += parseFloat(j?.vat);
+          taxE += parseFloat(j?.vat_exemption);
+          grossAmount += parseFloat(j?.gross_amount);
+          discountAmount += parseFloat(j?.discount_amount);
         });
-    });
-    return { tax, taxE, grossAmount, blncSessions, avldAmount, sessionAmount, discountAmount };
+    }
+  });
+  pkgPriceWithoutTax = grossAmount - discountAmount;
+  return { tax, taxE, grossAmount, pkgPriceWithoutTax, discountAmount };
+};
+
+//Availed Amount with Tax
+export const withTaxCalc = (row) => {
+  var availed_amt = 0;
+  var balance_amt = 0;
+  row?.services?.map((item) => {
+    if (item?.type === 'Service') {
+      var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
+      availed_amt += parseFloat(item?.consume_quantity) * singlePrice;
+    } else {
+      item?.services?.length > 0 &&
+        item?.services?.map((innerItem) => {
+          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+          availed_amt += parseFloat(innerItem?.consume_quantity) * singlePrice || 0;
+        });
+    }
+  });
+  balance_amt = parseFloat(row?.grand_total) - availed_amt;
+  return {
+    availed_amt,
+    balance_amt,
   };
+};
+
+//Availed Amount without Tax
+export const withOutTaxCalc = (row) => {
+  var availed_amt = 0;
+  var balance_amt = 0;
+  var grossTotal = 0;
+  row?.services?.map((item) => {
+    if (item?.type === 'Service') {
+      grossTotal += parseFloat(item?.gross_amount);
+      var singlePrice = parseFloat(item?.gross_amount) / parseFloat(item?.quantity);
+      availed_amt += parseFloat(item?.consume_quantity) * singlePrice;
+    } else {
+      item?.services?.length > 0 &&
+        item?.services?.map((innerItem) => {
+          grossTotal += parseFloat(innerItem?.gross_amount);
+          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+          availed_amt += parseFloat(innerItem?.consume_quantity) * singlePrice || 0;
+        });
+    }
+  });
+  //all gross plus  --parseFloat(row?.grand_total)
+  balance_amt = grossTotal - availed_amt;
+  return {
+    availed_amt,
+    balance_amt,
+  };
+};
+
+const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const tableColums = [
     {
       name: 'From Date',
       sortable: false,
       omit: false,
-      selector: (row) => getDateFormate(new Date(row?.create_date)) || '-',
-    },
-    {
-      name: 'Department',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.speciality_name || '-',
-    },
-    {
-      name: 'Patient MRN',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.patient_mrn || '-',
+      selector: (row) => moment(row?.create_date).format('DD-MM-YYYY') || '-',
     },
     {
       name: 'Patient Name',
       sortable: false,
       omit: false,
-      // selector: (row) => row?.first_name + ' ' + row?.middle_name + ' ' + row?.family_name || '-',
+      grow: 3,
       cell: (row) => <CustomTableCell value={`${row?.first_name} ${row?.middle_name} ${row?.family_name}`} />,
     },
     {
-      name: 'Nationality',
+      name: 'MRN',
       sortable: false,
       omit: false,
-      selector: (row) => row?.country_name || '-',
+      selector: (row) => row?.patient_mrn || '-',
     },
     {
-      name: 'NID or Iqama ID',
+      name: 'Reference',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_reference || '-',
+    },
+    {
+      name: 'ID / Iqama',
       sortable: false,
       omit: false,
       selector: (row) => row?.iqama_id_no || '-',
     },
     {
-      name: 'Healthcare Practitioner',
+      name: 'Nationality',
       sortable: false,
       omit: false,
+      grow: 4,
+      selector: (row) => row?.country_name || '-',
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      omit: false,
+      grow: 4,
       selector: (row) => row?.practitioner_name || '-',
     },
     {
-      name: 'Package Code',
+      name: 'Department',
       sortable: false,
       omit: false,
-      selector: (row) => 'asking' || '-',
+      grow: 4,
+      cell: (row) => <CustomTableCell value={row?.speciality_name} />,
+      selector: (row) => row?.speciality_name || '-',
     },
     {
-      name: 'Status',
+      name: 'Package code',
       sortable: false,
       omit: false,
-      grow: '1',
-      selector: (row) => row?.status || '-',
+      grow: 4,
+      cell: (row) => <CustomTableCell value={getPkgCode(row)?.codeString} />,
+      selector: (row) => getPkgCode(row)?.codeString || '-',
     },
     {
-      name: 'Package price with Tax',
+      name: 'Description',
       sortable: false,
       omit: false,
-      selector: (row) => row?.grand_total || '-',
+      grow: 4,
+      selector: (row) => getPkgCode(row)?.descString,
+      cell: (row) => <CustomTableCell value={getPkgCode(row)?.descString} />,
     },
     {
-      name: 'Tax',
+      name: 'Service Code',
       sortable: false,
       omit: false,
-
-      selector: (row) => getText(row).tax || '-',
+      grow: 4,
+      selector: (row) => getServiceCode(row)?.codeString,
     },
     {
-      name: 'Tax Exemption',
+      name: 'Description',
       sortable: false,
       omit: false,
-      selector: (row) => getText(row).taxE || '-',
-    },
-    {
-      name: 'Package Price without Tax',
-      sortable: false,
-      omit: false,
-      selector: (row) => getText(row).grossAmount || '-',
-    },
-    {
-      name: 'Paid Amount',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.paid_total || '0',
-    },
-    {
-      name: 'OutStanding Amount',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.pending_total || '0',
-    },
-    {
-      name: 'Availed Amount without Tax',
-      sortable: false,
-      omit: false,
-      selector: (row) => 'Availed Amount without Tax' || '-',
-    },
-    {
-      name: 'Availed Amount with Tax',
-      sortable: false,
-      omit: false,
-      selector: (row) => 'Availed Amount with Tax' || '-',
-    },
-    {
-      name: 'Package Balance Amount without tax',
-      sortable: false,
-      omit: false,
-      selector: (row) => 'Package Balance Amount without tax' || '-',
-    },
-    {
-      name: 'Package Balance Amount with tax',
-      sortable: false,
-      omit: false,
-      selector: (row) => 'Package Balance Amount with tax' || '-',
-    },
-    {
-      name: 'Patient Balance',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.pending_total || '-',
+      grow: 6,
+      selector: (row) => getServiceCode(row)?.descString,
+      cell: (row) => <CustomTableCell value={getServiceCode(row)?.descString} />,
     },
     {
       name: 'Sessions',
@@ -167,166 +232,143 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Session Amount',
       sortable: false,
       omit: false,
-      selector: (row) => getText(row).sessionAmount,
+      grow: 3,
+      selector: (row) => getText(row).grossAmount,
+    },
+    {
+      name: 'Discount Amount',
+      sortable: false,
+      omit: false,
+      grow: 2,
+      selector: (row) => getText(row).discountAmount,
+    },
+    {
+      name: 'Package price without tax',
+      sortable: false,
+      omit: false,
+      grow: 5,
+      selector: (row) => fNumber(getText(row).pkgPriceWithoutTax),
+    },
+    {
+      name: 'Tax',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(getText(row).tax),
+    },
+    {
+      name: 'Tax exemption',
+      sortable: false,
+      omit: false,
+      grow: 3,
+      selector: (row) => fNumber(getText(row).taxE),
+    },
+    {
+      name: 'Package price with tax',
+      sortable: false,
+      omit: false,
+      grow: 5,
+      selector: (row) => fNumber(row?.grand_total) || '-',
     },
     {
       name: 'Availed Sessions',
       sortable: false,
       omit: false,
-      selector: (row) => getText(row).discountAmount,
+      grow: 3,
+      selector: (row) => row?.consumed_qty || 0,
     },
     {
       name: 'Availed Amount',
       sortable: false,
       omit: false,
-      selector: (row) => getText(row).avldAmount,
+      grow: 2,
+      selector: (row) => fNumber(withTaxCalc(row).availed_amt) || '-',
+    },
+    {
+      name: 'Availed amount without Tax',
+      sortable: false,
+      omit: false,
+      grow: 5,
+      selector: (row) => fNumber(withOutTaxCalc(row).availed_amt) || '-', // do
+    },
+    {
+      name: 'Availed amount with Tax',
+      sortable: false,
+      omit: false,
+      grow: 4,
+      selector: (row) => fNumber(withTaxCalc(row).availed_amt) || '-',
     },
     {
       name: 'Balance Sessions',
       sortable: false,
       omit: false,
-      selector: (row) => getText(row).blncSessions,
+      grow: 3,
+      selector: (row) => parseFloat(row?.quantity || 0) - parseFloat(row?.consumed_qty || 0),
     },
     {
-      name: 'Healthcare Package Assignment: Balance Amount',
+      name: 'Balance Amount',
       sortable: false,
       omit: false,
-      selector: (row) => row?.pending_total || '0',
+      grow: 3,
+      selector: (row) => fNumber(withTaxCalc(row).balance_amt) || '-',
     },
     {
-      name: 'Description',
+      name: 'Package balance amount without tax',
       sortable: false,
       omit: false,
-      selector: (row) => row?.services.map((v) => v.english_description).join(', ') || '-',
-      grow: '3',
+      grow: 5,
+      selector: (row) => fNumber(withOutTaxCalc(row).balance_amt) || '-', //do
     },
     {
-      name: 'Item Code',
+      name: 'Package balance amount with tax',
       sortable: false,
       omit: false,
-      selector: (row) => 'Service Code' || '-',
-      selector: (row) => {
-        const serviceCodes = row?.services?.map((val) => val?.services?.map((v) => v.code).join(', ')).join(', ');
-        return serviceCodes || '-';
-      },
+      grow: 5,
+      selector: (row) => fNumber(withTaxCalc(row).balance_amt) || '-',
     },
     {
-      name: 'Item Name',
+      name: 'Paid amount',
       sortable: false,
       omit: false,
-      selector: (row) => {
-        const serviceCodes = row?.services
-          ?.map((val) => val?.services?.map((v) => v.english_description).join(', '))
-          .join(', ');
-        return serviceCodes || '-';
-      },
+      grow: 2,
+      selector: (row) => fNumber(row?.paid_total),
     },
     {
-      name: 'Healthcare Package Assignment: Paid Amount',
+      name: 'OutStanding amount',
       sortable: false,
       omit: false,
-      selector: (row) => row?.paid_total || '0',
+      grow: 4,
+      selector: (row) => fNumber(row?.pending_total),
+    },
+    {
+      name: 'Patient balance',
+      sortable: false,
+      omit: false,
+      grow: 3,
+      selector: (row) => row?.pending_total || '-',
     },
     {
       name: 'Mode Of Payment',
       sortable: false,
       omit: false,
-      selector: (row) => 'Payment mode' || '-',
+      grow: 3,
+      cell: (row) => <CustomTableCell value={getPaymentMethods(row)?.methodString} />,
+      selector: (row) => getPaymentMethods(row)?.methodString || '-',
     },
     {
       name: 'Cheque/Reference No',
       sortable: false,
       omit: false,
-      selector: (row) => 'referecnce' || '-',
+      grow: 3,
+      cell: (row) => <CustomTableCell value={getPaymentMethods(row)?.transIDString} />,
+      selector: (row) => getPaymentMethods(row)?.transIDString || '-',
     },
-    // ==========
-    // {
-    //   name: 'Branch',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => (
-    //     <Tooltip placement="left" title={row?.business_unit_information?.name}>
-    //       <span>{row?.business_unit_information?.name || '-'}</span>
-    //     </Tooltip>
-    //   ),
-    // },
-    // {
-    //   name: 'Invoice Number',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) =>
-    //     row?.branch_invoice_information?.invoice_number
-    //       ? row?.branch_invoice_information?.invoice_number
-    //       : row?.branch_invoice_information?.performa_number || '-',
-    // },
-    // {
-    //   name: 'Service/Package Code',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.service_code || '-',
-    // },
-    // {
-    //   name: 'Service/Package Desc.(english)',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => (
-    //     <Tooltip placement="left" title={row?.service_description_english}>
-    //       <span>{row?.service_description_english || '-'}</span>
-    //     </Tooltip>
-    //   ),
-    // },
-    // {
-    //   name: 'Service/Package Desc.(arabic)',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => (
-    //     <Tooltip placement="left" title={row?.service_description_arabic}>
-    //       <span>{row?.service_description_arabic || '-'}</span>
-    //     </Tooltip>
-    //   ),
-    // },
-    // {
-    //   name: 'Qty',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.quantity || 0,
-    // },
-    // {
-    //   name: 'Number Of Session',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.no_of_session || 0,
-    // },
-    // {
-    //   name: 'Consumed Qty',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.consumed_qty || 0,
-    // },
-    // // {
-    // //   name: 'Net Qty',
-    // //   sortable: false,
-    // //   omit: false,
-    // //   selector: (row) => row?.payment_transaction_id || '-',
-    // // },
-    // {
-    //   name: 'Next Appt. Date',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.next_appointment_date || '-',
-    // },
-    // {
-    //   name: 'Last Appt. Date',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.last_appointment_date || '-',
-    // },
-    // {
-    //   name: 'Created By',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.invoice_information?.created_by || '-',
-    // },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.status} />,
+      selector: (row) => row?.status || '-',
+    },
   ];
 
   return (
@@ -358,3 +400,20 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
 };
 
 export default PackageAssignmentTable;
+
+//---------------------
+
+// {
+//   name: 'Healthcare Package Assignment: Balance Amount',
+//   sortable: false,
+//   omit: false,
+//   grow: 5,
+//   selector: (row) => row?.pending_total || '0',
+// },
+// {
+//   name: 'Healthcare Package Assignment: Paid Amount',
+//   sortable: false,
+//   omit: false,
+//   grow: 5,
+//   selector: (row) => row?.paid_total || '0',
+// },

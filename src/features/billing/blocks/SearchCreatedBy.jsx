@@ -42,7 +42,7 @@ const SearchCreatedBy = ({ fetchData, modName }) => {
         innerRef={searchRef}
         name="created_by_id"
         label="Created By"
-        placeholder="select Created By..."
+        placeholder="Select created by..."
         loading={loading}
         list={createByList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}

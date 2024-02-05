@@ -11,8 +11,8 @@ import { handleAccountCategoryList, handleCategoryParentList } from 'src/feature
 // import AddBoxOutlinedIcon from '@mui/icons-material/AddBoxOutlined';
 // import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 // import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
-import { MoreIcon } from 'src/services/shared/sharedStyle';
 import AddUpdateAccountCategory from '../AddUpdateAccountCategory';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const CategoryTableAction = ({ row }) => {
   const dispatch = useDispatch();
@@ -48,7 +48,7 @@ const CategoryTableAction = ({ row }) => {
   return (
     <>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-        <MoreIcon />
+        <MoreVertIcon />
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>

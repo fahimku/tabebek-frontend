@@ -42,7 +42,7 @@ const SearchApprovedBy = ({ fetchData, modName }) => {
         innerRef={searchRef}
         name="approved_by_id"
         label="Approved By"
-        placeholder="select Approved By..."
+        placeholder="Select approved by..."
         loading={loading}
         list={approveByList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}

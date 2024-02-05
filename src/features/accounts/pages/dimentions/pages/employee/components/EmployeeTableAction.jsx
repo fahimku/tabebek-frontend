@@ -9,7 +9,7 @@ import { t } from 'i18next';
 // import EditOutlinedIcon from '@mui/icons-material/EditOutlined';
 // import DeleteOutlineOutlinedIcon from '@mui/icons-material/DeleteOutlineOutlined';
 import { DeleteEmployee } from '../../../config/DimentionsApi';
-import { MoreIcon } from 'src/services/shared/sharedStyle';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { handleEmployee } from 'src/features/accounts/pages/dimentions/config/DimentionsSlice';
 import AddUpdateEmployee from './AddUpdateEmployee';
 
@@ -53,7 +53,7 @@ const EmployeeTableAction = ({ row }) => {
   return (
     <>
       <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-        <MoreIcon />
+        <MoreVertIcon />
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>

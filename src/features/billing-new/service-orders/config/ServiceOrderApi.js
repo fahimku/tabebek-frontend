@@ -131,3 +131,64 @@ export const SOApprovedPrint = createAsyncThunk('serviceorder/SOApprovedPrint', 
 
   return result;
 });
+
+export const ServiceOrderCustomers = createAsyncThunk('serviceorder/ServiceOrderCustomers', async () => {
+  let result = await AsyncInstance.get(`search-customer`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ServiceOrderPatients = createAsyncThunk('serviceorder/ServiceOrderPatients', async (query) => {
+  let result = await AsyncInstance.get(`find-patient?search=${query}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetServiceOrderSpeciality = createAsyncThunk('serviceorder/GetServiceOrderSpeciality', async (body) => {
+  let result = await AsyncInstance.post(`user-speciality-subSpeciality`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetServiceOrderDoctors = createAsyncThunk('serviceorder/GetServiceOrderDoctors', async (body) => {
+  let result = await AsyncInstance.post(`appointment-practitioner-filter`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CreateServiceOrder = createAsyncThunk('serviceorder/CreateServiceOrder', async (body) => {
+  let result = await apiInstance
+    .post(`create-service-order`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

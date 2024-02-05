@@ -21,29 +21,113 @@ import { AppointmentStatus, GetCodeAndComplaints, ViewSingleAppointment } from '
 import { Link } from 'react-router-dom';
 import { GetSingleBillingAppointment } from '../../../../billing/config/BillingApi';
 import { currencyFormate } from '../../../../../constants/helper';
+import { checkAptColor } from './AppointmentPatientCard';
+import { statusArr } from 'src/features/clinical/ClinicalMain';
 
-const checkAptColor = (status) => {
-  switch (status) {
-    case 'Scheduled':
-      return '#17a2b8';
-    case 'Confirmed':
-      return '#32CD32';
-    case 'Arrived':
-      return '#008080';
-    case 'Visited':
-      return '#BC8F8F';
-    case 'Cancelled':
-      return '#CD0202';
-    case 'No Show':
-      return '#483D8B';
-    case 'Completed':
-      return '#32CD32';
-    case 'In Progress':
-      return '#008080';
-    // "Walk In"
-    default:
-      return '#FFC0CB';
-  }
+// const checkAptColor = (status) => {
+//   switch (status) {
+//     case 'Scheduled':
+//       return '#17a2b8';
+//     case 'Confirmed':
+//       return '#32CD32';
+//     case 'No Show':
+//       return '#483D8B';
+//     case 'Arrived':
+//       return '#008080';
+//     case 'In Progress':
+//       return '#008080';
+//     case 'Completed':
+//       return '#32CD32';
+//     case 'Visited':
+//       return '#BC8F8F';
+//     case 'Cancelled':
+//       return '#CD0202';
+//     // "Walk In"
+//     default:
+//       return '#FFC0CB';
+//   }
+// };
+
+const TableApptStatus = ({ selectedItem }) => {
+  const dispatch = useDispatch();
+  const [show1, setShow1] = useState(null);
+
+  const handleStatus = (type) => {
+    setShow1(null);
+    const body = {
+      id: selectedItem?.id,
+      appointment_status: type,
+    };
+    dispatch(AppointmentStatus(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(
+            handleAptList({
+              type: 'addUpdate',
+              newAptObj: data?.data,
+              prevStartTime: selectedItem?.start_time,
+            })
+          );
+          dispatch(
+            handleAptData({
+              check: '1',
+            })
+          );
+        }
+      });
+  };
+
+  return (
+    <>
+      <Button
+        variant="outlined"
+        disabled={selectedItem?.appointment_status === 'Cancelled' || selectedItem?.appointment_status === 'Completed'}
+        sx={{
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          height: '27px',
+          fontSize: '11px',
+          textTransform: 'capitalize',
+          color: checkAptColor(selectedItem?.appointment_status),
+          border: `1px solid ${checkAptColor(selectedItem?.appointment_status)}`,
+          '&:hover': {
+            border: `1px solid ${checkAptColor(selectedItem?.appointment_status)} !important`,
+          },
+
+          '& .MuiButton-endIcon>*:nth-of-type(1)': {
+            fontSize: '11px',
+          },
+        }}
+        onClick={(event) => {
+          setShow1(event.currentTarget);
+        }}
+        endIcon={<KeyboardArrowDownIcon />}
+      >
+        {selectedItem?.appointment_status}
+      </Button>
+      <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
+        {statusArr?.map((item) => (
+          <MenuItem
+            sx={{
+              fontSize: '14px !important',
+              width: '6rem',
+              color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
+              backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
+              '&:hover': {
+                backgroundColor: selectedItem?.appointment_status === item?.title ? item?.bgColor : '',
+                color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
+              },
+            }}
+            onClick={() => handleStatus(item?.title)}
+          >
+            {item?.title}
+          </MenuItem>
+        ))}
+      </DropDown>
+    </>
+  );
 };
 
 const PatientCard = ({ patientData }) => {
@@ -55,27 +139,6 @@ const PatientCard = ({ patientData }) => {
   const aptDateTime = `Apt No.${patientData?.appointment_id}, ${patientData?.appointment_date}, ${patientData?.start_time}`;
 
   const [show, setShow] = useState();
-  const [show1, setShow1] = useState();
-
-  const handleStatus = (type) => {
-    setShow1(null);
-    const body = {
-      id: patientData?.id,
-      appointment_status: type,
-    };
-    dispatch(AppointmentStatus(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
-          dispatch(
-            handleAptData({
-              check: '1',
-            })
-          );
-        }
-      });
-  };
 
   const handleViewAppointment = () => {
     setShow(null);
@@ -203,129 +266,7 @@ const PatientCard = ({ patientData }) => {
               }`}
             </Typography>
           </Tooltip>
-          <Button
-            variant="outlined"
-            disabled={patientData?.appointment_status === 'Cancelled' && !patientData?.transaction_status}
-            sx={{
-              display: 'flex',
-              justifyContent: 'space-between',
-              alignItems: 'center',
-              width: '6rem',
-              height: '27px',
-              fontSize: '11px',
-              textTransform: 'capitalize',
-              color: checkAptColor(patientData?.appointment_status),
-              border: `1px solid ${checkAptColor(patientData?.appointment_status)}`,
-              '&:hover': {
-                border: `1px solid ${checkAptColor(patientData?.appointment_status)} !important`,
-              },
-
-              '& .MuiButton-endIcon>*:nth-of-type(1)': {
-                fontSize: '11px',
-              },
-            }}
-            onClick={(event) => setShow1(event.currentTarget)}
-            endIcon={<KeyboardArrowDownIcon />}
-          >
-            {patientData?.appointment_status}
-          </Button>
-          {show1 && (
-            <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
-              <MenuItem
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'Scheduled' ? '#bbd4ec' : '',
-                }}
-                onClick={() => handleStatus('Scheduled')}
-              >
-                Scheduled
-              </MenuItem>
-              <MenuItem
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'Confirmed' ? '#bbd4ec' : '',
-                }}
-                onClick={() => handleStatus('Confirmed')}
-              >
-                Confirmed
-              </MenuItem>
-              <MenuItem
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'Arrived' ? '#bbd4ec' : '',
-                }}
-                onClick={() => handleStatus('Arrived')}
-              >
-                Arrived
-              </MenuItem>
-              <MenuItem
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'Visited' ? '#bbd4ec' : '',
-                }}
-                onClick={() => handleStatus('Visited')}
-              >
-                Visited
-              </MenuItem>
-              <MenuItem
-                disabled={patientData?.appointment_status === 'Cancelled'}
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'Cancelled' ? '#bbd4ec' : '',
-                }}
-                onClick={() => handleStatus('Cancelled')}
-              >
-                Cancelled
-              </MenuItem>
-              <MenuItem
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'No Show' ? '#bbd4ec' : '',
-                }}
-                onClick={() => handleStatus('No Show')}
-              >
-                No Show
-              </MenuItem>
-              <MenuItem
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'Walk In' ? '#bbd4ec' : '',
-                }}
-                onClick={() => handleStatus('Walk In')}
-              >
-                Walk in
-              </MenuItem>
-
-              <MenuItem
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'Completed' ? '#32CD32' : '',
-                }}
-                onClick={() => handleStatus('Walk In')}
-              >
-                Completed
-              </MenuItem>
-
-              <MenuItem
-                sx={{
-                  fontSize: '14px !important',
-                  width: '6rem',
-                  backgroundColor: patientData?.appointment_status === 'In Progress' ? '#32CD32' : '',
-                }}
-                onClick={() => handleStatus('In Progress')}
-              >
-                In Progress
-              </MenuItem>
-            </DropDown>
-          )}
+          <TableApptStatus selectedItem={patientData} />
         </Box>
       </PatientWrapper>
       {/* popup */}
@@ -353,6 +294,134 @@ const PatientCard = ({ patientData }) => {
 };
 
 export default PatientCard;
+
+{
+  /* <Button
+  variant="outlined"
+  disabled={patientData?.appointment_status === 'Cancelled' && !patientData?.transaction_status}
+  sx={{
+    display: 'flex',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    width: '6rem',
+    height: '27px',
+    fontSize: '11px',
+    textTransform: 'capitalize',
+    color: checkAptColor(patientData?.appointment_status),
+    border: `1px solid ${checkAptColor(patientData?.appointment_status)}`,
+    '&:hover': {
+      border: `1px solid ${checkAptColor(patientData?.appointment_status)} !important`,
+    },
+
+    '& .MuiButton-endIcon>*:nth-of-type(1)': {
+      fontSize: '11px',
+    },
+  }}
+  onClick={(event) => setShow1(event.currentTarget)}
+  endIcon={<KeyboardArrowDownIcon />}
+>
+  {patientData?.appointment_status}
+</Button>;
+{
+  show1 && (
+    <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'Scheduled' ? '#bbd4ec' : '',
+        }}
+        onClick={() => handleStatus('Scheduled')}
+      >
+        Scheduled
+      </MenuItem>
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'Confirmed' ? '#bbd4ec' : '',
+        }}
+        onClick={() => handleStatus('Confirmed')}
+      >
+        Confirmed
+      </MenuItem>
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'Arrived' ? '#bbd4ec' : '',
+        }}
+        onClick={() => handleStatus('Arrived')}
+      >
+        Arrived
+      </MenuItem>
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'Visited' ? '#bbd4ec' : '',
+        }}
+        onClick={() => handleStatus('Visited')}
+      >
+        Visited
+      </MenuItem>
+      <MenuItem
+        disabled={patientData?.appointment_status === 'Cancelled'}
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'Cancelled' ? '#bbd4ec' : '',
+        }}
+        onClick={() => handleStatus('Cancelled')}
+      >
+        Cancelled
+      </MenuItem>
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'No Show' ? '#bbd4ec' : '',
+        }}
+        onClick={() => handleStatus('No Show')}
+      >
+        No Show
+      </MenuItem>
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'Walk In' ? '#bbd4ec' : '',
+        }}
+        onClick={() => handleStatus('Walk In')}
+      >
+        Walk in
+      </MenuItem>
+
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'Completed' ? '#32CD32' : '',
+        }}
+        onClick={() => handleStatus('Walk In')}
+      >
+        Completed
+      </MenuItem>
+
+      <MenuItem
+        sx={{
+          fontSize: '14px !important',
+          width: '6rem',
+          backgroundColor: patientData?.appointment_status === 'In Progress' ? '#32CD32' : '',
+        }}
+        onClick={() => handleStatus('In Progress')}
+      >
+        In Progress
+      </MenuItem>
+    </DropDown>
+  );
+} */
+}
 
 const patientCardList = [
   // {

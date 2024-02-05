@@ -16,7 +16,7 @@ input::-webkit-inner-spin-button {
 ::-webkit-scrollbar {
   visibility: hidden;
   width: 7px;
-  height: 5px;
+  height: 7px;
 }
 :hover::-webkit-scrollbar {
   visibility: visible;
