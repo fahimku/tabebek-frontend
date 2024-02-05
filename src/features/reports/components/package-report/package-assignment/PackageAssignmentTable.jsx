@@ -93,6 +93,7 @@ export const getText = (row) => {
 export const withTaxCalc = (row) => {
   var availed_amt = 0;
   var balance_amt = 0;
+  var amtnew = '';
   row?.services?.map((item) => {
     if (item?.type === 'Service') {
       var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
@@ -106,9 +107,16 @@ export const withTaxCalc = (row) => {
     }
   });
   balance_amt = parseFloat(row?.grand_total) - availed_amt;
+  if (parseFloat(row?.paid_total) >= availed_amt) {
+    var pAmt = parseFloat(row?.paid_total) - availed_amt;
+    amtnew = pAmt > 0 ? `(${fNumber(parseFloat(row?.paid_total) - availed_amt)})` : '-';
+  } else {
+    amtnew = `${fNumber(availed_amt - parseFloat(row?.paid_total))}`;
+  }
   return {
     availed_amt,
     balance_amt,
+    amtnew,
   };
 };
 
@@ -138,6 +146,8 @@ export const withOutTaxCalc = (row) => {
     balance_amt,
   };
 };
+
+export const patientBalanceCalc = (row) => {};
 
 const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const [open, setOpen] = useState(false);
@@ -201,7 +211,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => row?.speciality_name || '-',
     },
     {
-      name: 'Package code',
+      name: 'Package Code',
       sortable: false,
       omit: false,
       minWidth: '150px',
@@ -221,6 +231,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '150px',
+      cell: (row) => <CustomTableCell value={getServiceCode(row)?.codeString} />,
       selector: (row) => getServiceCode(row)?.codeString,
     },
     {
@@ -253,7 +264,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => getText(row).discountAmount,
     },
     {
-      name: 'Package price without tax',
+      name: 'Package Price Without Tax',
       sortable: false,
       omit: false,
       minWidth: '200px',
@@ -267,14 +278,14 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => fNumber(getText(row).tax),
     },
     {
-      name: 'Tax exemption',
+      name: 'Tax Exemption',
       sortable: false,
       omit: false,
       selector: (row) => fNumber(getText(row).taxE),
       minWidth: '160px',
     },
     {
-      name: 'Package price with tax',
+      name: 'Package Price With Tax',
       sortable: false,
       omit: false,
       minWidth: '200px',
@@ -295,14 +306,14 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => fNumber(withTaxCalc(row).availed_amt) || '-',
     },
     {
-      name: 'Availed amount without Tax',
+      name: 'Availed Amount Without Tax',
       sortable: false,
       omit: false,
       minWidth: '220px',
       selector: (row) => fNumber(withOutTaxCalc(row).availed_amt) || '-', // do
     },
     {
-      name: 'Availed amount with Tax',
+      name: 'Availed Amount With Tax',
       minWidth: '220px',
       sortable: false,
       omit: false,
@@ -323,39 +334,40 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => fNumber(withTaxCalc(row).balance_amt) || '-',
     },
     {
-      name: 'Package balance amount without tax',
+      name: 'Package Balance Amount Without Tax',
       sortable: false,
       omit: false,
       minWidth: '280px',
       selector: (row) => fNumber(withOutTaxCalc(row).balance_amt) || '-', //do
     },
     {
-      name: 'Package balance amount with tax',
+      name: 'Package Balance Amount With Tax',
       sortable: false,
       omit: false,
       minWidth: '280px',
       selector: (row) => fNumber(withTaxCalc(row).balance_amt) || '-',
     },
     {
-      name: 'Paid amount',
+      name: 'Paid Amount',
       sortable: false,
       omit: false,
       minWidth: '150px',
       selector: (row) => fNumber(row?.paid_total),
     },
     {
-      name: 'OutStanding amount',
+      name: 'OutStanding Amount',
       sortable: false,
       omit: false,
       minWidth: '170px',
       selector: (row) => fNumber(row?.pending_total),
     },
     {
-      name: 'Patient balance',
+      name: 'Patient Balance',
       sortable: false,
       omit: false,
       minWidth: '160px',
-      selector: (row) => row?.pending_total || '-',
+      selector: (row) => withTaxCalc(row).amtnew || '-',
+      // selector: (row) => patientBalanceCalc(row) || '-',
     },
     {
       name: 'Mode Of Payment',
