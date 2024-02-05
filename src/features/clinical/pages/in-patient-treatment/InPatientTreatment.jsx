@@ -18,7 +18,12 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
 import { useForm } from 'react-hook-form';
-import { handleTreatmentNote, handleVitalSigns } from '../../config/ClinicalSlice';
+import {
+  handleClinicalReset,
+  handleTreatmentNote,
+  handleVitalSigns,
+  storeAppointmentID,
+} from '../../config/ClinicalSlice';
 import {
   CreateAptNotes,
   GetRecordSingleServiceOrderAppointment,
@@ -103,6 +108,10 @@ const InPatientTreatment = () => {
   const [servicesData, setServicesData] = useState(null);
   // console.log({ singleTreatmentNoteObj, selectedTemplate });
 
+  useEffect(() => {
+    console.log('comming here');
+    dispatch(handleClinicalReset());
+  }, []);
   useEffect(() => {
     setActive(hash?.split('#')[1] || 'vital-signs');
     navigate(`/clinical/patient-view/${aptId}/${patientId}#${hash?.split('#')[1] || 'vital-signs'}`);
@@ -491,7 +500,9 @@ const InPatientTreatment = () => {
   ];
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
-
+  useEffect(() => {
+    dispatch(storeAppointmentID(aptId));
+  }, []);
   return (
     <>
       <Grid container spacing={1} marginTop={0}>

@@ -7,6 +7,8 @@ import {
   IconButton,
   TextField,
 } from '@mui/material';
+import AddIcon from '@mui/icons-material/Add';
+
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -27,6 +29,8 @@ import {
   removeTreatmentSelectedServicesAndPackages,
 } from 'src/features/clinical/config/ClinicalSlice';
 import { Controller, useForm } from 'react-hook-form';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import GoBack from 'src/components/ui/GoBack';
 
 const ReferralForm = () => {
   const dispatch = useDispatch();
@@ -53,7 +57,8 @@ const ReferralForm = () => {
   });
   const { pathname } = useLocation();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj, referralObject } = useSelector((state) => state.ClinicalSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
   //   console.log(SingleAptClinicObj);
 
@@ -70,7 +75,7 @@ const ReferralForm = () => {
   };
 
   const handleSubSpChange = (newValue) => {
-    setValue('staff_id', null);
+    handleReferralObjectRdx({ type: 'sub_speciality_id', value: newValue });
     const body = {
       sub_speciality_id: newValue?.id,
       appointment_date: getDateFormate(getToday()),
@@ -90,10 +95,10 @@ const ReferralForm = () => {
     }
   }, [watch('staff_id')]);
 
-  const handleSpOpen = () => {
+  const handleSpOpen = (bData) => {
     const body = {
       user_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id,
+      business_unit_id: bData && bData?.id,
     };
     dispatch(GetClassSpeciality(body))
       .unwrap()
@@ -118,96 +123,123 @@ const ReferralForm = () => {
 
   return (
     <>
-      <Grid container spacing={2} marginTop>
-        <Grid item xs={12} lg={6}>
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <Autocomplete
-                name="speciality_id"
-                options={subSpList || []}
-                size="small"
-                getOptionLabel={(option) => option?.speciality_name || ''}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                value={''}
-                onChange={(_, newValue) => handleReferralObjectRdx({ type: 'speciality_id', value: newValue })}
-                renderInput={(params) => (
-                  <TextField
-                    label={t('Speciality')}
-                    InputLabelProps={{ shrink: true }}
-                    {...params}
-                    placeholder="chose"
-                  />
-                )}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <Autocomplete
-                name="sub_speciality_id"
-                options={subSpList || []}
-                size="small"
-                getOptionLabel={(option) => option?.name || ''}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                value={''}
-                onChange={(_, newValue) => handleReferralObjectRdx({ type: 'sub_speciality_id', value: newValue })}
-                renderInput={(params) => (
-                  <TextField
-                    label={t('Sub Speciality')}
-                    InputLabelProps={{ shrink: true }}
-                    {...params}
-                    placeholder="chose"
-                  />
-                )}
-              />
-            </Grid>
-            <Grid item xs={12}>
-              <Autocomplete
-                name="staff_id"
-                options={docList || []}
-                size="small"
-                getOptionLabel={(option) => option?.name || ''}
-                value={''}
-                onChange={(_, newValue) => handleReferralObjectRdx({ type: 'staff_id', value: newValue })}
-                renderInput={(params) => (
-                  <TextField
-                    label={t('Practitioner')}
-                    InputLabelProps={{ shrink: true }}
-                    {...params}
-                    placeholder="chose"
-                  />
-                )}
-              />
-            </Grid>
-          </Grid>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>
+              <GoBack to="/services/list" />
+              {/* {id ? t('Update Service') : t('Add Service')} */}
+              {t('Add Referral')}
+            </HeadTitle>
+          </TitleWrapper>
         </Grid>
-        <Grid item xs={12} lg={6}>
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
+        <Grid item xs={12} md={6}>
+          <Autocomplete
+            name="Business Unit"
+            options={logedinBusinessunitList || []}
+            size="small"
+            getOptionLabel={(option) => option?.name || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            value={referralObject.business_unit_id}
+            onChange={(_, newValue) => {
+              handleReferralObjectRdx({ type: 'speciality_id', value: null });
+              handleReferralObjectRdx({ type: 'staff_id', value: null });
+              handleReferralObjectRdx({ type: 'sub_speciality_id', value: null });
+              handleReferralObjectRdx({ type: 'business_unit_id', value: newValue });
+              handleSpOpen(newValue);
+            }}
+            renderInput={(params) => (
               <TextField
-                multiline
-                fullWidth
-                label={t('Note')}
-                rows={3.4}
-                InputLabelProps={{
-                  shrink: true,
-                }}
-                onChange={(e) => {
-                  handleReferralObjectRdx({ type: 'Note', value: e.target.value });
-                }}
-                size="small"
+                label={t('Business Unit')}
+                InputLabelProps={{ shrink: true }}
+                {...params}
+                placeholder="chose"
               />
-            </Grid>
-            <Grid item xs={12}>
-              <MuiSubmitBtn
-                text="Assign Services"
-                variant="contained"
-                // disabled={!watch('staff_id')}
-                width="100%"
-                type="button"
-                marginLeft="0px"
-                onClick={() => handleAssignServices()}
+            )}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Autocomplete
+            name="speciality_id"
+            options={spList || []}
+            size="small"
+            disabled={!referralObject.business_unit_id}
+            getOptionLabel={(option) => option?.speciality_name || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            value={referralObject.speciality_id}
+            onChange={(_, newValue) => {
+              handleReferralObjectRdx({ type: 'speciality_id', value: newValue });
+              handleReferralObjectRdx({ type: 'staff_id', value: null });
+              handleReferralObjectRdx({ type: 'sub_speciality_id', value: null });
+              setSubSpList(newValue?.sub_specialities);
+            }}
+            renderInput={(params) => (
+              <TextField label={t('Speciality')} InputLabelProps={{ shrink: true }} {...params} placeholder="chose" />
+            )}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Autocomplete
+            name="sub_speciality_id"
+            options={subSpList || []}
+            size="small"
+            disabled={!referralObject.speciality_id}
+            getOptionLabel={(option) => option?.name || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            value={referralObject.sub_speciality_id}
+            onChange={(_, newValue) => handleSubSpChange(newValue)}
+            renderInput={(params) => (
+              <TextField
+                label={t('Sub Speciality')}
+                InputLabelProps={{ shrink: true }}
+                {...params}
+                placeholder="chose"
               />
-            </Grid>
-          </Grid>
+            )}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <Autocomplete
+            name="staff_id"
+            options={docList || []}
+            size="small"
+            getOptionLabel={(option) => option?.name || ''}
+            value={referralObject.staff_id}
+            disabled={!referralObject.sub_speciality_id}
+            onChange={(_, newValue) => handleReferralObjectRdx({ type: 'staff_id', value: newValue })}
+            renderInput={(params) => (
+              <TextField label={t('Practitioner')} InputLabelProps={{ shrink: true }} {...params} placeholder="chose" />
+            )}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <TextField
+            multiline
+            fullWidth
+            // disabled={!referralObject.staff_id}
+            label={t('Note')}
+            rows={3.4}
+            InputLabelProps={{
+              shrink: true,
+            }}
+            onChange={(e) => {
+              handleReferralObjectRdx({ type: 'Note', value: e.target.value });
+            }}
+            size="small"
+          />
+        </Grid>
+        <Grid item xs={12} display={'flex'}>
+          <MuiSubmitBtn
+            disabled={!referralObject.staff_id}
+            text="Add Services"
+            variant="contained"
+            width="9rem"
+            type="button"
+            marginLeft="auto"
+            startIcon={<AddIcon />}
+            onClick={() => handleAssignServices()}
+          />
         </Grid>
         <Grid item xs={12}>
           <ReferralServicesAndPackagesTable />
@@ -222,6 +254,17 @@ const ReferralForm = () => {
           isAdded={handleAdded}
         />
       )}
+      <Grid item xs={12} display={'flex'} mt={2}>
+        <MuiSubmitBtn
+          text="Save"
+          variant="contained"
+          // disabled={!watch('staff_id')}
+          width="6rem"
+          type="button"
+          marginLeft="auto"
+          onClick={() => handleAssignServices()}
+        />
+      </Grid>
     </>
   );
 };

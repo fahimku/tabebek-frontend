@@ -15,7 +15,7 @@ const SoapForms = ({ setIsDraft }) => {
   const aptId = pathname?.split('/')[3];
   const { soapNoteObj, SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
-  const [loading, setLoading] = useState(false);
+  const [loading, setLoading] = useState(false);  
 
   useEffect(() => {
     if (dataFetchRef.current) return;

@@ -36,6 +36,7 @@ const Referral = ({ setIsDraft }) => {
   } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
+  const [showForm, setShowForm] = useState(true);
   const [customerDoc, setCustomerDoc] = useState(null);
   const [titleDocument, setTitleDocument] = useState('');
   const [recordID, setRecordID] = useState('');
@@ -211,26 +212,32 @@ const Referral = ({ setIsDraft }) => {
   };
 
   return (
-    <Grid container spacing={2} marginTop={2}>
-      <Grid item xs={12}>
-        <ReferralForm />
-      </Grid>
-      <Grid item xs={12}>
-        <DataTable
-          title={''}
-          columns={columns}
-          data={clinicDocuments}
-          pagination
-          paginationComponent={CustomTablePagination}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
-      </Grid>
+    <Grid container spacing={2}>
+      {true ? (
+        <Grid item xs={12}>
+          <ReferralForm />
+        </Grid>
+      ) : (
+        <>
+          <Grid item xs={12}></Grid>
+          <Grid item xs={12}>
+            <DataTable
+              title={''}
+              columns={columns}
+              data={clinicDocuments}
+              pagination
+              paginationComponent={CustomTablePagination}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
+          </Grid>
+        </>
+      )}
     </Grid>
   );
 };
