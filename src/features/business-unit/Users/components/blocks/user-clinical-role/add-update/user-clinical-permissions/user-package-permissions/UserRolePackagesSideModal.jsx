@@ -117,14 +117,12 @@ const UserRolePackagesSideModal = () => {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      maxWidth: '50%',
       selector: (row) => row?.english_description || '-',
     },
     {
       name: 'Classification',
       sortable: false,
       omit: false,
-      maxWidth: '10%',
       selector: (row) => row?.classification_information?.name || '-',
     },
     {
