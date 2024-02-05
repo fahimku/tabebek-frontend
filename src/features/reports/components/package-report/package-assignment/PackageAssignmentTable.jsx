@@ -1,5 +1,6 @@
+import { IconButton } from '@mui/material';
 import moment from 'moment';
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -8,6 +9,8 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { fNumber } from 'src/utils/formatNumber';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 export const getPkgCode = (row) => {
   var codeArr = [];
@@ -137,6 +140,9 @@ export const withOutTaxCalc = (row) => {
 };
 
 const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+
   const tableColums = [
     {
       name: 'From Date',
@@ -148,46 +154,49 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Patient Name',
       sortable: false,
       omit: false,
-      grow: 3,
+      minWidth: '150px',
       cell: (row) => <CustomTableCell value={`${row?.first_name} ${row?.middle_name} ${row?.family_name}`} />,
     },
     {
       name: 'MRN',
       sortable: false,
       omit: false,
+      minWidth: '100px',
       selector: (row) => row?.patient_mrn || '-',
     },
     {
       name: 'Reference',
       sortable: false,
       omit: false,
+      minWidth: '120px',
       selector: (row) => row?.patient_reference || '-',
     },
     {
       name: 'ID / Iqama',
       sortable: false,
       omit: false,
+      minWidth: '150px',
       selector: (row) => row?.iqama_id_no || '-',
     },
     {
       name: 'Nationality',
       sortable: false,
       omit: false,
-      grow: 4,
+      minWidth: '150px',
       selector: (row) => row?.country_name || '-',
     },
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      grow: 4,
+      minWidth: '170px',
       selector: (row) => row?.practitioner_name || '-',
     },
     {
       name: 'Department',
       sortable: false,
       omit: false,
-      grow: 4,
+      minWidth: '170px',
       cell: (row) => <CustomTableCell value={row?.speciality_name} />,
       selector: (row) => row?.speciality_name || '-',
     },
@@ -195,7 +204,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Package code',
       sortable: false,
       omit: false,
-      grow: 4,
+      minWidth: '150px',
       cell: (row) => <CustomTableCell value={getPkgCode(row)?.codeString} />,
       selector: (row) => getPkgCode(row)?.codeString || '-',
     },
@@ -203,7 +212,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Description',
       sortable: false,
       omit: false,
-      grow: 4,
+      minWidth: '150px',
       selector: (row) => getPkgCode(row)?.descString,
       cell: (row) => <CustomTableCell value={getPkgCode(row)?.descString} />,
     },
@@ -211,14 +220,14 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Service Code',
       sortable: false,
       omit: false,
-      grow: 4,
+      minWidth: '150px',
       selector: (row) => getServiceCode(row)?.codeString,
     },
     {
       name: 'Description',
       sortable: false,
+      minWidth: '180px',
       omit: false,
-      grow: 6,
       selector: (row) => getServiceCode(row)?.descString,
       cell: (row) => <CustomTableCell value={getServiceCode(row)?.descString} />,
     },
@@ -226,131 +235,133 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Sessions',
       sortable: false,
       omit: false,
+      minWidth: '150px',
       selector: (row) => row?.quantity || '-',
     },
     {
       name: 'Session Amount',
       sortable: false,
       omit: false,
-      grow: 3,
+      minWidth: '160px',
       selector: (row) => getText(row).grossAmount,
     },
     {
       name: 'Discount Amount',
       sortable: false,
       omit: false,
-      grow: 2,
+      minWidth: '160px',
       selector: (row) => getText(row).discountAmount,
     },
     {
       name: 'Package price without tax',
       sortable: false,
       omit: false,
-      grow: 5,
+      minWidth: '200px',
       selector: (row) => fNumber(getText(row).pkgPriceWithoutTax),
     },
     {
       name: 'Tax',
       sortable: false,
       omit: false,
+      minWidth: '120px',
       selector: (row) => fNumber(getText(row).tax),
     },
     {
       name: 'Tax exemption',
       sortable: false,
       omit: false,
-      grow: 3,
       selector: (row) => fNumber(getText(row).taxE),
+      minWidth: '160px',
     },
     {
       name: 'Package price with tax',
       sortable: false,
       omit: false,
-      grow: 5,
+      minWidth: '200px',
       selector: (row) => fNumber(row?.grand_total) || '-',
     },
     {
       name: 'Availed Sessions',
       sortable: false,
       omit: false,
-      grow: 3,
+      minWidth: '160px',
       selector: (row) => row?.consumed_qty || 0,
     },
     {
       name: 'Availed Amount',
       sortable: false,
       omit: false,
-      grow: 2,
+      minWidth: '180px',
       selector: (row) => fNumber(withTaxCalc(row).availed_amt) || '-',
     },
     {
       name: 'Availed amount without Tax',
       sortable: false,
       omit: false,
-      grow: 5,
+      minWidth: '220px',
       selector: (row) => fNumber(withOutTaxCalc(row).availed_amt) || '-', // do
     },
     {
       name: 'Availed amount with Tax',
+      minWidth: '220px',
       sortable: false,
       omit: false,
-      grow: 4,
       selector: (row) => fNumber(withTaxCalc(row).availed_amt) || '-',
     },
     {
       name: 'Balance Sessions',
       sortable: false,
       omit: false,
-      grow: 3,
+      minWidth: '180px',
       selector: (row) => parseFloat(row?.quantity || 0) - parseFloat(row?.consumed_qty || 0),
     },
     {
       name: 'Balance Amount',
       sortable: false,
       omit: false,
-      grow: 3,
+      minWidth: '180px',
       selector: (row) => fNumber(withTaxCalc(row).balance_amt) || '-',
     },
     {
       name: 'Package balance amount without tax',
       sortable: false,
       omit: false,
-      grow: 5,
+      minWidth: '280px',
       selector: (row) => fNumber(withOutTaxCalc(row).balance_amt) || '-', //do
     },
     {
       name: 'Package balance amount with tax',
       sortable: false,
       omit: false,
-      grow: 5,
+      minWidth: '280px',
       selector: (row) => fNumber(withTaxCalc(row).balance_amt) || '-',
     },
     {
       name: 'Paid amount',
       sortable: false,
       omit: false,
-      grow: 2,
+      minWidth: '150px',
       selector: (row) => fNumber(row?.paid_total),
     },
     {
       name: 'OutStanding amount',
       sortable: false,
       omit: false,
-      grow: 4,
+      minWidth: '170px',
       selector: (row) => fNumber(row?.pending_total),
     },
     {
       name: 'Patient balance',
       sortable: false,
       omit: false,
-      grow: 3,
+      minWidth: '160px',
       selector: (row) => row?.pending_total || '-',
     },
     {
       name: 'Mode Of Payment',
       sortable: false,
       omit: false,
-      grow: 3,
+      minWidth: '180px',
       cell: (row) => <CustomTableCell value={getPaymentMethods(row)?.methodString} />,
       selector: (row) => getPaymentMethods(row)?.methodString || '-',
     },
@@ -358,7 +369,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Cheque/Reference No',
       sortable: false,
       omit: false,
-      grow: 3,
+      minWidth: '200px',
       cell: (row) => <CustomTableCell value={getPaymentMethods(row)?.transIDString} />,
       selector: (row) => getPaymentMethods(row)?.transIDString || '-',
     },
@@ -366,16 +377,41 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Status',
       sortable: false,
       omit: false,
+      minWidth: '150px',
       cell: (row) => <CustomTableCell value={row?.status} />,
       selector: (row) => row?.status || '-',
     },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      cell: (row, index) => <></>,
+      allowOverflow: true,
+      button: true,
+    },
   ];
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
 
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationComponent={CustomTablePagination}
@@ -394,6 +430,14 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
         highlightOnHover
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['From Date', 'Patient Name']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );
