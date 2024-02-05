@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useEffect } from 'react';
 import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, TextField } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
@@ -17,6 +17,7 @@ import { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
+import i18n from 'src/i18n/i18n';
 // import MuiPagination from 'src/components/form/MuiPagination';
 
 const UserRolePackagesSideModal = () => {
@@ -37,6 +38,7 @@ const UserRolePackagesSideModal = () => {
 
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [filteredData, setFilteredData] = useState([]);
 
   const handlePackagePermission = () => {
     var arr1 = selectedUserClassification?.map((item) => item?.parent_classifiction_id);
@@ -140,6 +142,10 @@ const UserRolePackagesSideModal = () => {
     // },
   ];
 
+  useEffect(() => {
+    setFilteredData(classificationPackagesList);
+  }, [open]);
+
   const filters = (
     <Grid container marginTop spacing={2}>
       <Grid item xs={12} md={3}>
@@ -162,13 +168,45 @@ const UserRolePackagesSideModal = () => {
           isOptionEqualToValue={(option, value) => option.id === value.id}
           getOptionLabel={(option) => option?.name || ''}
           value={selectedUserClassification || userClassificationList[0]}
+          // onChange={(_, newValue) => {
+          //   dispatch(
+          //     handleClinicalRole({
+          //       check: 'userclassification',
+          //       value: newValue,
+          //     })
+          //   );
+          // }}
+
           onChange={(_, newValue) => {
+            setValue('search', '');
             dispatch(
               handleClinicalRole({
                 check: 'userclassification',
                 value: newValue,
               })
             );
+            if (newValue.length === 0) {
+              return setFilteredData(classificationPackagesList);
+            }
+            const newArr = [];
+            newValue.forEach((element) => {
+              classificationPackagesList.map((val) => {
+                if (val.classification_id === element.parent_classifiction_id) {
+                  newArr.push(val);
+                }
+              });
+            });
+
+            const uniqueArr = new Set();
+
+            // Filter the array based on whether the 'id' property is already in the Set
+            const uniqueArray = newArr.filter((obj) => {
+              const isUnique = !uniqueArr.has(obj.id);
+              uniqueArr.add(obj.id); // Add the 'id' to the Set for future checks
+              return isUnique;
+            });
+
+            setFilteredData(uniqueArray);
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.map((option, index) => (
@@ -202,12 +240,39 @@ const UserRolePackagesSideModal = () => {
           getOptionLabel={(option) => option?.name || userSubClassificationList[0]?.name}
           value={selectedUserSubClassification || [userSubClassificationList[0]]}
           onChange={(_, newValue) => {
+            // console.log('newValue', newValue);
             dispatch(
               handleClinicalRole({
                 check: 'usersubclassification',
                 value: newValue,
               })
             );
+
+            setValue('search', '');
+
+            if (newValue.length === 0) {
+              return setFilteredData(classificationPackagesList);
+            }
+            const newArr = [];
+            newValue.forEach((element) => {
+              classificationPackagesList.map((val) => {
+                console.log(Number(val.sub_classification_id), Number(element.id));
+                if (Number(val.sub_classification_id) === Number(element.id)) {
+                  newArr.push(val);
+                }
+              });
+            });
+
+            const uniqueArr = new Set();
+
+            // Filter the array based on whether the 'id' property is already in the Set
+            const uniqueArray = newArr.filter((obj) => {
+              const isUnique = !uniqueArr.has(obj.id);
+              uniqueArr.add(obj.id); // Add the 'id' to the Set for future checks
+              return isUnique;
+            });
+
+            setFilteredData(uniqueArray);
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.map((option, index) => (
@@ -230,7 +295,7 @@ const UserRolePackagesSideModal = () => {
           )}
         />
       </Grid>
-      <Grid item xs={12} md={2} textAlign="left">
+      {/* <Grid item xs={12} md={2} textAlign="left">
         <MuiSubmitBtn
           variant="contained"
           type="button"
@@ -238,7 +303,7 @@ const UserRolePackagesSideModal = () => {
           text={t('Search')}
           onClick={() => handlePackagePermission()}
         />
-      </Grid>
+      </Grid> */}
     </Grid>
   );
 
@@ -285,6 +350,37 @@ const UserRolePackagesSideModal = () => {
 
   const isSelectedRows = useCallback((row) => row?.status, [classificationPackagesList, selectedRows]);
 
+  const handleSearch = useCallback(
+    (newValue = watch('search')) => {
+      if (watch('search') === '') {
+        return setFilteredData(classificationPackagesList);
+      }
+      const filterList = filteredData
+        ?.filter((item) => {
+          if (!newValue) {
+            return item;
+          } else if (
+            item?.code?.toString().toLowerCase().includes(newValue.toString().toLowerCase()) ||
+            // item?.nphies_code?.toString().toLowerCase().includes(newValue.toString().toLowerCase()) ||
+            item[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description']
+              ?.toString()
+              .toLowerCase()
+              .includes(newValue.toString().toLowerCase())
+          ) {
+            return item;
+          }
+        })
+        .map((i) => i);
+
+      setFilteredData(filterList); // Update filteredData state
+    },
+    [filteredData]
+  );
+
+  useEffect(() => {
+    handleSearch();
+  }, [watch('search')]);
+
   return (
     <>
       <Box marginTop={1} marginBottom={1}>
@@ -301,7 +397,8 @@ const UserRolePackagesSideModal = () => {
           <DataTable
             title={filters}
             columns={tableColums}
-            data={classificationPackagesList}
+            // data={classificationPackagesList}
+            data={filteredData}
             pagination
             paginationComponent={DataTablePagination}
             // progressPending={loading}

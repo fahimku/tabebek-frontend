@@ -339,7 +339,7 @@ const UserRoleServicesSideModal = () => {
             return item;
           } else if (
             item?.code?.toString().toLowerCase().includes(newValue.toString().toLowerCase()) ||
-            item?.nphies_code?.toString().toLowerCase().includes(newValue.toString().toLowerCase()) ||
+            // item?.nphies_code?.toString().toLowerCase().includes(newValue.toString().toLowerCase()) ||
             item[i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description']
               ?.toString()
               .toLowerCase()
