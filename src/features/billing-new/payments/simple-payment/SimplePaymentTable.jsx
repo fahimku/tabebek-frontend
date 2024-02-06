@@ -88,7 +88,7 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
             <MuiTextField
               type="number"
               disabled={viewOnly}
-              inputValue={Number(getFixedAmount(row?.paid_amount)).toString()}
+              inputValue={row?.paid_amount}
               changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
             />
           </Box>
@@ -108,7 +108,7 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
 
   const handlePaidAmt = (newValue) => {
     dispatch(handleSOPaymentStatus(true));
-    setValue('receipt_amount', Number(getFixedAmount(newValue)).toString());
+    setValue('receipt_amount', newValue);
     dispatch(
       handlePaymentInv({
         check: 'paymentInvCalc',

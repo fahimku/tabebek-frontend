@@ -501,7 +501,7 @@ export default function DraftPrint({ invoice }) {
             <View style={[styles.tableRow1, styles.noBorder]}>
               {invType !== 'Cash' ? (
                 <>
-                  <View style={styles.tableCell_5}>
+                  {/* <View style={styles.tableCell_5}>
                     <Text style={[styles.lowerTitle]}>Citizen Vat Exemption /</Text>
                     <Text style={styles.titleArabic1}> الإعفاء ض ق م للمواطن</Text>
                   </View>
@@ -509,7 +509,7 @@ export default function DraftPrint({ invoice }) {
                     <Text style={styles.titleArabic1}>
                       {currencyFormate(parseInt(invoice?.cash_invoice_information?.citizen_vat_exemption)) || '0'}
                     </Text>
-                  </View>
+                  </View> */}
                 </>
               ) : (
                 dummyBox
@@ -588,7 +588,7 @@ export default function DraftPrint({ invoice }) {
             <View style={[styles.tableRow1, styles.noBorder]}>
               {invType === 'Credit' ? (
                 <>
-                  <View style={styles.tableCell_5}>
+                  {/* <View style={styles.tableCell_5}>
                     <Text style={[styles.lowerTitle]}>Credit Vat Exemption /</Text>
                     <Text style={styles.titleArabic1}> إعفاء ض ق م الائتمان </Text>
                   </View>
@@ -596,7 +596,7 @@ export default function DraftPrint({ invoice }) {
                     <Text style={styles.titleArabic1}>
                       {currencyFormate(invoice?.credit_invoice_information?.vat_exemption_credit_receivable) || '0'}
                     </Text>
-                  </View>
+                  </View> */}
                 </>
               ) : invType !== 'Cash' ? (
                 <>

@@ -232,7 +232,7 @@ const ServiceOrderDetails = () => {
   };
 
   useEffect(() => {
-    if (state.fromStatus) {
+    if (state?.fromStatus) {
       handleStateApi(state?.id);
     }
     if (fetchRef.current) return;
@@ -300,7 +300,12 @@ const ServiceOrderDetails = () => {
         quantity: i?.quantity,
         type: i?.type,
         approval: 'No',
-        allow_bulk: singleObjData?.type === 'Class' ? false : i?.inventory_setting_information?.allow_bulk || false,
+        allow_bulk:
+          i?.quantity <= 1
+            ? false
+            : singleObjData?.type === 'Class'
+            ? false
+            : i?.inventory_setting_information?.allow_bulk || false,
       };
       if (i?.type === 'Service') {
         servicePkgObj.order_item_id = i?.order_item_id;
@@ -603,7 +608,7 @@ const ServiceOrderDetails = () => {
         <BillingServicesPackagesModal
           open={show}
           close={() => setShow(false)}
-          pType={singleObjData?.bill_type}
+          pType={singleObjData?.bill_type || watch('patient_id')?.bill_type}
           isAdded={handleAdded}
         />
       )}

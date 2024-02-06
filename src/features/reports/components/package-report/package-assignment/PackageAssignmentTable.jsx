@@ -11,6 +11,7 @@ import {
 import { fNumber } from 'src/utils/formatNumber';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { getFixedAmount } from 'src/constants/helper';
 
 export const getPkgCode = (row) => {
   var codeArr = [];
@@ -108,10 +109,11 @@ export const withTaxCalc = (row) => {
   });
   balance_amt = parseFloat(row?.grand_total) - availed_amt;
   if (parseFloat(row?.paid_total) >= availed_amt) {
-    var pAmt = parseFloat(row?.paid_total) - availed_amt;
-    amtnew = pAmt > 0 ? `(${fNumber(parseFloat(row?.paid_total) - availed_amt)})` : '-';
+    var pAmt = parseFloat(row?.paid_total || 0) - availed_amt;
+    amtnew = pAmt > 0 ? `(${fNumber(pAmt)})` : '-';
   } else {
-    amtnew = `${fNumber(availed_amt - parseFloat(row?.paid_total))}`;
+    var pAmt = getFixedAmount(availed_amt) - parseFloat(row?.paid_total || 0);
+    amtnew = pAmt > 0 ? `${fNumber(pAmt)}` : '-';
   }
   return {
     availed_amt,

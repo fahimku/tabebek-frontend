@@ -427,7 +427,7 @@ export default function CashPrint({ invoice }) {
               </View>
             </View>
 
-            <View style={[styles.tableRow1, styles.noBorder]}>
+            {/* <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
@@ -439,7 +439,7 @@ export default function CashPrint({ invoice }) {
                   {currencyFormate(invoice?.cash_invoice_information?.citizen_vat_exemption || 0)}
                 </Text>
               </View>
-            </View>
+            </View> */}
 
             <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />

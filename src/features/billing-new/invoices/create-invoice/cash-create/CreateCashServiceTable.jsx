@@ -205,7 +205,8 @@ const CreateCashServiceTable = ({ setCreditAmt }) => {
             type="number"
             disabled={handleDiscDisable(row)}
             isdisable={handleDiscDisable(row)}
-            value={Number(getFixedAmount(row?.discount)).toString()}
+            value={row?.discount}
+            // value={Number(getFixedAmount(row?.discount)).toString()}
             onChange={(e) => handleDisc(e, index, row)}
           />
         ),
@@ -221,7 +222,8 @@ const CreateCashServiceTable = ({ setCreditAmt }) => {
             type="number"
             disabled={handleDiscDisable(row)}
             isdisable={handleDiscDisable(row)}
-            value={Number(getFixedAmount(row?.discount_amount)).toString()}
+            // value={Number(getFixedAmount(row?.discount_amount)).toString()}
+            value={row?.discount_amount}
             onChange={(e) => handleDiscAmt(e, index, row)}
           />
         ),

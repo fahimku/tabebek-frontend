@@ -284,7 +284,7 @@ const CashInvoiceDetails = () => {
           check: 'empty',
         })
       );
-      dispatch(InvDeliveryNotesItems(apiBody))
+      dispatch(InvDeliveryNotesItems(apiBody?.appointment_id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -504,6 +504,7 @@ const CashInvoiceDetails = () => {
               approval: 'No',
               approval_status: false,
               bulk_status: i?.bulk_status,
+              delivery_note_id: i?.delivery_note_id || '',
               allow_bulk: i?.inventory_setting_information?.bulk_status || false,
             });
           } else {
@@ -621,7 +622,7 @@ const CashInvoiceDetails = () => {
           type: state?.aptType || singleObjData?.type,
         },
       };
-      // console.log(body);
+      console.log(body);
       if (state?.appointment_id) {
         dispatch(CreateCashInvoice(body?.obj))
           .unwrap()
@@ -630,7 +631,6 @@ const CashInvoiceDetails = () => {
               if (approve_invoice?.add) {
                 dispatch(handleCashInvoiceStatus(false));
               } else {
-                // handleReset();
                 dispatch(handleCashInvoiceStatus(true));
               }
               navigate(`/invoice/cash-invoice/${data?.data?.id}`);
@@ -644,7 +644,6 @@ const CashInvoiceDetails = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                // handleReset();
                 if (approve_invoice?.add) {
                   dispatch(handleCashInvoiceStatus(false));
                 } else {

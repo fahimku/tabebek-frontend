@@ -114,7 +114,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     var allowAmt = 0;
     var unallowAmt = 0;
     var x = parseFloat(newValue);
-    setValue('receipt_amount', Number(getFixedAmount(newValue)).toString());
+    setValue('receipt_amount', newValue);
     arr?.map((item) => {
       var y = parseFloat(item?.pending_amount);
       if (x >= y) {

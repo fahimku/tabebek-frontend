@@ -121,18 +121,27 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const createInvLink = () => {
     // dispatch(handleCIAdvance());
     // dispatch(handleCashInvoiceStatus(false));
-    navigate(`/invoice/cash-invoice`, {
-      state: {
-        appointment_id: selectedItem?.invoice_appt_id,
-        business_unit_id: userData?.default_login_business_unit_id,
-        bill_type: 'Cash',
-        practitioner_id: selectedItem?.staff_id,
-        patient_id: selectedItem?.patient_id,
-        gender: 'Male',
-        aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',
-        section_type: 'Calendar',
-      },
-    });
+    if (selectedItem?.create_invoice_status) {
+      navigate(`/invoice/cash-invoice`, {
+        state: {
+          // appointment_id: selectedItem?.invoice_appt_id,
+          appointment_id: selectedItem?.id,
+          business_unit_id: userData?.default_login_business_unit_id,
+          bill_type: 'Cash',
+          practitioner_id: selectedItem?.staff_id,
+          patient_id: selectedItem?.patient_id,
+          gender: 'Male',
+          aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',
+          section_type: 'Calendar',
+        },
+      });
+    } else {
+      navigate(`/invoice/view-invoice/${selectedItem?.invoice_id}`, {
+        state: {
+          isView: true,
+        },
+      });
+    }
   };
 
   const handleMenu = (event) => {
@@ -152,11 +161,15 @@ const SearchAppTableAction = ({ selectedItem }) => {
           }}
         >
           {selectedItem?.payment_icon_status && (
-            <Tooltip title={selectedItem?.paid_status ? 'UnPaid' : 'Paid'}>
-              {selectedItem?.paid_status ? (
-                <AttachMoneyIcon color="error" />
-              ) : (
-                <AttachMoneyIcon color="success" /> || ''
+            <Tooltip title={selectedItem?.paid_status || ''}>
+              {selectedItem?.paid_status === 'Paid' && (
+                <AttachMoneyIcon color="success" onClick={() => createInvLink()} />
+              )}
+              {selectedItem?.paid_status === 'Unpaid' && (
+                <AttachMoneyIcon color="error" onClick={() => createInvLink()} />
+              )}
+              {selectedItem?.paid_status === 'Partially Paid' && (
+                <AttachMoneyIcon sx={{ color: '#ffa500' }} onClick={() => createInvLink()} />
               )}
             </Tooltip>
           )}
@@ -177,7 +190,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
             )
           )}
           {/* {isInvView && */}
-          {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
+          {/* {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
         </DropDown>
       </Box>
 
