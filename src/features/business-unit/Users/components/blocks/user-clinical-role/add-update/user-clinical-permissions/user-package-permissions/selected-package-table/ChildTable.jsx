@@ -15,19 +15,19 @@ const ChildTable = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const { checkedPackageServicesList } = useSelector((state) => state?.UsersSlice);
 
-  // const handlePrice = useCallback((e, index, row) => {
-  //   const { value } = e.target;
-  //   var val = parseFloat(value);
-  //   dispatch(
-  //     handleSelectedRolePackages({
-  //       check: 'price',
-  //       index,
-  //       disc: row?.discount,
-  //       newValue: val,
-  //       pkgId: selectedItem?.id,
-  //     })
-  //   );
-  // }, []);
+  const handlePrice = useCallback((e, index, row) => {
+    const { value } = e.target;
+    var val = parseFloat(value);
+    dispatch(
+      handleSelectedRolePackages({
+        check: 'price',
+        index,
+        disc: row?.discount,
+        newValue: val,
+        pkgId: selectedItem?.id,
+      })
+    );
+  }, []);
 
   const handleDiscount = useCallback((newValue, index, row) => {
     var val = parseFloat(newValue);
@@ -109,14 +109,14 @@ const ChildTable = ({ selectedItem }) => {
       name: 'Price',
       sortable: false,
       omit: false,
-      // cell: (row, index) => (
-      //   <TableTextField
-      //     size="small"
-      //     type="number"
-      //     value={Number(getFixedAmount(row?.price)).toString()}
-      //     onChange={(e) => handlePrice(e, index, row)}
-      //   />
-      // ),
+      cell: (row, index) => (
+        <TableTextField
+          size="small"
+          type="number"
+          value={Number(getFixedAmount(row?.price)).toString()}
+          onChange={(e) => handlePrice(e, index, row)}
+        />
+      ),
       selector: (row) => row?.price * selectedItem?.quantity || 0,
     },
     {

@@ -31,6 +31,8 @@ import {
 import { Controller, useForm } from 'react-hook-form';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
+import { toast } from 'react-toastify';
+import { SendAppointmentReferral } from 'src/features/clinical/config/ClinicalApi';
 
 const ReferralForm = () => {
   const dispatch = useDispatch();
@@ -56,23 +58,15 @@ const ReferralForm = () => {
     },
   });
   const { pathname } = useLocation();
+  const aptId = pathname?.split('/')[3];
   const { userData } = useSelector((state) => state.AuthSlice);
   const { SingleAptClinicObj, referralObject } = useSelector((state) => state.ClinicalSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
 
-  //   console.log(SingleAptClinicObj);
-
-  const [isExpand, setIsExpand] = useState(false);
   const [show, setShow] = useState(false);
   const [spList, setSpList] = useState([]);
   const [subSpList, setSubSpList] = useState([]);
   const [docList, setDocList] = useState([]);
-
-  const handleSpChange = (newValue) => {
-    setValue('sub_speciality_id', null);
-    setValue('staff_id', null);
-    setSubSpList(newValue?.sub_specialities);
-  };
 
   const handleSubSpChange = (newValue) => {
     handleReferralObjectRdx({ type: 'sub_speciality_id', value: newValue });
@@ -119,6 +113,45 @@ const ReferralForm = () => {
 
   const handleReferralObjectRdx = (args) => {
     dispatch(handleReferralObject(args));
+  };
+  const handleSubmitForm = () => {
+    if (
+      !referralObject.business_unit_id ||
+      !referralObject.speciality_id ||
+      !referralObject.sub_speciality_id ||
+      !referralObject.staff_id
+    ) {
+      return toast.warn('please fill all fields.');
+    } else if (
+      referralObject?.referralServicesAndPackages &&
+      referralObject?.referralServicesAndPackages.length === 0
+    ) {
+      return toast.warn('please Select Services and packages.');
+    }
+    const packages = [];
+    const services =
+      referralObject?.referralServicesAndPackages &&
+      referralObject?.referralServicesAndPackages.length > 0 &&
+      referralObject?.referralServicesAndPackages.filter(({ type, quantity, id }) => {
+        if (type === 'Package') {
+          packages.push({ id, quantity });
+        } else {
+          return { id, quantity };
+        }
+      });
+    const obj = {
+      business_unit_id: referralObject?.business_unit_id?.id || '',
+      staff_id: referralObject?.staff_id?.id || '',
+      speciality_id: referralObject?.speciality_id?.id || '',
+      sub_speciality_id: referralObject?.sub_speciality_id?.id || '',
+      note: referralObject?.note || '',
+      appointment_id: aptId,
+      patient_id: SingleAptClinicObj?.id,
+      bill_type: SingleAptClinicObj?.patient_type,
+      services: services,
+      packages: packages,
+    };
+    dispatch(SendAppointmentReferral(obj));
   };
 
   return (
@@ -262,7 +295,7 @@ const ReferralForm = () => {
           width="6rem"
           type="button"
           marginLeft="auto"
-          onClick={() => handleAssignServices()}
+          onClick={() => handleSubmitForm()}
         />
       </Grid>
     </>

@@ -22,21 +22,19 @@ import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { DownloadImageLink } from 'src/constants/helper';
 import ReferralForm from './ReferralForm';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import AddIcon from '@mui/icons-material/Add';
+import { set_fs } from 'xlsx';
 
 const Referral = ({ setIsDraft }) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
-  const {
-    soapNoteObj,
-    SingleAptClinicObj,
-    clinic_comment: { title },
-    clinicDocuments,
-  } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj, referralObject } = useSelector((state) => state.ClinicalSlice);
 
   const [loading, setLoading] = useState(false);
-  const [showForm, setShowForm] = useState(true);
+  const [showForm, setShowForm] = useState(false);
   const [customerDoc, setCustomerDoc] = useState(null);
   const [titleDocument, setTitleDocument] = useState('');
   const [recordID, setRecordID] = useState('');
@@ -70,44 +68,6 @@ const Referral = ({ setIsDraft }) => {
     );
   };
 
-  const formeSubmit = () => {
-    if (customerDoc === null || titleDocument === '') {
-      return toast.warn('Please fill the form');
-    }
-    const obj = {
-      id: recordID || '',
-      title: titleDocument,
-      document: customerDoc,
-      staff_id: SingleAptClinicObj?.staff_id,
-      patient_id: SingleAptClinicObj?.id,
-      clinic_note_id: null,
-      appointment_id: aptId,
-    };
-
-    dispatch(UploadClinicDocument(obj))
-      .unwrap()
-      .then((data) => {
-        if (data.data.success) {
-          dispatch(GetClinicDocument(aptId));
-          resetForm();
-        }
-      });
-  };
-  const resetForm = () => {
-    document.querySelector('input[type="file"]').value = '';
-    setCustomerDoc(null);
-    setTitleDocument('');
-    setRecordID('');
-    reset();
-  };
-  function isPDFUrl(url) {
-    // Get the file extension from the URL
-    const fileExtension = url.split('.').pop().toLowerCase();
-
-    // Check if the file extension is 'pdf'
-    return fileExtension === 'pdf';
-  }
-
   const columns = [
     {
       name: 'Title',
@@ -117,24 +77,7 @@ const Referral = ({ setIsDraft }) => {
     {
       name: 'Document',
       sortable: false,
-      cell: (row) => (
-        <>
-          {isPDFUrl(row?.document) ? (
-            <>
-              <IconButton onClick={() => DownloadImageLink(row?.document, row?.document)}>
-                <SystemUpdateAltIcon />
-              </IconButton>
-              <IconButton onClick={() => window.open(row?.document, '_blank')}>
-                <VisibilityIcon />
-              </IconButton>
-            </>
-          ) : (
-            <Box height={45} width={45}>
-              <img src={row?.document} style={{ width: '100%', height: '100%' }} alt="document" />
-            </Box>
-          )}
-        </>
-      ),
+      cell: (row) => <>hlo</>,
       allowOverflow: true,
       button: true,
     },
@@ -213,18 +156,29 @@ const Referral = ({ setIsDraft }) => {
 
   return (
     <Grid container spacing={2}>
-      {true ? (
+      {showForm ? (
         <Grid item xs={12}>
           <ReferralForm />
         </Grid>
       ) : (
         <>
-          <Grid item xs={12}></Grid>
+          <Grid item xs={12} display={'flex'}>
+            <MuiSubmitBtn
+              disabled={disabledStatus}
+              text="Referral"
+              variant="outlined"
+              width="6rem"
+              type="button"
+              marginLeft="auto"
+              startIcon={<AddIcon />}
+              onClick={() => setShowForm(true)}
+            />
+          </Grid>
           <Grid item xs={12}>
             <DataTable
               title={''}
               columns={columns}
-              data={clinicDocuments}
+              data={referralObject?.referralList}
               pagination
               paginationComponent={CustomTablePagination}
               direction="auto"

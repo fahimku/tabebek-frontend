@@ -140,7 +140,7 @@ const UsersSlice = createSlice({
         arr[payload.index].price = payload.newValue;
         var newDiscountAmt = getDiscountAmount(payload?.disc, 1, payload.newValue);
         arr[payload.index].discount_amount = newDiscountAmt;
-
+        arr[payload.index].net_amount = Number(payload.newValue) - (newDiscountAmt || 0);
         state.selectedRoleServices = arr;
       } else if (payload?.check === 'disc') {
         arr[payload.index].discount = payload.newValue;
@@ -243,7 +243,10 @@ const UsersSlice = createSlice({
         serviceArr[payload.index].price = payload.newValue;
         var newDiscountAmt = getDiscountAmount(payload?.disc, 1, payload.newValue);
         serviceArr[payload.index].discount_amount = newDiscountAmt;
+        serviceArr[payload.index].net_amount =
+          payload.newValue * serviceArr[payload.index].quantity - (newDiscountAmt || 0);
 
+        console.log('helo israil-->', state.selectedRolePackages[pkgIndex]);
         state.selectedRolePackages[pkgIndex].services = serviceArr;
       } else if (payload?.check === 'qty') {
         var arr = [...state.selectedRolePackages];

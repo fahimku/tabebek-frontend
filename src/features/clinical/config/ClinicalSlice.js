@@ -122,6 +122,7 @@ const ClinicalSlice = createSlice({
       sub_speciality_id: null,
       staff_id: null,
       note: '',
+      referralList: [],
     },
   },
   reducers: {
@@ -249,6 +250,7 @@ const ClinicalSlice = createSlice({
         staff_id: null,
         business_unit_id: null,
         note: '',
+        referralList: [],
       };
     },
 
@@ -1015,6 +1017,16 @@ const ClinicalSlice = createSlice({
     ['clinical/GetClinicDocument/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.clinicDocuments = data?.data;
+      }
+    },
+    ['clinical/ReferralList/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.referralObject.referralList = data?.data;
+      }
+    },
+    ['clinical/SendAppointmentReferral/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
   },
