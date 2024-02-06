@@ -122,15 +122,15 @@ const SelectedServicesTable = ({ tableData }) => {
       name: 'Price',
       sortable: false,
       omit: false,
-      // width: '10%',
-      // cell: (row, index) => (
-      //   <TableTextField
-      //     size="small"
-      //     type="number"
-      //     value={Number(getFixedAmount(row?.price)).toString()}
-      //     onChange={(e) => handlePrice(e, index, row)}
-      //   />
-      // ),
+      width: '10%',
+      cell: (row, index) => (
+        <TableTextField
+          size="small"
+          type="number"
+          value={Number(getFixedAmount(row?.price)).toString()}
+          onChange={(e) => handlePrice(e, index, row)}
+        />
+      ),
       selector: (row) => row?.price || 0,
     },
     {

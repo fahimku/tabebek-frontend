@@ -604,3 +604,30 @@ export const DeleteClinicDocument = createAsyncThunk('clinical/DeleteClinicDocum
 
   return result;
 });
+
+// apt rfl
+
+export const SendAppointmentReferral = createAsyncThunk('clinical/SendAppointmentReferral', async (body) => {
+  let result = await apiInstance
+    .post(`send-appointment-referral`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ReferralList = createAsyncThunk('clinical/ReferralList', async (id) => {
+  let result = await AsyncInstance.get(`referral-list/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
