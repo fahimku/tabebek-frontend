@@ -9,7 +9,6 @@ import { fNumber } from 'src/utils/formatNumber';
 import { handlePaymentInv, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { getFixedAmount } from 'src/constants/helper';
 
 const SimplePaymentTable = ({ control, watch, setValue }) => {
   const dispatch = useDispatch();

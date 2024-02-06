@@ -324,3 +324,16 @@ export const RefundDraftApprovePayment = createAsyncThunk('billspayment/RefundDr
 
   return result;
 });
+
+export const InvPayment = createAsyncThunk('billspayment/InvPayment', async (id) => {
+  let result = await apiInstance
+    .get(`invoice-receipt-create/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

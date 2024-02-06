@@ -116,7 +116,9 @@ const CashInvoiceAdvancePayment = ({ viewOnly, handleCIAdvnaceAmt, loading, pId 
 
   return (
     <>
-      <AccordionStyle defaultExpanded={state?.section_type === 'Calendar' ? true : false}>
+      <AccordionStyle
+        defaultExpanded={state?.section_type === 'Calendar' && ciAdvancePaymentsList?.length > 0 ? true : false}
+      >
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
           <HeadTitle>
             Advance Payments

@@ -72,13 +72,21 @@ const InvoiceTableAction = () => {
     }
   };
 
-  const handleMoveToReceipt = () => {
-    navigate('/receipts/create-receipts', {
-      state: {
-        isInvoiceReceipt: true,
-        invId: SOInvData?.id,
-      },
-    });
+  const handleMoveToPayment = () => {
+    console.log(SOInvData);
+    if (SOInvData?.id) {
+      navigate(`/receipts/simple-payment`, {
+        state: {
+          invId: SOInvData?.id,
+        },
+      });
+    }
+    // navigate('/receipts/create-receipts', {
+    //   state: {
+    //     isInvoiceReceipt: true,
+    //     invId: SOInvData?.id,
+    //   },
+    // });
     setMenu(null);
   };
 
@@ -116,17 +124,17 @@ const InvoiceTableAction = () => {
         ) : (
           <Box padding="1rem"></Box>
         )}
-        {/* <IconButton onClick={(event) => handleMenu(event)}>
+        <IconButton onClick={(event) => handleMenu(event)}>
           <MoreVertIcon />
-        </IconButton> */}
+        </IconButton>
         {menu && (
-          <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
+          <DropDown ddlist={[]} ddWidth="8rem" control={menu} setcontrol={setMenu}>
             {/* {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(SOInvData)} serviceid={SOInvData?.id} />
             )} */}
             {SOInvData?.invoice_status !== 'Draft' &&
               SOInvData?.paid_status !== 'Paid' &&
-              billing_draft_payment?.add && <MenuItem onClick={() => handleMoveToReceipt()}>Receipt</MenuItem>}
+              billing_draft_payment?.add && <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>}
           </DropDown>
         )}
       </Box>

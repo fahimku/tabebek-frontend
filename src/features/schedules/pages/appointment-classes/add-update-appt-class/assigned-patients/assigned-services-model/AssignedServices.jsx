@@ -10,7 +10,6 @@ import MuiTextField from 'src/components/form/MuiTextField';
 // import { handleBillPackageService, handleConsentApiCall } from '../../../../config/AppointmentSlice';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { ClassAssignedServices } from '../../../config/ApptClassApi';
 import {
   handleAddGlobalServices,
   handleAddPatientServices,
@@ -22,6 +21,7 @@ import { toast } from 'react-toastify';
 import i18n from 'src/i18n/i18n';
 import ConfirmDialog from './ConfirmDialog';
 import { fNumber } from 'src/utils/formatNumber';
+import { ClassAssignedServices } from '../../../config/ApptClassApi';
 
 const AssignedServices = () => {
   const dispatch = useDispatch();
@@ -169,7 +169,8 @@ const AssignedServices = () => {
       name: 'Desc.',
       sortable: false,
       grow: '3',
-      selector: (row) => row[i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '',
+      selector: (row) => row?.english_description || '-',
+      // [i18n.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '',
     },
     {
       name: 'Price',

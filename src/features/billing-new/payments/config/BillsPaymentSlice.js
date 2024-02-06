@@ -29,6 +29,7 @@ const BillsPaymentSlice = createSlice({
     },
     refundPaymentsList: [],
     draftRefundSinglePayment: null,
+    InvPaymentObj: null,
   },
   reducers: {
     handleSOPaymentStatus: (state, { payload }) => {
@@ -393,6 +394,11 @@ const BillsPaymentSlice = createSlice({
     ['billspayment/ServiceOrderPaymentView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleSOPaymentObj = data?.data;
+      }
+    },
+    ['billspayment/InvPayment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.InvPaymentObj = data?.data;
       }
     },
   },
