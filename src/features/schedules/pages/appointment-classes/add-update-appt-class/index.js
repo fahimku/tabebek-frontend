@@ -21,7 +21,14 @@ import {
   handleSubSpList,
   resetServicesFlow,
 } from '../config/ApptClassSlice';
-import { getDateFormate, getDiscountAmount, getGrossAmount, getToday, toSeconds } from 'src/constants/helper';
+import {
+  getDateFormate,
+  getDiscountAmount,
+  getGrossAmount,
+  getToday,
+  toHoursAndMinutes,
+  toSeconds,
+} from 'src/constants/helper';
 import AssignedPatients from './assigned-patients/AssignedPatients';
 import AssignedGlobalServices from './assigned-global-services/AssignedGlobalServices';
 import { removeDuplicates } from 'src/utils/removeDuplicateValue';
@@ -280,9 +287,13 @@ const AddUpdateApptClass = () => {
   }, []);
 
   useEffect(() => {
-    const newArr = handleETimeList(BUTimingList, watch('start_time'), watch('staff_id')?.break_time);
-    setEndTimeList(newArr);
-  }, [watch('start_time')]);
+    // const newArr = handleETimeList(BUTimingList, watch('start_time'), watch('staff_id')?.break_time);
+    // setEndTimeList(newArr);
+    if (watch('start_time') && globalServiceList?.length > 0) {
+      var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
+      setValue('end_time', toHoursAndMinutes(toSeconds(watch('start_time')?.time) + sDurSum * 60));
+    }
+  }, [globalServiceList]);
 
   const handleStartTimeOpen = () => {
     if (!watch('end_date')) {
@@ -303,7 +314,6 @@ const AddUpdateApptClass = () => {
   };
 
   const handleSTChange = (newValue) => {
-    setValue('end_time', null);
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     if (!watch('staff_id')) {
       setError('staff_id', true);
@@ -311,6 +321,10 @@ const AddUpdateApptClass = () => {
     } else {
       clearErrors('start_time');
       setValue('start_time', newValue);
+      if (globalServiceList?.length > 0) {
+        var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
+        setValue('end_time', toHoursAndMinutes(toSeconds(newValue?.time) + sDurSum * 60));
+      }
     }
   };
 
@@ -695,8 +709,29 @@ const AddUpdateApptClass = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={4} lg={3}>
-            <MuiAutoComplete
+          <Grid
+            item
+            xs={12}
+            md={4}
+            lg={3}
+            sx={{
+              '.MuiOutlinedInput-root': {
+                backgroundColor: (t) => t.palette.gray.light,
+              },
+            }}
+          >
+            <MuiTextField
+              name="end_time"
+              label={t('End Time')}
+              readOnly={true}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            >
+              <ShowInfoIcon title="According to service duration." />
+            </MuiTextField>
+            {/* <MuiAutoComplete
               name="end_time"
               label={t('End Time')}
               isRequired={true}
@@ -712,7 +747,7 @@ const AddUpdateApptClass = () => {
               rules={{
                 required: true,
               }}
-            />
+            /> */}
           </Grid>
           <Grid item xs={12}>
             <AssignedPatients

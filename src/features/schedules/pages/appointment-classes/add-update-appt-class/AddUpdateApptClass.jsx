@@ -34,7 +34,6 @@ import { toast } from 'react-toastify';
 
 const moment = require('moment');
 
-
 const AddUpdateApptClass = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -111,7 +110,6 @@ const AddUpdateApptClass = () => {
             });
             setValue('sub_speciality_id', dataObj?.sub_speciality_information);
 
-
             dispatch(
               GetClassSpeciality({
                 user_id: userData?.id,
@@ -142,7 +140,6 @@ const AddUpdateApptClass = () => {
                     );
                   });
               });
-
           }
         });
     }
@@ -277,13 +274,11 @@ const AddUpdateApptClass = () => {
 
   useEffect(() => {
     setValue('patient_count', assignPatientJson?.length);
-
   }, [assignPatientJson?.length]);
 
   useEffect(() => {
     dispatch(resetServicesFlow());
   }, []);
-
 
   return (
     <>
@@ -327,11 +322,9 @@ const AddUpdateApptClass = () => {
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiTextField
-
               name="patient_limit"
               label={t('Patient Limit')}
               type="number"
-
               isRequired={true}
               control={control}
               rules={{
@@ -345,9 +338,7 @@ const AddUpdateApptClass = () => {
               label={t('Patient Count')}
               disabled
               type="number"
-
               inputValue={assignPatientJson?.length}
-
               isRequired={true}
               control={control}
               rules={{
@@ -397,6 +388,7 @@ const AddUpdateApptClass = () => {
               }}
             />
           </Grid>
+          {console.log(BUTimingList)}
           <Grid item xs={12} md={4} lg={3}>
             <MuiAutoComplete
               name="start_time"
@@ -415,7 +407,7 @@ const AddUpdateApptClass = () => {
               getOptionLabel={(option) => option?.time || ''}
               onOpen={() => handleStartTimeOpen()}
               control={control}
-              rules={{
+              rules={{ 
                 required: true,
               }}
             />
@@ -427,9 +419,9 @@ const AddUpdateApptClass = () => {
               isRequired={true}
               disableClearable={true}
               getOptionDisabled={(value) => {
-                // return false;
+                // return false;   
                 if (watch('start_time')) {
-                  return toSeconds(`${value?.time}`) <= toSeconds(`${watch('start_time')?.time}`);
+                  return value?.status || toSeconds(`${value?.time}`) <= toSeconds(`${watch('start_time')?.time}`);
                 } else {
                   return false;
                 }

@@ -13,10 +13,9 @@ import { useDispatch } from 'react-redux';
 
 const AssignServicesModel = () => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { isOpenServiceModel, clsServicesApiCallingObj } = useSelector((state) => state.ApptClassSlice);
-  // console.log(billAssignServicesList);
+  const { isOpenServiceModel, clsServicesApiCallingObj, cAssignSerList } = useSelector((state) => state.ApptClassSlice);
 
-  const [value, setValue] = useState(0);
+  const [value, setValue] = useState(cAssignSerList?.allow_service ? 0 : 1);
   const dispatch = useDispatch();
 
   // useEffect(() => {
@@ -47,7 +46,9 @@ const AssignServicesModel = () => {
         <>
           <Box sx={tabBox}>
             <Tabs value={value} onChange={handleChange} aria-label="services">
-              {clsServicesApiCallingObj?.practitioner_id && <Tab label="assigned services" value={0} />}
+              {clsServicesApiCallingObj?.practitioner_id && cAssignSerList?.allow_service && (
+                <Tab label="assigned services" value={0} />
+              )}
               <Tab label="services" value={1} />
             </Tabs>
           </Box>

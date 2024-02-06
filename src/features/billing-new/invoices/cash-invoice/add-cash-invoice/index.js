@@ -16,10 +16,13 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CashInvoiceDetails from './CashInvoiceDetails';
 import InvoiceTableAction from '../../invoice-table/InvoiceTableAction';
 import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
+import StatusChip from '../../invoice-table/StatusChip';
+import MuiChip from 'src/components/form/MuiChip';
+import { useSelector } from 'react-redux';
 
 const AddCashInvoice = () => {
   const { id } = useParams();
-  //   const { singleProduct } = useSelector((s) => s.InventoryProductsSlice);
+  const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const navigate = useNavigate();
   const dispatch = useDispatch();
   const { state } = useLocation();
@@ -91,7 +94,11 @@ const AddCashInvoice = () => {
     <>
       <TitleWrapper>
         <GoBack to="/billings/1" />
-        <HeadTitle>{t(viewOnly ? 'View Cash Invoice' : id ? 'Update Cash Invoice' : 'Create Cash Invoice')}</HeadTitle>
+
+        <HeadTitle>
+          <Box marginRight={1}>{t(viewOnly ? 'View Cash Invoice' : id ? 'Update Cash Invoice' : 'Cash Invoice')}</Box>
+          {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label="New" />}
+        </HeadTitle>
         <Wrapper>
           {/* <IconButton
             sx={{

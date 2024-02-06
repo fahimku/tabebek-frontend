@@ -32,6 +32,7 @@ const ApptClassSlice = createSlice({
     },
     classAssignServicesList: [],
     classAllServicesList: [],
+    cAssignSerList: [],
     clsServicesApiCallingObj: null,
     singlePatientObj: null,
     weekArr: weekDays,
@@ -483,6 +484,11 @@ const ApptClassSlice = createSlice({
     ['apptClass/ApptAssignedServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.classAssignServicesList = data;
+      }
+    },
+    ['apptClass/ClassAssignedServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.cAssignSerList = data;
       }
     },
     ['apptClass/ClassApptServices/fulfilled']: (state, { payload: { data, status } }) => {

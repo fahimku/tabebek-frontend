@@ -14,6 +14,7 @@ import {
   GetAdvancePayments,
   GetDraftRefundPayment,
   GetSingleSimplePayment,
+  InvPayment,
   PaymentCustomers,
   RefundDraftApprovePayment,
   RefundDraftPayment,
@@ -251,6 +252,80 @@ const AddUpdateSimplePayment = () => {
       });
   };
 
+  const GetDataFromInvTypeReceive = (id) => {
+    dispatch(handlePaymentReset());
+    dispatch(RandomGeneratedCode('receipt_draft_number'))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) setValue('draft_number', data?.data?.code);
+      });
+    dispatch(PaymentCustomers());
+    dispatch(InvPayment(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const dObj = data?.data;
+          console.log(dObj);
+          setValue('receipt_date', dObj?.create_date);
+          setValue('business_unit_id', dObj?.business_unit_information?.name);
+          setValue('receipt_amount', dObj?.receipt_amount);
+          setValue('patient_id', dObj?.patient_information);
+          setValue('staff_id', dObj?.staff_information);
+          setValue('payment_type', 'Receive');
+          setValue('party_type', 'Customer');
+
+          dispatch(
+            GetAdvancePayments({
+              patient_id: dObj?.patient_information?.id,
+              branch_receipt_id: '',
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                // dispatch(
+                //   handleAdvancePayment({
+                //     check: 'advanceTotal',
+                //   })
+                // );
+                // dispatch(
+                //   handlePaymentInv({
+                //     check: 'paymentInvCalc',
+                //     receiptAmt: dObj?.receipt_amount,
+                //   })
+                // );
+              }
+            });
+
+          dispatch(
+            handlePaymentInv({
+              check: 'list',
+              newList: dObj?.receipt_invoice,
+            })
+          );
+
+          const total = dObj?.receipt_invoice?.reduce((a, c) => a + parseFloat(c?.pending_amount), 0);
+          setValue('receipt_amount', total);
+          dispatch(
+            handlePaymentInv({
+              check: 'paymentInvCalc',
+              receiptAmt: total,
+            })
+          );
+          // dispatch(
+          //   handlePaymentInv({
+          //     check: 'footerCalc',
+          //     newObj: {
+          //       allowcated_amt: dObj?.allocated_amount,
+          //       unAllowcated_amt: dObj?.unallocated_amount,
+          //       diff_amt: 0,
+          //     },
+          //   })
+          // );
+        }
+      });
+  };
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -258,6 +333,8 @@ const AddUpdateSimplePayment = () => {
       GetDataTypeReceive(id);
     } else if (id && state?.section === 'Pay' && state?.type === 'Pay') {
       GetDataTypePay(id);
+    } else if (state?.invId) {
+      GetDataFromInvTypeReceive(state?.invId);
     } else {
       dispatch(handlePaymentReset());
       dispatch(RandomGeneratedCode('receipt_draft_number'))

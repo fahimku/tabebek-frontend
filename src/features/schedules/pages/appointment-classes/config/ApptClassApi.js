@@ -82,7 +82,7 @@ export const GetClassApptSpSubSp = createAsyncThunk('apptClass/GetClassApptSpSub
   return result;
 });
 
-export const ClassAssignedServices = createAsyncThunk('apptClass/ApptAssignedServices', async (body) => {
+export const ClassAssignedServices = createAsyncThunk('apptClass/ClassAssignedServices', async (body) => {
   let result = await apiInstance
     .post(`practitioner-assign-services`, body)
     .then((response) => {
@@ -94,6 +94,7 @@ export const ClassAssignedServices = createAsyncThunk('apptClass/ApptAssignedSer
 
   return result;
 });
+
 export const ClassApptServices = createAsyncThunk('apptClass/ClassApptServices', async (body) => {
   let result = await apiInstance
     .post(`branch-services/${body?.buId}`, body?.obj)
