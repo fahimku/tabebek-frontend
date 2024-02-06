@@ -50,6 +50,7 @@ const AddUpdateTreatmentServices = ({
     const body = {
       sub_speciality_id: newValue?.id,
       appointment_date: getDateFormate(getToday()),
+      section: 'Treatment',
     };
     dispatch(GetClassDocs(body))
       .unwrap()
