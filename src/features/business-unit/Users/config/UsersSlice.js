@@ -1,6 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { getDiscountAmount, getDiscountPercent } from 'src/constants/helper';
+import { fNumber } from 'src/utils/formatNumber';
 
 export const initSingleClinicRoster = {
   business_unit_id: null,
@@ -244,9 +245,14 @@ const UsersSlice = createSlice({
         var newDiscountAmt = getDiscountAmount(payload?.disc, 1, payload.newValue);
         serviceArr[payload.index].discount_amount = newDiscountAmt;
         serviceArr[payload.index].net_amount =
-          payload.newValue * serviceArr[payload.index].quantity - (newDiscountAmt || 0);
+          payload.newValue * serviceArr[payload.index].quantity - newDiscountAmt || 0;
 
-        console.log('helo israil-->', state.selectedRolePackages[pkgIndex]);
+        let pakNetAmt = 0;
+        serviceArr.forEach(({ net_amount }) => {
+          pakNetAmt += Number(net_amount);
+        });
+
+        state.selectedRolePackages[pkgIndex].price = pakNetAmt;
         state.selectedRolePackages[pkgIndex].services = serviceArr;
       } else if (payload?.check === 'qty') {
         var arr = [...state.selectedRolePackages];

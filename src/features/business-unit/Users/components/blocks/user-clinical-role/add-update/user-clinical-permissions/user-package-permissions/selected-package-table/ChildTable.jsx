@@ -17,7 +17,10 @@ const ChildTable = ({ selectedItem }) => {
 
   const handlePrice = useCallback((e, index, row) => {
     const { value } = e.target;
-    var val = parseFloat(value);
+    let val = parseFloat(value);
+    if (!val) {
+      val = 0;
+    }
     dispatch(
       handleSelectedRolePackages({
         check: 'price',
