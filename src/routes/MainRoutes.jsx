@@ -194,6 +194,7 @@ import PaymentModes from 'src/features/accounts/pages/mode-of-payment';
 import AddUpdatePaymentMode from 'src/features/accounts/pages/mode-of-payment/AddUpdatePaymentMode';
 import AddUpdateServiceOrderPayment from 'src/features/billing-new/payments/service-order-payment';
 import AddUpdateSimplePayment from 'src/features/billing-new/payments/simple-payment';
+import AptReferrals from 'src/features/schedules/pages/appointments/components/utils/appt-referrals';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -431,6 +432,8 @@ const MainRoutes = () => {
         {/* @Appointments */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           <Route path="appointment" element={<Appointments />} />
+          <Route path="appointment-referrals" element={<AptReferrals />} />
+
           <Route path="appointment" element={<AppointmentsOutlet />}>
             <Route path="create" element={<AddUpdatePatient />} />
             <Route path="update/:id" element={<AddUpdatePatient />} />
