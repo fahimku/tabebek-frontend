@@ -116,9 +116,9 @@ const InvoiceTableAction = () => {
         ) : (
           <Box padding="1rem"></Box>
         )}
-        <IconButton onClick={(event) => handleMenu(event)}>
+        {/* <IconButton onClick={(event) => handleMenu(event)}>
           <MoreVertIcon />
-        </IconButton>
+        </IconButton> */}
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
             {/* {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (

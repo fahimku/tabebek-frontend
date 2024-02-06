@@ -92,7 +92,7 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
             <MuiTextField
               type="number"
               disabled={viewOnly}
-              inputValue={Number(getFixedAmount(row?.allocate_amount)).toString()}
+              inputValue={row?.allocate_amount}
               changehandler={(newValue) => handleAllocateAmt(newValue, row, index)}
             />
           </Box>

@@ -124,18 +124,18 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
         },
       });
     } else if (invoices_section?.edit) {
-      var move =
-        row?.invoice_type === 'Cash' && row?.appointment_id
-          ? `/invoice/cash-invoice/${row?.id}`
-          : row?.invoice_type === 'Insurance'
-          ? `/performa/update-simple-invoice/${row?.id}`
-          : row?.invoice_type === 'Credit'
-          ? `/performa/update-simple-invoice/${row?.id}`
-          : row?.invoice_type === 'Cash Insurance'
-          ? `/invoice/update-insurance-invoice/${row?.id}`
-          : row?.invoice_type === 'Cash Credit'
-          ? `/invoice/update-credit-invoice/${row?.id}`
-          : ``;
+      // var move =
+      //   row?.invoice_type === 'Cash' && row?.appointment_id
+      //     ? `/invoice/cash-invoice/${row?.id}`
+      //     : row?.invoice_type === 'Insurance'
+      //     ? `/performa/update-simple-invoice/${row?.id}`
+      //     : row?.invoice_type === 'Credit'
+      //     ? `/performa/update-simple-invoice/${row?.id}`
+      //     : row?.invoice_type === 'Cash Insurance'
+      //     ? `/invoice/update-insurance-invoice/${row?.id}`
+      //     : row?.invoice_type === 'Cash Credit'
+      //     ? `/invoice/update-credit-invoice/${row?.id}`
+      //     : ``;
       navigate(`/invoice/cash-invoice/${row?.id}`);
     }
     // if (!row?.appointment_id) {

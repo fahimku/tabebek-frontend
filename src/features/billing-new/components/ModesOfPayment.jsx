@@ -120,7 +120,7 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
               type="number"
               disabled={viewOnly}
               inputValue={row?.amount}
-              changehandler={(newValue) => handleUpdate('amount', Number(getFixedAmount(newValue)).toString(), index)}
+              changehandler={(newValue) => handleUpdate('amount', newValue, index)}
               control={control}
               rules={{
                 required: false,

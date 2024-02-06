@@ -252,16 +252,16 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       })
     );
 
-    // dispatch(
-    //   handleAppointmentData({
-    //     check: 'startTime',
-    //     value: staffTimeSlotList[0],
-    //   })
-    // );
+    dispatch(
+      handleAppointmentData({
+        check: 'startTime',
+        value: '',
+      })
+    );
     dispatch(
       handleAppointmentData({
         check: 'duration',
-        value: staffdurationList[0],
+        value: '',
       })
     );
 
@@ -381,7 +381,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           quantity: i?.quantity,
           type: i?.type || '',
           approval: 'No',
-          allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+          allow_bulk: i?.quantity <= 1 ? false : i?.inventory_setting_information?.allow_bulk || false,
         };
         if (i?.type === 'Service') {
           servicePkgObj.service_type = i?.service_type;

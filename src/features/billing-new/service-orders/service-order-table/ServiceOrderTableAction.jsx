@@ -111,7 +111,7 @@ const ServiceOrderTableAction = () => {
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
-          {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
+          {/* {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
           {isDelete && (
             <ServiceOrderDeleteReasonModal

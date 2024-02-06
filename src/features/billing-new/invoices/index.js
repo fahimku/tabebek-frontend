@@ -302,7 +302,7 @@ const Invoices = () => {
           <HeadTitle>
             {t('Invoices')}
             <PermissionsGate access={billing_performa_invoice?.add}>
-              <IconButton
+              {/* <IconButton
                 sx={{
                   marginLeft: '5px',
                   ':hover': {
@@ -319,7 +319,7 @@ const Invoices = () => {
                 }
               >
                 <AddIcon />
-              </IconButton>
+              </IconButton> */}
             </PermissionsGate>
           </HeadTitle>
           <Wrapper>

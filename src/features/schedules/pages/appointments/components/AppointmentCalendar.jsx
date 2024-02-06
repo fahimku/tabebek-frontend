@@ -73,15 +73,16 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            const findOne = data?.data?.find((i) => i?.id === docItem?.staff_id?.id);
             dispatch(
               handleAppointmentData({
                 check: 'doctor',
-                value: docItem?.staff_id,
+                value: findOne,
               })
             );
             dispatch(
               handleAptTimeList({
-                doctor: docItem?.staff_id,
+                doctor: findOne,
               })
             );
 
@@ -203,21 +204,23 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                         <>
                           {docItem?.findOne?.reason || docItem?.findTwo?.reason ? (
                             <Tooltip
-                              title={docItem?.findOne?.reason || docItem?.findTwo?.reason}
-                              arrow
-                              TransitionComponent={Fade}
-                              TransitionProps={{ timeout: 600 }}
-                              followCursor
+                              title=""
+                              // arrow
+                              // TransitionComponent={Fade}
+                              // TransitionProps={{ timeout: 600 }}
+                              // followCursor
                             >
                               <CApptCell
                                 key={`${docItem?.staff_id?.id}_${item?.time}`}
                                 id={`${docItem?.staff_id?.id}_${item?.time}`}
                                 isBorder={isBorder}
+                                isLine={docItem?.findOne?.reason || docItem?.findTwo?.reason}
                                 statusCheck={docItem?.statusCheck}
                                 onClick={() =>
                                   handleCreateAppt(`${docItem?.staff_id?.id}_${item?.time}`, docItem, item)
                                 }
                               >
+                                {(isBorder && (docItem?.findOne?.reason || docItem?.findTwo?.reason)) || ''}
                                 {docItem?.aptArr?.map((aptItem, aptIndex) =>
                                   renderPatientCard(item, docItem, aptItem, aptIndex)
                                 )}
@@ -231,6 +234,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                               key={`${docItem?.staff_id?.id}_${item?.time}`}
                               id={`${docItem?.staff_id?.id}_${item?.time}`}
                               isBorder={isBorder}
+                              isLine={docItem?.findOne?.reason || docItem?.findTwo?.reason}
                               statusCheck={docItem?.statusCheck}
                               onClick={() => handleCreateAppt(`${docItem?.staff_id?.id}_${item?.time}`, docItem, item)}
                             >
@@ -264,6 +268,55 @@ const currentTimeStyle = {
   position: 'absolute',
   zIndex: 100,
 };
+
+{
+  /* <>
+{docItem?.findOne?.reason || docItem?.findTwo?.reason ? (
+  <Tooltip
+    title={docItem?.findOne?.reason || docItem?.findTwo?.reason}
+    arrow
+    TransitionComponent={Fade}
+    TransitionProps={{ timeout: 600 }}
+    followCursor
+  >
+    <CApptCell
+      key={`${docItem?.staff_id?.id}_${item?.time}`}
+      id={`${docItem?.staff_id?.id}_${item?.time}`}
+      isBorder={isBorder}
+      isLine={docItem?.findOne?.reason || docItem?.findTwo?.reason}
+      statusCheck={docItem?.statusCheck}
+      onClick={() =>
+        handleCreateAppt(`${docItem?.staff_id?.id}_${item?.time}`, docItem, item)
+      }
+    >
+      {(isBorder && (docItem?.findOne?.reason || docItem?.findTwo?.reason)) || ''}
+      {docItem?.aptArr?.map((aptItem, aptIndex) =>
+        renderPatientCard(item, docItem, aptItem, aptIndex)
+      )}
+      {docItem?.classArr?.map((aptItem, aptIndex) =>
+        renderClassCard(item, docItem, aptItem, aptIndex)
+      )}
+    </CApptCell>
+  </Tooltip>
+) : (
+  <CApptCell
+    key={`${docItem?.staff_id?.id}_${item?.time}`}
+    id={`${docItem?.staff_id?.id}_${item?.time}`}
+    isBorder={isBorder}
+    isLine={docItem?.findOne?.reason || docItem?.findTwo?.reason}
+    statusCheck={docItem?.statusCheck}
+    onClick={() => handleCreateAppt(`${docItem?.staff_id?.id}_${item?.time}`, docItem, item)}
+  >
+    {docItem?.aptArr?.map((aptItem, aptIndex) =>
+      renderPatientCard(item, docItem, aptItem, aptIndex)
+    )}
+    {docItem?.classArr?.map((aptItem, aptIndex) =>
+      renderClassCard(item, docItem, aptItem, aptIndex)
+    )}
+  </CApptCell>
+)}
+</> */
+}
 
 // slotObj?.holiday_information !== null ? (
 //   <HolidayCard cardText={slotObj?.holiday_information?.description} />

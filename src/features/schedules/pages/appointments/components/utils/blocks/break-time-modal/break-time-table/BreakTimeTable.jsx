@@ -115,6 +115,12 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
 const BreakTimeTable = ({ tableData, fetchList, setIsEdit }) => {
   const tableColums = [
     {
+      name: 'Date',
+      sortable: false,
+      cell: (row) => row?.break_date || '-',
+      selector: (row) => row?.break_date || '-',
+    },
+    {
       name: 'Practitioner',
       sortable: false,
       cell: (row) => row?.user_information?.name || '-',
