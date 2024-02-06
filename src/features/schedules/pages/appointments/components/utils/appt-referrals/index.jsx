@@ -15,18 +15,27 @@ import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
+import { getDateFormate } from 'src/constants/helper';
 
 const AptReferrals = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { servicesList, servicetypeList, serviceClassificationList } = useSelector((state) => state.ServiceSlice);
+  const { subspecialitiesWithIdList, businessUnitStaffList, aptFilters, aptSpecialitiesList } = useSelector(
+    (state) => state.AppointmentSlice
+  );
+
   const { control, watch, handleSubmit, setValue, reset } = useForm({
     defaultValues: {
-      search: '',
-      classification_id: '',
-      sub_classification_id: '',
-      service_type: '',
-      created_by_id: '',
+      patient_id: '',
+      to_staff_id: '',
+      bill_type: '',
+      speciality_id: '',
+      sub_speciality_id: '',
+      status: '',
+      start_date: '',
+      end_date: '',
+      from_staff_id: '',
     },
   });
 
@@ -37,7 +46,7 @@ const AptReferrals = () => {
   const [data, setData] = useState([]);
   const [subClassificationList, setSubClassificationList] = useState([]);
 
-  const body = {
+  let body = {
     patient_id: '',
     to_staff_id: '',
     bill_type: '',
@@ -51,35 +60,11 @@ const AptReferrals = () => {
     start_point: 0,
   };
 
-  const fetchList = () => {
-    setLoading(true);
-    dispatch(AppointmentReferral(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setTotalRows(data?.total_rows);
-          setLoading(false);
-          setData(data?.data);
-        }
-      });
-  };
-
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
   }, []);
-
-  const handleFilters = (data) => {
-    setLoading(true);
-    body.search = data?.search || '';
-    // body.classification_id = data?.classification_id?.id || '';
-    // body.sub_classification_id = data?.sub_classification_id?.id || '';
-    // body.service_type = data?.service_type?.title || '';
-    // body.created_by_id = data?.created_by_id || '';
-
-    fetchList();
-  };
 
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
@@ -106,126 +91,117 @@ const AptReferrals = () => {
   //   setRowsPerPage(newPerPage);
   // };
 
+  const handleSpeciality = (newValue) => {
+    setValue('speciality_id', newValue || '');
+    body.speciality_id = newValue?.id || '';
+  };
+  const handleSubSpeciality = (newValue) => {
+    setValue('sub_speciality_id', newValue || '');
+    body.sub_speciality_id = newValue?.id || '';
+  };
   const handlePatientName = (newValue) => {
     setValue('patient_id', newValue || '');
-    body.patient_id = newValue || '';
+    body.patient_id = newValue?.id || '';
   };
-  // const handleBusinessUnitId = (newValue) => {
-  //   setValue('business_unit_id', newValue || '');
-  //   body.business_unit_id = newValue || '';
-  // };
+  const handleToStaffId = (newValue) => {
+    setValue('to_staff_id', newValue || '');
+    body.to_staff_id = newValue?.id || '';
+  };
+  const handleFromStaffId = (newValue) => {
+    setValue('from_staff_id', newValue || '');
+    body.from_staff_id = newValue?.id || '';
+  };
+  const handleEndDate = (newValue) => {
+    setValue('end_date', newValue || '');
+    body.end_date = getDateFormate(newValue) || '';
+  };
+  const handleStartDate = (newValue) => {
+    setValue('start_date', newValue || '');
+    body.start_date = getDateFormate(newValue) || '';
+  };
+
   // const handleStaffId = (newValue) => {
   //   setValue('staff_id', newValue || '');
   //   body.staff_id = newValue || '';
   // };
 
-  // const filters = (
-  //   <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit((data) => handleFilters(data))}>
-  //     <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-  //       <MuiTextField
-  //         name="search"
-  //         label={t('Search')}
-  //         required={false}
-  //         control={control}
-  //         rules={{
-  //           required: false,
-  //         }}
-  //       />
-  //     </Grid>
-  //     <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-  //       <MuiAutoComplete
-  //         name="classification_id"
-  //         label={t('Classification')}
-  //         list={serviceClassificationList}
-  //         getOptionLabel={(option) => option?.name || ''}
-  //         changehandler={(data) => {
-  //           setValue('sub_classification_id', null);
-  //           setSubClassificationList(data?.sub_classification);
-  //         }}
-  //         control={control}
-  //         rules={{
-  //           required: false,
-  //         }}
-  //       />
-  //     </Grid>
-  //     <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-  //       <MuiAutoComplete
-  //         name="sub_classification_id"
-  //         label={t('Sub Classification')}
-  //         list={subClassificationList}
-  //         getOptionLabel={(option) => option?.name || ''}
-  //         control={control}
-  //         rules={{
-  //           required: false,
-  //         }}
-  //       />
-  //     </Grid>
-  //     <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-  //       <MuiAutoComplete
-  //         name="service_type"
-  //         label="Service Type"
-  //         list={servicetypeList}
-  //         getOptionLabel={(option) => option?.title || ''}
-  //         control={control}
-  //         rules={{
-  //           required: false,
-  //         }}
-  //       />
-  //     </Grid>
-  //     {/* <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-  //       <SearchCreatedBy fetchData={handleCreatedByName} modName="invoice" />
-  //     </Grid> */}
-  //     <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-  //       <MuiSubmitBtn text="Filter" marginLeft="0px" />
-  //     </Grid>
-  //   </Grid>
-  // );
+  const fetchList = () => {
+    setLoading(true);
+    dispatch(AppointmentReferral(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+          setData(data?.data);
+        }
+      });
+  };
 
   const filters = (
     <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit((data) => handleFilters(data))}>
       <Grid item xs={12} md={3}>
-        {/* <Autocomplete
+        <Autocomplete
           sx={insuranceStyle}
           size="small"
-          options={[]}
-          onChange={(_, newValue) => handleBusinessUnitId(newValue)}
-          getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Business Unites')} placeholder="Choose" />}
-        /> */}
+          options={aptSpecialitiesList || []}
+          onChange={(_, newValue) => handleSpeciality(newValue)}
+          getOptionLabel={(option) => option?.speciality_name || ''}
+          renderInput={(params) => <TextField focused {...params} label={t('Speciality')} placeholder="Choose" />}
+        />
       </Grid>
       <Grid item xs={12} md={3}>
-        {/* <Autocomplete
+        <Autocomplete
           sx={insuranceStyle}
           size="small"
-          options={doctors}
-          onChange={(_, newValue) => handleStaffId(newValue)}
+          options={subspecialitiesWithIdList || []}
+          onChange={(_, newValue) => handleSubSpeciality(newValue)}
           getOptionLabel={(option) => option?.name || ''}
-          renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="Choose" />}
-        /> */}
+          renderInput={(params) => <TextField focused {...params} label={t('Speciality')} placeholder="Choose" />}
+        />
       </Grid>
+      <Grid item xs={12} md={3}>
+        <Autocomplete
+          sx={insuranceStyle}
+          size="small"
+          options={businessUnitStaffList || []}
+          onChange={(_, newValue) => handleFromStaffId(newValue)}
+          getOptionLabel={(option) => option?.name || ''}
+          renderInput={(params) => <TextField focused {...params} label={t('From Doctor')} placeholder="Choose" />}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <Autocomplete
+          sx={insuranceStyle}
+          size="small"
+          options={businessUnitStaffList || []}
+          onChange={(_, newValue) => handleToStaffId(newValue)}
+          getOptionLabel={(option) => option?.name || ''}
+          renderInput={(params) => <TextField focused {...params} label={t('To Doctor')} placeholder="Choose" />}
+        />
+      </Grid>
+
       <Grid item xs={12} md={3}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
 
       <Grid item xs={12} md={3}>
-        {/* <MuiTextField
-          name="search"
-          label={t('Order Number')}
-          placeholder="Search Order Number..."
-          // changehandler={(newValue) => handleSearch(newValue)}
-          changehandler={(newValue) => setValue('order_number', newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        /> */}
+        <Autocomplete
+          sx={insuranceStyle}
+          size="small"
+          options={['Active', 'Archived']}
+          onChange={(_, newValue) => handleBusinessUnitId(newValue)}
+          getOptionLabel={(option) => option || ''}
+          renderInput={(params) => <TextField focused {...params} label={t('Status')} placeholder="Choose" />}
+        />
       </Grid>
       <Grid item xs={6} md={3}>
         <MuiDatePicker
           name="start_date"
           label={t('Start date')}
-          maxDate={watch('end_date')}
+          maxDate={watch('start_date')}
           inputFormat="dd-MM-yyyy"
+          handleChange={(newValue) => handleStartDate(newValue)}
           control={control}
           rules={{
             required: false,
@@ -236,9 +212,10 @@ const AptReferrals = () => {
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
-          minDate={watch('start_date')}
+          minDate={watch('end_date')}
           inputFormat="dd-MM-yyyy"
           control={control}
+          handleChange={(newValue) => handleEndDate(newValue)}
           rules={{
             required: false,
           }}
@@ -246,9 +223,6 @@ const AptReferrals = () => {
       </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0" />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiSubmitBtn text="Filter" marginLeft="0px" />
       </Grid>
     </Grid>
   );

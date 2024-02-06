@@ -346,7 +346,7 @@ const AppointmentFilters = ({ getLoading }) => {
           </LocalizationProvider>
           <MuiSubmitBtn text="Today" width="4rem" height="2rem" onClick={() => handleToday()}>
             Today
-          </MuiSubmitBtn>
+          </MuiSubmitBtn> 
         </DateGrid>
         {/* <Grid item xs={12} md={1}></Grid> */}
         <Grid item xs={12} md={3}>
