@@ -245,7 +245,7 @@ const SelectedServicesTable = ({ tableData }) => {
               <Box
                 sx={{
                   width: '75%',
-                  '.MuiOutlinedInput-notchedOutline': {
+                  '.MuiOutlinedInput- ': {
                     borderRight: 'none !important',
                     borderRadius: '4px 0 0 4px !important',
                   },

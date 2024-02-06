@@ -27,7 +27,7 @@ import {
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
+const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
@@ -51,29 +51,6 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
     }
   }, [isConfirm]);
 
-  const handleEdit = () => {
-    // dispatch(getSingleAppointmentTemplateNote(aptId));
-    dispatch(viewAppointmentTemplateNote(singleNote?.id))
-      .unwrap()
-      .then(({ data }) => {
-        console.log('viewAppointmentTemplateNote', data);
-        if (data.success) {
-          setSelectedTemplate(null);
-          setLoading(true);
-          dispatch(
-            handleTreatmentNote({
-              type: 'edit',
-              singleObj: data.data,
-              id: data.data?.template_note_id,
-            })
-          );
-          setTimeout(() => {
-            setLoading(false);
-          }, 1000);
-        }
-      });
-  };
-
   const handleOpen = () => {
     dispatch(viewAppointmentTemplateNote(singleNote?.id))
       .unwrap()
@@ -96,7 +73,7 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading }) => {
         <TreatmentNoteInvoicePDF invoice={invoiceData} />
       </InvoiceToolbar>
       {singleNote?.clinic_note_status !== 'Finalize' && (
-        <IconButton onClick={() => handleEdit()} mb={0}>
+        <IconButton onClick={() => handleEdit(singleNote)} mb={0}>
           <BorderColorIcon />
         </IconButton>
       )}

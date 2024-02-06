@@ -11,6 +11,7 @@ import {
   TemplateNoteSearch,
   UpdateAppointmentTemplateNote,
   storeAppointmentTemplateNote,
+  viewAppointmentTemplateNote,
 } from 'src/features/clinical/config/ClinicalApi';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -29,6 +30,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import AddUpdateTreatmentServices from './treatment-notes-services/AddUpdateTreatmentServices';
 import { toast } from 'react-toastify';
+import { GetClassSpeciality } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -54,8 +56,10 @@ const ClinicalTreatmentForm = ({
     singleTreatmentNoteObj,
     templateNoteSearchList,
     singleNoteId,
+    singleNote,
     treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
   const {
     handleSubmit,
     control: formControl,
@@ -262,11 +266,13 @@ const ClinicalTreatmentForm = ({
   //   }
   // }, []);
   useEffect(() => {
+    // dispatch(
     if (singleNoteId) {
-      setValue('staff_id', singleTreatmentNoteObj?.referral_appointment?.staff_information),
-        setValue('speciality_id', singleTreatmentNoteObj?.referral_appointment?.speciality_information),
-        setValue('sub_speciality_id', singleTreatmentNoteObj?.referral_appointment?.sub_speciality_information),
-        setValue('note', singleTreatmentNoteObj?.referral_appointment?.note);
+      // console.log('singleTreatmentNoteObj', singleTreatmentNoteObj?.referral_appointment?.speciality_information);
+      setValue('staff_id', singleTreatmentNoteObj?.referral_appointment?.staff_information);
+      setValue('speciality_id', singleTreatmentNoteObj?.referral_appointment?.speciality_information);
+      setValue('sub_speciality_id', singleTreatmentNoteObj?.referral_appointment?.sub_speciality_information);
+      setValue('note', singleTreatmentNoteObj?.referral_appointment?.note);
       dispatch(
         handleTreatmentSelectedServicesAndPackages({
           check: 'list',
@@ -280,6 +286,42 @@ const ClinicalTreatmentForm = ({
   }, [singleNoteId]);
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+
+  const handleEdit = (data) => {
+    // dispatch(getSingleAppointmentTemplateNote(aptId));
+    dispatch(viewAppointmentTemplateNote(data?.id))
+      .unwrap()
+      .then(({ data }) => {
+        console.log('viewAppointmentTemplateNote', data);
+        if (data.success) {
+          setSelectedTemplate(null);
+          setLoading(true);
+          dispatch(
+            handleTreatmentNote({
+              type: 'edit',
+              singleObj: data.data,
+              id: data.data?.template_note_id,
+            })
+          );
+          setTimeout(() => {
+            setLoading(false);
+          }, 1000);
+        }
+      });
+      
+    // dispatch(
+    //   GetClassSpeciality({
+    //     user_id: userData?.id,
+    //     business_unit_id: bData && bData?.id,
+    //   })
+    //     .unwrap()
+    //     .then(({ data }) => {
+    //       if (data?.success) {
+    //         setSpList(data?.data); 
+    //       }
+    //     })
+    // );
+  };
 
   return (
     <>
@@ -401,6 +443,7 @@ const ClinicalTreatmentForm = ({
                 key={`${item?.id}_${index}`}
                 setSelectedTemplate={setSelectedTemplate}
                 setLoading={setLoading}
+                handleEdit={handleEdit}
               />
             );
           })}

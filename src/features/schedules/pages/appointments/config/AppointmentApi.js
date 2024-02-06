@@ -472,3 +472,16 @@ export const GetBulkAptsServices = createAsyncThunk('appointment/GetBulkAptsServ
 
   return result;
 });
+
+// referrals
+export const AppointmentReferral = createAsyncThunk('appointment/AppointmentReferral', async (body) => {
+  let result = await AsyncInstance.post(`appointment-referral`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

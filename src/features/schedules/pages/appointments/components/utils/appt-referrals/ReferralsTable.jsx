@@ -1,0 +1,291 @@
+import React, { useCallback, useState, useMemo, useEffect } from 'react';
+import {
+  LinearIndeterminate,
+  customStyles,
+} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { useDispatch } from 'react-redux';
+import DataTable from 'react-data-table-component';
+import { Box, IconButton, Typography, Checkbox, Button } from '@mui/material';
+import i18next from 'i18next';
+import { useSelector } from 'react-redux';
+import { t } from 'i18next';
+import { Link, useNavigate } from 'react-router-dom';
+import Autocomplete from '@mui/material/Autocomplete';
+import TextField from '@mui/material/TextField';
+import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import MuiDialog from 'src/components/form/MuiDialog';
+import SettingsIcon from '@mui/icons-material/Settings';
+// import { DeleteMultipleService, assignMultipleInventoryService } from '../config/ServicesApi';
+// import ActiveTableAction from './TableAction';
+import MuiModal from 'src/components/ui/MuiModal';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { fNumber } from 'src/utils/formatNumber';
+import moment from 'moment';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+
+const ReferralsTable = ({
+  tableData,
+  filters,
+  totalRows,
+  loading,
+  handlePerRowsChange,
+  handlePageChange,
+  fetchList,
+}) => {
+  const navigate = useNavigate();
+  const [clmn, setClmn] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [isConfirmBU, setIsConfirmBU] = useState(false);
+  const [openBU, setOpenBU] = useState(false);
+  const [isConfirmMD, setIsConfirmMD] = useState(false);
+  const [openMD, setOpenMD] = useState(false);
+  const [toggleCleared, setToggleCleared] = useState(false);
+
+  const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
+  const dispatch = useDispatch();
+
+  // useEffect(() => {
+  //   if (isConfirmMD) {
+  //     dispatch(
+  //       DeleteMultipleService({
+  //         service_ids: selectedRows && selectedRows.length > 0 && selectedRows.map(({ id }) => id),
+  //         type: 'delete',
+  //       })
+  //     )
+  //       .unwrap()
+  //       .then(({ data: { success } }) => {
+  //         if (success) {
+  //           setOpenMD(false);
+  //           setToggleCleared(!toggleCleared);
+  //           setSelectedRows([]);
+  //           fetchList();
+  //         }
+  //       });
+  //   }
+  // }, [isConfirmMD]);
+
+  // useEffect(() => {
+  //   if (isConfirmBU) {
+  //     dispatch(
+  //       assignMultipleInventoryService({
+  //         services: selectedRows.map(
+  //           ({ id, classification_id, price, discount, discount_amount, net_amount, tax_id }) => {
+  //             return {
+  //               id,
+  //               classification_id,
+  //               price,
+  //               discount,
+  //               discount_amount,
+  //               net_amount,
+  //               tax_id,
+  //             };
+  //           }
+  //         ),
+  //         business_unit_id: [selectedOption.id],
+  //       })
+  //     )
+  //       .unwrap()
+  //       .then(({ data: { success } }) => {
+  //         if (success) {
+  //           setOpenBU(false);
+  //           setToggleCleared(!toggleCleared);
+  //         }
+  //       });
+  //   }
+  // }, [isConfirmBU]);
+
+  const handleRowSelected = useCallback((state) => {
+    setSelectedRows(state.selectedRows);
+  }, []);
+
+  if (!localStorage.getItem('ServicesActiveTableColumns')) {
+    localStorage.setItem(
+      'ServicesActiveTableColumns',
+      JSON.stringify({
+        price: false,
+        nphiesCode: false,
+        serviceCode: false,
+        classification: false,
+        serviceType: false,
+        serviceDescription: false,
+        subClassificationInformation: false,
+        discount: false,
+        discountAmount: false,
+      })
+    );
+  }
+
+  const isShowColumn = (val) => {
+    const obj = JSON.parse(localStorage.getItem('ServicesActiveTableColumns'));
+    return obj[val];
+  };
+
+  const tableColums = [
+    {
+      name: 'Date ',
+      sortable: false,
+      selector: (row) => moment(row.referral_date).format('DD-MM-YYYY') || '-',
+    },
+    {
+      name: 'Patient ',
+      sortable: false,
+      minWidth: '200px',
+      selector: (row) =>
+        `${row?.patient_information?.patient_mrn} - ${row?.patient_information?.first_name} ${row?.patient_information?.middle_name} ${row?.patient_information?.family_name}` ||
+        '-',
+    },
+    {
+      name: 'Speciality ',
+      sortable: false,
+      minWidth: '200px',
+      selector: (row) => row?.speciality_information?.name || '-',
+    },
+    {
+      name: 'Sub Speciality',
+      sortable: false,
+      minWidth: '200px',
+      selector: (row) => row?.sub_speciality_information?.name || '-',
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      minWidth: '180px',
+      selector: (row) => row?.to_staff_information?.name || '-',
+    },
+    {
+      name: 'Referred By',
+      minWidth: '180px',
+      sortable: false,
+      selector: (row) => row?.from_staff_information?.name || '-',
+    },
+    {
+      name: 'Referred  By Business Unit',
+      minWidth: '220px',
+      sortable: false,
+      selector: (row) => row?.from_business_unit_information?.name || '-',
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+    },
+    {
+      name: 'Note',
+      sortable: false,
+      minWidth: '180px',
+      selector: (row) => row?.note || '-',
+    },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      // cell: (row, index) => <ActiveTableAction index={index} selectedItem={row} />,
+      cell: (row, index) => <></>,
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const handleDeleteAll = () => {
+    setOpenMD(true);
+  };
+
+  const contextActions = useMemo(
+    () => (
+      <Box sx={{ width: '20rem', display: 'flex', justifyContent: 'space-between' }}>
+        <Autocomplete
+          size="small"
+          value={selectedOption}
+          sx={{ width: '13rem' }}
+          onChange={(event, newValue) => {
+            setSelectedOption(newValue);
+            if (newValue) {
+              setOpenBU(true);
+            }
+          }}
+          options={logedinBusinessunitList}
+          getOptionLabel={(option) => option.name}
+          renderInput={(params) => (
+            <TextField {...params} label="Select Business Unit" InputLabelProps={{ shrink: true }} />
+          )}
+        />
+        <Button variant="outlined" onClick={handleDeleteAll}>
+          Delete All
+        </Button>
+      </Box>
+    ),
+    [selectedRows, selectedOption]
+  );
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
+  return (
+    <>
+      {filters}
+      <DataTable
+        title={' '}
+        columns={visibleColumns}
+        data={tableData}
+        pagination
+        paginationServer
+        paginationTotalRows={totalRows}
+        paginationComponent={CustomTablePagination}
+        progressPending={loading}
+        progressComponent={<LinearIndeterminate />}
+        onChangeRowsPerPage={handlePerRowsChange}
+        onChangePage={handlePageChange}
+        direction="auto"
+        responsive
+        subHeaderAlign="right"
+        subHeaderWrap
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+        onSelectedRowsChange={handleRowSelected}
+        // selectableRows
+        contextActions={contextActions}
+        clearSelectedRows={toggleCleared}
+        // selectableRowsNoSelectAll={true}
+        // selectableRowSelected={selectedRows}
+        customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['Date', 'Patient']}
+        handleCheckboxChange={handleCheckboxChange}
+      />
+      {openBU && (
+        <MuiModal text2={'Assign'} size="xs" open={openBU} close={() => setOpenBU(false)} isdelete={setIsConfirmBU}>
+          <Typography align="center">{t('Are you sure to assign selected services to this business unit?')}</Typography>
+        </MuiModal>
+      )}
+      {openMD && (
+        <MuiModal size="xs" open={openMD} close={() => setOpenMD(false)} isdelete={setIsConfirmMD}>
+          <Typography align="center">{t('Are you sure you want to delete selected services ?')}</Typography>
+        </MuiModal>
+      )}
+    </>
+  );
+};
+
+export default ReferralsTable;

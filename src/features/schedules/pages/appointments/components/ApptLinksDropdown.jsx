@@ -45,6 +45,7 @@ const ApptLinksDropdown = ({ setIsTempPatient, setTempAptData }) => {
         >
           Break Time
         </MenuItem>
+        <MenuItem onClick={() => navigate('/appointment-referrals')}>Referrals</MenuItem>
       </DropDown>
       {importShow && (
         <ImportModal open={importShow} close={() => setImportShow(false)} name="appointments" type="appointment" />

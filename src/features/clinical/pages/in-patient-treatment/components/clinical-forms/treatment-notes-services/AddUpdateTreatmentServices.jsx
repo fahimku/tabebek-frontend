@@ -12,7 +12,7 @@ import { getDateFormate, getToday } from 'src/constants/helper';
 import BillingServicesPackagesModal from 'src/features/schedules/pages/appointments/components/utils/blocks/billing-services-packages-modal/BillingServicesPackagesModal';
 import ServicesAndPackagesModal from './ServicesAndPackagesModal';
 import ServicesAndPackagesTable from './ServicesAndPackagesTable';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useRouteError } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { removeTreatmentSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 
@@ -79,7 +79,9 @@ const AddUpdateTreatmentServices = ({
         }
       });
   };
-
+  useEffect(() => {
+    handleSpOpen();
+  }, []);
   const handleAssignServices = () => {
     setShow(true);
   };
@@ -87,7 +89,7 @@ const AddUpdateTreatmentServices = ({
   const handleAdded = (value) => {
     console.log(value);
   };
-
+  console.log('watch->', watch('speciality_id'));
   return (
     <>
       <Accordion sx={sectionAccStyle} expanded={isExpand}>
@@ -114,6 +116,7 @@ const AddUpdateTreatmentServices = ({
                     label={t('Speciality')}
                     isRequired={true}
                     list={spList || []}
+                    inputValue={watch('speciality_id')}
                     isOptionEqualToValue={(option, value) => option.id === value.id}
                     getOptionLabel={(option) => option?.speciality_name || ''}
                     changehandler={(newValue) => handleSpChange(newValue)}
@@ -131,8 +134,8 @@ const AddUpdateTreatmentServices = ({
                     label={t('Sub Speciality')}
                     list={subSpList || []}
                     disabled={!watch('speciality_id')}
-                    isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                    getOptionLabel={(option) => option?.name || ''}
+                    // isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option?.name || option?.speciality_name || ''}
                     changehandler={(newValue) => handleSubSpChange(newValue)}
                     control={control}
                     rules={{
