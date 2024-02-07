@@ -218,3 +218,16 @@ export const ReOpenResumeServiceOrder = createAsyncThunk('serviceorder/ReOpenRes
 
   return result;
 });
+
+export const GetRefrralServiceOrder = createAsyncThunk('serviceorder/GetRefrralServiceOrder', async (id) => {
+  let result = await apiInstance
+    .get(`view-appointment-referral/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

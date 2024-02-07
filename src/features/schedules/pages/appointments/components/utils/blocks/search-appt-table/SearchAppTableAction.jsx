@@ -14,6 +14,7 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import AllInboxIcon from '@mui/icons-material/AllInbox';
 import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
@@ -154,6 +155,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         <Box
           sx={{
             display: 'flex',
+            marginTop: '7px',
             padding: '6px',
             '.MuiSvgIcon-root': {
               fontSize: '1.2rem',
@@ -174,6 +176,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
             </Tooltip>
           )}
         </Box>
+        {selectedItem?.delivery_icon_status && (
+          <Tooltip title={selectedItem?.delivery_icon_status ? 'Delivery Note' : ''}>
+            <IconButton>
+              <AllInboxIcon />
+            </IconButton>
+          </Tooltip>
+        )}
         {(selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.invoice_create_status) && (
           <IconButton onClick={(event) => handleMenu(event)}>
             <MoreVertIcon />

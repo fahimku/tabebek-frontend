@@ -3,7 +3,7 @@ import DataTable from 'react-data-table-component';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
 import StatusChip from './StatusChip';
 import CustomTablePagination from './CustomTablePagination';
-import { Box, LinearProgress, Tooltip } from '@mui/material';
+import { Box, IconButton, LinearProgress, Tooltip } from '@mui/material';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
 import InvoiceTableAction from './InvoiceTableAction';
 import { useSelector } from 'react-redux';
@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../cash-invoice/config/CashInvoiceSlice';
 import { useDispatch } from 'react-redux';
 import { fNumber } from 'src/utils/formatNumber';
+import PaymentsIcon from '@mui/icons-material/Payments';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -264,7 +265,18 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       name: 'Status',
       sortable: false,
       omit: false,
-      cell: (row) => <StatusChip row={row} />,
+      cell: (row) => (
+        <Box display="flex">
+          <StatusChip row={row} />
+          {row?.credit_note_information?.length > 0 && (
+            <Tooltip placement="left" title="Credit Note">
+              <IconButton>
+                <PaymentsIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+      ),
       selector: (row) => row?.invoice_status,
     },
     // {

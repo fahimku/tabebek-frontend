@@ -53,55 +53,6 @@ export const handleStatus = (status) => {
   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
 };
 
-const ApptIdWithIcon = ({ row }) => {
-  return (
-    <Box
-      sx={{
-        display: 'flex',
-        justifyContent: 'center',
-        alignItems: 'center',
-      }}
-    >
-      {row?.appt_class_information?.appointment_id || ''}
-      {row?.type === 'Class' ? (
-        row?.patient_information?.gender === 'Male' ? (
-          <GroupsIcon
-            sx={{
-              marginLeft: '1rem',
-              fontSize: '1.3rem',
-              color: '#49d364 !important',
-            }}
-          />
-        ) : (
-          <Groups2Icon
-            sx={{
-              marginLeft: '1rem',
-              fontSize: '1.3rem',
-              color: '#f33cc7 !important',
-            }}
-          />
-        )
-      ) : row?.patient_information?.gender === 'Male' ? (
-        <PersonIcon
-          sx={{
-            marginLeft: '1rem',
-            fontSize: '1.3rem',
-            color: '#49d364 !important',
-          }}
-        />
-      ) : (
-        <Person2Icon
-          sx={{
-            marginLeft: '1rem',
-            fontSize: '1.3rem',
-            color: '#f33cc7 !important',
-          }}
-        />
-      )}
-    </Box>
-  );
-};
-
 const ServiceOrderTable = ({
   tableData,
   filters,
@@ -169,7 +120,8 @@ const ServiceOrderTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
-      cell: (row) => <ApptIdWithIcon row={row} />,
+      cell: (row) => row?.appt_class_information?.appointment_id || '-',
+      // cell: (row) => <ApptIdWithIcon row={row} />,
 
       // (
       //   <Box
@@ -329,3 +281,51 @@ onClick={() => {
 {row?.appt_class_information?.appointment_id}
 </Box> */
 }
+// const ApptIdWithIcon = ({ row }) => {
+//   return (
+//     <Box
+//       sx={{
+//         display: 'flex',
+//         justifyContent: 'center',
+//         alignItems: 'center',
+//       }}
+//     >
+//       {row?.appt_class_information?.appointment_id || ''}
+//       {row?.type === 'Class' ? (
+//         row?.patient_information?.gender === 'Male' ? (
+//           <GroupsIcon
+//             sx={{
+//               marginLeft: '1rem',
+//               fontSize: '1.3rem',
+//               color: '#49d364 !important',
+//             }}
+//           />
+//         ) : (
+//           <Groups2Icon
+//             sx={{
+//               marginLeft: '1rem',
+//               fontSize: '1.3rem',
+//               color: '#f33cc7 !important',
+//             }}
+//           />
+//         )
+//       ) : row?.patient_information?.gender === 'Male' ? (
+//         <PersonIcon
+//           sx={{
+//             marginLeft: '1rem',
+//             fontSize: '1.3rem',
+//             color: '#49d364 !important',
+//           }}
+//         />
+//       ) : (
+//         <Person2Icon
+//           sx={{
+//             marginLeft: '1rem',
+//             fontSize: '1.3rem',
+//             color: '#f33cc7 !important',
+//           }}
+//         />
+//       )}
+//     </Box>
+//   );
+// };
