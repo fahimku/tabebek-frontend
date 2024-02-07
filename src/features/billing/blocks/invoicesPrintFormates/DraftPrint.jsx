@@ -386,14 +386,19 @@ export default function DraftPrint({ invoice }) {
                 </View>
               )}
 
-              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>VAT(%)</Text>
-                <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
-              </View>
-              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>VAT(Amt)</Text>
-                <Text style={styles.titleArabic1}> ض ق م</Text>
-              </View>
+              {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+                <>
+                  <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                    <Text style={styles.subtitle2}>VAT(%)</Text>
+                    <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+                  </View>
+                  <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                    <Text style={styles.subtitle2}>VAT(Amt)</Text>
+                    <Text style={styles.titleArabic1}> ض ق م</Text>
+                  </View>
+                </>
+              )}
+
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Net(Amt)</Text>
                 <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
@@ -427,12 +432,16 @@ export default function DraftPrint({ invoice }) {
                     <Text style={styles.titleArabic1}>{fNumber(item?.deductible_co_insurance_amount)}</Text>
                   </View>
                 )}
-                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{fNumber(item?.tax)}</Text>
-                </View>
-                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
-                </View>
+                {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+                  <>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{fNumber(item?.tax)}</Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
+                    </View>
+                  </>
+                )}
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
                 </View>
@@ -501,7 +510,7 @@ export default function DraftPrint({ invoice }) {
             <View style={[styles.tableRow1, styles.noBorder]}>
               {invType !== 'Cash' ? (
                 <>
-                  {/* <View style={styles.tableCell_5}>
+                  <View style={styles.tableCell_5}>
                     <Text style={[styles.lowerTitle]}>Citizen Vat Exemption /</Text>
                     <Text style={styles.titleArabic1}> الإعفاء ض ق م للمواطن</Text>
                   </View>
@@ -509,7 +518,7 @@ export default function DraftPrint({ invoice }) {
                     <Text style={styles.titleArabic1}>
                       {currencyFormate(parseInt(invoice?.cash_invoice_information?.citizen_vat_exemption)) || '0'}
                     </Text>
-                  </View> */}
+                  </View>
                 </>
               ) : (
                 dummyBox
@@ -544,14 +553,18 @@ export default function DraftPrint({ invoice }) {
                 dummyBox
               )}
 
-              <View style={styles.tableCell_5}>
-                <Text style={[styles.lowerTitle]}>
-                  VAT / <Text style={styles.titleArabic1}>ض ق م</Text>
-                </Text>
-              </View>
-              <View style={[styles.tableCell_2, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>{currencyFormate(invoice?.tax || '0')}</Text>
-              </View>
+              {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+                <>
+                  <View style={styles.tableCell_5}>
+                    <Text style={[styles.lowerTitle]}>
+                      VAT / <Text style={styles.titleArabic1}>ض ق م</Text>
+                    </Text>
+                  </View>
+                  <View style={[styles.tableCell_2, styles.alignRight, styles.lowerTitle]}>
+                    <Text style={styles.titleArabic1}>{currencyFormate(invoice?.tax || '0')}</Text>
+                  </View>
+                </>
+              )}
             </View>
 
             <View style={[styles.tableRow1, styles.noBorder]}>
@@ -588,7 +601,7 @@ export default function DraftPrint({ invoice }) {
             <View style={[styles.tableRow1, styles.noBorder]}>
               {invType === 'Credit' ? (
                 <>
-                  {/* <View style={styles.tableCell_5}>
+                  <View style={styles.tableCell_5}>
                     <Text style={[styles.lowerTitle]}>Credit Vat Exemption /</Text>
                     <Text style={styles.titleArabic1}> إعفاء ض ق م الائتمان </Text>
                   </View>
@@ -596,7 +609,7 @@ export default function DraftPrint({ invoice }) {
                     <Text style={styles.titleArabic1}>
                       {currencyFormate(invoice?.credit_invoice_information?.vat_exemption_credit_receivable) || '0'}
                     </Text>
-                  </View> */}
+                  </View>
                 </>
               ) : invType !== 'Cash' ? (
                 <>

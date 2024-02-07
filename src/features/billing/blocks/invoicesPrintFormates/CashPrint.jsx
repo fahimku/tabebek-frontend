@@ -288,14 +288,18 @@ export default function CashPrint({ invoice }) {
                 <Text style={styles.subtitle2}>Dis.(Amt)</Text>
                 <Text style={styles.titleArabic1}> الخصم</Text>
               </View>
-              <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>VAT(%)</Text>
-                <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
-              </View>
-              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>VAT(Amt)</Text>
-                <Text style={styles.titleArabic1}> ض ق م</Text>
-              </View>
+              {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+                <>
+                  <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                    <Text style={styles.subtitle2}>VAT(%)</Text>
+                    <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+                  </View>
+                  <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                    <Text style={styles.subtitle2}>VAT(Amt)</Text>
+                    <Text style={styles.titleArabic1}> ض ق م</Text>
+                  </View>
+                </>
+              )}
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Net(Amt)</Text>
                 <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
@@ -324,12 +328,16 @@ export default function CashPrint({ invoice }) {
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
                 </View>
-                <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
-                </View>
-                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
-                </View>
+                {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+                  <>
+                    <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+                    </View>
+                  </>
+                )}
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
                 </View>
@@ -355,12 +363,16 @@ export default function CashPrint({ invoice }) {
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
                 </View>
-                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
-                </View>
-                <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                  <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
-                </View>
+                {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+                  <>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+                    </View>
+                  </>
+                )}
                 <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
                 </View>
@@ -413,33 +425,37 @@ export default function CashPrint({ invoice }) {
               </View>
             </View>
 
-            <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  VAT / <Text style={styles.titleArabic1}>ض ق م</Text>
-                </Text>
+            {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+              <View style={[styles.tableRow1, styles.noBorder]}>
+                <View style={styles.tableCell_3} />
+                <View style={styles.tableCell_2}>
+                  <Text style={[styles.lowerTitle]}>
+                    VAT / <Text style={styles.titleArabic1}>ض ق م</Text>
+                  </Text>
+                </View>
+                <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                  <Text style={styles.titleArabic1}>
+                    {currencyFormate(invoice?.cash_invoice_information?.vat_on_co_insurance || 0)}
+                  </Text>
+                </View>
               </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>
-                  {currencyFormate(invoice?.cash_invoice_information?.vat_on_co_insurance || 0)}
-                </Text>
-              </View>
-            </View>
+            )}
 
-            {/* <View style={[styles.tableRow1, styles.noBorder]}>
-              <View style={styles.tableCell_3} />
-              <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  VAT Exemption / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
-                </Text>
+            {invoice?.cash_invoice_information?.citizen_vat_exemption <= 0 && (
+              <View style={[styles.tableRow1, styles.noBorder]}>
+                <View style={styles.tableCell_3} />
+                <View style={styles.tableCell_2}>
+                  <Text style={[styles.lowerTitle]}>
+                    VAT Exemption / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
+                  </Text>
+                </View>
+                <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                  <Text style={styles.titleArabic1}>
+                    {currencyFormate(invoice?.cash_invoice_information?.citizen_vat_exemption || 0)}
+                  </Text>
+                </View>
               </View>
-              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>
-                  {currencyFormate(invoice?.cash_invoice_information?.citizen_vat_exemption || 0)}
-                </Text>
-              </View>
-            </View> */}
+            )}
 
             <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />

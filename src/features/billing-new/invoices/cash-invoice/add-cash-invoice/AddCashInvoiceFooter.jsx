@@ -6,9 +6,11 @@ import { useDispatch } from 'react-redux';
 import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
+import { useLocation } from 'react-router-dom';
 
 const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOnly, handleAdded }) => {
   const dispatch = useDispatch();
+  const { state } = useLocation();
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
 
@@ -16,6 +18,9 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
     if (ciAdvancePaymentsList?.length > 0) {
       const newAdvance = ciAdvancePaymentsList.reduce((a, item) => a + parseFloat(item?.allocate_amount), 0);
       setValue('advance_amount', fNumber(newAdvance));
+    }
+    if (state?.section_type === 'Calendar') {
+      setValue('receipt_amount', totalObj?.net_amount);
     }
   }, [ciAdvancePaymentsList]);
 

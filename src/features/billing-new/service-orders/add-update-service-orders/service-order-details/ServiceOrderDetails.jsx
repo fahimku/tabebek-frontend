@@ -5,6 +5,7 @@ import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sha
 import {
   CreateServiceOrder,
   GetApprovedServiceOrderView,
+  GetRefrralServiceOrder,
   GetServiceOrderDoctors,
   GetServiceOrderSpeciality,
   GetSingleServiceOrder,
@@ -89,6 +90,7 @@ const ServiceOrderDetails = () => {
       if (c_id) {
         if (!viewOnly) {
           const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
+          console.log(newArr, footerObj);
           setServicePkgMainArr(newArr);
           setTotalObj(footerObj);
           dispatch(
@@ -231,6 +233,78 @@ const ServiceOrderDetails = () => {
       });
   };
 
+  const handleRefrralApi = (rId) => {
+    dispatch(GetRefrralServiceOrder(rId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          var spId = newObj?.speciality_information?.id;
+          var subSpId = newObj?.sub_speciality_information?.id;
+          var docId = newObj?.to_staff_information?.id;
+          const mergedArr = [...newObj?.services, ...newObj?.packages];
+          dispatch(
+            handleBillPackageService({
+              check: 'list',
+              newList: mergedArr,
+            })
+          );
+          dispatch(
+            handleAppointmentData({
+              check: 'fill',
+              newObj: {
+                specialty_id: spId,
+                sub_specialty_id: subSpId,
+                staff_id: newObj?.to_staff_information || '',
+                patient_id: newObj?.patient_information || '',
+              },
+            })
+          );
+
+          setSingleObjData(newObj);
+          setValue('date', newObj?.referral_date);
+          setValue('customer_purchase_order', '');
+          setValue('delivery_date', newObj?.referral_date);
+          setValue('warehouses_id', '');
+          setValue('patient_id', newObj?.patient_information);
+          setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
+          setValue('bill_type', newObj?.bill_type);
+
+          dispatch(
+            GetServiceOrderSpeciality({
+              user_id: userData?.id,
+              business_unit_id: userData?.default_login_business_unit_id,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                const findSp = data?.data?.find((i) => i?.id === spId);
+                const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === subSpId);
+                dispatch(handleSOSubSpList(findSp?.sub_specialities));
+
+                setValue('sp', findSp);
+                setValue('sub_sp', findSubSp);
+
+                const body = {
+                  sub_speciality_id: findSubSp?.id,
+                  appointment_date: newObj?.referral_date,
+                };
+
+                dispatch(GetServiceOrderDoctors(body))
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data?.success) {
+                      const findDoc = data?.data?.find((i) => i?.id === docId);
+                      setValue('staff_id', findDoc);
+                    }
+                  });
+              }
+            });
+        }
+      });
+  };
+
   useEffect(() => {
     if (state?.fromStatus) {
       handleStateApi(state?.id);
@@ -241,7 +315,8 @@ const ServiceOrderDetails = () => {
       handleStateApi(state?.id);
     } else if (id) {
       handleDraftSingleApi(id);
-    } else {
+    } else if (state?.refrral_so_id) {
+      handleRefrralApi(state?.refrral_so_id);
     }
     setValue('order_type', 'Sales');
     setValue('customer_id', {

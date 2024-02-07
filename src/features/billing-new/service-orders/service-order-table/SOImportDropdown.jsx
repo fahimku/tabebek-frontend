@@ -68,7 +68,7 @@ const SOImportDropdown = ({ fetchList }) => {
           doctor_name,
           package_code,
           package_name,
-          paid_status,
+          status,
           package_price_with_tax,
           tax,
           price_without_tax,
@@ -87,6 +87,23 @@ const SOImportDropdown = ({ fetchList }) => {
           mode_of_payment,
           cheque_reference_no,
         ]) => {
+          var paidAmt = parseFloat(paid_amount || 0);
+          var pendingAmt = parseFloat(outstanding_amount || 0);
+          var paidStatus =
+            paidAmt === 0
+              ? 'UnPaid'
+              : paidAmt > 0 && paidAmt !== pendingAmt
+              ? 'Partially Paid'
+              : paidAmt === pendingAmt
+              ? 'Paid'
+              : '';
+
+          var soStatus =
+            status === 'Completed' || status === 'Partial and Completed' || status === 'Unpaid and Completed'
+              ? 'Completed'
+              : status === 'Paid' || status === 'Partial' || status === 'Submitted'
+              ? 'To Deliver and Bill'
+              : '';
           return {
             from_date: from_date || '',
             department: department || '',
@@ -94,7 +111,8 @@ const SOImportDropdown = ({ fetchList }) => {
             doctor_name: doctor_name || '',
             package_code: package_code || '',
             package_name: package_name || '',
-            paid_status: paid_status || '',
+            paid_status: paidStatus || '',
+            service_order_status: soStatus || '',
             package_price_with_tax: package_price_with_tax || 0,
             tax: tax || 0,
             price_without_tax: price_without_tax || 0,
@@ -115,139 +133,139 @@ const SOImportDropdown = ({ fetchList }) => {
           };
         }
       );
-    console.log(finalObj);
+    // console.log(finalObj);
 
     dispatch(
       OpeningBalanceApi({
         balance: finalObj,
       })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          if (data?.success_data?.length > 0) {
-            setSuccessData(() => {
-              return {
-                disabled: false,
-                data: data?.success_data?.map(
-                  ({
-                    from_date,
-                    department,
-                    patient_id,
-                    doctor_name,
-                    package_code,
-                    package_name,
-                    paid_status,
-                    package_price_with_tax,
-                    tax,
-                    price_without_tax,
-                    paid_amount,
-                    outstanding_amount,
-                    session,
-                    session_amount,
-                    discount_amount,
-                    availed_sessions,
-                    availed_amount,
-                    balance_sessions,
-                    description,
-                    item_code,
-                    item_name,
-                    duration,
-                    mode_of_payment,
-                    cheque_reference_no,
-                  }) => [
-                    from_date,
-                    department,
-                    patient_id,
-                    doctor_name,
-                    package_code,
-                    package_name,
-                    paid_status,
-                    package_price_with_tax,
-                    tax,
-                    price_without_tax,
-                    paid_amount,
-                    outstanding_amount,
-                    session,
-                    session_amount,
-                    discount_amount,
-                    availed_sessions,
-                    availed_amount,
-                    balance_sessions,
-                    description,
-                    item_code,
-                    item_name,
-                    duration,
-                    mode_of_payment,
-                    cheque_reference_no,
-                  ]
-                ),
-              };
-            });
-            fetchList();
-          }
-          if (data?.error_data?.length > 0) {
-            setFailedData(() => {
-              return {
-                disabled: false,
-                data: data?.error_data?.map(
-                  ({
-                    from_date,
-                    department,
-                    patient_id,
-                    doctor_name,
-                    package_code,
-                    package_name,
-                    paid_status,
-                    package_price_with_tax,
-                    tax,
-                    price_without_tax,
-                    paid_amount,
-                    outstanding_amount,
-                    session,
-                    session_amount,
-                    discount_amount,
-                    availed_sessions,
-                    availed_amount,
-                    balance_sessions,
-                    description,
-                    item_code,
-                    item_name,
-                    duration,
-                    mode_of_payment,
-                    cheque_reference_no,
-                  }) => [
-                    from_date,
-                    department,
-                    patient_id,
-                    doctor_name,
-                    package_code,
-                    package_name,
-                    paid_status,
-                    package_price_with_tax,
-                    tax,
-                    price_without_tax,
-                    paid_amount,
-                    outstanding_amount,
-                    session,
-                    session_amount,
-                    discount_amount,
-                    availed_sessions,
-                    availed_amount,
-                    balance_sessions,
-                    description,
-                    item_code,
-                    item_name,
-                    duration,
-                    mode_of_payment,
-                    cheque_reference_no,
-                  ]
-                ),
-              };
-            });
-          }
-        }
-      });
+    );
+    // .unwrap()
+    // .then(({ data }) => {
+    //   if (data.success) {
+    //     if (data?.success_data?.length > 0) {
+    //       setSuccessData(() => {
+    //         return {
+    //           disabled: false,
+    //           data: data?.success_data?.map(
+    //             ({
+    //               from_date,
+    //               department,
+    //               patient_id,
+    //               doctor_name,
+    //               package_code,
+    //               package_name,
+    //               paid_status,
+    //               package_price_with_tax,
+    //               tax,
+    //               price_without_tax,
+    //               paid_amount,
+    //               outstanding_amount,
+    //               session,
+    //               session_amount,
+    //               discount_amount,
+    //               availed_sessions,
+    //               availed_amount,
+    //               balance_sessions,
+    //               description,
+    //               item_code,
+    //               item_name,
+    //               duration,
+    //               mode_of_payment,
+    //               cheque_reference_no,
+    //             }) => [
+    //               from_date,
+    //               department,
+    //               patient_id,
+    //               doctor_name,
+    //               package_code,
+    //               package_name,
+    //               paid_status,
+    //               package_price_with_tax,
+    //               tax,
+    //               price_without_tax,
+    //               paid_amount,
+    //               outstanding_amount,
+    //               session,
+    //               session_amount,
+    //               discount_amount,
+    //               availed_sessions,
+    //               availed_amount,
+    //               balance_sessions,
+    //               description,
+    //               item_code,
+    //               item_name,
+    //               duration,
+    //               mode_of_payment,
+    //               cheque_reference_no,
+    //             ]
+    //           ),
+    //         };
+    //       });
+    //       fetchList();
+    //     }
+    //     if (data?.error_data?.length > 0) {
+    //       setFailedData(() => {
+    //         return {
+    //           disabled: false,
+    //           data: data?.error_data?.map(
+    //             ({
+    //               from_date,
+    //               department,
+    //               patient_id,
+    //               doctor_name,
+    //               package_code,
+    //               package_name,
+    //               paid_status,
+    //               package_price_with_tax,
+    //               tax,
+    //               price_without_tax,
+    //               paid_amount,
+    //               outstanding_amount,
+    //               session,
+    //               session_amount,
+    //               discount_amount,
+    //               availed_sessions,
+    //               availed_amount,
+    //               balance_sessions,
+    //               description,
+    //               item_code,
+    //               item_name,
+    //               duration,
+    //               mode_of_payment,
+    //               cheque_reference_no,
+    //             }) => [
+    //               from_date,
+    //               department,
+    //               patient_id,
+    //               doctor_name,
+    //               package_code,
+    //               package_name,
+    //               paid_status,
+    //               package_price_with_tax,
+    //               tax,
+    //               price_without_tax,
+    //               paid_amount,
+    //               outstanding_amount,
+    //               session,
+    //               session_amount,
+    //               discount_amount,
+    //               availed_sessions,
+    //               availed_amount,
+    //               balance_sessions,
+    //               description,
+    //               item_code,
+    //               item_name,
+    //               duration,
+    //               mode_of_payment,
+    //               cheque_reference_no,
+    //             ]
+    //           ),
+    //         };
+    //       });
+    //     }
+    //   }
+    // });
   };
 
   return (

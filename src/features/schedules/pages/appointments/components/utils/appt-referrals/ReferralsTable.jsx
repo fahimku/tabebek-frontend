@@ -22,6 +22,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import RefrralTableAction from './TableAction';
 
 const ReferralsTable = ({
   tableData,
@@ -170,8 +171,7 @@ const ReferralsTable = ({
           </IconButton>
         </>
       ),
-      // cell: (row, index) => <ActiveTableAction index={index} selectedItem={row} />,
-      cell: (row, index) => <></>,
+      cell: (row, index) => <RefrralTableAction index={index} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },
