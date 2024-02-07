@@ -17,6 +17,7 @@ import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -142,6 +143,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
+        <InvoiceToolbar
+          handleOpen={() => {
+            // dispatch(GetClinicalPresentComplaintPrintView(apptId));
+          }}
+        >
+          
+        </InvoiceToolbar>
         <Box
           sx={{
             display: 'flex',

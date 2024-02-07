@@ -6,6 +6,7 @@ import { useLocation } from 'react-router-dom';
 import MuiTable from 'src/components/ui/MuiTable';
 import NoData from 'src/components/ui/NoData';
 import { SingleAptClinicVitalSigns } from 'src/features/clinical/config/ClinicalApi';
+import moment from 'moment';
 
 const VitalSignView = ({ apptId }) => {
   const dispatch = useDispatch();
@@ -24,7 +25,7 @@ const VitalSignView = ({ apptId }) => {
           {vitalSignsList?.map((item) => (
             <TableRow key={item?.id}>
               <TableCell>{item?.avpu}</TableCell>
-              <TableCell>{item?.created_at}</TableCell>
+              <TableCell>{item?.created_at ? moment(item?.created_at).format('DD-MM-YYYY hh:mm A') : '-'}</TableCell>
               <TableCell>{item?.blood_group}</TableCell>
               <TableCell>{item?.blood_sugar}</TableCell>
               <TableCell>{item?.bmi}</TableCell>

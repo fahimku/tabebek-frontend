@@ -16,6 +16,8 @@ import GoBack from 'src/components/ui/GoBack';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import { getDateFormate } from 'src/constants/helper';
+import { useFormik } from 'formik';
+import moment from 'moment';
 
 const AptReferrals = () => {
   const dispatch = useDispatch();
@@ -46,19 +48,24 @@ const AptReferrals = () => {
   const [data, setData] = useState([]);
   const [subClassificationList, setSubClassificationList] = useState([]);
 
-  let body = {
-    patient_id: '',
-    to_staff_id: '',
-    bill_type: '',
-    speciality_id: '',
-    sub_speciality_id: '',
-    status: '',
-    start_date: '',
-    end_date: '',
-    from_staff_id: '',
-    limit: 10,
-    start_point: 0,
-  };
+  const formik = useFormik({
+    initialValues: {
+      patient_id: '',
+      to_staff_id: '',
+      bill_type: '',
+      speciality_id: '',
+      sub_speciality_id: '',
+      status: '',
+      start_date: '',
+      end_date: '',
+      from_staff_id: '',
+      limit: 10,
+      start_point: 0,
+    },
+    onSubmit: (values) => {
+      fetchList();
+    },
+  });
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -67,17 +74,20 @@ const AptReferrals = () => {
   }, []);
 
   const handlePageChange = useCallback((page) => {
-    body.start_point = page - 1;
+    formik.setFieldValue('start_point', page - 1);
     fetchList();
   }, []);
 
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
+  const handlePerRowsChange = (newPerPage, page) => {
     page = 0;
-    body.start_point = 0;
-    body.limit = newPerPage;
-    fetchList();
+    // body.start_point = 0;
+    // body.limit = newPerPage;
+    console.log('helo', page, newPerPage);
+    formik.setFieldValue('limit', newPerPage);
+    formik.setFieldValue('start_point', 0);
     setRowsPerPage(newPerPage);
-  }, []);
+    fetchList(newPerPage);
+  };
 
   // const handlePageChange = (page) => {
   //   body.start_point = page - 1;
@@ -92,32 +102,32 @@ const AptReferrals = () => {
   // };
 
   const handleSpeciality = (newValue) => {
-    setValue('speciality_id', newValue || '');
-    body.speciality_id = newValue?.id || '';
+    formik.setFieldValue('speciality_id', newValue || '');
+    // body.speciality_id = newValue?.id || '';
   };
   const handleSubSpeciality = (newValue) => {
-    setValue('sub_speciality_id', newValue || '');
-    body.sub_speciality_id = newValue?.id || '';
+    formik.setFieldValue('sub_speciality_id', newValue || '');
+    // body.sub_speciality_id = newValue?.id || '';
   };
   const handlePatientName = (newValue) => {
-    setValue('patient_id', newValue || '');
-    body.patient_id = newValue?.id || '';
+    formik.setFieldValue('patient_id', newValue || '');
+    // body.patient_id = newValue?.id || '';
   };
   const handleToStaffId = (newValue) => {
-    setValue('to_staff_id', newValue || '');
-    body.to_staff_id = newValue?.id || '';
+    formik.setFieldValue('to_staff_id', newValue || '');
+    // body.to_staff_id = newValue?.id || '';
   };
   const handleFromStaffId = (newValue) => {
-    setValue('from_staff_id', newValue || '');
-    body.from_staff_id = newValue?.id || '';
+    formik.setFieldValue('from_staff_id', newValue || '');
+    // body.from_staff_id = newValue?.id || '';
   };
   const handleEndDate = (newValue) => {
-    setValue('end_date', newValue || '');
-    body.end_date = getDateFormate(newValue) || '';
+    formik.setFieldValue('end_date', newValue || '');
+    // body.end_date = getDateFormate(newValue) || '';
   };
   const handleStartDate = (newValue) => {
-    setValue('start_date', newValue || '');
-    body.start_date = getDateFormate(newValue) || '';
+    formik.setFieldValue('start_date', newValue || '');
+    // body.start_date = getDateFormate(newValue) || '';
   };
 
   // const handleStaffId = (newValue) => {
@@ -125,9 +135,36 @@ const AptReferrals = () => {
   //   body.staff_id = newValue || '';
   // };
 
-  const fetchList = () => {
+  const fetchList = (limitRecords) => {
+    const {
+      patient_id,
+      to_staff_id,
+      bill_type,
+      speciality_id,
+      sub_speciality_id,
+      status,
+      start_date,
+      end_date,
+      from_staff_id,
+      limit,
+      start_point,
+    } = formik.values;
     setLoading(true);
-    dispatch(AppointmentReferral(body))
+    dispatch(
+      AppointmentReferral({
+        patient_id: patient_id?.id || '',
+        to_staff_id: to_staff_id?.id || '',
+        from_staff_id: from_staff_id?.id || '',
+        speciality_id: speciality_id?.id || '',
+        sub_speciality_id: sub_speciality_id?.id || '',
+        start_date: start_date ? moment(start_date).format('DD-MM-YYYY') : '',
+        end_date: end_date ? moment(end_date).format('DD-MM-YYYY') : '',
+        bill_type,
+        status,
+        limit: limitRecords || limit,
+        start_point,
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -137,9 +174,8 @@ const AptReferrals = () => {
         }
       });
   };
-
   const filters = (
-    <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit((data) => handleFilters(data))}>
+    <Grid container spacing={2} component="form" noValidate onSubmit={formik.handleSubmit}>
       <Grid item xs={12} md={3}>
         <Autocomplete
           sx={insuranceStyle}
@@ -248,15 +284,7 @@ const AptReferrals = () => {
           </IconButton>
           <IconButton
             onClick={() => {
-              if (
-                watch('search') !== '' ||
-                watch('sub_classification_id') !== '' ||
-                watch('service_type') !== '' ||
-                watch('classification_id') !== ''
-              ) {
-                reset();
-                handleFilters();
-              }
+              formik.resetForm();
             }}
           >
             <FilterAltOffIcon />

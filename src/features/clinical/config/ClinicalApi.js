@@ -631,3 +631,52 @@ export const ReferralList = createAsyncThunk('clinical/ReferralList', async (id)
 
   return result;
 });
+export const ReferralListPrintView = createAsyncThunk('clinical/ReferralListPrintView', async (id) => {
+  let result = await AsyncInstance.get(`referral-list/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const DeleteReferral = createAsyncThunk('clinical/DeleteReferral', async (id) => {
+  let result = await AsyncInstance.get(`delete-referral/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const ViewAppointmentReferral = createAsyncThunk('clinical/ViewAppointmentReferral', async (id) => {
+  let result = await AsyncInstance.get(`view-appointment-referral/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateAppointmentReferral = createAsyncThunk(
+  'clinical/UpdateAppointmentReferral',
+  async ({ id, ...body }) => {
+    let result = await apiInstance
+      .post(`update-appointment-referral/${id}`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
