@@ -36,7 +36,7 @@ const ReferralsTable = ({
   const [clmn, setClmn] = useState(0);
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
-  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState(['Referred By Business Unit', 'Note', 'Sub Speciality']);
   const [selectedOption, setSelectedOption] = useState(null);
   const [isConfirmBU, setIsConfirmBU] = useState(false);
   const [openBU, setOpenBU] = useState(false);
@@ -101,36 +101,16 @@ const ReferralsTable = ({
     setSelectedRows(state.selectedRows);
   }, []);
 
-  if (!localStorage.getItem('ServicesActiveTableColumns')) {
-    localStorage.setItem(
-      'ServicesActiveTableColumns',
-      JSON.stringify({
-        price: false,
-        nphiesCode: false,
-        serviceCode: false,
-        classification: false,
-        serviceType: false,
-        serviceDescription: false,
-        subClassificationInformation: false,
-        discount: false,
-        discountAmount: false,
-      })
-    );
-  }
 
-  const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('ServicesActiveTableColumns'));
-    return obj[val];
-  };
 
   const tableColums = [
     {
-      name: 'Date ',
+      name: 'Date',
       sortable: false,
       selector: (row) => moment(row.referral_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Patient ',
+      name: 'Patient',
       sortable: false,
       minWidth: '200px',
       selector: (row) =>
@@ -162,7 +142,7 @@ const ReferralsTable = ({
       selector: (row) => row?.from_staff_information?.name || '-',
     },
     {
-      name: 'Referred  By Business Unit',
+      name: 'Referred By Business Unit',
       minWidth: '220px',
       sortable: false,
       selector: (row) => row?.from_business_unit_information?.name || '-',
@@ -234,6 +214,8 @@ const ReferralsTable = ({
       prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
     );
   };
+
+
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
@@ -271,7 +253,7 @@ const ReferralsTable = ({
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Date', 'Patient']}
+        // preDisabled={[]}
         handleCheckboxChange={handleCheckboxChange}
       />
       {openBU && (

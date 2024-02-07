@@ -27,14 +27,18 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import {
   handleReferralObject,
   removeTreatmentSelectedServicesAndPackages,
+  resetReferral,
 } from 'src/features/clinical/config/ClinicalSlice';
 import { Controller, useForm } from 'react-hook-form';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import { toast } from 'react-toastify';
-import { SendAppointmentReferral } from 'src/features/clinical/config/ClinicalApi';
+import { SendAppointmentReferral, UpdateAppointmentReferral } from 'src/features/clinical/config/ClinicalApi';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import i18n from 'src/i18n/i18n';
 
-const ReferralForm = () => {
+const ReferralForm = ({ setShowForm, ReferralList }) => {
   const dispatch = useDispatch();
 
   const {
@@ -114,6 +118,7 @@ const ReferralForm = () => {
   const handleReferralObjectRdx = (args) => {
     dispatch(handleReferralObject(args));
   };
+
   const handleSubmitForm = () => {
     if (
       !referralObject.business_unit_id ||
@@ -151,7 +156,17 @@ const ReferralForm = () => {
       services: services,
       packages: packages,
     };
-    dispatch(SendAppointmentReferral(obj));
+    dispatch(
+      referralObject.id ? UpdateAppointmentReferral({ id: referralObject?.id, ...obj }) : SendAppointmentReferral(obj)
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          dispatch(ReferralList(aptId));
+
+          dispatch(resetReferral());
+        }
+      });
   };
 
   return (
@@ -160,9 +175,25 @@ const ReferralForm = () => {
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>
-              <GoBack to="/services/list" />
+              {/* <GoBack to="/services/list" /> */}
+              {i18n.dir() === 'ltr' ? (
+                <ArrowBackIcon
+                  onClick={() => {
+                    setShowForm(false);
+                    dispatch(resetReferral());
+                  }}
+                  sx={{ width: '18px', mr: 1 }}
+                />
+              ) : (
+                <ArrowForwardIcon
+                  onClick={() => {
+                    setShowForm(false);
+                    dispatch(resetReferral());
+                  }}
+                />
+              )}
               {/* {id ? t('Update Service') : t('Add Service')} */}
-              {t('Add Referral')}
+              {t(referralObject?.id ? 'Update Referral' : 'Add Referral')}
             </HeadTitle>
           </TitleWrapper>
         </Grid>
@@ -250,14 +281,14 @@ const ReferralForm = () => {
           <TextField
             multiline
             fullWidth
-            // disabled={!referralObject.staff_id}
             label={t('Note')}
             rows={3.4}
+            value={referralObject.note}
             InputLabelProps={{
               shrink: true,
             }}
             onChange={(e) => {
-              handleReferralObjectRdx({ type: 'Note', value: e.target.value });
+              handleReferralObjectRdx({ type: 'note', value: e.target.value });
             }}
             size="small"
           />

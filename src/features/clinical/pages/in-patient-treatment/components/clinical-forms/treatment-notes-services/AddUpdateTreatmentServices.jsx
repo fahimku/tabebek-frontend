@@ -90,7 +90,6 @@ const AddUpdateTreatmentServices = ({
   const handleAdded = (value) => {
     console.log(value);
   };
-  console.log('watch->', watch('speciality_id'));
   return (
     <>
       <Accordion sx={sectionAccStyle} expanded={isExpand}>

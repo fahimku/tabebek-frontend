@@ -37,6 +37,7 @@ export default function TreatmentForms({ setValue, watch, control, reset }) {
             marginBottom: '1rem',
           }}
         >
+          
           {treatmentNotesList?.map((item, index) => {
             return <TreatmentCard singleNote={item} setValue={setValue} key={`${item?.id}_${index}`} />;
           })}

@@ -7,8 +7,11 @@ import { useLocation } from 'react-router-dom';
 import { handleChangeDocument, handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
 import {
   DeleteClinicDocument,
+  DeleteReferral,
   GetClinicDocument,
+  ReferralList,
   UploadClinicDocument,
+  ViewAppointmentReferral,
 } from 'src/features/clinical/config/ClinicalApi';
 import { Controller, useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
@@ -25,6 +28,7 @@ import ReferralForm from './ReferralForm';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { set_fs } from 'xlsx';
+import moment from 'moment';
 
 const Referral = ({ setIsDraft }) => {
   const dispatch = useDispatch();
@@ -43,45 +47,53 @@ const Referral = ({ setIsDraft }) => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-    // dispatch(handleClinicalReset());
-    // if (title) {
-    //   return;
-    // }
-    // setLoading(true);
-    dispatch(GetClinicDocument(aptId))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setLoading(false);
-        }
-      });
   }, []);
   console.log(watch('document'), 'isril');
 
-  const handleChange = (newValue, type) => {
-    setIsDraft(true);
-    dispatch(
-      handleChangeDocument({
-        value: newValue,
-        type,
-      })
-    );
-  };
-
-  const columns = [
+  const tableColums = [
     {
-      name: 'Title',
+      name: 'Patient',
       sortable: false,
-      selector: (row) => row?.title || '',
+      minWidth: '200px',
+      selector: (row) =>
+        `${row?.patient_information?.patient_mrn} - ${row?.patient_information?.first_name} ${row?.patient_information?.middle_name} ${row?.patient_information?.family_name}` ||
+        '-',
     },
     {
-      name: 'Document',
+      name: 'Speciality ',
       sortable: false,
-      cell: (row) => <>hlo</>,
-      allowOverflow: true,
-      button: true,
+      minWidth: '200px',
+      selector: (row) => row?.speciality_information?.name || '-',
     },
-
+    {
+      name: 'Sub Speciality',
+      sortable: false,
+      minWidth: '200px',
+      selector: (row) => row?.sub_speciality_information?.name || '-',
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      minWidth: '180px',
+      selector: (row) => row?.to_staff_information?.name || '-',
+    },
+    {
+      name: 'Referred To Business Unit',
+      minWidth: '220px',
+      sortable: false,
+      selector: (row) => row?.to_business_unit_information?.name || '-',
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+    },
+    {
+      name: 'Note',
+      sortable: false,
+      minWidth: '180px',
+      selector: (row) => row?.note || '-',
+    },
     {
       name: 'Action',
       cell: (row) => <TableAction selectedItem={row} />,
@@ -92,30 +104,24 @@ const Referral = ({ setIsDraft }) => {
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
-  const TableAction = ({ selectedItem, index, fetchList }) => {
+  const TableAction = ({ selectedItem }) => {
     const [menu, setMenu] = useState(false);
     const [openDelete, setOpenDelete] = useState(false);
     const [isConfirm, setIsConfirm] = useState(false);
 
     useEffect(() => {
       if (isConfirm) {
-        dispatch(DeleteClinicDocument(selectedItem.id))
+        dispatch(DeleteReferral(selectedItem.id))
           .unwrap()
           .then((data) => {
             if (data.status === 200) {
               setIsConfirm(false);
               setOpenDelete(false);
-              dispatch(GetClinicDocument(aptId));
+              dispatch(ReferralList(aptId));
             }
           });
       }
     }, [isConfirm]);
-
-    const handleClone = () => {
-      dispatch(handlePackageClone(selectedItem?.id));
-      navigate(`/services/packages/list/create`);
-      setMenu(null);
-    };
 
     const handleDelete = () => {
       setOpenDelete(true);
@@ -123,13 +129,9 @@ const Referral = ({ setIsDraft }) => {
     };
 
     const handleEdit = () => {
-      setMenu(null);
-      setCustomerDoc(selectedItem.document);
-      setTitleDocument(selectedItem.title);
-      setRecordID(selectedItem.id);
-      // console.log('title', selectedItem.document);
-      // const arr = selectedItem.document.split('/');
-      // document.querySelector('input[type="file"]').value = ;
+      dispatch(ViewAppointmentReferral(selectedItem.id)).then(() => {
+        setShowForm(true);
+      });
     };
 
     return (
@@ -154,11 +156,15 @@ const Referral = ({ setIsDraft }) => {
     );
   };
 
+  useEffect(() => {
+    dispatch(ReferralList(aptId));
+  }, []);
+
   return (
     <Grid container spacing={2}>
       {showForm ? (
         <Grid item xs={12}>
-          <ReferralForm />
+          <ReferralForm {...{ ReferralList, aptId, setShowForm }} />
         </Grid>
       ) : (
         <>
@@ -177,7 +183,7 @@ const Referral = ({ setIsDraft }) => {
           <Grid item xs={12}>
             <DataTable
               title={''}
-              columns={columns}
+              columns={tableColums}
               data={referralObject?.referralList}
               pagination
               paginationComponent={CustomTablePagination}

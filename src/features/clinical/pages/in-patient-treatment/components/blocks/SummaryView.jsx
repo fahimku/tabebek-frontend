@@ -34,6 +34,8 @@ import InvoiceNotes from '../../invoices/InvoiceNotes.jsx';
 import InvoiceDiagnosis from '../../invoices/InvoiceDiagnosis.jsx';
 import InvoiceInvestigation from '../../invoices/InvoiceInvestigation.jsx';
 import InvoiceCCHPI from '../../invoices/InvoiceCCHPI.jsx';
+import RefreelView from '../../../medical-records/view-blocks/ReferralView.jsx';
+import ReferralView from '../../../medical-records/view-blocks/ReferralView.jsx';
 
 const SummaryView = ({ apptId }) => {
   const navigate = useNavigate();
@@ -304,6 +306,12 @@ const SummaryView = ({ apptId }) => {
       to: 'documents',
       hasAccess: clinical_treatment_forms_module?.view,
     },
+    {
+      title: 'Referral',
+      to: 'referral',
+      hasAccess: clinical_treatment_forms_module?.view,
+      print: <></>,
+    },
   ];
 
   return (
@@ -389,6 +397,11 @@ const SummaryView = ({ apptId }) => {
           {active === 'documents' && (
             <Box sx={ListDisplay}>
               <DocumentView apptId={apptId} />
+            </Box>
+          )}
+          {active === 'referral' && (
+            <Box sx={ListDisplay}>
+              <ReferralView apptId={apptId} />
             </Box>
           )}
         </Grid>

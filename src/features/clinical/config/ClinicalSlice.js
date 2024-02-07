@@ -116,12 +116,14 @@ const ClinicalSlice = createSlice({
     treatmentSelectedServicesAndPackages: [],
     recordServicesAndPackages: [],
     clinicDocuments: [],
+    referralListPrintView: [],
     referralObject: {
       referralServicesAndPackages: [],
       speciality_id: null,
       sub_speciality_id: null,
       staff_id: null,
       note: '',
+      business_unit_id: null,
       referralList: [],
     },
   },
@@ -195,6 +197,7 @@ const ClinicalSlice = createSlice({
       state.hpi_remarks_view_print = '';
       state.present_illness = [];
       state.present_illness_view_print = [];
+      state.referralListPrintView = [];
       state.physical_examinations = [
         {
           description: 'Head',
@@ -251,6 +254,19 @@ const ClinicalSlice = createSlice({
         business_unit_id: null,
         note: '',
         referralList: [],
+        business_unit_id: null,
+      };
+    },
+
+    resetReferral: (state, _) => {
+      state.referralObject = {
+        referralServicesAndPackages: [],
+        speciality_id: null,
+        sub_speciality_id: null,
+        staff_id: null,
+        note: '',
+        business_unit_id: null,
+        referralList: state.referralObject.referralList,
       };
     },
 
@@ -1024,7 +1040,39 @@ const ClinicalSlice = createSlice({
         state.referralObject.referralList = data?.data;
       }
     },
+    ['clinical/ReferralListPrintView/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.referralListPrintView = data?.data;
+      }
+    },
+    ['clinical/ViewAppointmentReferral/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.referralObject.referralServicesAndPackages = [
+          ...(data?.data?.services || []),
+          ...(data?.data?.packages || []),
+        ];
+        state.referralObject.speciality_id = {
+          id: data?.data?.speciality_information?.id,
+          speciality_name: data?.data?.speciality_information?.name,
+        };
+        state.referralObject.sub_speciality_id = data?.data?.sub_speciality_information;
+        state.referralObject.business_unit_id = data?.data?.to_business_unit_information;
+        state.referralObject.staff_id = data?.data?.to_staff_information;
+        state.referralObject.note = data?.data?.note;
+        state.referralObject.id = data?.data?.id;
+      }
+    },
     ['clinical/SendAppointmentReferral/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['clinical/DeleteReferral/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['clinical/UpdateAppointmentReferral/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -1034,6 +1082,7 @@ const ClinicalSlice = createSlice({
 
 export const {
   handleClinicalReset,
+  resetReferral,
   handleVitalSigns,
   handleAllergies,
   handleMedicalHistory,

@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Box, Button, CircularProgress, Grid, IconButton, Skeleton } from '@mui/material';
+import { Box, Button, CircularProgress, Grid, IconButton, Skeleton, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { useForm } from 'react-hook-form';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -269,8 +269,16 @@ const ClinicalTreatmentForm = ({
     // dispatch(
     if (singleNoteId) {
       // console.log('singleTreatmentNoteObj', singleTreatmentNoteObj?.referral_appointment?.speciality_information);
+      // consol.log(
+      //   'singleTreatmentNoteObj?.referral_appointment?.staff_information',
+      //   singleTreatmentNoteObj?.referral_appointment?.staff_information
+      // );
+      setValue('speciality_id', {
+        id: singleTreatmentNoteObj?.referral_appointment?.speciality_information?.id,
+        speciality_name: singleTreatmentNoteObj?.referral_appointment?.speciality_information?.name,
+      });
       setValue('staff_id', singleTreatmentNoteObj?.referral_appointment?.staff_information);
-      setValue('speciality_id', singleTreatmentNoteObj?.referral_appointment?.speciality_information);
+
       setValue('sub_speciality_id', singleTreatmentNoteObj?.referral_appointment?.sub_speciality_information);
       setValue('note', singleTreatmentNoteObj?.referral_appointment?.note);
       dispatch(
@@ -308,7 +316,7 @@ const ClinicalTreatmentForm = ({
           }, 1000);
         }
       });
-      
+
     // dispatch(
     //   GetClassSpeciality({
     //     user_id: userData?.id,
@@ -317,7 +325,7 @@ const ClinicalTreatmentForm = ({
     //     .unwrap()
     //     .then(({ data }) => {
     //       if (data?.success) {
-    //         setSpList(data?.data); 
+    //         setSpList(data?.data);
     //       }
     //     })
     // );
@@ -436,6 +444,9 @@ const ClinicalTreatmentForm = ({
             marginBottom: '1rem',
           }}
         >
+          {treatmentNotesList && treatmentNotesList.length === 0 && (
+            <Typography textAlign={'center'}>No Record Found</Typography>
+          )}
           {treatmentNotesList?.map((item, index) => {
             return (
               <TreatmentCard
