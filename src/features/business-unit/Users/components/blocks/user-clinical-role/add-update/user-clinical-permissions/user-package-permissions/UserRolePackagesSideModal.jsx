@@ -16,7 +16,7 @@ import {
 import { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import i18n from 'src/i18n/i18n';
 // import MuiPagination from 'src/components/form/MuiPagination';
 
@@ -104,6 +104,7 @@ const UserRolePackagesSideModal = () => {
       name: 'Code',
       sortable: false,
       omit: false,
+      grow: 0,
       maxWidth: '10%',
       selector: (row) => row?.code,
     },
@@ -117,6 +118,10 @@ const UserRolePackagesSideModal = () => {
       name: 'Desc.',
       sortable: false,
       omit: false,
+      grow: 3,
+      cell: (row) => (
+        <CustomTableCell value={i18n.dir() === 'rtl' ? row?.english_description : row?.english_description} />
+      ),
       selector: (row) => row?.english_description || '-',
     },
     {

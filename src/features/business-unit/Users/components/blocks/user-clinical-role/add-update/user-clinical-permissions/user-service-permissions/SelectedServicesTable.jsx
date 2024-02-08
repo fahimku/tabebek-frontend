@@ -95,6 +95,7 @@ const SelectedServicesTable = ({ tableData }) => {
       name: 'Code',
       sortable: false,
       omit: false,
+      grow: 0,
       // width: '10%',
       selector: (row) => row?.service_information?.code || row?.code || '-',
     },
@@ -103,6 +104,7 @@ const SelectedServicesTable = ({ tableData }) => {
       sortable: false,
       omit: false,
       // width: '50%',
+      grow: 3,
       cell: (row) => (
         <CustomTableCell
           value={

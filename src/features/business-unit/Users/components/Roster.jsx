@@ -487,8 +487,8 @@ const Roster = () => {
                 <TableRow key={item?.id}>
                   <TableCell>{item?.name}</TableCell>
                   <TableCell>{item?.description}</TableCell>
-                  <TableCell>{moment(item.start_date).format('dddd DD-MM-yyyy')}</TableCell>
-                  <TableCell>{moment(item.end_date).format('dddd DD-MM-yyyy')}</TableCell>
+                  <TableCell>{moment(item.start_date).format('DD-MM-yyyy')}</TableCell>
+                  <TableCell>{moment(item.end_date).format('DD-MM-yyyy')}</TableCell>
                   <TableCell>
                     <BorderColorIcon
                       sx={iconStyle}

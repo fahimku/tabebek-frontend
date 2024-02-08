@@ -15,6 +15,8 @@ import { t } from 'i18next';
 import { toast } from 'react-toastify';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { getFixedAmount } from 'src/constants/helper';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import i18n from 'src/i18n/i18n';
 
 const SelectedPackagesTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -58,15 +60,26 @@ const SelectedPackagesTable = ({ tableData }) => {
 
   const tableColums = [
     {
-      name: 'Package Code',
+      name: 'Code',
       sortable: false,
       omit: false,
+      grow: 0,
       selector: (row) => row?.code || row?.package_information?.code || '-',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
+      grow: 3,
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            i18n.dir() === 'rtl'
+              ? row?.package_information?.arabic_description || row?.arabic_description
+              : row?.package_information?.english_description || row?.english_description
+          }
+        />
+      ),
       selector: (row) => row?.english_description || row?.package_information?.english_description || '-',
     },
     // {

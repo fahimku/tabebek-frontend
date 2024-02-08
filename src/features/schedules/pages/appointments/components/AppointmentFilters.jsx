@@ -77,24 +77,32 @@ const AppointmentFilters = ({ getLoading }) => {
         sub_speciality_id: aptFilters?.sub_speciality_id,
         appointment_date: getDateFormate(new Date(newValue)),
       })
-    );
-    dispatch(
-      AptInfo({
-        date: getDateFormate(new Date(newValue)),
-        day_count: aptFilters?.day_count,
-        speciality_id: aptFilters.speciality_id || '',
-        sub_speciality_id: aptFilters?.sub_speciality_id || '',
-        staff_id: [],
-      })
-    ).then(() => {
-      dispatch(
-        handleAptData({
-          check: '1',
-        })
-      );
-
-      getLoading(false);
-    });
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(
+            AptInfo({
+              date: getDateFormate(new Date(newValue)),
+              day_count: aptFilters?.day_count,
+              speciality_id: aptFilters.speciality_id || '',
+              sub_speciality_id: aptFilters?.sub_speciality_id || '',
+              staff_id: [],
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(
+                  handleAptData({
+                    check: '1',
+                  })
+                );
+                getLoading(false);
+              }
+            });
+        }
+      });
   };
 
   const handleNxtPevDate = (type) => {
@@ -123,25 +131,32 @@ const AppointmentFilters = ({ getLoading }) => {
         sub_speciality_id: aptFilters?.sub_speciality_id,
         appointment_date: getDateFormate(newDay),
       })
-    );
-
-    dispatch(
-      AptInfo({
-        date: getDateFormate(newDay),
-        day_count: aptFilters?.day_count,
-        speciality_id: aptFilters.speciality_id || '',
-        sub_speciality_id: aptFilters?.sub_speciality_id || '',
-        staff_id: [],
-      })
-    ).then(() => {
-      dispatch(
-        handleAptData({
-          check: '1',
-        })
-      );
-
-      getLoading(false);
-    });
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(
+            AptInfo({
+              date: getDateFormate(newDay),
+              day_count: aptFilters?.day_count,
+              speciality_id: aptFilters.speciality_id || '',
+              sub_speciality_id: aptFilters?.sub_speciality_id || '',
+              staff_id: [],
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(
+                  handleAptData({
+                    check: '1',
+                  })
+                );
+                getLoading(false);
+              }
+            });
+        }
+      });
   };
 
   const handleToday = () => {
@@ -165,25 +180,32 @@ const AppointmentFilters = ({ getLoading }) => {
         sub_speciality_id: aptFilters?.sub_speciality_id,
         appointment_date: getDateFormate(getToday()),
       })
-    );
-
-    dispatch(
-      AptInfo({
-        date: getDateFormate(getToday()),
-        day_count: aptFilters?.day_count,
-        speciality_id: aptFilters.speciality_id || '',
-        sub_speciality_id: aptFilters?.sub_speciality_id || '',
-        staff_id: [],
-      })
-    ).then(() => {
-      dispatch(
-        handleAptData({
-          check: '1',
-        })
-      );
-
-      getLoading(false);
-    });
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(
+            AptInfo({
+              date: getDateFormate(getToday()),
+              day_count: aptFilters?.day_count,
+              speciality_id: aptFilters.speciality_id || '',
+              sub_speciality_id: aptFilters?.sub_speciality_id || '',
+              staff_id: [],
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(
+                  handleAptData({
+                    check: '1',
+                  })
+                );
+                getLoading(false);
+              }
+            });
+        }
+      });
   };
 
   const handleSpeciality = (newValue) => {
@@ -346,7 +368,7 @@ const AppointmentFilters = ({ getLoading }) => {
           </LocalizationProvider>
           <MuiSubmitBtn text="Today" width="4rem" height="2rem" onClick={() => handleToday()}>
             Today
-          </MuiSubmitBtn> 
+          </MuiSubmitBtn>
         </DateGrid>
         {/* <Grid item xs={12} md={1}></Grid> */}
         <Grid item xs={12} md={3}>
