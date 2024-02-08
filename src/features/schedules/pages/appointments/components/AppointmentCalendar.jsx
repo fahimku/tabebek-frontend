@@ -192,14 +192,17 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
               {dataSet?.map((item, index) => {
                 var isBorder = (index * 5) % Number(slotObj?.minutes_per_row) === 0;
                 return (
-                  <TableRow hover key={`${index}_${item?.time}`}>
+                  <TableRow key={`${index}_${item?.time}`}>
                     <CTimeCell id={item?.time} isBorder={isBorder}>
                       <Typography component="span" className="timeTypo">
                         {item?.time}
                       </Typography>
                     </CTimeCell>
 
-                    {item?.docArr?.map((docItem) => {
+                    {item?.docArr?.map((docItem, dIndex) => {
+                      if (docItem?.findTwo) {
+                        console.log(docItem?.findTwo?.start_time, item?.docArr[dIndex ]);
+                      }
                       return (
                         <>
                           {docItem?.findOne?.reason || docItem?.findTwo?.reason ? (
@@ -214,7 +217,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                                 key={`${docItem?.staff_id?.id}_${item?.time}`}
                                 id={`${docItem?.staff_id?.id}_${item?.time}`}
                                 isBorder={isBorder}
-                                isLine={docItem?.findOne?.reason || docItem?.findTwo?.reason}
+                                isLine={docItem?.findOne ? '#b3b3b3' : docItem?.findTwo ? '#ff000036' : ''}
                                 statusCheck={docItem?.statusCheck}
                                 onClick={() =>
                                   handleCreateAppt(`${docItem?.staff_id?.id}_${item?.time}`, docItem, item)
@@ -234,7 +237,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                               key={`${docItem?.staff_id?.id}_${item?.time}`}
                               id={`${docItem?.staff_id?.id}_${item?.time}`}
                               isBorder={isBorder}
-                              isLine={docItem?.findOne?.reason || docItem?.findTwo?.reason}
+                              isLine={docItem?.findOne ? '#b3b3b3' : docItem?.findTwo ? '#ff000036' : ''}
                               statusCheck={docItem?.statusCheck}
                               onClick={() => handleCreateAppt(`${docItem?.staff_id?.id}_${item?.time}`, docItem, item)}
                             >

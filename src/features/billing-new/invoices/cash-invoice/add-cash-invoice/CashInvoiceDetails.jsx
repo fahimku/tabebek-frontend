@@ -447,7 +447,7 @@ const CashInvoiceDetails = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    var isDuplicate = false;
+    // var isDuplicate = false;
     var valueArr = splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
@@ -461,11 +461,11 @@ const CashInvoiceDetails = () => {
       }
       return i.mode_of_payment?.type;
     });
-    isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
+    // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
     if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
-    else if (isDuplicate && receiptAmt > 0) toast.warn('Duplicate mode of payment.');
+    // else if (isDuplicate && receiptAmt > 0) toast.warn('Duplicate mode of payment.');
     else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
     else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
     else {
@@ -474,7 +474,7 @@ const CashInvoiceDetails = () => {
       var invServiceArr = [];
       servicePkgMainArr?.map((i) => {
         if (i?.service_order_id) {
-          soArr.push(i);
+          soArr.push({ ...i, delivery_note_id: i?.delivery_note_id || '' });
         } else {
           if (i?.type === 'Service') {
             invServiceArr.push({

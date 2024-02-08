@@ -153,13 +153,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
-        <InvoiceToolbar
+        {/* <InvoiceToolbar
           handleOpen={() => {
-            // dispatch(GetClinicalPresentComplaintPrintView(apptId));
+            dispatch(GetClinicalPresentComplaintPrintView(apptId));
           }}
         >
           
-        </InvoiceToolbar>
+        </InvoiceToolbar> */}
         <Box
           sx={{
             display: 'flex',

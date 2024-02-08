@@ -1177,7 +1177,7 @@ export default SaveAppointmentDetail;
 
 const patientTypeList = ['Cash'];
 // 'Insurance',, 'Credit'
-const serviceTypeList = ['Consultation', 'Service'];
+const serviceTypeList = ['Consultation', 'Treatment', 'Functional', 'Home care ', 'Yoga', 'Pilates'];
 
 const visitTypeList = ['Standard', 'Followup'];
 

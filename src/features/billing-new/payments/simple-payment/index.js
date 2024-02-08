@@ -353,7 +353,7 @@ const AddUpdateSimplePayment = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    var isDuplicate = false;
+    // var isDuplicate = false;
     var valueArr = splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
@@ -367,13 +367,13 @@ const AddUpdateSimplePayment = () => {
       }
       return i.mode_of_payment?.type;
     });
-    isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
+    // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
     if (totalRecvAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (rAmt < paymentFooterCalc?.unAllowcated_amt) toast.warn('please adjust your advance amount.');
     else if (paymentFooterCalc?.diff_amt > 0) toast.warn('Difference should be 0.');
     else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
-    else if (isDuplicate && rAmt > 0) toast.warn('Duplicate mode of payment.');
+    // else if (isDuplicate && rAmt > 0) toast.warn('Duplicate mode of payment.');
     else if (modeAmtSum !== rAmt && rAmt > 0) toast.warn('Payment mode amount incorrect.');
     //  else if (!watch('account_paid_to') || !watch('account_paid_from')) toast.warn('please select account.');
     else {
@@ -485,7 +485,7 @@ const AddUpdateSimplePayment = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    var isDuplicate = false;
+    // var isDuplicate = false;
     var valueArr = splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
@@ -499,11 +499,11 @@ const AddUpdateSimplePayment = () => {
       }
       return i.mode_of_payment?.type;
     });
-    isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
+    // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
     if (rAmt <= 0) toast.warn('Pay amount should not be empty.');
     else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');
-    else if (isDuplicate) toast.warn('Duplicate mode of payment.');
+    // else if (isDuplicate) toast.warn('Duplicate mode of payment.');
     else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
     else if (paymentFooterCalc?.allowcated_amt <= 0) toast.warn('Allocated amount should not be zero.');
     else if (paymentFooterCalc?.allowcated_amt > rAmt) toast.warn('Please adjust your pay amount.');

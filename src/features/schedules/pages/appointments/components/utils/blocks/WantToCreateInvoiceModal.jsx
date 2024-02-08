@@ -16,7 +16,7 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
   const navigate = useNavigate();
   const { userData } = useSelector((state) => state.AuthSlice);
 
-  console.log(newApt);
+  // console.log(newApt);
   const createInvLink = () => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
@@ -29,6 +29,7 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
         patient_id: newApt?.patient_id,
         gender: newApt?.patient_information?.gender,
         aptType: 'Appointment',
+        section_type: 'CalendarScreen',
       },
     });
     reset();

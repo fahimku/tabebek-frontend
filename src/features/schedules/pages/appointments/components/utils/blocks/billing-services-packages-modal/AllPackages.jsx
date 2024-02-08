@@ -108,11 +108,11 @@ const AllPackages = ({ isAdded }) => {
       sortable: false,
       selector: (row) => row?.price || 0,
     },
-    {
-      name: 'Net Amount',
-      sortable: false,
-      selector: (row) => row?.price || 0,
-    },
+    // {
+    //   name: 'Net Amount',
+    //   sortable: false,
+    //   selector: (row) => row?.price || 0,
+    // },
     {
       name: 'Action',
       cell: (row) => (

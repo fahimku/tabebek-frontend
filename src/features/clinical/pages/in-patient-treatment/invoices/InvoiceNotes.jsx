@@ -163,7 +163,6 @@ const styles = StyleSheet.create({
   textWrap: {
     flexWrap: 'wrap',
   },
-  test: { wordWrap: 'break-word', textWrap:'wrap', maxWidth: 100, whiteSpace: 'pre-wrap' },
 });
 
 // ----------------------------------------------------------------------
@@ -178,25 +177,15 @@ export default function InvoiceNotes({ invoice, data, isPrintAll }) {
           NOTE / <Text style={styles.titleArabic1}>مذكرة </Text>
         </Text>
       </View>
-      <View style={[styles.gridContainer]}>
-        <View>
-          <View style={[styles.mtb3]}>
-            <View
-              style={[
-                styles.textWrap,
-                {
-                  textWrap: 'wrap',
-                  border: '1px dashed !important',
-                  padding: 10,
-                  marginBottom: 10,
-                  width: '200px',
-                },
-              ]}
-            >
-              <Text style={[styles.test, styles.titleArabic1]}>{data?.title}</Text>
-            </View>
-          </View>
-        </View>
+      <View
+        style={{
+          border: '1px dashed !important',
+          padding: 10,
+          marginBottom: 10,
+          minHeight: '20rem',
+        }}
+      >
+        <Text style={[styles.titleArabic1]}>{data?.title}</Text>
       </View>
     </>
   );

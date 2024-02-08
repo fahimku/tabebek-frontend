@@ -487,8 +487,8 @@ export const CTimeCell = styled(TableCell)(({ theme, isBorder }) => ({
 
 export const CApptCell = styled(TableCell)(({ theme, isBorder, isLine, statusCheck }) => ({
   position: 'relative',
-  background: statusCheck ? '#fff' : isLine ? '#b3b3b3' : linerStruc,
-  color: isBorder && isLine ? '#fff' : '',
+  background: statusCheck ? '#fff' : isLine || linerStruc,
+  // color: isBorder && isLine === '#b3b3b3' ? '#fff' : '',
   cursor: 'pointer',
   border: 'none !important',
   borderTop: isBorder ? `1px dotted ${theme.palette.gray.light} !important` : 'none !important',

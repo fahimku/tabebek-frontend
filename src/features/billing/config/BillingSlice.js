@@ -442,7 +442,7 @@ const BillingSlice = createSlice({
             var discAmt = getDiscountAmount(item?.discount, refundQty, Number(item?.unit_price));
             var singlePriceBeforeVat = grossAmt - discAmt;
             var vat_amount = (singlePriceBeforeVat / 100) * Number(item?.vat);
-            var netAmount = singlePriceBeforeVat + vat_amount;
+            var netAmount = singlePriceBeforeVat ;
 
             item.gross_amount = grossAmt;
             item.discount_amount = discAmt;
