@@ -190,7 +190,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
     console.log('val ::::', servicesArr);
     const newArrSer = [];
     servicesArr?.map((val) => {
-      if (val?.type === 'Package') {
+      if (val?.services && val?.services.length > 0) {
         if (val?.status !== 'Approved') {
           val?.services?.map((itm) => {
             const nQty = itm?.quantity * val?.quantity;
@@ -200,6 +200,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
               ...itm,
               net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id),
               quantity: nQty,
+              flag: 'PKG',
             });
           });
         } else {
@@ -207,29 +208,76 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
             ...val,
             isService: false,
             deleteRowID: val.id,
+            flag: 'PKG',
           });
         }
       } else {
-        newArrSer.push({ deleteRowID: val.id, isService: true, ...val });
+        newArrSer.push({ deleteRowID: val.id, isService: true, ...val, flag: 'SER' });
       }
     });
     setDisplayData(newArrSer);
   }, [invoice?.draft_services, invoice?.lock_services, invoice?.bulk_service]);
 
-  const handleNetAmount = (row) => {
-    if (row?.type === 'Service') {
-      var nQty = row?.quantity;
-      return handleServiceNetAmt(row, nQty, SingleAptClinicObj?.country_id);
-    } else {
-      var newNetAmt = 0;
-      row?.services?.forEach((i) => {
-        var nQty = row?.quantity * i?.quantity;
-        newNetAmt += handleServiceNetAmt(i, nQty, SingleAptClinicObj?.country_id);
-      });
-      return newNetAmt;
-    }
+  const handlePkgNetAmount = (row) => {
+    var newNetAmt = 0;
+    row?.services?.forEach((i) => {
+      var nQty = row?.quantity * i?.quantity;
+      newNetAmt += handleServiceNetAmt(i, nQty, invoice?.country_id);
+    });
+    return fNumber(newNetAmt);
   };
-  console.log('displayData', displayData);
+
+  const tablePrintCell = (item) => {
+    return (
+      <>
+        <View
+          style={[
+            styles.tableRow,
+            {
+              backgroundColor: item?.flag === 'PKG' && '#f5f7fa',
+            },
+          ]}
+          key={item?.id}
+        >
+          <View style={[styles.tableCell_3, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>
+              {/* {item?.type === 'Service' || item?.service_type === 'Service' */}
+              {item?.flag === 'PKG' ? `PKG - ${item?.code}` : `SER - ${item?.code}` || '-'}
+            </Text>
+          </View>
+          <View style={[styles.tableCell_5, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{item?.english_description || '-'}</Text>
+          </View>
+          <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.quantity)}</Text>
+          </View>
+          <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
+          </View>
+          <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
+          </View>
+          <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
+          </View>
+          <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
+          </View>
+          <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+          </View>
+          <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+            <Text style={styles.titleArabic1}>
+              {item?.flag === 'PKG' ? handlePkgNetAmount(item) : fNumber(item?.net_amount)}
+              {/* {handleNetAmount(item)} */}
+            </Text>
+          </View>
+        </View>
+        {item?.services?.map((sItem) => tablePrintCell(sItem))}
+      </>
+    );
+  };
+
   return (
     <>
       <Document>
@@ -315,7 +363,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                 <Text style={styles.titleEng1}>{`${invoice?.business_unit_information?.name}` || '-'}</Text>
               </View>
             </View>
-            <View style={[styles.gridContainer, { marginTop: 0 }]}>
+            <View style={[styles.gridContainer, { marginTop: 10 }]}>
               <View style={styles.col6}>
                 <Text style={[styles.titleEng, { marginTop: 0 }]}>Appointment Details:</Text>
                 <View style={styles.mtb3}>
@@ -330,6 +378,12 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.appointment_date || '-'}`}</Text>
                 </View>
+                <View style={styles.mtb3}>
+                  <Text style={styles.titleEng1}>
+                    Comment / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
+                  </Text>
+                  <Text style={styles.titleArabic1}>{`${invoice?.comment || '-'}`}</Text>
+                </View>
               </View>
               <View style={[styles.col6, { marginTop: 20 }]}>
                 <View style={styles.mtb3}>
@@ -342,7 +396,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                   <Text style={styles.titleEng1}>
                     Start Time / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
                   </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.start_time || '-'}`}</Text>
+                  <Text style={styles.titleArabic1}>{`${invoice?.start_time?.start_time || '-'}`}</Text>
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
@@ -356,84 +410,56 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
 
           <View style={{ marginTop: 10 }}>
             <Text style={styles.titleEng}>
-              Services And Packages / <Text style={styles.titleArabic1}>تاريخ </Text>
+              Services And Packages / <Text style={styles.titleArabic1}>خدمات وحزم </Text>
             </Text>
           </View>
           <View style={{ paddingTop: 10 }}>
-            <View style={styles.table}>
-              <View style={styles.tableHeader}>
-                <View style={styles.tableRow}>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Code</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Description</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Order Qty</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Consumed Qty</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Delivery Qty</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Net Amount</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
-                  </View>
-                  <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>Status</Text>
-                    <Text style={styles.titleArabic1}> وصف </Text>
+            {displayData && displayData.length > 0 && (
+              <View style={styles.table}>
+                <View style={styles.tableHeader}>
+                  <View style={styles.tableRow}>
+                    <View style={[styles.tableCell_3, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Code</Text>
+                      <Text style={styles.titleArabic1}>الكود</Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Desc.</Text>
+                      <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+                    </View>
+                    <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Qty</Text>
+                      <Text style={styles.titleArabic1}> العدد</Text>
+                    </View>
+                    <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>price</Text>
+                      <Text style={styles.titleArabic1}> السعر الواحده</Text>
+                    </View>
+                    <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Gross</Text>
+                      <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+                    </View>
+
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Dis.(Amt)</Text>
+                      <Text style={styles.titleArabic1}> الخصم</Text>
+                    </View>
+                    <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>VAT(%)</Text>
+                      <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>VAT(Amt)</Text>
+                      <Text style={styles.titleArabic1}> ض ق م</Text>
+                    </View>
+                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>Net(Amt)</Text>
+                      <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
+                    </View>
                   </View>
                 </View>
+                <View style={styles.tableBody}>{displayData?.map((item) => tablePrintCell(item))}</View>
               </View>
-            </View>
-            <View style={styles.tableBody}>
-              {displayData.length > 0 &&
-                displayData?.map((item) => (
-                  <View style={styles.tableRow}>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>{item?.code || '-'}</Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>{item?.english_description || '-'}</Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>{Math.round(item?.quantity) || '-'}</Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}> {item?.delivery_note_quantity || '-'}</Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>
-                        {item?.status !== 'Approved' ? '-' : item?.deliverd_quantities}
-                      </Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      {/* <Text style={styles.subtitle2}>{item?.isService ? handleNetAmount(item) : item?.net_amount}</Text> */}
-                      <Text style={styles.subtitle2}>{item?.net_amount}</Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>
-                        {' '}
-                        {item?.status !== 'Approved'
-                          ? 'Draft'
-                          : item?.deliverd_quantities > 0
-                          ? 'Completed'
-                          : Number(item?.quantity) === Number(item?.delivery_note_quantity)
-                          ? 'Completed'
-                          : 'Pending'}
-                      </Text>
-                    </View>
-                  </View>
-                ))}
-            </View>
+            )}
           </View>
         </Page>
       </Document>

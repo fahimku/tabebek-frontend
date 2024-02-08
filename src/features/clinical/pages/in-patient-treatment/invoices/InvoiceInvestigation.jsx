@@ -185,7 +185,7 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
     const servicesArr = tableData;
     const newArrSer = [];
     servicesArr?.map((val) => {
-      if (val?.type === 'Package') {
+      if (val?.services && val?.services.length > 0) {
         if (val?.status !== 'Approved') {
           val?.services?.map((itm) => {
             const nQty = itm?.quantity * val?.quantity;
@@ -195,6 +195,7 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
               ...itm,
               net_amount: handleServiceNetAmt(itm, nQty, SingleAptClinicObj?.country_id),
               quantity: nQty,
+              flag: 'SER',
             });
           });
         } else {
@@ -205,7 +206,7 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
           });
         }
       } else {
-        newArrSer.push({ deleteRowID: val.id, isService: true, ...val });
+        newArrSer.push({ deleteRowID: val.id, isService: true, ...val, flag: 'PKG' });
       }
     });
     setDisplayData(newArrSer);

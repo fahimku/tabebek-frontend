@@ -489,7 +489,7 @@ const EntryTable = ({ formikMain, isAdd, isDraft, setIsDraft, editJournalData, c
                         {formik.values &&
                           formik.values.rows &&
                           formik.values.rows.length > 0 &&
-                          formik.values.rows.map((row, index) => (
+                           ((row, index) => (
                             <Draggable key={index} draggableId={index.toString()} index={index}>
                               {(provided) => (
                                 <TableRow
