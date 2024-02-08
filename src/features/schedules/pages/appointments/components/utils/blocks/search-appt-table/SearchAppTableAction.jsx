@@ -186,12 +186,12 @@ const SearchAppTableAction = ({ selectedItem }) => {
         >
           <PrintApt invoice={invoiceData} />
         </InvoiceToolbar>
-
         <Box
           sx={{
             display: 'flex',
             marginTop: '7px',
             padding: '6px',
+            width: '1.5rem',
             '.MuiSvgIcon-root': {
               fontSize: '1.2rem',
             },
@@ -211,19 +211,30 @@ const SearchAppTableAction = ({ selectedItem }) => {
             </Tooltip>
           )}
         </Box>
-        {selectedItem?.delivery_icon_status && (
-          <Tooltip title={selectedItem?.delivery_icon_status ? 'Delivery Note Issued' : ''}>
-            <IconButton>
-              <AllInboxIcon />
+        <Box
+          sx={{
+            width: '1.5rem',
+          }}
+        >
+          {selectedItem?.delivery_icon_status && (
+            <Tooltip title={selectedItem?.delivery_icon_status ? 'Delivery Note Issued' : ''}>
+              <IconButton>
+                <AllInboxIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box>
+        <Box
+          sx={{
+            width: '1.5rem',
+          }}
+        >
+          {(selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.invoice_create_status) && (
+            <IconButton onClick={(event) => handleMenu(event)}>
+              <MoreVertIcon />
             </IconButton>
-          </Tooltip>
-        )}
-        {(selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.invoice_create_status) && (
-          <IconButton onClick={(event) => handleMenu(event)}>
-            <MoreVertIcon />
-          </IconButton>
-        )}
-
+          )}
+        </Box>
         {/* three dot dropdown */}
         <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
           {selectedItem?.class_relation_id ? (

@@ -17,6 +17,7 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ReceiptPrint from 'src/features/billing/blocks/invoicesPrintFormates/ReceiptPrint';
 import { PrintReceipt } from 'src/features/billing/config/BillingApi';
+import moment from 'moment';
 
 const BillsList = () => {
   const dispatch = useDispatch();
@@ -136,7 +137,7 @@ const BillsList = () => {
                 {aptBillsList?.data?.map((item, index) => (
                   <TableRow key={item?.id}>
                     <TableCell>{`REC - ${item?.receipt_number}`}</TableCell>
-                    <TableCell>{item?.create_date}</TableCell>
+                    <TableCell>{moment(item?.create_date).format('DD-MM-YYYY')}</TableCell>
                     <TableCell>{item?.advance_amount}</TableCell>
                     <TableCell>{item?.unallocated_amount}</TableCell>
                     <TableCell>{item?.receipt_amount}</TableCell>

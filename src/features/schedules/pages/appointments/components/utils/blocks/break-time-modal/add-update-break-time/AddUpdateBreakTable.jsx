@@ -60,7 +60,7 @@ const BreakStartTime = ({ row, index }) => {
         label=""
         disableClearable={true}
         list={timeList || []}
-        getOptionDisabled={(option) => !option.status}
+        getOptionDisabled={(option) => option.status}
         isOptionEqualToValue={(option, value) => option.time === value.time}
         getOptionLabel={(option) => option?.time || ''}
         inputValue={search}
@@ -89,10 +89,10 @@ const BreakEndTime = ({ row, index }) => {
         time: bItem?.time,
         status: bItem?.status,
       };
-      if (toSeconds(`${row?.start_time?.time}:00`) <= toSeconds(`${bItem?.time}:00`)) {
-        newObj.status = false;
-      } else {
+      if (toSeconds(`${bItem?.time}:00`) >= toSeconds(`${row?.start_time?.time}:00`)) {
         newObj.status = true;
+      } else {
+        newObj.status = false;
       }
       timeList.push(newObj);
     });

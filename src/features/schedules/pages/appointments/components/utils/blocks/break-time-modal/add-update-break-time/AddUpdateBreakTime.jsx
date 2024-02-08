@@ -138,11 +138,33 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       });
   };
 
+  const handleBreakDate = (newValue) => {
+    setValue('staff_id', null);
+    const body = {
+      sub_speciality_id: watch('sub_speciality_id')?.id,
+      appointment_date: moment(newValue).format('DD-MM-YYYY'),
+    };
+    dispatch(GetClassDocs(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setDocList(data?.data);
+        }
+      });
+  };
+
   const handleStaffChange = (newValue) => {
     // console.log(newValue);
     clearErrors('staff_id');
     if (!newValue) {
       dispatch(handleDocBreakTimeList());
+    } else {
+      dispatch(
+        handleDocBreakTimeList({
+          check: 'timeList',
+          doctor: newValue,
+        })
+      );
     }
   };
 
@@ -309,7 +331,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             name="break_date"
             label={t('Date')}
             ispast={true}
-            // handleChange={(newValue) => handleStartDate(newValue)}
+            handleChange={(newValue) => handleBreakDate(newValue)}
             inputFormat="dd-MM-yyyy"
             control={control}
             rules={{

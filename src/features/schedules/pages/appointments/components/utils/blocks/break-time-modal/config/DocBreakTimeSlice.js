@@ -18,8 +18,11 @@ const handleTimeList = (docObj) => {
     if (docObj?.roster?.available_status) {
       docObj?.break_time?.map((breakTime) => {
         if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
-          newObj.status = false;
-        } else {
+          newObj.status = true;
+        }
+      });
+      docObj?.temp_break?.map((tempTime) => {
+        if (t1 >= toSeconds(tempTime?.start_time) && t1 < toSeconds(tempTime?.end_time)) {
           newObj.status = true;
         }
       });
