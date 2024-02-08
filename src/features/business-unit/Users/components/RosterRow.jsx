@@ -60,7 +60,7 @@ const RosterRow = ({
   clinic_timing_id,
 }) => {
   const dispatch = useDispatch();
-  console.log('clinic_timing_id', clinic_timing_id);
+  // console.log('clinic_timing_id', clinic_timing_id);
 
   const [isConfirmDelete, setIsConfirmDelete] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);

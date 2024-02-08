@@ -11,7 +11,7 @@ import { handleClinicalRole, handleSelectedRoleServices } from 'src/features/bus
 import { GetClassificationServices } from 'src/features/business-unit/Users/config/UsersApi';
 import { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import i18n from 'src/i18n/i18n';
 
@@ -93,7 +93,7 @@ const UserRoleServicesSideModal = () => {
     {
       name: 'Code',
       sortable: false,
-      maxWidth: '10%',
+      grow: 0,
       selector: (row) => row?.code || '',
     },
     // {
@@ -105,6 +105,10 @@ const UserRoleServicesSideModal = () => {
       name: 'Desc.',
       sortable: false,
       // maxWidth: '50%',
+      grow: 3,
+      cell: (row) => (
+        <CustomTableCell value={i18n.dir() === 'rtl' ? row?.english_description : row?.english_description} />
+      ),
       selector: (row) => row?.english_description || '',
       // [i18n.dir() !== 'ltr' ? 'english_description' : 'arabic_description'] || '',
     },
