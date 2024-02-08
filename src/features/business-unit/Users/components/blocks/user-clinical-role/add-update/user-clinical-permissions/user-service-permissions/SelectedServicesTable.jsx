@@ -15,6 +15,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useForm } from 'react-hook-form';
 import MuiSelect from 'src/components/form/MuiSelect';
 import i18n from 'src/i18n/i18n';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const SelectedServicesTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -102,6 +103,15 @@ const SelectedServicesTable = ({ tableData }) => {
       sortable: false,
       omit: false,
       // width: '50%',
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            i18n.dir() === 'rtl'
+              ? row?.service_information?.arabic_description || row?.arabic_description
+              : row?.service_information?.english_description || row?.english_description
+          }
+        />
+      ),
       selector: (row) =>
         i18n.dir() === 'rtl'
           ? row?.service_information?.arabic_description || row?.arabic_description
