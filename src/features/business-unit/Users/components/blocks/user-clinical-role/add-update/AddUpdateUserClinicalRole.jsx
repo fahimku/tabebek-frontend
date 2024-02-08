@@ -213,6 +213,7 @@ const AddUpdateUserClinicalRole = () => {
         net_amount: item?.net_amount,
       });
     });
+    console.log(selectedRolePackages);
 
     selectedRolePackages?.map((item) => {
       var newArr1 = [];
@@ -233,9 +234,10 @@ const AddUpdateUserClinicalRole = () => {
 
       var newArr = [];
       item?.services?.map((item) => {
+        console.log(item);
         newArr.push({
           id: item?.id,
-          service_id: item?.service_id,
+          service_id: item?.service_id || item?.service_information?.service_id,
           classification_id: classificationId,
           parent_classification_id: pClassificationId,
           price: item?.price,
@@ -349,8 +351,8 @@ const AddUpdateUserClinicalRole = () => {
       var newArr = [];
       item?.services?.map((item) => {
         newArr.push({
-          id: item?.id,
-          service_id: item?.service_id,
+          id: item?.service_information?.id || item?.id || '',
+          service_id: item?.service_id || item?.service_information?.service_id,
           classification_id: classificationId,
           parent_classification_id: pClassificationId,
           price: item?.price,
@@ -400,6 +402,7 @@ const AddUpdateUserClinicalRole = () => {
         package_permission: packageArr,
       },
     };
+    console.log(body);
 
     dispatch(UpdateUserClinicalRole(body))
       .unwrap()

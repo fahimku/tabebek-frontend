@@ -19,10 +19,14 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
       const newAdvance = ciAdvancePaymentsList.reduce((a, item) => a + parseFloat(item?.allocate_amount), 0);
       setValue('advance_amount', fNumber(newAdvance));
     }
-    if (state?.section_type === 'Calendar') {
+  }, [ciAdvancePaymentsList]);
+
+  useEffect(() => {
+    if (state?.section_type === 'Calendar' || state?.section_type === 'CalendarScreen') {
+      console.log(state?.section_type, totalObj?.net_amount);
       setValue('receipt_amount', totalObj?.net_amount);
     }
-  }, [ciAdvancePaymentsList]);
+  }, [totalObj]);
 
   // console.log(ciAdvancePaymentsList);
 

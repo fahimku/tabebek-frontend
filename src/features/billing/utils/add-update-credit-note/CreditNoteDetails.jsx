@@ -49,7 +49,7 @@ const CreditNoteDetails = () => {
       posting_date: getToday(),
       posting_time: currentTime(),
       payment_terms: '',
-      due_date: '',
+      due_date: getToday(),
       description: '',
       creditNoteComment: '',
     },
@@ -278,7 +278,7 @@ const CreditNoteDetails = () => {
       obj: {
         id: id ? printCreditNoteData?.brach_invoice_id : printCreditNoteData?.id,
         cash_credit_note_id: printCreditNoteData?.cash_invoice_information?.id,
-        payment_term: watch('payment_terms')?.id,
+        payment_term: watch('payment_terms')?.id || '',
         due_date: getDateFormate(new Date(watch('due_date'))) || '',
         description: watch('description') || '',
         invoice_type: printCreditNoteData?.invoice_type || '',
@@ -503,7 +503,7 @@ const CreditNoteDetails = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            {/* <Grid item xs={12} md={6}>
               <MuiAutoComplete
                 name="payment_terms"
                 label={t('Payment Terms')}
@@ -537,7 +537,7 @@ const CreditNoteDetails = () => {
                   required: true,
                 }}
               />
-            </Grid>
+            </Grid> */}
           </Grid>
         </Grid>
         <Grid item xs={12}>

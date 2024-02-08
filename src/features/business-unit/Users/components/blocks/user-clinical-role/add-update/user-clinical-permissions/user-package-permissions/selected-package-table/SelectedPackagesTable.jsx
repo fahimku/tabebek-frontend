@@ -69,21 +69,21 @@ const SelectedPackagesTable = ({ tableData }) => {
       omit: false,
       selector: (row) => row?.english_description || row?.package_information?.english_description || '-',
     },
-    {
-      name: 'Qty',
-      sortable: false,
-      omit: false,
-      cell: (row, index) => (
-        <Box sx={tableInputStyle}>
-          <MuiTextField
-            size="small"
-            type="number"
-            inputValue={Number(getFixedAmount(row?.quantity)).toString()}
-            changehandler={(newValue) => handlePkgQty(newValue, index, row)}
-          />
-        </Box>
-      ),
-    },
+    // {
+    //   name: 'Qty',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row, index) => (
+    //     <Box sx={tableInputStyle}>
+    //       <MuiTextField
+    //         size="small"
+    //         type="number"
+    //         inputValue={Number(getFixedAmount(row?.quantity)).toString()}
+    //         changehandler={(newValue) => handlePkgQty(newValue, index, row)}
+    //       />
+    //     </Box>
+    //   ),
+    // },
     {
       name: 'Classification',
       sortable: false,

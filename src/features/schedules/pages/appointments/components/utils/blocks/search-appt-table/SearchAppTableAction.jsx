@@ -160,8 +160,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
-        <InvoiceToolbar
-          handleOpen={() => {
+
             dispatch(ViewSingleAppointmentPrint(selectedItem.id))
               .unwrap()
               .then(({ data }) => {
@@ -186,6 +185,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         >
           <PrintApt invoice={invoiceData} />
         </InvoiceToolbar>
+
         <Box
           sx={{
             display: 'flex',

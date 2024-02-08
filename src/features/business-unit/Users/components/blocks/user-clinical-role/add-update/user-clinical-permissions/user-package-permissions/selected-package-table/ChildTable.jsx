@@ -88,25 +88,29 @@ const ChildTable = ({ selectedItem }) => {
   //     })
   //   );
   // }, []);
-
   const tableColums = [
     {
       name: 'Service Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.code || '-',
+      grow: 2,
+      selector: (row) => row?.code || row?.service_information?.code || '-',
     },
     {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.english_description || '-',
+      grow: 3,
+      selector: (row) => row?.english_description || row?.service_information?.english_description || '-',
     },
     {
       name: 'Qty',
       sortable: false,
       omit: false,
-      selector: (row) => row?.quantity * selectedItem?.quantity || '',
+      selector: (row) => {
+        console.log(row?.quantity);
+        return row?.quantity * (selectedItem?.quantity || 1) || '';
+      },
     },
     {
       name: 'Price',
@@ -120,7 +124,7 @@ const ChildTable = ({ selectedItem }) => {
           onChange={(e) => handlePrice(e, index, row)}
         />
       ),
-      selector: (row) => row?.price * selectedItem?.quantity || 0,
+      // selector: (row) => row?.price * selectedItem?.quantity || 0,
     },
     {
       name: 'Max. Discount',
@@ -164,13 +168,13 @@ const ChildTable = ({ selectedItem }) => {
           />
         </Box>
       ),
-      selector: (row) => row?.discount_amount * selectedItem?.quantity,
+      // selector: (row) => row?.discount_amount * selectedItem?.quantity,
     },
     {
       name: 'Net Amount',
       sortable: false,
       omit: false,
-      selector: (row) => row?.net_amount * selectedItem?.quantity || 0,
+      selector: (row) => row?.net_amount || 0,
     },
   ];
 

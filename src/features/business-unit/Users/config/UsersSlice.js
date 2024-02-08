@@ -560,6 +560,7 @@ const UsersSlice = createSlice({
           arr.push({
             ...item,
             status: selectedIndex <= -1 ? false : true,
+            quantity: 1,
           });
         });
         state.classificationPackagesList = arr;

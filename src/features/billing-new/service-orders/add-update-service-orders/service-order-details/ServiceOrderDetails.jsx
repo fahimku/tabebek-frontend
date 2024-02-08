@@ -370,7 +370,7 @@ const ServiceOrderDetails = () => {
         vat_exemption: i?.vat_exemption,
         net_amount: i?.net_amount,
         service_duration: i?.service_duration,
-        tax: i?.tax_information?.precentage || i?.tax,
+        tax: i?.tax_information?.precentage || i?.tax || '',
         no_of_session: i?.no_of_session || '',
         quantity: i?.quantity,
         type: i?.type,
