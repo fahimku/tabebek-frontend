@@ -62,13 +62,23 @@ const PatientInfo = ({ watch, control, setValue }) => {
           .then(({ data }) => {
             if (data?.success) {
               const total = data?.data?.reduce((a, c) => a + parseFloat(c?.pending_amount), 0);
-              setValue('receipt_amount', total);
-              dispatch(
-                handlePaymentInv({
-                  check: 'paymentInvCalc',
-                  receiptAmt: total,
-                })
-              );
+              if (data?.data?.length > 0) {
+                setValue('receipt_amount', total);
+                dispatch(
+                  handlePaymentInv({
+                    check: 'paymentInvCalc',
+                    receiptAmt: total,
+                  })
+                );
+              } else {
+                setValue('receipt_amount', 0);
+                dispatch(
+                  handlePaymentInv({
+                    check: 'paymentInvCalc',
+                    receiptAmt: 0,
+                  })
+                );
+              }
               // dispatch(
               //   handleSplitPaymentMode({
               //     check: 'update',

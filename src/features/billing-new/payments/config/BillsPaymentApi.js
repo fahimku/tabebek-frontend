@@ -186,7 +186,8 @@ export const PaymentPatients = createAsyncThunk('billspayment/PaymentPatients', 
 });
 
 export const PaymentPendingInvoices = createAsyncThunk('billspayment/PaymentPendingInvoices', async (body) => {
-  let result = await AsyncInstance.post(`pending-invoice-bill`, body)
+  let result = await apiInstance
+    .post(`pending-invoice-bill`, body)
     .then((response) => {
       return response;
     })

@@ -200,9 +200,6 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
                     </CTimeCell>
 
                     {item?.docArr?.map((docItem, dIndex) => {
-                      if (docItem?.findTwo) {
-                        console.log(docItem?.findTwo?.start_time, item?.docArr[dIndex ]);
-                      }
                       return (
                         <>
                           {docItem?.findOne?.reason || docItem?.findTwo?.reason ? (

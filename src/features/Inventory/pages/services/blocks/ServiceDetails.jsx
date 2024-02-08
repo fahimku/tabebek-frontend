@@ -330,7 +330,7 @@ const ServiceDetails = () => {
               changehandler={(newValue) => {
                 console.log(newValue);
                 var val = parseInt(newValue);
-                if (val <= 100 && val > 0 && watch('price') > 0 && newValue.charAt(0) !== '-') {
+                if (val <= 100 && val > 0 && watch('price') > 0 && newValue?.toString()?.charAt(0) !== '-') {
                   setValue('max_discount', newValue);
                   handleServiceCal('max_disc_percent');
                 } else {
@@ -381,7 +381,7 @@ const ServiceDetails = () => {
             <MuiTextField
               name="discount"
               label={t('Discount')}
-              type="number" 
+              type="number"
               changehandler={(newValue) => {
                 let val = parseInt(newValue);
                 let maxDisc = parseInt(watch('max_discount'));

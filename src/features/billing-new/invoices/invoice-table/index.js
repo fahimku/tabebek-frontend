@@ -244,7 +244,7 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       selector: (row) => fNumber(insuranceValue(row)?.totalNet) || 0,
     },
     {
-      name: 'Receipt Amt.',
+      name: 'Receipt Amtsdfsdaf',
       sortable: false,
       omit: false,
       width: '7%',

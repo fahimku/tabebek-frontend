@@ -369,7 +369,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                 required: false,
               }}
             >
-              <ShowInfoIcon title="Max Discount" />
+              <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
               {/* <Tooltip title="Max Discount" enterDelay={500} leaveDelay={200}>
                 <IconButton>
                   <InfoOutlinedIcon fontSize="12px" />
@@ -431,7 +431,9 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               rules={{
                 required: false,
               }}
-            />
+            >
+              <ShowInfoIcon title="This discount is a default discount If you add this service to the bill, by default, this discount will be applied." />
+            </MuiTextField>
           </Grid>
           <Grid item xs={12} md={3}>
             <MuiTextField
