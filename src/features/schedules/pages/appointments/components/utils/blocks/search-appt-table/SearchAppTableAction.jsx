@@ -2,7 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Box, IconButton, MenuItem, Tooltip } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
-import { GetCodeAndComplaints, ViewSingleAppointment } from '../../../../config/AppointmentApi';
+import {
+  AppointmentServiceOrder,
+  GetCodeAndComplaints,
+  ViewSingleAppointment,
+  ViewSingleAppointmentPrint,
+} from '../../../../config/AppointmentApi';
 import {
   handleAppointmentData,
   handleAptTimeList,
@@ -19,6 +24,7 @@ import { handleCleanData } from 'src/features/schedules/pages/appointment-classe
 import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import PrintApt from '../print-appt';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -27,7 +33,8 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
-  const [isInvView, setIsInvView] = useState(true);
+  const [invoiceData, setInvoiceData] = useState(null);
+
   const [openClassAppt, setOpenClassAppt] = useState(false);
   // console.log(selectedItem);
 
@@ -155,10 +162,29 @@ const SearchAppTableAction = ({ selectedItem }) => {
       <Box display="flex" justifyContent="center" alignItems="center">
         <InvoiceToolbar
           handleOpen={() => {
-            // dispatch(GetClinicalPresentComplaintPrintView(apptId));
+            dispatch(ViewSingleAppointmentPrint(selectedItem.id))
+              .unwrap()
+              .then(({ data }) => {
+                if (data.success) {
+                  dispatch(
+                    AppointmentServiceOrder({
+                      appointment_id: data?.data?.id,
+                      business_unit_id: data?.data?.business_unit_id,
+                      bill_type: data?.data?.patient_type,
+                      practitioner_id: data?.data?.staff_id?.id,
+                      patient_id: data?.data?.patient_id?.id,
+                      gender: data?.data?.patient_id?.gender,
+                    })
+                  )
+                    .unwrap()
+                    .then(({ data: servicesData }) => {
+                      setInvoiceData({ ...data?.data, ...servicesData?.data });
+                    });
+                }
+              });
           }}
         >
-          
+          <PrintApt invoice={invoiceData} />
         </InvoiceToolbar>
         <Box
           sx={{

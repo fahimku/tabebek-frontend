@@ -138,6 +138,30 @@ export const ViewSingleAppointment = createAsyncThunk('appointment/ViewSingleApp
 
   return result;
 });
+export const ViewSingleAppointmentPrint = createAsyncThunk('appointment/ViewSingleAppointmentPrint', async (id) => {
+  let result = await apiInstance
+    .get(`view-appointment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const AppointmentServiceOrder = createAsyncThunk('appointment/AppointmentServiceOrder', async (body) => {
+  let result = await apiInstance
+    .post(`appointment-service-order`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const DeleteAppointment = createAsyncThunk('appointment/DeleteAppointment', async (body) => {
   let result = await apiInstance
