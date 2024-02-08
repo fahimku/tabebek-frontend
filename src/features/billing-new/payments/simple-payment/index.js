@@ -50,7 +50,7 @@ const AddUpdateSimplePayment = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { control, setValue, watch } = useForm({
+  const { control, setValue, watch, reset } = useForm({
     defaultValues: {
       draft_number: '',
       business_unit_id: '',
@@ -562,6 +562,7 @@ const AddUpdateSimplePayment = () => {
               if (data?.success) {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
+                reset();
                 navigate('/billings/2');
               }
             });

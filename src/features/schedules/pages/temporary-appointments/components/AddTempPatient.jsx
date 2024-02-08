@@ -70,13 +70,14 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
 
   useEffect(() => {
     setValue('sub_specialty_id', aptSpecialitiesList[0]?.sub_specialities[0]?.id);
-    if (tempAptData?.national_id?.charAt(0) === '1') {
+    const nString = tempAptData?.national_id.toString();
+    if (nString?.charAt(0) === '1') {
       setValue('iqama_id_no', tempAptData?.national_id);
-      setValue('id_type', 'Id');
-    } else if (tempAptData?.national_id?.charAt(0) === '2') {
+      setValue('id_type', 'ID');
+    } else if (nString?.charAt(0) === '2') {
       setValue('iqama_id_no', tempAptData?.national_id);
       setValue('id_type', 'Iqama');
-    } else if (tempAptData?.national_id?.charAt(0)) {
+    } else if (nString?.charAt(0)) {
       setValue('iqama_id_no', tempAptData?.national_id);
       setValue('id_type', 'Other Id');
     } else {
@@ -86,17 +87,16 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
   }, []);
 
   const handleIqamaId = (newValue) => {
-    if (watch('id_type') === 'Id') {
-      if (newValue.charAt(0) <= '1' || newValue.charAt(0) === '') {
+    var string = newValue?.toString();
+    if (watch('id_type') === 'ID') {
+      if (string?.charAt(0) !== '1') toast.warn('id must start with 1.');
+      else {
         setValue('iqama_id_no', newValue);
-      } else {
-        toast.warn('id must start with 1.');
       }
     } else if (watch('id_type') === 'Iqama') {
-      if (newValue.charAt(0) === '2' || newValue.charAt(0) === '') {
+      if (string?.charAt(0) !== '2') toast.warn('iqama number must start with 2.');
+      else {
         setValue('iqama_id_no', newValue);
-      } else {
-        toast.warn('iqama number must start with 2.');
       }
     } else {
       setValue('iqama_id_no', newValue);
@@ -220,15 +220,15 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
       patient_type: data?.patient_type,
       visit_type: data?.visit_type || '',
       appointment_status: data?.appointment_status || appointmentStatusList[0],
-      resource: data?.resource,
+      resource: data?.resource || '',
       appointment_date: getDateFormate(new Date(data?.appointment_date || appointmentData?.appointment_date)),
       start_time: data?.start_time?.start_time || appointmentData?.start_time?.start_time,
       duration: data?.duration?.duration || appointmentData?.duration?.duration,
       end_time: appointmentData?.end_time,
       service_type: data?.service_type,
       appointment_type: data?.appointment_type || appointmentTypeList[0],
-      consent_form: data?.consent_form,
-      reminder_profile: data?.reminder_profile,
+      consent_form: data?.consent_form || '',
+      reminder_profile: data?.reminder_profile || '',
       staff_id: data?.staff_id?.id || appointmentData?.staff_id?.id,
       sub_specialty_id: data?.sub_specialty_id || appointmentData?.sub_specialty_id,
       patient_information: {
@@ -350,7 +350,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
         <Grid item xs={12} md={4}>
           <MuiDatePicker
             name="date_of_birth"
-            label={t('Date of birth')}
+            label={t('Date of Birth')}
             isRequired={true}
             inputFormat="dd-MM-yyyy"
             control={control}
@@ -375,12 +375,21 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} md={4}>
+        <Grid
+          item
+          xs={12}
+          md={4}
+          sx={{
+            '.MuiOutlinedInput-input': {
+              textTransform: 'uppercase',
+            },
+          }}
+        >
           <MuiTextField
             name="iqama_id_no"
             label={t(watch('id_type'))}
             isRequired={watch('id_type') ? true : false}
-            type="number"
+            type={watch('id_type') !== 'PassPort' ? 'number' : 'text'}
             inputValue={watch('iqama_id_no')}
             changehandler={(newValue) => handleIqamaId(newValue)}
             control={control}
@@ -412,7 +421,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
         <Grid item xs={12} md={4}>
           <MuiSelect
             name="specialty_id"
-            label={t('specialty')}
+            label={t('Specialty')}
             isRequired={true}
             changeHandler={(newValue) => handleSubSpeciality(newValue)}
             control={control}
@@ -428,7 +437,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
         <Grid item xs={12} md={4}>
           <MuiSelect
             name="sub_specialty_id"
-            label={t('sub specialty')}
+            label={t('Sub Specialty')}
             isRequired={true}
             control={control}
             rules={{
@@ -443,7 +452,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
         <Grid item xs={12} md={4}>
           <MuiAutoComplete
             name="staff_id"
-            label={t('practitioner')}
+            label={t('Practitioner')}
             isRequired={true}
             list={staffList}
             getOptionLabel={(option) => option?.name || staffList[0]?.name || ''}
@@ -485,7 +494,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
         <Grid item xs={12} md={4}>
           <MuiAutoComplete
             name="start_time"
-            label={t('start_time')}
+            label={t('Start Time')}
             isRequired={true}
             list={staffTimeSlotList}
             getOptionLabel={(option) => option?.start_time || appointmentData?.start_time?.start_time || ''}
@@ -500,7 +509,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
         <Grid item xs={12} md={4}>
           <MuiAutoComplete
             name="duration"
-            label={t('duration')}
+            label={t('Duration')}
             isRequired={true}
             list={staffdurationList || []}
             getOptionLabel={(option) => option?.duration || appointmentData?.duration?.duration || ''}
@@ -521,13 +530,13 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
         <Grid item xs={12} md={4}>
           <MuiTextField
             name="end_time"
-            label={t('end_time')}
+            label={t('End Time')}
             isRequired={true}
             disabled={true}
             inputValue={appointmentData?.end_time}
           />
         </Grid>
-        <Grid item xs={12} md={4}>
+        {/* <Grid item xs={12} md={4}>
           <MuiTextField
             name="resource"
             label={t('resource')}
@@ -536,7 +545,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
               required: false,
             }}
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} md={4}>
           <MuiSelect
             name="service_type"
@@ -546,12 +555,12 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
               required: false,
             }}
           >
-            {['Consultation', 'Service'].map((item) => (
+            {serviceTypeList.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} md={4}>
+        {/* <Grid item xs={12} md={4}>
           <MuiTextField
             name="consent_form"
             label={t('consent_form')}
@@ -560,8 +569,8 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
               required: false,
             }}
           />
-        </Grid>
-        <Grid item xs={12} md={4}>
+        </Grid> */}
+        {/* <Grid item xs={12} md={4}>
           <MuiTextField
             name="reminder_profile"
             label={t('reminder_profile')}
@@ -570,7 +579,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
               required: false,
             }}
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12} align="right">
           <MuiTextField
             name="comment"
@@ -593,8 +602,9 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
 
 export default AddTempPatient;
 
-const idTypeList = ['Id', 'Iqama', 'PassPort', 'Other Id'];
+const idTypeList = ['ID', 'Iqama', 'PassPort', 'Other Id'];
 const genderList = ['Male', 'Female'];
+const serviceTypeList = ['Consultation', 'Treatment', 'Functional', 'Home care ', 'Yoga', 'Pilates'];
 
 const fadeIn = keyframes`
   from {

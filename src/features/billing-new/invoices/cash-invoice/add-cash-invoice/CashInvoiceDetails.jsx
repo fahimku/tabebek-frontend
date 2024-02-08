@@ -622,7 +622,7 @@ const CashInvoiceDetails = () => {
           type: state?.aptType || singleObjData?.type,
         },
       };
-      console.log(body);
+      // console.log(body);
       if (state?.appointment_id) {
         dispatch(CreateCashInvoice(body?.obj))
           .unwrap()

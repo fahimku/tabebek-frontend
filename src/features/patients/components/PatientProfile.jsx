@@ -459,12 +459,21 @@ const PatientProfile = () => {
                   ))}
                 </MuiSelect>
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid
+                item
+                xs={12}
+                md={3}
+                sx={{
+                  '.MuiOutlinedInput-input': {
+                    textTransform: 'uppercase',
+                  },
+                }}
+              >
                 <MuiTextField
                   name="iqama_id_no"
                   label={t(watch('id_type'))}
                   isRequired={watch('id_type') ? true : false}
-                  type="number"
+                  type={watch('id_type') !== 'PassPort' ? 'number' : 'text'}
                   inputValue={watch('iqama_id_no')}
                   changehandler={(newValue) => handleIqamaId(newValue)}
                   control={control}

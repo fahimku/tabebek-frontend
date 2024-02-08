@@ -185,7 +185,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           )}
         </Box>
         {selectedItem?.delivery_icon_status && (
-          <Tooltip title={selectedItem?.delivery_icon_status ? 'Delivery Note' : ''}>
+          <Tooltip title={selectedItem?.delivery_icon_status ? 'Delivery Note Issued' : ''}>
             <IconButton>
               <AllInboxIcon />
             </IconButton>

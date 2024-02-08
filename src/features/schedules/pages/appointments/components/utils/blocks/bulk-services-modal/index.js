@@ -17,6 +17,7 @@ import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/in
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { toSeconds } from 'src/constants/helper';
+import moment from 'moment';
 
 const BulkServicesModal = ({ open, close }) => {
   const dispatch = useDispatch();
@@ -87,17 +88,17 @@ const BulkServicesModal = ({ open, close }) => {
       selector: (row) => row?.service_information?.quantity || 0,
     },
     {
+      name: 'Date',
+      sortable: false,
+      selector: (row) => moment(row?.bulk_date).format("DD-MM-YYYY") || '-',
+    },
+    {
       name: 'Status',
       sortable: false,
       selector: (row) => (row?.service_information?.quantity <= 0 ? 'Completed' : 'Pending'),
     },
     // {
     //   name: 'Consumed Qty',
-    //   sortable: false,
-    //   selector: (row) => row?.service_information?.quantity || 0,
-    // },
-    // {
-    //   name: 'available Qty',
     //   sortable: false,
     //   selector: (row) => row?.service_information?.quantity || 0,
     // },
