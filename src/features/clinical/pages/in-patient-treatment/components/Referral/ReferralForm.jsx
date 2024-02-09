@@ -3,6 +3,7 @@ import {
   AccordionDetails,
   AccordionSummary,
   Autocomplete,
+  Button,
   Grid,
   IconButton,
   TextField,
@@ -163,8 +164,8 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
       .then(({ data }) => {
         if (data.success) {
           dispatch(ReferralList(aptId));
-
           dispatch(resetReferral());
+          setShowForm(false);
         }
       });
   };
@@ -217,7 +218,8 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
                 label={t('Business Unit')}
                 InputLabelProps={{ shrink: true }}
                 {...params}
-                placeholder="chose"
+                autoFocus
+                placeholder="Chose"
               />
             )}
           />
@@ -238,7 +240,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
               setSubSpList(newValue?.sub_specialities);
             }}
             renderInput={(params) => (
-              <TextField label={t('Speciality')} InputLabelProps={{ shrink: true }} {...params} placeholder="chose" />
+              <TextField label={t('Speciality')} InputLabelProps={{ shrink: true }} {...params} placeholder="Chose" />
             )}
           />
         </Grid>
@@ -257,7 +259,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
                 label={t('Sub Speciality')}
                 InputLabelProps={{ shrink: true }}
                 {...params}
-                placeholder="chose"
+                placeholder="Chose"
               />
             )}
           />
@@ -272,7 +274,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             disabled={!referralObject.sub_speciality_id}
             onChange={(_, newValue) => handleReferralObjectRdx({ type: 'staff_id', value: newValue })}
             renderInput={(params) => (
-              <TextField label={t('Practitioner')} InputLabelProps={{ shrink: true }} {...params} placeholder="chose" />
+              <TextField label={t('Practitioner')} InputLabelProps={{ shrink: true }} {...params} placeholder="Chose" />
             )}
           />
         </Grid>
@@ -294,16 +296,18 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
           />
         </Grid>
         <Grid item xs={12} display={'flex'}>
-          <MuiSubmitBtn
+          <Button
             disabled={!referralObject.staff_id}
-            text="Add Services"
-            variant="contained"
-            width="9rem"
+            variant="outlined"
             type="button"
+            size="small"
             marginLeft="auto"
+            sx={{ textTransform: 'capitalize' }}
             startIcon={<AddIcon />}
             onClick={() => handleAssignServices()}
-          />
+          >
+            Services
+          </Button>
         </Grid>
         <Grid item xs={12}>
           <ReferralServicesAndPackagesTable />

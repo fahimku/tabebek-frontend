@@ -11,6 +11,8 @@ import { tabBox } from 'src/services/shared/sharedStyle';
 
 const ReferralServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
+  const [modelData, setModelData] = useState(null);
+
   // console.log(billAssignServicesList);
 
   const [value, setValue] = useState(0);
@@ -31,13 +33,13 @@ const ReferralServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
         <Tabs value={value} onChange={handleChange} aria-label="services">
           <Tab label="assigned services" value={0} />
           <Tab label="assigned packages" value={1} />
-          <Tab label="services" value={2} />
-          <Tab label="Packages" value={3} />
+          {modelData?.allow_service && <Tab label="services" value={2} />}
+          {modelData?.allow_package && <Tab label="Packages" value={3} />}
         </Tabs>
       </Box>
 
       <TabPanel index={0} value={value}>
-        <AssignedServices isAdded={isAdded} />
+        <AssignedServices setModelData={setModelData} isAdded={isAdded} />
       </TabPanel>
       <TabPanel index={1} value={value}>
         <AssignedPackages isAdded={isAdded} />

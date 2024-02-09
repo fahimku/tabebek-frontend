@@ -34,6 +34,9 @@ const ServiceSlice = createSlice({
     handleServiceClone: (state, action) => {
       state.isServiceClone = action.payload;
     },
+    handleSingleService: (state, action) => {
+      state.singleService = action.payload;
+    },
     handleSharedServiceStatus: (state, action) => {
       // let arr = [...state.sharedServiceTableList?.data];
       if (action.payload !== 'checkbox') {
@@ -259,7 +262,12 @@ const ServiceSlice = createSlice({
   },
 });
 
-export const { handleServicesTable, handleServiceClone, handleSharedServiceStatus, handleSharedSelectedServices } =
-  ServiceSlice.actions;
+export const {
+  handleServicesTable,
+  handleSingleService,
+  handleServiceClone,
+  handleSharedServiceStatus,
+  handleSharedSelectedServices,
+} = ServiceSlice.actions;
 
 export default ServiceSlice.reducer;
