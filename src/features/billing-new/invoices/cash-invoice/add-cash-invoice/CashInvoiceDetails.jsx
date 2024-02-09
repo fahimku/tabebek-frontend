@@ -35,6 +35,7 @@ import { toast } from 'react-toastify';
 import { BranchPaymentModes } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 import { GenerateInvoicePdf } from '../../config/InvoiceApi';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import { HeadTitle } from 'src/services/shared/sharedStyle';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -728,6 +729,15 @@ const CashInvoiceDetails = () => {
               height="2.3rem"
               onClick={() => handleImportDeliveryNote()}
             />
+          </Grid>
+        )}
+        {state?.section_type === 'Calendar' && (
+          <Grid item xs={12}>
+            <HeadTitle>
+              {`PKG - ${singleObjData?.services[0]?.package_information?.code || ''} [ ${
+                singleObjData?.services[0]?.package_information?.english_description || ''
+              } ]`}
+            </HeadTitle>
           </Grid>
         )}
         <Grid item xs={12}>

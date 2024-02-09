@@ -221,7 +221,11 @@ const SearchApptTable = ({
         >
           {`${qty2} / ${qty1} `}
         </Box>
-        <CustomTableCell value={row?.services.length > 0 ? row?.services[0]?.english_description : 'N/A'} />
+        <CustomTableCell
+          value={`${row?.services.length > 0 ? row?.services[0]?.english_description : row?.service_type || ''} ${
+            row?.duration
+          }m`}
+        />
         {row?.comment && (
           <Tooltip arrow TransitionComponent={Fade} enterDelay={500} leaveDelay={200} title={row?.comment || ''}>
             <IconButton>

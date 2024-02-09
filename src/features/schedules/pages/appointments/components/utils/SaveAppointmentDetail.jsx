@@ -574,10 +574,10 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const handleAppointment = () => {
     const data1 = { ...appointmentData };
 
-    if (selectedBulkServices?.length > 0) {
-      const isDur = staffdurationList?.find((i) => i?.toString() === appointmentData?.duration?.toString());
-      if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
-    }
+    // if (selectedBulkServices?.length > 0) {
+    //   const isDur = staffdurationList?.find((i) => i?.toString() === appointmentData?.duration?.toString());
+    //   if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
+    // }
 
     const consultArr = handleBillingConsultArr();
 
@@ -655,8 +655,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       data1.appointment_id = randomCode;
       if (!appointmentData?.sub_specialty_id) toast.warn('Please select sub speciality.');
       else if (!appointmentData?.patient_id?.id) toast.warn('Please select patient.');
-      else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
-        toast.warn('Please select time and duration.');
+      // else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
+      //   toast.warn('Please select time and duration.');
       else {
         dispatch(CreateAppointment(body.appointmentObj))
           .unwrap()
@@ -671,6 +671,9 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               } else {
                 reset();
               }
+
+              var date = moment(new Date(appointmentData?.appointment_date)).format('YYYY-MM-DD');
+              var now = moment().format('YYYY-MM-DD');
 
               if (now === date) {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));

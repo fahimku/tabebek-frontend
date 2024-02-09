@@ -28,7 +28,6 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
       // &&
       // ciAdvancePaymentsList?.length <= 0
     ) {
-      console.log(state?.section_type, totalObj?.net_amount);
       setValue('receipt_amount', totalObj?.net_amount);
     }
   }, [totalObj]);

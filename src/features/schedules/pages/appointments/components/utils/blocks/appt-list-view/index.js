@@ -120,7 +120,7 @@ const ApptListView = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilter(data))}
     >
-      <Grid item xs={12} md={6} lg={3}>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="staff_id"
           label="Doctors"
@@ -133,7 +133,7 @@ const ApptListView = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3}>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="patient_id"
           label={t('patient_name')}
@@ -150,7 +150,7 @@ const ApptListView = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3}>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSelect
           name="appointment_status"
           label={t('Appointment Status')}
@@ -167,7 +167,7 @@ const ApptListView = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} md={6} lg={3}>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiDatePicker
           name="start_date"
           label={t('start_date')}
@@ -179,7 +179,7 @@ const ApptListView = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3}>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
