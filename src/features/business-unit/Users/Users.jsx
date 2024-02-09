@@ -17,6 +17,7 @@ import MuiTextField from '../../../components/form/MuiTextField';
 import MuiTable from '../../../components/ui/MuiTable';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
+import ImportFileModel from 'src/components/ui/ImportFileModel';
 
 const Users = () => {
   const navigate = useNavigate();
@@ -29,8 +30,11 @@ const Users = () => {
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const [importShow, setImportShow] = useState(false);
   const [search, setSearch] = useState('');
   const [show, setShow] = useState(null);
+  const [successData, setSuccessData] = useState({ disabled: true, data: [] });
+  const [failedData, setFailedData] = useState({ disabled: true, data: [] });
   // const [filterList, setFilterList] = useState([]);
 
   let body = {
@@ -214,7 +218,196 @@ const Users = () => {
       )}
       <DropDown ddWidth="7rem" control={show} setcontrol={setShow}>
         <MenuItem onClick={() => navigate('/users/roles')}>{t('Manage Roles')}</MenuItem>
-      </DropDown>
+        <MenuItem onClick={() => setImportShow(true)}>{t('Import')}</MenuItem>
+        <MenuItem
+          onClick={async () => {
+            // Flatten the array
+            const flattenedArray =
+              data &&
+              data.length > 0 &&
+              data.reduce((result, item) => {
+                // Add speciality to the result array
+                result.push([
+                  item.nphies_code,
+                  item.english_description,
+                  item.arabic_description,
+                  item.service_type,
+                  item.classification_information?.name,
+                  item.sub_classification_information?.name,
+                  item.price,
+                  item.max_discount,
+                  item.max_discount_amount,
+                  item.minmum_price,
+                  item.discount,
+                  item.discount_amount,
+                  item.net_amount,
+                  item.tax_information?.description,
+                  'Number Of Session',
+                  item.special_url,
+                ]);
+
+                return result;
+              }, []);
+
+            await handleDownloadXLSX(
+              [
+                [
+                  'Nphies Code',
+                  'English Description',
+                  'Arabic Description',
+                  'Service Type',
+                  'Classification',
+                  'Sub Classification',
+                  'Service Duration',
+                  'Price',
+                  'Max Discount',
+                  'Max Discount Amount',
+                  'Minimum Price',
+                  'Discount',
+                  'Discount Amount',
+                  'Net Amount',
+                  'Tax',
+                  'Number Of Session',
+                  'Nphies Url',
+                ],
+                ...(flattenedArray || []),
+              ],
+              'ServiceList'
+            );
+          }}
+        >
+          Export
+        </MenuItem>
+      </DropDown> 
+      {importShow && (
+        <ImportFileModel
+          downloadFileName={'Users'}
+          successData={successData}
+          failedFileHeaderArr={['Nphies Code', 'English Description', 'Arabic Description', 'Message']}
+          successFileHeaderArr={['Nphies Code', 'English Description', 'Arabic Description', 'Message']}
+          failedData={failedData}
+          fileHeaderArr={[
+            'Nphies Code',
+            'English Description',
+            'Arabic Description',
+            'Service Type',
+            'Classification',
+            'Sub Classification',
+            'Service Duration',
+            'Price',
+            'Max Discount',
+            'Max Discount Amount',
+            'Minimum Price',
+            'Discount',
+            'Discount Amount',
+            'Net Amount',
+            'Tax',
+            'Number Of Session',
+            'Nphies Url',
+          ]}
+          open={importShow}
+          close={() => {
+            setSuccessData({ disabled: true, data: [] });
+            setFailedData({ disabled: true, data: [] });
+            setImportShow(false);
+          }}
+          name="services"
+          type="inventory_classification"
+          onFileUpload={() => {
+            setSuccessData({ disabled: true, data: [] });
+            setFailedData({ disabled: true, data: [] });
+          }}
+          getRecords={(data, err) => {
+            if (err) {
+              return;
+            }
+
+            const [, ...bodyData] = data;
+            const finalObj =
+              bodyData &&
+              bodyData?.length > 0 &&
+              bodyData.map(
+                ([
+                  nphies_code,
+                  english_description,
+                  arabic_description,
+                  service_type,
+                  classification,
+                  sub_classification,
+                  service_duration,
+                  price,
+                  max_discount,
+                  max_discount_amount,
+                  minmum_price,
+                  discoun,
+                  discount_amount,
+                  net_amount,
+                  tax,
+                  no_of_session,
+                  commission,
+                  special_url,
+                ]) => {
+                  return {
+                    nphies_code,
+                    english_description,
+                    arabic_description,
+                    service_type,
+                    classification,
+                    sub_classification,
+                    service_duration,
+                    price,
+                    max_discount,
+                    max_discount_amount,
+                    minmum_price,
+                    discoun,
+                    discount_amount,
+                    net_amount,
+                    tax,
+                    no_of_session,
+                    commission,
+                    special_url,
+                  };
+                }
+              );
+
+            dispatch(ImportInventoryServices(finalObj)).then(({ payload: { data } }) => {
+              if (data.success) {
+                if (data?.success_data.length > 0) {
+                  setSuccessData(() => {
+                    return {
+                      disabled: false,
+                      data: data?.success_data?.map(
+                        ({ nphies_code, english_description, arabic_description, message }) => [
+                          nphies_code,
+                          english_description,
+                          arabic_description,
+                          message,
+                        ]
+                      ),
+                    };
+                  });
+                  dispatch(GetClassifications());
+                }
+                if (data?.error_data.length > 0) {
+                  setFailedData(() => {
+                    return {
+                      disabled: false,
+                      data: data?.error_data?.map(
+                        ({ nphies_code, english_description, arabic_description, message }) => [
+                          nphies_code,
+                          english_description,
+                          arabic_description,
+                          message,
+                        ]
+                      ),
+                    };
+                  });
+                }
+              }
+            });
+          }}
+        />
+      )}
     </>
   );
 };

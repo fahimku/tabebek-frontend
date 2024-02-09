@@ -169,16 +169,19 @@ const Referral = ({ setIsDraft }) => {
       ) : (
         <>
           <Grid item xs={12} display={'flex'}>
-            <MuiSubmitBtn
+            <Button
+              size="small"
               disabled={disabledStatus}
               text="Referral"
               variant="outlined"
               width="6rem"
               type="button"
-              marginLeft="auto"
               startIcon={<AddIcon />}
               onClick={() => setShowForm(true)}
-            />
+              sx={{ textTransform: 'capitalize', marginLeft: 'auto' }}
+            >
+              Referral
+            </Button>
           </Grid>
           <Grid item xs={12}>
             <DataTable
