@@ -38,6 +38,7 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
   const [tabvalue, setTabValue] = useState(0);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
+  const [modelData, setModelData] = useState(null);
 
   const body = {
     start_point: page1,
@@ -162,7 +163,13 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
     //   service_type_id: {},
     //   sub_specialty_id: {},
     // };
-    dispatch(GetServicesPackages(body));
+    dispatch(GetServicesPackages(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setModelData(data);
+        }
+      });
     setOpen(true);
   };
 
@@ -181,8 +188,8 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
           <Tabs value={tabvalue} onChange={handleChange} aria-label="basic tabs example">
             <Tab label="Assigned services" {...a11yProps(0)} />
             <Tab label="Assigned packages" {...a11yProps(1)} />
-            <Tab label="services" {...a11yProps(2)} />
-            <Tab label="packages" {...a11yProps(3)} />
+            {modelData?.allow_service && <Tab label="services" {...a11yProps(2)} />}
+            {modelData?.allow_package && <Tab label="packages" {...a11yProps(3)} />}
           </Tabs>
         </Box>
         {/* <Grid

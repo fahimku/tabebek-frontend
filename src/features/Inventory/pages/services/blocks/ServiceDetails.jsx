@@ -16,7 +16,7 @@ import {
   ViewSingleService,
 } from '../config/ServicesApi';
 import { useNavigate, useParams } from 'react-router-dom';
-import { handleServiceClone } from '../config/ServiceSlice';
+import { handleServiceClone, handleSingleService } from '../config/ServiceSlice';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import { toast } from 'react-toastify';
@@ -128,11 +128,12 @@ const ServiceDetails = () => {
         special_url: data?.special_url,
       },
     };
+   
     if (id) {
       dispatch(UpdateServices(body))
         .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
+        .then(({ data: apiData }) => {
+          if (apiData?.success) {
             handleReset();
           }
         });
