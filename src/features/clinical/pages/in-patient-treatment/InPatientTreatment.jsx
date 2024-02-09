@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState } from 'react';
-import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Button, Grid, IconButton, MenuItem } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import VitalSigns from './components/VitalSigns';
@@ -50,6 +50,7 @@ import InvoiceVisitSummary from './invoices/InvoiceVisitSummary';
 import NoteForms from './components/NoteForms';
 import DocumentForm from './components/DocumentForm';
 import Referral from './components/Referral';
+import MuiDialog from 'src/components/form/MuiDialog';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -100,6 +101,7 @@ const InPatientTreatment = () => {
 
   const [active, setActive] = useState('vital-signs');
   const [show, setShow] = useState(false);
+  const [open, setOpen] = useState(false);
   const [selectedTemplate, setSelectedTemplate] = useState(null);
   const [prevNote, setPrevNote] = useState(null);
   const [tempObj, setTempObj] = useState(null);
@@ -448,6 +450,7 @@ const InPatientTreatment = () => {
       if (active === 'vital-signs') {
         dispatch(SingleAptClinicVitalSigns(aptId));
       }
+      setOpen(false);
     });
   };
 
@@ -536,7 +539,7 @@ const InPatientTreatment = () => {
                 disabled={disabledStatus}
                 width="8rem"
                 height="2rem"
-                onClick={() => handleSave('Finalize')}
+                onClick={() => setOpen(true)}
               />
               <InvoiceToolbar
                 handleOpen={() => {
@@ -643,6 +646,34 @@ const InPatientTreatment = () => {
           </Box>
         </Grid>
       </Grid>
+
+      <MuiDialog
+        open={open}
+        title={t('By Clicking on this all your clinical notes shall finalized. Are you sure?')}
+        size="xs"
+      >
+        <Grid container>
+          <Grid
+            item
+            xs={12}
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-end',
+            }}
+          >
+            <Button variant="outlined" size="small" color={'error'} onClick={() => setOpen(false)}>
+              cancel
+            </Button>
+            <MuiSubmitBtn
+              variant="contained"
+              text="okay"
+              height="30px"
+              width=""
+              onClick={() => handleSave('Finalize')}
+            />
+          </Grid>
+        </Grid>
+      </MuiDialog>
     </>
   );
 };

@@ -276,19 +276,25 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
         <>{child}</>
         <View style={[styles.tableRow1, styles.noBorder, styles.mtb3]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
-            <Text>
-              <Image source={invoice?.myo_stamp} style={{ height: 70, width: 80 }} alt="stamp" />
-            </Text>
-            <Text>
-              <Image
-                source={invoice?.staff_basic_information?.signature}
-                style={{ height: 70, width: 80 }}
-                alt="stamp"
-              />
-            </Text>
-            <Text>
-              <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
-            </Text>
+            {invoice?.myo_stamp && (
+              <Text>
+                <Image source={invoice?.myo_stamp} style={{ height: 70, width: 80 }} alt="stamp" />
+              </Text>
+            )}
+            {invoice?.staff_basic_information && invoice?.staff_basic_information?.signature && (
+              <Text>
+                <Image
+                  source={invoice?.staff_basic_information?.signature}
+                  style={{ height: 70, width: 80 }}
+                  alt="stamp"
+                />
+              </Text>
+            )}
+            {invoice?.staff_basic_information && invoice?.staff_basic_information?.stamp && (
+              <Text>
+                <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
+              </Text>
+            )}
           </View>
         </View>
       </Page>

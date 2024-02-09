@@ -173,40 +173,37 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll }) {
       <View style={{ marginTop: 10 }}>
         <Text style={styles.titleEng}>SOAP NOTE</Text>
       </View>
-      <View style={[styles.gridContainer]}>
-        <View>
-          <View style={[styles.mtb3]}>
-            <Text style={styles.titleEng1}>
-              Subjective / <Text style={styles.titleArabic1}>ملاحظة ذاتية</Text>
-            </Text>
-            <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
-              <Text style={[styles.titleArabic1]}>{data?.subjective_soap}</Text>
-            </View>
-          </View>
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Objective / <Text style={styles.titleArabic1}>ملاحظة موضوعية </Text>
-            </Text>
-            <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
-              <Text style={styles.titleArabic1}>{data?.objective_soap}</Text>
-            </View>
-          </View>
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Assessment / <Text style={styles.titleArabic1}>ملاحظة التقييم </Text>
-            </Text>
-            <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
-              <Text style={styles.titleArabic1}>{data?.assessment_soap}</Text>
-            </View>
-          </View>
-          <View style={styles.mtb3}>
-            <Text style={styles.titleEng1}>
-              Plan / <Text style={styles.titleArabic1}>ملاحظة الخطة </Text>
-            </Text>
-            <View style={{ border: '1px dashed !important', padding: 10, marginBottom: 10 }}>
-              <Text style={styles.titleArabic1}>{data?.plan_soap}</Text>
-            </View>
-          </View>
+
+      <View style={[styles.mtb3]}>
+        <Text style={styles.titleEng1}>
+          Subjective / <Text style={styles.titleArabic1}>ملاحظة ذاتية</Text>
+        </Text>
+        <View style={{ border: '1px dashed #cccccc !important', padding: 10, marginBottom: 10, minHeight: '20rem' }}>
+          <Text style={[styles.titleArabic1]}>{data?.subjective_soap}</Text>
+        </View>
+      </View>
+      <View style={styles.mtb3}>
+        <Text style={styles.titleEng1}>
+          Objective / <Text style={styles.titleArabic1}>ملاحظة موضوعية </Text>
+        </Text>
+        <View style={{ border: '1px dashed #cccccc !important', padding: 10, marginBottom: 10 }}>
+          <Text style={styles.titleArabic1}>{data?.objective_soap}</Text>
+        </View>
+      </View>
+      <View style={styles.mtb3}>
+        <Text style={styles.titleEng1}>
+          Assessment / <Text style={styles.titleArabic1}>ملاحظة التقييم </Text>
+        </Text>
+        <View style={{ border: '1px dashed #cccccc !important', padding: 10, marginBottom: 10 }}>
+          <Text style={styles.titleArabic1}>{data?.assessment_soap}</Text>
+        </View>
+      </View>
+      <View style={styles.mtb3}>
+        <Text style={styles.titleEng1}>
+          Plan / <Text style={styles.titleArabic1}>ملاحظة الخطة </Text>
+        </Text>
+        <View style={{ border: '1px dashed #cccccc !important', padding: 10, marginBottom: 10 }}>
+          <Text style={styles.titleArabic1}>{data?.plan_soap}</Text>
         </View>
       </View>
     </>

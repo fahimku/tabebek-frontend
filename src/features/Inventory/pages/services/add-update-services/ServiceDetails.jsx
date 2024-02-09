@@ -164,6 +164,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             setAddedRecord(data?.data);
             navigate(`/services/update/${data?.data?.id}`, { replace: true });
             handleChange('', 1);
+            dispatch(ViewSingleService(data?.data?.id));
           }
         });
     }
@@ -413,7 +414,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField
               name="discount"
-              label={t('Discount')}
+              label={t('Discount(%)')}
               type="number"
               changehandler={(newValue) => {
                 let val = parseInt(newValue);

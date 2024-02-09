@@ -12,7 +12,7 @@ import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/in
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handleReferralServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 
-const AssignedServices = () => {
+const AssignedServices = ({ modelData, setModelData }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -38,6 +38,7 @@ const AssignedServices = () => {
       .then(({ data }) => {
         if (data?.success) {
           setList(data?.data);
+          setModelData(data);
           setValue('search', '');
         }
       });

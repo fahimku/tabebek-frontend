@@ -179,7 +179,7 @@ export default function InvoiceNotes({ invoice, data, isPrintAll }) {
       </View>
       <View
         style={{
-          border: '1px dashed !important',
+          border: '1px dashed #cccccc !important',
           padding: 10,
           marginBottom: 10,
           minHeight: '20rem',

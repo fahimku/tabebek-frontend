@@ -270,7 +270,7 @@ const AptReferrals = () => {
           <TitleWrapper>
             <HeadTitle>
               <GoBack to="/appointment" />
-              {t('Appointment Referrals')}
+              {t('Referrals')}
             </HeadTitle>
           </TitleWrapper>
           <IconButton
