@@ -219,7 +219,7 @@ const SearchApptTable = ({
           }}
           onClick={() => handleNavigate(row)}
         >
-          {`${qty2} / ${qty1} `}
+          {`${qty2 + parseFloat(row?.services[0]?.credit_note_qty)} / ${qty1} `}
         </Box>
         <CustomTableCell
           value={`${row?.services.length > 0 ? row?.services[0]?.english_description : row?.service_type || ''} ${
