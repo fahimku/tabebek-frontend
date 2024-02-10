@@ -442,7 +442,7 @@ const BillingSlice = createSlice({
             var discAmt = getDiscountAmount(item?.discount, refundQty, Number(item?.unit_price));
             var singlePriceBeforeVat = grossAmt - discAmt;
             var vat_amount = (singlePriceBeforeVat / 100) * Number(item?.vat);
-            var netAmount = singlePriceBeforeVat ;
+            var netAmount = singlePriceBeforeVat;
 
             item.gross_amount = grossAmt;
             item.discount_amount = discAmt;
@@ -1065,6 +1065,44 @@ const BillingSlice = createSlice({
     ['billing/PatientCreditNotes/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientCreditNotesList = data;
+      }
+    },
+    ['billing/CreditNoteFromInvoice/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.patientCreditNotesList = data;
+        var newArr = [];
+        state.co_insurance_with_vat = 0;
+        data?.data?.invoice_info?.services?.map((item) => {
+          newArr.push({
+            ...item,
+            mainQty: item?.refund_qty,
+            gross_amount: item?.gross_amt,
+            net_before_vat: item?.before_vat_amt,
+          });
+        });
+        state.printCreditNoteData = {
+          ...data?.data?.invoice_info,
+          services: newArr,
+          gross_amount: 0,
+          discount_amount: 0,
+          net_before_vat: 0,
+          deductible_co_insurance_amount: 0,
+          vat: 0,
+          citizen_vat_exemption: 0,
+          net_amount: 0,
+          care_points: 0,
+          availabe_credit: 0,
+          use_credit: 0,
+          co_insurance: 0,
+          vat_on_co_insurance: 0,
+          insurance_credit_receivable: 0,
+          vat_on_insurance_credit_receivable: 0,
+          net_insurance_credit_receivable: 0,
+          patient_share_not_approved_services: 0,
+          vat_on_unapproved_services: 0,
+          pending_amount: data?.data?.cash_invoice_information?.pending_amount,
+          citizen_vat_exemption_insurance_credit_receivable: 0,
+        };
       }
     },
     ['billing/CreditNoteInvoices/fulfilled']: (state, { payload: { data, status } }) => {

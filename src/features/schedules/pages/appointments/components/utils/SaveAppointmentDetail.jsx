@@ -38,6 +38,7 @@ import { useEffect } from 'react';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import CancelApptModal from './blocks/CancelApptModal';
 import WantToCreateServiceOrderModal from './blocks/WantToCreateServiceOrderModal';
+import moment from 'moment';
 
 const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const dispatch = useDispatch();
@@ -118,7 +119,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     dispatch(
       GetCreateAptStaff({
         sub_speciality_id: appointmentData?.sub_specialty_id,
-        appointment_date: getDateFormate(new Date(newValue)),
+        appointment_date: moment(newValue).format('DD-MM-YYYY'),
       })
     )
       .unwrap()
@@ -573,10 +574,10 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const handleAppointment = () => {
     const data1 = { ...appointmentData };
 
-    if (selectedBulkServices?.length > 0) {
-      const isDur = staffdurationList?.find((i) => i?.toString() === appointmentData?.duration?.toString());
-      if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
-    }
+    // if (selectedBulkServices?.length > 0) {
+    //   const isDur = staffdurationList?.find((i) => i?.toString() === appointmentData?.duration?.toString());
+    //   if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
+    // }
 
     const consultArr = handleBillingConsultArr();
 
@@ -654,8 +655,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       data1.appointment_id = randomCode;
       if (!appointmentData?.sub_specialty_id) toast.warn('Please select sub speciality.');
       else if (!appointmentData?.patient_id?.id) toast.warn('Please select patient.');
-      else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
-        toast.warn('Please select time and duration.');
+      // else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
+      //   toast.warn('Please select time and duration.');
       else {
         dispatch(CreateAppointment(body.appointmentObj))
           .unwrap()
@@ -670,12 +671,18 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               } else {
                 reset();
               }
-              dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
-              dispatch(
-                handleAptData({
-                  check: '1',
-                })
-              );
+
+              var date = moment(new Date(appointmentData?.appointment_date)).format('YYYY-MM-DD');
+              var now = moment().format('YYYY-MM-DD');
+
+              if (now === date) {
+                dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
+                dispatch(
+                  handleAptData({
+                    check: '1',
+                  })
+                );
+              }
               if (tempAptData?.id) {
                 dispatch(
                   handleOnlineRequestList({
@@ -787,7 +794,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     <>
       <Grid container spacing={2} marginTop>
         <Grid item xs={12} md={2}>
-          <MuiTextField label={t('Id')} inputValue={appointmentData?.appointment_id || randomCode} disabled={true} />
+          <MuiTextField label={t('ID')} inputValue={appointmentData?.appointment_id || randomCode} disabled={true} />
         </Grid>
         <Grid item xs={12} md={2}>
           {slotObj?.holiday_information === null ? (
@@ -972,7 +979,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             list={staffTimeSlotList || []}
             isOptionEqualToValue={(option, value) => option?.start_time === value?.start_time}
             getOptionLabel={(option) => option?.start_time || appointmentData?.start_time || ''}
-            getOptionDisabled={(option) => !option?.status}
+            getOptionDisabled={(option) => option?.status}
             inputValue={startTime || ''}
             onInputChange={(newValue) => setStartTime(newValue)}
             value={appointmentData?.start_time || null}
@@ -1182,20 +1189,22 @@ const serviceTypeList = ['Consultation', 'Treatment', 'Functional', 'Home care '
 const visitTypeList = ['Standard', 'Followup'];
 
 export const appointmentTypeList = [
+  'Standard Appt',
+  'First Appt',
   'New Appt',
-  'New Walk-in',
-  'Teleconsult New Appt',
-  'Teleconsult Follow-up Appt',
-  'Vaccination New Appt',
-  'Vaccination New Walk-in',
-  'Vaccination Follow-up Appt',
-  'Vaccination Follow-up Walk-in',
-  'Lab Appt',
-  'Lab Walk-in',
-  'Radio Appt',
-  'Radio Walk-in',
-  'Emergency Walk-in',
-  'Emergency Ambulance',
+  'Walk-in',
+  // 'Teleconsult New Appt',
+  // 'Teleconsult Follow-up Appt',
+  // 'Vaccination New Appt',
+  // 'Vaccination New Walk-in',
+  // 'Vaccination Follow-up Appt',
+  // 'Vaccination Follow-up Walk-in',
+  // 'Lab Appt',
+  // 'Lab Walk-in',
+  // 'Radio Appt',
+  // 'Radio Walk-in',
+  // 'Emergency Walk-in',
+  // 'Emergency Ambulance',
 ];
 export const appointmentStatusList = [
   'Scheduled',

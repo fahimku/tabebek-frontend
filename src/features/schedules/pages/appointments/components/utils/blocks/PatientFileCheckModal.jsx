@@ -1,29 +1,23 @@
-import React from "react";
-import { Grid, List, ListItem } from "@mui/material";
-import { t } from "i18next";
-import MuiDialog from "../../../../../../../components/form/MuiDialog";
-import MuiSubmitBtn from "../../../../../../../components/form/MuiSubmitBtn";
-import { useSelector } from "react-redux";
+import React from 'react';
+import { Grid, List, ListItem } from '@mui/material';
+import { t } from 'i18next';
+import MuiDialog from '../../../../../../../components/form/MuiDialog';
+import MuiSubmitBtn from '../../../../../../../components/form/MuiSubmitBtn';
 
-const PatientFileCheckModal = ({ open, close }) => {
-  const { appointmentData } = useSelector((state) => state.AppointmentSlice);
+const PatientFileCheckModal = ({ open, close, emptyPatientId }) => {
   return (
     <>
-      <MuiDialog
-        open={open}
-        title={t("Please Complete Patient File first..!")}
-        size="xs"
-      >
+      <MuiDialog open={open} title={t('Please Complete Patient File first..!')} size="xs">
         <Grid container>
           <Grid item xs={12}>
             <List
               sx={{
-                "& .MuiListItem-root": {
-                  paddingTop: "0",
-                  paddingLeft: "0",
-                  paddingRight: "0",
-                  color: "red",
-                  fontWeight: "bold",
+                '& .MuiListItem-root': {
+                  paddingTop: '0',
+                  paddingLeft: '0',
+                  paddingRight: '0',
+                  color: 'red',
+                  fontWeight: 'bold',
                 },
               }}
             >
@@ -36,8 +30,8 @@ const PatientFileCheckModal = ({ open, close }) => {
             item
             xs={12}
             sx={{
-              display: "flex",
-              justifyContent: "flex-end",
+              display: 'flex',
+              justifyContent: 'flex-end',
             }}
           >
             <MuiSubmitBtn
@@ -45,19 +39,11 @@ const PatientFileCheckModal = ({ open, close }) => {
               height="30px"
               width="10rem"
               onClick={() => {
-                window.open(
-                  `/patient/update/${appointmentData?.patient_id?.id}`,
-                  "_blank"
-                );
+                window.open(`/patient/update/${emptyPatientId}`, '_blank');
                 close();
               }}
             />
-            <MuiSubmitBtn
-              text="cancel"
-              height="30px"
-              width=""
-              onClick={() => close()}
-            />
+            <MuiSubmitBtn text="cancel" height="30px" width="" onClick={() => close()} />
           </Grid>
         </Grid>
       </MuiDialog>

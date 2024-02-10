@@ -26,6 +26,7 @@ import {
   SingleCreditNote,
   EditCreditNote,
   ApproveCreditNote,
+  CreditNoteFromInvoice,
 } from '../../config/BillingApi';
 import { invoiceWrapper } from '../../components/Invoices';
 import CreditNoteActivityLogs from './CreditNoteActivityLogs';
@@ -141,21 +142,28 @@ const CreditNoteDetails = () => {
         handleCalculateTotal();
       });
   };
-
+  console.log(printCreditNoteData);
   useEffect(() => {
     if (state?.isInvoiceCredit) {
       setIsList(true);
 
-      dispatch(CreditNoteInvoices(state?.invId))
+      dispatch(CreditNoteFromInvoice(state?.invId))
         .unwrap()
-        .then(({ data: { data } }) => {
+        .then(({ data }) => {
           if (data?.success) {
             console.log(data);
+            const dObj = data?.data;
             setIsList(false);
-            const pName = ``;
-            patientRef.current = data?.patient_information;
-            setValue('patient_id', data?.patient_information);
-            setValue('search_invoice', data?.insurance_credit_information);
+            const name = `${dObj?.patient_information?.patient_mrn} - ${dObj?.patient_information?.first_name} ${dObj?.patient_information?.family_name}`;
+            patientRef.current = {
+              ...dObj?.patient_information,
+              name,
+            };
+            setValue('patient_id', {
+              ...dObj?.patient_information,
+              name,
+            });
+            setValue('search_invoice', dObj?.invoice_info);
             handleCalculateTotal();
           }
         });
@@ -240,7 +248,7 @@ const CreditNoteDetails = () => {
     if (id) {
       pendingAmt = printCreditNoteData?.invoice_calculation?.pending_amount;
     } else {
-      pendingAmt = printCreditNoteData?.pending_amount;
+      pendingAmt = printCreditNoteData?.pending_amount || printCreditNoteData?.cash_invoice_information?.pending_amount;
     }
 
     if (pendingAmt >= netAmount) {

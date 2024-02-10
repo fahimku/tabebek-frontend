@@ -562,17 +562,23 @@ const AppointmentSlice = createSlice({
         var t1Time = toHoursAndMinutes(t1);
         var newObj = {
           start_time: t1Time?.slice(0, 5),
-          status: true,
+          status: false,
         };
-        payload?.doctor?.break_time?.map((breakTime) => {
-          if (
-            t1 >= toSeconds(breakTime?.start_time) &&
-            t1 < toSeconds(breakTime?.end_time) &&
-            payload?.doctor?.roster?.available_status
-          ) {
-            newObj.status = false;
-          }
-        });
+
+        if (payload?.doctor?.roster?.available_status) {
+          payload?.doctor?.break_time?.map((breakTime) => {
+            if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
+              newObj.status = true;
+            }
+          });
+          payload?.doctor?.temp_break?.map((tempTime) => {
+            if (t1 >= toSeconds(tempTime?.start_time) && t1 < toSeconds(tempTime?.end_time)) {
+              newObj.status = true;
+            }
+          });
+        } else {
+          newObj.status = true;
+        }
         newArr.push(newObj);
       }
       state.staffTimeSlotList = newArr;

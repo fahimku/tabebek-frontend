@@ -244,7 +244,7 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       selector: (row) => fNumber(insuranceValue(row)?.totalNet) || 0,
     },
     {
-      name: 'Receipt Amtsdfsdaf',
+      name: 'Receipt Amt',
       sortable: false,
       omit: false,
       width: '7%',
@@ -269,7 +269,7 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
         <Box display="flex">
           <StatusChip row={row} />
           {row?.credit_note_information?.length > 0 && (
-            <Tooltip placement="left" title="Credit Note">
+            <Tooltip placement="left" title="Credit note issued">
               <IconButton>
                 <PaymentsIcon />
               </IconButton>

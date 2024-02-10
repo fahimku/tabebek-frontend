@@ -22,6 +22,7 @@ const SearchAptPatient = ({ consultationService }) => {
   const [search, setSearch] = useState();
   const [loading, setLoading] = useState(false);
   const [show2, setShow2] = useState(false);
+  const [emptyPatientId, setEmptyPatientId] = useState('');
 
   useEffect(() => {
     if (state?.iqama_id_no) {
@@ -95,6 +96,7 @@ const SearchAptPatient = ({ consultationService }) => {
       );
     } else {
       setSearch('');
+      setEmptyPatientId(newValue?.id);
       // toast.warn('Please complate patient file first.');
       setShow2(true);
     }
@@ -141,7 +143,7 @@ const SearchAptPatient = ({ consultationService }) => {
         changehandler={(newValue) => handlePatient(newValue)}
         endIcon={loading && <CircularProgress color="inherit" size={20} />}
       />
-      <PatientFileCheckModal open={show2} close={() => setShow2(false)} />
+      <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
     </>
   );
 };

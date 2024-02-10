@@ -90,6 +90,22 @@ const InvoiceTableAction = () => {
     setMenu(null);
   };
 
+  const handleMoveToCreditNote = () => {
+    if (SOInvData?.id) {
+      navigate(`/credit-note/create-credit-note`, {
+        state: {
+          invId: SOInvData?.id,
+          isInvoiceCredit: true,
+        },
+      });
+    }
+    setMenu(null);
+  };
+
+  const isPayment = SOInvData?.invoice_status !== 'Draft' && SOInvData?.paid_status !== 'Paid';
+  const isCreditNote =
+    Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && billing_draft_payment?.add;
+
   return (
     <>
       <Box
@@ -124,17 +140,20 @@ const InvoiceTableAction = () => {
         ) : (
           <Box padding="1rem"></Box>
         )}
-        <IconButton onClick={(event) => handleMenu(event)}>
-          <MoreVertIcon />
-        </IconButton>
+        {(isPayment || isCreditNote) && (
+          <IconButton onClick={(event) => handleMenu(event)}>
+            <MoreVertIcon />
+          </IconButton>
+        )}
         {menu && (
-          <DropDown ddlist={[]} ddWidth="8rem" control={menu} setcontrol={setMenu}>
+          <DropDown ddlist={[]} ddWidth="9.5rem" control={menu} setcontrol={setMenu}>
             {/* {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(SOInvData)} serviceid={SOInvData?.id} />
             )} */}
-            {SOInvData?.invoice_status !== 'Draft' &&
-              SOInvData?.paid_status !== 'Paid' &&
-              billing_draft_payment?.add && <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>}
+            {isPayment && billing_draft_payment?.add && (
+              <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>
+            )}
+            {isCreditNote && <MenuItem onClick={() => handleMoveToCreditNote()}>Create Credit Note</MenuItem>}
           </DropDown>
         )}
       </Box>

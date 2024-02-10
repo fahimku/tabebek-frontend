@@ -475,6 +475,19 @@ export const PatientCreditNoteInvoices = createAsyncThunk('billing/PatientCredit
   return result;
 });
 
+export const CreditNoteFromInvoice = createAsyncThunk('billing/CreditNoteFromInvoice', async (id) => {
+  let result = await apiInstance
+    .get(`invoice-credit-create/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const CreditNoteInvoices = createAsyncThunk('billing/CreditNoteInvoices', async (id) => {
   let result = await AsyncInstance.get(`patient-credit-note-invoice-info/${id}`)
     .then((response) => {

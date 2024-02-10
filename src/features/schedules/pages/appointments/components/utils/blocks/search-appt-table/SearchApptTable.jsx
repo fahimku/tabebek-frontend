@@ -27,6 +27,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import MessageIcon from '@mui/icons-material/Message';
 import Fade from '@mui/material/Fade';
+import { fTimeString } from 'src/utils/formatTime';
 
 const TableApptStatus = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
@@ -220,7 +221,11 @@ const SearchApptTable = ({
         >
           {`${qty2} / ${qty1} `}
         </Box>
-        <CustomTableCell value={row?.services.length > 0 ? row?.services[0]?.english_description : 'N/A'} />
+        <CustomTableCell
+          value={`${row?.services.length > 0 ? row?.services[0]?.english_description : row?.service_type || ''} ${
+            row?.duration
+          }m`}
+        />
         {row?.comment && (
           <Tooltip arrow TransitionComponent={Fade} enterDelay={500} leaveDelay={200} title={row?.comment || ''}>
             <IconButton>
@@ -237,6 +242,7 @@ const SearchApptTable = ({
       name: 'Date',
       sortable: false,
       omit: false,
+      grow: 0,
       // selector: (row) => (row?.appointment_date ? getDate(new Date(row?.appointment_date)) : '-'),
       selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
@@ -244,6 +250,7 @@ const SearchApptTable = ({
       name: 'Appt. ID',
       sortable: false,
       omit: false,
+      grow: 0,
       cell: (row) => <TableApptType row={row} />,
       selector: (row) => row?.appointment_id,
     },
@@ -251,7 +258,7 @@ const SearchApptTable = ({
       name: 'Service',
       sortable: false,
       omit: false,
-      grow: '3',
+      grow: 2,
       cell: (row) => <ShowSvrc row={row} />,
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
@@ -302,6 +309,7 @@ const SearchApptTable = ({
       name: 'Practitioner',
       sortable: false,
       omit: false,
+      grow: 1,
       cell: (row) => <CustomTableCell value={row?.staff_information?.name} />,
       selector: (row) => row?.staff_information?.name || '-',
     },
@@ -309,6 +317,7 @@ const SearchApptTable = ({
       name: 'Speciality',
       sortable: false,
       omit: false,
+      grow: 1,
       cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality} />,
       selector: (row) => row?.speciality_information?.speciality || '-',
     },
@@ -316,13 +325,17 @@ const SearchApptTable = ({
       name: 'Time',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={`${row?.start_time || ''} - ${row?.end_time || ''}`} />,
+      grow: 1,
+      cell: (row) => (
+        <CustomTableCell value={`${fTimeString(row?.start_time) || ''} - ${fTimeString(row?.end_time) || ''}`} />
+      ),
       selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}`,
     },
     {
       name: 'Duration',
       sortable: false,
       omit: false,
+      grow: 0,
       selector: (row) => row?.duration || '-',
     },
     {
@@ -345,6 +358,7 @@ const SearchApptTable = ({
           </IconButton>
         </>
       ),
+      minWidth: '9rem',
       cell: (row, index) => <SearchAppTableAction index={index} selectedItem={row} />,
       allowOverflow: true,
       button: true,
