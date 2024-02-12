@@ -15,7 +15,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { handleSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
 
-const AssignedServices = ({ isAdded, setIsDraft }) => {
+const AssignedServices = ({ isAdded, setIsDraft, setModelData }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -54,6 +54,7 @@ const AssignedServices = ({ isAdded, setIsDraft }) => {
         if (data?.success) {
           setList(data?.data);
           setDisplayData(data?.data);
+          setModelData(data);
           setValue('search', '');
         }
       });

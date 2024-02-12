@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { onMessageListener, requestForToken } from './FireBaseConfig';
+import { onMessageListener } from './FireBaseConfig';
 import { toast } from 'react-toastify';
 
 const TestUse = () => {
@@ -23,14 +23,11 @@ const TestUse = () => {
     }
   }, [notification]);
 
-  requestForToken();
-
   onMessageListener()
     .then((payload) => {
       setNotification(payload?.notification);
     })
     .catch((err) => console.log('failed: ', err));
-
   return (
     <div>
       <ul>

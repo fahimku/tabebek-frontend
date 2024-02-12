@@ -1,8 +1,8 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { toast } from "react-toastify";
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
 
 const SharedSlice = createSlice({
-  name: "shared",
+  name: 'shared',
   initialState: {
     documentsList: [],
     languagesList: [],
@@ -11,110 +11,77 @@ const SharedSlice = createSlice({
     buSpecialitiesList: [],
     buUserList: [],
     searchedICDCodeList: [],
-    randomCode: "",
+    randomCode: '',
   },
   reducers: {},
   extraReducers: {
-    ["shared/GetDocuments/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/GetDocuments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.documentsList = data;
       }
     },
-    ["shared/AddDocument/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/AddDocument/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["shared/UpdateDocument/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/UpdateDocument/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["shared/DeleteDocument/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/DeleteDocument/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["shared/DownloadDocument/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/DownloadDocument/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
 
-    ["shared/GetLanguages/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/GetLanguages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.languagesList = data?.data;
       }
     },
-    ["shared/GetPatientSource/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/GetPatientSource/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientSourceList = data?.data;
       }
     },
-    ["shared/GetPatientCategories/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/GetPatientCategories/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         // state.patientCategoriesList = data?.data;
       }
     },
-    ["shared/GetBUSpecialities/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/GetBUSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.buSpecialitiesList = data?.data;
       }
     },
-    ["shared/GetBUUsers/fulfilled"]: (state, { payload: { data, status } }) => {
+    ['shared/GetBUUsers/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.buUserList = data?.data;
       }
     },
-    ["shared/RandomGeneratedCode/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/RandomGeneratedCode/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.randomCode = data?.data?.code;
       }
     },
-    ["shared/SearchICDCode/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['shared/SearchICDCode/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.searchedICDCodeList = data?.data;
       }
     },
-    ["shared/ExportFile/fulfilled"]: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
+    ['shared/ExportFile/fulfilled']: (_, { payload }) => {
+      if (payload?.status === 200) {
+        toast.success(payload?.data.message);
       }
     },
-    ["shared/ImportFile/fulfilled"]: (state, { payload: { data, status } }) => {
+    ['shared/ImportFile/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }

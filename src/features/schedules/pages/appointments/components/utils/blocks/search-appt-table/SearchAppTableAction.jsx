@@ -25,6 +25,7 @@ import { handleClsObj } from 'src/features/schedules/class-appointments/config/C
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import PrintApt from '../print-appt';
+// import PaymentsIcon from '@mui/icons-material/Payments';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -160,7 +161,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
-        <InvoiceToolbar
+        {/* <InvoiceToolbar
           handleOpen={() => {
             dispatch(ViewSingleAppointmentPrint(selectedItem.id))
               .unwrap()
@@ -185,7 +186,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           }}
         >
           <PrintApt invoice={invoiceData} />
-        </InvoiceToolbar>
+        </InvoiceToolbar> */}
         <Box
           sx={{
             display: 'flex',
@@ -224,6 +225,19 @@ const SearchAppTableAction = ({ selectedItem }) => {
             </Tooltip>
           )}
         </Box>
+        {/* <Box
+          sx={{
+            width: '1.5rem',
+          }}
+        >
+          {selectedItem?.credit_note_qty > 0 && (
+            <Tooltip placement="left" title="Credit note issued">
+              <IconButton>
+                <PaymentsIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box> */}
         <Box
           sx={{
             width: '1.5rem',

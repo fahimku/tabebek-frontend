@@ -119,12 +119,15 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   }, []);
 
   const handleSpChange = (newValue) => {
+    dispatch(handleDocBreakTimeList());
     setValue('sub_speciality_id', null);
+    setValue('staff_id', null);
     setSubSpList(newValue?.sub_specialities);
   };
 
   const handleSubSpChange = (newValue) => {
     setValue('staff_id', null);
+    dispatch(handleDocBreakTimeList());
     const body = {
       sub_speciality_id: newValue?.id,
       appointment_date: getDateFormate(getToday()),
@@ -140,6 +143,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const handleBreakDate = (newValue) => {
     setValue('staff_id', null);
+    dispatch(handleDocBreakTimeList());
     const body = {
       sub_speciality_id: watch('sub_speciality_id')?.id,
       appointment_date: moment(newValue).format('DD-MM-YYYY'),

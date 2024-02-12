@@ -23,7 +23,7 @@ const AppointmentSlice = createSlice({
     subspecialitiesWithIdList: [],
     appointmentTypeList: [],
     staffTimeSlotList: [],
-    staffdurationList: [10, 20, 30, 40, 50, 60, 70],
+    staffdurationList: [],
     singleAppointment: {},
     appointmentStatusList: [],
     searchPatientList: [],
@@ -230,17 +230,15 @@ const AppointmentSlice = createSlice({
       var timeList = [...state.staffTimeSlotList];
       var selectedTime = toSeconds(payload.newValue?.start_time);
       var newduration = 0;
-      var check = 0;
+      var check = false;
       var arr = [];
       timeList?.map((item) => {
         var itemTime = toSeconds(item?.start_time);
         if (selectedTime <= itemTime) {
-          if (!item?.status) check = 1;
-          else {
-            if (check === 0) {
-              newduration += Number(5);
-            }
+          if (!check) {
+            newduration += Number(5);
           }
+          check = item?.status;
         }
       });
       durList?.map((item) => {
@@ -600,7 +598,7 @@ const AppointmentSlice = createSlice({
     handleApptBulkServices: (state, { payload }) => {
       const bulkArr = [...state.selectedBulkServices];
       if (payload?.check === 'addBulkService') {
-        if (bulkArr?.length < 1) {
+        if (bulkArr?.length <= 1) {
           bulkArr.push({
             ...payload?.item,
             code: payload?.item?.service_information?.code,

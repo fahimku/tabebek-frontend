@@ -1,7 +1,7 @@
 import PropTypes from 'prop-types';
 import { forwardRef } from 'react';
-// @mui
-import { Box } from '@mui/material';
+
+import Box from '@mui/material/Box';
 
 // ----------------------------------------------------------------------
 
@@ -17,7 +17,7 @@ const SvgColor = forwardRef(({ src, sx, ...other }, ref) => (
       bgcolor: 'currentColor',
       mask: `url(${src}) no-repeat center / contain`,
       WebkitMask: `url(${src}) no-repeat center / contain`,
-      ...sx, 
+      ...sx,
     }}
     {...other}
   />

@@ -90,7 +90,6 @@ const ServiceOrderDetails = () => {
       if (c_id) {
         if (!viewOnly) {
           const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
-          console.log(newArr, footerObj);
           setServicePkgMainArr(newArr);
           setTotalObj(footerObj);
           dispatch(

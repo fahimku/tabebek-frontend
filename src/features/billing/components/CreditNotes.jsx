@@ -28,7 +28,7 @@ const CreditNotes = () => {
   const navigate = useNavigate();
   const receiptRef = useRef();
   const draftRef = useRef();
-  const { control, watch, setValue } = useForm({
+  const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       start_date: null,
       end_date: null,
@@ -49,6 +49,7 @@ const CreditNotes = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
+  const [isClear, setIsClear] = useState(false);
 
   const body = {
     start_point: 0,
@@ -93,6 +94,7 @@ const CreditNotes = () => {
   }, []);
 
   const handlePatientName = (newValue) => {
+    setIsClear(false);
     setValue('patient_id', newValue || '');
     body.patient_id = newValue || '';
     fetchData();
@@ -126,12 +128,14 @@ const CreditNotes = () => {
   );
 
   const handleCreatedByName = (newValue) => {
+    setIsClear(false);
     setValue('created_by_id', newValue || '');
     body.created_by_id = newValue || '';
     fetchData();
   };
 
   const handleApprovedByName = (newValue) => {
+    setIsClear(false);
     setValue('approved_by_id', newValue || '');
     body.approved_by_id = newValue || '';
     fetchData();
@@ -162,12 +166,13 @@ const CreditNotes = () => {
   const filters = (
     <Grid container spacing={2} marginTop={0} component="form" noValidate>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchInvoicePatient fetchData={handlePatientName} />
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
           name="credit_number"
           label={t('Credit No.')}
+          placeholder="123456"
           changehandler={(newValue) => handleReceiptNo(newValue)}
           required={false}
           control={control}
@@ -180,6 +185,7 @@ const CreditNotes = () => {
         <MuiTextField
           name="draft_number"
           label={t('Draft No.')}
+          placeholder="123456"
           changehandler={(newValue) => handleDraftNo(newValue)}
           required={false}
           control={control}
@@ -225,10 +231,10 @@ const CreditNotes = () => {
         </MuiSelect>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchCreatedBy fetchData={handleCreatedByName} modName="creadit note" />
+        <SearchCreatedBy fetchData={handleCreatedByName} modName="creadit note" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchApprovedBy fetchData={handleApprovedByName} modName="creadit note" />
+        <SearchApprovedBy fetchData={handleApprovedByName} modName="creadit note" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiDatePicker
@@ -260,7 +266,12 @@ const CreditNotes = () => {
     </Grid>
   );
 
-  const clearFilters = () => {};
+  const clearFilters = () => {
+    reset();
+    setIsShow(true);
+    setIsClear(true);
+    fetchData();
+  };
   return (
     <>
       <Box sx={invoiceWrapper}>
@@ -283,9 +294,9 @@ const CreditNotes = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            {/* <IconButton onClick={() => clearFilters()}>
+            <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
-            </IconButton> */}
+            </IconButton>
           </Wrapper>
         </TitleWrapper>
         <CreditNoteListTable

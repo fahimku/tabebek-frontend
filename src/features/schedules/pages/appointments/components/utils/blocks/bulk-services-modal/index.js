@@ -18,6 +18,7 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { toSeconds } from 'src/constants/helper';
 import moment from 'moment';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const BulkServicesModal = ({ open, close }) => {
   const dispatch = useDispatch();
@@ -90,12 +91,13 @@ const BulkServicesModal = ({ open, close }) => {
     {
       name: 'Date',
       sortable: false,
-      selector: (row) => moment(row?.bulk_date).format("DD-MM-YYYY") || '-',
+      selector: (row) => moment(row?.bulk_date).format('DD-MM-YYYY') || '-',
     },
     {
       name: 'Status',
       sortable: false,
-      selector: (row) => (row?.service_information?.quantity <= 0 ? 'Completed' : 'Pending'),
+      selector: (row) => handleStatus(row?.service_order_information?.paid_status),
+      // selector: (row) => (row?.service_information?.quantity <= 0 ? 'Completed' : 'Pending'),
     },
     // {
     //   name: 'Consumed Qty',

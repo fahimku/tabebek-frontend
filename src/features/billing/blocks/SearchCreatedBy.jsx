@@ -1,16 +1,23 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { CircularProgress } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetCreateBy } from 'src/features/billing/config/BillingApi';
 
-const SearchCreatedBy = ({ fetchData, modName }) => {
+const SearchCreatedBy = ({ fetchData, modName, isClear }) => {
   const dispatch = useDispatch();
   const searchRef = useRef();
   const { createByList } = useSelector((state) => state.BillingSlice);
   const [search, setSearch] = useState();
   const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isClear) {
+      setSearch('');
+      setSearchObj(null);
+    }
+  }, [isClear]);
 
   const handleSearchBy = (newValue) => {
     setLoading(false);
@@ -42,7 +49,7 @@ const SearchCreatedBy = ({ fetchData, modName }) => {
         innerRef={searchRef}
         name="created_by_id"
         label="Created By"
-        placeholder="Select created by..."
+        placeholder="Choose"
         loading={loading}
         list={createByList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}

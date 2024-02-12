@@ -25,6 +25,7 @@ const ServicesAndPackagesModal = ({ open, close, pType, isAdded }) => {
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
+  console.log("abc",modelData)
 
   return (
     <MuiSideModal open={open} close={close} title="services">

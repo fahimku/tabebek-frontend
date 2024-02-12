@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
 import MainRoutes from './routes/MainRoutes';
@@ -12,32 +12,55 @@ import { useDispatch } from 'react-redux';
 
 const App = () => {
   const dispatch = useDispatch();
-  // const { visibilityState, time } = useTabActive();
+  // State for on app notification.
+  const [notificationState, setNotificationState] = useState({
+    open: false,
+    message: '',
+  });
+
+  const { open, message } = notificationState;
 
   // useEffect(() => {
-  //   const update = () => {
-  //     console.log({ visibilityState, time });
-  //   };
-  //   var intervalId;
-  //   update();
-  //   if (!visibilityState) {
-  //     intervalId = setInterval(update, 1000);
-  //   }
-  //   return () => {
-  //     clearInterval(intervalId);
-  //   };
-  // }, [visibilityState]);
+  //   onMessageListener()
+  //     .then((payload) => {
+  //       if (payload?.notification) {
+  //         console.log('ASf');
+  //         dispatch(handleNotifications());
+  //       }
+  //     })
+  //     .catch((err) => console.log('failed: ', err));
+  // }, [onMessageListener]);
 
-  useEffect(() => {
-    onMessageListener()
-      .then((payload) => {
-        if (payload?.notification) {
-          console.log('ASf');
-          dispatch(handleNotifications());
-        }
-      })
-      .catch((err) => console.log('failed: ', err));
-  }, [onMessageListener]);
+  const handleNotificationClick = () => {
+    setNotificationState({
+      ...notificationState,
+      open: false,
+    });
+  };
+
+  const handleNotificationClose = () => {
+    setNotificationState({
+      ...notificationState,
+      open: false,
+    });
+  };
+
+  /**
+   * Method that listens to firebase FCM notification.
+   * Messages that are sent when the app is in use
+   * trigger this method.
+   */
+  onMessageListener()
+    .then((payload) => {
+      console.log(payload);
+      setNotificationState({
+        open: true,
+        message: `🗓 ${payload.data.body}`,
+      });
+    })
+    .catch((err) => {
+      console.log(`An error occured when showing notif ${err}`);
+    });
 
   return (
     <>
@@ -91,3 +114,18 @@ export default withRoot(App);
 //     //else: user is allowed to leave without a warning dialog
 //   });
 // };
+// const { visibilityState, time } = useTabActive();
+
+// useEffect(() => {
+//   const update = () => {
+//     console.log({ visibilityState, time });
+//   };
+//   var intervalId;
+//   update();
+//   if (!visibilityState) {
+//     intervalId = setInterval(update, 1000);
+//   }
+//   return () => {
+//     clearInterval(intervalId);
+//   };
+// }, [visibilityState]);

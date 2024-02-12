@@ -100,7 +100,7 @@ const ServiceOrderTableAction = () => {
           <ServiceOrderApprovedPrint printObj={printableObj} />
         )}
       </InvoiceToolbar>
-      {isStatus !== 'Completed' && <ServiceOrderStatus />}
+      {isStatus !== 'Completed' && isStatus !== 'Draft' && <ServiceOrderStatus />}
 
       {(isPaymentCreate || isInvCreate) && (
         <IconButton onClick={(event) => handleOpen(event)}>

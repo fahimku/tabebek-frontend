@@ -572,92 +572,78 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   };
 
   const handleAppointment = () => {
-    const data1 = { ...appointmentData };
+    if (!appointmentData?.sub_specialty_id) return toast.warn('Please select sub speciality.');
+    else if (!appointmentData?.patient_id?.id) return toast.warn('Please select patient.');
+    else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
+      return toast.warn('Please select time and duration.');
+    else {
+      const data1 = { ...appointmentData };
 
-    // if (selectedBulkServices?.length > 0) {
-    //   const isDur = staffdurationList?.find((i) => i?.toString() === appointmentData?.duration?.toString());
-    //   if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
-    // }
+      // if (selectedBulkServices?.length > 0) {
+      //   const isDur = staffdurationList?.find((i) => i?.toString() === appointmentData?.duration?.toString());
+      //   if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
+      // }
 
-    const consultArr = handleBillingConsultArr();
+      const consultArr = handleBillingConsultArr();
 
-    data1.duration = appointmentData?.duration;
-    data1.start_time = appointmentData?.start_time?.start_time
-      ? appointmentData?.start_time?.start_time
-      : appointmentData?.start_time;
-    data1.staff_id = appointmentData?.staff_id?.id;
-    data1.comment = appointmentData?.comment || '';
-    data1.reminder_profile = appointmentData?.reminder_profile || '';
-    data1.consent_form = appointmentData?.consent_form || '';
-    data1.appointment_date = getDateFormate(new Date(appointmentData?.appointment_date));
+      data1.duration = appointmentData?.duration;
+      data1.start_time = appointmentData?.start_time?.start_time
+        ? appointmentData?.start_time?.start_time
+        : appointmentData?.start_time;
+      data1.staff_id = appointmentData?.staff_id?.id;
+      data1.comment = appointmentData?.comment || '';
+      data1.reminder_profile = appointmentData?.reminder_profile || '';
+      data1.consent_form = appointmentData?.consent_form || '';
+      data1.appointment_date = getDateFormate(new Date(appointmentData?.appointment_date));
 
-    data1.diagnosis = icdCodeList;
-    data1.chief_complaints = cheifComplaintList;
-    data1.billing = handleBillingArrToSend();
-    data1.bulk_service = handleBulkSToSend();
-    data1.visit_id = singleAppointment?.visit_id || '';
-    data1.request_id = tempAptData?.id || '';
-    data1.appointment_unique_id = aptUniqueId;
-    data1.consent_form_service = aptconsentsList;
-    data1.consultation_billing = consultArr;
+      data1.diagnosis = icdCodeList;
+      data1.chief_complaints = cheifComplaintList;
+      data1.billing = handleBillingArrToSend();
+      data1.bulk_service = handleBulkSToSend();
+      data1.visit_id = singleAppointment?.visit_id || '';
+      data1.request_id = tempAptData?.id || '';
+      data1.appointment_unique_id = aptUniqueId;
+      data1.consent_form_service = aptconsentsList;
+      data1.consultation_billing = consultArr;
 
-    const body = {
-      id: singleAppointment?.id,
-      appointmentObj: data1,
-    };
-    // console.log(body);
-
-    if (singleAppointment?.id) {
-      dispatch(UpdateAppointment(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setNewApt(data?.data);
-            if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
-              if (appointmentData.patient_type === 'Insurance') setShow3(true);
-              else if (appointmentData?.appointment_status !== 'Cancelled') setShow2(true);
-              else if (consultArr?.bill_services?.length > 0) {
-                setconsultShow(true);
-              } else reset();
-            } else {
-              reset();
+      const body = {
+        id: singleAppointment?.id,
+        appointmentObj: data1,
+      };
+      var apptDate = moment(new Date(appointmentData?.appointment_date)).format('YYYY-MM-DD');
+      var filterDate = moment(aptFilters?.date).format('YYYY-MM-DD');
+      if (singleAppointment?.id) {
+        dispatch(UpdateAppointment(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setNewApt(data?.data);
+              if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
+                if (appointmentData.patient_type === 'Insurance') setShow3(true);
+                else if (!consultArr) setShow2(true);
+                else if (consultArr?.bill_services?.length > 0) setconsultShow(true);
+                else reset();
+              } else {
+                reset();
+              }
+              if (filterDate === apptDate) {
+                dispatch(
+                  handleAptList({
+                    type: 'addUpdate',
+                    newAptObj: data?.data,
+                    prevStartTime: singleAppointment?.start_time?.start_time,
+                  })
+                );
+                dispatch(
+                  handleAptData({
+                    check: '1',
+                  })
+                );
+              }
             }
-            dispatch(
-              handleAptList({
-                type: 'addUpdate',
-                newAptObj: data?.data,
-                prevStartTime: singleAppointment?.start_time?.start_time,
-              })
-            );
-            dispatch(
-              handleAptData({
-                check: '1',
-              })
-            );
-            // if (appointmentData?.appointment_status === 'Cancelled') {
-            //   dispatch(
-            //     handleAptList({
-            //       type: 'aptDelete',
-            //       newAptObj: data?.data,
-            //       prevStartTime: singleAppointment?.start_time?.start_time,
-            //     })
-            //   );
-            //   dispatch(
-            //     handleAptData({
-            //       check: '1',
-            //     })
-            //   );
-            // } else {
-            // }
-          }
-        });
-    } else {
-      data1.appointment_id = randomCode;
-      if (!appointmentData?.sub_specialty_id) toast.warn('Please select sub speciality.');
-      else if (!appointmentData?.patient_id?.id) toast.warn('Please select patient.');
-      // else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
-      //   toast.warn('Please select time and duration.');
-      else {
+          });
+      } else {
+        data1.appointment_id = randomCode;
         dispatch(CreateAppointment(body.appointmentObj))
           .unwrap()
           .then(({ data }) => {
@@ -665,17 +651,14 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               setNewApt(data?.data);
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
                 if (appointmentData.patient_type === 'Insurance') setShow3(true);
-                else if (consultArr?.bill_services?.length > 0) {
-                  setconsultShow(true);
-                } else setShow2(true);
+                else if (!consultArr) setShow2(true);
+                else if (consultArr?.bill_services?.length > 0) setconsultShow(true);
+                else reset();
               } else {
                 reset();
               }
 
-              var date = moment(new Date(appointmentData?.appointment_date)).format('YYYY-MM-DD');
-              var now = moment().format('YYYY-MM-DD');
-
-              if (now === date) {
+              if (filterDate === apptDate) {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
                 dispatch(
                   handleAptData({

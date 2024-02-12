@@ -1,5 +1,5 @@
-import { Tooltip, Typography } from '@mui/material';
-import React from 'react';
+import { IconButton, Tooltip, Typography } from '@mui/material';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { useNavigate } from 'react-router-dom';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -8,6 +8,10 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientFilesAction from './PatientFilesAction';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import SettingsIcon from '@mui/icons-material/Settings';
+import moment from 'moment';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const PatientFilesTable = ({
   loading,
@@ -19,73 +23,252 @@ const PatientFilesTable = ({
   fetchList,
 }) => {
   const navigate = useNavigate();
+  const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([
+    'Branch',
+    'Creditor Company',
+    'Registration Date',
+    'Referred By',
+    'Location',
+    'Blood group',
+    'Religion',
+    'Profession',
+    'Language',
+    'Marital status',
+  ]);
+
+  const PatientName = ({ row }) => {
+    const name = (
+      <Typography
+        component="p"
+        sx={{
+          fontSize: '14px',
+          fontWeight: '600',
+          ':hover': {
+            color: (t) => t.palette.primary.main,
+            cursor: 'pointer',
+          },
+        }}
+        onClick={() => navigate(`update/${row?.id}`)}
+      >
+        <Tooltip placement="left" title={`${row?.patient_mrn} - ${row?.name || ''}`}>
+          <span>{`${row?.patient_mrn} - ${row?.name || ''}`}</span>
+        </Tooltip>
+      </Typography>
+    );
+    return <CustomTableCell value={name} />;
+  };
+
   const tableColums = [
     {
-      name: 'Patient',
+      name: 'Full Name',
       sortable: false,
       omit: false,
-      width: '30%',
-      cell: (row) => {
-        return (
-          <Typography
-            component="p"
-            sx={{
-              fontSize: '14px',
-              fontWeight: '600',
-              ':hover': {
-                color: (t) => t.palette.primary.main,
-                cursor: 'pointer',
-              },
-            }}
-            onClick={() => navigate(`update/${row?.id}`)}
-          >
-            <Tooltip placement="left" title={`${row?.patient_mrn} - ${row?.name || ''}`}>
-              <span>{`${row?.patient_mrn} - ${row?.name || ''}`}</span>
-            </Tooltip>
-          </Typography>
-        );
-      },
+      minWidth: '20rem',
+      cell: (row) => <PatientName row={row} />,
       selector: (row) => {
         `${row?.patient_mrn} - ${row?.name || ''}`;
       },
     },
     {
+      name: 'First Name',
+      sortable: false,
+      omit: false,
+      grow: 1,
+      selector: (row) => row?.first_name || '-',
+    },
+    {
+      name: 'Last Name',
+      sortable: false,
+      omit: false,
+      grow: 1,
+      selector: (row) => row?.family_name || '-',
+    },
+    {
+      name: 'Iqama / ID',
+      sortable: false,
+      omit: false,
+      grow: 1,
+      cell: (row) => <CustomTableCell value={row?.iqama_id_no} />,
+      selector: (row) => row?.iqama_id_no || '-',
+    },
+    {
       name: 'Gender',
       sortable: false,
       omit: false,
-      selector: (row) => row?.gender,
+      grow: 1,
+      selector: (row) => row?.gender || '-',
     },
     {
       name: 'Phone',
       sortable: false,
       omit: false,
-      selector: (row) => row?.phone,
+      minWidth: '10rem',
+      cell: (row) => <CustomTableCell value={row?.phone} />,
+      selector: (row) => row?.phone || '-',
     },
     {
       name: 'Nationality',
       sortable: false,
       omit: false,
-      selector: (row) => row?.nationality,
+      minWidth: '10rem',
+      cell: (row) => <CustomTableCell value={row?.nationality} />,
+      selector: (row) => row?.nationality || '-',
     },
     {
-      name: 'Date Of Birth',
+      name: 'Email',
       sortable: false,
       omit: false,
-      selector: (row) => row?.date_of_birth,
+      minWidth: '10rem',
+      cell: (row) => <CustomTableCell value={row?.email} />,
+      selector: (row) => row?.email || '-',
     },
     {
-      name: 'Action',
+      name: 'Date of birth',
+      sortable: false,
+      omit: false,
+      minWidth: '7rem',
+      selector: (row) => row?.date_of_birth || '-',
+    },
+    {
+      name: 'hijri date of birth',
+      sortable: false,
+      omit: false,
+      minWidth: '9rem',
+      selector: (row) => row?.hijri_date_of_birth || '-',
+    },
+    {
+      name: 'Patient category',
+      sortable: false,
+      omit: false,
+      minWidth: '9rem',
+      selector: (row) => row?.patient_categorie || '-',
+    },
+    {
+      name: 'Bill type',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.bill_type || '-',
+    },
+    {
+      name: 'Branch',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.branch} />,
+      selector: (row) => row?.branch || '-',
+    },
+    {
+      name: 'Creditor Company',
+      sortable: false,
+      omit: false,
+      minWidth: '9rem',
+      selector: (row) => row?.creditor_company || '-',
+    },
+    {
+      name: 'Reference MRN',
+      sortable: false,
+      omit: false,
+      minWidth: '8rem',
+      cell: (row) => <CustomTableCell value={row?.reference_mrn} />,
+      selector: (row) => row?.reference_mrn || '-',
+    },
+    {
+      name: 'Registration Date',
+      sortable: false,
+      omit: false,
+      minWidth: '9rem',
+      selector: (row) => moment(row?.registration_date).format('DD-MM-YYYY') || '-',
+    },
+    {
+      name: 'Referred By',
+      sortable: false,
+      omit: false,
+      minWidth: '7rem',
+      selector: (row) => row?.referred_by || '-',
+    },
+    {
+      name: 'Location',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.location || '-',
+    },
+    {
+      name: 'Blood group',
+      sortable: false,
+      omit: false,
+      minWidth: '7rem',
+      selector: (row) => row?.blood_group || '-',
+    },
+    {
+      name: 'Religion',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.religion || '-',
+    },
+    {
+      name: 'Profession',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.profession} />,
+      selector: (row) => row?.profession || '-',
+    },
+    {
+      name: 'Language',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.language || '-',
+    },
+    {
+      name: 'Marital status',
+      sortable: false,
+      omit: false,
+      minWidth: '8rem',
+      selector: (row) => row?.marital_Status || '-',
+    },
+    // {
+    //   name: 'Next appointment',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.date_of_birth,
+    // },
+    // {
+    //   name: 'Last Appointment',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.date_of_birth,
+    // },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
       sortable: false,
       omit: false,
       cell: (row) => <PatientFilesAction size="small" row={row} fetchList={fetchList} />,
     },
   ];
 
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationServer
@@ -105,6 +288,14 @@ const PatientFilesTable = ({
         highlightOnHover
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['Patient', 'Gender', 'Phone', 'Date of birth']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

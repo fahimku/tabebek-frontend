@@ -1,5 +1,15 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import {
+  Autocomplete,
+  Box,
+  Checkbox,
+  Chip,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  MenuItem,
+  TextField,
+} from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
@@ -8,6 +18,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { getDateFormate, getToday } from 'src/constants/helper';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
   ExportCashCollectionSummary,
   GetDailyCashSummary,
@@ -26,6 +37,7 @@ import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const CashCollectionReport = () => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       business_unit_id: '',
@@ -82,6 +94,8 @@ const CashCollectionReport = () => {
   };
 
   useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
     if (userData?.id) {
       setLoading(true);
 
@@ -334,9 +348,7 @@ const CashCollectionReport = () => {
               <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
             </li>
           )}
-          renderInput={(params) => (
-            <TextField focused {...params} label={t('Receptionist User')} placeholder="Select multiple.." />
-          )}
+          renderInput={(params) => <TextField focused {...params} label={t('User')} placeholder="Select multiple.." />}
         />
       </Grid>
       <Grid item xs={6} md={3}>
@@ -378,11 +390,13 @@ const CashCollectionReport = () => {
             Cash Collection Summary
           </HeadTitle>
           <Wrapper>
-            <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

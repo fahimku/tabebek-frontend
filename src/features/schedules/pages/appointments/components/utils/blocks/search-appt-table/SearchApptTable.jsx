@@ -182,8 +182,9 @@ const SearchApptTable = ({
   const [tempAptData, setTempAptData] = useState(null);
 
   const ShowSvrc = ({ row }) => {
-    var qty1 = row?.services[0]?.actual_quantity;
-    var qty2 = row?.services[0]?.actual_quantity - parseFloat(row?.consumed_qty);
+    var fi = row?.services[0];
+    var qty1 = fi?.actual_quantity;
+    var qty2 = fi?.actual_quantity - parseFloat(row?.consumed_qty) + parseFloat(fi?.credit_note_qty);
 
     const handleNavigate = (row) => {
       // var invStatus =
@@ -192,15 +193,15 @@ const SearchApptTable = ({
       //   row?.status === 'To Bill' ||
       //   row?.status === 'Completed';
 
-      if (row?.services[0]?.status === 'Draft') {
-        navigate(`/update-service-order/${row?.services[0]?.service_order_id}`);
-        // window.open(`/update-service-order/${row?.services[0]?.service_order_id}`, '_blank');
+      if (fi?.status === 'Draft') {
+        navigate(`/update-service-order/${fi?.service_order_id}`);
+        // window.open(`/update-service-order/${fi?.service_order_id}`, '_blank');
       } else {
         if (billing_service_order?.view) {
           navigate(`/view-service-order`, {
             state: {
               isView: true,
-              id: row?.services[0]?.service_order_id,
+              id: fi?.service_order_id,
               // status: 'Completed',
             },
           });
@@ -214,17 +215,15 @@ const SearchApptTable = ({
           sx={{
             marginRight: '.2rem',
             width: '4.5rem',
-            color: row?.services[0]?.type === 'Service' ? 'orange !important' : 'green !important',
+            color: fi?.type === 'Service' ? 'orange !important' : 'green !important',
             display: row?.services?.length > 0 ? 'block' : 'none',
           }}
           onClick={() => handleNavigate(row)}
         >
-          {`${qty2 + parseFloat(row?.services[0]?.credit_note_qty)} / ${qty1} `}
+          {`${qty2} / ${qty1} `}
         </Box>
         <CustomTableCell
-          value={`${row?.services.length > 0 ? row?.services[0]?.english_description : row?.service_type || ''} ${
-            row?.duration
-          }m`}
+          value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}
         />
         {row?.comment && (
           <Tooltip arrow TransitionComponent={Fade} enterDelay={500} leaveDelay={200} title={row?.comment || ''}>

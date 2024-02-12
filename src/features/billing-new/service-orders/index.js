@@ -50,6 +50,7 @@ const ServiceOrders = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
+  const [isClear, setIsClear] = useState(false);
 
   const body = {
     start_point: 0,
@@ -99,6 +100,7 @@ const ServiceOrders = () => {
   }, []);
 
   const handlePatientName = (newValue) => {
+    setIsClear(false);
     setValue('patient_id', newValue?.id || '');
     body.patient_id = newValue?.id || '';
     fetchList();
@@ -136,6 +138,7 @@ const ServiceOrders = () => {
   };
 
   const handleCreatedByName = (newValue) => {
+    setIsClear(false);
     setValue('created_by_id', newValue || '');
     body.created_by_id = newValue || '';
     fetchList();
@@ -169,9 +172,7 @@ const ServiceOrders = () => {
   const handleReset = () => {
     reset();
     setIsShow(true);
-    setValue('patient_id', null);
-    // console.log(document.getElementById(`autocomplete-patient_id`));
-    // document.getElementById(`autocomplete-patient_id`).innerHTML = '';
+    setIsClear(true);
     fetchList();
   };
 
@@ -179,13 +180,14 @@ const ServiceOrders = () => {
     // <Grow in={isShow} style={{ transformOrigin: '0 0 0' }} {...(isShow ? { timeout: 1000 } : {})}>
     <Grid container spacing={2} marginTop component="form" noValidate>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchInvoicePatient fetchData={handlePatientName} />
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
           name="appointment_id"
           label={t('Appointment ID')}
           required={false}
+          placeholder="123456"
           changehandler={(newValue) => handleAptId(newValue)}
           control={control}
           rules={{
@@ -203,7 +205,7 @@ const ServiceOrders = () => {
             required: false,
           }}
         >
-          <MenuItem value="">Select Bill type</MenuItem>
+          <MenuItem value="">Choose</MenuItem>
           {billTypeList.map((item) => (
             <MenuItem value={item}>{item}</MenuItem>
           ))}
@@ -214,6 +216,7 @@ const ServiceOrders = () => {
           name="draft_number"
           label={t('Draft Number')}
           required={false}
+          placeholder="123456"
           changehandler={(newValue) => handleDraftId(newValue)}
           control={control}
           rules={{
@@ -226,6 +229,7 @@ const ServiceOrders = () => {
           name="order_number"
           label={t('Order Number')}
           required={false}
+          placeholder="123456"
           changehandler={(newValue) => handleOrderId(newValue)}
           control={control}
           rules={{
@@ -234,7 +238,7 @@ const ServiceOrders = () => {
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CreatedByAutoComplete fetchData={handleCreatedByName} modName="service order" />
+        <CreatedByAutoComplete fetchData={handleCreatedByName} modName="service order" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiDatePicker
@@ -322,9 +326,9 @@ const ServiceOrders = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            {/* <IconButton onClick={() => handleReset()}>
+            <IconButton onClick={() => handleReset()}>
               <FilterAltOffIcon />
-            </IconButton> */}
+            </IconButton>
             <SOImportDropdown fetchList={fetchList} />
           </Wrapper>
         </TitleWrapper>

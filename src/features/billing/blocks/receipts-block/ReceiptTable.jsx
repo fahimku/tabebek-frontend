@@ -151,7 +151,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       name: 'Payment Method',
       sortable: false,
       omit: false,
-      selector: (row) => row?.payment_method_information?.map((i) => i?.payment_method)?.toString() || '-',
+      selector: (row) => row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
       style: {
         minWidth: '0 !important',
       },

@@ -15,6 +15,8 @@ import { DeleteServiceOrder } from '../../config/ServiceOrderApi';
 import { useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { getDiscountAmount, getDiscountPercent, getFixedAmount } from 'src/constants/helper';
+import { toast } from 'react-toastify';
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
   const tableColums = [
@@ -112,7 +114,7 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
 const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     draft_service_order,
     approve_service_order,
@@ -127,6 +129,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
     approve_service_order_cancel,
   } = roleHasPermissionList;
   //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
+  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -145,6 +148,49 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       arr[index] = newObj;
       calcFunc(arr);
       dispatch(handleServiceOrderStatus(true));
+    },
+    [tableData]
+  );
+
+  const handleDiscount = useCallback(
+    (newValue, row, index) => {
+      var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+      var totalDisc = userMaxDisc;
+      if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+
+      if (newValue > totalDisc) toast.warn(`Maximum discount limit is ${totalDisc}%.`);
+      else {
+        Object.freeze(tableData);
+        var arr = [...tableData];
+        Object.freeze(arr[index]);
+        var newObj = { ...arr[index] };
+        newObj.discount = newValue;
+        arr[index] = newObj;
+        calcFunc(arr);
+        dispatch(handleServiceOrderStatus(true));
+      }
+    },
+    [tableData]
+  );
+
+  const handleDiscAmount = useCallback(
+    (newValue, row, index) => {
+      var itemMaxDiscAmt = parseFloat(row?.max_discount_amount) || 0;
+      var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+      if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
+
+      if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit is ${totalDiscAmt}.`);
+      else {
+        Object.freeze(tableData);
+        var arr = [...tableData];
+        Object.freeze(arr[index]);
+        var newObj = { ...arr[index] };
+        var newDisc = getDiscountPercent(newValue, row?.quantity, row?.price);
+        newObj.discount = newDisc;
+        arr[index] = newObj;
+        calcFunc(arr);
+        dispatch(handleServiceOrderStatus(true));
+      }
     },
     [tableData]
   );
@@ -271,13 +317,69 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       name: 'Disc.(%)',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.discount) || 0,
+      cell: (row, index) => (
+        <Box
+          sx={{
+            ':hover': {
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              border: viewOnly ? '' : '.3px solid #c5c5c5',
+              height: '100%',
+            },
+          }}
+        >
+          <MuiTextField
+            inputValue={Number(getFixedAmount(row?.discount)).toString()}
+            type="number"
+            disabled={viewOnly}
+            changehandler={(newValue) => handleDiscount(newValue, row, index)}
+          />
+        </Box>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+      // selector: (row) => fNumber(row?.discount) || 0,
     },
     {
       name: 'Disc. Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.discount_amount) || 0,
+      cell: (row, index) => (
+        <Box
+          sx={{
+            ':hover': {
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              border: viewOnly ? '' : '.3px solid #c5c5c5',
+              height: '100%',
+            },
+          }}
+        >
+          <MuiTextField
+            inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+            type="number"
+            disabled={viewOnly}
+            changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
+          />
+        </Box>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount_amount >= 0,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+      // selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
       name: 'VAT(%)',

@@ -14,8 +14,8 @@ import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import { Avatar, Divider, Stack, Tooltip } from '@mui/material';
-import { logoFirstLatter, orgLogo } from '../../../constants/icons';
+import { Avatar, Divider, Stack, SvgIcon, Tooltip } from '@mui/material';
+import { sb_patient_icon, logoFirstLatter, orgLogo, sb_billing_icon } from '../../../constants/icons';
 // import InventoryCollapse from './components/InventoryCollapse';
 import SalesCollapse from './components/SalesCollapse.jsx';
 // import PurchaseCollapse from './components/PurchaseCollapse';
@@ -26,7 +26,7 @@ import { useLocation, useNavigate } from 'react-router-dom';
 // import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
 import { urlList } from '../../../constants/static';
 import LanguagePopover from './LanguagePopover';
-// import NotificationsPopover from './NotificationsPopover';
+import NotificationsPopover from './NotificationsPopover';
 import { alpha } from '@material-ui/core';
 import i18next, { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
@@ -49,6 +49,8 @@ import formsAddOnRounded from '@iconify/icons-material-symbols/forms-add-on-roun
 import displaySettingsOutline from '@iconify/icons-material-symbols/display-settings-outline';
 // import AccountCollapse from './components/AccountCollapse';
 import inventoryIcon from '@iconify/icons-material-symbols/inventory';
+import { RouterLink } from 'src/routes/components';
+import SvgColor from 'src/components/ui/svg-color';
 
 export const drawerWidth = 220;
 
@@ -199,29 +201,31 @@ export default function MiniDrawer() {
   //   }
   // };
 
+  const icon = (name) => <SvgColor src={`/assets/icons/sidebar/${name}.svg`} sx={{ width: 1, height: 1 }} />;
+
   const MenuList = [
     {
       name: t('dashboard'),
       to: '/dashboard',
-      icon: dashboardOutlined,
+      icon: icon('ic_apt'),
       role: true,
     },
     {
       name: t('patients'),
       to: '/patient',
-      icon: clinicalNotesOutline,
+      icon: icon('ic_patient'),
       role: patient?.view,
     },
     {
       name: t('appointments'),
       to: '/appointment',
-      icon: scheduleOutlined,
+      icon: icon('ic_apt'),
       role: appointment?.view,
     },
     {
       name: t('billings'),
       to: '/billings/0',
-      icon: accountBalanceOutline,
+      icon: icon('ic_billing'),
       role: billings?.view,
     },
     // {
@@ -233,7 +237,7 @@ export default function MiniDrawer() {
     {
       name: t('clinical'),
       to: '/clinical',
-      icon: stethoscopeOutline,
+      icon: icon('patient_icon'),
       role: clinical_module?.view,
     },
     // {
@@ -251,13 +255,13 @@ export default function MiniDrawer() {
     {
       name: t('Accounts'),
       to: '/accounts',
-      icon: accountBalanceOutline,
+      icon: icon('patient_icon'),
       role: inventory?.view,
     },
     {
       name: t('Inventory'),
       to: '/services',
-      icon: inventoryIcon,
+      icon: icon('patient_icon'),
       role: inventory?.view,
     },
   ];
@@ -406,7 +410,7 @@ export default function MiniDrawer() {
             >
               <OpenInFullIcon />
             </IconButton> */}
-            {/* <NotificationsPopover /> */}
+            <NotificationsPopover />
             <IconButton
               onClick={handleProfileMenuOpen}
               sx={{
@@ -478,41 +482,73 @@ export default function MiniDrawer() {
           {MenuList.map((item) => {
             const isSelected = moduleName.toLowerCase() === item?.name.toLowerCase();
             return (
-              <ListItem
-                key={item?.name}
-                disablePadding
-                sx={{ display: 'block' }}
-                onClick={() => {
-                  navigate(item?.to);
-                  setModuleName(item?.name);
-                }}
-              >
-                <PermissionsGate access={item?.role}>
-                  <Tooltip placement="right" title={open ? '' : item?.name} enterDelay={500} leaveDelay={200}>
-                    {/* <PermissionsGate access={appointment?.view}></PermissionsGate> */}
-                    <ListItemButton
-                      sx={{
-                        minHeight: 48,
-                        justifyContent: open ? 'initial' : 'center',
-                        px: 2.5,
-                      }}
-                      selected={isSelected}
-                    >
-                      <ListItemIcon
+              <>
+                <ListItemButton
+                  component={RouterLink}
+                  href={item?.to}
+                  onClick={() => {
+                    setModuleName(item?.name);
+                  }}
+                  sx={{
+                    minHeight: 48,
+                    justifyContent: open ? 'initial' : 'center',
+                    px: 2.5,
+                    borderRadius: 0.75,
+                    typography: 'body2',
+                    color: 'text.secondary',
+                    textTransform: 'capitalize',
+                    fontWeight: 'fontWeightMedium',
+                    ...(isSelected && {
+                      color: 'primary.main',
+                      fontWeight: 'fontWeightSemiBold',
+                      // bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
+                      // '&:hover': {
+                      //   bgcolor: (theme) => alpha(theme.palette.primary.main, 0.16),
+                      // },
+                    }),
+                  }}
+                >
+                  <Box component="span" sx={{ width: 24, height: 24, mr: 2 }}>
+                    {console.log(item.icon)}
+                    {item.icon}
+                  </Box>
+
+                  <Box component="span">{item?.name} </Box>
+                </ListItemButton>
+                {/* <ListItem
+                  key={item?.name}
+                  disablePadding
+                  sx={{ display: 'block' }}
+                  onClick={() => {
+                    navigate(item?.to);
+                    setModuleName(item?.name);
+                  }}
+                >
+                  <PermissionsGate access={item?.role}>
+                    <Tooltip placement="right" title={open ? '' : item?.name} enterDelay={500} leaveDelay={200}>
+                      <ListItemButton
                         sx={{
-                          minWidth: 0,
-                          mr: open ? 3 : 'auto',
-                          width: 22,
+                          minHeight: 48,
+                          justifyContent: open ? 'initial' : 'center',
+                          px: 2.5,
                         }}
+                        selected={isSelected}
                       >
-                        <Icon icon={item?.icon} width={24} height={24} />
-                        {/* <Avatar src={item?.icon} sx={{ width: '18px', height: 1, borderRadius: '0' }} /> */}
-                      </ListItemIcon>
-                      <ListItemText primary={item?.name} sx={{ opacity: open ? 1 : 0 }} />
-                    </ListItemButton>
-                  </Tooltip>
-                </PermissionsGate>
-              </ListItem>
+                        <ListItemIcon
+                          sx={{
+                            minWidth: 0,
+                            mr: open ? 3 : 'auto',
+                            width: 22,
+                          }}
+                        >
+                          {item.icon}
+                        </ListItemIcon>
+                        <ListItemText primary={item?.name} sx={{ opacity: open ? 1 : 0 }} />
+                      </ListItemButton>
+                    </Tooltip>
+                  </PermissionsGate>
+                </ListItem> */}
+              </>
             );
           })}
           {/* <PermissionsGate access={appointment?.view}>

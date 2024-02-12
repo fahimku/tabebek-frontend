@@ -42,7 +42,7 @@ const PatientProfile = () => {
       email: '',
       phone: '',
       password: '',
-      id_type: 'Id',
+      id_type: 'ID',
       iqama_id_no: '',
       passport: '',
       family_name: '',
@@ -163,7 +163,7 @@ const PatientProfile = () => {
 
   useEffect(() => {
     if (!id) {
-      if (watch('id_type') === 'Id') {
+      if (watch('id_type') === 'ID') {
         setValue('country_id', {
           value: 191,
           label: 'Saudi Arabia',
@@ -190,7 +190,7 @@ const PatientProfile = () => {
 
   const handleIqamaId = (newValue) => {
     const strValue = newValue.toString();
-    if (watch('id_type') === 'Id') {
+    if (watch('id_type') === 'ID') {
       if (strValue?.charAt(0) <= '1' || strValue?.charAt(0) === '') {
         setValue('iqama_id_no', strValue);
       } else {
@@ -222,8 +222,8 @@ const PatientProfile = () => {
   };
 
   const handleAddUpdateProfile = (data) => {
-    data.language = watch('language')?.title || '';
-    data.patient_categorie = watch('patient_categorie')?.title || '';
+    data.language = watch('language') || '';
+    data.patient_categorie = watch('patient_categorie') || '';
     data.patient_source = watch('patient_source')?.title || '';
     data.paid_credit_id = watch('paid_credit_id')?.id || null;
     data.registration_date = id ? '' : getDateFormate(getToday());
@@ -955,7 +955,7 @@ const billTypeList = ['Cash'];
 
 const bloodGroupList = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
 
-const idTypeList = ['Id', 'Iqama', 'PassPort', 'Other Id'];
+const idTypeList = ['ID', 'Iqama', 'PassPort', 'Other Id'];
 
 const patientSourceList = ['Website', 'Instagram', 'Snapchat', 'Facebook', 'Twitter', 'Google', 'Linkedin'];
 

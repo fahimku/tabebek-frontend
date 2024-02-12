@@ -1,6 +1,6 @@
 import React from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { AccordionDetails, AccordionSummary, Box, Grid, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip, Typography } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -8,10 +8,11 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import { useLocation } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 
 const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
 
   const handleAllocateAmt = (newValue, row, index) => {
     dispatch(handleCashInvoiceStatus(true));
@@ -25,24 +26,66 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
       })
     );
   };
+
+  const RefName = ({ row }) => {
+    const GoToServiceOrder = () => {
+      navigate(`/view-service-order`, {
+        state: {
+          isView: true,
+          id: row?.service_order_id,
+        },
+      });
+    };
+    const GoToPayment = () => {
+      if (row?.section === 'Service Order Amount') {
+        navigate(`/receipts/service-order-payment/${row?.branch_receipt_id}`, {
+          state: {
+            isView: true,
+            section: 'Service Order',
+            type: 'Receive',
+          },
+        });
+      } else {
+        navigate(`/receipts/simple-payment/${row?.id}`, {
+          state: {
+            isView: true,
+            section: row?.section,
+            type: 'Receive',
+          },
+        });
+      }
+    };
+    return (
+      <Box display="flex">
+        <Tooltip title="Go to item payment">
+          <Box className="styledLink" onClick={() => GoToPayment(row)}>
+            {row?.section === 'Service Order Amount'
+              ? row?.service_order_information?.order_number
+              : row?.receipt_information?.receipt_number}
+          </Box>
+        </Tooltip>
+        &nbsp;-&nbsp;
+        <Tooltip title="Go to item Order">
+          <Box className="styledLink" onClick={() => GoToServiceOrder(row)}>
+            {row?.section}
+          </Box>
+        </Tooltip>
+      </Box>
+    );
+  };
   const tableColums = [
     {
       name: 'No.',
       sortable: false,
       omit: false,
-      grow: '0',
+      grow: 0,
       selector: (_, index) => index + 1 || '-',
     },
     {
       name: 'Ref. Name',
       sortable: false,
       omit: false,
-      selector: (row) =>
-        `${
-          row?.section === 'Service Order Amount'
-            ? row?.service_order_information?.order_number
-            : row?.receipt_information?.receipt_number
-        } - ${row?.section}` || '-',
+      selector: (row) => <RefName row={row} />,
     },
     {
       name: 'Remarks',
