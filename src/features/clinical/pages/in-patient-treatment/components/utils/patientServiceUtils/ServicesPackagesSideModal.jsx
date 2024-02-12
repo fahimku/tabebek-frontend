@@ -172,6 +172,7 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
       });
     setOpen(true);
   };
+  console.log('123', modelData);
 
   return (
     <>
@@ -243,7 +244,7 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
           </Grid>
         </Grid> */}
         <TabPanel value={tabvalue} index={0}>
-          <InvestigationAssignedServices {...{ setIsDraft }} />
+          <InvestigationAssignedServices {...{ setIsDraft }} setModelData={setModelData} />
         </TabPanel>
         <TabPanel value={tabvalue} index={1}>
           <InvestigationAssignedPackages {...{ setIsDraft }} />

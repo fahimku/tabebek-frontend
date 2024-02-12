@@ -55,6 +55,7 @@ const Invoices = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
+  const [isClear, setIsClear] = useState(false);
 
   const body = {
     start_point: 0,
@@ -102,12 +103,14 @@ const Invoices = () => {
   }, []);
 
   const handlePatientName = (newValue) => {
+    setIsClear(false);
     setValue('patient_id', newValue || '');
     body.patient_id = newValue || '';
     fetchList();
   };
 
   const handleDocName = (newValue) => {
+    setIsClear(false);
     setValue('staff_id', newValue);
     body.staff_id = newValue || '';
     fetchList();
@@ -147,12 +150,14 @@ const Invoices = () => {
   };
 
   const handleCreatedByName = (newValue) => {
+    setIsClear(false);
     setValue('created_by_id', newValue || '');
     body.created_by_id = newValue || '';
     fetchList();
   };
 
   const handleApprovedByName = (newValue) => {
+    setIsClear(false);
     setValue('approved_by_id', newValue || '');
     body.approved_by_id = newValue || '';
     fetchList();
@@ -183,16 +188,17 @@ const Invoices = () => {
   const filters = (
     <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchInvoicePatient fetchData={handlePatientName} />
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchInvoiceDoctor fetchData={handleDocName} />
+        <SearchInvoiceDoctor fetchData={handleDocName} isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
           innerRef={invNoRef}
           name="invoice_number"
           label={t('Invoice No.')}
+          placeholder="123456"
           required={false}
           changehandler={(newValue) => handleInvChange(newValue)}
           control={control}
@@ -206,6 +212,7 @@ const Invoices = () => {
           innerRef={draftNoRef}
           name="draft_number"
           label={t('Draft No.')}
+          placeholder="123456"
           required={false}
           changehandler={(newValue) => handleDraftChange(newValue)}
           control={control}
@@ -251,10 +258,10 @@ const Invoices = () => {
         </MuiSelect>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchCreatedBy fetchData={handleCreatedByName} modName="invoice" />
+        <SearchCreatedBy fetchData={handleCreatedByName} modName="invoice" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchApprovedBy fetchData={handleApprovedByName} modName="invoice" />
+        <SearchApprovedBy fetchData={handleApprovedByName} modName="invoice" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiDatePicker
@@ -289,9 +296,7 @@ const Invoices = () => {
   const clearFilters = () => {
     reset();
     setIsShow(true);
-    setValue('patient_id', null);
-    // console.log(document.getElementById(`autocomplete-patient_id`));
-    // document.getElementById(`autocomplete-patient_id`).innerHTML = '';
+    setIsClear(true);
     fetchList();
   };
 
@@ -332,9 +337,9 @@ const Invoices = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            {/* <IconButton onClick={() => clearFilters()}>
+            <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
-            </IconButton> */}
+            </IconButton>
           </Wrapper>
         </TitleWrapper>
         <InvoiceTable

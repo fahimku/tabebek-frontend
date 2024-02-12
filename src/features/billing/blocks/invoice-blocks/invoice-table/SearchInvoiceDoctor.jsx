@@ -1,16 +1,23 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { CircularProgress } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetBranchPractitioners } from 'src/features/billing/config/BillingApi';
 
-const SearchInvoiceDoctor = ({ fetchData }) => {
+const SearchInvoiceDoctor = ({ fetchData, isClear }) => {
   const dispatch = useDispatch();
   const searchRef = useRef();
   const { branchPractitionersList } = useSelector((state) => state.BillingSlice);
   const [search, setSearch] = useState();
   const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (isClear) {
+      setSearch('');
+      setSearchObj(null);
+    }
+  }, [isClear]);
 
   const handlePatient = (newValue) => {
     setLoading(false);
@@ -56,7 +63,7 @@ const SearchInvoiceDoctor = ({ fetchData }) => {
         innerRef={searchRef}
         name="staff_id"
         label="Practitioner"
-        placeholder="select practitioner..."
+        placeholder="Choose"
         loading={loading}
         list={branchPractitionersList || []}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}

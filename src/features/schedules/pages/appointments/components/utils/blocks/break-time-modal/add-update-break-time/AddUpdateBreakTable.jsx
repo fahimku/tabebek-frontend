@@ -89,7 +89,7 @@ const BreakEndTime = ({ row, index }) => {
         time: bItem?.time,
         status: bItem?.status,
       };
-      if (toSeconds(`${bItem?.time}:00`) >= toSeconds(`${row?.start_time?.time}:00`)) {
+      if (toSeconds(`${bItem?.time}:00`) <= toSeconds(`${row?.start_time?.time}:00`)) {
         newObj.status = true;
       } else {
         newObj.status = false;

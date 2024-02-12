@@ -1,14 +1,13 @@
 import { IconButton, MenuItem, Tab, Tabs } from '@mui/material';
 import { Box } from '@mui/system';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import MuiSubmitBtn from '../../components/form/MuiSubmitBtn';
 import DropDown from '../../components/ui/DropDown';
 import AddIcon from '@mui/icons-material/Add';
 import { HeadTitle, TitleWrapper, MoreIcon, Wrapper, boxWrapper } from '../../services/shared/sharedStyle';
-import PatientFilterTable from './components/PatientFilterTable';
 import { handleSinglePatientView } from './config/PatientSlice';
 import ImportModal from '../../components/ui/ImportModal';
 import { ExportFile } from '../../services/shared/SharedApi';
@@ -27,16 +26,7 @@ const PatientMain = () => {
 
   const [show, setShow] = useState(false);
   const [menu1, setMenu1] = useState(null);
-  const [openTableFilter, setOpenTableFilter] = useState(false);
   const [value, setValue] = useState(0);
-
-  useEffect(() => {
-    // dispatch(
-    //   HandleTableFilter({
-    //     check: 'table',
-    //   })
-    // );
-  }, []);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -62,7 +52,6 @@ const PatientMain = () => {
                 }}
               />
             )}
-            {/* <MuiSubmitBtn text={t('table_filter')} onClick={() => setOpenTableFilter(true)} /> */}
             <IconButton>
               <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
             </IconButton>
@@ -71,7 +60,6 @@ const PatientMain = () => {
               <MenuItem onClick={() => dispatch(ExportFile('patient'))}>Export</MenuItem>
             </DropDown>
           </Wrapper>
-          <PatientFilterTable open={openTableFilter} close={() => setOpenTableFilter(false)} />
         </TitleWrapper>
 
         <PermissionsGate access={patient?.view}>

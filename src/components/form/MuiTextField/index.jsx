@@ -121,6 +121,7 @@ const MuiTextField = (props) => {
           if (type !== 'number') {
             changehandler(e.target.value);
           } else {
+            // changehandler(e.target.value);
             changehandler(Number(getFixedAmount(e.target.value)).toString());
           }
         }}

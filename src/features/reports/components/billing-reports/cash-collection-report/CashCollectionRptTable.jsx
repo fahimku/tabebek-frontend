@@ -7,6 +7,7 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
 
 const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   //   const patientInfo = (row) => JSON.parse(row?.invoice_information?.patient_info);
@@ -125,21 +126,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
 
   return (
     <>
-      {/* <DataTable
-        title={filters}
-        columns={tableColums}
-        data={displayData}
-        pagination
-        paginationComponent={CustomTablePagination}
-        direction="auto"
-        responsive
-        subHeaderAlign="right"
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        customStyles={customStyles}
-      /> */}
-      <DataTable
+      <StyledDataTable
         title={filters}
         columns={tableColums}
         data={tableData}

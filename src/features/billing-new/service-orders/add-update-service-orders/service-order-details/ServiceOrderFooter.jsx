@@ -7,25 +7,33 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) => {
   const footerCalc = () => {
+    var availed_sess = 0;
+    var balance_sess = 0;
     var availed_amt = 0;
     var balance_amt = 0;
     tableData?.map((item) => {
       if (item?.type === 'Service') {
         var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-        availed_amt += parseFloat(item?.consume_quantity) * singlePrice;
+        availed_sess += Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
+        balance_sess +=
+          item?.actual_quantity - Number(item?.consume_quantity || 0) + Number(item?.credit_note_qty || 0);
+        availed_amt += availed_sess * singlePrice;
       } else {
         item?.services?.length > 0 &&
           item?.services?.map((innerItem) => {
             var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-            availed_amt += parseFloat(innerItem?.consume_quantity) * singlePrice || 0;
+            availed_sess += Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+            balance_sess +=
+              item?.actual_quantity -
+              Number(innerItem?.consume_quantity || 0) +
+              Number(innerItem?.credit_note_qty || 0);
+
+            availed_amt += availed_sess * singlePrice || 0;
           });
       }
     });
     balance_amt = parseFloat(singleObjData?.grand_total) - availed_amt;
-    return {
-      availed_amt,
-      balance_amt,
-    };
+    return { availed_sess, balance_sess, availed_amt, balance_amt };
   };
 
   // useEffect(() => {
@@ -80,15 +88,11 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
                     <MuiTextField
                       label="Availed Session"
                       disabled={true}
-                      inputValue={singleObjData?.consumed_qty || 0}
+                      inputValue={footerCalc()?.availed_sess || 0}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
-                    <MuiTextField
-                      label="Balance Session"
-                      disabled={true}
-                      inputValue={singleObjData?.quantity - parseFloat(singleObjData?.consumed_qty || 0)}
-                    />
+                    <MuiTextField label="Balance Session" disabled={true} inputValue={footerCalc()?.balance_sess} />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField

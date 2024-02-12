@@ -731,7 +731,7 @@ const CashInvoiceDetails = () => {
             />
           </Grid>
         )}
-        {state?.section_type === 'Calendar' && (
+        {state?.section_type === 'Calendar' && singleObjData?.services[0]?.package_information?.code && (
           <Grid item xs={12}>
             <HeadTitle>
               {`PKG - ${singleObjData?.services[0]?.package_information?.code || ''} [ ${

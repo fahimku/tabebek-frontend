@@ -52,6 +52,7 @@ const Receipts = () => {
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
+  const [isClear, setIsClear] = useState(false);
 
   const body = {
     start_point: 0,
@@ -100,6 +101,7 @@ const Receipts = () => {
   }, []);
 
   const handlePatientName = (newValue) => {
+    setIsClear(false);
     setValue('patient_id', newValue || '');
     body.patient_id = newValue || '';
     fetchData();
@@ -134,12 +136,14 @@ const Receipts = () => {
   };
 
   const handleCreatedByName = (newValue) => {
+    setIsClear(false);
     setValue('created_by_id', newValue || '');
     body.created_by_id = newValue || '';
     fetchData();
   };
 
   const handleApprovedByName = (newValue) => {
+    setIsClear(false);
     setValue('approved_by_id', newValue || '');
     body.approved_by_id = newValue || '';
     fetchData();
@@ -170,13 +174,13 @@ const Receipts = () => {
   const filters = (
     <Grid container spacing={2} marginTop={0} component="form" noValidate>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchInvoicePatient fetchData={handlePatientName} />
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="insurance_credit_id"
           label={t('Customer')}
-          placeholder="search customer..."
+          placeholder="Choose"
           list={receiptCustomersList}
           getOptionLabel={(option) => option?.name || ''}
           changehandler={(newValue) => handleCustomer(newValue)}
@@ -195,6 +199,7 @@ const Receipts = () => {
         <MuiTextField
           name="receipt_number"
           label={t('Receipt No.')}
+          placeholder="123456"
           changehandler={(newValue) => handleReceiptNo(newValue)}
           required={false}
           control={control}
@@ -207,6 +212,7 @@ const Receipts = () => {
         <MuiTextField
           name="draft_number"
           label={t('Draft No.')}
+          placeholder="123456"
           changehandler={(newValue) => handleDraftNo(newValue)}
           required={false}
           control={control}
@@ -234,10 +240,10 @@ const Receipts = () => {
         </MuiSelect>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchCreatedBy fetchData={handleCreatedByName} modName="receipt" />
+        <SearchCreatedBy fetchData={handleCreatedByName} modName="receipt" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <SearchApprovedBy fetchData={handleApprovedByName} modName="receipt" />
+        <SearchApprovedBy fetchData={handleApprovedByName} modName="receipt" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiDatePicker
@@ -272,9 +278,7 @@ const Receipts = () => {
   const clearFilters = () => {
     reset();
     setIsShow(true);
-    setValue('patient_id', null);
-    // console.log(document.getElementById(`autocomplete-patient_id`));
-    // document.getElementById(`autocomplete-patient_id`).innerHTML = '';
+    setIsClear(true);
     fetchData();
   };
 
@@ -305,9 +309,9 @@ const Receipts = () => {
             >
               <FilterAltIcon />
             </IconButton>
-            {/* <IconButton onClick={() => clearFilters()}>
+            <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
-            </IconButton> */}
+            </IconButton>
           </Wrapper>
         </TitleWrapper>
         <ReceiptTable

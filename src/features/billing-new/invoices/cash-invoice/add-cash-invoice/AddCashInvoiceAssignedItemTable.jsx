@@ -13,7 +13,7 @@ import { handleBillPackageService } from 'src/features/schedules/pages/appointme
 import { useParams } from 'react-router-dom';
 import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { getDiscountPercent } from 'src/constants/helper';
+import { getDiscountPercent, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
@@ -146,7 +146,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
   };
 
   const handleDiscount = (newValue, row, index) => {
-    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var itemMaxDisc = parseFloat(row?.actual_discount) || 0;
     var totalDisc = userMaxDisc;
     if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
 
@@ -164,8 +164,8 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
   };
 
   const handleDiscAmount = (newValue, row, index) => {
-    var itemMaxDiscAmt = parseFloat(row?.max_discount_amount) || 0;
-    var totalDiscAmt = userMaxDisc;
+    var itemMaxDiscAmt = parseFloat(row?.actual_discount_amount) || 0;
+    var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
     if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
 
     if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit is ${totalDiscAmt}.`);
@@ -291,7 +291,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
           }}
         >
           <MuiTextField
-            inputValue={Math.round(row?.discount) || '0'}
+            inputValue={Number(getFixedAmount(row?.discount)).toString()}
             type="number"
             disabled={viewOnly}
             changehandler={(newValue) => handleDiscount(newValue, row, index)}
@@ -325,7 +325,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
           }}
         >
           <MuiTextField
-            inputValue={Math.round(row?.discount_amount)}
+            inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
             type="number"
             disabled={viewOnly}
             changehandler={(newValue) => handleDiscAmount(newValue, row, index)}

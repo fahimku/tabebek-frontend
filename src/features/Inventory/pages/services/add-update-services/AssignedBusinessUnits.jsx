@@ -392,8 +392,6 @@ const AssignedBusinessUnits = () => {
     }
   };
 
-  console.log('data', data);
-
   return (
     <>
       <Box sx={boxWrapper}>
