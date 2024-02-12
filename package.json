@@ -54,6 +54,7 @@
     "react-apexcharts": "^1.4.0",
     "react-barcode": "^1.4.6",
     "react-beautiful-dnd": "^13.1.1",
+    "react-canvas-draw": "^1.2.1",
     "react-circular-progressbar": "^2.1.0",
     "react-data-table-component": "^7.5.3",
     "react-dnd": "^16.0.1",

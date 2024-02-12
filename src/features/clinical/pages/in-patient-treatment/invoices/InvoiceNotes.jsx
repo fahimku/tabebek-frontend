@@ -163,30 +163,42 @@ const styles = StyleSheet.create({
   textWrap: {
     flexWrap: 'wrap',
   },
+  titleNA: {
+    color: '#69788f',
+    fontSize: 10,
+    fontWeight: 500,
+  },
 });
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceNotes({ invoice, data, isPrintAll }) {
+export default function InvoiceNotes({ invoice, data, isPrintAll, index }) {
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
         <Text style={styles.titleEng}>
-          NOTE / <Text style={styles.titleArabic1}>مذكرة </Text>
+          {isPrintAll && `${index}-`} NOTE / <Text style={styles.titleArabic1}>مذكرة </Text>
         </Text>
       </View>
-      <View
-        style={{
-          border: '1px dashed #cccccc !important',
-          padding: 10,
-          marginBottom: 10,
-          minHeight: '20rem',
-        }}
-      >
-        <Text style={[styles.titleArabic1]}>{data?.title}</Text>
-      </View>
+
+      {data?.title ? (
+        <View
+          style={{
+            border: '1px dashed #cccccc !important',
+            padding: 10,
+            marginBottom: 10,
+            minHeight: '20rem',
+          }}
+        >
+          <Text style={[styles.titleArabic1]}>{data?.title}</Text>
+        </View>
+      ) : (
+        <View style={{ marginLeft: 10 }}>
+          <Text style={[styles.titleNA]}>N/A</Text>
+        </View>
+      )}
     </>
   );
   return isPrintAll ? (

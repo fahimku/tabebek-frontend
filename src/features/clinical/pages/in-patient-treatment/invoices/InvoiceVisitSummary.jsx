@@ -1,3 +1,4 @@
+import React from 'react';
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
 import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
@@ -173,9 +174,103 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceVisitSummary({ invoice, printData, servicesData }) {
-  // console.log('invoice printData --- ->', invoice, printData);
-  console.log('printData?.clinic_comment[0]', printData?.clinic_comment[0].title);
+export default function InvoiceVisitSummary({ invoice, printData, servicesData, roleHasPermissionList }) {
+  const {
+    clinical_vital_signs_module,
+    clinical_allergies_module,
+    clinical_medical_history_module,
+    clinical_cchpi_module,
+    clinical_investigation_module,
+    clinical_prescription_medicine_module,
+    clinical_final_diagnosis_module,
+    clinical_treatment_forms_module,
+  } = roleHasPermissionList;
+
+  const arrCmpnt = [
+    {
+      component: <VitalSignsPrint invoice={invoice} tableData={printData?.vital_sign} isPrintAll={true} />,
+      hasAccess: clinical_vital_signs_module.view,
+    },
+    {
+      component: (
+        <InvoiceAllergies numTitl={'2'} invoice={invoice} tableData={printData?.allergies} isPrintAll={true} />
+      ),
+      hasAccess: clinical_allergies_module.view,
+    },
+    {
+      component: (
+        <InvoiceMedicalHistory
+          invoice={invoice}
+          data={{
+            past_medical_history: printData?.medical_history?.past_medical_history?.title,
+            past_surgical_history: printData?.medical_history?.past_surgical_history?.title,
+            birth_history: printData?.medical_history?.birth_history?.title,
+            vaccination_history: printData?.medical_history?.vaccination_history?.title,
+            past_dental_history: printData?.medical_history?.past_dental_history?.title,
+          }}
+          isPrintAll={true}
+        />
+      ),
+      hasAccess: clinical_medical_history_module.view,
+    },
+    {
+      component: (
+        <InvoiceCCHPI
+          invoice={invoice}
+          isPrintAll={true}
+          {...{
+            hpi_remarks: printData?.hpi_remarks,
+            present_illness: printData?.body_site_present_illness?.present_illness,
+            body_sites: printData?.body_site_present_illness?.body_sites,
+            provisional_diagnosis: printData?.provisional_diagnosis,
+            provisional_diagnosis: printData?.provisional_diagnosis,
+            chief_complaints: printData?.presenting_complaint,
+          }}
+        />
+      ),
+      hasAccess: clinical_cchpi_module.view,
+    },
+    {
+      component: (
+        <InvoiceInvestigation
+          invoice={invoice}
+          SingleAptClinicObj={invoice}
+          isPrintAll={true}
+          tableData={[...(servicesData?.approved_services || []), ...(servicesData?.draft_services || [])]}
+        />
+      ),
+      hasAccess: clinical_investigation_module.view,
+    },
+    {
+      component: <InvoiceDiagnosis invoice={invoice} tableData={printData?.final_diagnosis} isPrintAll={true} />,
+      hasAccess: clinical_prescription_medicine_module.view,
+    },
+    {
+      component: (
+        <InvoiceSoapNotes
+          invoice={invoice}
+          data={{
+            assessment_soap: printData?.soap_note?.assessment_soap?.title,
+            objective_soap: printData?.soap_note?.objective_soap?.title,
+            plan_soap: printData?.soap_note?.plan_soap?.title,
+            subjective_soap: printData?.soap_note?.subjective_soap?.title,
+          }}
+          isPrintAll={true}
+        />
+      ),
+      hasAccess: clinical_final_diagnosis_module.view,
+    },
+    {
+      component: (
+        <InvoiceNotes
+          invoice={invoice}
+          data={printData?.clinic_comment && printData?.clinic_comment.length > 0 && printData?.clinic_comment[0]}
+          isPrintAll={true}
+        />
+      ),
+      hasAccess: clinical_treatment_forms_module.view,
+    },
+  ];
 
   return (
     <InvoiceCommonHeader
@@ -184,54 +279,9 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData }
       titleEng={'Clinical Note'}
       child={
         <>
-          <VitalSignsPrint invoice={invoice} tableData={printData?.vital_sign} isPrintAll={true} />
-          <InvoiceAllergies invoice={invoice} tableData={printData?.allergies} isPrintAll={true} />
-          <InvoiceMedicalHistory
-            invoice={invoice}
-            data={{
-              past_medical_history: printData?.medical_history?.past_medical_history?.title,
-              past_surgical_history: printData?.medical_history?.past_surgical_history?.title,
-              birth_history: printData?.medical_history?.birth_history?.title,
-              vaccination_history: printData?.medical_history?.vaccination_history?.title,
-              past_dental_history: printData?.medical_history?.past_dental_history?.title,
-            }}
-            isPrintAll={true}
-          />
-          <InvoiceCCHPI
-            invoice={invoice}
-            isPrintAll={true}
-            {...{
-              hpi_remarks: printData?.hpi_remarks,
-              present_illness: printData?.body_site_present_illness?.present_illness,
-              body_sites: printData?.body_site_present_illness?.body_sites,
-              provisional_diagnosis: printData?.provisional_diagnosis,
-              provisional_diagnosis: printData?.provisional_diagnosis,
-              chief_complaints: printData?.presenting_complaint,
-            }}
-          />
-          <InvoiceInvestigation
-            invoice={invoice}
-            SingleAptClinicObj={invoice}
-            isPrintAll={true}
-            tableData={[...(servicesData?.approved_services || []), ...(servicesData?.draft_services || [])]}
-          />
-          <InvoiceDiagnosis invoice={invoice} tableData={printData?.final_diagnosis} isPrintAll={true} />
-          <InvoiceSoapNotes
-            invoice={invoice}
-            data={{
-              assessment_soap: printData?.soap_note?.assessment_soap?.title,
-              objective_soap: printData?.soap_note?.objective_soap?.title,
-              plan_soap: printData?.soap_note?.plan_soap?.title,
-              subjective_soap: printData?.soap_note?.subjective_soap?.title,
-            }}
-            isPrintAll={true}
-          />
-          <InvoiceNotes
-            invoice={invoice}
-            data={printData?.clinic_comment && printData?.clinic_comment.length > 0 && printData?.clinic_comment[0]}
-            isPrintAll={true}
-          />
-          {/* <InvoiceDocuments invoice={invoice} data={printData?.clinicDocuments} isPrintAll={true} /> */}
+          {arrCmpnt.map(({ component, hasAccess }, index) =>
+            hasAccess ? React.cloneElement(component, { key: index, index: index + 1 }) : <React.Fragment key={index} />
+          )}
         </>
       }
     />

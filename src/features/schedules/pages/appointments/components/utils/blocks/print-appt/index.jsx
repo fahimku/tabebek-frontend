@@ -162,6 +162,11 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     color: '#354058',
   },
+  titleNA: {
+    color: '#69788f',
+    fontSize: 10,
+    fontWeight: 500,
+  },
 });
 
 // ----------------------------------------------------------------------
@@ -283,12 +288,12 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
       <Document>
         <Page style={styles.page}>
           <View style={styles.tableBorder}>
-            <View style={[styles.gridContainer, { marginBottom: 30 }]}>
+            <View style={[styles.gridContainer, { marginBottom: 10 }]}>
               <View style={{ alignItems: 'right', flexDirection: 'column' }}>
                 <Text style={[styles.headEng, { lineHeight: 1.2 }]}>{'Appointment' || '-'}</Text>
                 {/* <Text style={styles.headArabic}>{titleArab || ''} فاتورة ضريبيةالمبسطة</Text> */}
               </View>
-              {/* <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" /> */}
+              <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="sdfsdg" />
             </View>
             <View style={[styles.gridContainer, { marginTop: 0 }]}>
               <View style={styles.col3}>
@@ -297,28 +302,34 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                   <Text style={styles.titleEng1}>
                     Name / <Text style={styles.titleArabic1}>اسم </Text>
                   </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.patient_id?.name || ''} ${invoice?.name || ''}`}</Text>
+                  <Text style={styles.titleArabic1}>
+                    {`${invoice?.patient_information.first_name || ''} ${
+                      invoice?.patient_information.family_name || ''
+                    }`}
+                  </Text>
                 </View>
 
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
                     MRN / <Text style={styles.titleArabic1}>رقم الملف </Text>
                   </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.patient_id?.patient_mrn || '-'}`}</Text>
+                  <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.patient_mrn || '-'}`}</Text>
                 </View>
 
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
                     Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
                   </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.patient_id?.country_id || '-'}`}</Text>
+                  <Text style={styles.titleArabic1}>{`${
+                    invoice?.patient_information?.country_information?.name || '-'
+                  }`}</Text>
                 </View>
 
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
                     Identification No / <Text style={styles.titleArabic1}>رقم الهوية / الاقامة</Text>
                   </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.patient_id?.iqama_id_no || '-'}`}</Text>
+                  <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.iqama_id_no || '-'}`}</Text>
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
@@ -396,13 +407,13 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                   <Text style={styles.titleEng1}>
                     Start Time / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
                   </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.start_time?.start_time || '-'}`}</Text>
+                  <Text style={styles.titleArabic1}>{`${invoice?.start_time || '-'}`}</Text>
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
                     Duration / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
                   </Text>
-                  <Text style={styles.titleArabic1}>{`${invoice?.duration?.duration || '-'}`}</Text>
+                  <Text style={styles.titleArabic1}>{`${invoice?.duration || '-'}`}</Text>
                 </View>
               </View>
             </View>
@@ -413,54 +424,69 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
               Services And Packages / <Text style={styles.titleArabic1}>خدمات وحزم </Text>
             </Text>
           </View>
-          <View style={{ paddingTop: 10 }}>
-            {displayData && displayData.length > 0 && (
-              <View style={styles.table}>
-                <View style={styles.tableHeader}>
-                  <View style={styles.tableRow}>
-                    <View style={[styles.tableCell_3, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>Code</Text>
-                      <Text style={styles.titleArabic1}>الكود</Text>
-                    </View>
-                    <View style={[styles.tableCell_5, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>Desc.</Text>
-                      <Text style={styles.titleArabic1}> وصف الخدمات</Text>
-                    </View>
-                    <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>Qty</Text>
-                      <Text style={styles.titleArabic1}> العدد</Text>
-                    </View>
-                    <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>price</Text>
-                      <Text style={styles.titleArabic1}> السعر الواحده</Text>
-                    </View>
-                    <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>Gross</Text>
-                      <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
-                    </View>
+          {displayData && displayData.length === 0 ? (
+            <View style={{ marginLeft: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          ) : (
+            <View style={{ paddingTop: 10 }}>
+              {displayData && displayData.length > 0 && (
+                <View style={styles.table}>
+                  <View style={styles.tableHeader}>
+                    <View style={styles.tableRow}>
+                      <View style={[styles.tableCell_3, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Code</Text>
+                        <Text style={styles.titleArabic1}>الكود</Text>
+                      </View>
+                      <View style={[styles.tableCell_5, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Desc.</Text>
+                        <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+                      </View>
+                      <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Qty</Text>
+                        <Text style={styles.titleArabic1}> العدد</Text>
+                      </View>
+                      <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>price</Text>
+                        <Text style={styles.titleArabic1}> السعر الواحده</Text>
+                      </View>
+                      <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Gross</Text>
+                        <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+                      </View>
 
-                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>Dis.(Amt)</Text>
-                      <Text style={styles.titleArabic1}> الخصم</Text>
-                    </View>
-                    <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>VAT(%)</Text>
-                      <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
-                    </View>
-                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>VAT(Amt)</Text>
-                      <Text style={styles.titleArabic1}> ض ق م</Text>
-                    </View>
-                    <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                      <Text style={styles.subtitle2}>Net(Amt)</Text>
-                      <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
+                      <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Dis.(Amt)</Text>
+                        <Text style={styles.titleArabic1}> الخصم</Text>
+                      </View>
+                      <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>VAT(%)</Text>
+                        <Text style={styles.titleArabic1}> ض ق م النسبة</Text>
+                      </View>
+                      <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>VAT(Amt)</Text>
+                        <Text style={styles.titleArabic1}> ض ق م</Text>
+                      </View>
+                      <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                        <Text style={styles.subtitle2}>Net(Amt)</Text>
+                        <Text style={styles.titleArabic1}> الصافي المبلغ</Text>
+                      </View>
                     </View>
                   </View>
+                  <View style={styles.tableBody}>{displayData?.map((item) => tablePrintCell(item))}</View>
                 </View>
-                <View style={styles.tableBody}>{displayData?.map((item) => tablePrintCell(item))}</View>
-              </View>
-            )}
-          </View>
+              )}
+            </View>
+          )}
+
+          <Text style={styles.createdBy} fixed>
+            {`Created by: ${''}`}
+          </Text>
+          <Text
+            style={styles.pageNumber}
+            render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+            fixed
+          />
         </Page>
       </Document>
     </>

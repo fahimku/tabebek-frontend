@@ -160,57 +160,67 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     color: '#354058',
   },
+  titleNA: {
+    color: '#69788f',
+    fontSize: 10,
+    fontWeight: 500,
+  },
 });
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceDiagnosis({ invoice, tableData, isPrintAll }) {
-  console.log('invoice ->', invoice, tableData);
-
+export default function InvoiceDiagnosis({ invoice, tableData, isPrintAll, index }) {
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
         <Text style={styles.titleEng}>
-          Provisional Disagoisis / <Text style={styles.titleArabic1}>تاريخ </Text>
+          {isPrintAll && `${index}-`} Final Disagoisis / <Text style={styles.titleArabic1}>تاريخ </Text>
         </Text>
       </View>
-      <View style={{ paddingTop: 10 }}>
-        {tableData.length > 0 && (
-          <View style={styles.table}>
-            <View style={styles.tableHeader}>
-              <View style={styles.tableRow}>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Diagnosis Code</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Diagnosis Description</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-                <View style={[styles.tableCell_5, styles.tableBorder]}>
-                  <Text style={styles.subtitle2}>Diagnosis Status</Text>
-                  <Text style={styles.titleArabic1}> وصف </Text>
-                </View>
-              </View>
-            </View>
-            <View style={styles.tableBody}>
-              {tableData?.map((item) => (
+
+      {tableData && tableData.length === 0 ? (
+        <View style={{ marginLeft: 10 }}>
+          <Text style={[styles.titleNA]}>N/A</Text>
+        </View>
+      ) : (
+        <View style={{ paddingTop: 10 }}>
+          {tableData.length > 0 && (
+            <View style={styles.table}>
+              <View style={styles.tableHeader}>
                 <View style={styles.tableRow}>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.icd_code}</Text>
+                    <Text style={styles.subtitle2}>Diagnosis Code</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.icd_description}</Text>
+                    <Text style={styles.subtitle2}>Diagnosis Description</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                   <View style={[styles.tableCell_5, styles.tableBorder]}>
-                    <Text style={styles.subtitle2}>{item?.diagnosis_status}</Text>
+                    <Text style={styles.subtitle2}>Diagnosis Status</Text>
+                    <Text style={styles.titleArabic1}> وصف </Text>
                   </View>
                 </View>
-              ))}
+              </View>
+              <View style={styles.tableBody}>
+                {tableData?.map((item) => (
+                  <View style={styles.tableRow}>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>{item?.icd_code}</Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>{item?.icd_description}</Text>
+                    </View>
+                    <View style={[styles.tableCell_5, styles.tableBorder]}>
+                      <Text style={styles.subtitle2}>{item?.diagnosis_status}</Text>
+                    </View>
+                  </View>
+                ))}
+              </View>
             </View>
-          </View>
-        )}
-      </View>
+          )}
+        </View>
+      )}
     </>
   );
 

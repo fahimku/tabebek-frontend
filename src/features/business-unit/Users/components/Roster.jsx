@@ -369,25 +369,29 @@ const Roster = () => {
 
             {clinic_timing_id?.start_date && clinic_timing_id?.end_date && (
               <>
-                <Grid item xs={12} lg={2}>
+                {console.log('clinic_timing_id', clinic_timing_id)}
+                <Grid item xs={12} lg={4}>
                   <MuiDatePicker
                     name="account_start_date"
                     label={t('start_date')}
                     minDate={clinic_timing_id?.start_date}
                     maxDate={clinic_timing_id?.end_date}
                     inputFormat="dd-MM-yyyy"
-                    value={clinic_timing_id?.start_date}
+                    value={new Date(clinic_timing_id?.start_date)}
                     handleChange={(newValue) => setStart_date(newValue)}
+                    disabled
+                    readOnly={true}
                   />
                 </Grid>
-                <Grid item xs={12} lg={2}>
+                <Grid item xs={12} lg={4}>
                   <MuiDatePicker
+                    readOnly={true}
                     name="account_closure_date"
                     label={t('end_date')}
                     minDate={clinic_timing_id?.start_date}
                     maxDate={clinic_timing_id?.end_date}
                     inputFormat="dd-MM-yyyy"
-                    value={clinic_timing_id?.end_date}
+                    value={new Date(clinic_timing_id?.end_date)}
                     handleChange={(newValue) => setEnd_date(newValue)}
                   />
                 </Grid>
@@ -409,14 +413,14 @@ const Roster = () => {
               <>
                 {singleClinicRoster.roster?.length !== 0 && (
                   <Grid item xs={12} lg={2}>
-                    <MuiButton
+                    <Button
                       variant="contained"
-                      text={t('add special timings')}
-                      sx={{ my: 0, textTransform: 'capitalize' }}
                       onClick={() => {
                         setOpenSpecialTimingsDialog(true);
                       }}
-                    />
+                    >
+                      {t('add special timings')}
+                    </Button>
                   </Grid>
                 )}
                 <Grid item xs={12}>

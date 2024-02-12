@@ -166,20 +166,21 @@ const SearchAppTableAction = ({ selectedItem }) => {
               .unwrap()
               .then(({ data }) => {
                 if (data.success) {
-                  dispatch(
-                    AppointmentServiceOrder({
-                      appointment_id: data?.data?.id,
-                      business_unit_id: data?.data?.business_unit_id,
-                      bill_type: data?.data?.patient_type,
-                      practitioner_id: data?.data?.staff_id?.id,
-                      patient_id: data?.data?.patient_id?.id,
-                      gender: data?.data?.patient_id?.gender,
-                    })
-                  )
-                    .unwrap()
-                    .then(({ data: servicesData }) => {
-                      setInvoiceData({ ...data?.data, ...servicesData?.data });
-                    });
+                  setInvoiceData(data?.data);
+                  // dispatch(
+                  //   AppointmentServiceOrder({
+                  //     appointment_id: data?.data?.id,
+                  //     business_unit_id: data?.data?.business_unit_id,
+                  //     bill_type: data?.data?.patient_type,
+                  //     practitioner_id: data?.data?.staff_id?.id,
+                  //     patient_id: data?.data?.patient_id?.id,
+                  //     gender: data?.data?.patient_id?.gender,
+                  //   })
+                  // )
+                  //   .unwrap()
+                  //   .then(({ data: servicesData }) => {
+                  //     setInvoiceData({ ...data?.data, ...servicesData?.data });
+                  //   });
                 }
               });
           }}

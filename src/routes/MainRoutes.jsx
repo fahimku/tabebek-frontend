@@ -195,6 +195,7 @@ import AddUpdatePaymentMode from 'src/features/accounts/pages/mode-of-payment/Ad
 import AddUpdateServiceOrderPayment from 'src/features/billing-new/payments/service-order-payment';
 import AddUpdateSimplePayment from 'src/features/billing-new/payments/simple-payment';
 import AptReferrals from 'src/features/schedules/pages/appointments/components/utils/appt-referrals';
+import BodyChart from 'src/features/body-chart';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -518,6 +519,7 @@ const MainRoutes = () => {
           <Route path="clinical" element={<Clinical />} />
           <Route path="clinical" element={<ClinicalOutlet />}>
             <Route path="patient-view/:id/:id" element={<ClinicalDashboard />} />
+            <Route path="demo-body-chart" element={<BodyChart />} />
           </Route>
 
           {/* <Route path="invoice/create-invoice" element={<UpdateCashInvoice />} /> */}
