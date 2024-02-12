@@ -160,56 +160,94 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     color: '#354058',
   },
+  titleNA: {
+    color: '#69788f',
+    fontSize: 10,
+    fontWeight: 500,
+  },
 });
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceMedicalHistory({ invoice, data, isPrintAll }) {
+export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index }) {
   console.log('invoice ->', invoice, data);
   const PrintView = (
     <>
-      <View style={{ marginTop: 10 }}>{/* <Text style={styles.titleEng}>SOAP NOTE</Text> */}</View>
-
+      <View style={{ marginTop: 10 }}>
+        <Text style={[styles.titleEng]}>
+          {isPrintAll && `${index}-`} Medical History/ <Text style={styles.titleArabic1}>تاريخ </Text>
+        </Text>
+      </View>
       <View>
         <View style={[styles.mtb3]}>
           <Text style={styles.titleEng1}>
             Past medical history / <Text style={styles.titleArabic1}>تاريخ </Text>
           </Text>
-          <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-            <Text style={[styles.titleArabic1]}>{data?.past_medical_history}</Text>
-          </View>
+          {data?.past_medical_history ? (
+            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+              <Text style={[styles.titleArabic1]}>{data?.past_medical_history}</Text>
+            </View>
+          ) : (
+            <View style={{ marginLeft: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          )}
         </View>
         <View style={styles.mtb3}>
           <Text style={styles.titleEng1}>
             Past surgical history / <Text style={styles.titleArabic1}>تاريخ </Text>
           </Text>
-          <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-            <Text style={styles.titleArabic1}>{data?.past_surgical_history}</Text>
-          </View>
+          {data?.past_surgical_history ? (
+            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+              <Text style={styles.titleArabic1}>{data?.past_surgical_history}</Text>
+            </View>
+          ) : (
+            <View style={{ marginLeft: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          )}
         </View>
         <View style={styles.mtb3}>
           <Text style={styles.titleEng1}>
             Past birth history / <Text style={styles.titleArabic1}>تاريخ </Text>
           </Text>
-          <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-            <Text style={styles.titleArabic1}>{data?.birth_history}</Text>
-          </View>
+          {data?.birth_history ? (
+            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+              <Text style={styles.titleArabic1}>{data?.birth_history}</Text>
+            </View>
+          ) : (
+            <View style={{ marginLeft: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          )}
         </View>
         <View style={styles.mtb3}>
           <Text style={styles.titleEng1}>
             Past vaccination history / <Text style={styles.titleArabic1}>تاريخ </Text>
           </Text>
-          <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-            <Text style={styles.titleArabic1}>{data?.vaccination_history}</Text>
-          </View>
+          {data?.vaccination_history ? (
+            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+              <Text style={styles.titleArabic1}>{data?.vaccination_history}</Text>
+            </View>
+          ) : (
+            <View style={{ marginLeft: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          )}
         </View>
         <View style={styles.mtb3}>
           <Text style={styles.titleEng1}>
             Past dental history / <Text style={styles.titleArabic1}>تاريخ </Text>
           </Text>
-          <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
-            <Text style={styles.titleArabic1}>{data?.past_dental_history}</Text>
-          </View>
+          {data?.past_dental_history ? (
+            <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
+              <Text style={styles.titleArabic1}>{data?.past_dental_history}</Text>
+            </View>
+          ) : (
+            <View style={{ marginLeft: 10 }}>
+              <Text style={[styles.titleNA]}>N/A</Text>
+            </View>
+          )}
         </View>
       </View>
     </>

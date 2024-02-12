@@ -184,6 +184,27 @@ const styles = StyleSheet.create({
     fontSize: 10,
     marginBottom: 10,
   },
+  titleNA: {
+    color: '#69788f',
+    fontSize: 10,
+    fontWeight: 500,
+  },
+  pageNumber: {
+    position: 'absolute',
+    fontSize: 8,
+    bottom: 5,
+    right: 10,
+    textAlign: 'right',
+    color: '#354058',
+  },
+  createdBy: {
+    position: 'absolute',
+    fontSize: 8,
+    bottom: 5,
+    left: 10,
+    textAlign: 'left',
+    color: '#354058',
+  },
 });
 
 // ----------------------------------------------------------------------
@@ -297,6 +318,14 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
             )}
           </View>
         </View>
+        <Text style={styles.createdBy} fixed>
+          {`Created by: ${''}`}
+        </Text>
+        <Text
+          style={styles.pageNumber}
+          render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+          fixed
+        />
       </Page>
     </Document>
   );

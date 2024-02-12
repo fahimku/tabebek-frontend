@@ -58,6 +58,7 @@ const InPatientTreatment = () => {
   const { hash, pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
+
   const {
     vital_sign,
     vitalSignsList,
@@ -111,7 +112,6 @@ const InPatientTreatment = () => {
   // console.log({ singleTreatmentNoteObj, selectedTemplate });
 
   useEffect(() => {
-    console.log('comming here');
     dispatch(handleClinicalReset());
   }, []);
   useEffect(() => {
@@ -570,7 +570,12 @@ const InPatientTreatment = () => {
                 }}
               >
                 {printData && (
-                  <InvoiceVisitSummary invoice={SingleAptClinicObj} printData={printData} servicesData={servicesData} />
+                  <InvoiceVisitSummary
+                    roleHasPermissionList={roleHasPermissionList}
+                    invoice={SingleAptClinicObj}
+                    printData={printData}
+                    servicesData={servicesData}
+                  />
                 )}
               </InvoiceToolbar>
 

@@ -140,7 +140,7 @@ export const ViewSingleAppointment = createAsyncThunk('appointment/ViewSingleApp
 });
 export const ViewSingleAppointmentPrint = createAsyncThunk('appointment/ViewSingleAppointmentPrint', async (id) => {
   let result = await apiInstance
-    .get(`view-appointment/${id}`)
+    .get(`print-appointment/${id}`)
     .then((response) => {
       return response;
     })
