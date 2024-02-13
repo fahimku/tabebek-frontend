@@ -11,6 +11,7 @@ import SOPaymentAccountCollapse from './SOPaymentAccountCollapse';
 import SOPaymentTable from './SOPaymentTable';
 import {
   GetDraftSOPayment,
+  GetPatientAdvancePayments,
   GetSingeSOPayment,
   ServiceOrderPaymentApprove,
   ServiceOrderPaymentDraft,
@@ -24,8 +25,14 @@ import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SOPaymentActivityLogs from './SOPaymentActivityLogs';
-import { handlePaymentReset, handleSOPaymentStatus, handleSplitPaymentMode } from '../config/BillsPaymentSlice';
+import {
+  handlePaymentReset,
+  handleSOPaymentAdvance,
+  handleSOPaymentStatus,
+  handleSplitPaymentMode,
+} from '../config/BillsPaymentSlice';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
+import SOPaymentAdvance from './SOPaymentAdvance';
 
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
@@ -62,16 +69,32 @@ const AddUpdateServiceOrderPayment = () => {
       payment_type: 'Receive',
     },
   });
-  const { singleSOPaymentObj, soPaymentStatus, splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
+  const { singleSOPaymentObj, soPaymentStatus, splitPaymentJson, patientAdvncPaymentList } = useSelector(
+    (state) => state?.BillsPaymentSlice
+  );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
 
+  const [loading, setLoading] = useState(false);
   const [tableData, setTableData] = useState([]);
   const [totalObj, setTotalObj] = useState({
     allowcated_amt: 0,
     unAllowcated_amt: 0,
     diff_amt: 0,
   });
+
+  const handlePatientAdvnaceAmt = (pId) => {
+    const body = {
+      patient_id: pId,
+      branch_receipt_id: id,
+    };
+    setLoading(true);
+    dispatch(GetPatientAdvancePayments(body))
+      .unwrap()
+      .then(() => {
+        setLoading(false);
+      });
+  };
 
   const GetSinglePaymentWithId = (id) => {
     dispatch(handlePaymentReset());
@@ -146,6 +169,29 @@ const AddUpdateServiceOrderPayment = () => {
 
           setTableData(arr);
           setTotalObj(totalValue);
+
+          dispatch(
+            GetPatientAdvancePayments({
+              patient_id: dObj?.patient_information?.id,
+              branch_receipt_id: id,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dObj?.service_order?.forEach((item, index) => {
+                  const indx = data?.data?.findIndex((i) => i?.id === item?.id);
+                  if (data?.data[indx]?.id) {
+                    dispatch(
+                      handleSOPaymentAdvance({
+                        check: 'list',
+                        newList: [data?.data[indx]],
+                      })
+                    );
+                  }
+                });
+              }
+            });
         }
       });
   };
@@ -289,7 +335,22 @@ const AddUpdateServiceOrderPayment = () => {
   }, []);
 
   const handleServiceOrderPayment = (type) => {
-    var rAmt = parseFloat(watch('receipt_amount'));
+    var usedAdvance = [];
+    patientAdvncPaymentList?.map((item) => {
+      if (item?.allocate_amount > 0) {
+        usedAdvance.push({
+          id: item?.id,
+          branch_receipt_id: item?.branch_receipt_id,
+          allocate_amount: parseFloat(item?.allocate_amount),
+          section: item?.section,
+        });
+      }
+    });
+    const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
+      return a + parseFloat(object?.allocate_amount);
+    }, 0);
+    var rAmt = parseFloat(watch('receipt_amount') || 0);
+    var totalPaidAmt = rAmt + advanceTotal || 0;
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
@@ -309,9 +370,9 @@ const AddUpdateServiceOrderPayment = () => {
     });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
-    if (!rAmt) toast.warn('Paid amount should not be empty.');
+    if (totalPaidAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
-    else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');
+    else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
     // else if (isDuplicate) toast.warn('Duplicate mode of payment.');
     else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
     // else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
@@ -325,7 +386,7 @@ const AddUpdateServiceOrderPayment = () => {
           cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id,
           patient_id: singleSOPaymentObj?.patient_id,
           staff_id: singleSOPaymentObj?.staff_id,
-          advance_amount: 0,
+          advance_amount: advanceTotal,
           receipt_amount: rAmt,
           allocated_amount: totalObj?.allowcated_amt,
           unallocated_amount: totalObj?.unAllowcated_amt,
@@ -336,6 +397,7 @@ const AddUpdateServiceOrderPayment = () => {
           comment: watch('comment'),
           // service_order: soArr,
           activity_log: '',
+          advance_use: usedAdvance,
         },
       };
 
@@ -427,6 +489,22 @@ const AddUpdateServiceOrderPayment = () => {
           <Grid item xs={12}>
             <SOPaymentAccountCollapse control={control} watch={watch} />
           </Grid>
+          {!viewOnly && (
+            <Grid item xs={12}>
+              <SOPaymentAdvance
+                setValue={setValue}
+                viewOnly={viewOnly}
+                handlePatientAdvnaceAmt={handlePatientAdvnaceAmt}
+                loading={loading}
+                pId={singleSOPaymentObj?.patient_id}
+                paymentTable={tableData}
+                setPaymentTable={setTableData}
+                totalObj={totalObj}
+                setTotalObj={setTotalObj}
+                watch={watch}
+              />
+            </Grid>
+          )}
           <Grid item xs={12}>
             <TitleWrapper>
               <HeadTitle>{t('Amount')}</HeadTitle>

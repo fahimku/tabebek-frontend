@@ -9,9 +9,11 @@ import { fNumber } from 'src/utils/formatNumber';
 import { handleSOPaymentStatus, handleSplitPaymentMode } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
+import { useSelector } from 'react-redux';
 
 const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, totalObj, setTotalObj }) => {
   const dispatch = useDispatch();
+  const { patientAdvncPaymentList } = useSelector((state) => state.BillsPaymentSlice);
   const { state } = useLocation();
   const viewOnly = state?.isView;
 
@@ -113,7 +115,10 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     var arr = [...tableData];
     var allowAmt = 0;
     var unallowAmt = 0;
-    var x = parseFloat(newValue);
+    const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
+      return a + parseFloat(object?.allocate_amount);
+    }, 0);
+    var x = parseFloat(newValue) + advanceTotal;
     setValue('receipt_amount', newValue);
     arr?.map((item) => {
       var y = parseFloat(item?.pending_amount);
@@ -135,15 +140,6 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
     });
     dispatch(handleSOPaymentStatus(true));
     setTableData(arr);
-
-    // dispatch(
-    //   handleSplitPaymentMode({
-    //     check: 'update',
-    //     name: 'amount',
-    //     index: 0,
-    //     newValue: newValue,
-    //   })
-    // );
   };
 
   return (

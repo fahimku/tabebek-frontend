@@ -6,15 +6,15 @@ import ListItemText from '@mui/material/ListItemText';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import { Avatar, Tooltip } from '@mui/material';
+import { Tooltip } from '@mui/material';
 import DropDown from '../../../../components/ui/DropDown';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
-import { Icon } from '@iconify/react';
-import pointOfSale from '@iconify/icons-material-symbols/point-of-sale';
 import { t } from 'i18next';
 import { bull } from 'src/services/shared/sharedStyle';
+import { icon } from '../SideDrawer';
+import { Box } from '@mui/system';
 
 const SalesCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
   const navigate = useNavigate();
@@ -47,20 +47,43 @@ const SalesCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
           }
           onClick={handleClick}
           sx={{
+            minHeight: 48,
             px: 2.5,
+            borderRadius: 0.75,
+            typography: 'body2',
+            textTransform: 'capitalize',
+            color: 'text.secondary',
+            fontWeight: 'fontWeightMedium',
+            ...(moduleName === 'Sales' && {
+              color: 'primary.main',
+              fontWeight: 'fontWeightBold',
+              bgcolor: (theme) => theme.palette.primary.light,
+              '&:hover': {
+                color: (theme) => theme.palette.primary.light,
+              },
+            }),
           }}
         >
-          <ListItemIcon
+          <Box
+            component="span"
             sx={{
-              minWidth: 0,
+              width: 24,
+              height: 24,
               mr: 3,
-              width: 22,
+              color: 'primary.main',
+              ...(!drawerOpen && {
+                mr: 'auto',
+              }),
             }}
           >
-            <Icon icon={pointOfSale} width={24} height={24} />
-          </ListItemIcon>
-          <ListItemText primary={t('sales')} />
-          {open ? <ExpandLess /> : <ExpandMore />}
+            {icon('ic_sale')}
+          </Box>
+          {drawerOpen && (
+            <>
+              <ListItemText primary={t('sales')} />
+              {open ? <ExpandLess /> : <ExpandMore />}
+            </>
+          )}
         </ListItemButton>
       </Tooltip>
       {drawerOpen ? (
@@ -86,7 +109,13 @@ const SalesCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
                   {bull}
                   {/* <Avatar src="/assets/icons/navbar/ic_customers.svg" sx={{ width: 1, height: 1, borderRadius: '0' }} /> */}
                 </ListItemIcon>
-                <ListItemText primary="Customers" />
+                <ListItemText
+                  primary="Customers"
+                  sx={{
+                    color: 'text.secondary',
+                    opacity: open ? 1 : 0,
+                  }}
+                />
               </ListItemButton>
             </PermissionsGate>
             {/* <ListItemButton

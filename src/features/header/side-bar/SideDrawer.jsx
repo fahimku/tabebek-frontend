@@ -12,10 +12,9 @@ import ChevronLeftIcon from '@mui/icons-material/ChevronLeft';
 import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
-import ListItemIcon from '@mui/material/ListItemIcon';
 import ListItemText from '@mui/material/ListItemText';
-import { Avatar, Divider, Stack, SvgIcon, Tooltip } from '@mui/material';
-import { sb_patient_icon, logoFirstLatter, orgLogo, sb_billing_icon } from '../../../constants/icons';
+import { Avatar, Stack, Tooltip } from '@mui/material';
+import { logoFirstLatter, orgLogo } from '../../../constants/icons';
 // import InventoryCollapse from './components/InventoryCollapse';
 import SalesCollapse from './components/SalesCollapse.jsx';
 // import PurchaseCollapse from './components/PurchaseCollapse';
@@ -36,39 +35,33 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 // import parse from 'autosuggest-highlight/parse';
 // import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 // import IntegrationsCollapse from './components/IntegrationsCollapse';
-import { Icon } from '@iconify/react';
-import dashboardOutlined from '@iconify/icons-ant-design/dashboard-outlined';
-import scheduleOutlined from '@iconify/icons-ant-design/schedule-outlined';
-import accountBalanceOutline from '@iconify/icons-material-symbols/account-balance-outline';
-import approvalDelegationOutline from '@iconify/icons-material-symbols/approval-delegation-outline';
-import clinicalNotesOutline from '@iconify/icons-material-symbols/clinical-notes-outline';
-import stethoscopeOutline from '@iconify/icons-material-symbols/stethoscope-outline';
-import policyOutline from '@iconify/icons-material-symbols/policy-outline';
-import reportOutline from '@iconify/icons-material-symbols/report-outline';
-import formsAddOnRounded from '@iconify/icons-material-symbols/forms-add-on-rounded';
-import displaySettingsOutline from '@iconify/icons-material-symbols/display-settings-outline';
 // import AccountCollapse from './components/AccountCollapse';
-import inventoryIcon from '@iconify/icons-material-symbols/inventory';
 import { RouterLink } from 'src/routes/components';
 import SvgColor from 'src/components/ui/svg-color';
 
 export const drawerWidth = 220;
 
 const openedMixin = (theme) => ({
+  borderRight: '1px dashed rgba(0, 0, 0, 0.12)',
+  backgroundColor: 'inherit',
   width: drawerWidth,
   transition: theme.transitions.create('width', {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.enteringScreen,
   }),
-  overflow: 'hidden',
+  // overflow: 'hidden',
+  overflowY: 'visible',
 });
 
 const closedMixin = (theme) => ({
+  borderRight: '1px dashed rgba(0, 0, 0, 0.12)',
+  backgroundColor: 'inherit',
   transition: theme.transitions.create('width', {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
-  overflowX: 'hidden',
+  // overflowX: 'hidden',
+  overflowY: 'visible',
   width: `calc(${theme.spacing(7)} + 1px)`,
   [theme.breakpoints.up('sm')]: {
     width: `calc(${theme.spacing(8)} + 1px)`,
@@ -79,22 +72,22 @@ const DrawerHeader = styled('div')(({ theme }) => ({
   display: 'flex',
   alignItems: 'center',
   justifyContent: 'space-between',
-  padding: theme.spacing(0, 1),
+  padding: '10px 16px 0 16px',
   // necessary for content to be below app bar
-  ...theme.mixins.toolbar,
+  // ...theme.mixins.toolbar,
 }));
 
 const AppBar = styled(MuiAppBar, {
   shouldForwardProp: (prop) => prop !== 'open',
 })(({ theme, open }) => ({
-  zIndex: theme.zIndex.drawer + 1,
+  // zIndex: theme.zIndex.drawer + 1,
   transition: theme.transitions.create(['width', 'margin'], {
     easing: theme.transitions.easing.sharp,
     duration: theme.transitions.duration.leavingScreen,
   }),
   // boxShadow: "76px 0px 8px -4px #c9c9c9!important",
   boxShadow: 'none !important',
-  borderBottom: '1px solid #dedede !important',
+  // borderBottom: '1px solid #dedede !important',
   ...(open && {
     marginLeft: drawerWidth,
     width: `calc(100% - ${drawerWidth}px)`,
@@ -121,11 +114,13 @@ const Drawer = styled(MuiDrawer, {
     '& .MuiDrawer-paper': closedMixin(theme),
   }),
   '& .MuiListItemButton-root': {
-    minHeight: '40px',
+    // minHeight: '40px',
     paddingTop: '6px',
     paddingBottom: '6px',
   },
 }));
+
+export const icon = (name) => <SvgColor src={`/assets/icons/sidebar/${name}.svg`} sx={{ width: 1, height: 1 }} />;
 
 export default function MiniDrawer() {
   const dispatch = useDispatch();
@@ -186,7 +181,7 @@ export default function MiniDrawer() {
   };
 
   const handleDrawerClose = () => {
-    setOpen(false);
+    setOpen(!open);
   };
   const handleProfileMenuOpen = (event) => {
     setAnchorEl(event.currentTarget);
@@ -201,13 +196,11 @@ export default function MiniDrawer() {
   //   }
   // };
 
-  const icon = (name) => <SvgColor src={`/assets/icons/sidebar/${name}.svg`} sx={{ width: 1, height: 1 }} />;
-
   const MenuList = [
     {
       name: t('dashboard'),
       to: '/dashboard',
-      icon: icon('ic_apt'),
+      icon: icon('ic_dashboard'),
       role: true,
     },
     {
@@ -237,7 +230,7 @@ export default function MiniDrawer() {
     {
       name: t('clinical'),
       to: '/clinical',
-      icon: icon('patient_icon'),
+      icon: icon('ic_clinic'),
       role: clinical_module?.view,
     },
     // {
@@ -255,13 +248,13 @@ export default function MiniDrawer() {
     {
       name: t('Accounts'),
       to: '/accounts',
-      icon: icon('patient_icon'),
+      icon: icon('ic_account'),
       role: inventory?.view,
     },
     {
       name: t('Inventory'),
       to: '/services',
-      icon: icon('patient_icon'),
+      icon: icon('ic_inventory'),
       role: inventory?.view,
     },
   ];
@@ -274,7 +267,7 @@ export default function MiniDrawer() {
             color: '#000',
           }}
         >
-          <IconButton
+          {/* <IconButton
             color="inherit"
             aria-label="open drawer"
             onClick={handleDrawerOpen}
@@ -292,7 +285,6 @@ export default function MiniDrawer() {
             <img
               src={logoFirstLatter}
               style={{
-                // width: '14px',
                 height: '35px',
               }}
             />
@@ -315,7 +307,7 @@ export default function MiniDrawer() {
                 }}
               />
             )}
-          </IconButton>
+          </IconButton> */}
           {/* <Typography variant="h6" noWrap component="div">
             {moduleName}
           </Typography> */}
@@ -441,20 +433,33 @@ export default function MiniDrawer() {
         </Toolbar>
       </AppBar>
       <Drawer variant="permanent" open={open}>
-        <DrawerHeader
-          sx={{
-            paddingLeft: '20px',
-            paddingRight: '20px',
-            position: 'sticky',
-          }}
-        >
-          <img
-            src={orgLogo}
-            style={{
-              width: '7rem',
+        <DrawerHeader>
+          {!open ? (
+            <img
+              src={logoFirstLatter}
+              onClick={handleDrawerClose}
+              style={{
+                height: '30px',
+              }}
+            />
+          ) : (
+            <img
+              src={orgLogo}
+              onClick={handleDrawerClose}
+              style={{
+                width: '7rem',
+              }}
+            />
+          )}
+          <IconButton
+            onClick={handleDrawerClose}
+            sx={{
+              borderRadius: '50%',
+              backgroundColor: '#f6f6f6',
+              padding: '0px',
+              marginLeft: '8px',
             }}
-          />
-          <IconButton onClick={handleDrawerClose}>
+          >
             {i18next.dir() === 'rtl' ? (
               <ChevronLeftIcon
                 sx={{
@@ -472,53 +477,25 @@ export default function MiniDrawer() {
             )}
           </IconButton>
         </DrawerHeader>
-        <Divider />
+        {/* <Divider /> */}
         <List
-          sx={{
-            overflowX: 'hidden',
-            overflowY: 'auto',
-          }}
+          sx={
+            {
+              // overflowX: 'hidden',
+              // overflowY: 'auto',
+            }
+          }
         >
           {MenuList.map((item) => {
             const isSelected = moduleName.toLowerCase() === item?.name.toLowerCase();
             return (
               <>
-                <ListItemButton
-                  component={RouterLink}
-                  href={item?.to}
-                  onClick={() => {
-                    setModuleName(item?.name);
-                  }}
-                  sx={{
-                    minHeight: 48,
-                    justifyContent: open ? 'initial' : 'center',
-                    px: 2.5,
-                    borderRadius: 0.75,
-                    typography: 'body2',
-                    color: 'text.secondary',
-                    textTransform: 'capitalize',
-                    fontWeight: 'fontWeightMedium',
-                    ...(isSelected && {
-                      color: 'primary.main',
-                      fontWeight: 'fontWeightSemiBold',
-                      // bgcolor: (theme) => alpha(theme.palette.primary.main, 0.08),
-                      // '&:hover': {
-                      //   bgcolor: (theme) => alpha(theme.palette.primary.main, 0.16),
-                      // },
-                    }),
-                  }}
-                >
-                  <Box component="span" sx={{ width: 24, height: 24, mr: 2 }}>
-                    {console.log(item.icon)}
-                    {item.icon}
-                  </Box>
-
-                  <Box component="span">{item?.name} </Box>
-                </ListItemButton>
-                {/* <ListItem
+                <ListItem
                   key={item?.name}
                   disablePadding
-                  sx={{ display: 'block' }}
+                  sx={{
+                    display: 'block',
+                  }}
                   onClick={() => {
                     navigate(item?.to);
                     setModuleName(item?.name);
@@ -527,27 +504,50 @@ export default function MiniDrawer() {
                   <PermissionsGate access={item?.role}>
                     <Tooltip placement="right" title={open ? '' : item?.name} enterDelay={500} leaveDelay={200}>
                       <ListItemButton
+                        selected={isSelected}
                         sx={{
                           minHeight: 48,
                           justifyContent: open ? 'initial' : 'center',
                           px: 2.5,
+                          borderRadius: 0.75,
+                          typography: 'body2',
+                          textTransform: 'capitalize',
+                          fontWeight: 'fontWeightMedium',
+                          ...(isSelected && {
+                            color: 'primary.main',
+                            fontWeight: 'fontWeightBold',
+                            bgcolor: (theme) => theme.palette.primary.light,
+                            '&:hover': {
+                              color: (theme) => theme.palette.primary.light,
+                            },
+                          }),
                         }}
-                        selected={isSelected}
                       >
-                        <ListItemIcon
+                        <Box
+                          component="span"
                           sx={{
-                            minWidth: 0,
-                            mr: open ? 3 : 'auto',
-                            width: 22,
+                            width: 24,
+                            height: 24,
+                            mr: 3,
+                            color: 'primary.main',
+                            ...(!open && {
+                              mr: 'auto',
+                            }),
                           }}
                         >
                           {item.icon}
-                        </ListItemIcon>
-                        <ListItemText primary={item?.name} sx={{ opacity: open ? 1 : 0 }} />
+                        </Box>
+                        <ListItemText
+                          primary={item?.name}
+                          sx={{
+                            color: 'text.secondary',
+                            opacity: open ? 1 : 0,
+                          }}
+                        />
                       </ListItemButton>
                     </Tooltip>
                   </PermissionsGate>
-                </ListItem> */}
+                </ListItem>
               </>
             );
           })}
@@ -610,18 +610,41 @@ export default function MiniDrawer() {
                     minHeight: 48,
                     justifyContent: open ? 'initial' : 'center',
                     px: 2.5,
+                    borderRadius: 0.75,
+                    typography: 'body2',
+                    textTransform: 'capitalize',
+                    fontWeight: 'fontWeightMedium',
+                    ...(moduleName === 'Reports' && {
+                      color: 'primary.main',
+                      fontWeight: 'fontWeightBold',
+                      bgcolor: (theme) => theme.palette.primary.light,
+                      '&:hover': {
+                        color: (theme) => theme.palette.primary.light,
+                      },
+                    }),
                   }}
                 >
-                  <ListItemIcon
+                  <Box
+                    component="span"
                     sx={{
-                      minWidth: 0,
-                      mr: open ? 3 : 'auto',
-                      width: 22,
+                      width: 24,
+                      height: 24,
+                      mr: 3,
+                      color: 'primary.main',
+                      ...(!open && {
+                        mr: 'auto',
+                      }),
                     }}
                   >
-                    <Icon icon={reportOutline} width={24} height={24} />
-                  </ListItemIcon>
-                  <ListItemText primary="Reports" sx={{ opacity: open ? 1 : 0 }} />
+                    {icon('ic_report')}
+                  </Box>
+                  <ListItemText
+                    primary="Reports"
+                    sx={{
+                      color: 'text.secondary',
+                      opacity: open ? 1 : 0,
+                    }}
+                  />
                 </ListItemButton>
               </Tooltip>
             </ListItem>
@@ -643,18 +666,41 @@ export default function MiniDrawer() {
                     minHeight: 48,
                     justifyContent: open ? 'initial' : 'center',
                     px: 2.5,
+                    borderRadius: 0.75,
+                    typography: 'body2',
+                    textTransform: 'capitalize',
+                    fontWeight: 'fontWeightMedium',
+                    ...(moduleName === 'Forms' && {
+                      color: 'primary.main',
+                      fontWeight: 'fontWeightBold',
+                      bgcolor: (theme) => theme.palette.primary.light,
+                      '&:hover': {
+                        color: (theme) => theme.palette.primary.light,
+                      },
+                    }),
                   }}
                 >
-                  <ListItemIcon
+                  <Box
+                    component="span"
                     sx={{
-                      minWidth: 0,
-                      mr: open ? 3 : 'auto',
-                      width: 22,
+                      width: 24,
+                      height: 24,
+                      mr: 3,
+                      color: 'primary.main',
+                      ...(!open && {
+                        mr: 'auto',
+                      }),
                     }}
                   >
-                    <Icon icon={formsAddOnRounded} width={24} height={24} />
-                  </ListItemIcon>
-                  <ListItemText primary={t('forms')} sx={{ opacity: open ? 1 : 0 }} />
+                    {icon('ic_form')}
+                  </Box>
+                  <ListItemText
+                    primary="forms"
+                    sx={{
+                      color: 'text.secondary',
+                      opacity: open ? 1 : 0,
+                    }}
+                  />
                 </ListItemButton>
               </Tooltip>
             </ListItem>

@@ -942,7 +942,7 @@ const PatientProfile = () => {
 
 export default PatientProfile;
 
-const titlesList = ['Mr', 'Mrs', 'Miss', 'Ms', 'Doc', 'Eng'];
+const titlesList = ['Mr', 'Mrs', 'Miss', 'Ms', 'Dr.', 'Eng.', 'H.E.', 'H.H.', 'H.R.H.', 'Sheikh', 'Sheikha'];
 
 const genderList = ['Male', 'Female', 'Other'];
 

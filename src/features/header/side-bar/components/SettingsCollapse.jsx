@@ -6,7 +6,7 @@ import ListItemText from '@mui/material/ListItemText';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import { Avatar, Tooltip } from '@mui/material';
+import { Avatar, Box, Tooltip } from '@mui/material';
 import DropDown from '../../../../components/ui/DropDown';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -15,6 +15,7 @@ import { Icon } from '@iconify/react';
 import ruleSettingsRounded from '@iconify/icons-material-symbols/rule-settings-rounded';
 import { t } from 'i18next';
 import { bull } from 'src/services/shared/sharedStyle';
+import { icon } from '../SideDrawer';
 
 const SettingsCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
   const navigate = useNavigate();
@@ -73,21 +74,43 @@ const SettingsCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
           selected={moduleName === 'Setting'}
           onClick={handleClick}
           sx={{
+            minHeight: 48,
             px: 2.5,
+            borderRadius: 0.75,
+            typography: 'body2',
+            color: 'text.secondary',
+            textTransform: 'capitalize',
+            fontWeight: 'fontWeightMedium',
+            ...(moduleName === 'Setting' && {
+              color: 'primary.main',
+              fontWeight: 'fontWeightBold',
+              bgcolor: (theme) => theme.palette.primary.light,
+              '&:hover': {
+                color: (theme) => theme.palette.primary.light,
+              },
+            }),
           }}
         >
-          <ListItemIcon
+          <Box
+            component="span"
             sx={{
-              minWidth: 0,
+              width: 24,
+              height: 24,
               mr: 3,
-              width: 22,
+              color: 'primary.main',
+              ...(!drawerOpen && {
+                mr: 'auto',
+              }),
             }}
           >
-            <Icon icon={ruleSettingsRounded} width={24} height={24} />
-            {/* <Avatar src="/assets/icons/navbar/ic_settings.svg" sx={{ width: 1, height: 1, borderRadius: '0' }} /> */}
-          </ListItemIcon>
-          <ListItemText primary={t('settings')} />
-          {open ? <ExpandLess /> : <ExpandMore />}
+            {icon('ic_business_unit')}
+          </Box>
+          {drawerOpen && (
+            <>
+              <ListItemText primary={t('settings')} />
+              {open ? <ExpandLess /> : <ExpandMore />}
+            </>
+          )}
         </ListItemButton>
       </Tooltip>
       {drawerOpen ? (
