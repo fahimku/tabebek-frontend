@@ -24,6 +24,7 @@ import { AppointmentStatus } from '../schedules/pages/appointments/config/Appoin
 import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
+import BodyChart from '../body-chart';
 // import ClinicalListingTable from './clinical-listing-table';
 
 export const checkAptColor = (status) => {
@@ -108,6 +109,7 @@ const ClinicalMain = () => {
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(null);
+  const [open, setOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
 
   const body = {
@@ -270,6 +272,11 @@ const ClinicalMain = () => {
               }}
             />
           </Grid>
+          <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
+            <Button variant="contained" color="primary" onClick={() => setOpen(true)}>
+              Open Body Chart Editor
+            </Button>
+          </Grid>
           {/* <Grid item xs={12}>
           <ClinicalListingTable tableData ={aptClinicList?.data} />
         </Grid> */}
@@ -375,6 +382,7 @@ const ClinicalMain = () => {
           </MenuItem>
         ))}
       </DropDown>
+      <BodyChart {...{ open, setOpen }} />
     </>
   );
 };
