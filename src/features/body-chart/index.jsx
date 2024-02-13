@@ -51,7 +51,7 @@ const BodyChart = ({ open, setOpen }) => {
     if (!open) {
       setImageUrl('');
     }
-    
+
   }, [open]);
 
   const handleFileChange = (event) => {
@@ -213,9 +213,6 @@ const BodyChart = ({ open, setOpen }) => {
   return (
     <div>
       <input type="file" accept="image/*" onChange={handleFileChange} style={{ display: 'none' }} id="upload-button" />
-      <Button variant="contained" color="primary" onClick={handleOpen}>
-        Open Body Chart Editor
-      </Button>
       <Dialog fullScreen TransitionComponent={Transition} open={open} onClose={handleClose} fullWidth>
         <Box
           sx={{
