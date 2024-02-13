@@ -338,3 +338,15 @@ export const InvPayment = createAsyncThunk('billspayment/InvPayment', async (id)
 
   return result;
 });
+
+export const GetPatientAdvancePayments = createAsyncThunk('billspayment/GetPatientAdvancePayments', async (body) => {
+  let result = await AsyncInstance.post(`unallocate-receipt`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

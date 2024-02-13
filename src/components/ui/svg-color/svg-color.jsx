@@ -11,6 +11,7 @@ const SvgColor = forwardRef(({ src, sx, ...other }, ref) => (
     className="svg-color"
     ref={ref}
     sx={{
+      minWidth: 24,
       width: 24,
       height: 24,
       display: 'inline-block',

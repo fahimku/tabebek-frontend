@@ -30,6 +30,7 @@ const BillsPaymentSlice = createSlice({
     refundPaymentsList: [],
     draftRefundSinglePayment: null,
     InvPaymentObj: null,
+    patientAdvncPaymentList: [],
   },
   reducers: {
     handleSOPaymentStatus: (state, { payload }) => {
@@ -222,6 +223,19 @@ const BillsPaymentSlice = createSlice({
         state.refundPaymentsList = [];
       }
     },
+    handleSOPaymentAdvance: (state, { payload }) => {
+      var arr = [...state.patientAdvncPaymentList];
+      if (payload?.check === 'allowAmt') {
+        if (arr[payload.index]) {
+          arr[payload.index].allocate_amount = payload?.newValue;
+          state.patientAdvncPaymentList = arr;
+        }
+      } else if (payload?.check === 'list') {
+        state.patientAdvncPaymentList = payload?.newList;
+      } else {
+        state.patientAdvncPaymentList = [];
+      }
+    },
 
     handlePaymentReset: (state, { payload }) => {
       state.soPaymentStatus = false;
@@ -401,6 +415,11 @@ const BillsPaymentSlice = createSlice({
         state.InvPaymentObj = data?.data;
       }
     },
+    ['billspayment/GetPatientAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientAdvncPaymentList = data?.data;
+      }
+    },
   },
 });
 
@@ -411,6 +430,7 @@ export const {
   handlePaymentInv,
   handlePaymentReceiveTable,
   handlePaymentReset,
+  handleSOPaymentAdvance,
 } = BillsPaymentSlice.actions;
 
 export default BillsPaymentSlice.reducer;

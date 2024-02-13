@@ -1,13 +1,11 @@
-import { Tooltip } from '@mui/material';
 import React from 'react';
 import DataTable from 'react-data-table-component';
-import { getDateFormate, getFixedAmount } from 'src/constants/helper';
+import { getDateFormate } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
 
 const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   //   const patientInfo = (row) => JSON.parse(row?.invoice_information?.patient_info);
@@ -126,7 +124,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
 
   return (
     <>
-      <StyledDataTable
+      <DataTable
         title={filters}
         columns={tableColums}
         data={tableData}

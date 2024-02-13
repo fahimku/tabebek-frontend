@@ -11,7 +11,7 @@ import {
 } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -20,7 +20,6 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
-  ExportCashCollectionSummary,
   GetDailyCashSummary,
   GetDoctorsBUApi,
   GetPaymentsBUApi,
@@ -50,9 +49,13 @@ const CashCollectionReport = () => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { reportBUList, reportReceptionistUsersList, selectedReceptionist, dailyCashSummaryList } = useSelector(
-    (state) => state.ReportsSlice
-  );
+  const {
+    reportBUList,
+    reportReceptionistUsersList,
+    selectedReceptionist,
+    dailyCashSummaryList,
+    dailyCashSummaryTotalObj,
+  } = useSelector((state) => state.ReportsSlice);
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -202,6 +205,12 @@ const CashCollectionReport = () => {
         return result;
       }, []);
 
+    flattenedArray.push([]);
+
+    Object?.keys(dailyCashSummaryTotalObj)?.map((key, index) => {
+      flattenedArray.push(['', '', '', '', '', '', '', '', '', '', '', `${key} Total`, dailyCashSummaryTotalObj[key]]);
+    });
+
     await handleDownloadXLSX(
       [
         [
@@ -283,7 +292,6 @@ const CashCollectionReport = () => {
           getOptionLabel={(option) => option?.name || ''}
           changehandler={(newValue) => {
             setValue('staff_id', newValue);
-            console.log('newValue', newValue);
 
             if (newValue === null) {
               // If the user clears the filter, display all actual records
@@ -307,10 +315,9 @@ const CashCollectionReport = () => {
           name="payment_type"
           label={t('Payment Mode')}
           list={payments}
-          getOptionLabel={(option) => option?.type || ''}
+          getOptionLabel={(option) => option?.mode || ''}
           changehandler={(newValue) => {
             setValue('payment_type', newValue);
-            console.log('newValue', newValue);
 
             if (newValue === null) {
               // If the user clears the filter, display all actual records
@@ -408,7 +415,7 @@ const CashCollectionReport = () => {
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
         />
-        <CashTableFooter calcInfo={dailyCashSummaryList?.calculation_Info} />
+        <CashTableFooter />
       </Box>
     </>
   );

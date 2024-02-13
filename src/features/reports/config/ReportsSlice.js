@@ -5,6 +5,7 @@ const ReportsSlice = createSlice({
   initialState: {
     approvalSummaryList: [],
     dailyCashSummaryList: [],
+    dailyCashSummaryTotalObj: {},
     packageSummaryList: [],
     packageAssignmentList: [],
     creditCompanySummaryList: [],
@@ -91,6 +92,21 @@ const ReportsSlice = createSlice({
     ['reports/GetDailyCashSummary/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.dailyCashSummaryList = data;
+        var modeObj = {};
+        var finalTotal = 0;
+        data?.data?.forEach((item) => {
+          item?.payment_method.forEach(function (d) {
+            if (modeObj.hasOwnProperty(d.payment_method)) {
+              modeObj[d.payment_method] = modeObj[d.payment_method] + d.amount;
+            } else {
+              modeObj[d.payment_method] = d.amount;
+            }
+          });
+        });
+        Object?.keys(modeObj).map((key, index) => {
+          finalTotal += modeObj[key];
+        });
+        state.dailyCashSummaryTotalObj = { ...modeObj, final: finalTotal };
       }
     },
     ['reports/GetPackageSummary/fulfilled']: (state, { payload: { data, status } }) => {

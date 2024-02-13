@@ -142,7 +142,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           patient_id: selectedItem?.patient_id,
           gender: 'Male',
           aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',
-          section_type: 'Calendar',
+          section_type: selectedItem?.invoice_section === 'Parent' ? '' : 'Calendar',
         },
       });
     } else {
@@ -157,6 +157,15 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const handleMenu = (event) => {
     setMenu(event?.currentTarget);
   };
+
+  const paidStatusColor =
+    selectedItem?.paid_status === 'Paid'
+      ? 'success'
+      : selectedItem?.paid_status === 'Unpaid'
+      ? 'error'
+      : selectedItem?.paid_status === 'Partially Paid'
+      ? 'warn'
+      : '';
 
   return (
     <>
@@ -201,15 +210,16 @@ const SearchAppTableAction = ({ selectedItem }) => {
         >
           {selectedItem?.payment_icon_status && (
             <Tooltip title={selectedItem?.paid_status || ''}>
-              {selectedItem?.paid_status === 'Paid' && (
-                <AttachMoneyIcon color="success" onClick={() => createInvLink()} />
+              <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
+              {/* {selectedItem?.paid_status === 'Paid' && (
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
               )}
               {selectedItem?.paid_status === 'Unpaid' && (
-                <AttachMoneyIcon color="error" onClick={() => createInvLink()} />
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
               )}
               {selectedItem?.paid_status === 'Partially Paid' && (
-                <AttachMoneyIcon sx={{ color: '#ffa500' }} onClick={() => createInvLink()} />
-              )}
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
+              )} */}
             </Tooltip>
           )}
         </Box>
