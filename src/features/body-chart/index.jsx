@@ -47,9 +47,11 @@ const BodyChart = ({ open, setOpen }) => {
   }, []);
 
   useEffect(() => {
+
     if (!open) {
       setImageUrl('');
     }
+    
   }, [open]);
 
   const handleFileChange = (event) => {
