@@ -90,6 +90,7 @@ const AddUpdateTreatmentServices = ({
   const handleAdded = (value) => {
     console.log(value);
   };
+
   return (
     <>
       <Accordion sx={sectionAccStyle} expanded={isExpand}>
@@ -108,86 +109,78 @@ const AddUpdateTreatmentServices = ({
         </AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={2} marginTop>
-            <Grid item xs={12} lg={6}>
-              <Grid container spacing={2}>
-                <Grid item xs={12}>
-                  <MuiAutoComplete
-                    name="speciality_id"
-                    label={t('Speciality')}
-                    isRequired={true}
-                    list={spList || []}
-                    inputValue={watch('speciality_id')}
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
-                    getOptionLabel={(option) => option?.speciality_name || ''}
-                    changehandler={(newValue) => handleSpChange(newValue)}
-                    onOpen={() => handleSpOpen()}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <MuiAutoComplete
-                    name="sub_speciality_id"
-                    isRequired={true}
-                    label={t('Sub Speciality')}
-                    list={subSpList || []}
-                    disabled={!watch('speciality_id')}
-                    // isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                    getOptionLabel={(option) => option?.name || option?.speciality_name || ''}
-                    changehandler={(newValue) => handleSubSpChange(newValue)}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <MuiAutoComplete
-                    name="staff_id"
-                    label={t('Practitioner')}
-                    isRequired={true}
-                    list={docList || []}
-                    disabled={!watch('sub_speciality_id')}
-                    isOptionEqualToValue={(option, value) => option.id === value.id}
-                    getOptionLabel={(option) => option?.name || ''}
-                    //   changehandler={(newValue) => handleStaffChange(newValue)}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-              </Grid>
+            <Grid item xs={12} sm={6}>
+              <MuiAutoComplete
+                name="speciality_id"
+                label={t('Speciality')}
+                isRequired={true}
+                list={spList || []}
+                inputValue={watch('speciality_id')}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                getOptionLabel={(option) => option?.speciality_name || ''}
+                changehandler={(newValue) => handleSpChange(newValue)}
+                onOpen={() => handleSpOpen()}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
             </Grid>
-            <Grid item xs={12} lg={6}>
-              <Grid container spacing={2}>
-                <Grid item xs={12}>
-                  <MuiTextField
-                    name="note"
-                    multiline
-                    label={t('Note')}
-                    rows={3.4}
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12}>
-                  <MuiSubmitBtn
-                    text="Assign Services"
-                    variant="contained"
-                    disabled={!watch('staff_id')}
-                    width="100%"
-                    type="button"
-                    marginLeft="0px"
-                    onClick={() => handleAssignServices()}
-                  />
-                </Grid>
-              </Grid>
+            <Grid item xs={12} sm={6}>
+              <MuiAutoComplete
+                name="sub_speciality_id"
+                isRequired={true}
+                label={t('Sub Speciality')}
+                list={subSpList || []}
+                disabled={!watch('speciality_id')}
+                // isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => option?.name || option?.speciality_name || ''}
+                changehandler={(newValue) => handleSubSpChange(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
             </Grid>
+            <Grid item xs={12}>
+              <MuiAutoComplete
+                name="staff_id"
+                label={t('Practitioner')}
+                isRequired={true}
+                list={docList || []}
+                disabled={!watch('sub_speciality_id')}
+                isOptionEqualToValue={(option, value) => option.id === value.id}
+                getOptionLabel={(option) => option?.name || ''}
+                //   changehandler={(newValue) => handleStaffChange(newValue)}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <MuiTextField
+                name="note"
+                multiline
+                label={t('Note')}
+                rows={3.4}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} display={'flex'}>
+              <MuiSubmitBtn
+                text="Assign Services"
+                variant="contained"
+                disabled={!watch('staff_id')}
+                type="button"
+                marginLeft="auto"
+                onClick={() => handleAssignServices()}
+              />
+            </Grid>
+
             <Grid item xs={12}>
               <ServicesAndPackagesTable />
             </Grid>

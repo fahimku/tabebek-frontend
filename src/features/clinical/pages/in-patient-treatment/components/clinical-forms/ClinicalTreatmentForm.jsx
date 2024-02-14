@@ -31,6 +31,7 @@ import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import AddUpdateTreatmentServices from './treatment-notes-services/AddUpdateTreatmentServices';
 import { toast } from 'react-toastify';
 import { GetClassSpeciality } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
+import BodyCharts from './body-charts';
 
 const ClinicalTreatmentForm = ({
   control,
@@ -418,6 +419,7 @@ const ClinicalTreatmentForm = ({
                 />
               ) : null}
               {loading ? skeletonView : selectedTemplate?.map((item, i) => renderSection(item, i))}
+              {singleNoteId || tempObj ? <BodyCharts /> : null}
               <Grid xs={12} display={'flex'} justifyContent={'flex-end'}>
                 <Button
                   disabled={singleNoteId ? false : !Boolean(tempSearch)}
