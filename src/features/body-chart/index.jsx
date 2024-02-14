@@ -91,6 +91,9 @@ const BodyChart = ({ open, setOpen }) => {
 
         // Set the resized image as the canvas background
         setImageUrl(canvas.toDataURL('image/png'));
+
+        setWindowHeight(height);
+        setWindowWidth(width);
       };
 
       img.src = reader.result;
@@ -394,13 +397,13 @@ const BodyChart = ({ open, setOpen }) => {
                   Save
                 </Button>
               </Box>
-              <Box width={'100%'}>
+              <Box width={'100%'} display={'flex'} justifyContent={'center'} marginTop={'2rem'}>
                 {imageUrl ? (
                   <>
                     {/* Existing content for image display */}
-                    <Box>
+                    
                       <CanvasDraw
-                        style={{ cursor: 'pointer' }}
+                        style={{ cursor: 'pointer', border: '1px solid #c1c1c1' }}
                         clampLinesToDocument={true}
                         ref={canvasRef}
                         canvasWidth={windowWidth}
@@ -410,14 +413,14 @@ const BodyChart = ({ open, setOpen }) => {
                         imgSrc={imageUrl}
                         enablePanAndZoom={true}
                         brushRadius={brushSize}
-                        gridSizeY={50}
-                        gridLineWidth={3}
-                        gridSizeX={50}
+                        gridSizeY={10}
+                        gridLineWidth={1}
+                        gridSizeX={10}
                         // zoomExtents={{ min: 100, max: 10 }}
                         hideInterface={true}
                         loadTimeOffset={10}
                       />
-                    </Box>
+                    
                   </>
                 ) : (
                   <Grid
