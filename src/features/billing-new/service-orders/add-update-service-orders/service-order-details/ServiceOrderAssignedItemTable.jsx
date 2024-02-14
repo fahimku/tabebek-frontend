@@ -158,7 +158,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       var totalDisc = userMaxDisc;
       if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
 
-      if (newValue > totalDisc) toast.warn(`Maximum discount limit is ${totalDisc}%.`);
+      if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
       else {
         Object.freeze(tableData);
         var arr = [...tableData];
@@ -179,7 +179,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
       if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
 
-      if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit is ${totalDiscAmt}.`);
+      if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
       else {
         Object.freeze(tableData);
         var arr = [...tableData];

@@ -424,8 +424,8 @@ const AppointmentReport = () => {
             <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

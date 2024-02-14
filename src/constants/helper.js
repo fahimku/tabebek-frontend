@@ -77,6 +77,12 @@ export const blobToDataURL = async (blobImage) => {
   }).then((e) => e.target.result);
 };
 
+const urlToObject = async (image) => {
+  const response = await fetch(image);
+  const blob = await response.blob();
+  const file = new File([blob], 'image.jpg', { type: blob.type });
+};
+
 export const calcSingleItem = (item) => {
   let grossAmount = 0;
   let vatAmount = 0;

@@ -258,6 +258,7 @@ const BillsPaymentSlice = createSlice({
       state.advanceGrandTotal = 0;
       state.paymentFooterCalc = null;
       state.refundPaymentsList = [];
+      state.patientAdvncPaymentList = [];
     },
   },
   extraReducers: {
