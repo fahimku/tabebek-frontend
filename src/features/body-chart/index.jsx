@@ -410,9 +410,9 @@ const BodyChart = ({ open, setOpen }) => {
                         imgSrc={imageUrl}
                         enablePanAndZoom={true}
                         brushRadius={brushSize}
-                        gridSizeY={50}
-                        gridLineWidth={3}
-                        gridSizeX={50}
+                        gridLineWidth={10}
+                        gridSizeX={100}
+                        gridSizeY={100}
                         // zoomExtents={{ min: 100, max: 10 }}
                         hideInterface={true}
                         loadTimeOffset={10}
