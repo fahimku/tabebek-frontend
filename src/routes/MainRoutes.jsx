@@ -196,6 +196,7 @@ import AddUpdateServiceOrderPayment from 'src/features/billing-new/payments/serv
 import AddUpdateSimplePayment from 'src/features/billing-new/payments/simple-payment';
 import AptReferrals from 'src/features/schedules/pages/appointments/components/utils/appt-referrals';
 import BodyChart from 'src/features/body-chart';
+import AddUpdateDeliveryNote from 'src/features/billing-new/delivery-notes/add-update-delivery-note';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -472,6 +473,10 @@ const MainRoutes = () => {
             <Route path="view/:id" element={<CustomerView />} />
             <Route path="view/:id" element={<CustomerView />} />
           </Route>
+
+          <Route path="add-delivery-note" element={<AddUpdateDeliveryNote />} />
+          <Route path="update-delivery-note/:id" element={<AddUpdateDeliveryNote />} />
+          <Route path="view-delivery-note" element={<AddUpdateDeliveryNote />} />
 
           <Route path="add-service-order" element={<AddUpdateServiceOrder />} />
           <Route path="update-service-order/:id" element={<AddUpdateServiceOrder />} />

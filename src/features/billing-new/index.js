@@ -10,6 +10,7 @@ import Invoices from './invoices';
 import Receipts from '../billing/components/Receipts';
 import PerformaInvoices from '../billing/components/PerformaInvoices';
 import CreditNotes from '../billing/components/CreditNotes';
+import DeliveryNotes from './delivery-notes';
 
 const BillingMain = () => {
   const navigate = useNavigate();
@@ -33,6 +34,11 @@ const BillingMain = () => {
     {
       label: 'Service Orders',
       TabPanel: <ServiceOrders />,
+      isShow: billing_service_order?.view,
+    },
+    {
+      label: 'Delivery Notes',
+      TabPanel: <DeliveryNotes />,
       isShow: billing_service_order?.view,
     },
     {

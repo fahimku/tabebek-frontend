@@ -1,0 +1,79 @@
+import { Grid } from '@mui/material';
+import { t } from 'i18next';
+import React from 'react';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { useDispatch } from 'react-redux';
+
+const DeliveryNoteCustomer = ({ control, watch, viewOnly }) => {
+  const dispatch = useDispatch();
+  return (
+    <>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Customer')}</HeadTitle>
+          </TitleWrapper>
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <MuiTextField
+            name="customer_id"
+            label={t('Name')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} marginBottom="6px">
+          <MuiCheckBox
+            name="show_time_date"
+            disabled={viewOnly}
+            label="Edit date and time?"
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+
+        <Grid item xs={12} lg={6}>
+          <MuiDatePicker
+            name="invoice_date"
+            label={t('Date')}
+            readOnly={!watch('show_time_date') || viewOnly}
+            handleChange={() => {
+              //   dispatch(handleCashInvoiceStatus(true));
+            }}
+            inputFormat="dd-MM-yyyy"
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <MuiTextField
+            name="invoice_time"
+            label={t('Time')}
+            type="time"
+            disabled={!watch('show_time_date') || viewOnly}
+            changehandler={() => {
+              dispatch(handleCashInvoiceStatus(true));
+            }}
+            required={false}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default DeliveryNoteCustomer;
