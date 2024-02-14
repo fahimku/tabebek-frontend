@@ -146,110 +146,219 @@ const PackageAssignment = () => {
     body.staff_id = newValue || '';
   };
 
-  const downloadExcel = () => {
-    const body = {
-      search: watch('search'),
-      business_unit_id: watch('business_unit_id').id || '',
-      staff_id: watch('staff_id').id || '',
-      patient_id: watch('patient_id') || '',
-      start_date: getDateFormate(watch('start_date')),
-      end_date: getDateFormate(watch('end_date')),
-      order_number: watch('order_number'),
-      start_point: 0,
-      limit: 10000,
-    };
+  const downloadExcel = async () => {
+    // set limit logic
+    const totalRecords = totalRows;
+    const batchSize = 500;
 
-    dispatch(ExportPackageAssignment(body))
-      .unwrap()
-      .then(async ({ data }) => {
-        const flattenedArray =
-          data?.data &&
-          data?.data?.length > 0 &&
-          data?.data?.reduce((result, row) => {
-            // Add speciality to the result array
-            result.push([
-              moment(row?.create_date).format('DD-MM-YYYY'),
-              `${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
-              row?.patient_mrn,
-              row?.iqama_id_no,
-              row?.country_name,
-              row?.practitioner_name,
-              row?.speciality_name,
-              getPkgCode(row)?.codeString,
-              getPkgCode(row)?.descString,
-              row?.status,
-              row?.grand_total,
-              getText(row).tax,
-              getText(row).taxE,
-              getText(row).pkgPriceWithoutTax,
-              row?.paid_total,
-              row?.pending_total,
-              withOutTaxCalc(row).availed_amt,
-              withTaxCalc(row).availed_amt,
-              withOutTaxCalc(row).balance_amt,
-              withTaxCalc(row).balance_amt,
-              row?.pending_total,
-              row?.quantity,
-              getText(row).grossAmount,
-              getText(row).discountAmount,
-              getText(row).availed_amt,
-              row?.consumed_qty,
-              withTaxCalc(row).balance_amt,
-              parseFloat(row?.quantity) - parseFloat(row?.consumed_qty),
-              row?.pending_total,
-              getServiceCode(row)?.codeString,
-              getServiceCode(row)?.descString,
-              row?.paid_total,
-              getPaymentMethods(row)?.methodString,
-              getPaymentMethods(row)?.transIDString,
-            ]);
+    const recordsArray = [];
+    let currentBatch = [];
 
-            return result;
-          }, []);
+    for (let i = 1; i <= totalRecords; i++) {
+      // Push the current record to the current batch
+      currentBatch.push(i);
 
-        await handleDownloadXLSX(
+      // If the current batch size reaches 1000 or it's the last record
+      if (currentBatch.length === batchSize || i === totalRecords) {
+        // Push the current batch to the records array
+        recordsArray.push(currentBatch);
+
+        // Reset the current batch
+        currentBatch = [];
+      }
+    }
+
+    console.log(recordsArray);
+
+    // return paginationArray;
+    // return;
+    // const fetchArr = [];
+    // let count = 0;
+    // for (const iterator of recordsArray) {
+    //   const body = {
+    //     search: watch('search'),
+    //     business_unit_id: watch('business_unit_id').id || '',
+    //     staff_id: watch('staff_id').id || '',
+    //     patient_id: watch('patient_id') || '',
+    //     start_date: getDateFormate(watch('start_date')),
+    //     end_date: getDateFormate(watch('end_date')),
+    //     order_number: watch('order_number'),
+    //     start_point: count,
+    //     limit: 500,
+    //   };
+
+    //   dispatch(ExportPackageAssignment(body))
+    //     .unwrap()
+    //     .then(async ({ data }) => {
+    //       count + 1;
+    //       fetchArr.push(data?.data);
+    //     });
+    // }
+    // console.log('fetchArr ::', fetchArr);
+
+    const fetchPromises = recordsArray.map((batch, index) => {
+      const body = {
+        search: watch('search'),
+        business_unit_id: watch('business_unit_id').id || '',
+        staff_id: watch('staff_id').id || '',
+        patient_id: watch('patient_id') || '',
+        start_date: getDateFormate(watch('start_date')),
+        end_date: getDateFormate(watch('end_date')),
+        order_number: watch('order_number'),
+        start_point: index, // Adjust this according to your API
+        limit: 500,
+      };
+
+      return dispatch(ExportPackageAssignment(body))
+        .unwrap()
+        .then(({ data }) => data?.data);
+    });
+    try {
+      
+      const fetchArr = await Promise.all(fetchPromises);
+      console.log('fetchArr:', fetchArr);
+
+      const flattenedArray = fetchArr.reduce((result, rowData) => {
+        if (Array.isArray(rowData)) {
+          result.push(...rowData);
+        }
+        return result;
+      }, []);
+
+      const newArr =
+      flattenedArray &&
+      flattenedArray?.length > 0 &&
+      flattenedArray?.reduce((result, row) => {
+        // Add speciality to the result array
+        result.push([
+          moment(row?.create_date).format('DD-MM-YYYY'),
+          `${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
+          row?.patient_mrn,
+          row?.iqama_id_no,
+          row?.country_name,
+          row?.practitioner_name,
+          row?.speciality_name,
+          getPkgCode(row)?.codeString,
+          getPkgCode(row)?.descString,
+          row?.status,
+          row?.grand_total,
+          getText(row).tax,
+          getText(row).taxE,
+          getText(row).pkgPriceWithoutTax,
+          row?.paid_total,
+          row?.pending_total,
+          withOutTaxCalc(row).availed_amt,
+          withTaxCalc(row).availed_amt,
+          withOutTaxCalc(row).balance_amt,
+          withTaxCalc(row).balance_amt,
+          row?.pending_total,
+          row?.quantity,
+          getText(row).grossAmount,
+          getText(row).discountAmount,
+          getText(row).availed_amt,
+          row?.consumed_qty,
+          withTaxCalc(row).balance_amt,
+          parseFloat(row?.quantity) - parseFloat(row?.consumed_qty),
+          row?.pending_total,
+          getServiceCode(row)?.codeString,
+          getServiceCode(row)?.descString,
+          row?.paid_total,
+          getPaymentMethods(row)?.methodString,
+          getPaymentMethods(row)?.transIDString,
+        ]);
+
+        return result;
+      }, []);
+
+      await handleDownloadXLSX(
+        [
           [
-            [
-              'From Date',
-              'Patient Name',
-              'Patient MRN',
-              'NID or Iqama ID',
-              'Nationality',
-              'Healthcare Practitioner',
-              'Department',
-              'Package Code',
-              'Description',
-              'Status',
-              'Package price with Tax',
-              'Tax',
-              'Tax Exemption',
-              'Package Price without Tax',
-              'Paid Amount',
-              'OutStanding Amount',
-              'Availed Amount without Tax',
-              'Availed Amount with Tax',
-              'Package Balance Amount without tax',
-              'Package Balance Amount with tax',
-              'Patient Balance',
-              'Sessions',
-              'Session Amount',
-              'Discount Amount',
-              'Availed Amount',
-              'Availed Sessions',
-              'Balance Amount',
-              'Balance Sessions',
-              'Healthcare Package Assignment: Balance Amount',
-              'Service Code',
-              'Description',
-              'Healthcare Package Assignment: Paid Amount',
-              'Mode Of Payment',
-              'Cheque/Reference No',
-            ],
-            ...(flattenedArray || []),
+            'From Date',
+            'Patient Name',
+            'Patient MRN',
+            'NID or Iqama ID',
+            'Nationality',
+            'Healthcare Practitioner',
+            'Department',
+            'Package Code',
+            'Description',
+            'Status',
+            'Package price with Tax',
+            'Tax',
+            'Tax Exemption',
+            'Package Price without Tax',
+            'Paid Amount',
+            'OutStanding Amount',
+            'Availed Amount without Tax',
+            'Availed Amount with Tax',
+            'Package Balance Amount without tax',
+            'Package Balance Amount with tax',
+            'Patient Balance',
+            'Sessions',
+            'Session Amount',
+            'Discount Amount',
+            'Availed Amount',
+            'Availed Sessions',
+            'Balance Amount',
+            'Balance Sessions',
+            'Healthcare Package Assignment: Balance Amount',
+            'Service Code',
+            'Description',
+            'Healthcare Package Assignment: Paid Amount',
+            'Mode Of Payment',
+            'Cheque/Reference No',
           ],
-          'AppointmentSummaryList'
-        );
-      });
+          ...(newArr || []),
+        ],
+        'AppointmentSummaryList'
+      );
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
+
+
+    // await handleDownloadXLSX(
+    //   [
+    //     [
+    //       'From Date',
+    //       'Patient Name',
+    //       'Patient MRN',
+    //       'NID or Iqama ID',
+    //       'Nationality',
+    //       'Healthcare Practitioner',
+    //       'Department',
+    //       'Package Code',
+    //       'Description',
+    //       'Status',
+    //       'Package price with Tax',
+    //       'Tax',
+    //       'Tax Exemption',
+    //       'Package Price without Tax',
+    //       'Paid Amount',
+    //       'OutStanding Amount',
+    //       'Availed Amount without Tax',
+    //       'Availed Amount with Tax',
+    //       'Package Balance Amount without tax',
+    //       'Package Balance Amount with tax',
+    //       'Patient Balance',
+    //       'Sessions',
+    //       'Session Amount',
+    //       'Discount Amount',
+    //       'Availed Amount',
+    //       'Availed Sessions',
+    //       'Balance Amount',
+    //       'Balance Sessions',
+    //       'Healthcare Package Assignment: Balance Amount',
+    //       'Service Code',
+    //       'Description',
+    //       'Healthcare Package Assignment: Paid Amount',
+    //       'Mode Of Payment',
+    //       'Cheque/Reference No',
+    //     ],
+    //     ...(flattenedArray || []),
+    //   ],
+    //   'AppointmentSummaryList'
+    // );
   };
 
   const filters = (

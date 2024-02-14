@@ -1,6 +1,7 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from '../../../config/AsyncAxiosInstance';
 import { baseUrl } from '../../../config/baseUrl';
+import apiInstance from 'src/config/AxiosInstance';
 
 const downloadFile = (blob) => {
   const url = window.URL.createObjectURL(blob);
@@ -55,7 +56,7 @@ export const GetPackageAssignment = createAsyncThunk(
 export const ExportPackageAssignment = createAsyncThunk(
   'reports/ExportPackageAssignment',
   async (body) =>
-    await AsyncInstance.post(`package-assignment`, body)
+    await apiInstance.post(`package-assignment`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );

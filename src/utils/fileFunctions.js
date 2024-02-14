@@ -1,6 +1,7 @@
 import * as XLSX from 'xlsx';
 
 export const handleDownloadXLSX = async (data, fileName) => {
+  console.log('data',data)
   const s2ab = (s) => {
     const buf = new ArrayBuffer(s.length);
     const view = new Uint8Array(buf);
