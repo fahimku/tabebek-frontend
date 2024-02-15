@@ -64,9 +64,10 @@ const BodyChart = ({ open, setOpen }) => {
       img.onload = () => {
         const canvas = document.createElement('canvas');
         const ctx = canvas.getContext('2d');
-
-        const maxWidth = 500; // Set the maximum width for the resized image
-        const maxHeight = 500; // Set the maximum height for the resized image
+        const subWidth = window.innerWidth / 2;
+        const subHight = window.innerHeight / 2;
+        const maxWidth = subWidth; // Set the maximum width for the resized image
+        const maxHeight = subHight; // Set the maximum height for the resized image
 
         let width = img.width;
         let height = img.height;
@@ -91,6 +92,9 @@ const BodyChart = ({ open, setOpen }) => {
 
         // Set the resized image as the canvas background
         setImageUrl(canvas.toDataURL('image/png'));
+
+        setWindowHeight(height);
+        setWindowWidth(width);
       };
 
       img.src = reader.result;
@@ -123,8 +127,8 @@ const BodyChart = ({ open, setOpen }) => {
       const mergedCanvas = document.createElement('canvas');
       const mergedCanvasCtx = mergedCanvas.getContext('2d');
 
-      mergedCanvas.width = 500;
-      mergedCanvas.height = 500;
+      mergedCanvas.width = windowWidth;
+      mergedCanvas.height = windowHeight;
 
       const image = new Image();
       image.src = imageUrl;
@@ -273,11 +277,11 @@ const BodyChart = ({ open, setOpen }) => {
         <Box
           sx={{
             ...(showEditor && { overflow: 'hidden' }),
-            overflowX: 'hidden',
+            // overflowX: 'hidden',
             minHeight: '500px',
             display: 'flex',
-            width: showEditor ? '100%' : windowWidth + 'px',
-            height: windowHeight + 'px' || 500,
+            // width: showEditor ? '100%' : windowWidth + 'px',
+            // height: windowHeight + 'px' || 500,
             position: 'relative',
           }}
         >
@@ -369,55 +373,29 @@ const BodyChart = ({ open, setOpen }) => {
               </Grid> */}
                 </Grid>
               </Box>
-              <Box
-                sx={{
-                  p: '1rem',
-                  position: 'absolute',
-                  bottom: '0',
-                  right: '5rem',
-                  zIndex: '999999999',
-                  display: 'flex',
-                }}
-              >
-                <Button
-                  onClick={() => setOpen(false)}
-                  sx={{ mr: '.75rem', width: '5rem', textTransform: 'capitalize' }}
-                  variant="outlined"
-                >
-                  Cancel
-                </Button>
-                <Button
-                  sx={{ width: '5rem', textTransform: 'capitalize' }}
-                  variant="contained"
-                  onClick={saveImageBase64}
-                >
-                  Save
-                </Button>
-              </Box>
-              <Box width={'100%'}>
+
+              <Box width={'100%'} display={'flex'} justifyContent={'center'} marginTop={'2rem'}>
                 {imageUrl ? (
                   <>
                     {/* Existing content for image display */}
-                    <Box>
-                      <CanvasDraw
-                        style={{ cursor: 'pointer' }}
-                        clampLinesToDocument={true}
-                        ref={canvasRef}
-                        canvasWidth={windowWidth}
-                        canvasHeight={windowHeight}
-                        lazyRadius={10}
-                        brushColor={eraserMode ? 'rgba(0,0,0,0)' : color} // Use transparent color for eraser mode
-                        imgSrc={imageUrl}
-                        enablePanAndZoom={true}
-                        brushRadius={brushSize}
-                        gridLineWidth={10}
-                        gridSizeX={100}
-                        gridSizeY={100}
-                        // zoomExtents={{ min: 100, max: 10 }}
-                        hideInterface={true}
-                        loadTimeOffset={10}
-                      />
-                    </Box>
+                    <CanvasDraw
+                      style={{ cursor: 'pointer', border: '1px solid #c1c1c1' }}
+                      clampLinesToDocument={true}
+                      ref={canvasRef}
+                      canvasWidth={windowWidth}
+                      canvasHeight={windowHeight}
+                      lazyRadius={10}
+                      brushColor={eraserMode ? 'rgba(0,0,0,0)' : color} // Use transparent color for eraser mode
+                      imgSrc={imageUrl}
+                      enablePanAndZoom={true}
+                      brushRadius={brushSize}
+                      gridSizeY={10}
+                      gridLineWidth={1}
+                      gridSizeX={10}
+                      // zoomExtents={{ min: 100, max: 10 }}
+                      hideInterface={true}
+                      loadTimeOffset={10}
+                    />
                   </>
                 ) : (
                   <Grid
@@ -437,6 +415,27 @@ const BodyChart = ({ open, setOpen }) => {
           ) : (
             <Template />
           )}
+        </Box>
+        <Box
+          sx={{
+            p: '1rem',
+            position: 'absolute',
+            bottom: '0',
+            right: '5rem',
+            zIndex: '999999999',
+            display: 'flex',
+          }}
+        >
+          <Button
+            onClick={() => setOpen(false)}
+            sx={{ mr: '.75rem', width: '5rem', textTransform: 'capitalize' }}
+            variant="outlined"
+          >
+            Cancel
+          </Button>
+          <Button sx={{ width: '5rem', textTransform: 'capitalize' }} variant="contained" onClick={saveImageBase64}>
+            Save
+          </Button>
         </Box>
       </Dialog>
     </div>
