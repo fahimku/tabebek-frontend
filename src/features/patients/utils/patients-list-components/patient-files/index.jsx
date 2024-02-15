@@ -8,14 +8,13 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
 import PatientFilesTable from './PatientFilesTable';
 
-const PatientFiles = () => {
+const PatientFiles = ({ search, setSearch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
   const searchRef = useRef('');
   const { patientsList } = useSelector((state) => state.PatientSlice);
 
-  const [search, setSearch] = useState('');
   const [loading, setLoading] = useState(false);
 
   const [rowsPerPage, setRowsPerPage] = useState(10);

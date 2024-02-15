@@ -167,35 +167,7 @@ const PackageAssignment = () => {
         currentBatch = [];
       }
     }
-
-    console.log(recordsArray);
-
-    // return paginationArray;
-    // return;
-    // const fetchArr = [];
-    // let count = 0;
-    // for (const iterator of recordsArray) {
-    //   const body = {
-    //     search: watch('search'),
-    //     business_unit_id: watch('business_unit_id').id || '',
-    //     staff_id: watch('staff_id').id || '',
-    //     patient_id: watch('patient_id') || '',
-    //     start_date: getDateFormate(watch('start_date')),
-    //     end_date: getDateFormate(watch('end_date')),
-    //     order_number: watch('order_number'),
-    //     start_point: count,
-    //     limit: 500,
-    //   };
-
-    //   dispatch(ExportPackageAssignment(body))
-    //     .unwrap()
-    //     .then(async ({ data }) => {
-    //       count + 1;
-    //       fetchArr.push(data?.data);
-    //     });
-    // }
-    // console.log('fetchArr ::', fetchArr);
-
+   
     const fetchPromises = recordsArray.map((batch, index) => {
       const body = {
         search: watch('search'),
@@ -216,7 +188,6 @@ const PackageAssignment = () => {
     try {
       
       const fetchArr = await Promise.all(fetchPromises);
-      console.log('fetchArr:', fetchArr);
 
       const flattenedArray = fetchArr.reduce((result, rowData) => {
         if (Array.isArray(rowData)) {
@@ -315,50 +286,6 @@ const PackageAssignment = () => {
     } catch (error) {
       console.error('Error fetching data:', error);
     }
-
-
-    // await handleDownloadXLSX(
-    //   [
-    //     [
-    //       'From Date',
-    //       'Patient Name',
-    //       'Patient MRN',
-    //       'NID or Iqama ID',
-    //       'Nationality',
-    //       'Healthcare Practitioner',
-    //       'Department',
-    //       'Package Code',
-    //       'Description',
-    //       'Status',
-    //       'Package price with Tax',
-    //       'Tax',
-    //       'Tax Exemption',
-    //       'Package Price without Tax',
-    //       'Paid Amount',
-    //       'OutStanding Amount',
-    //       'Availed Amount without Tax',
-    //       'Availed Amount with Tax',
-    //       'Package Balance Amount without tax',
-    //       'Package Balance Amount with tax',
-    //       'Patient Balance',
-    //       'Sessions',
-    //       'Session Amount',
-    //       'Discount Amount',
-    //       'Availed Amount',
-    //       'Availed Sessions',
-    //       'Balance Amount',
-    //       'Balance Sessions',
-    //       'Healthcare Package Assignment: Balance Amount',
-    //       'Service Code',
-    //       'Description',
-    //       'Healthcare Package Assignment: Paid Amount',
-    //       'Mode Of Payment',
-    //       'Cheque/Reference No',
-    //     ],
-    //     ...(flattenedArray || []),
-    //   ],
-    //   'AppointmentSummaryList'
-    // );
   };
 
   const filters = (
