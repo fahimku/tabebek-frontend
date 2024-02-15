@@ -16,6 +16,9 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import PatientTempFiles from './utils/patients-list-components/patient-temp-files';
 import PatientFiles from './utils/patients-list-components/patient-files';
 import PatientDeletionFiles from './utils/patients-list-components/patient-Deletion-files';
+import moment from 'moment';
+import { GetPatients } from './config/PatientApi';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const PatientMain = () => {
   const dispatch = useDispatch();
@@ -25,11 +28,127 @@ const PatientMain = () => {
   const { patient } = roleHasPermissionList;
 
   const [show, setShow] = useState(false);
+  const [pFsearch, setPFsearch] = useState('');
   const [menu1, setMenu1] = useState(null);
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
+  };
+
+  const downloadExcel = async () => {
+    // set limit logic
+    const totalRecords = patientsList?.total_patient_file;
+    const batchSize = 500;
+
+    const recordsArray = [];
+    let currentBatch = [];
+
+    for (let i = 1; i <= totalRecords; i++) {
+      // Push the current record to the current batch
+      currentBatch.push(i);
+
+      // If the current batch size reaches 1000 or it's the last record
+      if (currentBatch.length === batchSize || i === totalRecords) {
+        // Push the current batch to the records array
+        recordsArray.push(currentBatch);
+
+        // Reset the current batch
+        currentBatch = [];
+      }
+    }
+
+    const fetchPromises = recordsArray.map((batch, index) => {
+      const body = {
+        start_point: index,
+        limit: batchSize,
+        type: 'patinetFile',
+        search: pFsearch,
+      };
+
+      return dispatch(GetPatients(body))
+        .unwrap()
+        .then(({ data }) => data?.data);
+    });
+    try {
+      const fetchArr = await Promise.all(fetchPromises);
+
+      const flattenedArray = fetchArr.reduce((result, rowData) => {
+        if (Array.isArray(rowData)) {
+          result.push(...rowData);
+        }
+        return result;
+      }, []);
+
+      const newArr =
+        flattenedArray &&
+        flattenedArray?.length > 0 &&
+        flattenedArray?.reduce((result, row) => {
+          // Add speciality to the result array
+          result.push([
+            `${row?.patient_mrn} - ${row?.name || ''}`,
+            row?.first_name || '-',
+            row?.family_name || '-',
+            row?.iqama_id_no || '-',
+            row?.gender || '-',
+            row?.phone || '-',
+            row?.nationality || '-',
+            row?.email || '-',
+            row?.date_of_birth || '-',
+            row?.hijri_date_of_birth || '-',
+            row?.patient_categorie || '-',
+            row?.bill_type || '-',
+            row?.branch || '-',
+            row?.creditor_company || '-',
+            row?.reference_mrn || '-',
+            moment(row?.registration_date).format('DD-MM-YYYY') || '-',
+            row?.referred_by || '-',
+            row?.location || '-',
+            row?.blood_group || '-',
+            row?.religion || '-',
+            row?.profession || '-',
+            row?.language || '-',
+            row?.marital_Status || '-',
+          ]);
+
+          return result;
+        }, []);
+
+      await handleDownloadXLSX(
+        [
+          [
+            'Full Name',
+            'First Name',
+            'Last Name',
+            'Iqama / ID',
+            'Gender',
+            'Phone',
+            'Nationality',
+            'Email',
+            'Date of birth',
+            'hijri date of birth',
+            'Patient category',
+            'Bill type',
+            'Branch',
+            'Creditor Company',
+            'Reference MRN',
+            'Registration Date',
+            'Referred By',
+            'Location',
+            'Blood group',
+            'Religion',
+            'Profession',
+            'Language',
+            'Marital status',
+          ],
+          ...(newArr || []),
+        ],
+
+        'Patients'
+      );
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
   };
 
   return (
@@ -57,7 +176,7 @@ const PatientMain = () => {
             </IconButton>
             <DropDown ddlist={[]} ddWidth="8rem" control={menu1} setcontrol={setMenu1}>
               <MenuItem onClick={() => setShow(true)}>Import</MenuItem>
-              <MenuItem onClick={() => dispatch(ExportFile('patient'))}>Export</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>
@@ -72,7 +191,7 @@ const PatientMain = () => {
           </Box>
           <Box marginTop={2}>
             <TabPanel value={value} index={0}>
-              <PatientFiles />
+              <PatientFiles search={pFsearch} setSearch={setPFsearch} />
             </TabPanel>
             <TabPanel value={value} index={1}>
               <PatientTempFiles />
