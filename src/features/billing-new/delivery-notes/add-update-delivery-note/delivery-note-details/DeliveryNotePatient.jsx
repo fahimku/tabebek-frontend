@@ -4,7 +4,7 @@ import React from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 
-const DeliveryNotePatient = ({ control }) => {
+const DeliveryNotePatient = ({ control, watch }) => {
   return (
     <>
       <Grid container spacing={2}>
@@ -18,6 +18,7 @@ const DeliveryNotePatient = ({ control }) => {
             name="patient_id"
             label={t('Name')}
             disabled={true}
+            inputValue={watch('patient_id')?.fName}
             control={control}
             rules={{
               required: false,
@@ -73,6 +74,7 @@ const DeliveryNotePatient = ({ control }) => {
             name="business_unit_id"
             label={t('Branch')}
             disabled={true}
+            inputValue={watch('business_unit_id')?.name}
             control={control}
             rules={{
               required: false,

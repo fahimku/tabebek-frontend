@@ -20,6 +20,7 @@ import {
   handleBillPackageService,
 } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import DeliveryNoteTable from './delivery-note-table';
+import { GetDeliveryNotes } from './config/DeliveryNoteApi';
 
 const DeliveryNotes = () => {
   const dispatch = useDispatch();
@@ -28,7 +29,6 @@ const DeliveryNotes = () => {
   const fetchData = useRef(false);
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
-      appointment_id: '',
       search: '',
       bill_type: '',
       patient_id: '',
@@ -39,10 +39,10 @@ const DeliveryNotes = () => {
       code: '',
       approved_by_id: '',
       draft_number: '',
-      order_number: '',
+      delivery_number: '',
     },
   });
-  const { serviceOrderList } = useSelector((state) => state.ServiceOrderSlice);
+  const { deliveryNoteList } = useSelector((state) => state.DeliveryNoteSlice);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -53,8 +53,6 @@ const DeliveryNotes = () => {
   const body = {
     start_point: 0,
     limit: rowsPerPage,
-    appointment_id: watch('appointment_id'),
-    search: watch('search'),
     bill_type: watch('bill_type'),
     patient_id: watch('patient_id'),
     staff_id: watch('staff_id'),
@@ -64,31 +62,31 @@ const DeliveryNotes = () => {
     code: watch('code'),
     approved_by_id: watch('approved_by_id'),
     draft_number: watch('draft_number'),
-    order_number: watch('order_number'),
+    delivery_number: watch('delivery_number'),
   };
 
   const fetchList = useCallback(() => {
-    // setLoading(true);
-    // console.log(body);
-    body.appointment_id = watch('appointment_id');
-    body.search = watch('search');
-    body.bill_type = watch('bill_type');
+    setLoading(true);
     body.patient_id = watch('patient_id');
+    body.bill_type = watch('bill_type');
     body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
     body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     body.created_by_id = watch('created_by_id') || '';
+    body.approved_by_id = watch('approved_by_id') || '';
+    body.draft_number = watch('draft_number') || '';
+    body.delivery_number = watch('delivery_number') || '';
     body.code = watch('code') || '';
     // console.log(body);
-    // dispatch(GetServiceOrders(body))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.success) {
-    //       setLoading(false);
-    //       setTotalRows(data?.total_rows);
-    //     } else {
-    //       setLoading(false);
-    //     }
-    //   });
+    dispatch(GetDeliveryNotes(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+          setTotalRows(data?.total_rows);
+        } else {
+          setLoading(false);
+        }
+      });
   }, []);
 
   useEffect(() => {
@@ -104,15 +102,6 @@ const DeliveryNotes = () => {
     fetchList();
   };
 
-  const handleAptId = useCallback(
-    debounceFunc((newValue) => {
-      // aptId.current = newValue;
-      body.appointment_id = newValue;
-      return fetchList();
-    }, 1000),
-    []
-  );
-
   const handleDraftId = useCallback(
     debounceFunc((newValue) => {
       // aptId.current = newValue;
@@ -124,7 +113,7 @@ const DeliveryNotes = () => {
 
   const handleOrderId = useCallback(
     debounceFunc((newValue) => {
-      body.order_number = newValue;
+      body.delivery_number = newValue;
       return fetchList();
     }, 1000),
     []
@@ -181,19 +170,6 @@ const DeliveryNotes = () => {
         <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MuiTextField
-          name="appointment_id"
-          label={t('Appointment ID')}
-          required={false}
-          placeholder="123456"
-          changehandler={(newValue) => handleAptId(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiSelect
           name="bill_type"
           label={t('Bill Type')}
@@ -224,8 +200,8 @@ const DeliveryNotes = () => {
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
-          name="order_number"
-          label={t('Order Number')}
+          name="delivery_number"
+          label={t('Delivery Number')}
           required={false}
           placeholder="123456"
           changehandler={(newValue) => handleOrderId(newValue)}
@@ -320,7 +296,7 @@ const DeliveryNotes = () => {
           </Wrapper>
         </TitleWrapper>
         <DeliveryNoteTable
-          tableData={serviceOrderList?.data}
+          tableData={deliveryNoteList?.data}
           filters={isShow ? filters : ''}
           loading={loading}
           totalRows={totalRows}

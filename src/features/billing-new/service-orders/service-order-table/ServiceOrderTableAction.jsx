@@ -54,6 +54,14 @@ const ServiceOrderTableAction = () => {
     });
   };
 
+  const goToDeliveryNote = () => {
+    navigate(`/add-delivery-note`, {
+      state: {
+        soID: singleServiceOrderObj?.id,
+      },
+    });
+  };
+
   const handleDraftPreview = React.useCallback(
     (selectedId) => {
       if (isStatus === 'Draft') {
@@ -112,6 +120,7 @@ const ServiceOrderTableAction = () => {
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
           {/* {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
+          <MenuItem onClick={() => goToDeliveryNote()}>Create Delivery Note</MenuItem>
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
           {isDelete && (
             <ServiceOrderDeleteReasonModal

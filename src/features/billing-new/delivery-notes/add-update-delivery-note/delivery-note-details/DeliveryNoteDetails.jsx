@@ -1,6 +1,6 @@
 import { Grid } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import DeliveryNotePatient from './DeliveryNotePatient';
 import DeliveryNoteCustomer from './DeliveryNoteCustomer';
@@ -13,21 +13,30 @@ import { handleDeliveryNoteStatus } from '../../config/DeliveryNoteSlice';
 import DeliveryNoteAssignedItemTable from './DeliveryNoteAssignedItemTable';
 import DeliveryNoteFooter from './DeliveryNoteFooter';
 import DeliveryNoteActivityLogs from './DeliveryNoteActivityLogs';
+import {
+  CreateDeliveryNote,
+  GetSingleDeliveryNote,
+  GetSingleSOForDelivery,
+  UpdateDraftDeliveryNotes,
+} from '../../config/DeliveryNoteApi';
+import { useDispatch } from 'react-redux';
+import moment from 'moment';
 
 const DeliveryNoteDetails = () => {
+  const dispatch = useDispatch();
   const { state } = useLocation();
   const { id } = useParams();
   const viewOnly = state?.isView;
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { deliveryNoteStatus } = useSelector((state) => state.DeliveryNoteSlice);
+  const { deliveryNoteStatus, singleSOForDelivery } = useSelector((state) => state.DeliveryNoteSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const logedInBUObj = userData?.default_login_business_unit_id;
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       business_unit_id: '',
       customer_id: '',
-      invoice_time: currentTime(),
-      invoice_date: getToday(),
+      delivery_time: currentTime(),
+      delivery_date: getToday(),
       warehouses_id: '',
       patient_id: '',
       patient_gender: '',
@@ -44,15 +53,184 @@ const DeliveryNoteDetails = () => {
     },
   });
 
-  const handleAdded = (value) => {
-    dispatch(handleDeliveryNoteStatus(value));
+  const [totalObj, settotalObj] = useState({
+    grand_total: 0,
+    grand_qty: 0,
+  });
+
+  const calcFunc = () => {
+    var grandValue = 0;
+    var totalQty = 0;
+    singleSOForDelivery?.bill_services?.map((i) => {
+      var itemTax = i?.tax_information?.precentage || i?.tax || 0;
+      var taxAmt = (itemTax / 100) * parseFloat(i?.price);
+      var grandAmt = parseFloat(i?.quantity) * parseFloat(i?.price) + taxAmt;
+      totalQty += parseFloat(i?.quantity);
+      grandValue += parseFloat(grandAmt);
+    });
+    settotalObj({
+      grand_total: grandValue,
+      grand_qty: totalQty,
+    });
+  };
+
+  useEffect(() => {
+    if (singleSOForDelivery?.bill_services?.length > 0) {
+      calcFunc();
+    }
+  }, [singleSOForDelivery?.bill_services]);
+
+  const handleSOApi = (dId) => {
+    dispatch(GetSingleSOForDelivery(dId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          // setSingleObjData(newObj);
+          const fName = `${newObj?.patient_information?.patient_mrn} - ${
+            newObj?.patient_information?.first_name || ''
+          } ${newObj?.patient_information?.family_name || ''}`;
+          setValue('customer_id', newObj?.cash_customer?.name);
+          setValue('date', newObj?.create_date);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('delivery_date', newObj?.create_date);
+          setValue('warehouses_id', '');
+          setValue('patient_id', {
+            ...newObj?.patient_information,
+            fName,
+          });
+          setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
+          setValue('patient_country', newObj?.patient_information?.name);
+          setValue('patient_gender', newObj?.patient_information?.gender);
+          setValue('bill_type', newObj?.bill_type);
+          setValue('staff_id', newObj?.staff_information?.name);
+          setValue('business_unit_id', newObj?.business_unit_information);
+          // setValue('sp', findSp);
+          // setValue('sub_sp', findSubSp);
+        }
+      });
+  };
+
+  const handleDraftSingleApi = (id) => {
+    dispatch(GetSingleDeliveryNote(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          // setSingleObjData(newObj);
+          const fName = `${newObj?.patient_information?.patient_mrn} - ${
+            newObj?.patient_information?.first_name || ''
+          } ${newObj?.patient_information?.family_name || ''}`;
+          setValue('customer_id', newObj?.cash_customer?.name);
+          setValue('date', newObj?.create_date);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('delivery_date', newObj?.create_date);
+          setValue('warehouses_id', '');
+          setValue('patient_id', {
+            ...newObj?.patient_information,
+            fName,
+          });
+          setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
+          setValue('patient_country', newObj?.patient_information?.name);
+          setValue('patient_gender', newObj?.patient_information?.gender);
+          setValue('bill_type', newObj?.bill_type);
+          setValue('staff_id', newObj?.staff_information?.name);
+          setValue('business_unit_id', newObj?.business_unit_information);
+          // setValue('sp', findSp);
+          // setValue('sub_sp', findSubSp);
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (state.soID) {
+      handleSOApi(state.soID);
+    } else if (id) {
+      handleDraftSingleApi(id);
+    }
+  }, []);
+
+  const handleCreateDeliveryNote = (type) => {
+    var billArr = [];
+    singleSOForDelivery?.bill_services?.map((i) => {
+      var itemTax = i?.tax_information?.precentage || i?.tax || 0;
+      var taxAmt = (itemTax / 100) * parseFloat(i?.price);
+      var grandAmt = parseFloat(i?.quantity) * parseFloat(i?.price) + taxAmt;
+      var servicePkgObj = {
+        id: i?.order_item_id,
+        quantity: i?.quantity,
+        amount: grandAmt,
+      };
+      billArr.push(servicePkgObj);
+    });
+    const body = {
+      id: id,
+      obj: {
+        patient_id: watch('patient_id')?.patient_id,
+        patient_type: 'Cash',
+        service_order_id: state?.soID,
+        grand_total: totalObj?.grand_total,
+        quantity: totalObj?.grand_qty,
+        bill_type: watch('bill_type'),
+        business_unit_id: watch('business_unit_id')?.id,
+        delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
+        delivery_time: watch('delivery_time'),
+        comment: watch('comment'),
+        bill_services: billArr,
+      },
+    };
+    console.log(body);
+    if (id) {
+      dispatch(UpdateDraftDeliveryNotes(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            if (type === 'Draft') {
+              // handleDraftSingleApi(id);
+              if (approve_invoice?.add) {
+                dispatch(handleDeliveryNoteStatus(false));
+              } else {
+                dispatch(handleDeliveryNoteStatus(true));
+              }
+              // navigate('/billings/0');
+            } else {
+              // handleStateApi(id);
+              dispatch(handleDeliveryNoteStatus(false));
+              // navigate(`/view-service-order`, {
+              //   state: {
+              //     isView: true,
+              //     id: id,
+              //     status: 'To Deliver and Bill',
+              //   },
+              // });
+            }
+          }
+        });
+    } else {
+      dispatch(CreateDeliveryNote(body?.obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            if (approve_invoice?.add) {
+              dispatch(handleDeliveryNoteStatus(false));
+            } else {
+              dispatch(handleDeliveryNoteStatus(true));
+            }
+            navigate('/billings/0');
+            // handleDraftSingleApi(data?.data?.id);
+            // navigate(`/update-delivery-note/${data?.data?.id}`);
+          }
+        });
+    }
   };
 
   return (
     <>
       <Grid container marginTop spacing={2}>
         <Grid item xs={12} lg={6}>
-          <DeliveryNotePatient control={control} />
+          <DeliveryNotePatient control={control} watch={watch} />
         </Grid>
         <Grid item xs={12} lg={6}>
           <DeliveryNoteCustomer control={control} watch={watch} viewOnly={viewOnly} />
@@ -63,17 +241,15 @@ const DeliveryNoteDetails = () => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12}>
-          <DeliveryNoteAssignedItemTable tableData={[]} viewOnly={viewOnly} setValue={setValue} />
+          <DeliveryNoteAssignedItemTable
+            tableData={singleSOForDelivery?.bill_services}
+            viewOnly={viewOnly}
+            setValue={setValue}
+          />
         </Grid>
         <Grid item xs={12} md={6} lg={8}></Grid>
         <Grid item xs={12} md={6} lg={4}>
-          <DeliveryNoteFooter
-            control={control}
-            watch={watch}
-            setValue={setValue}
-            viewOnly={viewOnly}
-            handleAdded={handleAdded}
-          />
+          <DeliveryNoteFooter totalObj={totalObj} />
         </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">
@@ -82,7 +258,7 @@ const DeliveryNoteDetails = () => {
                 variant="contained"
                 width="9rem"
                 text="Save as approve"
-                // onClick={() => handleCreateCashInvoice('Approved')}
+                onClick={() => handleCreateDeliveryNote('Approved')}
               />
             ) : (
               (deliveryNoteStatus || draft_invoice?.add) && (
@@ -90,7 +266,7 @@ const DeliveryNoteDetails = () => {
                   variant="contained"
                   width="9rem"
                   text="save as draft"
-                  // onClick={() => handleCreateCashInvoice('Draft')}
+                  onClick={() => handleCreateDeliveryNote('Draft')}
                 />
               )
             )}

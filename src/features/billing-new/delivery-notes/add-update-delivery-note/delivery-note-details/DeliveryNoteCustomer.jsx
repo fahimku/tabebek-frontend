@@ -42,7 +42,7 @@ const DeliveryNoteCustomer = ({ control, watch, viewOnly }) => {
 
         <Grid item xs={12} lg={6}>
           <MuiDatePicker
-            name="invoice_date"
+            name="delivery_date"
             label={t('Date')}
             readOnly={!watch('show_time_date') || viewOnly}
             handleChange={() => {
@@ -57,7 +57,7 @@ const DeliveryNoteCustomer = ({ control, watch, viewOnly }) => {
         </Grid>
         <Grid item xs={12} lg={6}>
           <MuiTextField
-            name="invoice_time"
+            name="delivery_time"
             label={t('Time')}
             type="time"
             disabled={!watch('show_time_date') || viewOnly}

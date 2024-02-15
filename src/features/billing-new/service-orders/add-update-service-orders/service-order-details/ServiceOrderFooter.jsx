@@ -14,18 +14,18 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
     tableData?.map((item) => {
       if (item?.type === 'Service') {
         var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-        availed_sess += Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
+        availed_sess += Number(item?.consumed_qty || 0) - Number(item?.credit_note_qty || 0);
         balance_sess +=
-          item?.actual_quantity - Number(item?.consume_quantity || 0) + Number(item?.credit_note_qty || 0);
+          item?.actual_quantity - Number(item?.consumed_qty || 0) + Number(item?.credit_note_qty || 0);
         availed_amt += availed_sess * singlePrice;
       } else {
         item?.services?.length > 0 &&
           item?.services?.map((innerItem) => {
             var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-            availed_sess += Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+            availed_sess += Number(innerItem?.consumed_qty || 0) - Number(innerItem?.credit_note_qty || 0);
             balance_sess +=
               item?.actual_quantity -
-              Number(innerItem?.consume_quantity || 0) +
+              Number(innerItem?.consumed_qty || 0) +
               Number(innerItem?.credit_note_qty || 0);
 
             availed_amt += availed_sess * singlePrice || 0;

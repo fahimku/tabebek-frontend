@@ -159,52 +159,10 @@ const DeliveryNoteAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       selector: (row) => row?.quantity || 0,
     },
     {
-      name: 'Gross',
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.gross_amount) || 0,
-    },
-    {
-      name: 'Disc.(%)',
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.discount) || 0,
-    },
-    {
-      name: 'Disc. Amt.',
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.discount_amount) || 0,
-    },
-    {
-      name: 'VAT(%)',
-      sortable: false,
-      omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax) : '-'),
-    },
-    {
-      name: 'VAT Amt.',
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.vat) || 0,
-    },
-    {
-      name: 'Citizen VAT Exempt.',
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.vat_exemption) || 0,
-    },
-    {
       name: 'Net Amt.',
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.net_amount) || 0,
-    },
-    {
-      name: 'Approval Status',
-      omit: billType === 'Insurance' ? false : true,
-      sortable: false,
-      selector: (row) => row?.status || 0,
     },
     {
       name: (
