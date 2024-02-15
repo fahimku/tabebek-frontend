@@ -246,7 +246,7 @@ const AddUpdateProducts = () => {
               <TitleWrapper>
                 <HeadTitle>
                   <GoBack to="/products" />
-                  {id ? t('update product') : t('add product')}
+                  {id ? 'update product' : 'add product'}
                 </HeadTitle>
               </TitleWrapper>
             </Grid>

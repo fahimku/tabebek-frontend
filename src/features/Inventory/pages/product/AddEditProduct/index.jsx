@@ -3,13 +3,14 @@ import { useSelector, useDispatch } from 'react-redux';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
 import Typography from '@mui/material/Typography';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import { IconButton } from '@mui/material';
 import { NavigateNext, NavigateBefore } from '@mui/icons-material';
-import { boxWrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import AddEditProduct from './AddEditProduct';
 import { viewProduct } from '../configs/ProductCategoryApi';
+import GoBack from 'src/components/ui/GoBack';
 
 const ProductTabs = () => {
   const [value, setValue] = useState(0);
@@ -25,46 +26,58 @@ const ProductTabs = () => {
     navigate(`/services/product-edit/${id}`);
     dispatch(viewProduct(id));
   };
-  
+
   const contentArr = [
     { label: 'Details', component: <AddEditProduct /> },
     { label: 'Dashboard', component: <>Coming Soon</> },
   ];
-  return (
-    <Box sx={boxWrapper}>
-      <Box sx={{ display: 'flex', alignItems: 'center' }}>
-        <Tabs value={value} onChange={handleChange}>
-          {contentArr.map((itm, index) => (
-            <Tab key={index} label={itm.label} />
-          ))}
-        </Tabs>
-        {singleProduct !== null && (
-          <Box sx={{ marginLeft: 'auto' }}>
-            <IconButton variant={'outlined'} disabled={singleProduct?.previous_id === null ? true : false}>
-              {' '}
-              <NavigateBefore onClick={() => handlePage(singleProduct?.previous_id)} sx={{ cursor: 'pointer' }} />
-            </IconButton>
-            Page
-            <IconButton variant={'outlined'} disabled={singleProduct?.next_id === null ? true : false}>
-              {' '}
-              <NavigateNext onClick={() => handlePage(singleProduct?.next_id)} sx={{ cursor: 'pointer' }} />
-            </IconButton>
-          </Box>
-        )}
-      </Box>
+  const { id: productID } = useParams();
 
-      {contentArr.map((itm, index) => (
-        <TabPanel key={index} value={value} index={index}>
-          {itm.component}
-        </TabPanel>
-      ))}
-    </Box>
+  return (
+    <>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/services/products" />
+          {productID ? 'update product' : 'add product'}
+        </HeadTitle>
+      </TitleWrapper>
+      <Box sx={boxWrapper}>
+        <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box borderBottom={2} borderColor={'divider'} width={'100%'}>
+            <Tabs value={value} onChange={handleChange}>
+              {contentArr.map((itm, index) => (
+                <Tab key={index} label={itm.label} />
+              ))}
+            </Tabs>
+          </Box>
+          {singleProduct !== null && (
+            <Box sx={{ marginLeft: 'auto' }}>
+              <IconButton variant={'outlined'} disabled={singleProduct?.previous_id === null ? true : false}>
+                {' '}
+                <NavigateBefore onClick={() => handlePage(singleProduct?.previous_id)} sx={{ cursor: 'pointer' }} />
+              </IconButton>
+              Page
+              <IconButton variant={'outlined'} disabled={singleProduct?.next_id === null ? true : false}>
+                {' '}
+                <NavigateNext onClick={() => handlePage(singleProduct?.next_id)} sx={{ cursor: 'pointer' }} />
+              </IconButton>
+            </Box>
+          )}
+        </Box>
+
+        {contentArr.map((itm, index) => (
+          <TabPanel key={index} value={value} index={index}>
+            {itm.component}
+          </TabPanel>
+        ))}
+      </Box>
+    </>
   );
 };
 
 const TabPanel = ({ value, index, children }) => (
   <Typography component="div" hidden={value !== index}>
-    {value === index && <Box p={3}>{children}</Box>}
+    {value === index && <Box pt={1}>{children}</Box>}
   </Typography>
 );
 
