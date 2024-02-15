@@ -33,7 +33,7 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 // import match from 'autosuggest-highlight/match';
 // import parse from 'autosuggest-highlight/parse';
 // import OpenInFullIcon from '@mui/icons-material/OpenInFull';
-// import IntegrationsCollapse from './components/IntegrationsCollapse';
+import IntegrationsCollapse from './components/IntegrationsCollapse';
 import { RouterLink } from 'src/routes/components';
 import SvgColor from 'src/components/ui/svg-color';
 
@@ -240,7 +240,7 @@ export default function MiniDrawer() {
     // {
     //   name: t('Gen. Settings'),
     //   to: '/tabebek-settings',
-    //   icon: displaySettingsOutline,
+    //   icon: icon('ic_setting'),
     //   role: insurance?.view,
     // },
     {
@@ -477,12 +477,10 @@ export default function MiniDrawer() {
         </DrawerHeader>
         {/* <Divider /> */}
         <List
-          sx={
-            {
-              // overflowX: 'hidden',
-              // overflowY: 'auto',
-            }
-          }
+          sx={{
+            overflowX: 'hidden',
+            overflowY: 'auto',
+          }}
         >
           {MenuList.map((item) => {
             const isSelected = moduleName.toLowerCase() === item?.name.toLowerCase();
@@ -549,16 +547,15 @@ export default function MiniDrawer() {
               </>
             );
           })}
-          <PermissionsGate access={appointment?.view}>
-            <ListItem disablePadding sx={{ display: 'block' }}>
-              <PurchaseCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
-            </ListItem>
-          </PermissionsGate>
-
 
           <PermissionsGate access={sales?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <SalesCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
+            </ListItem>
+          </PermissionsGate>
+          <PermissionsGate access={appointment?.view}>
+            <ListItem disablePadding sx={{ display: 'block' }}>
+              <PurchaseCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
           </PermissionsGate>
 

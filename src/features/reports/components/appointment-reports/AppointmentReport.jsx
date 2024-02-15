@@ -5,19 +5,17 @@ import {
   Chip,
   FormControlLabel,
   Grid,
+  IconButton,
   MenuItem,
-  TableCell,
-  TableRow,
   TextField,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import GoBack from '../../../../components/ui/GoBack';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from '../../../../services/shared/sharedStyle';
-import NoData from '../../../../components/ui/NoData';
-import MuiTable from '../../../../components/ui/MuiTable';
+import { HeadTitle, TitleWrapper, Wrapper } from '../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
   ExportAppointmentSummary,
   GetAppointmentSummary,
@@ -30,7 +28,6 @@ import MuiDatePicker from '../../../../components/form/MuiDatePicker';
 import { getToday, getDateFormate } from '../../../../constants/helper';
 import { useParams } from 'react-router-dom';
 import { handleSpSubSpStaff } from '../../config/ReportsSlice';
-import MuiPagination from '../../../../components/form/MuiPagination';
 import MuiSelect from '../../../../components/form/MuiSelect';
 import DropDown from '../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
@@ -244,7 +241,7 @@ const AppointmentReport = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
@@ -269,7 +266,7 @@ const AppointmentReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="speciality_id"
           label={t('Speciality')}
@@ -296,7 +293,7 @@ const AppointmentReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
           name="sub_speciality_id"
           label={t('Sub Speciality')}
@@ -317,7 +314,7 @@ const AppointmentReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
           sx={insuranceStyle}
@@ -348,7 +345,7 @@ const AppointmentReport = () => {
           )}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
           name="type"
           label={t('Patient Type')}
@@ -365,7 +362,7 @@ const AppointmentReport = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
           name="status"
           label={t('Appointment Status')}
@@ -382,7 +379,7 @@ const AppointmentReport = () => {
         </MuiSelect>
       </Grid>
 
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
           name="start_date"
           label={t('start_date')}
@@ -394,7 +391,7 @@ const AppointmentReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
@@ -407,7 +404,7 @@ const AppointmentReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={2}>
-        <MuiSubmitBtn text={t('filter')} />
+        <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>
     </Grid>
   );
@@ -421,7 +418,9 @@ const AppointmentReport = () => {
             Appointment Summary
           </HeadTitle>
           <Wrapper>
-            <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
               <MenuItem>Export as pdf</MenuItem>
