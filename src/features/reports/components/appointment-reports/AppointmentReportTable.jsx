@@ -71,7 +71,7 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '8rem',
-      cell: (row) => <CustomTableCell value={row?.doctor_name} />,
+      cell: (row) => <CustomTableCell value={row?.sub_speciality} />,
       selector: (row) => row?.sub_speciality || '-',
     },
     {

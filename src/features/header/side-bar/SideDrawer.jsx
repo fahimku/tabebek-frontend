@@ -15,9 +15,8 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import { Avatar, Stack, Tooltip } from '@mui/material';
 import { logoFirstLatter, orgLogo } from '../../../constants/icons';
-// import InventoryCollapse from './components/InventoryCollapse';
 import SalesCollapse from './components/SalesCollapse.jsx';
-// import PurchaseCollapse from './components/PurchaseCollapse';
+import PurchaseCollapse from './components/PurchaseCollapse';
 import SettingsCollapse from './components/SettingsCollapse';
 // import { Search } from './TopBar';
 import ProfileDropDown from '../components/ProfileDropDown';
@@ -35,7 +34,6 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 // import parse from 'autosuggest-highlight/parse';
 // import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 // import IntegrationsCollapse from './components/IntegrationsCollapse';
-// import AccountCollapse from './components/AccountCollapse';
 import { RouterLink } from 'src/routes/components';
 import SvgColor from 'src/components/ui/svg-color';
 
@@ -551,23 +549,12 @@ export default function MiniDrawer() {
               </>
             );
           })}
-          {/* <PermissionsGate access={appointment?.view}>
+          <PermissionsGate access={appointment?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <PurchaseCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
-          </PermissionsGate> */}
+          </PermissionsGate>
 
-          {/* <PermissionsGate access={inventory?.view}>
-            <ListItem disablePadding sx={{ display: 'block' }}>
-              <AccountCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
-            </ListItem>
-          </PermissionsGate> */}
-
-          {/* <PermissionsGate access={inventory?.view}>
-            <ListItem disablePadding sx={{ display: 'block' }}>
-              <InventoryCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
-            </ListItem>
-          </PermissionsGate> */}
 
           <PermissionsGate access={sales?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
