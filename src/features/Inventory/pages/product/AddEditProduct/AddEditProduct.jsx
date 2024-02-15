@@ -28,6 +28,7 @@ import {
   InputLabel,
   Select,
   MenuItem,
+  InputAdornment,
 } from '@mui/material';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import {
@@ -46,6 +47,9 @@ import SellAndBuyProductComponent from '../Components/SellAndBuyProductComponent
 import i18n from 'src/i18n/i18n';
 import FinishProductTable from '../Components/FinishProductTable';
 import { randomFixedInteger } from 'src/constants/helper';
+import AddIcon from '@mui/icons-material/Add';
+import AddEditUniteType from '../../unite-type/AddEditUniteType';
+import AddEditCategory from '../../categories/AddEditCategory';
 
 const AddEditProduct = () => {
   const { id: productID } = useParams();
@@ -53,6 +57,8 @@ const AddEditProduct = () => {
   const dispatch = useDispatch();
   const [barCodeValue, setBarCodeValue] = useState(null);
   const [isRedirect, setIsRedirect] = useState(false);
+  const [show, setShow] = useState(false);
+  const [showCat, setShowCat] = useState(false);
 
   const { inventoryCategories, inventoryUnitTypes, accountsList, inventoryBusinessUnitTax, singleProduct } =
     useSelector((s) => s.InventoryProductsSlice);
@@ -497,19 +503,10 @@ const AddEditProduct = () => {
     }
   }, [singleProduct]);
 
-  // console.log('formik -->', formik, '==formikTable==', formikTable, '==formikFinishTable==', formikFinishTable);
   return (
     <form onSubmit={formik.handleSubmit}>
-      <Grid container spacing={2}>
+      <Grid container spacing={2} pt={1.5}>
         <Grid item md={8} xs={12} spacing={2}>
-          <Grid item xs={12} pb={2}>
-            <TitleWrapper>
-              <HeadTitle>
-                <GoBack to="/services/products" />
-                {productID ? t('update product') : t('add product')}
-              </HeadTitle>
-            </TitleWrapper>
-          </Grid>
           <Grid container spacing={2}>
             <Grid item xs={12} sm={6} md={4}>
               <FormControl fullWidth variant="outlined">
@@ -538,7 +535,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_sku"
                 name="product_sku"
-                label="Product SKU"
+                label="Product SKU *"
                 value={formik.values.product_sku}
                 onChange={formik.handleChange}
                 error={formik.touched.product_sku && Boolean(formik.errors.product_sku)}
@@ -560,7 +557,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_name"
                 name="product_name"
-                label="Product Name"
+                label="Product Name *"
                 value={formik.values.product_name}
                 onChange={formik.handleChange}
                 error={formik.touched.product_name && Boolean(formik.errors.product_name)}
@@ -573,7 +570,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="product_other_name"
                 name="product_other_name"
-                label="Product Other Name"
+                label="Product Other Name *"
                 value={formik.values.product_other_name}
                 onChange={formik.handleChange}
                 error={formik.touched.product_other_name && Boolean(formik.errors.product_other_name)}
@@ -586,7 +583,7 @@ const AddEditProduct = () => {
                 fullWidth
                 id="generic_name"
                 name="generic_name"
-                label="Generic Name"
+                label="Generic Name *"
                 value={formik.values.generic_name}
                 onChange={formik.handleChange}
                 error={formik.touched.generic_name && Boolean(formik.errors.generic_name)}
@@ -599,16 +596,19 @@ const AddEditProduct = () => {
                 fullWidth
                 id="sfda_code"
                 name="sfda_code"
-                label="SFDA Code"
+                label="SFDA Code *"
                 value={formik.values.sfda_code}
                 onChange={formik.handleChange}
                 error={formik.touched.sfda_code && Boolean(formik.errors.sfda_code)}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={6} md={4} sx={{ display: 'flex' }}>
               <Autocomplete
                 id="product_category"
                 name="product_category"
+                sx={{
+                  width: '100%',
+                }}
                 options={inventoryCategories}
                 getOptionLabel={(option) =>
                   `${option.code} - ${i18n.dir() === 'ltr' ? option.name : option.other_name}`
@@ -616,23 +616,42 @@ const AddEditProduct = () => {
                 onChange={(event, newValue) => formik.setFieldValue('product_category', newValue)}
                 value={formik.values.product_category}
                 size="small"
-                renderInput={(params) => (
-                  <TextField
-                    placeholder="chose"
-                    size="small"
-                    {...params}
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                    label="Product Category"
-                    error={formik.touched.product_category && Boolean(formik.errors.product_category)}
-                  />
-                )}
+                renderInput={(params) => {
+                  params.InputProps.endAdornment = (
+                    <>
+                      <InputAdornment position="end">
+                        {
+                          <IconButton
+                            color="primary"
+                            aria-label="toggle password visibility"
+                            onClick={() => setShowCat(true)}
+                          >
+                            <AddIcon />
+                          </IconButton>
+                        }
+                      </InputAdornment>
+                      {params.InputProps.endAdornment}
+                    </>
+                  );
+                  return (
+                    <TextField
+                      placeholder="Choose"
+                      size="small"
+                      {...params}
+                      InputLabelProps={{ shrink: true }}
+                      fullWidth
+                      label="Product Category *"
+                      error={formik.touched.product_category && Boolean(formik.errors.product_category)}
+                    />
+                  );
+                }}
               />
             </Grid>
-            <Grid item xs={12} sm={6} md={4}>
+            <Grid item xs={12} sm={6} md={4} sx={{ display: 'flex' }}>
               <Autocomplete
                 id="unit_type"
                 name="unit_type"
+                sx={{ width: '100%' }}
                 options={inventoryUnitTypes}
                 getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`}
                 onChange={(event, newValue) => {
@@ -650,17 +669,39 @@ const AddEditProduct = () => {
                 }}
                 value={formik.values.unit_type}
                 size="small"
-                renderInput={(params) => (
-                  <TextField
-                    placeholder="chose"
-                    size="small"
-                    {...params}
-                    InputLabelProps={{ shrink: true }}
-                    fullWidth
-                    label="Unit Type"
-                    error={formik.touched.unit_type && Boolean(formik.errors.unit_type)}
-                  />
-                )}
+                renderInput={(params) => {
+                  params.InputProps.endAdornment = (
+                    <>
+                      <InputAdornment position="end">
+                        {
+                          <IconButton
+                            color="primary"
+                            aria-label="toggle password visibility"
+                            onClick={() => setShow(true)}
+                          >
+                            <AddIcon />
+                          </IconButton>
+                        }
+                      </InputAdornment>
+                      {params.InputProps.endAdornment}
+                    </>
+                  );
+                  return (
+                    <TextField
+                      placeholder="Choose"
+                      size="small"
+                      {...params}
+                      InputLabelProps={{ shrink: true }}
+                      fullWidth
+                      label="Unit Type *"
+                      error={formik.touched.unit_type && Boolean(formik.errors.unit_type)}
+
+                      // InputAdornment={
+
+                      // }
+                    />
+                  );
+                }}
               />
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
@@ -674,12 +715,12 @@ const AddEditProduct = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="chose"
+                    placeholder="Choose"
                     size="small"
                     {...params}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Valuation Method"
+                    label="Valuation Method *"
                     error={formik.touched.valuation_method && Boolean(formik.errors.valuation_method)}
                   />
                 )}
@@ -696,12 +737,12 @@ const AddEditProduct = () => {
                 size="small"
                 renderInput={(params) => (
                   <TextField
-                    placeholder="chose"
+                    placeholder="Choose"
                     size="small"
                     {...params}
                     InputLabelProps={{ shrink: true }}
                     fullWidth
-                    label="Taxes"
+                    label="Taxes *"
                     error={formik.touched.tax && Boolean(formik.errors.tax)}
                   />
                 )}
@@ -1003,6 +1044,22 @@ const AddEditProduct = () => {
           )}
         </Grid>
       </Grid>
+      {show && (
+        <AddEditUniteType
+          {...{ setShow, show }}
+          mode="Add"
+          fetchList={() => dispatch(unitTypesList())}
+          setMode={setShow}
+        />
+      )}
+      {showCat && (
+        <AddEditCategory
+          {...{ setShow: setShowCat, show: showCat }}
+          mode="Add"
+          fetchList={() => dispatch(categoriesList())}
+          setMode={setShowCat}
+        />
+      )}
     </form>
   );
 };

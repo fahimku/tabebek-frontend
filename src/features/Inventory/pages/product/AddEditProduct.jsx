@@ -383,7 +383,7 @@ const AddEditProduct = ({ show, mode }) => {
                 <TitleWrapper>
                   <HeadTitle>
                     <GoBack to="/services/products" />
-                    {productID ? t('update product') : t('add product')}
+                    {productID ? 'update product' : 'add product'}
                   </HeadTitle>
                 </TitleWrapper>
               </Grid>
