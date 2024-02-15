@@ -272,11 +272,6 @@ const ClinicalMain = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
-            <Button variant="contained" color="primary" onClick={() => setOpen(true)}>
-              Open Body Chart Editor
-            </Button>
-          </Grid>
           {/* <Grid item xs={12}>
           <ClinicalListingTable tableData ={aptClinicList?.data} />
         </Grid> */}
