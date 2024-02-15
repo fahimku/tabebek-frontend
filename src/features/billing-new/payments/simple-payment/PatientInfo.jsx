@@ -32,7 +32,8 @@ const PatientInfo = ({ watch, control, setValue }) => {
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
     debounceFunc(() => {
-      if (patientRef.current && watch('party_name')?.id) {
+      if (!watch('party_name')?.id) toast.warn('Please select pary first.');
+      else if (patientRef.current) {
         setLoading(true);
         return dispatch(PaymentPatients(patientRef.current))
           .unwrap()
@@ -41,8 +42,6 @@ const PatientInfo = ({ watch, control, setValue }) => {
               setLoading(false);
             }
           });
-      } else {
-        toast.warn('Please select pary first.');
       }
     }, 1000),
     []

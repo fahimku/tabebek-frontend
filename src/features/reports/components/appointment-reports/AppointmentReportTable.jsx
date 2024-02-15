@@ -92,37 +92,43 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Cancelled Date',
       sortable: false,
       omit: false,
-      minWidth: '5rem',
-      selector: (row) => (row?.deleted_at ? moment(row?.deleted_at).format('DD-MM-YYYY') : '-'),
+      minWidth: '8rem',
+      selector: (row) =>
+        row?.cancel_information?.cancel_date ? moment(row?.cancel_information?.cancel_date).format('DD-MM-YYYY') : '-',
     },
     {
       name: 'Cancelled Time',
       sortable: false,
       omit: false,
       minWidth: '8rem',
-      selector: (row) => row?.cancelled_time || '-',
+      selector: (row) => {
+        var time = row?.cancel_information ? moment(row?.cancel_information?.cancel_date).format('hh:mm:ss a') : '-';
+        return time;
+      },
     },
     {
       name: 'Cancelled Reason',
       sortable: false,
       omit: false,
-      minWidth: '5rem',
-      cell: (row) => <CustomTableCell value={row?.cancel_reason || '-'} />,
-      selector: (row) => row?.cancel_reason || '-',
+      minWidth: '8rem',
+      cell: (row) => <CustomTableCell value={row?.cancel_information?.reason || '-'} />,
+      selector: (row) => row?.cancel_information?.reason || '-',
     },
     {
       name: 'Cancelled Comment',
       sortable: false,
       omit: false,
-      minWidth: '9rem',
-      cell: (row) => <CustomTableCell value={row?.delete_comments || '-'} />,
-      selector: (row) => row?.delete_comments || '-',
+      minWidth: '10rem',
+      cell: (row) => <CustomTableCell value={row?.cancel_information?.comment || '-'} />,
+      selector: (row) => row?.cancel_information?.comment || '-',
     },
     {
-      name: 'Status',
+      name: 'Cancelled By',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_status || '-',
+      minWidth: '5rem',
+      cell: (row) => <CustomTableCell value={row?.cancel_information?.name} />,
+      selector: (row) => row?.cancel_information?.name || '-',
     },
     {
       name: 'Created By',
@@ -131,6 +137,12 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       minWidth: '5rem',
       cell: (row) => <CustomTableCell value={row?.created_by_name} />,
       selector: (row) => row?.created_by_name || '-',
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appointment_status || '-',
     },
     {
       name: (

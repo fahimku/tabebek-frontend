@@ -335,22 +335,22 @@ const AddUpdateServiceOrderPayment = () => {
   }, []);
 
   const handleServiceOrderPayment = (type) => {
-    var usedAdvance = [];
-    patientAdvncPaymentList?.map((item) => {
-      if (item?.allocate_amount > 0) {
-        usedAdvance.push({
-          id: item?.id,
-          branch_receipt_id: item?.branch_receipt_id,
-          allocate_amount: parseFloat(item?.allocate_amount),
-          section: item?.section,
-        });
-      }
-    });
-    const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
-      return a + parseFloat(object?.allocate_amount);
-    }, 0);
+    // var usedAdvance = [];
+    // patientAdvncPaymentList?.map((item) => {
+    //   if (item?.allocate_amount > 0) {
+    //     usedAdvance.push({
+    //       id: item?.id,
+    //       branch_receipt_id: item?.branch_receipt_id,
+    //       allocate_amount: parseFloat(item?.allocate_amount),
+    //       section: item?.section,
+    //     });
+    //   }
+    // });
+    // const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
+    //   return a + parseFloat(object?.allocate_amount);
+    // }, 0);
     var rAmt = parseFloat(watch('receipt_amount') || 0);
-    var totalPaidAmt = rAmt + advanceTotal || 0;
+    // var totalPaidAmt = rAmt  || 0;
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
@@ -370,7 +370,7 @@ const AddUpdateServiceOrderPayment = () => {
     });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
-    if (totalPaidAmt <= 0) toast.warn('Paid amount should not be empty.');
+    if (rAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
     else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
     // else if (isDuplicate) toast.warn('Duplicate mode of payment.');
@@ -386,7 +386,7 @@ const AddUpdateServiceOrderPayment = () => {
           cash_customer_id: singleSOPaymentObj?.cusotmers?.cash_customer_id || singleSOPaymentObj?.customer_id,
           patient_id: singleSOPaymentObj?.patient_id,
           staff_id: singleSOPaymentObj?.staff_id,
-          advance_amount: advanceTotal,
+          advance_amount: 0,
           receipt_amount: rAmt,
           allocated_amount: totalObj?.allowcated_amt,
           unallocated_amount: totalObj?.unAllowcated_amt,
@@ -397,7 +397,7 @@ const AddUpdateServiceOrderPayment = () => {
           comment: watch('comment'),
           // service_order: soArr,
           activity_log: '',
-          advance_use: usedAdvance,
+          // advance_use: usedAdvance,
         },
       };
 
@@ -489,7 +489,7 @@ const AddUpdateServiceOrderPayment = () => {
           <Grid item xs={12}>
             <SOPaymentAccountCollapse control={control} watch={watch} />
           </Grid>
-          {!viewOnly && (
+          {/* {!viewOnly && (
             <Grid item xs={12}>
               <SOPaymentAdvance
                 setValue={setValue}
@@ -504,7 +504,7 @@ const AddUpdateServiceOrderPayment = () => {
                 watch={watch}
               />
             </Grid>
-          )}
+          )} */}
           <Grid item xs={12}>
             <TitleWrapper>
               <HeadTitle>{t('Amount')}</HeadTitle>

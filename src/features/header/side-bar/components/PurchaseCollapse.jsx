@@ -6,13 +6,14 @@ import ListItemText from '@mui/material/ListItemText';
 import Collapse from '@mui/material/Collapse';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
-import { Tooltip } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 import DropDown from '../../../../components/ui/DropDown';
 import { useNavigate } from 'react-router-dom';
 import { Icon } from '@iconify/react';
 import addShoppingCartOutlineRounded from '@iconify/icons-material-symbols/add-shopping-cart-outline-rounded';
 import { t } from 'i18next';
 import { bull } from 'src/services/shared/sharedStyle';
+import { icon } from '../SideDrawer';
 
 const PurchaseCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
   const navigate = useNavigate();
@@ -35,21 +36,43 @@ const PurchaseCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
           selected={moduleName === 'Purchases'}
           onClick={handleClick}
           sx={{
+            minHeight: 48,
             px: 2.5,
+            borderRadius: 0.75,
+            typography: 'body2',
+            textTransform: 'capitalize',
+            color: 'text.secondary',
+            fontWeight: 'fontWeightMedium',
+            ...(moduleName === 'Purchases' && {
+              color: 'primary.main',
+              fontWeight: 'fontWeightBold',
+              bgcolor: (theme) => theme.palette.primary.light,
+              '&:hover': {
+                color: (theme) => theme.palette.primary.light,
+              },
+            }),
           }}
         >
-          <ListItemIcon
+          <Box
+            component="span"
             sx={{
-              minWidth: 0,
+              width: 24,
+              height: 24,
               mr: 3,
-              width: 22,
+              color: 'primary.main',
+              ...(!drawerOpen && {
+                mr: 'auto',
+              }),
             }}
           >
-            <Icon icon={addShoppingCartOutlineRounded} width={24} height={24} />
-            {/* <Avatar src="/assets/icons/navbar/ic_purchases.svg" sx={{ width: 1, height: 1, borderRadius: '0' }} /> */}
-          </ListItemIcon>
-          <ListItemText primary={t("purchases")} />
-          {open ? <ExpandLess /> : <ExpandMore />}
+            {icon('ic_payment')}
+          </Box>
+          {drawerOpen && (
+            <>
+              <ListItemText primary={t('purchases')} />
+              {open ? <ExpandLess /> : <ExpandMore />}
+            </>
+          )}
         </ListItemButton>
       </Tooltip>
       {drawerOpen ? (
@@ -71,7 +94,6 @@ const PurchaseCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
                 }}
               >
                 {bull}
-                {/* <Avatar src="/assets/icons/navbar/ic_vendors.svg" sx={{ width: 1, height: 1, borderRadius: '0' }} /> */}
               </ListItemIcon>
               <ListItemText primary="Vendors" />
             </ListItemButton>
@@ -91,10 +113,6 @@ const PurchaseCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
                 }}
               >
                 {bull}
-                {/* <Avatar
-                  src="/assets/icons/navbar/ic_purchase_orders.svg"
-                  sx={{ width: 1, height: 1, borderRadius: '0' }}
-                /> */}
               </ListItemIcon>
               <ListItemText primary="Purchase orders" />
             </ListItemButton>
@@ -114,7 +132,6 @@ const PurchaseCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
                 }}
               >
                 {bull}
-                {/* <Avatar src="/assets/icons/navbar/ic_bills.svg" sx={{ width: 1, height: 1, borderRadius: '0' }} /> */}
               </ListItemIcon>
               <ListItemText primary="Bills" />
             </ListItemButton>
@@ -134,10 +151,6 @@ const PurchaseCollapse = ({ drawerOpen, moduleName, setModuleName }) => {
                 }}
               >
                 {bull}
-                {/* <Avatar
-                  src="/assets/icons/navbar/ic_vendor_payments.svg"
-                  sx={{ width: 1, height: 1, borderRadius: '0' }}
-                /> */}
               </ListItemIcon>
               <ListItemText primary="Vendor Payments" />
             </ListItemButton>
