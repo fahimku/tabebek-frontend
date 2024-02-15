@@ -25,7 +25,7 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       selector: (row) =>
-        (row?.appointment_create_date && moment(row?.appointment_create_date).format('DD-MM-YYYY')) || '-',
+        row?.appointment_create_date ? moment(row?.appointment_create_date).format('DD-MM-YYYY') : '-',
     },
     {
       name: 'Patient Name',
@@ -89,6 +89,13 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => fTimeString(row?.start_time) || '-',
     },
     {
+      name: 'Cancelled Date',
+      sortable: false,
+      omit: false,
+      minWidth: '5rem',
+      selector: (row) => (row?.deleted_at ? moment(row?.deleted_at).format('DD-MM-YYYY') : '-'),
+    },
+    {
       name: 'Cancelled Time',
       sortable: false,
       omit: false,
@@ -96,7 +103,7 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => row?.cancelled_time || '-',
     },
     {
-      name: 'Cancel Reason',
+      name: 'Cancelled Reason',
       sortable: false,
       omit: false,
       minWidth: '5rem',
@@ -104,22 +111,7 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => row?.cancel_reason || '-',
     },
     {
-      name: 'Delete Date',
-      sortable: false,
-      omit: false,
-      minWidth: '5rem',
-      selector: (row) => moment(row?.deleted_at).format('DD-MM-YYYY') || '-',
-    },
-    {
-      name: 'Delete Reason',
-      sortable: false,
-      omit: false,
-      minWidth: '5rem',
-      cell: (row) => <CustomTableCell value={row?.delete_reason || '-'} />,
-      selector: (row) => row?.delete_reason || '-',
-    },
-    {
-      name: 'Delete Comment',
+      name: 'Cancelled Comment',
       sortable: false,
       omit: false,
       minWidth: '9rem',

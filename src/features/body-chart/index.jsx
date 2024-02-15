@@ -378,7 +378,6 @@ const BodyChart = ({ open, setOpen }) => {
                 {imageUrl ? (
                   <>
                     {/* Existing content for image display */}
-
                     <CanvasDraw
                       style={{ cursor: 'pointer', border: '1px solid #c1c1c1' }}
                       clampLinesToDocument={true}
