@@ -4,7 +4,8 @@ import { toast } from 'react-toastify';
 const DeliveryNoteSlice = createSlice({
   name: 'deliverynote',
   initialState: {
-    serviceOrderList: [],
+    deliveryNoteList: [],
+    singleSOForDelivery: null,
     deliveryNoteStatus: false,
   },
   reducers: {
@@ -13,9 +14,39 @@ const DeliveryNoteSlice = createSlice({
     },
   },
   extraReducers: {
-    ['deliverynote/GetServiceOrders/fulfilled']: (state, { payload: { data, status } }) => {
+    ['deliverynote/GetDeliveryNotes/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.serviceOrderList = data;
+        state.deliveryNoteList = data;
+      }
+    },
+    ['deliverynote/GetSingleDeliveryNote/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleDeliveryNoteObj = data?.data;
+      }
+    },
+    ['deliverynote/CreateDeliveryNote/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast?.success(data?.message);
+      }
+    },
+    ['deliverynote/UpdateDraftDeliveryNotes/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast?.success(data?.message);
+      }
+    },
+    ['deliverynote/ApproveDraftDeliveryNotes/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast?.success(data?.message);
+      }
+    },
+    ['deliverynote/DeleteDeliveryNote/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast?.success(data?.message);
+      }
+    },
+    ['deliverynote/GetSingleSOForDelivery/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleSOForDelivery = data?.data;
       }
     },
   },

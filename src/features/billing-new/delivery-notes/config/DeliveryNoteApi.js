@@ -2,10 +2,87 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
-// service orders Apis
+export const CreateDeliveryNote = createAsyncThunk('deliverynote/CreateDeliveryNote', async (body) => {
+  let result = await apiInstance
+    .post(`create-delivery-note`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
-export const GetServiceOrders = createAsyncThunk('deliverynote/GetServiceOrders', async (body) => {
-  let result = await AsyncInstance.post(`service-orders`, body)
+  return result;
+});
+
+export const GetDeliveryNotes = createAsyncThunk('deliverynote/GetDeliveryNotes', async (body) => {
+  let result = await apiInstance
+    .post(`delivery-note`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSingleDeliveryNote = createAsyncThunk('deliverynote/GetSingleDeliveryNote', async (id) => {
+  let result = await apiInstance
+    .get(`draft-delivery-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateDraftDeliveryNotes = createAsyncThunk('deliverynote/UpdateDraftDeliveryNotes', async (body) => {
+  let result = await apiInstance
+    .post(`update-delivery-note/${body?.id}`, body.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApproveDraftDeliveryNotes = createAsyncThunk('deliverynote/ApproveDraftDeliveryNotes', async (body) => {
+  let result = await apiInstance
+    .post(`approve-delivery-note/${body?.id}`, body.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeleteDeliveryNote = createAsyncThunk('deliverynote/DeleteDeliveryNote', async (id) => {
+  let result = await apiInstance
+    .get(`delete-delivery-note/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetSingleSOForDelivery = createAsyncThunk('deliverynote/GetSingleSOForDelivery', async (id) => {
+  let result = await apiInstance
+    .get(`draft-service-order/${id}`)
     .then((response) => {
       return response;
     })
