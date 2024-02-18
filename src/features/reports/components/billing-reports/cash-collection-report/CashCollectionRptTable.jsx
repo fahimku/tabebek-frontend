@@ -30,7 +30,20 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
     },
     {
-      name: 'Receipt Number',
+      name: 'Section',
+      sortable: false,
+      omit: false,
+      // selector: (row) => row?.receipt_type || '-',
+      selector: (row) => {
+        if (row.section === 'Invoice') {
+          return formatInvoiceOrServiceOrder(row?.receipt_invoice, 'INV');
+        } else {
+          return formatInvoiceOrServiceOrder(row?.service_order, 'SO');
+        }
+      },
+    },
+    {
+      name: 'Receipt No.',
       sortable: false,
       omit: false,
       selector: (row) => row?.receipt_number || '-',
@@ -70,19 +83,6 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       selector: (row) => row?.receipt_type || '-',
-    },
-    {
-      name: 'Section',
-      sortable: false,
-      omit: false,
-      // selector: (row) => row?.receipt_type || '-',
-      selector: (row) => {
-        if (row.section === 'Invoice') {
-          return formatInvoiceOrServiceOrder(row?.receipt_invoice, 'INV');
-        } else {
-          return formatInvoiceOrServiceOrder(row?.service_order, 'SO');
-        }
-      },
     },
     {
       name: 'Receipt Amount',

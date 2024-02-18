@@ -10,7 +10,9 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
 import { useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { handleDeliveryNoteStatus } from '../../config/DeliveryNoteSlice';
+import { handleDeliveryNoteServiceTable, handleDeliveryNoteStatus } from '../../config/DeliveryNoteSlice';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { getFixedAmount } from 'src/constants/helper';
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
   const tableColums = [
@@ -131,6 +133,17 @@ const DeliveryNoteAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
     }
   }, [isConfirm]);
 
+  const handleQty = (newValue, row, index) => {
+    dispatch(
+      handleDeliveryNoteServiceTable({
+        check: 'changQty',
+        newValue,
+        index,
+        item: row,
+      })
+    );
+  };
+
   const tableColums = [
     {
       name: 'Code',
@@ -150,12 +163,47 @@ const DeliveryNoteAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
+      selector: (row) => fNumber(row?.price) || 0,
     },
     {
       name: 'Qty',
       sortable: false,
       omit: false,
+      cell: (row, index) => {
+        return (
+          <Box
+            sx={{
+              ':hover': {
+                display: 'flex',
+                justifyContent: 'center',
+                alignItems: 'center',
+                border: viewOnly ? '' : '.3px solid #c5c5c5',
+                height: '100%',
+              },
+            }}
+          >
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.quantity)).toString()}
+              type="number"
+              changehandler={(newValue) => handleQty(newValue, row, index)}
+            />
+          </Box>
+        );
+      },
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.quantity,
+          style: {
+            backgroundColor: '#e0e0e0',
+          },
+        },
+        {
+          when: (row) => row?.quantity,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
       selector: (row) => row?.quantity || 0,
     },
     {

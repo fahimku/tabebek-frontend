@@ -19,7 +19,7 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
         item?.services?.length > 0 &&
           item?.services?.map((innerItem) => {
             var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-            availed_sess = Number(innersingleObjData?.consumed_qty || 0) - Number(innerItem?.credit_note_qty || 0);
+            availed_sess = Number(singleObjData?.consumed_qty || 0) - Number(innerItem?.credit_note_qty || 0);
             availed_amt += availed_sess * singlePrice || 0;
           });
       }

@@ -6,7 +6,7 @@ import DeliveryNotePatient from './DeliveryNotePatient';
 import DeliveryNoteCustomer from './DeliveryNoteCustomer';
 import { useForm } from 'react-hook-form';
 import { currentTime, getToday } from 'src/constants/helper';
-import { useLocation, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useSelector } from 'react-redux';
 import { handleDeliveryNoteStatus } from '../../config/DeliveryNoteSlice';
@@ -14,6 +14,7 @@ import DeliveryNoteAssignedItemTable from './DeliveryNoteAssignedItemTable';
 import DeliveryNoteFooter from './DeliveryNoteFooter';
 import DeliveryNoteActivityLogs from './DeliveryNoteActivityLogs';
 import {
+  ApproveDraftDeliveryNotes,
   CreateDeliveryNote,
   GetSingleDeliveryNote,
   GetSingleSOForDelivery,
@@ -24,11 +25,14 @@ import moment from 'moment';
 
 const DeliveryNoteDetails = () => {
   const dispatch = useDispatch();
+  const navigate = useNavigate();
   const { state } = useLocation();
   const { id } = useParams();
   const viewOnly = state?.isView;
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { deliveryNoteStatus, singleSOForDelivery } = useSelector((state) => state.DeliveryNoteSlice);
+  const { deliveryNoteStatus, singleSOForDelivery, deliveryNoteServices } = useSelector(
+    (state) => state.DeliveryNoteSlice
+  );
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const logedInBUObj = userData?.default_login_business_unit_id;
   const { handleSubmit, control, reset, setValue, watch } = useForm({
@@ -61,7 +65,7 @@ const DeliveryNoteDetails = () => {
   const calcFunc = () => {
     var grandValue = 0;
     var totalQty = 0;
-    singleSOForDelivery?.bill_services?.map((i) => {
+    deliveryNoteServices?.map((i) => {
       var itemTax = i?.tax_information?.precentage || i?.tax || 0;
       var taxAmt = (itemTax / 100) * parseFloat(i?.price);
       var grandAmt = parseFloat(i?.quantity) * parseFloat(i?.price) + taxAmt;
@@ -75,10 +79,10 @@ const DeliveryNoteDetails = () => {
   };
 
   useEffect(() => {
-    if (singleSOForDelivery?.bill_services?.length > 0) {
+    if (deliveryNoteServices?.length > 0) {
       calcFunc();
     }
-  }, [singleSOForDelivery?.bill_services]);
+  }, [deliveryNoteServices]);
 
   const handleSOApi = (dId) => {
     dispatch(GetSingleSOForDelivery(dId))
@@ -122,7 +126,7 @@ const DeliveryNoteDetails = () => {
           const fName = `${newObj?.patient_information?.patient_mrn} - ${
             newObj?.patient_information?.first_name || ''
           } ${newObj?.patient_information?.family_name || ''}`;
-          setValue('customer_id', newObj?.cash_customer?.name);
+          setValue('customer_id', newObj?.customer_information?.name);
           setValue('date', newObj?.create_date);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
@@ -145,8 +149,8 @@ const DeliveryNoteDetails = () => {
   };
 
   useEffect(() => {
-    if (state.soID) {
-      handleSOApi(state.soID);
+    if (state?.soID) {
+      handleSOApi(state?.soID);
     } else if (id) {
       handleDraftSingleApi(id);
     }
@@ -154,7 +158,7 @@ const DeliveryNoteDetails = () => {
 
   const handleCreateDeliveryNote = (type) => {
     var billArr = [];
-    singleSOForDelivery?.bill_services?.map((i) => {
+    deliveryNoteServices?.map((i) => {
       var itemTax = i?.tax_information?.precentage || i?.tax || 0;
       var taxAmt = (itemTax / 100) * parseFloat(i?.price);
       var grandAmt = parseFloat(i?.quantity) * parseFloat(i?.price) + taxAmt;
@@ -181,13 +185,12 @@ const DeliveryNoteDetails = () => {
         bill_services: billArr,
       },
     };
-    console.log(body);
     if (id) {
-      dispatch(UpdateDraftDeliveryNotes(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            if (type === 'Draft') {
+      if (type === 'Draft') {
+        dispatch(UpdateDraftDeliveryNotes(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
               // handleDraftSingleApi(id);
               if (approve_invoice?.add) {
                 dispatch(handleDeliveryNoteStatus(false));
@@ -195,7 +198,13 @@ const DeliveryNoteDetails = () => {
                 dispatch(handleDeliveryNoteStatus(true));
               }
               // navigate('/billings/0');
-            } else {
+            }
+          });
+      } else {
+        dispatch(ApproveDraftDeliveryNotes(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
               // handleStateApi(id);
               dispatch(handleDeliveryNoteStatus(false));
               // navigate(`/view-service-order`, {
@@ -206,8 +215,8 @@ const DeliveryNoteDetails = () => {
               //   },
               // });
             }
-          }
-        });
+          });
+      }
     } else {
       dispatch(CreateDeliveryNote(body?.obj))
         .unwrap()
@@ -241,11 +250,7 @@ const DeliveryNoteDetails = () => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12}>
-          <DeliveryNoteAssignedItemTable
-            tableData={singleSOForDelivery?.bill_services}
-            viewOnly={viewOnly}
-            setValue={setValue}
-          />
+          <DeliveryNoteAssignedItemTable tableData={deliveryNoteServices} viewOnly={viewOnly} setValue={setValue} />
         </Grid>
         <Grid item xs={12} md={6} lg={8}></Grid>
         <Grid item xs={12} md={6} lg={4}>
