@@ -1,5 +1,4 @@
 import {
-  Autocomplete,
   Box,
   Grid,
   IconButton,
@@ -11,7 +10,6 @@ import {
   TableRow,
   Paper,
   MenuItem,
-  TextField,
   Typography,
   Button,
 } from '@mui/material';
@@ -57,7 +55,7 @@ const InventoryCategoryMain = () => {
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState('');
   const [totalRows, setTotalRows] = useState(0);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [clearedQuery, setClearedQuery] = useState(false);
   const [parentCatList, setParentCatList] = useState([]);
   const [searchResults, setSearchResults] = useState([]);
@@ -267,112 +265,89 @@ const InventoryCategoryMain = () => {
   };
 
   return (
-    <Box sx={boxWrapper}>
-      <Grid container spacing={2}>
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>
-              <GoBack to="/services" />
-              {t('Categories')}
-            </HeadTitle>
-            <Wrapper>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShowFilter((o) => !o)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton
-                onClick={() => {
-                  formik.setFieldValue('parent_category_id', null);
-                  setClearedQuery(!clearedQuery);
-                }}
-              >
-                <FilterAltOffIcon />
-              </IconButton>
-              <Box mt={1}>
-                <Button
-                  variant="outlined"
-                  startIcon={<AddIcon />}
-                  onClick={() => {
-                    setShow(true);
-                    setMode('Add');
-                  }}
-                >
-                  New
-                </Button>
-              </Box>
-            </Wrapper>
-          </TitleWrapper>
-        </Grid>
-      </Grid>
+    <>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/services" />
+          {t('Categories')}
+        </HeadTitle>
+        <Wrapper>
+          <Box mt={1}>
+            <Button
+              variant="outlined"
+              startIcon={<AddIcon />}
+              onClick={() => {
+                setShow(true);
+                setMode('Add');
+              }}
+            >
+              New
+            </Button>
+          </Box>
+        </Wrapper>
+      </TitleWrapper>
 
-      <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', mt: 2 }}>
-        <StaticSearchBar
-          setExpandedRows={setExpandedRows}
-          data={inventoryCategories}
-          onSearch={handleSearch}
-          sx={{ width: '100%', my: '.5rem' }}
-          placeholder={'Search Locations...'}
-        />
-      </Box>
-
-      <Box mt={2}>
-        <Grid item xs={12}>
-          <Paper sx={accountTableStyle}>
-            <TableContainer size="small">
-              <Table stickyHeader aria-label="sticky table">
-                <TableHead>
-                  <TableRow>
-                    <TableCell>Category Name</TableCell>
-                    <TableCell>Parent Category</TableCell>
-                    <TableCell align="center">Actions</TableCell>
-                  </TableRow>
-                </TableHead>
-                <TableBody>
-                  {renderData && renderData.length > 0 && renderData?.map((node) => renderTree(node))}
-                </TableBody>
-              </Table>
-            </TableContainer>
-          </Paper>
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} display={'flex'} justifyContent={'flex-end'}>
+            <IconButton
+              sx={{
+                backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+              }}
+              onClick={() => setIsShowFilter((o) => !o)}
+            >
+              <FilterAltIcon />
+            </IconButton>
+            <IconButton
+              onClick={() => {
+                formik.setFieldValue('parent_category_id', null);
+                setClearedQuery(!clearedQuery);
+              }}
+            >
+              <FilterAltOffIcon />
+            </IconButton>
+          </Grid>
         </Grid>
 
-        {/* <DataTable
-          // title={filters}
-          columns={tableColumns}
-          data={inventoryCategories}
-          pagination
-          progressPending={loading}
-          paginationComponent={CustomTablePagination}
-          progressComponent={<LinearIndeterminate />}
-          paginationServer
-          paginationTotalRows={totalRows}
-          onChangeRowsPerPage={(newPerPage, _) => {
-            setPage(0);
-            setRowsPerPage(newPerPage);
-          }}
-          onChangePage={(page) => {
-            setPage(page - 1);
-          }}
-          direction="auto"
-          fixedHeaderScrollHeight="600px"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          // expandableRows
-          // expandableRowsComponent={ExpandedCmpnt}
-          pointerOnHover
-          customStyles={customStyles}
-          // selectableRowSelected={rowSelectCritera}
-        /> */}
+        <Box display={isShowFilter ? 'flex' : 'none'} sx={{ width: '100%', mt: 2 }}>
+          <StaticSearchBar
+            setExpandedRows={setExpandedRows}
+            data={inventoryCategories}
+            onSearch={handleSearch}
+            sx={{ width: '100%', my: '.5rem' }}
+            placeholder={'Search Locations...'}
+          />
+        </Box>
+
+        <Box mt={2}>
+          <Grid item xs={12}>
+            <Paper sx={accountTableStyle}>
+              <TableContainer size="small">
+                <Table stickyHeader aria-label="sticky table">
+                  <TableHead>
+                    <TableRow>
+                      <TableCell>Category Name</TableCell>
+                      <TableCell>Parent Category</TableCell>
+                      <TableCell align="center">Actions</TableCell>
+                    </TableRow>
+                  </TableHead>
+                  <TableBody>
+                    {renderData && renderData.length > 0 && renderData?.map((node) => renderTree(node))}
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Paper>
+            {renderData && renderData.length === 0 && (
+              <Typography textAlign={'center'} py={4}>
+                No record found
+              </Typography>
+            )}
+          </Grid>
+        </Box>
+        <AddEditCategory {...{ show, setShow, mode, fetchList, setMode }} />
       </Box>
-      <AddEditCategory {...{ show, setShow, mode, fetchList, setMode }} />
-    </Box>
+    </>
   );
 };
 

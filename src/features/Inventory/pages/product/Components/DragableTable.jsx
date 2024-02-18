@@ -54,9 +54,11 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
 
       if (updatedRows.length === 1) {
         formik.setFieldValue('rows', []);
+        setIsDraft(true);
       } else {
         updatedRows.splice(actionIndex, 1);
         formik.setFieldValue('rows', updatedRows);
+        setIsDraft(true);
       }
 
       // Reset state variables
@@ -65,11 +67,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
       setActionIndex(null);
     }
   }, [isConfirm]);
-
-  useEffect(() => {
-    if (formik) {
-    }
-  }, []);
 
   // custom functions
   const handleAddRow = () => {
@@ -107,6 +104,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
           selling_price_includes_vat: false,
         },
       ]);
+      setIsDraft(true);
     }
   };
 
@@ -124,6 +122,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
     const [movedRow] = rows.splice(result.source.index, 1);
     rows.splice(result.destination.index, 0, movedRow);
     formik.setFieldValue('rows', rows);
+    setIsDraft(true);
   };
 
   return (
@@ -232,6 +231,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     getOptionDisabled={(option) => option.id === unitType.id}
                                     onChange={(event, newValue) => {
                                       formik.setFieldValue(`rows[${index}].unit_of`, newValue);
+                                      setIsDraft(true);
                                     }}
                                     renderInput={(params) => (
                                       <TextField
@@ -275,6 +275,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     onChange={(e) => {
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].number`, e.target.value);
+                                      setIsDraft(true);
                                     }}
                                     error={
                                       formik.touched.rows?.[index]?.number &&
@@ -329,6 +330,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     onChange={(e) => {
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].unit_purchase_price`, e.target.value);
+                                      setIsDraft(true);
                                     }}
                                   />
                                 </TableCell>
@@ -355,6 +357,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                             `rows[${index}].purchase_price_includes_vat`,
                                             e.target.checked
                                           );
+                                          setIsDraft(true);
                                         }}
                                       />
                                     }
@@ -390,6 +393,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     onChange={(e) => {
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].unit_selling_price`, e.target.value);
+                                      setIsDraft(true);
                                     }}
                                     error={
                                       formik.touched.rows?.[index]?.unit_selling_price &&
@@ -418,6 +422,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                             `rows[${index}].selling_price_includes_vat`,
                                             e.target.checked
                                           );
+                                          setIsDraft(true);
                                         }}
                                       />
                                     }
@@ -438,7 +443,6 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                   <TextField
                                     name={`rows[${index}].barcode`}
                                     sx={{
-                                      //   direction: 'rtl',
                                       fieldset: {
                                         border: 'none',
                                       },
@@ -450,6 +454,7 @@ const DragableTable = ({ unitType, formik, isAdd, isDraft, setIsDraft, editJourn
                                     value={row.barcode}
                                     onChange={(e) => {
                                       formik.setFieldValue(`rows[${index}].barcode`, e.target.value);
+                                      setIsDraft(true);
                                     }}
                                     error={
                                       formik.touched.rows?.[index]?.barcode &&

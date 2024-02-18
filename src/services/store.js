@@ -55,6 +55,7 @@ import BillsPaymentSlice from 'src/features/billing-new/payments/config/BillsPay
 import CCItemsSlice from 'src/features/clinical/pages/current-Items/config/CCItemsSlice';
 import ClassApptSlice from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import DeliveryNoteSlice from 'src/features/billing-new/delivery-notes/config/DeliveryNoteSlice';
+import InventoryWhereHouseSlice from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -108,6 +109,7 @@ const reducers = combineReducers({
   CCItemsSlice,
   ClassApptSlice,
   DeliveryNoteSlice,
+  InventoryWhereHouseSlice,
 });
 
 const persistConfig = {

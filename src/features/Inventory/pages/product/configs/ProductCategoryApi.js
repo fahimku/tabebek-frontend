@@ -13,6 +13,13 @@ export const getInventoryProductList = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const downloadDemo = createAsyncThunk(
+  'inventory/downloadDemo',
+  async () =>
+    await AsyncInstance.get(`download-excel-format/inventory_product`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 export const businessUnitTaxList = createAsyncThunk(
   'inventory/businessUnitTax',
   async () =>
@@ -59,6 +66,22 @@ export const updateProduct = createAsyncThunk(
   async ({ id, ...body }) =>
     await apiInstance
       .post(`update-product/${id}`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const exportProduct = createAsyncThunk(
+  'inventory/exportProduct',
+  async (body) =>
+    await apiInstance
+      .post(`export-product`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+export const importProduct = createAsyncThunk(
+  'inventory/importProduct',
+  async (body) =>
+    await apiInstance
+      .post(`import-product`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );

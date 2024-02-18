@@ -5,7 +5,7 @@ import { useSelector } from 'react-redux';
 import { getAccounts } from '../configs/ProductCategoryApi';
 import i18next from 'i18next';
 
-export default function SellAndBuyProductComponent({ formik }) {
+export default function SellAndBuyProductComponent({ formik, setIsDraft }) {
   const { accountsList } = useSelector((s) => s.InventoryProductsSlice);
   const dispatch = useDispatch();
   useEffect(() => {
@@ -25,6 +25,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                   checked={formik.values.is_selling_product || false}
                   onChange={(e) => {
                     formik.setFieldValue(`is_selling_product`, e.target.checked);
+                    setIsDraft(true);
                   }}
                 />
               }
@@ -51,6 +52,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                   onChange={(e) => {
                     e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                     formik.setFieldValue(`selling_price`, e.target.value);
+                    setIsDraft(true);
                   }}
                   error={formik.touched.selling_price && Boolean(formik.errors.selling_price)}
                 />
@@ -65,7 +67,10 @@ export default function SellAndBuyProductComponent({ formik }) {
                     `${option.account_code} - ${i18next.dir() === 'rtl' ? option.arabic_name : option.english_name}`
                   }
                   value={formik.values.selling_account}
-                  onChange={(_, newValue) => formik.setFieldValue('selling_account', newValue)}
+                  onChange={(_, newValue) => {
+                    formik.setFieldValue('selling_account', newValue);
+                    setIsDraft(true);
+                  }}
                   onBlur={formik.handleBlur}
                   isInvalid={formik.touched.selling_account && Boolean(formik.errors.selling_account)}
                   size="small"
@@ -89,7 +94,10 @@ export default function SellAndBuyProductComponent({ formik }) {
                     `${option.account_code} - ${i18next.dir() === 'rtl' ? option.arabic_name : option.english_name}`
                   }
                   value={formik.values.cogs_account}
-                  onChange={(_, newValue) => formik.setFieldValue('cogs_account', newValue)}
+                  onChange={(_, newValue) => {
+                    formik.setFieldValue('cogs_account', newValue);
+                    setIsDraft(true);
+                  }}
                   onBlur={formik.handleBlur}
                   isInvalid={formik.touched.cogs_account && Boolean(formik.errors.cogs_account)}
                   size="small"
@@ -114,6 +122,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                       checked={formik.values.selling_price_include_VAT || false}
                       onChange={(e) => {
                         formik.setFieldValue(`selling_price_include_VAT`, e.target.checked);
+                        setIsDraft(true);
                       }}
                     />
                   }
@@ -130,6 +139,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                       checked={formik.values.POS_product || false}
                       onChange={(e) => {
                         formik.setFieldValue(`POS_product`, e.target.checked);
+                        setIsDraft(true);
                       }}
                     />
                   }
@@ -158,6 +168,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                     checked={formik.values.is_buying_product || false}
                     onChange={(e) => {
                       formik.setFieldValue(`is_buying_product`, e.target.checked);
+                      setIsDraft(true);
                     }}
                   />
                 }
@@ -184,6 +195,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                     onChange={(e) => {
                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                       formik.setFieldValue(`buying_price`, e.target.value);
+                      setIsDraft(true);
                     }}
                     error={formik.touched.buying_price && Boolean(formik.errors.buying_price)}
                   />
@@ -199,7 +211,10 @@ export default function SellAndBuyProductComponent({ formik }) {
                       `${option.account_code} - ${i18next.dir() === 'rtl' ? option.arabic_name : option.english_name}`
                     }
                     value={formik.values.buying_account}
-                    onChange={(_, newValue) => formik.setFieldValue('buying_account', newValue)}
+                    onChange={(_, newValue) => {
+                      formik.setFieldValue('buying_account', newValue);
+                      setIsDraft(true);
+                    }}
                     onBlur={formik.handleBlur}
                     renderInput={(params) => (
                       <TextField
@@ -222,6 +237,7 @@ export default function SellAndBuyProductComponent({ formik }) {
                         checked={formik.values.buying_price_include_VAT || false}
                         onChange={(e) => {
                           formik.setFieldValue(`buying_price_include_VAT`, e.target.checked);
+                          setIsDraft(true);
                         }}
                       />
                     }

@@ -1,8 +1,8 @@
-import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Button, Grid, IconButton, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import GoBack from 'src/components/ui/GoBack';
 import AddEditUniteType from './AddEditUniteType';
@@ -22,6 +22,8 @@ import SearchBar from '../../../../components/ui/SearchBar';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import i18n from 'src/i18n/i18n';
+import AddIcon from '@mui/icons-material/Add';
+
 
 const UniteTypeMain = () => {
   const dispatch = useDispatch();
@@ -35,7 +37,7 @@ const UniteTypeMain = () => {
   const [loading, setLoading] = useState(false);
   const [mode, setMode] = useState('');
   const [totalRows, setTotalRows] = useState(0);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [clearedQuery, setClearedQuery] = useState(false);
 
   useEffect(() => {
@@ -142,78 +144,83 @@ const UniteTypeMain = () => {
 
   return (
     <>
-      <Grid container spacing={2}>
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>
-              <GoBack to="/services" />
-              {t('Unite Types')}
-            </HeadTitle>
-            <Wrapper>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShowFilter((o) => !o)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton onClick={() => setClearedQuery(!clearedQuery)}>
-                <FilterAltOffIcon />
-              </IconButton>
-              <Box mt={1}>
-                <MuiSubmitBtn
-                  text={t(`Add Unite Type`)}
-                  width="8rem"
-                  height="2.5rem"
-                  onClick={() => {
-                    setShow(true);
-                    setMode('Add');
-                  }}
-                />
-              </Box>
-            </Wrapper>
-          </TitleWrapper>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/services" />
+          {t('Unite Types')}
+        </HeadTitle>
+        <Wrapper>
+          <Box mt={1}>
+            <Button
+              variant="outlined"
+              sx={{ width: '5rem', height: '2rem', ml: 1 }}
+              size={'small'}
+              startIcon={<AddIcon />}
+              onClick={() => {
+                setShow(true);
+                setMode('Add');
+              }}
+            >
+              New
+            </Button>
+          </Box>
+        </Wrapper>
+      </TitleWrapper>
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} display={'flex'} justifyContent={'flex-end'}>
+            <IconButton
+              sx={{
+                backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+              }}
+              onClick={() => setIsShowFilter((o) => !o)}
+            >
+              <FilterAltIcon />
+            </IconButton>
+            <IconButton onClick={() => setClearedQuery(!clearedQuery)}>
+              <FilterAltOffIcon />
+            </IconButton>
+          </Grid>
         </Grid>
-      </Grid>
 
-      <Box display={isShowFilter ? 'block' : 'none'}>
-        <SearchBar
-          onSearch={(q) => fetchList(q)}
-          clearQuery={clearedQuery}
-          label="Search Categories"
-          sx={{ width: { xs: '100%', sm: '50%', md: '40% ' } }}
-        />
-      </Box>
+        <Box display={isShowFilter ? 'block' : 'none'}>
+          <SearchBar
+            onSearch={(q) => fetchList(q)}
+            clearQuery={clearedQuery}
+            label="Search Categories"
+            sx={{ width: { xs: '100%', sm: '50%', md: '40% ' } }}
+          />
+        </Box>
 
-      <Box mt={2}>
-        <DataTable
-          columns={tableColumns}
-          data={inventoryUnitTypes}
-          pagination
-          progressPending={loading}
-          paginationComponent={CustomTablePagination}
-          progressComponent={<LinearIndeterminate />}
-          paginationServer
-          paginationTotalRows={totalRows}
-          onChangeRowsPerPage={(newPerPage, _) => {
-            setPage(0);
-            setRowsPerPage(newPerPage);
-          }}
-          onChangePage={(page) => {
-            setPage(page - 1);
-          }}
-          direction="auto"
-          fixedHeaderScrollHeight="600px"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
+        <Box mt={2}>
+          <DataTable
+            columns={tableColumns}
+            data={inventoryUnitTypes}
+            pagination
+            progressPending={loading}
+            paginationComponent={CustomTablePagination}
+            progressComponent={<LinearIndeterminate />}
+            paginationServer
+            paginationTotalRows={totalRows}
+            onChangeRowsPerPage={(newPerPage, _) => {
+              setPage(0);
+              setRowsPerPage(newPerPage);
+            }}
+            onChangePage={(page) => {
+              setPage(page - 1);
+            }}
+            direction="auto"
+            fixedHeaderScrollHeight="600px"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+          />
+        </Box>
       </Box>
       <AddEditUniteType {...{ show, setShow, mode, fetchList, setMode }} />
     </>

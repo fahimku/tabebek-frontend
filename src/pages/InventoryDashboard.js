@@ -55,6 +55,11 @@ const InventoryDashboard = () => {
               redirect: '/services/products',
               hasPermission: services?.view,
             },
+            {
+              title: 'Warehouse',
+              redirect: '/services/warehouse',
+              hasPermission: services?.view,
+            },
           ],
         },
         {
