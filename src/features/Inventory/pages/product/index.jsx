@@ -34,6 +34,7 @@ import i18n from 'src/i18n/i18n';
 import ActiveTable from './Components/Tables/ActiveTable';
 import ArchivedTable from './Components/Tables/ArchivedTable';
 import { useNavigate } from 'react-router-dom';
+import OptionsDropdown from './Components/OptionsDropdown';
 
 const InventoryProductMain = () => {
   const dispatch = useDispatch();
@@ -46,6 +47,7 @@ const InventoryProductMain = () => {
   const [clearedQuery, setClearedQuery] = useState(false);
   const [parentCatList, setParentCatList] = useState([]);
   const [value, setValue] = useState(0);
+  const [search, setSearch] = useState('');
 
   const navigate = useNavigate();
 
@@ -112,7 +114,7 @@ const InventoryProductMain = () => {
           {t('Products')}
         </HeadTitle>
         <Wrapper>
-          <Box mt={1}>
+          <Box mt={1} display={'flex'}>
             <Button
               variant="outlined"
               sx={{ width: '5rem', height: '2rem', ml: 1 }}
@@ -124,6 +126,15 @@ const InventoryProductMain = () => {
             >
               New
             </Button>
+            <OptionsDropdown
+              args={{
+                search,
+                product_type: formik?.values?.product_type,
+                type: value === 0 ? 'Active' : 'Archived',
+                category_id: formik.values.category_id?.id || '',
+                unit_type_id: formik.values.unit_type_id?.id || '',
+              }}
+            />
           </Box>
         </Wrapper>
       </TitleWrapper>
@@ -165,7 +176,10 @@ const InventoryProductMain = () => {
           <Grid container spacing={2}>
             <Grid item xs={12} sm={4}>
               <SearchBar
-                onSearch={(q) => fetchList(q)}
+                onSearch={(q) => {
+                  fetchList(q);
+                  setSearch(q);
+                }}
                 clearQuery={clearedQuery}
                 label="Search Products"
                 sx={{ width: { xs: '100%' } }}

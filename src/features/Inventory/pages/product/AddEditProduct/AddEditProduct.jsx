@@ -50,6 +50,7 @@ import { randomFixedInteger } from 'src/constants/helper';
 import AddIcon from '@mui/icons-material/Add';
 import AddEditUniteType from '../../unite-type/AddEditUniteType';
 import AddEditCategory from '../../categories/AddEditCategory';
+import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const AddEditProduct = () => {
   const { id: productID } = useParams();
@@ -59,6 +60,7 @@ const AddEditProduct = () => {
   const [isRedirect, setIsRedirect] = useState(false);
   const [show, setShow] = useState(false);
   const [showCat, setShowCat] = useState(false);
+  const [isDraft, setIsDraft] = useState(false);
 
   const { inventoryCategories, inventoryUnitTypes, accountsList, inventoryBusinessUnitTax, singleProduct } =
     useSelector((s) => s.InventoryProductsSlice);
@@ -194,7 +196,8 @@ const AddEditProduct = () => {
           product_type: values?.product_type, //'Product', 'Consumable', 'Finish Product'
           description: values?.description,
           pos_product: values?.POS_product,
-          status: values?.status,
+          // status:values?.status,
+          status: productID && !isDraft ? 'Approved' : 'Draft',
           product_image: await convertFilesToBase64(values.product_logos),
           barcode_image: barcodeBase64,
           product_variation: formikTable?.values?.rows?.map(
@@ -357,10 +360,12 @@ const AddEditProduct = () => {
   const removeImage = (indexToRemove) => {
     const updatedImages = formik.values.product_logos.filter((_, index) => index !== indexToRemove);
     formik.setFieldValue('product_logos', updatedImages);
+    setIsDraft(true);
   };
 
   const removeAllImages = () => {
     formik.setFieldValue('product_logos', []);
+    setIsDraft(true);
   };
 
   const convertSvgToBase64 = (svgString) => {
@@ -518,7 +523,10 @@ const AddEditProduct = () => {
                   size="small"
                   label="Product Type"
                   value={formik.values.product_type}
-                  onChange={formik.handleChange}
+                  onChange={(e) => {
+                    formik.handleChange(e);
+                    setIsDraft(true);
+                  }}
                   onBlur={formik.handleBlur}
                   error={formik.touched.product_type && Boolean(formik.errors.product_type)}
                 >
@@ -537,13 +545,17 @@ const AddEditProduct = () => {
                 name="product_sku"
                 label="Product SKU *"
                 value={formik.values.product_sku}
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
                 error={formik.touched.product_sku && Boolean(formik.errors.product_sku)}
                 InputProps={{
                   endAdornment: (
                     <RefreshIcon
                       onClick={() => {
                         formik.setFieldValue('product_sku', randomFixedInteger(12));
+                        setIsDraft(true);
                       }}
                     />
                   ),
@@ -559,7 +571,10 @@ const AddEditProduct = () => {
                 name="product_name"
                 label="Product Name *"
                 value={formik.values.product_name}
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
                 error={formik.touched.product_name && Boolean(formik.errors.product_name)}
               />
             </Grid>
@@ -572,7 +587,10 @@ const AddEditProduct = () => {
                 name="product_other_name"
                 label="Product Other Name *"
                 value={formik.values.product_other_name}
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
                 error={formik.touched.product_other_name && Boolean(formik.errors.product_other_name)}
               />
             </Grid>
@@ -585,7 +603,10 @@ const AddEditProduct = () => {
                 name="generic_name"
                 label="Generic Name *"
                 value={formik.values.generic_name}
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
                 error={formik.touched.generic_name && Boolean(formik.errors.generic_name)}
               />
             </Grid>
@@ -598,8 +619,18 @@ const AddEditProduct = () => {
                 name="sfda_code"
                 label="SFDA Code *"
                 value={formik.values.sfda_code}
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
                 error={formik.touched.sfda_code && Boolean(formik.errors.sfda_code)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
+                    </InputAdornment>
+                  ),
+                }}
               />
             </Grid>
             <Grid item xs={12} sm={6} md={4} sx={{ display: 'flex' }}>
@@ -613,7 +644,10 @@ const AddEditProduct = () => {
                 getOptionLabel={(option) =>
                   `${option.code} - ${i18n.dir() === 'ltr' ? option.name : option.other_name}`
                 }
-                onChange={(event, newValue) => formik.setFieldValue('product_category', newValue)}
+                onChange={(event, newValue) => {
+                  formik.setFieldValue('product_category', newValue);
+                  setIsDraft(true);
+                }}
                 value={formik.values.product_category}
                 size="small"
                 renderInput={(params) => {
@@ -656,6 +690,7 @@ const AddEditProduct = () => {
                 getOptionLabel={(option) => `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`}
                 onChange={(event, newValue) => {
                   formik.setFieldValue('unit_type', newValue);
+                  setIsDraft(true);
                   formikTable.setFieldValue(
                     'rows',
                     formikTable?.values?.rows &&
@@ -695,10 +730,6 @@ const AddEditProduct = () => {
                       fullWidth
                       label="Unit Type *"
                       error={formik.touched.unit_type && Boolean(formik.errors.unit_type)}
-
-                      // InputAdornment={
-
-                      // }
                     />
                   );
                 }}
@@ -710,7 +741,10 @@ const AddEditProduct = () => {
                 name="tax"
                 options={['FIFO', 'Average', 'LIFO']}
                 getOptionLabel={(option) => option}
-                onChange={(event, newValue) => formik.setFieldValue('valuation_method', newValue)}
+                onChange={(event, newValue) => {
+                  formik.setFieldValue('valuation_method', newValue);
+                  setIsDraft(true);
+                }}
                 value={formik.values.valuation_method}
                 size="small"
                 renderInput={(params) => (
@@ -732,7 +766,10 @@ const AddEditProduct = () => {
                 name="tax"
                 options={inventoryBusinessUnitTax}
                 getOptionLabel={(option) => `${option.precentage} - ${option.description}`}
-                onChange={(event, newValue) => formik.setFieldValue('tax', newValue)}
+                onChange={(event, newValue) => {
+                  formik.setFieldValue('tax', newValue);
+                  setIsDraft(true);
+                }}
                 value={formik.values.tax}
                 size="small"
                 renderInput={(params) => (
@@ -760,8 +797,16 @@ const AddEditProduct = () => {
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                   formik.setFieldValue(`mininum_item_level`, e.target.value);
+                  setIsDraft(true);
                 }}
                 error={formik.touched.mininum_item_level && Boolean(formik.errors.mininum_item_level)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
+                    </InputAdornment>
+                  ),
+                }}
               />
             </Grid>
             <Grid item xs={12} sm={6} md={4}>
@@ -776,8 +821,16 @@ const AddEditProduct = () => {
                 onChange={(e) => {
                   e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                   formik.setFieldValue(`mininum_order_level`, e.target.value);
+                  setIsDraft(true);
                 }}
                 error={formik.touched.mininum_order_level && Boolean(formik.errors.mininum_order_level)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <ShowInfoIcon title="Maximum 100% discount can be used on this service, which shall be added as per the user's permission." />
+                    </InputAdornment>
+                  ),
+                }}
               />
             </Grid>
             <Grid item xs={12}>
@@ -791,7 +844,10 @@ const AddEditProduct = () => {
                 name="description"
                 label="Description"
                 value={formik.values.description}
-                onChange={formik.handleChange}
+                onChange={(e) => {
+                  formik.handleChange(e);
+                  setIsDraft(true);
+                }}
                 error={formik.touched.description && Boolean(formik.errors.description)}
               />
             </Grid>
@@ -804,7 +860,7 @@ const AddEditProduct = () => {
         </Grid>
 
         <Grid item xs={12}>
-          <DragableTable formik={formikTable} unitType={formik.values.unit_type} />
+          <DragableTable formik={formikTable} unitType={formik.values.unit_type} setIsDraft={setIsDraft} />
         </Grid>
 
         <Grid item xs={12}>
@@ -817,7 +873,7 @@ const AddEditProduct = () => {
                 checked={formik.values.inventory_item || false}
                 onChange={(e) => {
                   formik.setFieldValue(`inventory_item`, e.target.checked);
-
+                  setIsDraft(true);
                   if (e.target.checked) {
                     formik.setFieldValue(`is_buying_product`, e.target.checked);
                     formik.setFieldValue(`is_selling_product`, e.target.checked);
@@ -830,7 +886,7 @@ const AddEditProduct = () => {
         </Grid>
 
         <Grid item xs={12}>
-          <SellAndBuyProductComponent {...{ formik }} />
+          <SellAndBuyProductComponent {...{ formik, setIsDraft }} />
         </Grid>
         {formik.values.product_type === 'Finish Product' && (
           <>
@@ -840,7 +896,7 @@ const AddEditProduct = () => {
               </TitleWrapper>
             </Grid>
             <Grid item xs={12}>
-              <FinishProductTable formik={formikFinishTable} />
+              <FinishProductTable setIsDraft={setIsDraft} formik={formikFinishTable} />
             </Grid>
           </>
         )}
@@ -986,7 +1042,7 @@ const AddEditProduct = () => {
           </Accordion>
         </Grid>
 
-        <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
+        {/* <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
           <Button
             sx={{ textTransform: 'none', mr: 1 }}
             variant="outlined"
@@ -1042,6 +1098,20 @@ const AddEditProduct = () => {
               Save
             </Button>
           )}
+        </Grid> */}
+        <Grid item xs={12} pt={2} display={'flex'} justifyContent={'end'}>
+          <Button
+            sx={{ textTransform: 'none', ml: 1 }}
+            type="submit"
+            variant="contained"
+            color="primary"
+            onClick={() => {
+              formikTable.handleSubmit();
+              formikFinishTable.handleSubmit();
+            }}
+          >
+            {productID && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+          </Button>
         </Grid>
       </Grid>
       {show && (

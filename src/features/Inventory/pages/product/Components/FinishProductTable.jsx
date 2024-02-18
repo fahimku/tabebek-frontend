@@ -31,7 +31,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import i18n from 'src/i18n/i18n';
 import { debounce } from 'lodash';
 
-const FinishProductTable = ({ formik }) => {
+const FinishProductTable = ({ formik, setIsDraft }) => {
   const dispatch = useDispatch();
   const { inventoryUnitTypes, recipeProductList } = useSelector((s) => s.InventoryProductsSlice);
   const [actionIndex, setActionIndex] = useState(null);
@@ -43,9 +43,11 @@ const FinishProductTable = ({ formik }) => {
 
       if (updatedRows.length === 1) {
         formik.setFieldValue('rows', []);
+        setIsDraft(true);
       } else {
         updatedRows.splice(actionIndex, 1);
         formik.setFieldValue('rows', updatedRows);
+        setIsDraft(true);
       }
 
       // Reset state variables
@@ -54,7 +56,6 @@ const FinishProductTable = ({ formik }) => {
       setActionIndex(null);
     }
   }, [isConfirm]);
-
 
   // custom functions
   const handleAddRow = () => {
@@ -82,6 +83,7 @@ const FinishProductTable = ({ formik }) => {
           qty: '',
         },
       ]);
+      setIsDraft(true);
     }
   };
 
@@ -99,6 +101,7 @@ const FinishProductTable = ({ formik }) => {
     const [movedRow] = rows.splice(result.source.index, 1);
     rows.splice(result.destination.index, 0, movedRow);
     formik.setFieldValue('rows', rows);
+    setIsDraft(true);
   };
 
   return (
@@ -191,7 +194,6 @@ const FinishProductTable = ({ formik }) => {
                                     }
                                     onKeyUp={async (e) => {
                                       const isAlphanumeric = /^[a-zA-Z0-9]+$/.test(e.key);
-                                      console.log('isAlphanumeric', isAlphanumeric, e.key);
                                       if (e.key.length > 1) return false;
                                       if (isAlphanumeric && !formik.values.rows?.[index]?.product_id) {
                                         dispatch(getRecipeProductList(e.target.value));
@@ -200,6 +202,7 @@ const FinishProductTable = ({ formik }) => {
                                     value={formik.values.rows?.[index]?.product_id}
                                     onChange={(_, newValue) => {
                                       formik.setFieldValue(`rows[${index}].product_id`, newValue);
+                                      setIsDraft(true);
                                     }}
                                     renderInput={(params) => (
                                       <TextField
@@ -238,6 +241,7 @@ const FinishProductTable = ({ formik }) => {
                                     value={formik.values.rows?.[index]?.unit_id}
                                     onChange={(event, newValue) => {
                                       formik.setFieldValue(`rows[${index}].unit_id`, newValue);
+                                      setIsDraft(true);
                                     }}
                                     renderInput={(params) => (
                                       <TextField
@@ -280,6 +284,7 @@ const FinishProductTable = ({ formik }) => {
                                     onChange={(e) => {
                                       e.target.value = e.target.value.replace(/[^0-9.]/g, '');
                                       formik.setFieldValue(`rows[${index}].qty`, e.target.value);
+                                      setIsDraft(true);
                                     }}
                                     error={
                                       formik.touched.rows?.[index]?.qty && Boolean(formik.errors.rows?.[index]?.qty)

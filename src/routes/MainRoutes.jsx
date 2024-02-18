@@ -197,6 +197,7 @@ import AddUpdateSimplePayment from 'src/features/billing-new/payments/simple-pay
 import AptReferrals from 'src/features/schedules/pages/appointments/components/utils/appt-referrals';
 import BodyChart from 'src/features/body-chart';
 import AddUpdateDeliveryNote from 'src/features/billing-new/delivery-notes/add-update-delivery-note';
+import WarehouseMain from 'src/features/Inventory/pages/warehouse/WarehouseMain';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -358,6 +359,7 @@ const MainRoutes = () => {
               <Route path="update/:id" element={<AddUpdatePackage />} />
             </Route>
             <Route path="categories" element={<Categories />} />
+            <Route path="warehouse" element={<WarehouseMain />} />
             <Route path="unite-types" element={<UniteTypeMain />} />
             <Route path="product-add" element={<AddEditProduct />} />
             <Route path="product-edit/:id" element={<AddEditProduct />} />
