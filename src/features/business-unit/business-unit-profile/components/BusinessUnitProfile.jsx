@@ -420,6 +420,43 @@ const BusinessUnitProfile = ({ setvalue }) => {
               sendLogo={setLogoObj}
             /> */}
             </Box>
+            {/* <Box sx={logoDiv}>
+              <Avatar
+                src={logoShow}
+                sx={{
+                  borderRadius: '0',
+                  width: '50%',
+                  height: '50%',
+                  margin: 'auto',
+                }}
+              />
+              <Box
+                sx={{
+                  display: 'flex',
+                  justifyContent: 'flex-end',
+                  alignItems: 'center',
+                }}
+              >
+                <Button
+                  variant="contained"
+                  component="label"
+                  sx={{
+                    marginTop: '10px',
+                    textTransform: 'capitalize',
+                  }}
+                  onChange={(e) => {
+                    const [file] = e.target.files;
+                    if (file) {
+                      setLogoShow(URL.createObjectURL(file));
+                      setLogoObj(e.target.files[0]);
+                    }
+                  }}
+                >
+                  browse Stamp
+                  <input type="file" hidden />
+                </Button>
+              </Box>
+            </Box> */}
           </Grid>
           <Grid item xs={12} lg={7}>
             <Grid container spacing={2}>

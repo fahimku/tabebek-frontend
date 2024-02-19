@@ -6,6 +6,7 @@ import { GetIntegrations } from '../config/BusinessUnitApi';
 import WaseelDataBox from './utils/WaseelDataBox';
 import TwillioDataBox from './utils/TwillioDataBox';
 import UnifonicDataBox from './utils/UnifonicDataBox';
+import MsegatDataBox from './utils/MsegatDataBox';
 
 const CompanyIntegrations = () => {
   const dispatch = useDispatch();
@@ -30,6 +31,9 @@ const CompanyIntegrations = () => {
           </Grid>
           <Grid item xs={12} md={6} lg={4}>
             <UnifonicDataBox />
+          </Grid>
+          <Grid item xs={12} md={6} lg={4}>
+            <MsegatDataBox />
           </Grid>
         </Grid>
       )}

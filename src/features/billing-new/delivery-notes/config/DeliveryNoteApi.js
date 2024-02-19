@@ -16,8 +16,7 @@ export const CreateDeliveryNote = createAsyncThunk('deliverynote/CreateDeliveryN
 });
 
 export const GetDeliveryNotes = createAsyncThunk('deliverynote/GetDeliveryNotes', async (body) => {
-  let result = await apiInstance
-    .post(`delivery-note`, body)
+  let result = await AsyncInstance.post(`delivery-note`, body)
     .then((response) => {
       return response;
     })
@@ -82,7 +81,7 @@ export const DeleteDeliveryNote = createAsyncThunk('deliverynote/DeleteDeliveryN
 
 export const GetSingleSOForDelivery = createAsyncThunk('deliverynote/GetSingleSOForDelivery', async (id) => {
   let result = await apiInstance
-    .get(`draft-service-order/${id}`)
+    .get(`approve-service-order/${id}`)
     .then((response) => {
       return response;
     })

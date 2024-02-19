@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, Checkbox, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
@@ -115,19 +115,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
   const dispatch = useDispatch();
   const { id } = useParams();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const {
-    draft_service_order,
-    approve_service_order,
-    service_order_qty,
-    service_order_discount,
-    service_order_delete,
-    service_order_add_item,
-    service_order_add_service,
-    service_order_add_package,
-    draft_service_order_print,
-    approve_service_order_print,
-    approve_service_order_cancel,
-  } = roleHasPermissionList;
+  const { service_order_qty } = roleHasPermissionList;
   //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
@@ -136,6 +124,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+  const [selectedRows, setSelectedRows] = useState(tableData);
 
   const handleQty = useCallback(
     (newValue, index) => {
@@ -444,6 +433,11 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
     },
   ];
 
+  const handleRowSelected = useCallback((state) => {
+    console.log(state.selectedRows);
+    // setSelectedRows(state.selectedRows);
+  }, []);
+
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
     setOmittedColumns((prevColumns) =>
@@ -454,6 +448,8 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
   const ExpandedComponent = ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} />;
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
+
   return (
     <>
       <Box sx={tableInputStyle}>
@@ -465,11 +461,13 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
           responsive
           subHeaderAlign="right"
           fixedHeader
-          //   highlightOnHover
-          //   pointerOnHover
           expandableRows
           expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
           expandableRowsComponent={ExpandedComponent}
+          onSelectedRowsChange={handleRowSelected}
+          selectableRows
+          selectableRowsComponent={Checkbox}
+          selectableRowsComponentProps={selectProps}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

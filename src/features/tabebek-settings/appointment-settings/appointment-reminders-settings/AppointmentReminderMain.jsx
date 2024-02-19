@@ -6,7 +6,7 @@ import { useState } from 'react';
 import AddUpdateEmailSettings from '../../email-settings/add-update-email-settings/AddUpdateEmailSettings';
 
 const AppointmentReminderMain = () => {
-  const [show, setShow] = useState(true);
+  const [show, setShow] = useState(false);
   return (
     <>
       {show ? (

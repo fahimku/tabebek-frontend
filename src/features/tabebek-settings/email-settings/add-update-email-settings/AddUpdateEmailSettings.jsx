@@ -1,6 +1,6 @@
 import { Autocomplete, Chip, FormControlLabel, Grid, MenuItem, TextField, Typography } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useRef } from 'react';
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
@@ -22,6 +22,7 @@ const Tags = (tagValue, getTagProps) =>
 const InputField = (params) => <TextField focused {...params} label="" placeholder="" />;
 
 const AddUpdateEmailSettings = () => {
+  const qRef = useRef();
   const { control, watch, setValue } = useForm({
     defaultValues: {
       temp_name: '',
@@ -261,6 +262,7 @@ const AddUpdateEmailSettings = () => {
               <QuillEditor
                 id="email-msg-formate"
                 quillId="email-msg-area"
+                reactQuillRef={qRef}
                 //   dirClass=""
                 value={quillText}
                 onChange={(html) => handleQuillChange(html)}

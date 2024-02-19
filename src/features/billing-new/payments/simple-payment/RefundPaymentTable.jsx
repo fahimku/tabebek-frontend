@@ -1,12 +1,12 @@
-import { Box, Grid } from '@mui/material';
+import { Box, Checkbox, Grid } from '@mui/material';
 import { t } from 'i18next';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import { fNumber } from 'src/utils/formatNumber';
-import { handlePaymentReceiveTable, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { handleCheckedIdsArr, handlePaymentReceiveTable, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { getFixedAmount } from 'src/constants/helper';
@@ -14,7 +14,7 @@ import { getFixedAmount } from 'src/constants/helper';
 const RefundPaymentTable = ({ control, watch, setValue }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
-  const { refundPaymentsList, paymentFooterCalc } = useSelector((state) => state?.BillsPaymentSlice);
+  const { refundPaymentsList, paymentFooterCalc, checkedIdsArr } = useSelector((state) => state?.BillsPaymentSlice);
   const viewOnly = state?.isView;
 
   const handleAllocatedAmt = (newValue, row, index) => {
@@ -37,6 +37,14 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
       })
     );
   };
+
+  const allocatedDisable = useCallback(
+    (sID) => {
+      var isTrue = checkedIdsArr?.find((i) => i === sID);
+      return isTrue ? false : true;
+    },
+    [checkedIdsArr]
+  );
 
   const tableColums = [
     {
@@ -71,14 +79,14 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                border: viewOnly ? '' : '.3px solid #c5c5c5',
+                border: viewOnly || allocatedDisable(row?.id) ? '' : '.3px solid #c5c5c5',
                 height: '100%',
               },
             }}
           >
             <MuiTextField
               type="number"
-              disabled={viewOnly}
+              disabled={viewOnly || allocatedDisable(row?.id)}
               inputValue={row?.allocated_amount}
               changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
             />
@@ -108,6 +116,19 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
     );
   };
 
+  const handleRowSelected = useCallback((state) => {
+    console.log(state);
+
+    dispatch(handleCheckedIdsArr(state?.selectedRows?.map((i) => i?.id)));
+    dispatch(
+      handlePaymentReceiveTable({
+        check: 'paymentRecvCalc',
+        receiptAmt: watch('receipt_amount'),
+      })
+    );
+  }, []);
+  const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
+
   return (
     <>
       <Grid item xs={12} md={6}>
@@ -134,6 +155,10 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
             subHeaderWrap
             fixedHeader
             pointerOnHover
+            selectableRows
+            onSelectedRowsChange={handleRowSelected}
+            selectableRowsComponent={Checkbox}
+            selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>

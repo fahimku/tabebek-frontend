@@ -249,7 +249,7 @@ const UpdateCashInvoice = () => {
               check: 'stash',
             })
           );
-          navigate('/billings/1');
+          navigate('/billings/2');
           // }
           dispatch(handleInvoiceStatus(false));
         }
@@ -287,7 +287,7 @@ const UpdateCashInvoice = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/1');
+          navigate('/billings/2');
           dispatch(handleInvoiceStatus(false));
         }
       });

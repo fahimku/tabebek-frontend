@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, Tooltip, Typography } from '@mui/material';
-import { getDateFormate } from 'src/constants/helper';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
@@ -9,8 +8,9 @@ import { useNavigate } from 'react-router-dom';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import moment from 'moment';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import SettingsIcon from '@mui/icons-material/Settings';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -60,6 +60,9 @@ const DeliveryNoteTable = ({
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_service_order } = roleHasPermissionList;
+
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
 
   const handleNavigate = (row) => {
     navigate(`/update-delivery-note/${row?.id}`);
@@ -115,20 +118,37 @@ const DeliveryNoteTable = ({
         minWidth: '0 !important',
       },
     },
-    // {
-    //   name: 'Action',
-    //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
-    //   allowOverflow: true,
-    //   button: true,
-    //   width: '56px',
-    // },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+      allowOverflow: true,
+      button: true,
+    },
   ];
 
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         progressPending={loading}
@@ -148,6 +168,14 @@ const DeliveryNoteTable = ({
         highlightOnHover
         pointerOnHover
         customStyles={dataTableStyle}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['No.', 'Date', 'Patient', 'Bill Type']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

@@ -1,7 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
-import { Box, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
 import ReceiptTableAction from './ReceiptTableAction';
@@ -12,6 +12,8 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 export const receiptStatus = (status) => (
   <MuiChip
@@ -26,6 +28,9 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment } = roleHasPermissionList;
+
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
 
   const handleNavigate = (row) => {
     dispatch(handlePaymentReset());
@@ -68,7 +73,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
 
   const tableColums = [
     {
-      name: 'ID',
+      name: 'No.',
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -104,6 +109,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       name: 'Patient',
       sortable: false,
       omit: false,
+      grow: 3,
       selector: (row) => (
         <Tooltip
           placement="left"
@@ -185,7 +191,17 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       },
     },
     {
-      name: 'Action',
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
       sortable: false,
       omit: false,
       cell: (row) => <ReceiptTableAction row={row} fetchList={fetchList} />,
@@ -197,11 +213,20 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
 
   const ExpandedComponent = ({ data }) => <ReceiptTableAccordion selectedItem={data} />;
 
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationServer
@@ -223,6 +248,14 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
         expandableRowsComponent={ExpandedComponent}
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['No.', 'Date', 'Patient', 'Bill Type', 'Due Amount']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

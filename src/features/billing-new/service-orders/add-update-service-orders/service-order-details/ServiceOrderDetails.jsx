@@ -568,8 +568,12 @@ const ServiceOrderDetails = () => {
   return (
     <>
       <Grid container marginTop spacing={2}>
-        <CustomerDetails control={control} viewOnly={viewOnly} />
-        <PatientDetails control={control} setValue={setValue} watch={watch} viewOnly={viewOnly} />
+        <Grid item xs={12} lg={6}>
+          <PatientDetails control={control} setValue={setValue} watch={watch} viewOnly={viewOnly} />
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <CustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
+        </Grid>
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>

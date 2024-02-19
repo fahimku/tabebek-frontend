@@ -78,8 +78,13 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
   }, []);
 
   const handleContentChange = (newValue, type) => {
-    setContentString(` <span>{{ $${newValue} }}</span> `);
-    // setContentString(` <span>$${type}.${newValue}</span> `);
+    if (type === 'Patient') {
+      setContentString(` <span>{{ $Pa-${newValue} }}</span> `);
+    } else if (type === 'Practitioner') {
+      setContentString(` <span>{{ $Pr-${newValue} }}</span> `);
+    } else {
+      setContentString(` <span>{{ $${newValue} }}</span> `);
+    }
   };
 
   const handleEmailContent = (html) => {
@@ -87,6 +92,7 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
   };
 
   const handleConfirmationTemplate = () => {
+    console.log(quillEmailContent);
     var arr2 = [];
     selectedBranches?.map((item) => {
       arr2.push(item?.id);
@@ -103,25 +109,25 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
         business_unit_id: arr2?.toString(),
       },
     };
-    if (singleFormData?.id) {
-      dispatch(UpdateApptConfirmationTemplate(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            fetchList();
-            handleReset();
-          }
-        });
-    } else {
-      dispatch(CreateApptConfirmationTemplate(body?.obj))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            fetchList();
-            handleReset();
-          }
-        });
-    }
+    // if (singleFormData?.id) {
+    //   dispatch(UpdateApptConfirmationTemplate(body))
+    //     .unwrap()
+    //     .then(({ data }) => {
+    //       if (data?.success) {
+    //         fetchList();
+    //         handleReset();
+    //       }
+    //     });
+    // } else {
+    //   dispatch(CreateApptConfirmationTemplate(body?.obj))
+    //     .unwrap()
+    //     .then(({ data }) => {
+    //       if (data?.success) {
+    //         fetchList();
+    //         handleReset();
+    //       }
+    //     });
+    // }
   };
 
   const handleReset = () => {

@@ -452,7 +452,7 @@ const AddUpdateSimplePayment = () => {
             .then(({ data }) => {
               if (data?.success) {
                 dispatch(handleSOPaymentStatus(false));
-                navigate('/billings/2');
+                navigate('/billings/3');
               }
             });
         }
@@ -563,7 +563,7 @@ const AddUpdateSimplePayment = () => {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
                 reset();
-                navigate('/billings/2');
+                navigate('/billings/3');
               }
             });
         }
@@ -599,8 +599,8 @@ const AddUpdateSimplePayment = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/billings/2" />
-          {id ? t('Update Payment') : t('New Payment')}
+          <GoBack to="/billings/3" />
+          {viewOnly ? t('Payment') : id ? t('Update Payment') : t('New Payment')}
         </HeadTitle>
       </TitleWrapper>
 

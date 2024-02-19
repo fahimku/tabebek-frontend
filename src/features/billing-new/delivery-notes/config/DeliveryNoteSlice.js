@@ -23,8 +23,9 @@ const DeliveryNoteSlice = createSlice({
         var discAmt = getDiscountAmount(selectedItem?.discount, payload.newValue, selectedItem?.price);
         var netBeforeVat = grossAmt - discAmt;
         var vatAmt = (netBeforeVat / 100) * selectedItem?.tax;
-        var netAmt = selectedItem?.before_vat + vatAmt - selectedItem?.vat_exemption;
-        console.log(netAmt, payload.item, vatAmt);
+        var netAmt = netBeforeVat + vatAmt; // need to check 
+        // var netAmt = netBeforeVat + vatAmt - selectedItem?.vat_exemption;
+        console.log({ netAmt, item: payload.item, vatAmt, netBeforeVat, discAmt, grossAmt });
         copyArr[payload.index].net_amount = netAmt;
         copyArr[payload.index].quantity = payload.newValue;
       }

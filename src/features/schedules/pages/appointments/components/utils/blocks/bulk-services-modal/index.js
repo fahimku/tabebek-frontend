@@ -18,7 +18,21 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { toSeconds } from 'src/constants/helper';
 import moment from 'moment';
-import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
+import MuiChip from 'src/components/form/MuiChip';
+
+export const handleMyPkgStatus = (status) => {
+  var color = '';
+  var bgColor = '';
+  if (status === 'Paid') {
+    color = 'rgb(17, 141, 87)';
+    bgColor = 'rgba(34, 197, 94, 0.16)';
+  } else {
+    color = 'rgb(99, 115, 129)';
+    bgColor = 'rgba(145, 158, 171, 0.16)';
+  }
+
+  return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
+};
 
 const BulkServicesModal = ({ open, close }) => {
   const dispatch = useDispatch();
@@ -89,6 +103,12 @@ const BulkServicesModal = ({ open, close }) => {
       selector: (row) => row?.service_information?.quantity || 0,
     },
     {
+      name: 'Practitioner',
+      sortable: false,
+      grow: '3',
+      selector: (row) => row?.service_information?.staff_name || 0,
+    },
+    {
       name: 'Date',
       sortable: false,
       selector: (row) => moment(row?.bulk_date).format('DD-MM-YYYY') || '-',
@@ -96,7 +116,7 @@ const BulkServicesModal = ({ open, close }) => {
     {
       name: 'Status',
       sortable: false,
-      selector: (row) => handleStatus(row?.service_order_information?.paid_status),
+      selector: (row) => handleMyPkgStatus(row?.service_order_information?.paid_status),
       // selector: (row) => (row?.service_information?.quantity <= 0 ? 'Completed' : 'Pending'),
     },
     // {

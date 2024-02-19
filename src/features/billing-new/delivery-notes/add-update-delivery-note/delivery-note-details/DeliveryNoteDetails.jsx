@@ -1,6 +1,6 @@
 import { Grid } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import DeliveryNotePatient from './DeliveryNotePatient';
 import DeliveryNoteCustomer from './DeliveryNoteCustomer';
@@ -26,15 +26,15 @@ import moment from 'moment';
 const DeliveryNoteDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const fetchRef = useRef(false);
   const { state } = useLocation();
   const { id } = useParams();
   const viewOnly = state?.isView;
-  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { deliveryNoteStatus, singleSOForDelivery, deliveryNoteServices } = useSelector(
     (state) => state.DeliveryNoteSlice
   );
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
-  const logedInBUObj = userData?.default_login_business_unit_id;
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       business_unit_id: '',
@@ -49,11 +49,6 @@ const DeliveryNoteDetails = () => {
       patient_IqamaID: '',
       staff_id: '',
       comment: '',
-      cost_center_id: '',
-      receipt_amount: 0,
-      payment_mode_id: '',
-      advance_amount: 0,
-      payment_transaction_id: '',
     },
   });
 
@@ -149,6 +144,8 @@ const DeliveryNoteDetails = () => {
   };
 
   useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
     if (state?.soID) {
       handleSOApi(state?.soID);
     } else if (id) {
@@ -163,7 +160,7 @@ const DeliveryNoteDetails = () => {
       var taxAmt = (itemTax / 100) * parseFloat(i?.price);
       var grandAmt = parseFloat(i?.quantity) * parseFloat(i?.price) + taxAmt;
       var servicePkgObj = {
-        id: i?.order_item_id,
+        id: i?.id,
         quantity: i?.quantity,
         amount: grandAmt,
       };
@@ -227,7 +224,7 @@ const DeliveryNoteDetails = () => {
             } else {
               dispatch(handleDeliveryNoteStatus(true));
             }
-            navigate('/billings/0');
+            navigate('/billings/1');
             // handleDraftSingleApi(data?.data?.id);
             // navigate(`/update-delivery-note/${data?.data?.id}`);
           }
@@ -250,7 +247,7 @@ const DeliveryNoteDetails = () => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12}>
-          <DeliveryNoteAssignedItemTable tableData={deliveryNoteServices} viewOnly={viewOnly} setValue={setValue} />
+          <DeliveryNoteAssignedItemTable tableData={deliveryNoteServices} viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12} md={6} lg={8}></Grid>
         <Grid item xs={12} md={6} lg={4}>

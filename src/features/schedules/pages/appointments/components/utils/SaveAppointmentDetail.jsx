@@ -554,7 +554,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   };
 
   const handleBulkSToSend = () => {
-    var billingObj = null;
+    var bArr = [];
     selectedBulkServices?.map((item) => {
       var rs =
         item?.section === 'Service Order' || item?.section === 'Service Order Item'
@@ -562,13 +562,13 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           : item?.section === 'Invoice' || item?.section === 'Branch Invioce Item'
           ? 'Branch Invioce Item'
           : '';
-      billingObj = {
+      bArr.push({
         reference_id: item?.reference_id,
         reference_section: rs,
         quantity: item?.quantity,
-      };
+      });
     });
-    return selectedBulkServices?.length > 0 ? billingObj : null;
+    return selectedBulkServices?.length > 0 ? bArr : null;
   };
 
   const handleAppointment = () => {

@@ -1,7 +1,7 @@
 import { Box } from '@mui/material';
 import React from 'react';
-import { getFixedAmount } from 'src/constants/helper';
 import { calcWrapper } from 'src/features/billing/create-invoice/cash-create/CreateCashInvoice';
+import { fNumber } from 'src/utils/formatNumber';
 
 const InvSalesRptTableFooter = ({ calcInfo }) => {
   const cashCalcInfo = calcInfo?.cash_calculation_Info;
@@ -21,23 +21,23 @@ const InvSalesRptTableFooter = ({ calcInfo }) => {
         </Box> */}
         <Box className="calclbl">
           <Box>Gross Amount Total</Box>
-          <Box className="calcvalue">{getFixedAmount(invoiceCalcInfo?.grossTotal) || 0}</Box>
+          <Box className="calcvalue">{fNumber(invoiceCalcInfo?.grossTotal) || 0}</Box>
         </Box>
         <Box className="calclbl">
           <Box>Discount Amount Total</Box>
-          <Box className="calcvalue">{getFixedAmount(invoiceCalcInfo?.discountAmountTotal) || 0}</Box>
+          <Box className="calcvalue">{fNumber(invoiceCalcInfo?.discountAmountTotal) || 0}</Box>
         </Box>
         <Box className="calclbl">
           <Box>Vat Amount Total</Box>
-          <Box className="calcvalue">{getFixedAmount(invoiceCalcInfo?.vatTotal) || 0}</Box>
+          <Box className="calcvalue">{fNumber(invoiceCalcInfo?.vatTotal) || 0}</Box>
         </Box>
         <Box className="calclbl">
           <Box>Vat Exemption Total</Box>
-          <Box className="calcvalue">{getFixedAmount(totalVatExmpt) || 0}</Box>
+          <Box className="calcvalue">{fNumber(totalVatExmpt) || 0}</Box>
         </Box>
         <Box className="calclbl">
           <Box>Net Amount Total</Box>
-          <Box className="calcvalue">{getFixedAmount(totalNetAmount) || 0}</Box>
+          <Box className="calcvalue">{fNumber(totalNetAmount) || 0}</Box>
         </Box>
       </Box>
     </>

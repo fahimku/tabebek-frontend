@@ -29,7 +29,7 @@ const DraftDeleteReasonModal = ({ billType, serviceid }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/1');
+          navigate('/billings/2');
           setValue('delete_reason', { title: '' });
           setValue('delete_comments', '');
           setShow(false);

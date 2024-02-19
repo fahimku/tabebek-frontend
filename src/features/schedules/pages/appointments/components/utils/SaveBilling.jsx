@@ -134,7 +134,7 @@ const SaveBilling = () => {
             <MuiSubmitBtn
               text="Add Item"
               variant="contained"
-              disabled={selectedBulkServices?.length > 0}
+              // disabled={selectedBulkServices?.length > 0}
               type="button"
               width="7rem"
               height="2.3rem"

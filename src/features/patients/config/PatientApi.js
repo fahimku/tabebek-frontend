@@ -3,7 +3,8 @@ import apiInstance from '../../../config/AxiosInstance';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 export const GetPatients = createAsyncThunk('patient/GetPatients', async (body) => {
-  let result = await apiInstance.post(`get-patient`, body)
+  let result = await apiInstance
+    .post(`get-patient`, body)
     .then(function (response) {
       return response;
     })
@@ -311,3 +312,28 @@ export const PatientVerifyOtpBalanceTransfer = createAsyncThunk(
     return result;
   }
 );
+
+export const GetPatientSettings = createAsyncThunk('patient/GetPatientSettings', async (id) => {
+  let result = await AsyncInstance.get(`patient-setting/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdatePatientSettings = createAsyncThunk('patient/UpdatePatientSettings', async (body) => {
+  let result = await apiInstance
+    .post(`update-patient-setting/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
