@@ -236,6 +236,7 @@ const BodyChart = ({ open, setOpen }) => {
             <ImageBx link={'full Body Right Lateral'} imgName={'full-body-right-lateral.png'} />
             <ImageBx link={'Left Foot'} imgName={'left-foot.png'} />
             <ImageBx link={'Right Foot'} imgName={'right-foot.png'} />
+            <ImageBx link={'Full Body All'} imgName={'full-body.jpeg'} />
             {/* <Box
               cursor={'pointer'}
               width={280}
