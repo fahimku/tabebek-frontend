@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { Grid, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
+import { Grid, MenuItem, TableCell, TableRow, Typography, Button, IconButton } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -15,12 +15,23 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
 import MuiIcon from '../../../../components/ui/MuiIcon';
 import MuiModal from '../../../../components/ui/MuiModal';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from '../../../../services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
 import { ChangeCustomerStatus, DeleteCustomer, GetCustomers } from './config/CustomerApi';
 import { ExportFile } from '../../../../services/shared/SharedApi';
 import DropDown from '../../../../components/ui/DropDown';
 import ImportModal from '../../../../components/ui/ImportModal';
 import PermissionsGate from '../../../../routes/permissions/PermissionsGate';
+import AddIcon from '@mui/icons-material/Add';
+import { Box } from '@mui/system';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import DataTable from 'react-data-table-component';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import TableAction from './components/TableAction';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const CustomersMain = () => {
   const dispatch = useDispatch();
@@ -31,6 +42,7 @@ const CustomersMain = () => {
   const { customers } = roleHasPermissionList;
   // console.log(customersList);
 
+  const [open, setOpen] = useState(false);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(false);
@@ -39,17 +51,9 @@ const CustomersMain = () => {
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
-
-  const serviceTitles = [
-    t('name'),
-    t('organization_name'),
-    t('customer_code'),
-    t('email'),
-    t('performa balance'),
-    t('invoice balance'),
-    t('status'),
-    t('action'),
-  ];
+  const [isShowFilter, setIsShowFilter] = useState(true);
+  const [loading, setLoading] = useState(true);
+  const [omittedColumns, setOmittedColumns] = useState([]);
 
   const body = {
     start_point: page1,
@@ -57,15 +61,25 @@ const CustomersMain = () => {
     search: '',
   };
 
+  const fetchList = () => {
+    dispatch(GetCustomers(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setLoading(false);
+        }
+      });
+  };
+
   useEffect(() => {
-    dispatch(GetCustomers(body));
-    // dispatch(handleServiceClone(null));
+    setLoading(true);
+    fetchList();
   }, [page1, rowsPerPage1]);
 
   useEffect(() => {
     if (isConfirm) {
       dispatch(DeleteCustomer(actionId)).then(() => {
-        dispatch(GetCustomers(body));
+        fetchList();
         setIsConfirm(false);
         setOpenDelete(false);
       });
@@ -74,13 +88,78 @@ const CustomersMain = () => {
 
   const handleFilter = (data) => {
     body.search = data.search || '';
-    dispatch(GetCustomers(body));
+    fetchList();
   };
 
-  const handleCustomerStatus = (statusId) => {
-    dispatch(ChangeCustomerStatus(statusId)).then(() => {
-      dispatch(GetCustomers(body));
-    });
+  const tableColums = [
+    {
+      name: 'Name',
+      sortable: false,
+      selector: (row) => row?.organization_name || '-',
+    },
+    {
+      name: 'Customer Code',
+      sortable: false,
+      selector: (row) => row?.customer_code || '-',
+    },
+    {
+      name: 'Email',
+      sortable: false,
+      selector: (row) => row?.primary_email_id || '-',
+    },
+    {
+      name: 'Performa Balance',
+      sortable: false,
+      selector: (row) => row?.balance || '-',
+    },
+    {
+      name: 'Invoice Balance',
+      sortable: false,
+      selector: (row) => row?.code || '-',
+    },
+    {
+      name: 'status',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+    },
+
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      cell: (row, index) => <TableAction fetchList={fetchList} index={index} selectedItem={row} />,
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    setRowsPerPage1(newPerPage);
+    fetchList();
+  }, []);
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
   };
 
   return (
@@ -88,7 +167,17 @@ const CustomersMain = () => {
       <TitleWrapper>
         <HeadTitle>{t('customers')}</HeadTitle>
         <Wrapper>
-          {customers?.add && <MuiSubmitBtn text={t('new_customer')} onClick={() => navigate('/customers/create')} />}
+          {customers?.add && (
+            <Button
+              sx={{ textTransform: 'capitalize' }}
+              variant="outlined"
+              size="small"
+              startIcon={<AddIcon />}
+              onClick={() => navigate('/customers/create')}
+            >
+              {t('Add')}
+            </Button>
+          )}
           <MuiIcon statusImage={<MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />} />
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
@@ -96,97 +185,84 @@ const CustomersMain = () => {
           </DropDown>
         </Wrapper>
       </TitleWrapper>
+
       <PermissionsGate access={customers?.view}>
-        <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-          <Grid item xs={6} md={3}>
-            <MuiTextField
-              name="search"
-              label={t('search')}
-              placeholder="Code/Name/Org. Name/Email.."
-              required={false}
-              control={control}
-              rules={{
-                required: false,
+        <Box sx={boxWrapper}>
+          <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
+            <IconButton
+              sx={{
+                backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
               }}
-            />
-          </Grid>
-          <Grid item xs={2}>
-            <MuiSubmitBtn text={t('filter')} />
-          </Grid>
-        </Grid>
-        {customersList?.total_rows !== 0 ? (
-          <>
-            <MuiTable headlist={serviceTitles}>
-              {customersList?.data?.map((item) => (
-                <TableRow key={item?.id}>
-                  <TableCell
-                    sx={{
-                      ':hover': {
-                        color: (t) => t.palette.primary.main,
-                        cursor: 'pointer',
-                      },
-                    }}
-                    onClick={() => navigate(`/customers/update/${item?.main_id}`)}
-                  >
-                    {item?.name}
-                  </TableCell>
-                  <TableCell>{item?.organization_name}</TableCell>
-                  <TableCell>{item?.customer_code}</TableCell>
-                  <TableCell>{item?.primary_email_id}</TableCell>
-                  <TableCell>{item?.balance}</TableCell>
-                  <TableCell>{item?.overdue}</TableCell>
-                  <TableCell
-                    sx={{
-                      color: (t) => (item?.status === 'Active' ? t.palette.success.light : t.palette.error.main),
-                    }}
-                  >
-                    {item?.status}
-                  </TableCell>
-                  <TableCell align="center">
-                    {customers?.edit && (
-                      <MuiIcon
-                        statusImage={<BorderColorIcon onClick={() => navigate(`/customers/update/${item?.main_id}`)} />}
-                      />
-                    )}
-                    {customers?.delete && (
-                      <MuiIcon
-                        statusImage={
-                          <DeleteIcon
-                            onClick={() => {
-                              setActionId(item?.id);
-                              setOpenDelete(true);
-                            }}
-                          />
-                        }
-                      />
-                    )}
-                    {customers?.view && (
-                      <MuiIcon
-                        statusImage={<VisibilityIcon onClick={() => navigate(`/customers/view/${item?.id}`)} />}
-                      />
-                    )}
-                    <MuiIcon statusImage={<PowerSettingsNewIcon onClick={() => handleCustomerStatus(item?.id)} />} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </MuiTable>
-            <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-              label={t('services_per_page')}
-              count={customersList?.total_rows}
-            />
-          </>
-        ) : (
-          <NoData value={t('active_services')} />
-        )}
+              onClick={() => setIsShowFilter((o) => !o)}
+            >
+              <FilterAltIcon />
+            </IconButton>
+            <IconButton
+              onClick={() => {
+                setValue('search', '');
+              }}
+            >
+              <FilterAltOffIcon />
+            </IconButton>
+          </Box>
+          {isShowFilter && (
+            <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
+              <Grid item xs={6}>
+                <MuiTextField
+                  name="search"
+                  label={t('search')}
+                  placeholder="Code/Name/Org. Name/Email.."
+                  required={false}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={2}>
+                <MuiSubmitBtn text={t('filter')} />
+              </Grid>
+            </Grid>
+          )}
+
+          <DataTable
+            // title={' '}
+            columns={visibleColumns}
+            data={customersList?.data}
+            pagination
+            paginationServer
+            paginationTotalRows={customersList?.total_rows}
+            paginationComponent={CustomTablePagination}
+            progressPending={loading}
+            progressComponent={<LinearIndeterminate />}
+            onChangeRowsPerPage={handlePerRowsChange}
+            onChangePage={handlePageChange}
+            direction="auto"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+          />
+        </Box>
       </PermissionsGate>
+
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
       <ImportModal open={show1} close={() => setShow1(false)} name="customers" type="customer" />
+
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['Name']}
+        handleCheckboxChange={handleCheckboxChange}
+      />
     </>
   );
 };

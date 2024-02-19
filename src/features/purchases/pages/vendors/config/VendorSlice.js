@@ -16,7 +16,7 @@ const VendorSlice = createSlice({
   extraReducers: {
     ['vendors/GetVendors/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.vendorsList = data?.data;
+        state.vendorsList = data;
       }
     },
     ['vendors/AddVendors/fulfilled']: (state, { payload: { data, status } }) => {

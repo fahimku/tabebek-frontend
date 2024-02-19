@@ -149,14 +149,6 @@ const UserDetails = () => {
           >
             <Grid item xs={12} lg={6}>
               <Grid container spacing={2}>
-                <Grid item xs={12}>
-                  <TitleWrapper>
-                    <HeadTitle>
-                      <GoBack to="/customers" />
-                      {t('profile')}
-                    </HeadTitle>
-                  </TitleWrapper>
-                </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="customer_code"
