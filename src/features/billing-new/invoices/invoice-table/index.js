@@ -1,17 +1,18 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { getDateFormate, getFixedAmount } from 'src/constants/helper';
+import { getDateFormate } from 'src/constants/helper';
 import StatusChip from './StatusChip';
 import CustomTablePagination from './CustomTablePagination';
 import { Box, IconButton, LinearProgress, Tooltip } from '@mui/material';
 import InvoiceDetailView from 'src/features/billing/blocks/invoice-blocks/InvoiceDetailView';
-import InvoiceTableAction from './InvoiceTableAction';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../cash-invoice/config/CashInvoiceSlice';
 import { useDispatch } from 'react-redux';
 import { fNumber } from 'src/utils/formatNumber';
 import PaymentsIcon from '@mui/icons-material/Payments';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -114,6 +115,9 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { invoices_section } = roleHasPermissionList;
 
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
+
   const handleNavigate = (row) => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
@@ -172,7 +176,7 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
 
   const tableColums = [
     {
-      name: 'Invoice',
+      name: 'No.',
       sortable: false,
       omit: false,
       width: '7%',
@@ -193,6 +197,7 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       name: 'Patient',
       sortable: false,
       omit: false,
+      grow: 3,
       selector: (row) => (
         <Tooltip
           placement="left"
@@ -267,33 +272,56 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       omit: false,
       cell: (row) => (
         <Box display="flex">
-          <StatusChip row={row} />
-          {row?.credit_note_information?.length > 0 && (
-            <Tooltip placement="left" title="Credit note issued">
-              <IconButton>
-                <PaymentsIcon />
-              </IconButton>
-            </Tooltip>
-          )}
+          <Box sx={{ width: '6rem' }}>
+            <StatusChip row={row} />
+          </Box>
+          <Box>
+            {row?.credit_note_information?.length > 0 && (
+              <Tooltip placement="left" title="Credit note issued">
+                <IconButton>
+                  <PaymentsIcon />
+                </IconButton>
+              </Tooltip>
+            )}
+          </Box>
         </Box>
       ),
       selector: (row) => row?.invoice_status,
     },
-    // {
-    //   name: 'Action',
-    //   cell: (row) => <InvoiceTableAction size="small" row={row} fetchList={fetchList} />,
-    //   allowOverflow: true,
-    //   button: true,
-    // },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      //   cell: (row) => <InvoiceTableAction size="small" row={row} fetchList={fetchList} />,
+      allowOverflow: true,
+      button: true,
+    },
   ];
 
   const ExpandedComponent = ({ data }) => <InvoiceDetailView selectedItem={data} isStatus={false} />;
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationServer
@@ -315,6 +343,14 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
         expandableRowsComponent={ExpandedComponent}
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['No.', 'Date', 'Patient', 'Bill Type', 'Due Amount']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

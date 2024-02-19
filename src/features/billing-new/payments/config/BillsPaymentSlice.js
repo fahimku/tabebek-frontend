@@ -31,10 +31,14 @@ const BillsPaymentSlice = createSlice({
     draftRefundSinglePayment: null,
     InvPaymentObj: null,
     patientAdvncPaymentList: [],
+    checkedIdsArr: [],
   },
   reducers: {
     handleSOPaymentStatus: (state, { payload }) => {
       state.soPaymentStatus = payload;
+    },
+    handleCheckedIdsArr: (state, { payload }) => {
+      state.checkedIdsArr = payload;
     },
     handleSplitPaymentMode: (state, { payload }) => {
       const arr = [...state.splitPaymentJson];
@@ -168,17 +172,22 @@ const BillsPaymentSlice = createSlice({
         var allowAmt = 0;
         var unallowAmt = 0;
         arr?.map((item) => {
-          var y = parseFloat(item?.unallocated_amount);
-          if (rAmt >= y) {
-            item.allocated_amount = y;
-            allowAmt += y;
-            unallowAmt = rAmt - y;
-            rAmt = rAmt - y;
+          var findId = state.checkedIdsArr?.find((i) => i === item?.id);
+          if (findId) {
+            var y = parseFloat(item?.unallocated_amount);
+            if (rAmt >= y) {
+              item.allocated_amount = y;
+              allowAmt += y;
+              unallowAmt = rAmt - y;
+              rAmt = rAmt - y;
+            } else {
+              item.allocated_amount = rAmt;
+              allowAmt += rAmt;
+              unallowAmt = 0;
+              rAmt = 0;
+            }
           } else {
-            item.allocated_amount = rAmt;
-            allowAmt += rAmt;
-            unallowAmt = 0;
-            rAmt = 0;
+            item.allocated_amount = 0;
           }
         });
         state.paymentFooterCalc = {
@@ -426,6 +435,7 @@ const BillsPaymentSlice = createSlice({
 
 export const {
   handleSOPaymentStatus,
+  handleCheckedIdsArr,
   handleSplitPaymentMode,
   handleAdvancePayment,
   handlePaymentInv,

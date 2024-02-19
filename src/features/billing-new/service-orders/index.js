@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, Grid, IconButton, MenuItem, ToggleButton } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -22,6 +22,7 @@ import {
   handleAppointmentData,
   handleBillPackageService,
 } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 
 const ServiceOrders = () => {
   const dispatch = useDispatch();
@@ -45,6 +46,9 @@ const ServiceOrders = () => {
     },
   });
   const { serviceOrderList } = useSelector((state) => state.ServiceOrderSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { billing_service_orders } = roleHasPermissionList;
+  console.log(roleHasPermissionList);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -301,20 +305,20 @@ const ServiceOrders = () => {
         <TitleWrapper>
           <HeadTitle>
             {t('Service Orders')}
-            {/* <PermissionsGate access={billing_performa_invoice?.add}> */}
-            <IconButton
-              sx={{
-                marginLeft: '5px',
-                ':hover': {
-                  backgroundColor: (t) => t.palette.primary.main,
-                  color: (t) => t.palette.common.white,
-                },
-              }}
-              onClick={() => handleCreateOrder()}
-            >
-              <AddIcon />
-            </IconButton>
-            {/* </PermissionsGate> */}
+            <PermissionsGate access={billing_service_orders?.add}>
+              <IconButton
+                sx={{
+                  marginLeft: '5px',
+                  ':hover': {
+                    backgroundColor: (t) => t.palette.primary.main,
+                    color: (t) => t.palette.common.white,
+                  },
+                }}
+                onClick={() => handleCreateOrder()}
+              >
+                <AddIcon />
+              </IconButton>
+            </PermissionsGate>
           </HeadTitle>
           <Wrapper>
             <IconButton

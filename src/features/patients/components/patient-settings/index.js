@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { t } from 'i18next';
 import { Grid } from '@mui/material';
@@ -6,30 +6,62 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { toast } from 'react-toastify';
+import { GetPatientSettings, UpdatePatientSettings } from '../../config/PatientApi';
+import { useParams } from 'react-router-dom';
 
 const PatientSettings = () => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const fetchRef = useRef(false);
   const { control, handleSubmit, setValue, watch } = useForm({
     defaultValues: {
       credit_limit: '',
       block_on_this_limit: false,
       allow_sms: false,
       allow_email: false,
-      allow_reminders: false,
-      web_application_appts: false,
-      mobile_application_appts: false,
+      allow_remainders: false,
+      allow_webapp_appt: false,
+      allow_mobapp_appt: false,
       black_list: false,
     },
   });
-  const dispatch = useDispatch();
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    dispatch(GetPatientSettings(id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.dat;
+          setValue('credit_limit', newObj?.credit_limit);
+          setValue('block_on_this_limit', newObj?.block_on_this_limit);
+          setValue('allow_sms', newObj?.allow_sms);
+          setValue('allow_email', newObj?.allow_email);
+          setValue('allow_remainders', newObj?.allow_remainders);
+          setValue('allow_webapp_appt', newObj?.allow_webapp_appt);
+          setValue('allow_mobapp_appt', newObj?.allow_mobapp_appt);
+          setValue('black_list', newObj?.black_list);
+        }
+      });
+  }, []);
 
   const handlePatientSettings = (data) => {
     console.log(data);
-    toast.warn('working on this section.');
-    // const body = {
-    //   allow_bulk: watch('allow_bulk') || false,
-    // };
-    // dispatch(updateServiceSetting({ id, ...body }));
+    const body = {
+      id,
+      obj: {
+        credit_limit: data?.credit_limit || '',
+        block_on_this_limit: data?.block_on_this_limit || false,
+        allow_sms: data?.allow_sms || false,
+        allow_email: data?.allow_email || false,
+        allow_remainders: data?.allow_remainders || false,
+        allow_webapp_appt: data?.allow_webapp_appt || false,
+        allow_mobapp_appt: data?.allow_mobapp_appt || false,
+        black_list: data?.black_list || false,
+      },
+    };
+    dispatch(UpdatePatientSettings(body));
   };
 
   return (
@@ -85,7 +117,7 @@ const PatientSettings = () => {
         </Grid>
         <Grid item xs={12}>
           <MuiCheckBox
-            name="allow_reminders"
+            name="allow_remainders"
             label={t('Allow Reminders')}
             control={control}
             rules={{
@@ -95,7 +127,7 @@ const PatientSettings = () => {
         </Grid>
         <Grid item xs={12}>
           <MuiCheckBox
-            name="web_application_appts"
+            name="allow_webapp_appt"
             label={t('Allow Web application appointments')}
             control={control}
             rules={{
@@ -105,7 +137,7 @@ const PatientSettings = () => {
         </Grid>
         <Grid item xs={12}>
           <MuiCheckBox
-            name="mobile_application_appts"
+            name="allow_mobapp_appt"
             label={t('Allow Mobile application appointments')}
             control={control}
             rules={{

@@ -1,4 +1,4 @@
-import { Box, Grid, MenuItem } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
@@ -22,6 +22,7 @@ import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/inv
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
 import InvSalesRptTableFooter from './InvSalesRptTableFooter';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const InvSalesReport = () => {
   const dispatch = useDispatch();
@@ -165,7 +166,7 @@ const InvSalesReport = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={4} lg={2}>
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
@@ -185,10 +186,10 @@ const InvSalesReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={3}>
+      <Grid item xs={12} sm={6} md={4} lg={2}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Grid item xs={12} sm={6} md={4} lg={2}>
         <MuiSelect
           name="bill_type"
           label="Bill Type"
@@ -207,7 +208,7 @@ const InvSalesReport = () => {
         </MuiSelect>
       </Grid>
       {(watch('bill_type') === 'Insurance' || watch('bill_type') === '') && (
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} sm={6} md={4} lg={2}>
           <MuiAutoComplete
             name="insurnaceIds"
             label={t('Insurance Company')}
@@ -224,7 +225,7 @@ const InvSalesReport = () => {
         </Grid>
       )}
       {(watch('bill_type') === 'Credit' || watch('bill_type') === '') && (
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} sm={6} md={4} lg={2}>
           <MuiAutoComplete
             name="creditorIds"
             label={t('Credit Company')}
@@ -240,7 +241,7 @@ const InvSalesReport = () => {
           />
         </Grid>
       )}
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={4} lg={2}>
         <MuiDatePicker
           name="start_date"
           label={t('Start date')}
@@ -252,7 +253,7 @@ const InvSalesReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={4} lg={2}>
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
@@ -265,7 +266,7 @@ const InvSalesReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={2}>
-        <MuiSubmitBtn text={t('filter')} />
+        <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>
     </Grid>
   );
@@ -279,11 +280,13 @@ const InvSalesReport = () => {
             Invoice Sale Summary
           </HeadTitle>
           <Wrapper>
-            <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

@@ -659,7 +659,7 @@ const CashInvoiceDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 handleReset();
-                navigate('/billings/1');
+                navigate('/billings/2');
               }
             });
         }

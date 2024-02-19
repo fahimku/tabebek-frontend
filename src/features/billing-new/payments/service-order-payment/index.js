@@ -431,7 +431,7 @@ const AddUpdateServiceOrderPayment = () => {
               if (data?.success) {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
-                navigate('/billings/2');
+                navigate('/billings/3');
               }
             });
         }
@@ -470,7 +470,7 @@ const AddUpdateServiceOrderPayment = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/billings/2" />
+          <GoBack to="/billings/3" />
           {id ? t('Update Payment') : t('New Payment')}
         </HeadTitle>
       </TitleWrapper>

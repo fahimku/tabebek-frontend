@@ -1,5 +1,5 @@
-import { Tooltip } from '@mui/material';
-import React, { useCallback } from 'react';
+import { IconButton, Tooltip } from '@mui/material';
+import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -8,11 +8,16 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
   const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
   const creditInfo = (row) => JSON.parse(row?.invoice_information?.credit_info);
+
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
 
   const companyName = (row) => {
     var isCompany =
@@ -147,13 +152,38 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       omit: false,
       selector: (row) => row?.invoice_information?.created_by || '-',
     },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+      allowOverflow: true,
+      button: true,
+    },
   ];
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationComponent={CustomTablePagination}
@@ -172,6 +202,14 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
         highlightOnHover
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['Branch', 'Practitioner', 'Patient ID', 'Patient Name', 'Bill Type']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

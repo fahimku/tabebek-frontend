@@ -31,7 +31,7 @@ const AddReceipt = () => {
       <Box marginBottom={4}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/billings/2" />
+            <GoBack to="/billings/3" />
             {id ? t('Update Payment') : t('New Payment')}
           </HeadTitle>
         </TitleWrapper>

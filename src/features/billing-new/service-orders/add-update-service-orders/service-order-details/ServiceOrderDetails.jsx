@@ -84,35 +84,33 @@ const ServiceOrderDetails = () => {
   const [servicePkgMainArr, setServicePkgMainArr] = useState([]);
   const [show, setShow] = useState(false);
 
-  const calcFunc = useCallback(
-    (arr) => {
-      var c_id = singleObjData?.patient_information?.country_id || watch('patient_id')?.country_id;
-      if (c_id) {
-        if (!viewOnly) {
-          const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
-          setServicePkgMainArr(newArr);
-          setTotalObj(footerObj);
-          dispatch(
-            handleServiceOrderCalcArr({
-              fObj: footerObj,
-              sArr: newArr,
-            })
-          );
-        } else {
-          const { newArr, footerObj } = cashApproveItemsCalc(arr, c_id);
-          dispatch(
-            handleServiceOrderCalcArr({
-              fObj: footerObj,
-              sArr: newArr,
-            })
-          );
-          setServicePkgMainArr(newArr);
-          setTotalObj(footerObj);
-        }
+  const calcFunc = (arr) => {
+    var c_id = singleObjData?.patient_information?.country_id || watch('patient_id')?.country_id;
+    if (c_id) {
+      if (!viewOnly) {
+        const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
+        setServicePkgMainArr(newArr);
+        setTotalObj(footerObj);
+        dispatch(
+          handleServiceOrderCalcArr({
+            fObj: footerObj,
+            sArr: newArr,
+          })
+        );
+      } else {
+        const { newArr, footerObj } = cashApproveItemsCalc(arr, c_id);
+        dispatch(
+          handleServiceOrderCalcArr({
+            fObj: footerObj,
+            sArr: newArr,
+          })
+        );
+        setServicePkgMainArr(newArr);
+        setTotalObj(footerObj);
       }
-    },
-    [singlePackageServicesList, singleObjData]
-  );
+    }
+  };
+  // [singlePackageServicesList, singleObjData]
 
   useEffect(() => {
     calcFunc(singlePackageServicesList);
@@ -570,8 +568,12 @@ const ServiceOrderDetails = () => {
   return (
     <>
       <Grid container marginTop spacing={2}>
-        <CustomerDetails control={control} viewOnly={viewOnly} />
-        <PatientDetails control={control} setValue={setValue} watch={watch} viewOnly={viewOnly} />
+        <Grid item xs={12} lg={6}>
+          <PatientDetails control={control} setValue={setValue} watch={watch} viewOnly={viewOnly} />
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <CustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
+        </Grid>
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>

@@ -291,14 +291,14 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
               </Text>
               <Text style={styles.titleArabic1}>{`${printObj?.staff_information?.name || '-'}`}</Text>
             </View>
-            <View style={styles.mtb3}>
+            {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Customer Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Customer Name / <Text style={styles.titleArabic1}>اسم العميل</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${
                 printObj?.cusotmers?.cash_customer_information?.name || '-'
               }`}</Text>
-            </View>
+            </View> */}
           </View>
           <View style={[{ marginTop: 20 }]}>
             <Text style={styles.titleEng}>{printObj?.business_unit_information?.name}</Text>
@@ -376,15 +376,15 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
                 </View>
                 <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.subtitle2}>Date</Text>
-                  <Text style={styles.titleArabic1}> العدد</Text>
+                  <Text style={styles.titleArabic1}> التاريخ</Text>
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.subtitle2}>Time</Text>
-                  <Text style={styles.titleArabic1}> السعر الواحده</Text>
+                  <Text style={styles.titleArabic1}> الوقت</Text>
                 </View>
                 <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
                   <Text style={styles.subtitle2}>Status</Text>
-                  <Text style={styles.titleArabic1}> الإجمالي القيمة</Text>
+                  <Text style={styles.titleArabic1}>الحالة</Text>
                 </View>
               </View>
             </View>
@@ -421,7 +421,7 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
           <View style={styles.tableCell_4}>
             {/* <Image source={invoice?.cash_barcode} style={{ marginBottom: 10 }} /> */}
             <View style={[styles.mtb3, { marginLeft: 9 }]}>
-              <Text style={styles.titleEng1}>Order Created by:</Text>
+              <Text style={styles.titleEng1}>Created by:</Text>
               <Text style={styles.titleArabic1}>{`${printObj?.created_by_information?.name || '-'}`}</Text>
             </View>
           </View>
@@ -430,7 +430,7 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
-                  Paid Amount / <Text style={styles.titleArabic1}>المبلغ الإجمالي</Text>
+                  Paid Amount / <Text style={styles.titleArabic1}>المبلغ المدفوع</Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
@@ -440,9 +440,8 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
             <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  Outstanding Amount / <Text style={styles.titleArabic1}>الخصم</Text>
-                </Text>
+                <Text style={[styles.lowerTitle]}>Outstanding Amount /</Text>
+                <Text style={styles.titleArabic1}>المبلغ المتبقي</Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
                 <Text style={styles.titleArabic1}>{currencyFormate(printObj?.pending_total || 0)}</Text>
@@ -452,9 +451,8 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
             <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  Total Consumed / <Text style={styles.titleArabic1}>صافي المبلغ </Text>
-                </Text>
+                <Text style={[styles.lowerTitle]}>Total Consumed /</Text>
+                <Text style={styles.titleArabic1}>المبلغ المستفاد من الباقة</Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
                 <Text style={styles.titleArabic1}>{currencyFormate(totalConsumed || 0)}</Text>
@@ -464,9 +462,8 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
             <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
-                <Text style={[styles.lowerTitle]}>
-                  Total Outstanding / <Text style={styles.titleArabic1}>صافي المبلغ </Text>
-                </Text>
+                <Text style={[styles.lowerTitle]}>Total Outstanding /</Text>
+                <Text style={styles.titleArabic1}>المبلغ المتبقي من الباقة</Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
                 <Text style={styles.titleArabic1}>{currencyFormate(totalOutStanding || 0)}</Text>

@@ -237,12 +237,12 @@ export default function MiniDrawer() {
     //   icon: policyOutline,
     //   role: insurance?.view,
     // },
-    // {
-    //   name: t('Gen. Settings'),
-    //   to: '/tabebek-settings',
-    //   icon: icon('ic_setting'),
-    //   role: insurance?.view,
-    // },
+    {
+      name: t('Gen. Settings'),
+      to: '/tabebek-settings',
+      icon: icon('ic_setting'),
+      role: insurance?.view,
+    },
     {
       name: t('Accounts'),
       to: '/accounts',

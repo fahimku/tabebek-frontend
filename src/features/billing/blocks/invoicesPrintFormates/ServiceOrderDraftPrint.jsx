@@ -264,14 +264,14 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, servi
               </Text>
               <Text style={styles.titleArabic1}>{`${printObj?.staff_information?.name || '-'}`}</Text>
             </View>
-            <View style={styles.mtb3}>
+            {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Customer Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Customer Name / <Text style={styles.titleArabic1}>اسم العميل</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${
                 printObj?.cusotmers?.cash_customer_information?.name || '-'
               }`}</Text>
-            </View>
+            </View> */}
           </View>
           <View style={[{ marginTop: 20 }]}>
             <Text style={styles.titleEng}>{printObj?.business_unit_information?.name}</Text>
@@ -331,7 +331,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, servi
           <View style={styles.tableCell_4}>
             {/* <Image source={invoice?.cash_barcode} style={{ marginBottom: 10 }} /> */}
             <View style={[styles.mtb3, { marginLeft: 9 }]}>
-              <Text style={styles.titleEng1}>Order Created by:</Text>
+              <Text style={styles.titleEng1}>Created by:</Text>
               <Text style={styles.titleArabic1}>{`${printObj?.created_by_information?.name || '-'}`}</Text>
             </View>
           </View>

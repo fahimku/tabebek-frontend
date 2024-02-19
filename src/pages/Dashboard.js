@@ -1,5 +1,5 @@
-import React from "react";
-import DashboardMain from "../features/dashboard/DashboardMain";
+import React from 'react';
+import DashboardMain from '../features/dashboard/DashboardMain';
 
 const Dashboard = () => {
   return (

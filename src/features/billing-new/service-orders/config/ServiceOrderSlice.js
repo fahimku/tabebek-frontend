@@ -9,6 +9,7 @@ const ServiceOrderSlice = createSlice({
     serviceOrderStatus: false,
     footerTotalObj: null,
     servicePkgList: [],
+    selectedItemsList: [],
     serviceOrderCustomerList: [],
     serviceOrderPatientList: [],
     singleServiceOrderObj: null,
@@ -31,6 +32,21 @@ const ServiceOrderSlice = createSlice({
     },
     handleSODocList: (state, { payload }) => {
       state.serviceOrderDoctorList = payload;
+    },
+    handleSOSelectedItems: (state, { payload }) => {
+      const arrCopy = [...state.selectedItemsList];
+      if (payload.check === 'qty') {
+        arrCopy[payload.index].quantity = payload.newValue;
+      } else if (payload.check === 'disc') {
+        arrCopy[payload.index].discount = payload.newValue;
+      } else if (payload.check === 'discAmt') {
+        arrCopy[payload.index].discount_amount = payload.newValue;
+      } else if (payload.check === 'calc') {
+        state.selectedItemsList = payload?.newArr;
+        state.footerTotalObj = payload?.footerObj;
+      } else if (payload.check === 'list') {
+        state.selectedItemsList = payload?.newArr;
+      }
     },
   },
   extraReducers: {
@@ -57,11 +73,13 @@ const ServiceOrderSlice = createSlice({
     ['serviceorder/GetSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
+        state.servicePkgList = data?.data?.bill_services;
       }
     },
     ['serviceorder/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
+        state.servicePkgList = data?.data?.bill_services;
       }
     },
     ['serviceorder/UpdateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
@@ -117,7 +135,12 @@ const ServiceOrderSlice = createSlice({
   },
 });
 
-export const { handleServiceOrderStatus, handleServiceOrderCalcArr, handleSOSubSpList, handleSODocList } =
-  ServiceOrderSlice.actions;
+export const {
+  handleServiceOrderStatus,
+  handleServiceOrderCalcArr,
+  handleSOSubSpList,
+  handleSODocList,
+  handleSOSelectedItems,
+} = ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;

@@ -1,13 +1,15 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate, getFixedAmount } from 'src/constants/helper';
-import { Box, Chip, Stack, Tooltip } from '@mui/material';
+import { Box, Chip, IconButton, Stack, Tooltip } from '@mui/material';
 import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from '../invoice-blocks/invoice-table/CustomTablePagination';
 import CreditNoteTableAction from './CreditNoteTableAction';
 import CreditNoteTableAccordion from './CreditNoteTableAccordion';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import SettingsIcon from '@mui/icons-material/Settings';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const companyType = (row) => {
   var newValue = '';
@@ -89,6 +91,9 @@ const CreditNoteListTable = ({
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_credit_note_draft } = roleHasPermissionList;
 
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
+
   const handleEdit = (row) => {
     if (row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.edit) {
       navigate(`/credit-note/update-credit-note/${row?.id}`);
@@ -97,7 +102,7 @@ const CreditNoteListTable = ({
 
   const tableColums = [
     {
-      name: 'Credit Note',
+      name: 'No.',
       sortable: false,
       omit: false,
       cell: (row) => {
@@ -127,6 +132,7 @@ const CreditNoteListTable = ({
       name: 'Patient',
       sortable: false,
       omit: false,
+      grow: 3,
       selector: (row) => (
         <Tooltip
           placement="left"
@@ -180,7 +186,17 @@ const CreditNoteListTable = ({
       },
     },
     {
-      name: 'Action',
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
       sortable: false,
       omit: false,
       cell: (row) => <CreditNoteTableAction row={row} fetchList={fetchList} />,
@@ -192,11 +208,20 @@ const CreditNoteListTable = ({
 
   const ExpandedComponent = ({ data }) => <CreditNoteTableAccordion selectedItem={data} />;
 
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         paginationServer
@@ -218,6 +243,14 @@ const CreditNoteListTable = ({
         expandableRowsComponent={ExpandedComponent}
         pointerOnHover
         customStyles={customStyles}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['No.', 'Invoice', 'Date', 'Patient', 'Customer', 'Bill Type', 'Status']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

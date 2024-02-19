@@ -101,105 +101,107 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
 
   return (
     <>
-      <Grid item xs={12}>
-        <TitleWrapper>
-          <HeadTitle>{t('Patient')}</HeadTitle>
-        </TitleWrapper>
-      </Grid>
-      <Grid item xs={12} md={3}>
-        <MuiAutoComplete
-          ref={patientRef}
-          name="patient_id"
-          // disabled={!watch('party_name')?.id}
-          label={t('Name')}
-          disableClearable={true}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          placeholder="Search patient by name/ MRN/ Phone/ ID"
-          list={serviceOrderPatientList || []}
-          getOptionLabel={(option) => handlePatientName(option)}
-          onInputChange={(newValue) => {
-            patientRef.current = newValue;
-          }}
-          changehandler={(newValue) => handlePatient(newValue)}
-          handleKeyDown={(e) => handlePatientSearch(e)}
-          endIcon={loading && <CircularProgress color="inherit" size={20} />}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} md={3}>
-        <MuiTextField
-          name="iqama_id_no"
-          label={t('Iqama/ID')}
-          disabled={true}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} md={3}>
-        <MuiTextField
-          name="bill_type"
-          label={t('Bill Type')}
-          disabled={true}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Patient')}</HeadTitle>
+          </TitleWrapper>
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            ref={patientRef}
+            name="patient_id"
+            // disabled={!watch('party_name')?.id}
+            label={t('Name')}
+            disableClearable={true}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            placeholder="Search patient by name/ MRN/ Phone/ ID"
+            list={serviceOrderPatientList || []}
+            getOptionLabel={(option) => handlePatientName(option)}
+            onInputChange={(newValue) => {
+              patientRef.current = newValue;
+            }}
+            changehandler={(newValue) => handlePatient(newValue)}
+            handleKeyDown={(e) => handlePatientSearch(e)}
+            endIcon={loading && <CircularProgress color="inherit" size={20} />}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="iqama_id_no"
+            label={t('Iqama/ID')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="bill_type"
+            label={t('Bill Type')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
 
-      <Grid item xs={12} md={4} lg={3}>
-        <MuiAutoComplete
-          name="sp"
-          label={t('Speciality')}
-          isRequired={true}
-          disabled={viewOnly}
-          list={serviceOrderSpList}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          getOptionLabel={(option) => option?.speciality_name || ''}
-          changehandler={(newValue) => handleSpChange(newValue)}
-          // onOpen={() => handleSpOpen()}
-          control={control}
-          rules={{
-            required: true,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} md={4} lg={3}>
-        <MuiAutoComplete
-          name="sub_sp"
-          label={t('Sub Speciality')}
-          isRequired={true}
-          list={serviceOrderSubSpList || []}
-          disabled={!watch('sp') || viewOnly}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || ''}
-          changehandler={(newValue) => handleSubSpChange(newValue)}
-          control={control}
-          rules={{
-            required: true,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} md={4} lg={3}>
-        <MuiAutoComplete
-          name="staff_id"
-          label={t('Practitioner')}
-          isRequired={true}
-          list={serviceOrderDoctorList || []}
-          disabled={!watch('sub_sp') || viewOnly}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || ''}
-          changehandler={(newValue) => handleStaffChange(newValue)}
-          control={control}
-          rules={{
-            required: true,
-          }}
-        />
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="sp"
+            label={t('Speciality')}
+            isRequired={true}
+            disabled={viewOnly}
+            list={serviceOrderSpList}
+            isOptionEqualToValue={(option, value) => option.id === value.id}
+            getOptionLabel={(option) => option?.speciality_name || ''}
+            changehandler={(newValue) => handleSpChange(newValue)}
+            // onOpen={() => handleSpOpen()}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="sub_sp"
+            label={t('Sub Speciality')}
+            isRequired={true}
+            list={serviceOrderSubSpList || []}
+            disabled={!watch('sp') || viewOnly}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option?.name || ''}
+            changehandler={(newValue) => handleSubSpChange(newValue)}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="staff_id"
+            label={t('Practitioner')}
+            isRequired={true}
+            list={serviceOrderDoctorList || []}
+            disabled={!watch('sub_sp') || viewOnly}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option?.name || ''}
+            changehandler={(newValue) => handleStaffChange(newValue)}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
       </Grid>
     </>
   );

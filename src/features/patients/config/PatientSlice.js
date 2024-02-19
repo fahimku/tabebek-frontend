@@ -26,6 +26,7 @@ const PatientSlice = createSlice({
     creditCompanyList: [],
     buInPatientList: [],
     patientTransferAmt: 0,
+    patientSettings: null,
   },
   reducers: {
     handleSinglePatientView: (state, { payload }) => {
@@ -204,6 +205,16 @@ const PatientSlice = createSlice({
       }
     },
     ['patient/PatientVerifyOtpBalanceTransfer/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/GetPatientSettings/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientSettings = data?.data;
+      }
+    },
+    ['patient/UpdatePatientSettings/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }

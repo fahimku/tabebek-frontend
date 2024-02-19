@@ -1,22 +1,19 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { getDateFormate } from 'src/constants/helper';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
-import ServiceOrderTableAction from './ServiceOrderTableAction';
 import ServiceOrderAccordion from './ServiceOrderAccordion';
 import { useNavigate } from 'react-router-dom';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import { handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
-import GroupsIcon from '@mui/icons-material/Groups';
-import PersonIcon from '@mui/icons-material/Person';
-import Groups2Icon from '@mui/icons-material/Groups2';
-import Person2Icon from '@mui/icons-material/Person2';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import SettingsIcon from '@mui/icons-material/Settings';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -66,6 +63,9 @@ const ServiceOrderTable = ({
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_service_order } = roleHasPermissionList;
+
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
 
   const handleNavigate = (row) => {
     dispatch(handleServiceOrderStatus(false));
@@ -158,6 +158,7 @@ const ServiceOrderTable = ({
       name: 'Patient',
       sortable: false,
       omit: false,
+      grow: 3,
       selector: (row) => (
         <Tooltip
           placement="left"
@@ -224,13 +225,22 @@ const ServiceOrderTable = ({
         minWidth: '0 !important',
       },
     },
-    // {
-    //   name: 'Action',
-    //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
-    //   allowOverflow: true,
-    //   button: true,
-    //   width: '56px',
-    // },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+      allowOverflow: true,
+      button: true,
+    },
   ];
 
   const ExpandedComponent = useCallback(
@@ -238,11 +248,20 @@ const ServiceOrderTable = ({
     [tableData]
   );
 
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         progressPending={loading}
@@ -264,6 +283,14 @@ const ServiceOrderTable = ({
         expandableRowsComponent={ExpandedComponent}
         pointerOnHover
         customStyles={dataTableStyle}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['No.', 'Date', 'Appt. ID', 'Patient', 'Bill Type']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

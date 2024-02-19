@@ -1,7 +1,6 @@
-import React from 'react';
+import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, Tooltip, Typography } from '@mui/material';
-import { getDateFormate } from 'src/constants/helper';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
@@ -9,7 +8,9 @@ import { useNavigate } from 'react-router-dom';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
+import moment from 'moment';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import SettingsIcon from '@mui/icons-material/Settings';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -60,54 +61,29 @@ const DeliveryNoteTable = ({
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { billing_service_order } = roleHasPermissionList;
 
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
+
+  const handleNavigate = (row) => {
+    navigate(`/update-delivery-note/${row?.id}`);
+  };
+
   const tableColums = [
     {
       name: 'No.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.draft_number || row?.order_number || '-',
+      selector: (row) => (
+        <Box className="styledLink" onClick={() => handleNavigate(row)}>
+          {`DRFT - ${row?.draft_number}` || `DLIVER - ${row?.delivery_number}` || '-'}
+        </Box>
+      ),
     },
     {
       name: 'Date',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
-      // selector: (row) => Changed by bagicha sir
-      //   row?.appt_class_information?.appointment_date
-      //     ? getDateFormate(new Date(row?.appt_class_information?.appointment_date))
-      //     : '-',
-    },
-    {
-      name: 'Appt. ID',
-      sortable: false,
-      omit: false,
-      cell: (row) => row?.appt_class_information?.appointment_id || '-',
-      // cell: (row) => <ApptIdWithIcon row={row} />,
-
-      // (
-      //   <Box
-      //     sx={{
-      //       display: 'flex',
-      //       justifyContent: 'center',
-      //       alignItems: 'center',
-      //     }}
-      //   >
-      //     {row?.appt_class_information?.appointment_id}
-      //     <IconButton
-      //       disableRipple
-      //       sx={{
-      //         marginLeft: '1rem',
-      //         '.MuiSvgIcon-root': {
-      //           fontsize: '1.5rem',
-      //           color: '#4fb6bb!important',
-      //         },
-      //       }}
-      //     >
-      //       {row?.type === 'Class' ? <GroupsIcon /> : <PersonIcon />}
-      //     </IconButton>
-      //   </Box>
-      // ),
-      selector: (row) => row?.appt_class_information?.appointment_id,
+      selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'),
     },
     {
       name: 'Qty',
@@ -134,62 +110,45 @@ const DeliveryNoteTable = ({
       fixed: true,
     },
     {
-      name: 'Practitioner',
-      sortable: false,
-      omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={`${row?.staff_information?.name || ''} `}>
-          <span>{`${row?.staff_information?.name || ''} `}</span>
-        </Tooltip>
-      ),
-      fixed: true,
-    },
-    {
       name: 'Bill Type',
       sortable: false,
       omit: false,
-      cell: (row) => {
-        return (
-          <>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                '.MuiSvgIcon-root': {
-                  // padding: '6px',
-                  fontSize: '1.2rem',
-                },
-              }}
-            >
-              <Typography>{`${row?.bill_type}`}</Typography>
-              <Tooltip title={row?.paid_status || ''}>
-                {row?.paid_status === 'Paid' && <AttachMoneyIcon color="success" />}
-                {row?.paid_status === 'Unpaid' && <AttachMoneyIcon color="error" />}
-                {row?.paid_status === 'Partially Paid' && <AttachMoneyIcon sx={{ color: '#ffa500' }} />}
-              </Tooltip>
-            </Box>
-          </>
-        );
-      },
       selector: (row) => row?.bill_type,
       style: {
         minWidth: '0 !important',
       },
     },
-    // {
-    //   name: 'Action',
-    //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
-    //   allowOverflow: true,
-    //   button: true,
-    //   width: '56px',
-    // },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+      allowOverflow: true,
+      button: true,
+    },
   ];
 
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   return (
     <>
       <DataTable
         title={filters}
-        columns={tableColums}
+        columns={visibleColumns}
         data={tableData}
         pagination
         progressPending={loading}
@@ -209,6 +168,14 @@ const DeliveryNoteTable = ({
         highlightOnHover
         pointerOnHover
         customStyles={dataTableStyle}
+      />
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['No.', 'Date', 'Patient', 'Bill Type']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

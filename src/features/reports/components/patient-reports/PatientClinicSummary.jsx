@@ -329,6 +329,7 @@ const PatientClinicSummary = () => {
                     <TableRow key={item?.id}>
                       <TableCell>{item?.staff_information?.name}</TableCell>
                       <TableCell>{item?.appointment_information?.speciality}</TableCell>
+                      <TableCell>{item?.appointment_information?.appointment_id}</TableCell>
                       <TableCell>{item?.patient_information?.patient_mrn}</TableCell>
                       <TableCell>{item?.patient_information?.first_name}</TableCell>
                       <TableCell>{item?.appointment_information?.visit_time}</TableCell>
@@ -363,6 +364,7 @@ export default PatientClinicSummary;
 const headTitles = [
   'Practitioner Name',
   'Speciality',
+  'Appointment No.',
   'Patient MRN',
   'Patient Name',
   'Visit Date',
