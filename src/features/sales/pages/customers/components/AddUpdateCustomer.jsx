@@ -12,7 +12,7 @@ import GeneralDocuments from '../../../../../components/ui/GeneralDocuments';
 import GoBack from '../../../../../components/ui/GoBack';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import { country_list } from '../../../../../services/shared/SharedObjects';
-import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, boxWrapper } from '../../../../../services/shared/sharedStyle';
 import { AddCustomer, GetPTs, UpdateCustomer, ViewCustomer } from '../config/CustomerApi';
 
 import { TabPanel } from 'src/components/ui/TabPanel';
@@ -40,26 +40,36 @@ const AddUpdateCustomer = () => {
 
   return (
     <>
-      <Box
-        sx={{
-          borderBottom: 1,
-          borderColor: 'divider',
-          '& .MuiTab-root': {
-            textTransform: 'capitalize',
-          },
-        }}
-      >
-        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
-          {tabs.length > 0 && tabs.map((v) => v.Tab)}
-        </Tabs>
-      </Box>
+      <Grid item xs={12}>
+        <TitleWrapper>
+          <HeadTitle>
+            <GoBack to="/customers" />
+            {t('profile')}
+          </HeadTitle>
+        </TitleWrapper>
+      </Grid>
 
-      {tabs.length > 0 &&
-        tabs.map((v, i) => (
-          <TabPanel value={value} index={i}>
-            {v.TabPanel}
-          </TabPanel>
-        ))}
+      <Box sx={boxWrapper}>
+        <Box
+          sx={{
+            '& .MuiTab-root': {
+              textTransform: 'capitalize',
+            },
+            pb: 2,
+          }}
+        >
+          <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
+            {tabs.length > 0 && tabs.map((v) => v.Tab)}
+          </Tabs>
+        </Box>
+
+        {tabs.length > 0 &&
+          tabs.map((v, i) => (
+            <TabPanel value={value} index={i}>
+              {v.TabPanel}
+            </TabPanel>
+          ))}
+      </Box>
     </>
   );
 };

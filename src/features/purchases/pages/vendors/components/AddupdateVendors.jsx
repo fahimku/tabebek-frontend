@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid, MenuItem, TableCell, TableRow } from '@mui/material';
+import { Button, Grid, MenuItem, TableCell, TableRow } from '@mui/material';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import DropDown from '../../../../../components/ui/DropDown';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../../components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
@@ -115,17 +115,15 @@ const AddupdateVendors = () => {
 
   return (
     <>
-      <Grid container spacing={2} marginBottom>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/vendors" />
+          {id ? t('update vendor') : t('add vendor')}
+        </HeadTitle>
+      </TitleWrapper>
+      <Grid sx={boxWrapper} container spacing={2} marginBottom>
         <Grid item xs={12} md={6}>
           <Grid container spacing={2} marginBottom>
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>
-                  <GoBack to="/vendors" />
-                  {id ? t('update vendor') : t('add vendor')}
-                </HeadTitle>
-              </TitleWrapper>
-            </Grid>
             <Grid item xs={6} xl={3}>
               <MuiTextField
                 name="vendor_code"
@@ -304,12 +302,10 @@ const AddupdateVendors = () => {
           </Grid>
         </Grid>
         <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn
-            type="button"
-            variant="contained"
-            text={id ? 'update' : 'Add'}
-            onClick={() => handleAddUpdate()}
-          />
+          <Button sx={{ textTransform: 'capitalize' }} onClick={() => handleAddUpdate()} variant="contained">
+            {/* {id ? 'update' : 'Add'} */}
+            {'Submit'}
+          </Button>
         </Grid>
         <Grid item xs={6}>
           {id && <GeneralDocuments type="purchase_vendor_document" />}
