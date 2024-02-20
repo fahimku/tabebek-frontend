@@ -33,7 +33,7 @@ const PatientSettings = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          const newObj = data?.dat;
+          const newObj = data?.data;
           setValue('credit_limit', newObj?.credit_limit);
           setValue('block_on_this_limit', newObj?.block_on_this_limit);
           setValue('allow_sms', newObj?.allow_sms);
@@ -47,7 +47,6 @@ const PatientSettings = () => {
   }, []);
 
   const handlePatientSettings = (data) => {
-    console.log(data);
     const body = {
       id,
       obj: {

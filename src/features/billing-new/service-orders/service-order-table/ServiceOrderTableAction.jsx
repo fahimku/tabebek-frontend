@@ -19,7 +19,13 @@ const ServiceOrderTableAction = () => {
   const { state } = useLocation();
   const { singleServiceOrderObj, footerTotalObj, servicePkgList } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { billing_service_order, draft_invoice } = roleHasPermissionList;
+  const {
+    billing_service_order,
+    service_order_invoice,
+    draft_service_order_print,
+    approve_service_order_print,
+    service_order_payment,
+  } = roleHasPermissionList;
 
   const isStatus = singleServiceOrderObj?.status;
 
@@ -81,6 +87,7 @@ const ServiceOrderTableAction = () => {
 
   //  state?.status ||
   const isPaymentCreate =
+    service_order_payment?.add &&
     isStatus !== 'Draft' &&
     isStatus !== 'Closed' &&
     singleServiceOrderObj?.paid_status !== 'To Deliver' &&
@@ -91,21 +98,23 @@ const ServiceOrderTableAction = () => {
     isStatus !== 'Draft' &&
     isStatus !== 'On Hold' &&
     isStatus !== 'Closed' &&
-    draft_invoice?.add;
+    service_order_invoice?.add;
 
   const isDelete = isStatus === 'Draft' && billing_service_order?.delete;
+  const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;
+  const isApprovePrint = approve_service_order_print?.view;
 
   return (
     <Box display="flex">
       <InvoiceToolbar handleOpen={() => handleDraftPreview(singleServiceOrderObj?.id)}>
-        {isStatus === 'Draft' ? (
+        {isDraftPrint ? (
           <ServiceOrderDraftPrint
             printObj={printableObj}
             footerTotalObj={footerTotalObj}
             servicePkgList={servicePkgList}
           />
         ) : (
-          <ServiceOrderApprovedPrint printObj={printableObj} />
+          isApprovePrint && <ServiceOrderApprovedPrint printObj={printableObj} />
         )}
       </InvoiceToolbar>
       {isStatus !== 'Completed' && isStatus !== 'Draft' && <ServiceOrderStatus />}
@@ -120,7 +129,7 @@ const ServiceOrderTableAction = () => {
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
           {/* {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
-          <MenuItem onClick={() => goToDeliveryNote()}>Create Delivery Note</MenuItem>
+          {/* <MenuItem onClick={() => goToDeliveryNote()}>Create Delivery Note</MenuItem> */}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
           {isDelete && (
             <ServiceOrderDeleteReasonModal

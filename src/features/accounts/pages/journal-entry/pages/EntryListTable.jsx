@@ -5,10 +5,8 @@ import DataTable from 'react-data-table-component';
 import { Box, Button, IconButton, MenuItem, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline';
-import {
-  customStyles,
-  LinearIndeterminate,
-} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import StatusChip from './StatusChip';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import DropDown from 'src/components/ui/DropDown';

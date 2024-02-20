@@ -17,6 +17,7 @@ import { ChangeStatusAppointmentDeliveryNote } from 'src/features/clinical/confi
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useLocation } from 'react-router-dom';
 import { toast } from 'react-toastify';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
   // var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
@@ -175,6 +176,34 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
   const handleDeliveryQty = (qty, row) => {};
 
+  const handleApprovalStatus = (row) => {
+    // console.log(row);
+    if (row?.status === 'Approved') {
+      dispatch(
+        ChangeStatusAppointmentDeliveryNote({
+          business_unit_id: userData?.default_login_business_unit_id,
+          reference_id: row?.id,
+          appointment_id: aptId,
+          patient_id: SingleAptClinicObj?.id,
+          reference_section: row?.section,
+          quantity: row?.deliverd_quantities,
+          status: 'Completed',
+          bill_type: SingleAptClinicObj?.patient_type,
+          patient_type: SingleAptClinicObj?.patient_type,
+          service_order_id: row?.service_order_id,
+          grand_total: row?.net_amount,
+          bill_services: [
+            {
+              id: row?.id,
+              quantity: row?.quantity,
+              amount: row?.net_amount,
+            },
+          ],
+        })
+      );
+    }
+  };
+
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const tableColums = [
@@ -186,6 +215,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     {
       name: 'Desc.',
       sortable: false,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
@@ -214,12 +244,12 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
       selector: (row) => row?.quantity || '',
     },
     {
-      name: 'Consumed Quantities',
+      name: 'Consumed Qty',
       sortable: false,
       selector: (row) => row?.delivery_note_quantity || '-',
     },
     {
-      name: 'Delivery Quantity',
+      name: 'Delivery Qty',
       sortable: false,
       cell: (row, index) => {
         return row?.status !== 'Approved' ? (
@@ -267,22 +297,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
                   ? false
                   : true
               }
-              onClick={() => {
-                if (row?.status === 'Approved') {
-                  dispatch(
-                    ChangeStatusAppointmentDeliveryNote({
-                      business_unit_id: userData?.default_login_business_unit_id,
-                      reference_id: row?.id,
-                      appointment_id: aptId,
-                      patient_id: SingleAptClinicObj?.id,
-                      reference_section: row?.section,
-                      quantity: row?.deliverd_quantities,
-                      status: 'Completed',
-                      bill_type: SingleAptClinicObj?.patient_type,
-                    })
-                  );
-                }
-              }}
+              onClick={() => handleApprovalStatus(row)}
             >
               {row?.status !== 'Approved'
                 ? 'Draft'

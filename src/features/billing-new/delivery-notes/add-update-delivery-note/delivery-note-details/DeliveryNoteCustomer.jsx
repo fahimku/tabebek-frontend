@@ -22,6 +22,7 @@ const DeliveryNoteCustomer = ({ control, watch, viewOnly }) => {
             name="customer_id"
             label={t('Name')}
             disabled={true}
+            inputValue="Cash"
             control={control}
             rules={{
               required: false,

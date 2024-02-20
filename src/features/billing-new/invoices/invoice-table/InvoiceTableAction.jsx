@@ -23,7 +23,8 @@ const InvoiceTableAction = () => {
   const { id } = useParams();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment } = roleHasPermissionList;
+  const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment, invoice_credit_note } =
+    roleHasPermissionList;
   const isEdit = approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
@@ -102,9 +103,9 @@ const InvoiceTableAction = () => {
     setMenu(null);
   };
 
-  const isPayment = SOInvData?.invoice_status !== 'Draft' && SOInvData?.paid_status !== 'Paid';
-  const isCreditNote =
-    Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && billing_draft_payment?.add;
+  const isPayment =
+    SOInvData?.invoice_status !== 'Draft' && SOInvData?.paid_status !== 'Paid' && billing_draft_payment?.add;
+  const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
 
   return (
     <>
@@ -150,9 +151,7 @@ const InvoiceTableAction = () => {
             {/* {SOInvData?.invoice_status === 'Draft' && draft_invoice?.delete && (
               <DraftDeleteReasonModal billType={checkInvoiceType(SOInvData)} serviceid={SOInvData?.id} />
             )} */}
-            {isPayment && billing_draft_payment?.add && (
-              <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>
-            )}
+            {isPayment && <MenuItem onClick={() => handleMoveToPayment()}>Create Payment</MenuItem>}
             {isCreditNote && <MenuItem onClick={() => handleMoveToCreditNote()}>Create Credit Note</MenuItem>}
           </DropDown>
         )}

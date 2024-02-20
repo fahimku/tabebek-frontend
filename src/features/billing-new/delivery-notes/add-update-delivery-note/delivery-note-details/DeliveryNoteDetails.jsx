@@ -16,8 +16,10 @@ import DeliveryNoteActivityLogs from './DeliveryNoteActivityLogs';
 import {
   ApproveDraftDeliveryNotes,
   CreateDeliveryNote,
+  GetDeliveryFromAppt,
   GetSingleDeliveryNote,
   GetSingleSOForDelivery,
+  PrintDeliveryNote,
   UpdateDraftDeliveryNotes,
 } from '../../config/DeliveryNoteApi';
 import { useDispatch } from 'react-redux';
@@ -111,8 +113,45 @@ const DeliveryNoteDetails = () => {
       });
   };
 
-  const handleDraftSingleApi = (id) => {
-    dispatch(GetSingleDeliveryNote(id))
+  const handleApptApi = () => {
+    const body = {
+      serviceOrderId: state?.serviceOrderId,
+      apptId: state?.apptId,
+    };
+    dispatch(GetDeliveryFromAppt(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          // setSingleObjData(newObj);
+          const fName = `${newObj?.patient_information?.patient_mrn} - ${
+            newObj?.patient_information?.first_name || ''
+          } ${newObj?.patient_information?.family_name || ''}`;
+          setValue('customer_id', newObj?.cash_customer?.name);
+          setValue('date', newObj?.create_date);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('delivery_date', newObj?.create_date);
+          setValue('warehouses_id', '');
+          setValue('patient_id', {
+            ...newObj?.patient_information,
+            fName,
+          });
+          setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
+          setValue('patient_country', newObj?.patient_information?.name);
+          setValue('patient_gender', newObj?.patient_information?.gender);
+          setValue('bill_type', newObj?.bill_type);
+          setValue('staff_id', newObj?.staff_information?.name);
+          setValue('business_unit_id', newObj?.business_unit_information);
+          // setValue('sp', findSp);
+          // setValue('sub_sp', findSubSp);
+        }
+      });
+  };
+
+  const handleDraftSingleApi = () => {
+    const body = { id, apptId: state?.apptId };
+    dispatch(GetSingleDeliveryNote(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -143,13 +182,49 @@ const DeliveryNoteDetails = () => {
       });
   };
 
+  const handleApproveSingleApi = () => {
+    dispatch(PrintDeliveryNote(state?.deliverNoteId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          // setSingleObjData(newObj);
+          const fName = `${newObj?.patient_information?.patient_mrn} - ${
+            newObj?.patient_information?.first_name || ''
+          } ${newObj?.patient_information?.family_name || ''}`;
+          setValue('customer_id', newObj?.customer_information?.name);
+          setValue('date', newObj?.create_date);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('delivery_date', newObj?.create_date);
+          setValue('warehouses_id', '');
+          setValue('patient_id', {
+            ...newObj?.patient_information,
+            fName,
+          });
+          setValue('patient_IqamaID', newObj?.patient_information?.iqama_id_no);
+          setValue('patient_country', newObj?.patient_information?.country_information?.name);
+          setValue('patient_gender', newObj?.patient_information?.gender);
+          setValue('bill_type', newObj?.bill_type);
+          setValue('staff_id', newObj?.staff_information?.name);
+          setValue('business_unit_id', newObj?.business_unit_information);
+          // setValue('sp', findSp);
+          // setValue('sub_sp', findSubSp);
+        }
+      });
+  };
+
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.soID) {
       handleSOApi(state?.soID);
+    } else if (state?.type === 'ApptList') {
+      handleApptApi();
+    } else if (state?.type === 'viewApprove') {
+      handleApproveSingleApi();
     } else if (id) {
-      handleDraftSingleApi(id);
+      handleDraftSingleApi();
     }
   }, []);
 
@@ -171,7 +246,6 @@ const DeliveryNoteDetails = () => {
       obj: {
         patient_id: watch('patient_id')?.patient_id,
         patient_type: 'Cash',
-        service_order_id: state?.soID,
         grand_total: totalObj?.grand_total,
         quantity: totalObj?.grand_qty,
         bill_type: watch('bill_type'),
@@ -180,6 +254,9 @@ const DeliveryNoteDetails = () => {
         delivery_time: watch('delivery_time'),
         comment: watch('comment'),
         bill_services: billArr,
+        service_order_id: state?.soID || state?.serviceOrderId,
+        appointment_id: state?.apptId,
+        activity_log: '',
       },
     };
     if (id) {
@@ -194,7 +271,7 @@ const DeliveryNoteDetails = () => {
               } else {
                 dispatch(handleDeliveryNoteStatus(true));
               }
-              // navigate('/billings/0');
+              navigate('/billings/1');
             }
           });
       } else {
@@ -204,6 +281,7 @@ const DeliveryNoteDetails = () => {
             if (data?.success) {
               // handleStateApi(id);
               dispatch(handleDeliveryNoteStatus(false));
+              navigate('/billings/1');
               // navigate(`/view-service-order`, {
               //   state: {
               //     isView: true,

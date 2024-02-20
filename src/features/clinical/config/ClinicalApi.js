@@ -486,11 +486,13 @@ export const GetServicesOfPackage = createAsyncThunk('clinical/GetServicesOfPack
 
   return result;
 });
+
 export const ChangeStatusAppointmentDeliveryNote = createAsyncThunk(
   'clinical/ChangeStatusAppointmentDeliveryNote',
   async (body) => {
+    // .post('appointment-delivery-note', body) // before using this api
     let result = await apiInstance
-      .post('appointment-delivery-note', body)
+      .post('investigation-delivery-note', body)
       .then((response) => {
         return response;
       })

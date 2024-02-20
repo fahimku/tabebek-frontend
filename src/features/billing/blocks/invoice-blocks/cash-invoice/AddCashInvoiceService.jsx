@@ -4,7 +4,8 @@ import { IconButton, Tooltip } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { handleInvoiceStatus, handleInvoiceTable } from 'src/features/billing/config/BillingSlice';
-import { LinearIndeterminate, customStyles } from '../invoice-table/InvoiceTable';
+import { customStyles } from '../invoice-table/InvoiceTable';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import CustomTablePagination from '../invoice-table/CustomTablePagination';
 
 const AddCashInvoiceService = ({
@@ -100,7 +101,7 @@ const AddCashInvoiceService = ({
         onChangePage={handlePageChange}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
-    //  defaultSortFieldId={1}
+        //  defaultSortFieldId={1}
         direction="auto"
         fixedHeaderScrollHeight="75vh"
         responsive

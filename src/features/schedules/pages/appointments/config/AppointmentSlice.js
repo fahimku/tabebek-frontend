@@ -373,6 +373,8 @@ const AppointmentSlice = createSlice({
         state.appointmentData.reminder_profile = payload?.value;
       } else if (payload?.check === 'chargeConsultation') {
         state.appointmentData.charge_consultation = payload?.value;
+      } else if (payload?.check === 'allowSms') {
+        state.appointmentData.allow_sms = payload?.value;
       } else if (payload?.check === 'comment') {
         state.appointmentData.comment = payload?.value;
       } else if (payload?.check === 'fill') {
@@ -701,6 +703,7 @@ const AppointmentSlice = createSlice({
           invoice_service: data?.invoice_service,
           charge_consultation: data?.charge_consultation,
           comment: data?.comment,
+          allow_sms: data?.patient_id?.allow_sms,
         };
       }
     },
