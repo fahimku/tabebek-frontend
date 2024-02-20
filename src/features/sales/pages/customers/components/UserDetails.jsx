@@ -1,6 +1,6 @@
 import { Grid, MenuItem } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
@@ -28,6 +28,8 @@ const UserDetails = () => {
       address: '',
     },
   });
+
+  const [isDraft, setIsDraft] = useState(false);
   // console.log(customerPTList);
 
   useEffect(() => {
@@ -72,7 +74,6 @@ const UserDetails = () => {
   }, []);
 
   const handleCustomer = (data) => {
-    console.log(data);
     const body = {
       id,
       data: {
@@ -149,12 +150,18 @@ const UserDetails = () => {
           >
             <Grid item xs={12} lg={6}>
               <Grid container spacing={2}>
+                <Grid item xs={12}>
+                  <TitleWrapper>
+                    <HeadTitle HeadTitle>{t('Customer Details')}</HeadTitle>
+                  </TitleWrapper>
+                </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="customer_code"
                     label={t('customer_code')}
                     disabled={true}
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -166,6 +173,7 @@ const UserDetails = () => {
                     name="customer_name"
                     label={t('customer_name')}
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: true,
                     }}
@@ -178,6 +186,10 @@ const UserDetails = () => {
                     type="number"
                     isRequired={true}
                     control={control}
+                    changehandler={(value) => {
+                      setValue('primary_contact_number', value);
+                      setIsDraft(true);
+                    }}
                     rules={{
                       required: true,
                     }}
@@ -189,6 +201,7 @@ const UserDetails = () => {
                     label={t('secondary_contact_number')}
                     type="number"
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -199,6 +212,7 @@ const UserDetails = () => {
                     name="primary_email_id"
                     label={t('primary email id')}
                     isRequired={true}
+                    changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
                       required: true,
@@ -213,6 +227,7 @@ const UserDetails = () => {
                   <MuiTextField
                     name="secondary_email_id"
                     label={t('secondary_email_id')}
+                    changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
                       required: false,
@@ -225,6 +240,7 @@ const UserDetails = () => {
                     name="organization_name"
                     label={t('organization_name')}
                     isRequired={false}
+                    changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
                       required: false,
@@ -235,6 +251,7 @@ const UserDetails = () => {
                   <MuiTextField
                     name="website"
                     label={t('website')}
+                    changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
                       required: false,
@@ -245,6 +262,7 @@ const UserDetails = () => {
                   <MuiTextField
                     name="tax_number"
                     label={t('tax_number')}
+                    changehandler={() => setIsDraft(true)}
                     isRequired={true}
                     control={control}
                     rules={{
@@ -255,6 +273,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiSelect
                     label={t('status')}
+                    changehandler={() => setIsDraft(true)}
                     name="status"
                     control={control}
                     rules={{
@@ -269,6 +288,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiAutoComplete
                     label={t('payment_terms')}
+                    changehandler={() => setIsDraft(true)}
                     name="payment_terms"
                     list={customerPTList}
                     getOptionLabel={(option) => option.payment_term || ''}
@@ -283,6 +303,7 @@ const UserDetails = () => {
                     name="credit_limit"
                     label={t('credit_limit')}
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -293,6 +314,7 @@ const UserDetails = () => {
                     label={t('pos_customer')}
                     name="pos_customer"
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -312,6 +334,7 @@ const UserDetails = () => {
                     name="shipping_street_name"
                     label={t('street_name')}
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -321,6 +344,7 @@ const UserDetails = () => {
                   <MuiTextField
                     name="shipping_city"
                     label={t('city')}
+                    changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
                       required: false,
@@ -331,6 +355,7 @@ const UserDetails = () => {
                   <MuiTextField
                     name="shipping_state"
                     label={t('state')}
+                    changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
                       required: false,
@@ -342,6 +367,7 @@ const UserDetails = () => {
                     name="shipping_postal_code"
                     label={t('postal_code')}
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -350,6 +376,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiAutoComplete
                     name="shipping_country_id"
+                    changehandler={() => setIsDraft(true)}
                     label={t('select_a_country')}
                     list={country_list}
                     getOptionLabel={(option) => option.label || ''}
@@ -369,6 +396,7 @@ const UserDetails = () => {
                     name="bank_account_title"
                     label={t('account_title')}
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -379,6 +407,7 @@ const UserDetails = () => {
                     name="bank_account_number"
                     label={t('account_number')}
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -389,6 +418,7 @@ const UserDetails = () => {
                     name="bank_account_iban"
                     label={t('iban')}
                     control={control}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: false,
                     }}
@@ -398,6 +428,7 @@ const UserDetails = () => {
                   <MuiTextField
                     name="bank_account_swift"
                     label={t('swift')}
+                    changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
                       required: false,
@@ -410,6 +441,7 @@ const UserDetails = () => {
               <MuiTextField
                 name="address"
                 multiline={true}
+                changehandler={() => setIsDraft(true)}
                 rows={3}
                 label={t('address')}
                 isRequired={true}
@@ -420,7 +452,11 @@ const UserDetails = () => {
               />
             </Grid>
             <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn text={id ? t('update') : t('save')} />
+              <MuiSubmitBtn
+                width="8.75rem !important"
+                variant={'contained'}
+                text={id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+              />
             </Grid>
             <Grid item xs={12} lg={6}></Grid>
           </Grid>

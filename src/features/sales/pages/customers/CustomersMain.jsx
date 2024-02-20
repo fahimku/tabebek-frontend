@@ -1,22 +1,14 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Grid, MenuItem, TableCell, TableRow, Typography, Button, IconButton } from '@mui/material';
+import { Grid, MenuItem, Typography, Button, IconButton } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import MuiPagination from '../../../../components/form/MuiPagination';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import MuiTable from '../../../../components/ui/MuiTable';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
-import NoData from '../../../../components/ui/NoData';
-import BorderColorIcon from '@mui/icons-material/BorderColor';
-import DeleteIcon from '@mui/icons-material/Delete';
-import PowerSettingsNewIcon from '@mui/icons-material/PowerSettingsNew';
-import MuiIcon from '../../../../components/ui/MuiIcon';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
-import { ChangeCustomerStatus, DeleteCustomer, GetCustomers } from './config/CustomerApi';
+import { DeleteCustomer, GetCustomers } from './config/CustomerApi';
 import { ExportFile } from '../../../../services/shared/SharedApi';
 import DropDown from '../../../../components/ui/DropDown';
 import ImportModal from '../../../../components/ui/ImportModal';
@@ -32,6 +24,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import TableAction from './components/TableAction';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const CustomersMain = () => {
   const dispatch = useDispatch();
@@ -44,6 +37,7 @@ const CustomersMain = () => {
 
   const [open, setOpen] = useState(false);
   const [page1, setPage1] = useState(0);
+  const [openDlg, setOpenDlg] = useState(false);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(false);
   const [menu1, setMenu1] = useState(null);
@@ -94,6 +88,11 @@ const CustomersMain = () => {
   const tableColums = [
     {
       name: 'Name',
+      sortable: false,
+      selector: (row) => row?.name || '-',
+    },
+    {
+      name: 'Organization Name',
       sortable: false,
       selector: (row) => row?.organization_name || '-',
     },
@@ -173,12 +172,15 @@ const CustomersMain = () => {
               variant="outlined"
               size="small"
               startIcon={<AddIcon />}
-              onClick={() => navigate('/customers/create')}
+              onClick={() => setOpenDlg(true)}
             >
-              {t('Add')}
+              {t('New')}
             </Button>
           )}
-          <MuiIcon statusImage={<MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />} />
+          <IconButton sx={{ ml: 0.5 }}>
+            <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
+          </IconButton>
+          {/* <MuiIcon color="primary" statusImage={} /> */}
           <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
             <MenuItem onClick={() => dispatch(ExportFile('customer'))}>export</MenuItem>
@@ -200,7 +202,11 @@ const CustomersMain = () => {
             </IconButton>
             <IconButton
               onClick={() => {
+                if (watch('search') === '') {
+                  return;
+                }
                 setValue('search', '');
+                fetchList();
               }}
             >
               <FilterAltOffIcon />
@@ -211,7 +217,7 @@ const CustomersMain = () => {
               <Grid item xs={6}>
                 <MuiTextField
                   name="search"
-                  label={t('search')}
+                  label={t('Search')}
                   placeholder="Code/Name/Org. Name/Email.."
                   required={false}
                   control={control}
@@ -263,88 +269,9 @@ const CustomersMain = () => {
         preDisabled={['Name']}
         handleCheckboxChange={handleCheckboxChange}
       />
+      {openDlg && <QuickAddCustomerModel setOpen={setOpenDlg} open={openDlg} />}
     </>
   );
 };
 
 export default CustomersMain;
-
-{
-  /* <Grid item xs={6} md={2}>
-          <MuiTextField
-            name="organization_name"
-            label={t("organization_name")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={2}>
-          <MuiTextField
-            name="name"
-            label={t("name")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={2}>
-          <MuiTextField
-            name="primary_email_id"
-            label={t("email_id")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={2}>
-          <MuiTextField
-            name="status"
-            label={t("status")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={2}>
-          <MuiTextField
-            name="customer_code"
-            label={t("customer_code")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={2}>
-          <MuiTextField
-            name="overdue"
-            label={t("overdue")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={2}>
-          <MuiTextField
-            name="balance"
-            label={t("balance")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid> */
-}
