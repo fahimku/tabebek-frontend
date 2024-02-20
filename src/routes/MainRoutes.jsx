@@ -198,6 +198,8 @@ import AptReferrals from 'src/features/schedules/pages/appointments/components/u
 import BodyChart from 'src/features/body-chart';
 import AddUpdateDeliveryNote from 'src/features/billing-new/delivery-notes/add-update-delivery-note';
 import WarehouseMain from 'src/features/Inventory/pages/warehouse/WarehouseMain';
+import Sales from 'src/pages/Sales';
+import Purchases from 'src/pages/Purchases';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -396,6 +398,7 @@ const MainRoutes = () => {
 
         {/* @sales */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.customers} />}>
+          <Route path="sales" element={<Sales />} />
           <Route path="customers" element={<Customers />} />
           <Route path="customers" element={<CustomersOutlet />}>
             <Route path="create" element={<AddUpdateCustomer />} />
@@ -580,6 +583,7 @@ const MainRoutes = () => {
         {/* @Purchases */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
           {/* Purchases vendors */}
+          <Route path="purchases" element={<Purchases />} />
           <Route path="vendors" element={<Vendors />} />
           <Route path="vendors" element={<VendorsOutlet />}>
             <Route path="add-vendor" element={<AddupdateVendors />} />

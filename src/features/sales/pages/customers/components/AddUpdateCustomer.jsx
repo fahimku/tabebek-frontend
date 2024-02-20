@@ -1,19 +1,10 @@
-import { Grid, MenuItem, Tab, Tabs, Box } from '@mui/material';
+import { Grid, Tab, Tabs, Box } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
-import { useDispatch, useSelector } from 'react-redux';
-import { useNavigate, useParams } from 'react-router-dom';
-import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
-import MuiCheckBox from '../../../../../components/form/MuiCheckBox';
-import MuiSelect from '../../../../../components/form/MuiSelect';
-import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
-import MuiTextField from '../../../../../components/form/MuiTextField';
-import GeneralDocuments from '../../../../../components/ui/GeneralDocuments';
+import React, { useState } from 'react';
+
 import GoBack from '../../../../../components/ui/GoBack';
-import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
-import { country_list } from '../../../../../services/shared/SharedObjects';
-import { HeadTitle, TitleWrapper, boxWrapper } from '../../../../../services/shared/sharedStyle';
-import { AddCustomer, GetPTs, UpdateCustomer, ViewCustomer } from '../config/CustomerApi';
+
+import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from '../../../../../services/shared/sharedStyle';
 
 import { TabPanel } from 'src/components/ui/TabPanel';
 
@@ -25,7 +16,7 @@ const AddUpdateCustomer = () => {
 
   const tabs = [
     {
-      Tab: <Tab label="User Details" value={0} />,
+      Tab: <Tab label="Details" value={0} />,
       TabPanel: <UserDetails />,
     },
     {
@@ -44,31 +35,28 @@ const AddUpdateCustomer = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/customers" />
-            {t('profile')}
+            {t('Customer')}
           </HeadTitle>
         </TitleWrapper>
       </Grid>
 
       <Box sx={boxWrapper}>
-        <Box
-          sx={{
-            '& .MuiTab-root': {
-              textTransform: 'capitalize',
-            },
-            pb: 2,
-          }}
-        >
+        <Box sx={tabBox}>
           <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
             {tabs.length > 0 && tabs.map((v) => v.Tab)}
           </Tabs>
         </Box>
 
-        {tabs.length > 0 &&
-          tabs.map((v, i) => (
-            <TabPanel value={value} index={i}>
-              {v.TabPanel}
-            </TabPanel>
-          ))}
+        <Grid marginTop container spacing={2}>
+          <Grid item xs={12}>
+            {tabs.length > 0 &&
+              tabs.map((v, i) => (
+                <TabPanel value={value} index={i}>
+                  {v.TabPanel}
+                </TabPanel>
+              ))}
+          </Grid>
+        </Grid>
       </Box>
     </>
   );

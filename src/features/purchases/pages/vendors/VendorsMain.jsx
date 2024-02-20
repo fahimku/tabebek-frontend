@@ -25,6 +25,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import MuiModal from 'src/components/ui/MuiModal';
+import QuickAddVendorModel from './components/QuickAddVendorModel';
 
 const Menu1 = () => {
   const [menu1, setMenu1] = useState(null);
@@ -90,6 +91,7 @@ const VendorsMain = () => {
   const [loading, setLoading] = useState(true);
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
+  const [openQuickDlg, setOpenQuickDlg] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [deleteID, setDeleteID] = useState('');
 
@@ -131,7 +133,8 @@ const VendorsMain = () => {
   }, []);
 
   const handleNewVendor = () => {
-    navigate('/vendors/add-vendor');
+    setOpenQuickDlg(true);
+    // navigate('/vendors/add-vendor');
   };
 
   const handleSearch = (newValue) => {
@@ -230,7 +233,13 @@ const VendorsMain = () => {
         <GoBack to="/accounts" />
         <HeadTitle>{t('vendors')}</HeadTitle>
         <Wrapper>
-          <Button onClick={() => handleNewVendor()} size="small" variant="outlined" startIcon={<AddIcon />}>
+          <Button
+            onClick={() => handleNewVendor()}
+            size="small"
+            variant="outlined"
+            sx={{ textTransform: 'capitalize' }}
+            startIcon={<AddIcon />}
+          >
             {t('New')}
           </Button>
           <Menu1 />
@@ -262,8 +271,8 @@ const VendorsMain = () => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="search"
-                label={t('search')}
-                placeholder="search here"
+                label={t('Search')}
+                placeholder="Search here"
                 inputValue={search}
                 changehandler={(newValue) => handleSearch(newValue)}
               />
@@ -293,37 +302,6 @@ const VendorsMain = () => {
           customStyles={customStyles}
         />
 
-        {/* {vendorsList?.length !== 0 ? (
-          <>
-            <MuiTable headlist={serviceTitles}>
-              {vendorsList?.map((item) => (
-                <TableRow key={item?.id}>
-                  <TableCell>{item?.vendor_name}</TableCell>
-                  <TableCell>{item?.organization_name}</TableCell>
-                  <TableCell>{item?.vendor_code}</TableCell>
-                  <TableCell>{item?.primary_email_id}</TableCell>
-                  <TableCell>{item?.balance}</TableCell>
-                  <TableCell>{item?.status}</TableCell>
-                  <TableCell>{item?.overdue}</TableCell>
-                  <TableCell align="center">
-                    <Menu2 navigate={navigate} id={item?.id} />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </MuiTable>
-            <MuiPagination
-              page={page}
-              rowsPerPage={rowsPerPage}
-              setPage={setPage}
-              setRowsPerPage={setRowsPerPage}
-              label={t('vendors per page')}
-              count={vendorsList?.length}
-            />
-          </>
-        ) : (
-          <NoData value={t('vendors')} />
-        )} */}
-
         <DataTableSettingModal
           open={open}
           close={() => setOpen(false)}
@@ -338,6 +316,7 @@ const VendorsMain = () => {
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
         </MuiModal>
       )}
+      {openQuickDlg && <QuickAddVendorModel open={openQuickDlg} setOpen={setOpenQuickDlg} />}
     </>
   );
 };
