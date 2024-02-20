@@ -553,6 +553,15 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     return sArr?.length > 0 ? billingObj : null;
   };
 
+  const handleAllowSMS = (newValue) => {
+    dispatch(
+      handleAppointmentData({
+        check: 'allowSms',
+        value: newValue,
+      })
+    );
+  };
+
   const handleBulkSToSend = () => {
     var bArr = [];
     selectedBulkServices?.map((item) => {
@@ -563,6 +572,9 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           ? 'Branch Invioce Item'
           : '';
       bArr.push({
+        service_order_id: item?.service_order_information?.id,
+        appt_class_id: item?.service_order_information?.appt_class_id,
+        net_qty: item?.service_information?.net_qty,
         reference_id: item?.reference_id,
         reference_section: rs,
         quantity: item?.quantity,
@@ -1079,6 +1091,15 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             }
           />
         </Grid> */}
+        <Grid item xs={12} md={4}>
+          <MuiCheckBox
+            name="allow_sms"
+            label={t('Allow SMS')}
+            disabled={!appointmentData?.patient_id?.allow_sms}
+            value={appointmentData?.allow_sms}
+            changehandler={(newValue) => handleAllowSMS(newValue)}
+          />
+        </Grid>
         <Grid item xs={12} align="right">
           <MuiTextField
             label={t('Notes')}

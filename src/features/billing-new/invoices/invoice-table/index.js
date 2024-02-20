@@ -13,6 +13,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -35,7 +36,7 @@ export const checkInvoiceType = (row) => {
   }
 };
 
-export const LinearIndeterminate = () => {
+ const LinearIndeterminxate = () => {
   return (
     <Box
       sx={{

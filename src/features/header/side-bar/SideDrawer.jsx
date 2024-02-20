@@ -237,12 +237,12 @@ export default function MiniDrawer() {
     //   icon: policyOutline,
     //   role: insurance?.view,
     // },
-    {
-      name: t('Gen. Settings'),
-      to: '/tabebek-settings',
-      icon: icon('ic_setting'),
-      role: insurance?.view,
-    },
+    // {
+    //   name: t('Gen. Settings'),
+    //   to: '/tabebek-settings',
+    //   icon: icon('ic_setting'),
+    //   role: insurance?.view,
+    // },
     {
       name: t('Accounts'),
       to: '/accounts',
@@ -438,6 +438,7 @@ export default function MiniDrawer() {
               onClick={handleDrawerClose}
               style={{
                 height: '30px',
+                cursor: 'pointer',
               }}
             />
           ) : (
@@ -446,6 +447,7 @@ export default function MiniDrawer() {
               onClick={handleDrawerClose}
               style={{
                 width: '7rem',
+                cursor: 'pointer',
               }}
             />
           )}
@@ -459,6 +461,22 @@ export default function MiniDrawer() {
             }}
           >
             {i18next.dir() === 'rtl' ? (
+              open ? (
+                <ChevronRightIcon
+                  sx={{
+                    fontSize: '1.6rem !important',
+                    color: (t) => t.palette.gray.main,
+                  }}
+                />
+              ) : (
+                <ChevronLeftIcon
+                  sx={{
+                    fontSize: '1.6rem !important',
+                    color: (t) => t.palette.gray.main,
+                  }}
+                />
+              )
+            ) : open ? (
               <ChevronLeftIcon
                 sx={{
                   fontSize: '1.6rem !important',

@@ -154,6 +154,16 @@ const SearchAppTableAction = ({ selectedItem }) => {
     }
   };
 
+  const handleDeliveryNote = () => {
+    navigate(`/add-delivery-note`, {
+      state: {
+        serviceOrderId: selectedItem?.services[0]?.service_order_id,
+        apptId: selectedItem?.id,
+        type: 'ApptList',
+      },
+    });
+  };
+
   const handleMenu = (event) => {
     setMenu(event?.currentTarget);
   };
@@ -166,6 +176,11 @@ const SearchAppTableAction = ({ selectedItem }) => {
       : selectedItem?.paid_status === 'Partially Paid'
       ? 'warn'
       : '';
+
+  const isShowDNote = selectedItem?.services?.find((i) => i?.delivery_note_quantity?.pending_note > 0);
+  const isShowCreateInv =
+    Number(selectedItem?.services[0]?.invoice_qty) <
+    Number(selectedItem?.services[0]?.delivery_note_quantity?.completed_note);
 
   return (
     <>
@@ -208,18 +223,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
             },
           }}
         >
-          {selectedItem?.payment_icon_status && (
+          {isShowCreateInv && (
             <Tooltip title={selectedItem?.paid_status || ''}>
               <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              {/* {selectedItem?.paid_status === 'Paid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )}
-              {selectedItem?.paid_status === 'Unpaid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )}
-              {selectedItem?.paid_status === 'Partially Paid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )} */}
             </Tooltip>
           )}
         </Box>
@@ -269,6 +275,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
               <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
             )
           )}
+          {isShowDNote?.id && <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>}
           {/* {isInvView && */}
           {/* {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
         </DropDown>
@@ -309,3 +316,15 @@ export default SearchAppTableAction;
 
 //  // window.open(`/invoice/create-${row?.patient_type?.toLowerCase()}-invoice#${row?.id}`, '_blank');
 // }}
+
+{
+  /* {selectedItem?.paid_status === 'Paid' && (
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
+              )}
+              {selectedItem?.paid_status === 'Unpaid' && (
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
+              )}
+              {selectedItem?.paid_status === 'Partially Paid' && (
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
+              )} */
+}

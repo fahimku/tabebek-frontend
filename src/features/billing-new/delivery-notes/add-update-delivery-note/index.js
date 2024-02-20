@@ -72,9 +72,9 @@ const AddUpdateDeliveryNote = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billings/0" />
+        <GoBack to="/billings/1" />
         <HeadTitle>
-          <Box marginRight={1}>{t(id ? 'Update Service Order' : viewOnly ? 'Delivery Note' : 'New Delivery Note')}</Box>
+          <Box marginRight={1}>{t(id ? 'Update Delivery Note' : viewOnly ? 'Delivery Note' : 'New Delivery Note')}</Box>
           {/* {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')} */}
         </HeadTitle>
         {/* <Wrapper>{singleServiceOrderObj?.id && <ServiceOrderTableAction />}</Wrapper> */}

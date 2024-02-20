@@ -20,12 +20,13 @@ const DeliveryNoteSlice = createSlice({
       if (payload.check === 'changQty') {
         var selectedItem = payload.item;
         var grossAmt = getGrossAmount(payload.newValue, selectedItem?.price);
-        var discAmt = getDiscountAmount(selectedItem?.discount, payload.newValue, selectedItem?.price);
+        var discAmt = getDiscountAmount(
+          Number(selectedItem?.discount || 0),
+          Number(payload.newValue),
+          Number(selectedItem?.price || 0)
+        );
         var netBeforeVat = grossAmt - discAmt;
-        var vatAmt = (netBeforeVat / 100) * selectedItem?.tax;
-        var netAmt = netBeforeVat + vatAmt; // need to check 
-        // var netAmt = netBeforeVat + vatAmt - selectedItem?.vat_exemption;
-        console.log({ netAmt, item: payload.item, vatAmt, netBeforeVat, discAmt, grossAmt });
+        var netAmt = netBeforeVat + selectedItem?.vat; // need to check
         copyArr[payload.index].net_amount = netAmt;
         copyArr[payload.index].quantity = payload.newValue;
       }
@@ -64,7 +65,19 @@ const DeliveryNoteSlice = createSlice({
         toast?.success(data?.message);
       }
     },
+    ['deliverynote/PrintDeliveryNote/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleSOForDelivery = data?.data;
+        state.deliveryNoteServices = data?.data?.bill_services;
+      }
+    },
     ['deliverynote/GetSingleSOForDelivery/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleSOForDelivery = data?.data;
+        state.deliveryNoteServices = data?.data?.bill_services;
+      }
+    },
+    ['deliverynote/GetDeliveryFromAppt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleSOForDelivery = data?.data;
         state.deliveryNoteServices = data?.data?.bill_services;

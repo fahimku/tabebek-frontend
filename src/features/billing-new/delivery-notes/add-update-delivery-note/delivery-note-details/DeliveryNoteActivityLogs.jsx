@@ -16,10 +16,10 @@ import { StyledActivityComment, StyledTimeLine } from 'src/services/shared/share
 import { handleDeliveryNoteStatus } from '../../config/DeliveryNoteSlice';
 
 const CashInvActivityLogs = () => {
-  const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
+  const { singleSOForDelivery } = useSelector((state) => state.DeliveryNoteSlice);
   return (
     <StyledTimeLine>
-      {SOInvData?.invoice_log?.map((item) => {
+      {singleSOForDelivery?.delivery_note_log?.map((item) => {
         const activityLogJson = JSON.parse(item?.activity_log || null);
         var userName = `${item?.user_information?.name}: `;
         var msg = item?.message ? `${item?.message}, ` : '';

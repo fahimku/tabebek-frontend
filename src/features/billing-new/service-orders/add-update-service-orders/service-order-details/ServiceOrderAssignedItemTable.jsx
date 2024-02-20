@@ -115,7 +115,8 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
   const dispatch = useDispatch();
   const { id } = useParams();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { service_order_qty } = roleHasPermissionList;
+  const { service_order_qty, service_order_discount, service_order_discount_amount, service_order_add_item } =
+    roleHasPermissionList;
   //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
@@ -185,7 +186,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
   );
 
   useEffect(() => {
-    if (isConfirm) {
+    if (isConfirm && service_order_add_item?.delete) {
       var itemType = actionId?.row?.type;
       const body = {
         id: itemType === 'Service' ? actionId?.row?.order_item_id : actionId?.row?.order_package_id,
@@ -228,6 +229,8 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
 
   const IsDisableQty = (row) =>
     (billType === 'Insurance' && row?.approval_status === 'Completed') || viewOnly || !service_order_qty?.add;
+  const IsDisableDisc = viewOnly || !service_order_discount?.add;
+  const IsDisableDiscAmt = viewOnly || !service_order_discount_amount?.add;
 
   const tableColums = [
     {
@@ -313,7 +316,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-              border: viewOnly ? '' : '.3px solid #c5c5c5',
+              border: viewOnly || !service_order_discount?.add ? '' : '.3px solid #c5c5c5',
               height: '100%',
             },
           }}
@@ -321,7 +324,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
           <MuiTextField
             inputValue={Number(getFixedAmount(row?.discount)).toString()}
             type="number"
-            disabled={viewOnly}
+            disabled={IsDisableDisc}
             changehandler={(newValue) => handleDiscount(newValue, row, index)}
           />
         </Box>
@@ -347,7 +350,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-              border: viewOnly ? '' : '.3px solid #c5c5c5',
+              border: viewOnly || !service_order_discount_amount?.add ? '' : '.3px solid #c5c5c5',
               height: '100%',
             },
           }}
@@ -355,7 +358,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
           <MuiTextField
             inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
             type="number"
-            disabled={viewOnly}
+            disabled={IsDisableDiscAmt}
             changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
           />
         </Box>

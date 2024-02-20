@@ -15,10 +15,6 @@ import CreatedByAutoComplete from '../components/CreatedByAutoComplete';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
-import {
-  handleAppointmentData,
-  handleBillPackageService,
-} from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import DeliveryNoteTable from './delivery-note-table';
 import { GetDeliveryNotes } from './config/DeliveryNoteApi';
 

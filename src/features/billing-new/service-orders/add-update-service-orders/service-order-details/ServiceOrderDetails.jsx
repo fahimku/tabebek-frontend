@@ -67,14 +67,9 @@ const ServiceOrderDetails = () => {
   const {
     draft_service_order,
     approve_service_order,
-    service_order_qty,
-    service_order_discount,
-    service_order_delete,
     service_order_add_item,
     service_order_add_service,
     service_order_add_package,
-    draft_service_order_print,
-    approve_service_order_print,
     approve_service_order_cancel,
   } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];

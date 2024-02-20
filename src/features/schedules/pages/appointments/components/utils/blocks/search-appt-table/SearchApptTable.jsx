@@ -184,7 +184,11 @@ const SearchApptTable = ({
   const ShowSvrc = ({ row }) => {
     var fi = row?.services[0];
     var qty1 = fi?.actual_quantity;
-    var qty2 = fi?.actual_quantity - parseFloat(row?.consumed_qty) + parseFloat(fi?.credit_note_qty);
+    // var qty2 = fi?.actual_quantity - parseFloat(row?.consumed_qty) + parseFloat(fi?.credit_note_qty);
+
+    const qty2 = row?.services?.reduce((a, object) => {
+      return a + parseFloat(object?.delivery_qty || 0);
+    }, 0);
 
     const handleNavigate = (row) => {
       // var invStatus =
@@ -220,7 +224,7 @@ const SearchApptTable = ({
           }}
           onClick={() => handleNavigate(row)}
         >
-          {`${qty2} / ${qty1} `}
+          {`${qty1 - qty2} / ${qty1} `}
         </Box>
         <CustomTableCell
           value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}

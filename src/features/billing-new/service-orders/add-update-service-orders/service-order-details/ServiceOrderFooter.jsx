@@ -13,19 +13,18 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
     tableData?.map((item) => {
       if (item?.type === 'Service') {
         var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-        availed_sess = Number(singleObjData?.consumed_qty || 0) - Number(item?.credit_note_qty || 0);
+        // availed_sess = Number(singleObjData?.consumed_qty || 0) - Number(item?.credit_note_qty || 0);
+        availed_sess += parseFloat(item?.consume_quantity || 0);
         availed_amt += availed_sess * singlePrice;
       } else {
         item?.services?.length > 0 &&
           item?.services?.map((innerItem) => {
             var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-            availed_sess = Number(singleObjData?.consumed_qty || 0) - Number(innerItem?.credit_note_qty || 0);
+            // availed_sess = Number(singleObjData?.consumed_qty || 0) - Number(innerItem?.credit_note_qty || 0);
+            availed_sess += parseFloat(innerItem?.consume_quantity || 0);
             availed_amt += availed_sess * singlePrice || 0;
           });
       }
-    });
-    console.log({
-      availed_amt,
     });
     balance_amt = parseFloat(singleObjData?.grand_total) - availed_amt;
     return {

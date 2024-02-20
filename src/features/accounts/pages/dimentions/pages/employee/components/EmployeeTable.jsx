@@ -3,10 +3,7 @@ import DataTable from 'react-data-table-component';
 import { TextField } from '@mui/material';
 import { debounceFunc } from 'src/constants/helper';
 
-import {
-  LinearIndeterminate,
-  customStyles,
-} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import EmployeeTableAction from './EmployeeTableAction';
 
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
