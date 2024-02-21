@@ -8,7 +8,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from 'src/components/ui/MuiModal';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
-import { DeleteCustomer, GetCustomer, GetCustomers } from 'src/features/sales/pages/customers/config/CustomerApi';
+import { DeleteCustomer, GetCustomers } from 'src/features/sales/pages/customers/config/CustomerApi';
 import { ExportFile } from 'src/services/shared/SharedApi';
 import DropDown from 'src/components/ui/DropDown';
 import ImportModal from 'src/components/ui/ImportModal';
@@ -41,7 +41,6 @@ const MaterialRequest = () => {
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [show1, setShow1] = useState(false);
   const [menu1, setMenu1] = useState(null);
-  // const [serviceType, setServiceType] = useState("Active");
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -167,7 +166,7 @@ const MaterialRequest = () => {
               variant="outlined"
               size="small"
               startIcon={<AddIcon />}
-              onClick={() => setOpenDlg(true)}
+              onClick={() => navigate('add')}
             >
               {t('New')}
             </Button>
@@ -183,73 +182,73 @@ const MaterialRequest = () => {
         </Wrapper>
       </TitleWrapper>
 
-      <PermissionsGate access={customers?.view}>
-        <Box sx={boxWrapper}>
-          <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => setIsShowFilter((o) => !o)}
-            >
-              <FilterAltIcon />
-            </IconButton>
-            <IconButton
-              onClick={() => {
-                if (watch('search') === '') {
-                  return;
-                }
-                setValue('search', '');
-                fetchList();
-              }}
-            >
-              <FilterAltOffIcon />
-            </IconButton>
-          </Box>
-          {isShowFilter && (
-            <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-              <Grid item xs={6}>
-                <MuiTextField
-                  name="search"
-                  label={t('Search')}
-                  placeholder=""
-                  required={false}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                />
-              </Grid>
-              <Grid item xs={2}>
-                <MuiSubmitBtn text={t('filter')} />
-              </Grid>
-            </Grid>
-          )}
-
-          <DataTable
-            // title={' '}
-            columns={visibleColumns}
-            data={customersList?.data}
-            pagination
-            paginationServer
-            paginationTotalRows={customersList?.total_rows}
-            paginationComponent={CustomTablePagination}
-            progressPending={loading}
-            progressComponent={<LinearIndeterminate />}
-            onChangeRowsPerPage={handlePerRowsChange}
-            onChangePage={handlePageChange}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            subHeaderWrap
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-            customStyles={customStyles}
-          />
+      {/* <PermissionsGate access={customers?.view}> */}
+      <Box sx={boxWrapper}>
+        <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
+          <IconButton
+            sx={{
+              backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+            }}
+            onClick={() => setIsShowFilter((o) => !o)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton
+            onClick={() => {
+              if (watch('search') === '') {
+                return;
+              }
+              setValue('search', '');
+              fetchList();
+            }}
+          >
+            <FilterAltOffIcon />
+          </IconButton>
         </Box>
-      </PermissionsGate>
+        {isShowFilter && (
+          <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
+            <Grid item xs={6}>
+              <MuiTextField
+                name="search"
+                label={t('Search')}
+                placeholder=""
+                required={false}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={2}>
+              <MuiSubmitBtn text={t('filter')} />
+            </Grid>
+          </Grid>
+        )}
+
+        <DataTable
+          // title={' '}
+          columns={visibleColumns}
+          data={customersList?.data}
+          pagination
+          paginationServer
+          paginationTotalRows={customersList?.total_rows}
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </Box>
+      {/* </PermissionsGate> */}
 
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
@@ -264,7 +263,6 @@ const MaterialRequest = () => {
         preDisabled={['Name']}
         handleCheckboxChange={handleCheckboxChange}
       />
-      {/* {openDlg && <QuickAddCustomerModel setOpen={setOpenDlg} open={openDlg} />} */}
     </>
   );
 };

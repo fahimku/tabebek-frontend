@@ -230,14 +230,14 @@ const VendorsMain = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/accounts" />
+        <GoBack to="/buying" />
         <HeadTitle>{t('vendors')}</HeadTitle>
         <Wrapper>
           <Button
             onClick={() => handleNewVendor()}
             size="small"
             variant="outlined"
-            sx={{ textTransform: 'capitalize' }}
+            sx={{ textTransform: 'capitalize' }}  
             startIcon={<AddIcon />}
           >
             {t('New')}
