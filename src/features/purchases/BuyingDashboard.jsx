@@ -8,7 +8,7 @@ import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedS
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { useSelector } from 'react-redux';
 
-const PurchasesDashboard = () => {
+const BuyingDashboard = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { services, packages } = roleHasPermissionList;
 
@@ -42,7 +42,7 @@ const PurchasesDashboard = () => {
       title: 'Reports & Masters',
       data: [
         {
-          label: 'Purchase',
+          label: 'Buying',
           hasPermission: services?.view,
           child: [
             {
@@ -60,15 +60,9 @@ const PurchasesDashboard = () => {
               redirect: '/vendors',
               hasPermission: services?.view,
             },
-          ],
-        },
-        {
-          label: 'Purchase Orders',
-          hasPermission: services?.view,
-          child: [
             {
               title: 'Material Request',
-              redirect: '/vendors',
+              redirect: '/buying/material-request',
               hasPermission: services?.view,
             },
             {
@@ -180,4 +174,4 @@ const PurchasesDashboard = () => {
   );
 };
 
-export default PurchasesDashboard;
+export default BuyingDashboard;
