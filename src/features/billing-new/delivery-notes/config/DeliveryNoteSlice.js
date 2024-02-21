@@ -86,7 +86,12 @@ const DeliveryNoteSlice = createSlice({
     ['deliverynote/GetDeliveryFromAppt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleSOForDelivery = data?.data;
-        state.deliveryNoteServices = data?.data?.bill_services;
+        state.deliveryNoteServices = data?.data?.bill_services?.map((i) => {
+          return {
+            ...i,
+            quantity: 1,
+          };
+        });
       }
     },
   },

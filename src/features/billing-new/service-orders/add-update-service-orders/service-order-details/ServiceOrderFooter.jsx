@@ -27,10 +27,7 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
       }
     });
     balance_amt = parseFloat(singleObjData?.grand_total) - availed_amt;
-    return {
-      availed_amt,
-      balance_amt,
-    };
+    return { availed_sess, availed_amt, balance_amt };
   };
 
   // useEffect(() => {
@@ -85,7 +82,7 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
                     <MuiTextField
                       label="Availed Session"
                       disabled={true}
-                      inputValue={singleObjData?.consumed_qty || 0}
+                      inputValue={footerCalc()?.availed_sess || 0}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
