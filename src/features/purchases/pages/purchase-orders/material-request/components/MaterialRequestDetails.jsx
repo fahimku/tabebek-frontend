@@ -1,11 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Button, Grid } from '@mui/material';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import DragableTable from './DragableTable';
+
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
 const MaterialRequestDetails = () => {
@@ -15,9 +21,41 @@ const MaterialRequestDetails = () => {
   const navigate = useNavigate();
   const cleanUp = useRef(true);
   const { id } = useParams();
+
+  const formikTable = useFormik({
+    initialValues: {
+      rows: [
+        {
+          code: null,
+          uom: null,
+          target_warehouse: null,
+          required_by: '',
+          quantity: '',
+          rate: '',
+        },
+      ],
+    },
+    validationSchema: Yup.object({
+      rows: Yup.array().of(
+        Yup.object().shape({
+          code: Yup.object().required('field is required'),
+          target_warehouse: Yup.object().required('field is required'),
+          uom: Yup.object().required('field is required'),
+          required_by: Yup.string().required('field is required'),
+          rate: Yup.string().required('field is required'),
+          quantity: Yup.number()
+            .typeError('number must be a number')
+            .positive('number must be positive')
+            .required('field is required'),
+        })
+      ),
+    }),
+    onSubmit: (values) => {},
+  });
+
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      series: '',
+      code: 'code',
       transaction_date: '',
       purpose: '',
       required_by: '',
@@ -109,207 +147,116 @@ const MaterialRequestDetails = () => {
         marginBottom
         component={'form'}
         noValidate
-        onSubmit={handleSubmit((data) => handleAddUpdate())}
+        onSubmit={handleSubmit((data) => {
+          formikTable.handleSubmit();
+          return handleAddUpdate();
+        })}
       >
-        <Grid item xs={12} md={6}>
-          <Grid container spacing={2} marginBottom>
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>{t('Material Request Details')}</HeadTitle>
-              </TitleWrapper>
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="vendor_code"
-                label={t('Vendor Code')}
-                isRequired={true}
-                disabled={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="vendor_name"
-                label={t('Vendor Name')}
-                isRequired={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="primary_contact_number"
-                label={t('Primary Contact Number')}
-                isRequired={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="secondary_contact_number"
-                label={t('Secondary Contact Number')}
-                isRequired={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="primary_email_id"
-                label={t('Primary Email Id')}
-                isRequired={true}
-                changehandler={() => setIsDraft(true)}
-                control={control}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="secondary_email_id"
-                label={t('Secondary Email Id')}
-                required={false}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="organization_name"
-                label={t('Organization Name')}
-                required={false}
-                changehandler={() => setIsDraft(true)}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="website"
-                label={t('Website Link')}
-                required={false}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="tax_number"
-                label={t('Tax Number')}
-                isRequired={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="status"
-                label={t('Status')}
-                required={false}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-          </Grid>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Material Request Details')}</HeadTitle>
+          </TitleWrapper>
         </Grid>
-        <Grid item xs={12} md={6}>
-          <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <HeadTitle>{t('bank details')}</HeadTitle>
-              </TitleWrapper>
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="account_title"
-                label={t('Account Title')}
-                isRequired={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="account_number"
-                label={t('Account Number')}
-                isRequired={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="account_iban"
-                label={t('IBAN')}
-                required={false}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="account_swift_code"
-                label={t('Swift')}
-                required={false}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={6} xl={3}>
-              <MuiTextField
-                name="account_Format"
-                label={t('Account Format')}
-                required={false}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-          </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiTextField
+            name="code"
+            label={t('code')}
+            isRequired={true}
+            disabled={true}
+            control={control}
+            changehandler={() => setIsDraft(true)}
+            rules={{
+              required: false,
+            }}
+          />
         </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiDatePicker
+            name="transaction_date"
+            label={t('Transaction Date')}
+            inputFormat="dd-MM-yyyy"
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiAutoComplete
+            name="purpose"
+            label={t('Purpose')}
+            list={['purchase', 'Material Transfer', 'Material Issue', 'Manufacture', 'Customer Provided']}
+            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option || ''}
+            value={watch('purpose') || ''}
+            changehandler={(newValue) => setValue('purpose', newValue)}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiDatePicker
+            name="required_by"
+            label={t('Required By')}
+            inputFormat="dd-MM-yyyy"
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiTextField
+            name="Company"
+            label={t('Company')}
+            isRequired={true}
+            changehandler={() => setIsDraft(true)}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Items')}</HeadTitle>
+          </TitleWrapper>
+        </Grid>
+
+        <Grid item xs={6} md={3}>
+          <MuiTextField
+            name="scan_barcode"
+            label={t('Scan Barcode')}
+            isRequired={true}
+            control={control}
+            changehandler={() => setIsDraft(true)}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiTextField
+            name="set_target_warehouse"
+            label={t('Set Target Warehouse')}
+            isRequired={true}
+            changehandler={() => setIsDraft(true)}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <DragableTable formik={formikTable} setIsDraft={setIsDraft} />
+        </Grid>
+
         <Grid item xs={12} textAlign="right">
           <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
