@@ -69,12 +69,13 @@ const ServiceOrderTable = ({
 
   const handleNavigate = (row) => {
     dispatch(handleServiceOrderStatus(false));
-    var invStatus =
-      row?.status === 'To Deliver and Bill' ||
-      row?.status === 'To Deliver' ||
-      row?.status === 'To Bill' ||
-      row?.status === 'Completed';
-    if (billing_service_order?.view && invStatus) {
+    // var invStatus =
+    //   row?.status === 'To Deliver and Bill' ||
+    //   row?.status === 'To Deliver' ||
+    //   row?.status === 'To Bill' ||
+    //   row?.status === 'Completed' ||
+    //   row?.status === 'Closed';
+    if (billing_service_order?.view) {
       navigate(`/view-service-order`, {
         state: {
           isView: true,
@@ -82,7 +83,7 @@ const ServiceOrderTable = ({
           status: row?.status,
         },
       });
-    } else if (billing_service_order?.edit) {
+    } else if (billing_service_order?.edit && row?.status === 'Draft') {
       navigate(`/update-service-order/${row?.id}`, {
         state: {
           isView: false,

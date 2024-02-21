@@ -15,8 +15,6 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import { Avatar, Stack, Tooltip } from '@mui/material';
 import { logoFirstLatter, orgLogo } from '../../../constants/icons';
-import SalesCollapse from './components/SalesCollapse.jsx';
-import PurchaseCollapse from './components/PurchaseCollapse';
 import SettingsCollapse from './components/SettingsCollapse';
 // import { Search } from './TopBar';
 import ProfileDropDown from '../components/ProfileDropDown';
@@ -33,8 +31,6 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 // import match from 'autosuggest-highlight/match';
 // import parse from 'autosuggest-highlight/parse';
 // import OpenInFullIcon from '@mui/icons-material/OpenInFull';
-import IntegrationsCollapse from './components/IntegrationsCollapse';
-import { RouterLink } from 'src/routes/components';
 import SvgColor from 'src/components/ui/svg-color';
 
 export const drawerWidth = 220;
@@ -258,13 +254,13 @@ export default function MiniDrawer() {
     {
       name: t('Sales'),
       to: '/sales',
-      icon: icon('ic_inventory'),
+      icon: icon('ic_sale'),
       role: inventory?.view,
     },
     {
       name: t('Buying'),
       to: '/buying',
-      icon: icon('ic_inventory'),
+      icon: icon('ic_customer'),
       role: inventory?.view,
     },
   ];
@@ -578,17 +574,6 @@ export default function MiniDrawer() {
             );
           })}
 
-          {/* <PermissionsGate access={sales?.view}>
-            <ListItem disablePadding sx={{ display: 'block' }}>
-              <SalesCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
-            </ListItem>
-          </PermissionsGate> */}
-          {/* <PermissionsGate access={appointment?.view}>
-            <ListItem disablePadding sx={{ display: 'block' }}>
-              <PurchaseCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
-            </ListItem>
-          </PermissionsGate> */}
-
           <PermissionsGate
             access={
               organization?.view ||
@@ -603,10 +588,6 @@ export default function MiniDrawer() {
               <SettingsCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
           </PermissionsGate>
-
-          {/* <ListItem disablePadding sx={{ display: 'block' }}>
-            <IntegrationsCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
-          </ListItem> */}
 
           <PermissionsGate access={reports?.view}>
             <ListItem
@@ -724,43 +705,4 @@ export default function MiniDrawer() {
       <ProfileDropDown control={anchorEl} setcontrol={setAnchorEl} />
     </>
   );
-}
-
-{
-  /* <ListItem
-disablePadding
-sx={{ display: "block" }}
-onClick={() => {
-  navigate("/clinical");
-  setModuleName("clinical");
-}}
->
-<Tooltip placement="right" title={open ? "" : "clinical"}>
-  <ListItemButton
-    selected={moduleName === "clinical"}
-    sx={{
-      minHeight: 48,
-      justifyContent: open ? "initial" : "center",
-      px: 2.5,
-    }}
-  >
-    <ListItemIcon
-      sx={{
-        minWidth: 0,
-        mr: open ? 3 : "auto",
-        width: 22,
-      }}
-    >
-      <Avatar
-        src="/assets/icons/navbar/ic_clinical.svg"
-        sx={{ width: 180px", height:1", borderRadius: "0" }}
-      />
-    </ListItemIcon>
-    <ListItemText
-      primary="clinical"
-      sx={{ opacity: open ? 1 : 0 }}
-    />
-  </ListItemButton>
-</Tooltip>
-</ListItem> */
 }
