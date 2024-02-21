@@ -13,15 +13,15 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
     tableData?.map((item) => {
       if (item?.type === 'Service') {
         var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-        // availed_sess = Number(singleObjData?.consumed_qty || 0) - Number(item?.credit_note_qty || 0);
-        availed_sess += parseFloat(item?.consume_quantity || 0);
+        availed_sess = Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
+        // availed_sess += parseFloat(item?.consume_quantity || 0);
         availed_amt += availed_sess * singlePrice;
       } else {
         item?.services?.length > 0 &&
           item?.services?.map((innerItem) => {
             var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-            // availed_sess = Number(singleObjData?.consumed_qty || 0) - Number(innerItem?.credit_note_qty || 0);
-            availed_sess += parseFloat(innerItem?.consume_quantity || 0);
+            availed_sess = Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
+            // availed_sess += parseFloat(innerItem?.consume_quantity || 0);
             availed_amt += availed_sess * singlePrice || 0;
           });
       }
@@ -89,7 +89,7 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
                     <MuiTextField
                       label="Balance Session"
                       disabled={true}
-                      inputValue={singleObjData?.quantity - parseFloat(singleObjData?.consumed_qty || 0)}
+                      inputValue={singleObjData?.quantity - parseFloat(footerCalc()?.availed_sess || 0)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>

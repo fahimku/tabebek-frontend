@@ -31,11 +31,10 @@ import { PersistGate } from 'redux-persist/integration/react';
 import { persistStore } from 'redux-persist';
 import './assets/Global.css';
 import { AuthProvider } from './context/AuthProvider';
+import { HelmetProvider } from 'react-helmet-async';
 
 const loadingMarkup = (
-  <div
-    style={{ height: '100vh', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}
-  >
+  <div style={{ height: '100vh', width: '100%', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
     <h2>Loading...</h2>
   </div>
 );
@@ -45,19 +44,21 @@ let persistor = persistStore(store);
 const root = ReactDom.createRoot(document.getElementById('root'));
 
 root.render(
-  <Suspense fallback={loadingMarkup}>
-    <React.StrictMode>
-      <BrowserRouter>
-        <Provider {...{ store }}>
-          <PersistGate loading={null} persistor={persistor}>
-            <AuthProvider>
-              <App />
-            </AuthProvider>
-          </PersistGate>
-        </Provider>
-      </BrowserRouter>
-    </React.StrictMode>
-  </Suspense>
+  <HelmetProvider>
+    <Suspense fallback={loadingMarkup}>
+      <React.StrictMode>
+        <BrowserRouter>
+          <Provider {...{ store }}>
+            <PersistGate loading={null} persistor={persistor}>
+              <AuthProvider>
+                <App />
+              </AuthProvider>
+            </PersistGate>
+          </Provider>
+        </BrowserRouter>
+      </React.StrictMode>
+    </Suspense>
+  </HelmetProvider>
 );
 
 serviceWorkerRegistration.register();
