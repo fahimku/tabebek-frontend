@@ -21,7 +21,7 @@ const DeliveryNoteAssignedItemTable = ({ tableData, viewOnly }) => {
     dispatch(
       handleDeliveryNoteServiceTable({
         check: 'changQty',
-        newValue,
+        newValue: newValue > row?.actual_quantity ? row?.actual_quantity : newValue,
         index,
         item: row,
       })

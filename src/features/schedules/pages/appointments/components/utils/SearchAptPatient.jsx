@@ -46,12 +46,7 @@ const SearchAptPatient = ({ consultationService }) => {
     // console.log(newValue?.bill_type !== "Cash" && current_date < exp_date);
 
     setLoading(false);
-    if (
-      newValue?.iqama_id_no !== '' &&
-      newValue?.iqama_id_no !== null &&
-      newValue?.country_id !== null &&
-      newValue?.phone !== ''
-    ) {
+    if (newValue?.iqama_id_no && newValue?.country_id && newValue?.phone) {
       if (newValue?.bill_type !== 'Cash' && current_date > exp_date) {
         dispatch(
           handleAppointmentData({
@@ -94,6 +89,12 @@ const SearchAptPatient = ({ consultationService }) => {
           value: false,
         })
       );
+      dispatch(
+        handleAppointmentData({
+          check: 'allowSms',
+          value: newValue?.allow_sms,
+        })
+      );
     } else {
       setSearch('');
       setEmptyPatientId(newValue?.id);
@@ -127,7 +128,7 @@ const SearchAptPatient = ({ consultationService }) => {
         label={t('patient_name')}
         ref={searchRef}
         name="patient_id"
-        placeholder="search patient by name/MRN/Phone/ID"
+        placeholder="Search patient by name/MRN/Phone/ID"
         loading={aptLoading}
         disabled={singleAppointment?.id ? true : false}
         list={searchPatientList}

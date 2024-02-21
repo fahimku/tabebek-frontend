@@ -68,9 +68,9 @@ const PatientProfile = () => {
       emergency_contact_person: '',
       emergency_contact_no: '',
       emergency_relationship: '',
-      consulting_doctor_id: {},
-      speciality_id: {},
-      country_id: {},
+      consulting_doctor_id: null,
+      speciality_id: null,
+      country_id: null,
       paid_credit_id: '',
     },
   });
@@ -490,7 +490,7 @@ const PatientProfile = () => {
                   placeholder="select..."
                   defaultValue={country_list[0]}
                   list={country_list}
-                  getOptionLabel={(option) => option.label || ''}
+                  getOptionLabel={(option) => option?.label || ''}
                   control={control}
                   rules={{
                     required: true,

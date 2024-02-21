@@ -18,6 +18,7 @@ const DeliveryNoteSlice = createSlice({
     handleDeliveryNoteServiceTable: (state, { payload }) => {
       var copyArr = [...state.deliveryNoteServices];
       if (payload.check === 'changQty') {
+        copyArr[payload.index].quantity = payload.newValue;
         var selectedItem = payload.item;
         var grossAmt = getGrossAmount(payload.newValue, selectedItem?.price);
         var discAmt = getDiscountAmount(
@@ -26,9 +27,9 @@ const DeliveryNoteSlice = createSlice({
           Number(selectedItem?.price || 0)
         );
         var netBeforeVat = grossAmt - discAmt;
-        var netAmt = netBeforeVat + selectedItem?.vat; // need to check
+        var vatAmt = selectedItem?.vat_exemption > 0 ? 0 : selectedItem?.vat;
+        var netAmt = netBeforeVat + vatAmt; // need to check
         copyArr[payload.index].net_amount = netAmt;
-        copyArr[payload.index].quantity = payload.newValue;
       }
       state.deliveryNoteServices = copyArr;
     },
@@ -42,7 +43,12 @@ const DeliveryNoteSlice = createSlice({
     ['deliverynote/GetSingleDeliveryNote/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleDeliveryNoteObj = data?.data;
-        state.deliveryNoteServices = data?.data?.bill_services;
+        state.deliveryNoteServices = data?.data?.bill_services?.map((i) => {
+          return {
+            ...i,
+            quantity: i?.delivery_item?.quantity,
+          };
+        });
       }
     },
     ['deliverynote/CreateDeliveryNote/fulfilled']: (_, { payload: { data, status } }) => {
