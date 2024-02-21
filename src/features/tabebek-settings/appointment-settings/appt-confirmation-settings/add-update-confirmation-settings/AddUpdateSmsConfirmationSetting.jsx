@@ -109,25 +109,25 @@ const AddUpdateSmsConfirmationSetting = ({ fetchList }) => {
         business_unit_id: arr2?.toString(),
       },
     };
-    // if (singleFormData?.id) {
-    //   dispatch(UpdateApptConfirmationTemplate(body))
-    //     .unwrap()
-    //     .then(({ data }) => {
-    //       if (data?.success) {
-    //         fetchList();
-    //         handleReset();
-    //       }
-    //     });
-    // } else {
-    //   dispatch(CreateApptConfirmationTemplate(body?.obj))
-    //     .unwrap()
-    //     .then(({ data }) => {
-    //       if (data?.success) {
-    //         fetchList();
-    //         handleReset();
-    //       }
-    //     });
-    // }
+    if (singleFormData?.id) {
+      dispatch(UpdateApptConfirmationTemplate(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            handleReset();
+          }
+        });
+    } else {
+      dispatch(CreateApptConfirmationTemplate(body?.obj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            fetchList();
+            handleReset();
+          }
+        });
+    }
   };
 
   const handleReset = () => {

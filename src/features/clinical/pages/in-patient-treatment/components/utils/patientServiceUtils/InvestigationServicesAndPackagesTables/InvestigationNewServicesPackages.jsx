@@ -25,7 +25,6 @@ const handleServiceNetAmt = (row, nQty, c_id) => {
     row?.vat_exemption && row?.vat_exemption > 0
       ? row?.vat_exemption
       : row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-  console.log('taxCountryId', taxCountryId);
   var sGrossAmt = getGrossAmount(nQty, row?.price);
   var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
   var sNetBeforeVat = sGrossAmt - sDiscAmt;
@@ -149,7 +148,6 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     });
     setDisplayData(newArrSer);
   }, [selectedServicesAndPackages]);
-  console.log('displayData', displayData);
   useEffect(() => {
     if (isConfirm) {
       dispatch(removeSelectedServicesAndPackages({ index: actionId }));
@@ -160,11 +158,9 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
 
   const handleNetAmount = (row) => {
     if (row?.type === 'Service') {
-      // console.log('ig:::::', SingleAptClinicObj?.country_id,"::::>", row?.quantity);
       var nQty = row?.quantity;
       return handleServiceNetAmt(row, nQty, SingleAptClinicObj?.country_id);
     } else {
-      console.log('ig::::: else');
       var newNetAmt = 0;
       row?.services?.forEach((i) => {
         var nQty = row?.quantity * i?.quantity;
@@ -177,7 +173,6 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   const handleDeliveryQty = (qty, row) => {};
 
   const handleApprovalStatus = (row) => {
-    // console.log(row);
     if (row?.status === 'Approved') {
       dispatch(
         ChangeStatusAppointmentDeliveryNote({

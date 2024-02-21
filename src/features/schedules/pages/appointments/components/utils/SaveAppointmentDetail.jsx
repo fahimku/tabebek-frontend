@@ -617,6 +617,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       data1.appointment_unique_id = aptUniqueId;
       data1.consent_form_service = aptconsentsList;
       data1.consultation_billing = consultArr;
+      data1.allow_sms = appointmentData?.allow_sms ? 1 : 0;
 
       const body = {
         id: singleAppointment?.id,
