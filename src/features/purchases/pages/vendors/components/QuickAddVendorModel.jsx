@@ -11,6 +11,8 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { AccordionDetails, AccordionSummary } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { country_list } from 'src/services/shared/SharedObjects';
 
 const QuickAddVendorModel = ({ open, setOpen }) => {
   const dispatch = useDispatch();
@@ -182,8 +184,30 @@ const QuickAddVendorModel = ({ open, setOpen }) => {
                 <Grid container spacing={2}>
                   <Grid item xs={12} sm={6}>
                     <MuiTextField
+                      name="address_1"
+                      label={t('Address 1')}
+                      isRequired={true}
+                      control={control}
+                      rules={{
+                        required: false,
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <MuiTextField
                       name="city"
                       label={t('City')}
+                      isRequired={true}
+                      control={control}
+                      rules={{
+                        required: false,
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <MuiTextField
+                      name="address_2"
+                      label={t('Address 2')}
                       isRequired={true}
                       control={control}
                       rules={{
@@ -204,17 +228,6 @@ const QuickAddVendorModel = ({ open, setOpen }) => {
                   </Grid>
                   <Grid item xs={12} sm={6}>
                     <MuiTextField
-                      name="country"
-                      label={t('Country')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
                       name="zip_code"
                       label={t('Zip Code')}
                       isRequired={true}
@@ -225,21 +238,11 @@ const QuickAddVendorModel = ({ open, setOpen }) => {
                     />
                   </Grid>
                   <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="address_1"
-                      label={t('Address 1')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="address_2"
-                      label={t('Address 2')}
-                      isRequired={true}
+                    <MuiAutoComplete
+                      name="country"
+                      label={t('Select A Country')}
+                      list={country_list}
+                      getOptionLabel={(option) => option.label || ''}
                       control={control}
                       rules={{
                         required: false,

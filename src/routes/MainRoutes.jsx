@@ -200,6 +200,7 @@ import AddUpdateDeliveryNote from 'src/features/billing-new/delivery-notes/add-u
 import WarehouseMain from 'src/features/Inventory/pages/warehouse/WarehouseMain';
 import Sales from 'src/pages/Sales';
 import Purchases from 'src/pages/Purchases';
+import MaterialRequest from 'src/features/purchases/pages/purchase-orders/material-request';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -584,6 +585,7 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
           {/* Purchases vendors */}
           <Route path="purchases" element={<Purchases />} />
+          <Route path="purchases/material-request" element={<MaterialRequest />} />
           <Route path="vendors" element={<Vendors />} />
           <Route path="vendors" element={<VendorsOutlet />}>
             <Route path="add-vendor" element={<AddupdateVendors />} />
