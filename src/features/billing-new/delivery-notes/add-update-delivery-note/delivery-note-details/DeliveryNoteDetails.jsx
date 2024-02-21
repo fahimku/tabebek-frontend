@@ -302,7 +302,7 @@ const DeliveryNoteDetails = () => {
             } else {
               dispatch(handleDeliveryNoteStatus(true));
             }
-            navigate('/billings/1');
+            // navigate('/billings/1');
             // handleDraftSingleApi(data?.data?.id);
             // navigate(`/update-delivery-note/${data?.data?.id}`);
           }

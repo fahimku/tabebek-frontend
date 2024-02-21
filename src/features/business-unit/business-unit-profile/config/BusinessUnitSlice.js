@@ -255,6 +255,11 @@ const BusinessUnitProfileSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['businessUnitProfile/UpdateMsegatIntegrations/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
     // social media
     ['businessUnitProfile/GetSocialMedia/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {

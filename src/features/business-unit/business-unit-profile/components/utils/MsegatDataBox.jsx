@@ -11,7 +11,7 @@ import msegatImage from '../../../../../assets/images/msegat.png';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiSwitch from 'src/components/form/MuiSwitch';
 import { useDispatch, useSelector } from 'react-redux';
-import { UpdateWaseelIntegrations } from '../../config/BusinessUnitApi';
+import { UpdateMsegatIntegrations, UpdateWaseelIntegrations } from '../../config/BusinessUnitApi';
 import { useParams } from 'react-router-dom';
 
 const MsegatDataBox = () => {
@@ -28,23 +28,23 @@ const MsegatDataBox = () => {
     },
   });
 
-  //   useEffect(() => {
-  //     if (id && singleBusinessUnitData?.id) {
-  //       setValue('username', integrationsList?.waseel_gateway?.username);
-  //       setValue('sender_id', integrationsList?.waseel_gateway?.sender_id);
-  //       setValue('waseel_url', integrationsList?.waseel_gateway?.waseel_url);
-  //       setValue('api_key', integrationsList?.waseel_gateway?.api_key);
-  //       setValue('status', integrationsList?.waseel_gateway?.status);
-  //     }
-  //   }, []);
+  useEffect(() => {
+    if (id && singleBusinessUnitData?.id) {
+      setValue('username', integrationsList?.msegat_gateway?.username);
+      setValue('sender_id', integrationsList?.msegat_gateway?.sender_id);
+      setValue('url', integrationsList?.msegat_gateway?.url);
+      setValue('api_key', integrationsList?.msegat_gateway?.api_key);
+      setValue('status', integrationsList?.msegat_gateway?.status);
+    }
+  }, []);
 
   const handleSave = (data) => {
-    // dispatch(
-    //   UpdateWaseelIntegrations({
-    //     id,
-    //     waseelObj: data,
-    //   })
-    // );
+    dispatch(
+      UpdateMsegatIntegrations({
+        id,
+        msegatObj: data,
+      })
+    );
   };
 
   return (
@@ -87,7 +87,7 @@ const MsegatDataBox = () => {
             </Box>
             <Box mb={2} width={200}>
               <MuiTextField
-                name="waseel_url"
+                name="url"
                 label={t('url')}
                 isRequired={true}
                 control={control}

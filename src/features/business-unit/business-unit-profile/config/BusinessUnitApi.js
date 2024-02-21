@@ -376,6 +376,22 @@ export const UpdateUnifonicIntegrations = createAsyncThunk(
   }
 );
 
+export const UpdateMsegatIntegrations = createAsyncThunk(
+  'businessUnitProfile/UpdateMsegatIntegrations',
+  async (body) => {
+    let result = await apiInstance
+      .post(`update-general-setting/${body.id}/msegat_gateway`, body.msegatObj)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+
 // social Media
 
 export const GetSocialMedia = createAsyncThunk('businessUnitProfile/GetSocialMedia', async (id) => {

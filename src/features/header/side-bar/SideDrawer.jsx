@@ -255,6 +255,18 @@ export default function MiniDrawer() {
       icon: icon('ic_inventory'),
       role: inventory?.view,
     },
+    {
+      name: t('Sales'),
+      to: '/sales',
+      icon: icon('ic_inventory'),
+      role: inventory?.view,
+    },
+    {
+      name: t('Buying'),
+      to: '/buying',
+      icon: icon('ic_inventory'),
+      role: inventory?.view,
+    },
   ];
   return (
     <>
@@ -566,16 +578,16 @@ export default function MiniDrawer() {
             );
           })}
 
-          <PermissionsGate access={sales?.view}>
+          {/* <PermissionsGate access={sales?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <SalesCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
-          </PermissionsGate>
-          <PermissionsGate access={appointment?.view}>
+          </PermissionsGate> */}
+          {/* <PermissionsGate access={appointment?.view}>
             <ListItem disablePadding sx={{ display: 'block' }}>
               <PurchaseCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
             </ListItem>
-          </PermissionsGate>
+          </PermissionsGate> */}
 
           <PermissionsGate
             access={
