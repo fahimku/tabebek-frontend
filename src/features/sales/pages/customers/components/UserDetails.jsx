@@ -158,7 +158,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="customer_code"
-                    label={t('customer_code')}
+                    label={t('Customer Code')}
                     disabled={true}
                     control={control}
                     changehandler={() => setIsDraft(true)}
@@ -171,7 +171,7 @@ const UserDetails = () => {
                   <MuiTextField
                     isRequired={true}
                     name="customer_name"
-                    label={t('customer_name')}
+                    label={t('Customer Name')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
                     rules={{
@@ -182,7 +182,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="primary_contact_number"
-                    label={t('primary_contact_number')}
+                    label={t('Primary Contact Number')}
                     type="number"
                     isRequired={true}
                     control={control}
@@ -198,7 +198,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="secondary_contact_number"
-                    label={t('secondary_contact_number')}
+                    label={t('Primary Contact Number')}
                     type="number"
                     control={control}
                     changehandler={() => setIsDraft(true)}
@@ -210,7 +210,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="primary_email_id"
-                    label={t('primary email id')}
+                    label={t('Primary Email Id')}
                     isRequired={true}
                     changehandler={() => setIsDraft(true)}
                     control={control}
@@ -226,7 +226,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="secondary_email_id"
-                    label={t('secondary_email_id')}
+                    label={t('Secondary email Id')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
@@ -238,7 +238,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="organization_name"
-                    label={t('organization_name')}
+                    label={t('Organization Name')}
                     isRequired={false}
                     changehandler={() => setIsDraft(true)}
                     control={control}
@@ -250,7 +250,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="website"
-                    label={t('website')}
+                    label={t('Website')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
@@ -261,7 +261,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="tax_number"
-                    label={t('tax_number')}
+                    label={t('Tax Number')}
                     changehandler={() => setIsDraft(true)}
                     isRequired={true}
                     control={control}
@@ -272,7 +272,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiSelect
-                    label={t('status')}
+                    label={t('Status')}
                     changehandler={() => setIsDraft(true)}
                     name="status"
                     control={control}
@@ -287,7 +287,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiAutoComplete
-                    label={t('payment_terms')}
+                    label={t('Payment Terms')}
                     changehandler={() => setIsDraft(true)}
                     name="payment_terms"
                     list={customerPTList}
@@ -301,7 +301,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="credit_limit"
-                    label={t('credit_limit')}
+                    label={t('Credit Limit')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
                     rules={{
@@ -311,7 +311,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiCheckBox
-                    label={t('pos_customer')}
+                    label={t('POS Customer')}
                     name="pos_customer"
                     control={control}
                     changehandler={() => setIsDraft(true)}
@@ -332,7 +332,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="shipping_street_name"
-                    label={t('street_name')}
+                    label={t('Street Name')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
                     rules={{
@@ -343,7 +343,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="shipping_city"
-                    label={t('city')}
+                    label={t('City')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
@@ -354,7 +354,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="shipping_state"
-                    label={t('state')}
+                    label={t('State')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
                     rules={{
@@ -365,7 +365,7 @@ const UserDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiTextField
                     name="shipping_postal_code"
-                    label={t('postal_code')}
+                    label={t('Postal Code')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
                     rules={{
@@ -377,7 +377,7 @@ const UserDetails = () => {
                   <MuiAutoComplete
                     name="shipping_country_id"
                     changehandler={() => setIsDraft(true)}
-                    label={t('select_a_country')}
+                    label={t('Select A Country')}
                     list={country_list}
                     getOptionLabel={(option) => option.label || ''}
                     control={control}

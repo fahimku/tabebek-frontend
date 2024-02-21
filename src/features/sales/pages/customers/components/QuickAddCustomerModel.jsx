@@ -11,6 +11,8 @@ import { AccordionDetails, AccordionSummary } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { country_list } from 'src/services/shared/SharedObjects';
 
 const QuickAddCustomerModel = ({ open, setOpen }) => {
   const dispatch = useDispatch();
@@ -19,9 +21,9 @@ const QuickAddCustomerModel = ({ open, setOpen }) => {
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      vendor_name: '',
-      vendor_group: '',
-      vendor_type: '',
+      customer_name: '',
+      customer_group: '',
+      customer_type: '',
       status: '',
       primary_email_id: '',
       primary_mobile1_no: '',
@@ -39,7 +41,7 @@ const QuickAddCustomerModel = ({ open, setOpen }) => {
       id,
       body: {
         vendor_code: watch('vendor_code'),
-        vendor_name: watch('vendor_name'),
+        customer_name: watch('customer_name'),
         primary_contact_number: watch('primary_contact_number'),
         secondary_contact_number: watch('secondary_contact_number'),
         primary_email_id: watch('primary_email_id'),
@@ -96,8 +98,8 @@ const QuickAddCustomerModel = ({ open, setOpen }) => {
         >
           <Grid item xs={12} sm={6}>
             <MuiTextField
-              name="vendor_name"
-              label={t('Vendor Name')}
+              name="customer_name"
+              label={t('Customer Name')}
               isRequired={true}
               control={control}
               rules={{
@@ -107,8 +109,8 @@ const QuickAddCustomerModel = ({ open, setOpen }) => {
           </Grid>
           <Grid item xs={12} sm={6}>
             <MuiTextField
-              name="vendor_group"
-              label={t('Vendor Group')}
+              name="customer_group"
+              label={t('Customer Group')}
               isRequired={true}
               control={control}
               rules={{
@@ -118,8 +120,8 @@ const QuickAddCustomerModel = ({ open, setOpen }) => {
           </Grid>
           <Grid item xs={12} sm={6}>
             <MuiTextField
-              name="vendor_type"
-              label={t('Vendor Type')}
+              name="customer_type"
+              label={t('Customer Type')}
               isRequired={true}
               control={control}
               rules={{
@@ -182,8 +184,30 @@ const QuickAddCustomerModel = ({ open, setOpen }) => {
                 <Grid container spacing={2}>
                   <Grid item xs={12} sm={6}>
                     <MuiTextField
+                      name="address_1"
+                      label={t('Address 1')}
+                      isRequired={true}
+                      control={control}
+                      rules={{
+                        required: false,
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <MuiTextField
                       name="city"
                       label={t('City')}
+                      isRequired={true}
+                      control={control}
+                      rules={{
+                        required: false,
+                      }}
+                    />
+                  </Grid>
+                  <Grid item xs={12} sm={6}>
+                    <MuiTextField
+                      name="address_2"
+                      label={t('Address 2')}
                       isRequired={true}
                       control={control}
                       rules={{
@@ -204,17 +228,6 @@ const QuickAddCustomerModel = ({ open, setOpen }) => {
                   </Grid>
                   <Grid item xs={12} sm={6}>
                     <MuiTextField
-                      name="country"
-                      label={t('Country')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
                       name="zip_code"
                       label={t('Zip Code')}
                       isRequired={true}
@@ -225,21 +238,11 @@ const QuickAddCustomerModel = ({ open, setOpen }) => {
                     />
                   </Grid>
                   <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="address_1"
-                      label={t('Address 1')}
-                      isRequired={true}
-                      control={control}
-                      rules={{
-                        required: false,
-                      }}
-                    />
-                  </Grid>
-                  <Grid item xs={12} sm={6}>
-                    <MuiTextField
-                      name="address_2"
-                      label={t('Address 2')}
-                      isRequired={true}
+                    <MuiAutoComplete
+                      name="country"
+                      label={t('Select A Country')}
+                      list={country_list}
+                      getOptionLabel={(option) => option.label || ''}
                       control={control}
                       rules={{
                         required: false,

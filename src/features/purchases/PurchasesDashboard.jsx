@@ -11,6 +11,7 @@ import { useSelector } from 'react-redux';
 const PurchasesDashboard = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { services, packages } = roleHasPermissionList;
+  console.log('roleHasPermissionList', roleHasPermissionList);
 
   const data = {
     shortCuts: {
@@ -42,7 +43,7 @@ const PurchasesDashboard = () => {
       title: 'Reports & Masters',
       data: [
         {
-          label: 'Purchase',
+          label: 'Buying',
           hasPermission: services?.view,
           child: [
             {
@@ -60,12 +61,6 @@ const PurchasesDashboard = () => {
               redirect: '/vendors',
               hasPermission: services?.view,
             },
-          ],
-        },
-        {
-          label: 'Purchase Orders',
-          hasPermission: services?.view,
-          child: [
             {
               title: 'Material Request',
               redirect: '/vendors',
