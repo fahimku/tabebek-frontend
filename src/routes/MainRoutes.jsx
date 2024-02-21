@@ -199,8 +199,9 @@ import BodyChart from 'src/features/body-chart';
 import AddUpdateDeliveryNote from 'src/features/billing-new/delivery-notes/add-update-delivery-note';
 import WarehouseMain from 'src/features/Inventory/pages/warehouse/WarehouseMain';
 import Sales from 'src/pages/Sales';
-import Purchases from 'src/pages/Purchases';
 import MaterialRequest from 'src/features/purchases/pages/purchase-orders/material-request';
+import Buying from 'src/pages/Buying';
+import AddUpdateMaterialRequest from 'src/features/purchases/pages/purchase-orders/material-request/components/AddUpdateMaterialRequest';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -584,8 +585,9 @@ const MainRoutes = () => {
         {/* @Purchases */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.business_unit} />}>
           {/* Purchases vendors */}
-          <Route path="purchases" element={<Purchases />} />
-          <Route path="purchases/material-request" element={<MaterialRequest />} />
+          <Route path="buying" element={<Buying />} />
+          <Route path="buying/material-request" element={<MaterialRequest />} />
+          <Route path="buying/material-request/add" element={<AddUpdateMaterialRequest />} />
           <Route path="vendors" element={<Vendors />} />
           <Route path="vendors" element={<VendorsOutlet />}>
             <Route path="add-vendor" element={<AddupdateVendors />} />
