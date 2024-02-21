@@ -15,7 +15,6 @@ import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
 import { Avatar, Stack, Tooltip } from '@mui/material';
 import { logoFirstLatter, orgLogo } from '../../../constants/icons';
-import SettingsCollapse from './components/SettingsCollapse';
 // import { Search } from './TopBar';
 import ProfileDropDown from '../components/ProfileDropDown';
 import { useLocation, useNavigate } from 'react-router-dom';
@@ -262,6 +261,24 @@ export default function MiniDrawer() {
       to: '/buying',
       icon: icon('ic_customer'),
       role: inventory?.view,
+    },
+    {
+      name: t('Settings'),
+      to: '/settings',
+      icon: icon('ic_business_unit'),
+      role: organization?.view,
+    },
+    {
+      name: t('Reports'),
+      to: '/reports',
+      icon: icon('ic_report'),
+      role: reports?.view,
+    },
+    {
+      name: t('Forms'),
+      to: '/forms',
+      icon: icon('ic_form'),
+      role: forms_module?.view,
     },
   ];
   return (
@@ -573,133 +590,6 @@ export default function MiniDrawer() {
               </>
             );
           })}
-
-          <PermissionsGate
-            access={
-              organization?.view ||
-              business_unit?.view ||
-              users?.view ||
-              taxes?.view ||
-              payment_terms?.view ||
-              reminder_profile?.view
-            }
-          >
-            <ListItem disablePadding sx={{ display: 'block' }}>
-              <SettingsCollapse moduleName={moduleName} setModuleName={setModuleName} drawerOpen={open} />
-            </ListItem>
-          </PermissionsGate>
-
-          <PermissionsGate access={reports?.view}>
-            <ListItem
-              disablePadding
-              sx={{ display: 'block' }}
-              onClick={() => {
-                setModuleName('Reports');
-                navigate('/reports');
-              }}
-            >
-              <Tooltip placement="right" title={open ? '' : 'Reports'} enterDelay={500} leaveDelay={200}>
-                <ListItemButton
-                  selected={moduleName === 'Reports'}
-                  sx={{
-                    minHeight: 48,
-                    justifyContent: open ? 'initial' : 'center',
-                    px: 2.5,
-                    borderRadius: 0.75,
-                    typography: 'body2',
-                    textTransform: 'capitalize',
-                    fontWeight: 'fontWeightMedium',
-                    ...(moduleName === 'Reports' && {
-                      color: 'primary.main',
-                      fontWeight: 'fontWeightBold',
-                      bgcolor: (theme) => theme.palette.primary.light,
-                      '&:hover': {
-                        color: (theme) => theme.palette.primary.light,
-                      },
-                    }),
-                  }}
-                >
-                  <Box
-                    component="span"
-                    sx={{
-                      width: 24,
-                      height: 24,
-                      mr: 3,
-                      color: 'primary.main',
-                      ...(!open && {
-                        mr: 'auto',
-                      }),
-                    }}
-                  >
-                    {icon('ic_report')}
-                  </Box>
-                  <ListItemText
-                    primary="Reports"
-                    sx={{
-                      color: 'text.secondary',
-                      opacity: open ? 1 : 0,
-                    }}
-                  />
-                </ListItemButton>
-              </Tooltip>
-            </ListItem>
-          </PermissionsGate>
-
-          <PermissionsGate access={forms_module?.view}>
-            <ListItem
-              disablePadding
-              sx={{ display: 'block' }}
-              onClick={() => {
-                setModuleName('Forms');
-                navigate('/forms');
-              }}
-            >
-              <Tooltip placement="right" title={open ? '' : 'Forms'} enterDelay={500} leaveDelay={200}>
-                <ListItemButton
-                  selected={moduleName === 'Forms'}
-                  sx={{
-                    minHeight: 48,
-                    justifyContent: open ? 'initial' : 'center',
-                    px: 2.5,
-                    borderRadius: 0.75,
-                    typography: 'body2',
-                    textTransform: 'capitalize',
-                    fontWeight: 'fontWeightMedium',
-                    ...(moduleName === 'Forms' && {
-                      color: 'primary.main',
-                      fontWeight: 'fontWeightBold',
-                      bgcolor: (theme) => theme.palette.primary.light,
-                      '&:hover': {
-                        color: (theme) => theme.palette.primary.light,
-                      },
-                    }),
-                  }}
-                >
-                  <Box
-                    component="span"
-                    sx={{
-                      width: 24,
-                      height: 24,
-                      mr: 3,
-                      color: 'primary.main',
-                      ...(!open && {
-                        mr: 'auto',
-                      }),
-                    }}
-                  >
-                    {icon('ic_form')}
-                  </Box>
-                  <ListItemText
-                    primary="forms"
-                    sx={{
-                      color: 'text.secondary',
-                      opacity: open ? 1 : 0,
-                    }}
-                  />
-                </ListItemButton>
-              </Tooltip>
-            </ListItem>
-          </PermissionsGate>
         </List>
       </Drawer>
       <ProfileDropDown control={anchorEl} setcontrol={setAnchorEl} />
