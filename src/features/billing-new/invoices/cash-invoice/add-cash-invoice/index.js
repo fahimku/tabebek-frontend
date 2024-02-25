@@ -88,7 +88,7 @@ const AddCashInvoice = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billings/1" />
+        <GoBack to="/billings/2" />
 
         <HeadTitle>
           <Box marginRight={1}>{t(viewOnly ? 'View Cash Invoice' : id ? 'Update Cash Invoice' : 'Cash Invoice')}</Box>

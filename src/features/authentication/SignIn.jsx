@@ -32,7 +32,7 @@ import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
 // import { toast } from 'react-toastify';
 
 const SignIn = () => {
-  const { setAuth } = useAuth();
+  // const { setAuth } = useAuth();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();
@@ -64,7 +64,7 @@ const SignIn = () => {
                 .unwrap()
                 .then(({ data: { data } }) => {
                   permissions = data;
-                  setAuth({ permissions, accessToken });
+                  // setAuth({ permissions, accessToken });
                   reset();
                 });
             });

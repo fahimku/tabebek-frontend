@@ -202,10 +202,15 @@ import Sales from 'src/pages/Sales';
 import MaterialRequest from 'src/features/purchases/pages/purchase-orders/material-request';
 import Buying from 'src/pages/Buying';
 import AddUpdateMaterialRequest from 'src/features/purchases/pages/purchase-orders/material-request/components/AddUpdateMaterialRequest';
+
 import RequestQuotation from 'src/features/purchases/pages/purchase-orders/request-quotation';
 import AddUpdateRequestQuotation from 'src/features/purchases/pages/purchase-orders/request-quotation/components/AddUpdateRequestQuotation';
 import VendorQuotation from 'src/features/purchases/pages/purchase-orders/vendor-quotation';
 import AddUpdateVendorQuotation from 'src/features/purchases/pages/purchase-orders/vendor-quotation/components/AddUpdateVendorQuotation';
+
+import Settings from 'src/pages/Settings';
+import Login from 'src/pages/authentication/Login';
+
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -245,6 +250,7 @@ const MainRoutes = () => {
         <Route path="/" element={<LandingPage />} />
       </Route> */}
 
+        <Route path="/auth/login" element={<Login />} />
         <Route path="/" element={<Authentication />} />
 
         {/* pdf */}
@@ -283,6 +289,9 @@ const MainRoutes = () => {
         </Route>
 
         {/* Company route */}
+        <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.organization} />}>
+          <Route path="settings" element={<Settings />} />
+        </Route>
 
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.organization} />}>
           <Route path="company" element={<Company />} />
