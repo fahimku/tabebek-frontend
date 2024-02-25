@@ -1,8 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Button, Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Button, Grid } from '@mui/material';
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
@@ -11,6 +11,8 @@ import { useForm } from 'react-hook-form';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import DragableTable from './DragableTable';
+import LogsComponent from 'src/features/accounts/pages/journal-entry/pages/LogsComponent';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
@@ -59,9 +61,10 @@ const MaterialRequestDetails = () => {
       transaction_date: '',
       purpose: '',
       required_by: '',
-      company: '',
+      business_unit_id: '',
       scan_barcode: '',
       set_target_warehouse: '',
+      comment: '',
     },
   });
 
@@ -99,6 +102,9 @@ const MaterialRequestDetails = () => {
   //   }, []);
 
   const handleAddUpdate = () => {
+    if (!formikTable.isValid) {
+      return;
+    }
     const obj = {
       id,
       body: {
@@ -147,10 +153,7 @@ const MaterialRequestDetails = () => {
         marginBottom
         component={'form'}
         noValidate
-        onSubmit={handleSubmit((data) => {
-          formikTable.handleSubmit();
-          return handleAddUpdate();
-        })}
+        onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
         <Grid item xs={12}>
           <TitleWrapper>
@@ -211,12 +214,16 @@ const MaterialRequestDetails = () => {
           />
         </Grid>
         <Grid item xs={6} md={3}>
-          <MuiTextField
-            name="Company"
-            label={t('Company')}
-            isRequired={true}
-            changehandler={() => setIsDraft(true)}
+          <MuiAutoComplete
+            name="business_unit_id"
+            label={t('Business Unit')}
+            list={[]}
+            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option.name || ''}
+            value={watch('business_unit_id') || ''}
+            changehandler={(newValue) => setValue('business_unit_id', newValue)}
             control={control}
+            isRequired={true}
             rules={{
               required: true,
             }}
@@ -257,8 +264,37 @@ const MaterialRequestDetails = () => {
           <DragableTable formik={formikTable} setIsDraft={setIsDraft} />
         </Grid>
 
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle>Comments & Logs</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <MuiTextField
+                name="comment"
+                label={t('Comment')}
+                rows={3}
+                // disabled={viewOnly}
+                multiline={true}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              <LogsComponent />
+            </AccordionDetails>
+          </AccordionStyle>
+        </Grid>
+
         <Grid item xs={12} textAlign="right">
-          <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
+          <Button
+            type="submit"
+            onClick={() => {
+              formikTable.handleSubmit();
+            }}
+            sx={{ textTransform: 'capitalize' }}
+            variant="contained"
+          >
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>
         </Grid>

@@ -147,7 +147,7 @@ const UniteTypeMain = () => {
       <TitleWrapper>
         <HeadTitle>
           <GoBack to="/services" />
-          {t('Unite Types')}
+          {t('Unit Types')}
         </HeadTitle>
         <Wrapper>
           <Box mt={1}>

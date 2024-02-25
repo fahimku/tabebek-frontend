@@ -21,6 +21,8 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Link } from 'react-router-dom';
 import DataTable from 'react-data-table-component';
 import { Timeline, timelineItemClasses } from '@mui/lab';
+import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
+
 
 // simple
 export const SvgIconStyle = {
@@ -557,6 +559,18 @@ export const tabBox = {
     textTransform: 'capitalize',
   },
 };
+
+export const HtmlTooltip = styled(({ className, ...props }) => <Tooltip {...props} classes={{ popper: className }} />)(
+  ({ theme }) => ({
+    [`& .${tooltipClasses.tooltip}`]: {
+      backgroundColor: '#f5f5f9',
+      color: 'rgba(0, 0, 0, 0.87)',
+      maxWidth: 220,
+      fontSize: theme.typography.pxToRem(8),
+      border: '1px solid #dadde9',
+    },
+  })
+);
 
 export const dataTableStyle = {
   header: {

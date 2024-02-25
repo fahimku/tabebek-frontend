@@ -159,19 +159,19 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                   <TableRow>
                     <TableCell>No</TableCell>
                     {isShowColumn('itemCode') && (
-                      <TableCell style={{ width: '31.25rem', padding: '0' }}> Item Code</TableCell>
+                      <TableCell style={{ width: '20rem', padding: '0' }}> Item Code</TableCell>
                     )}
                     {isShowColumn('requiredBy') && (
                       <TableCell style={{ width: '6.25rem', padding: '0' }}>Required By</TableCell>
                     )}
                     {isShowColumn('quantity') && (
-                      <TableCell style={{ width: '18.75rem', padding: '0' }}>Quantity</TableCell>
+                      <TableCell style={{ width: '8.75rem', padding: '0' }}>Quantity</TableCell>
                     )}
                     {isShowColumn('targetWarehouse') && (
                       <TableCell style={{ width: '12.5rem', padding: '0' }}>Target Warehouse</TableCell>
                     )}
-                    {isShowColumn('UOM') && <TableCell style={{ width: '12.5rem', padding: '0' }}>UOM</TableCell>}
-                    {isShowColumn('rate') && <TableCell style={{ width: '12.5rem', padding: '0' }}>Rate</TableCell>}
+                    {isShowColumn('UOM') && <TableCell style={{ width: '18rem', padding: '0' }}>UOM</TableCell>}
+                    {isShowColumn('rate') && <TableCell style={{ width: '5rem', padding: '0' }}>Rate</TableCell>}
 
                     <TableCell align="center" width={20}>
                       <IconButton
@@ -238,7 +238,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                   {isShowColumn('itemCode') && (
                                     <TableCell
                                       style={{
-                                        width: '6.25rem',
+                                        width: '20rem',
                                         padding: '.25em',
                                         outline:
                                           formik.touched.rows?.[index]?.code &&
@@ -327,7 +327,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                   {isShowColumn('quantity') && (
                                     <TableCell
                                       style={{
-                                        width: '12.5rem',
+                                        width: '8.5rem',
                                         padding: '.25em',
                                         outline:
                                           formik.touched.rows?.[index]?.quantity &&
@@ -363,7 +363,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                   {isShowColumn('targetWarehouse') && (
                                     <TableCell
                                       style={{
-                                        width: '12.5rem',
+                                        width: '17.5rem',
                                         padding: '.25em',
                                         outline:
                                           formik.touched.rows?.[index]?.target_warehouse &&
@@ -405,7 +405,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                   {isShowColumn('UOM') && (
                                     <TableCell
                                       style={{
-                                        width: '12.5rem',
+                                        width: '18rem',
                                         padding: '.25em',
                                         outline:
                                           formik.touched.rows?.[index]?.uom && Boolean(formik.errors.rows?.[index]?.uom)
@@ -446,7 +446,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                   {isShowColumn('rate') && (
                                     <TableCell
                                       style={{
-                                        width: '12.5rem',
+                                        width: '8rem',
                                         padding: '.25em',
                                         outline:
                                           formik.touched.rows?.[index]?.rate &&

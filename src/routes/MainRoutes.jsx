@@ -91,7 +91,7 @@ import PurchaseOrder from '../pages/PurchaseOrder';
 import PurchaseOrderOutlet from '../outlet/PurchaseOrderOutlet';
 import AddupdatePurchaseOrder from '../features/purchases/pages/purchase-orders/components/purchase-orders/AddupdatePurchaseOrder';
 import AddupdateMaterialRequest from '../features/purchases/pages/purchase-orders/components/material-request/AddupdateMaterialRequest';
-import AddupdateRequestQuatation from '../features/purchases/pages/purchase-orders/components/request-quotation/AddupdateRequestQuotation';
+
 import AddupdateVendorQuotation from '../features/purchases/pages/purchase-orders/components/vendor-quotation/AddupdateVendorQuotation';
 import Forms from '../pages/Forms';
 import FormsOutlet from '../outlet/FormsOutlet';
@@ -202,6 +202,10 @@ import Sales from 'src/pages/Sales';
 import MaterialRequest from 'src/features/purchases/pages/purchase-orders/material-request';
 import Buying from 'src/pages/Buying';
 import AddUpdateMaterialRequest from 'src/features/purchases/pages/purchase-orders/material-request/components/AddUpdateMaterialRequest';
+import RequestQuotation from 'src/features/purchases/pages/purchase-orders/request-quotation';
+import AddUpdateRequestQuotation from 'src/features/purchases/pages/purchase-orders/request-quotation/components/AddUpdateRequestQuotation';
+import VendorQuotation from 'src/features/purchases/pages/purchase-orders/vendor-quotation';
+import AddUpdateVendorQuotation from 'src/features/purchases/pages/purchase-orders/vendor-quotation/components/AddUpdateVendorQuotation';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -588,6 +592,16 @@ const MainRoutes = () => {
           <Route path="buying" element={<Buying />} />
           <Route path="buying/material-request" element={<MaterialRequest />} />
           <Route path="buying/material-request/add" element={<AddUpdateMaterialRequest />} />
+          <Route path="buying/material-request/:id" element={<AddUpdateMaterialRequest />} />
+
+          <Route path="buying/request-for-quotation" element={<RequestQuotation />} />
+          <Route path="buying/request-for-quotation/add" element={<AddUpdateRequestQuotation />} />
+          <Route path="buying/request-for-quotation/:id" element={<AddUpdateRequestQuotation />} />
+
+          <Route path="buying/vendor-quotations" element={<VendorQuotation />} />
+          <Route path="buying/vendor-quotations/add" element={<AddUpdateVendorQuotation />} />
+          <Route path="buying/vendor-quotations/:id" element={<AddUpdateVendorQuotation />} />
+
           <Route path="vendors" element={<Vendors />} />
           <Route path="vendors" element={<VendorsOutlet />}>
             <Route path="add-vendor" element={<AddupdateVendors />} />
@@ -597,11 +611,11 @@ const MainRoutes = () => {
           {/* purchased orders*/}
           <Route path="purchase-orders/:id" element={<PurchaseOrder />} />
           <Route path="purchase-orders" element={<PurchaseOrderOutlet />}>
-            <Route path="add-vendor-quatation" element={<AddupdateVendorQuotation />} />
-            <Route path="update-vendor-quatation" element={<AddupdateVendorQuotation />} />
+            {/* <Route path="add-vendor-quatation" element={<AddupdateVendorQuotation />} />
+            <Route path="update-vendor-quatation" element={<AddupdateVendorQuotation />} /> */}
 
-            <Route path="add-request-quatation" element={<AddupdateRequestQuatation />} />
-            <Route path="update-request-quatation" element={<AddupdateRequestQuatation />} />
+            {/* <Route path="add-request-quatation" element={<AddupdateRequestQuatation />} /> */}
+            {/* <Route path="update-request-quatation" element={<AddupdateRequestQuatation />} /> */}
 
             <Route path="add-material-request" element={<AddupdateMaterialRequest />} />
             <Route path="update-material-request" element={<AddupdateMaterialRequest />} />

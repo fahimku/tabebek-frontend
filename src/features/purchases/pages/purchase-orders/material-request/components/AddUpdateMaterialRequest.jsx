@@ -8,6 +8,7 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 import MaterialRequestDetails from './MaterialRequestDetails';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDownItm from './DropDownItm';
 
 const AddUpdateMaterialRequest = () => {
   const { id } = useParams();
@@ -39,10 +40,11 @@ const AddUpdateMaterialRequest = () => {
       <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/material-request" />
+            <GoBack to="/buying/material-request" />
             {id ? t('Update Material Request') : t('Add Material Request')}
           </HeadTitle>
         </TitleWrapper>
+        <DropDownItm />
         <IconButton onClick={(e) => setShow(e.currentTarget)}>
           <MoreVertIcon />
         </IconButton>

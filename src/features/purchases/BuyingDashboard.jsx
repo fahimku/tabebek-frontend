@@ -67,12 +67,12 @@ const BuyingDashboard = () => {
             },
             {
               title: 'Request For Quotation',
-              redirect: '/vendors',
+              redirect: '/buying/request-for-quotation',
               hasPermission: services?.view,
             },
             {
               title: 'Vendor Quotation',
-              redirect: '/vendors',
+              redirect: '/buying/vendor-quotations',
               hasPermission: services?.view,
             },
             {
