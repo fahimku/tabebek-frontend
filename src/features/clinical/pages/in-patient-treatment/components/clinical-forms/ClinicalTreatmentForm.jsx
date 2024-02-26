@@ -59,6 +59,7 @@ const ClinicalTreatmentForm = ({
     singleNoteId,
     singleNote,
     treatmentSelectedServicesAndPackages,
+    bodyCharts,
   } = useSelector((state) => state.ClinicalSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const {
@@ -212,6 +213,7 @@ const ClinicalTreatmentForm = ({
     },
     [selectedTemplate]
   );
+
   const saveAptTmpltNote = () => {
     if (
       watch('sub_speciality_id') &&
@@ -246,7 +248,9 @@ const ClinicalTreatmentForm = ({
         services: services,
         packages: packages,
       },
+      body_chart: bodyCharts,
     };
+    console.log(bodyCharts);
 
     dispatch(
       singleNoteId
@@ -261,6 +265,7 @@ const ClinicalTreatmentForm = ({
         }
       });
   };
+
   // useEffect(() => {
   //   if (singleNoteId) {
   //     handleRefresh();

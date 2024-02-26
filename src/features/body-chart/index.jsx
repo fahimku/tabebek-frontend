@@ -21,12 +21,15 @@ import RotateLeftIcon from '@mui/icons-material/RotateLeft';
 import { logoFirstLatter } from 'src/constants/icons';
 import CloseIcon from '@mui/icons-material/Close';
 import AddIcon from '@mui/icons-material/Add';
+import { useDispatch } from 'react-redux';
+import { handleBodyCharts } from '../clinical/config/ClinicalSlice';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
 const BodyChart = ({ open, setOpen }) => {
+  const dispatch = useDispatch();
   const canvasRef = useRef(null);
   const [imageUrl, setImageUrl] = useState('');
   const [color, setColor] = useState('#000000'); // Default color
@@ -181,6 +184,15 @@ const BodyChart = ({ open, setOpen }) => {
   const sendBase64ToServer = (base64Data) => {
     // Here you can implement the logic to send the base64 data to your server
     console.log('Sending base64 data to server:', base64Data);
+    dispatch(
+      handleBodyCharts({
+        check: 'add',
+        imgObj: {
+          id: '',
+          chart: base64Data,
+        },
+      })
+    );
     // You can use fetch or any other method to send the data to the server
     setOpen(false);
   };
