@@ -404,6 +404,7 @@ const AppointmentSlice = createSlice({
           invoice_service: [],
           charge_consultation: false,
           comment: '',
+          allow_sms: false,
         };
         state.singleAppointment = [];
         state.cheifComplaintList = [];

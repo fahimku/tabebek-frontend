@@ -67,8 +67,9 @@ const DeliveryNoteAssignedItemTable = ({ tableData, viewOnly }) => {
             }}
           >
             <MuiTextField
-              inputValue={Number(getFixedAmount(row?.quantity)).toString()}
               type="number"
+              disabled={viewOnly}
+              inputValue={Number(getFixedAmount(row?.quantity)).toString()}
               changehandler={(newValue) => handleQty(newValue, row, index)}
             />
           </Box>

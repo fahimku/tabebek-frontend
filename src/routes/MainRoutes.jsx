@@ -210,6 +210,12 @@ import AddUpdateVendorQuotation from 'src/features/purchases/pages/purchase-orde
 
 import Settings from 'src/pages/Settings';
 import Login from 'src/pages/authentication/Login';
+import { TestingPdf } from 'src/features/schedules/pages/appointments/components/utils/blocks/search-appt-table/TestingPdf';
+import ServiceOrders from 'src/features/billing-new/service-orders';
+import DeliveryNotes from 'src/features/billing-new/delivery-notes';
+import Invoices from 'src/features/billing-new/invoices';
+import Receipts from 'src/features/billing/components/Receipts';
+import CreditNotes from 'src/features/billing/components/CreditNotes';
 
 
 const MainRoutes = () => {
@@ -258,6 +264,7 @@ const MainRoutes = () => {
         <Route path="view-ucaf/:id" element={<CompletedUcaf />} />
         <Route path="eligilibility-view/:id" element={<EligilibilityPrint />} />
         <Route path="cf" element={<ConsentSignatureForm />} />
+        <Route path="test" element={<TestingPdf />} />
 
         {/* auth routes */}
         <Route path="auth" element={<AuthOutlet />}>
@@ -494,14 +501,17 @@ const MainRoutes = () => {
             <Route path="view/:id" element={<CustomerView />} />
           </Route>
 
-          <Route path="add-delivery-note" element={<AddUpdateDeliveryNote />} />
-          <Route path="update-delivery-note/:id" element={<AddUpdateDeliveryNote />} />
-          <Route path="view-delivery-note" element={<AddUpdateDeliveryNote />} />
-
+          <Route path="service-orders" element={<ServiceOrders />} />
           <Route path="add-service-order" element={<AddUpdateServiceOrder />} />
           <Route path="update-service-order/:id" element={<AddUpdateServiceOrder />} />
           <Route path="view-service-order" element={<AddUpdateServiceOrder />} />
 
+          <Route path="delivery-notes" element={<DeliveryNotes />} />
+          <Route path="add-delivery-note" element={<AddUpdateDeliveryNote />} />
+          <Route path="update-delivery-note/:id" element={<AddUpdateDeliveryNote />} />
+          <Route path="view-delivery-note" element={<AddUpdateDeliveryNote />} />
+
+          <Route path="invoices" element={<Invoices />} />
           <Route path="invoice/view-invoice/:id" element={<AddCashInvoice />} />
           <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} />
           <Route path="invoice/cash-invoice" element={<AddCashInvoice />} />
@@ -514,6 +524,7 @@ const MainRoutes = () => {
           <Route path="performa/create-simple-invoice/" element={<AddSimpleInvoice />} />
           <Route path="performa/update-simple-invoice/:id" element={<AddSimpleInvoice />} />
 
+          <Route path="receipts" element={<Receipts />} />
           <Route path="receipts/create-receipts" element={<AddReceipt />} />
           <Route path="receipts/draft-receipt/:id" element={<AddReceipt />} />
           <Route path="receipts/receipt/:id" element={<ReceiptView />} />
@@ -525,6 +536,7 @@ const MainRoutes = () => {
           <Route path="receipts/simple-payment" element={<AddUpdateSimplePayment />} />
           <Route path="receipts/simple-payment/:id" element={<AddUpdateSimplePayment />} />
 
+          <Route path="credit-notes" element={<CreditNotes />} />
           <Route path="credit-note/create-credit-note" element={<AddupdateCreditNote />} />
           <Route path="credit-note/update-credit-note/:id" element={<AddupdateCreditNote />} />
         </Route>

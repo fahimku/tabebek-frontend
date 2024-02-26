@@ -26,6 +26,7 @@ import AddUpdateClassAppointment from 'src/features/schedules/class-appointments
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import PrintApt from '../print-appt';
 // import PaymentsIcon from '@mui/icons-material/Payments';
+import LowPriorityIcon from '@mui/icons-material/LowPriority';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -178,6 +179,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       : '';
 
   const isShowDNote = selectedItem?.services?.find((i) => i?.delivery_note_quantity?.pending_note > 0);
+  // const isShowDNote = selectedItem?.services?.find((i) => i?.delivery_note_quantity?.completed_note === 0);
   const isShowCreateInv =
     Number(selectedItem?.services[0]?.invoice_qty) <
     Number(selectedItem?.services[0]?.delivery_note_quantity?.completed_note);
@@ -234,14 +236,39 @@ const SearchAppTableAction = ({ selectedItem }) => {
             width: '1.5rem',
           }}
         >
-          {selectedItem?.delivery_icon_status && (
+          {selectedItem?.delivery_icon_status ? (
             <Tooltip title={selectedItem?.delivery_icon_status ? 'Delivery Note Issued' : ''}>
               <IconButton>
                 <AllInboxIcon />
               </IconButton>
             </Tooltip>
+          ) : (
+            <Tooltip title="Issue Delivery Note">
+              <IconButton onClick={() => handleDeliveryNote()}>
+                <LowPriorityIcon />
+              </IconButton>
+            </Tooltip>
           )}
         </Box>
+        {/* <Box
+          sx={{
+            width: '1.5rem',
+          }}
+        >
+          {isShowDNote?.id ? (
+            <Tooltip title="Issue Delivery Note">
+              <IconButton onClick={() => handleDeliveryNote()}>
+                <LowPriorityIcon />
+              </IconButton>
+            </Tooltip>
+          ) : (
+            <Tooltip title="Delivery Note Issued">
+              <IconButton>
+                <AllInboxIcon />
+              </IconButton>
+            </Tooltip>
+          )}
+        </Box> */}
         {/* <Box
           sx={{
             width: '1.5rem',
@@ -275,7 +302,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
               <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
             )
           )}
-          {isShowDNote?.id && <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>}
+          {/* {isShowDNote?.id && <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>} */}
           {/* {isInvView && */}
           {/* {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
         </DropDown>

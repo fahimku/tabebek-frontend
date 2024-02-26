@@ -478,9 +478,15 @@ export const StyledTimeLine = styled(Timeline)(({ theme }) => ({
     paddingLeft: '13px',
     paddingTop: '0',
     paddingBottom: '0',
+    marginTop: '-5px',
+    marginBottom: '10px',
   },
   '.MuiTimelineDot-root': {
-    margin: '2px 0',
+    marginTop: '0',
+    marginBottom: '0',
+    backgroundColor: theme.palette.primary.main,
+    borderRadius: '0',
+    padding: '3px',
   },
 }));
 

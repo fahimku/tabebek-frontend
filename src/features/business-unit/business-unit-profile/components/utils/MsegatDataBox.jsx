@@ -42,7 +42,7 @@ const MsegatDataBox = () => {
     dispatch(
       UpdateMsegatIntegrations({
         id,
-        msegatObj: data,
+        msegatObj: { ...data, status: data?.status || false },
       })
     );
   };

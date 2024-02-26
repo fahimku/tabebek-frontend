@@ -75,18 +75,18 @@ const ServiceOrderTable = ({
     //   row?.status === 'To Bill' ||
     //   row?.status === 'Completed' ||
     //   row?.status === 'Closed';
-    if (billing_service_order?.view) {
+    if (billing_service_order?.edit && row?.status === 'Draft') {
+      navigate(`/update-service-order/${row?.id}`, {
+        state: {
+          isView: false,
+          status: row?.status,
+        },
+      });
+    } else if (billing_service_order?.view) {
       navigate(`/view-service-order`, {
         state: {
           isView: true,
           id: row?.id,
-          status: row?.status,
-        },
-      });
-    } else if (billing_service_order?.edit && row?.status === 'Draft') {
-      navigate(`/update-service-order/${row?.id}`, {
-        state: {
-          isView: false,
           status: row?.status,
         },
       });
