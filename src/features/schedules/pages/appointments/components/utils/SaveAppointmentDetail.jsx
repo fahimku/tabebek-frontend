@@ -634,8 +634,10 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
                 if (appointmentData.patient_type === 'Insurance') setShow3(true);
                 else if (!consultArr) setShow2(true);
-                else if (consultArr?.bill_services?.length > 0) setconsultShow(true);
-                else reset();
+                else if (consultArr?.bill_services?.length > 0) {
+                  setconsultShow(true);
+                  reset();
+                } else reset();
               } else {
                 reset();
               }
@@ -665,8 +667,10 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
                 if (appointmentData.patient_type === 'Insurance') setShow3(true);
                 else if (!consultArr) setShow2(true);
-                else if (consultArr?.bill_services?.length > 0) setconsultShow(true);
-                else reset();
+                else if (consultArr?.bill_services?.length > 0) {
+                  setconsultShow(true);
+                  reset();
+                } else reset();
               } else {
                 reset();
               }

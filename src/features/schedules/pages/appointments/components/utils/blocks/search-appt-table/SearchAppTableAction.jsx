@@ -1,12 +1,12 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, IconButton, MenuItem, Tooltip } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import {
-  AppointmentServiceOrder,
+  // AppointmentServiceOrder,
   GetCodeAndComplaints,
   ViewSingleAppointment,
-  ViewSingleAppointmentPrint,
+  // ViewSingleAppointmentPrint,
 } from '../../../../config/AppointmentApi';
 import {
   handleAppointmentData,
@@ -23,9 +23,9 @@ import AllInboxIcon from '@mui/icons-material/AllInbox';
 import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import PrintApt from '../print-appt';
-// import PaymentsIcon from '@mui/icons-material/Payments';
+// import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+// import PrintApt from '../print-appt';
+import PaymentsIcon from '@mui/icons-material/Payments';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
 
 const SearchAppTableAction = ({ selectedItem }) => {
@@ -35,20 +35,8 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
-  const [invoiceData, setInvoiceData] = useState(null);
 
   const [openClassAppt, setOpenClassAppt] = useState(false);
-  // console.log(selectedItem);
-
-  // useEffect(() => {
-  //   selectedItem?.services?.forEach((item) => {
-  //     if (
-  //       parseInt(item?.delivery_note_quantity?.total_note) === parseInt(item?.delivery_note_quantity?.completed_note)
-  //     ) {
-  //       setIsInvView(false);
-  //     }
-  //   });
-  // }, [selectedItem]);
 
   const handleViewAppointment = () => {
     setMenu(null);
@@ -123,15 +111,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
       });
   };
 
-  const handleClassCard = () => {
+  const handleViewClassAppt = () => {
     dispatch(handleCleanData());
     dispatch(handleClsObj());
     setOpenClassAppt(true);
   };
 
-  const createInvLink = () => {
-    // dispatch(handleCIAdvance());
-    // dispatch(handleCashInvoiceStatus(false));
+  const handleCreateInv = () => {
     if (selectedItem?.create_invoice_status) {
       navigate(`/invoice/cash-invoice`, {
         state: {
@@ -155,6 +141,15 @@ const SearchAppTableAction = ({ selectedItem }) => {
     }
   };
 
+  const handleInvListing = () => {
+    navigate(`/billings/2`, {
+      state: {
+        // appointment_id: selectedItem?.invoice_appt_id,
+        appointment_id: selectedItem?.id,
+      },
+    });
+  };
+
   const handleDeliveryNote = () => {
     navigate(`/add-delivery-note`, {
       state: {
@@ -169,25 +164,128 @@ const SearchAppTableAction = ({ selectedItem }) => {
     setMenu(event?.currentTarget);
   };
 
-  const paidStatusColor =
-    selectedItem?.paid_status === 'Paid'
-      ? 'success'
-      : selectedItem?.paid_status === 'Unpaid'
-      ? 'error'
-      : selectedItem?.paid_status === 'Partially Paid'
-      ? 'warn'
-      : '';
-
+  var invQtySum = 0;
+  var deliveredQtySum = 0;
+  var paidStatus = '';
+  selectedItem?.services?.map((i) => {
+    var cNote = Number(i?.delivery_note_quantity?.completed_note) || 0;
+    deliveredQtySum += cNote;
+    i?.invoice_qty?.map((j) => {
+      invQtySum += j?.quantity;
+      paidStatus =
+        j?.paid_status === 'Partially Paid'
+          ? 'Partially Paid'
+          : j?.paid_status === 'UnPaid'
+          ? 'UnPaid'
+          : j?.paid_status === 'Paid'
+          ? 'Paid'
+          : paidStatus;
+    });
+  });
+  const isShowInvList = invQtySum > 0;
+  const isShowCreateInv = invQtySum < deliveredQtySum;
+  const isShowThreeDot = selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.class_relation_id;
   const isShowDNote = selectedItem?.services?.find((i) => i?.delivery_note_quantity?.pending_note > 0);
-  // const isShowDNote = selectedItem?.services?.find((i) => i?.delivery_note_quantity?.completed_note === 0);
-  const isShowCreateInv =
-    Number(selectedItem?.services[0]?.invoice_qty) <
-    Number(selectedItem?.services[0]?.delivery_note_quantity?.completed_note);
+  const paidStatusColor =
+    paidStatus === 'Paid'
+      ? '#49d364'
+      : paidStatus === 'Unpaid'
+      ? '#FF706F'
+      : paidStatus === 'Partially Paid'
+      ? '#f8a103'
+      : '';
+  const paidStatusStyle = {
+    '.MuiSvgIcon-root': {
+      fill: paidStatusColor,
+      ':hover': {
+        fill: paidStatusColor,
+      },
+    },
+  };
 
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
-        {/* <InvoiceToolbar
+        {/* invoice icon */}
+        {isShowCreateInv ? (
+          <Tooltip title={paidStatus || ''}>
+            <IconButton onClick={() => handleCreateInv()} sx={paidStatusStyle}>
+              <AttachMoneyIcon />
+            </IconButton>
+          </Tooltip>
+        ) : (
+          isShowInvList && (
+            <Tooltip title={paidStatus || ''}>
+              <IconButton onClick={() => handleInvListing()} sx={paidStatusStyle}>
+                <AttachMoneyIcon />
+              </IconButton>
+            </Tooltip>
+          )
+        )}
+        {/* delivery note icon */}
+        {isShowDNote?.id ? (
+          <Tooltip title="Issue Delivery Note">
+            <IconButton onClick={() => handleDeliveryNote()}>
+              <LowPriorityIcon />
+            </IconButton>
+          </Tooltip>
+        ) : (
+          <Tooltip title="Delivery Note Issued">
+            <IconButton>
+              <AllInboxIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+        {/* credit note icon */}
+        <Tooltip placement="left" title="Credit note issued">
+          <IconButton disabled={selectedItem?.credit_note_qty > 0 ? false : true}>
+            {selectedItem?.credit_note_qty > 0 && <PaymentsIcon />}
+          </IconButton>
+        </Tooltip>
+        {/* three dot icon */}
+        <IconButton disabled={!isShowThreeDot} onClick={(event) => handleMenu(event)}>
+          {isShowThreeDot && <MoreVertIcon />}
+        </IconButton>
+      </Box>
+
+      {/* three dot dropdown */}
+      <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
+        {selectedItem?.class_relation_id ? (
+          <MenuItem onClick={() => handleViewClassAppt()}>View Appointment</MenuItem>
+        ) : (
+          selectedItem?.appointment_status !== 'Cancelled' && (
+            <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
+          )
+        )}
+      </DropDown>
+
+      {openClassAppt && (
+        <AddUpdateClassAppointment
+          open={openClassAppt}
+          close={() => setOpenClassAppt(false)}
+          id={selectedItem?.class_appt_id}
+        />
+      )}
+    </>
+  );
+};
+
+export default SearchAppTableAction;
+
+{
+  /* {selectedItem?.paid_status === 'Paid' && (
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
+              )}
+              {selectedItem?.paid_status === 'Unpaid' && (
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
+              )}
+              {selectedItem?.paid_status === 'Partially Paid' && (
+                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
+              )} */
+}
+
+{
+  /* <InvoiceToolbar
           handleOpen={() => {
             dispatch(ViewSingleAppointmentPrint(selectedItem.id))
               .unwrap()
@@ -213,145 +311,27 @@ const SearchAppTableAction = ({ selectedItem }) => {
           }}
         >
           <PrintApt invoice={invoiceData} />
-        </InvoiceToolbar> */}
-        <Box
-          sx={{
-            display: 'flex',
-            marginTop: '7px',
-            padding: '6px',
-            width: '1.5rem',
-            '.MuiSvgIcon-root': {
-              fontSize: '1.2rem',
-            },
-          }}
-        >
-          {isShowCreateInv && (
-            <Tooltip title={selectedItem?.paid_status || ''}>
-              <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-            </Tooltip>
-          )}
-        </Box>
-        <Box
-          sx={{
-            width: '1.5rem',
-          }}
-        >
-          {selectedItem?.delivery_icon_status ? (
-            <Tooltip title={selectedItem?.delivery_icon_status ? 'Delivery Note Issued' : ''}>
-              <IconButton>
-                <AllInboxIcon />
-              </IconButton>
-            </Tooltip>
-          ) : (
-            <Tooltip title="Issue Delivery Note">
-              <IconButton onClick={() => handleDeliveryNote()}>
-                <LowPriorityIcon />
-              </IconButton>
-            </Tooltip>
-          )}
-        </Box>
-        {/* <Box
-          sx={{
-            width: '1.5rem',
-          }}
-        >
-          {isShowDNote?.id ? (
-            <Tooltip title="Issue Delivery Note">
-              <IconButton onClick={() => handleDeliveryNote()}>
-                <LowPriorityIcon />
-              </IconButton>
-            </Tooltip>
-          ) : (
-            <Tooltip title="Delivery Note Issued">
-              <IconButton>
-                <AllInboxIcon />
-              </IconButton>
-            </Tooltip>
-          )}
-        </Box> */}
-        {/* <Box
-          sx={{
-            width: '1.5rem',
-          }}
-        >
-          {selectedItem?.credit_note_qty > 0 && (
-            <Tooltip placement="left" title="Credit note issued">
-              <IconButton>
-                <PaymentsIcon />
-              </IconButton>
-            </Tooltip>
-          )}
-        </Box> */}
-        <Box
-          sx={{
-            width: '1.5rem',
-          }}
-        >
-          {(selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.invoice_create_status) && (
-            <IconButton onClick={(event) => handleMenu(event)}>
-              <MoreVertIcon />
-            </IconButton>
-          )}
-        </Box>
-        {/* three dot dropdown */}
-        <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
-          {selectedItem?.class_relation_id ? (
-            <MenuItem onClick={() => handleClassCard()}>View Appointment</MenuItem>
-          ) : (
-            selectedItem?.appointment_status !== 'Cancelled' && (
-              <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
-            )
-          )}
-          {/* {isShowDNote?.id && <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>} */}
-          {/* {isInvView && */}
-          {/* {selectedItem?.invoice_create_status && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
-        </DropDown>
-      </Box>
-
-      {openClassAppt && (
-        <AddUpdateClassAppointment
-          open={openClassAppt}
-          close={() => setOpenClassAppt(false)}
-          id={selectedItem?.class_appt_id}
-        />
-      )}
-    </>
-  );
-};
-
-export default SearchAppTableAction;
-
-// {!selectedItem?.class_relation_id && selectedItem?.appointment_status !== 'Cancelled' && (
-//   <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
-// )}
-// onClick={() =>createInvLink()
-//   {
-//  navigate(`/invoice/cash-invoice/${selectedItem?.id}`, {
-//    state: {
-//      invBody: {
-//        appointment_id: selectedItem?.appointment_id,
-//        business_unit_id: userData?.default_login_business_unit_id,
-//        bill_type: 'Cash',
-//        practitioner_id: selectedItem?.staff_id,
-//        patient_id: selectedItem?.patient_id,
-//        gender: 'Both',
-//        type: 'Appointment',
-//      },
-//    },
-//  }
-//  );
-
-//  // window.open(`/invoice/create-${row?.patient_type?.toLowerCase()}-invoice#${row?.id}`, '_blank');
-// }}
+        </InvoiceToolbar> */
+}
 
 {
-  /* {selectedItem?.paid_status === 'Paid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )}
-              {selectedItem?.paid_status === 'Unpaid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )}
-              {selectedItem?.paid_status === 'Partially Paid' && (
-                <AttachMoneyIcon color={paidStatusColor} onClick={() => createInvLink()} />
-              )} */
+  /* <Box
+sx={{
+  display: 'flex',
+  marginTop: '7px',
+  padding: '6px',
+  width: '1.5rem',
+  '.MuiSvgIcon-root': {
+    fontSize: '1.2rem',
+  },
+}}
+>
+</Box> */
 }
+
+// <Box
+// sx={{
+//   width: '1.5rem',
+// }}
+// >
+// </Box>

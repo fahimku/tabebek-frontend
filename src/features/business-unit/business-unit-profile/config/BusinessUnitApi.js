@@ -614,3 +614,31 @@ export const UpdateIncentive = createAsyncThunk('businessUnitProfile/UpdateIncen
 
   return result;
 });
+
+// upload stamp image
+export const BUStampImage = createAsyncThunk('users/BUStampImage', async (body) => {
+  let result = await apiInstance
+    .post(`uplode-document`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+// upload signature image
+export const BUSignatureImage = createAsyncThunk('users/BUSignatureImage', async (body) => {
+  let result = await apiInstance
+    .post(`uplode-document`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -12,7 +12,7 @@ import { useCallback } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
-import { useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import AddIcon from '@mui/icons-material/Add';
 import { GetNewInvoices } from './config/InvoiceApi';
 import SearchInvoiceDoctor from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoiceDoctor';
@@ -29,6 +29,7 @@ const Invoices = () => {
   const fetchRef = useRef(false);
   const invNoRef = useRef();
   const draftNoRef = useRef();
+  const { state } = useLocation();
   const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       start_point: 0,
@@ -101,6 +102,11 @@ const Invoices = () => {
     fetchList();
     dispatch(handleInvoiceStatus(false));
   }, []);
+
+  useEffect(() => {
+    fetchList();
+    dispatch(handleInvoiceStatus(false));
+  }, [state?.appointment_id]);
 
   const handlePatientName = (newValue) => {
     setIsClear(false);

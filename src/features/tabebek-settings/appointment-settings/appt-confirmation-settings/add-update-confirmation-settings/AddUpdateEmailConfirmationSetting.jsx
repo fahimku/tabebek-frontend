@@ -421,9 +421,9 @@ const apptContentList = [
   'StartTime24h',
   'EndTime',
   'EndTime24h',
-  'Type',
-  'CancellationLink',
-  'TelehealthLink',
+  // 'Type',
+  // 'CancellationLink',
+  // 'TelehealthLink',
 ];
 // const apptContentList = [
 //   'Date',
@@ -446,24 +446,24 @@ const patientContentList = [
   'FirstName',
   'MiddleName',
   'FamilyName',
-  'MobileNumber',
-  'Email',
-  'Address',
-  'Country',
-  'DateOfBirth',
-  'CurrentAge',
-  'Sex',
-  'EmergencyContact',
-  'ReferredBy',
-  'FirstAppointmentDate',
-  'FirstAppointmentTime',
-  'FirstAppointmentTime24h',
-  'MostRecentAppointmentDate',
-  'MostRecentAppointmentTime',
-  'MostRecentAppointmentTime24h',
-  'NextAppointmentDate',
-  'NextAppointmentTime',
-  'NextAppointmentTime24h',
+  // 'MobileNumber',
+  // 'Email',
+  // 'Address',
+  // 'Country',
+  // 'DateOfBirth',
+  // 'CurrentAge',
+  // 'Sex',
+  // 'EmergencyContact',
+  // 'ReferredBy',
+  // 'FirstAppointmentDate',
+  // 'FirstAppointmentTime',
+  // 'FirstAppointmentTime24h',
+  // 'MostRecentAppointmentDate',
+  // 'MostRecentAppointmentTime',
+  // 'MostRecentAppointmentTime24h',
+  // 'NextAppointmentDate',
+  // 'NextAppointmentTime',
+  // 'NextAppointmentTime24h',
 ];
 // const patientContentList = [
 //   'FullName',
@@ -516,7 +516,13 @@ const patientContentList = [
 //   'NextAppointmentTime24hWithZone',
 // ];
 
-const practitionerContentList = ['FullName', 'Title', 'FirstName', 'LastName', 'Designation', 'Email', 'MobileNumber'];
+const practitionerContentList = [
+  'FullName',
+  'Designation',
+  // 'Title'
+  // , 'FirstName', 'LastName',
+  // , 'Email', 'MobileNumber'
+];
 
 // const practitionerContentList = [
 //   'FullName',
@@ -536,17 +542,17 @@ const practitionerContentList = ['FullName', 'Title', 'FirstName', 'LastName', '
 const businessContentList = [
   'Name',
   'FullAddress',
-  'Address1',
-  'Address2',
-  'City',
-  'State',
-  'PostCode',
-  'Country',
-  'RegistrationName',
-  'RegistrationValue',
-  'WebsiteAddress',
-  'ContactInformation',
-  'AdditionalInformation',
+  // 'Address1',
+  // 'Address2',
+  // 'City',
+  // 'State',
+  // 'PostCode',
+  // 'Country',
+  // 'RegistrationName',
+  // 'RegistrationValue',
+  // 'WebsiteAddress',
+  // 'ContactInformation',
+  // 'AdditionalInformation',
 ];
 
 // const businessContentList = [

@@ -152,8 +152,8 @@ const DeliveryNoteDetails = () => {
       });
   };
 
-  const handleDraftSingleApi = () => {
-    const body = { id, apptId: state?.apptId };
+  const handleDraftSingleApi = (dId) => {
+    const body = { id: dId, apptId: state?.apptId };
     dispatch(GetSingleDeliveryNote(body))
       .unwrap()
       .then(({ data }) => {
@@ -227,7 +227,7 @@ const DeliveryNoteDetails = () => {
     } else if (state?.type === 'viewApprove') {
       handleApproveSingleApi();
     } else if (id) {
-      handleDraftSingleApi();
+      handleDraftSingleApi(id);
     }
   }, []);
 
@@ -268,13 +268,12 @@ const DeliveryNoteDetails = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              // handleDraftSingleApi(id);
               if (approve_invoice?.add) {
                 dispatch(handleDeliveryNoteStatus(false));
               } else {
                 dispatch(handleDeliveryNoteStatus(true));
               }
-              navigate('/billings/1');
+              handleDraftSingleApi(id);
             }
           });
       } else {
@@ -305,9 +304,8 @@ const DeliveryNoteDetails = () => {
             } else {
               dispatch(handleDeliveryNoteStatus(true));
             }
-            navigate('/billings/1');
-            // handleDraftSingleApi(data?.data?.id);
-            // navigate(`/update-delivery-note/${data?.data?.id}`);
+            handleDraftSingleApi(data?.data?.id);
+            navigate(`/update-delivery-note/${data?.data?.id}`);
           }
         });
     }

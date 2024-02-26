@@ -88,14 +88,18 @@ const BusinessUnitListing = () => {
                         </IconButton>
                       )
                     }
-                    title={item?.name}
+                    title={
+                      <Box className="styledLink" onClick={() => navigate(`/business-unit/update/${item?.id}`)}>
+                        {item?.name}
+                      </Box>
+                    }
                     subheader={`${item?.country_name} | ${item?.registration_number}`}
                   />
                   <CardMedia
                     component="img"
                     height="194"
-                    image={item?.image}
-                    alt="Paella dish"
+                    image={item?.image || ''}
+                    alt="business unit image"
                     sx={{
                       objectFit: 'contain',
                     }}

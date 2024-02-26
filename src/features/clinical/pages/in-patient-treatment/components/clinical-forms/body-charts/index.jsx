@@ -23,23 +23,66 @@ import BillingServicesPackagesModal from 'src/features/schedules/pages/appointme
 // import ServicesAndPackagesTable from './ServicesAndPackagesTable';
 import { useLocation, useRouteError } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { removeTreatmentSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
+import {
+  handleBodyCharts,
+  removeTreatmentSelectedServicesAndPackages,
+} from 'src/features/clinical/config/ClinicalSlice';
 import { Height } from '@mui/icons-material';
 import BodyChart from 'src/features/body-chart';
+import DeleteIcon from '@mui/icons-material/Delete';
+import MuiDialog from 'src/components/form/MuiDialog';
+
+const ImgviewModal = ({ open, close, selectedImg }) => {
+  return (
+    <MuiDialog open={open} close={close} title={`${selectedImg?.index} of ${selectedImg?.total} Body Charts`} size="md">
+      <Box
+        sx={{
+          textAlign: 'center',
+          img: {
+            width: '35rem',
+            // height: '25rem',
+          },
+        }}
+      >
+        <img src={selectedImg?.imgSrc} alt={selectedImg?.imgSrc} />
+      </Box>
+    </MuiDialog>
+  );
+};
 
 const BodyCharts = ({}) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+  const { SingleAptClinicObj, bodyCharts } = useSelector((state) => state.ClinicalSlice);
 
-  //   console.log(SingleAptClinicObj);
+  console.log(bodyCharts);
 
   const [isExpand, setIsExpand] = useState(false);
   const [open, setOpen] = useState(false);
   const [spList, setSpList] = useState([]);
   const [subSpList, setSubSpList] = useState([]);
   const [docList, setDocList] = useState([]);
+  const [showModal, setShowModal] = useState(false);
+  const [selectedImg, setSelectedImg] = useState(null);
+
+  const handleDeleteImg = (index) => {
+    dispatch(
+      handleBodyCharts({
+        check: 'delete',
+        index,
+      })
+    );
+  };
+
+  const handleViewImg = (index, imgSrc) => {
+    setSelectedImg({
+      index,
+      total: bodyCharts?.length,
+      imgSrc,
+    });
+    setShowModal(true);
+  };
 
   return (
     <>
@@ -55,22 +98,30 @@ const BodyCharts = ({}) => {
           id={`panelbodychart`}
           className="summaryStyle"
         >
-          {' '}
-          Body charts{' '}
+          Body charts
         </AccordionSummary>
         <AccordionDetails>
-          <Box
-            border={'1px solid #ccc'}
-            borderRadius={'.4rem'}
-            mb={2}
-            width={'100%'}
-            height={'100px'}
-            display={'flex'}
-            alignItems={'center'}
-            justifyContent={'center'}
-          >
-            <Typography>No chart added yet.</Typography>
-          </Box>
+          {bodyCharts?.length > 0 ? (
+            <Box sx={selectedChartImgsStyle}>
+              {bodyCharts?.map((item, index) => (
+                <Box position="relative">
+                  <IconButton className="deleteicon" onClick={() => handleDeleteImg(index)}>
+                    <DeleteIcon />
+                  </IconButton>
+                  <img
+                    src={item?.chart}
+                    className="sImg"
+                    alt={item?.chart}
+                    onClick={() => handleViewImg(index, item?.chart)}
+                  />
+                </Box>
+              ))}
+            </Box>
+          ) : (
+            <Box sx={nochartStyle}>
+              <Typography>No chart added yet.</Typography>
+            </Box>
+          )}
           <Box width={'100%'} display={'flex'}>
             <Button
               variant="outlined"
@@ -84,8 +135,44 @@ const BodyCharts = ({}) => {
         </AccordionDetails>
       </Accordion>
       {open && <BodyChart {...{ open, setOpen }} />}
+
+      {showModal && <ImgviewModal open={showModal} close={() => setShowModal(false)} selectedImg={selectedImg} />}
     </>
   );
 };
 
 export default BodyCharts;
+
+const selectedChartImgsStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'flex-start',
+  flexWrap: 'wrap',
+  '.sImg': {
+    width: '10rem',
+    height: '8rem',
+    border: '1px dashed gray',
+    padding: '5px',
+    margin: '5px',
+    borderRadius: '5px',
+    cursor: 'pointer',
+  },
+  '.deleteicon': {
+    position: 'absolute',
+    right: '6px',
+    top: '6px',
+    zIndex: '10',
+  },
+};
+
+const nochartStyle = {
+  border: '1px solid #ccc',
+  borderRadius: '.4rem',
+  mb: '2',
+  width: '100%',
+  height: '100px',
+  display: 'flex',
+  alignItems: 'center',
+  justifyContent: 'center',
+  marginBottom: '5px',
+};

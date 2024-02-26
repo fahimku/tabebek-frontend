@@ -18,21 +18,31 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
 
   // console.log(newApt);
   const createInvLink = () => {
-    dispatch(handleCIAdvance());
-    dispatch(handleCashInvoiceStatus(false));
-    navigate(`/invoice/${newApt?.bill_type?.toLowerCase()}-invoice`, {
+    // dispatch(handleCIAdvance());
+    // dispatch(handleCashInvoiceStatus(false));
+    // navigate(`/invoice/${newApt?.bill_type?.toLowerCase()}-invoice`, {
+    //   state: {
+    //     appointment_id: newApt?.id,
+    //     business_unit_id: userData?.default_login_business_unit_id,
+    //     bill_type: newApt?.bill_type,
+    //     practitioner_id: newApt?.staff_id,
+    //     patient_id: newApt?.patient_id,
+    //     gender: newApt?.patient_information?.gender,
+    //     aptType: 'Appointment',
+    //     section_type: 'CalendarScreen',
+    //   },
+    // });
+    // reset();
+
+    navigate(`/add-delivery-note`, {
       state: {
-        appointment_id: newApt?.id,
-        business_unit_id: userData?.default_login_business_unit_id,
-        bill_type: newApt?.bill_type,
-        practitioner_id: newApt?.staff_id,
-        patient_id: newApt?.patient_id,
-        gender: newApt?.patient_information?.gender,
-        aptType: 'Appointment',
-        section_type: 'CalendarScreen',
+        serviceOrderId: newApt?.service_order_id,
+        apptId: newApt?.id,
+        type: 'ApptList',
       },
     });
-    reset();
+
+    // appointment-delivery-note/apptid/serviceorderid
   };
   return (
     <>
@@ -42,7 +52,7 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
           reset();
         }}
         open={open}
-        title={t('Do You Want to Create Invoice?')}
+        title={t('Do You Want to Delivery Note?')}
         size="xs"
       >
         <Grid container spacing={2} component="form" marginTop noValidate>

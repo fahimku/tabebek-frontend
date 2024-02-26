@@ -5,7 +5,13 @@ import { logoDiv } from '../../../comapny-profile/profile.style';
 import AddTaxModal from '../../../comapny-profile/components/AddTaxModal';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
-import { CreateBusinessUnit, GetSingleBusinessUnit, UpdateBusinessUnit } from '../config/BusinessUnitApi';
+import {
+  BUSignatureImage,
+  BUStampImage,
+  CreateBusinessUnit,
+  GetSingleBusinessUnit,
+  UpdateBusinessUnit,
+} from '../config/BusinessUnitApi';
 import { t } from 'i18next';
 import GeneralDocuments from '../../../../components/ui/GeneralDocuments';
 import { HeadTitle, TitleWrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
@@ -26,6 +32,8 @@ import {
   currency_list,
   time_zone_list,
 } from '../../../../services/shared/SharedObjects';
+import { LogoDiv } from '../../styles';
+import UploadLogo from 'src/components/ui/UploadLogo';
 
 const MemoDoc = React.memo(GeneralDocuments);
 
@@ -64,6 +72,8 @@ const BusinessUnitProfile = ({ setvalue }) => {
 
   const [open, setOpen] = useState(false);
   const [logoShow, setLogoShow] = useState(null);
+  const [signatureShow, setSignatureShow] = useState(null);
+  const [stampShow, setStampShow] = useState(null);
   const [logoObj, setLogoObj] = useState(null);
 
   useEffect(() => {
@@ -74,7 +84,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
         setValue('other_name', data?.other_name);
         setValue('registration_number', data?.registration_number);
         setValue('tax_number', data?.tax_number);
-        setValue('tax_applied', data?.tax_applied);
+        setValue('tax_applied', JSON.parse(data?.tax_applied));
         setValue('type', data?.type);
         setValue('cchi_number', data?.cchi_number);
         setValue('currency', data?.currency);
@@ -90,11 +100,36 @@ const BusinessUnitProfile = ({ setvalue }) => {
         setValue('bank_account_iban', data?.bank_details?.bank_account_iban);
         setValue('bank_account_swift', data?.bank_details?.bank_account_swift);
         setValue('bank_account_format', data?.bank_details?.bank_account_format);
-        setLogoShow(data?.logo);
+        setValue('currency_converter', '123');
+        // setLogoShow(data?.logo);
+        // setStampShow(data?.stamp);
+        // setSignatureShow(data?.signature);
         setValue('country_id', data?.country_id);
+        console.log(JSON.parse(data?.tax_applied));
       });
     }
   }, []);
+
+  const handleImages = (buId) => {
+    if (stampShow) {
+      dispatch(
+        BUStampImage({
+          document: stampShow,
+          type: 'business_unit_stamp',
+          id: buId,
+        })
+      );
+    }
+    if (signatureShow) {
+      dispatch(
+        BUSignatureImage({
+          document: signatureShow,
+          type: 'business_unit_signature',
+          id: buId,
+        })
+      );
+    }
+  };
 
   const uploadDocument = (buId) => {
     if (logoObj !== null && buId) {
@@ -126,6 +161,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
         .unwrap()
         .then(({ data }) => {
           uploadDocument(data?.id);
+          handleImages(data?.id);
           data?.id && setvalue(2);
         });
     } else {
@@ -134,6 +170,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
         .then(({ data }) => {
           dispatch(GetLogedinBusinessUnits(userData?.id));
           uploadDocument(data?.id);
+          handleImages(data?.id);
           data?.id && setvalue(2);
         });
     }
@@ -377,7 +414,58 @@ const BusinessUnitProfile = ({ setvalue }) => {
                 <HeadTitle>{t('logo')}</HeadTitle>
               </TitleWrapper>
             </Grid>
-            <Box sx={logoDiv}>
+            <LogoDiv>
+              {/* <UploadLogo
+                uploadText={t('logo')}
+                isImage={singleBusinessUnitData?.logo}
+                sendLogo={setLogoShow}
+              /> */}
+              <Box>
+                <Avatar
+                  src={logoShow}
+                  sx={{
+                    borderRadius: '0',
+                    width: '8rem',
+                    height: '8rem',
+                    border: '.5px solid',
+                  }}
+                />
+                <Button
+                  variant="contained"
+                  component="label"
+                  sx={{
+                    marginTop: '10px',
+                    textTransform: 'capitalize',
+                    width: '8rem',
+                  }}
+                  onChange={(e) => {
+                    const [file] = e.target.files;
+                    if (file) {
+                      setLogoShow(URL.createObjectURL(file));
+                      setLogoObj(e.target.files[0]);
+                    }
+                  }}
+                >
+                  LOGO
+                  <input type="file" hidden />
+                </Button>
+              </Box>
+              <UploadLogo
+                uploadText={t('Signature')}
+                // logoshow={signatureImage}
+                // setlogoshow={setSignatureImage}
+                isImage={singleBusinessUnitData?.signature}
+                sendLogo={setSignatureShow}
+              />
+              <UploadLogo
+                uploadText={t('Stamp')}
+                // logoshow={stampImage}
+                // setlogoshow={setStampImage}
+                isImage={singleBusinessUnitData?.stamp}
+                sendLogo={setStampShow}
+              />
+            </LogoDiv>
+            {/* <Box sx={logoDiv}>
               <Avatar
                 src={logoShow}
                 sx={{
@@ -413,50 +501,13 @@ const BusinessUnitProfile = ({ setvalue }) => {
                   <input type="file" hidden />
                 </Button>
               </Box>
-              {/* <UploadLogo
+            </Box> */}
+            {/* <UploadLogo
               uploadText={t("upload_logo")}
               logoshow={logoShow}
               setlogoshow={setLogoShow}
               sendLogo={setLogoObj}
             /> */}
-            </Box>
-            {/* <Box sx={logoDiv}>
-              <Avatar
-                src={logoShow}
-                sx={{
-                  borderRadius: '0',
-                  width: '50%',
-                  height: '50%',
-                  margin: 'auto',
-                }}
-              />
-              <Box
-                sx={{
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  alignItems: 'center',
-                }}
-              >
-                <Button
-                  variant="contained"
-                  component="label"
-                  sx={{
-                    marginTop: '10px',
-                    textTransform: 'capitalize',
-                  }}
-                  onChange={(e) => {
-                    const [file] = e.target.files;
-                    if (file) {
-                      setLogoShow(URL.createObjectURL(file));
-                      setLogoObj(e.target.files[0]);
-                    }
-                  }}
-                >
-                  browse Stamp
-                  <input type="file" hidden />
-                </Button>
-              </Box>
-            </Box> */}
           </Grid>
           <Grid item xs={12} lg={7}>
             <Grid container spacing={2}>

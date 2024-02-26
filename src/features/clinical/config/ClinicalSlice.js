@@ -126,6 +126,7 @@ const ClinicalSlice = createSlice({
       business_unit_id: null,
       referralList: [],
     },
+    bodyCharts: [],
   },
   reducers: {
     handleClinicalReset: (state, { payload }) => {
@@ -257,7 +258,16 @@ const ClinicalSlice = createSlice({
         business_unit_id: null,
       };
     },
-
+    handleBodyCharts: (state, { payload }) => {
+      if (payload.check === 'add') {
+        state.bodyCharts = [...state.bodyCharts, payload.imgObj];
+      } else if (payload.check === 'delete') {
+        var arr = state.bodyCharts?.filter((_, i) => i !== payload.index);
+        state.bodyCharts = arr;
+      } else {
+        state.bodyCharts = [];
+      }
+    },
     resetReferral: (state, _) => {
       state.referralObject = {
         referralServicesAndPackages: [],
@@ -1082,6 +1092,7 @@ const ClinicalSlice = createSlice({
 
 export const {
   handleClinicalReset,
+  handleBodyCharts,
   resetReferral,
   handleVitalSigns,
   handleAllergies,
