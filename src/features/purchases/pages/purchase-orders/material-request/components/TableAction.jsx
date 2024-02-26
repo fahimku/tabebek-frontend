@@ -35,15 +35,15 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
     }
   }, [isConfirm]);
 
-//   const handleCustomerStatus = (statusId) => {
-//     dispatch(ChangeCustomerStatus(statusId)).then(() => {
-//       fetchList();
-//       setMenu(null);
-//     });
-//   };
+  //   const handleCustomerStatus = (statusId) => {
+  //     dispatch(ChangeCustomerStatus(statusId)).then(() => {
+  //       fetchList();
+  //       setMenu(null);
+  //     });
+  //   };
 
   const handleEdit = () => {
-    navigate(`/customers/update/${selectedItem?.main_id}`);
+    navigate(`/buying/material-request/${selectedItem?.id}`);
     setMenu(null);
   };
 

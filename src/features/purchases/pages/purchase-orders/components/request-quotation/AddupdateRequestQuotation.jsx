@@ -1,17 +1,17 @@
-import React, { useState } from "react";
-import { Grid, TableCell, TableRow } from "@mui/material";
-import MuiSubmitBtn from "../../../../../../components/form/MuiSubmitBtn";
-import { HeadTitle } from "../../../../../../services/shared/sharedStyle";
-import { t } from "i18next";
-import MuiTextField from "../../../../../../components/form/MuiTextField";
-import { useDispatch } from "react-redux";
-import { useNavigate } from "react-router-dom";
-import { useForm } from "react-hook-form";
-import GoBack from "../../../../../../components/ui/GoBack";
-import NoData from "../../../../../../components/ui/NoData";
-import MuiTable from "../../../../../../components/ui/MuiTable";
+import React, { useState } from 'react';
+import { Grid, TableCell, TableRow } from '@mui/material';
+import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
+import { HeadTitle } from '../../../../../../services/shared/sharedStyle';
+import { t } from 'i18next';
+import MuiTextField from '../../../../../../components/form/MuiTextField';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { useForm } from 'react-hook-form';
+import GoBack from '../../../../../../components/ui/GoBack';
+import NoData from '../../../../../../components/ui/NoData';
+import MuiTable from '../../../../../../components/ui/MuiTable';
 
-const AddupdateRequestQuatation = () => {
+const AddUpdateRequestQuotation = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
@@ -23,13 +23,13 @@ const AddupdateRequestQuatation = () => {
         <Grid item xs={12}>
           <HeadTitle>
             <GoBack to="/purchase-orders/1" />
-            {t("new request quotation")}
+            {t('new request quotation')}
           </HeadTitle>
         </Grid>
         <Grid item xs={12} md={3}>
           <MuiTextField
             name="search"
-            label={t("date")}
+            label={t('date')}
             required={false}
             control={control}
             rules={{
@@ -40,7 +40,7 @@ const AddupdateRequestQuatation = () => {
         <Grid item xs={12} md={3}>
           <MuiTextField
             name="search"
-            label={t("RFQ no.")}
+            label={t('RFQ no.')}
             required={false}
             control={control}
             rules={{
@@ -51,7 +51,7 @@ const AddupdateRequestQuatation = () => {
         <Grid item xs={12} md={3}>
           <MuiTextField
             name="search"
-            label={t("request by(date)")}
+            label={t('request by(date)')}
             required={false}
             control={control}
             rules={{
@@ -84,7 +84,7 @@ const AddupdateRequestQuatation = () => {
               </MuiTable>
             </>
           ) : (
-            <NoData value={t("vendors")} />
+            <NoData value={t('vendors')} />
           )}
         </Grid>
         <Grid item xs={12} textAlign="right">
@@ -96,17 +96,17 @@ const AddupdateRequestQuatation = () => {
   );
 };
 
-export default AddupdateRequestQuatation;
+export default AddUpdateRequestQuotation;
 const titles = [
-  "#",
-  "product",
-  "desc.",
-  "qty",
-  "unit price",
-  "inclusive",
-  "discount",
-  "total before vat",
-  "vat(%)",
-  "vat value",
-  "amount",
+  '#',
+  'product',
+  'desc.',
+  'qty',
+  'unit price',
+  'inclusive',
+  'discount',
+  'total before vat',
+  'vat(%)',
+  'vat value',
+  'amount',
 ];

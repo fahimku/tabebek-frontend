@@ -24,6 +24,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import TableAction from './components/TableAction';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import GoBack from 'src/components/ui/GoBack';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const MaterialRequest = () => {
@@ -158,7 +159,8 @@ const MaterialRequest = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>{t('Material Request')}</HeadTitle>
+        <GoBack to={'/buying'}/>
+         <HeadTitle>{t('Material Request')}</HeadTitle>
         <Wrapper>
           {customers?.add && (
             <Button
