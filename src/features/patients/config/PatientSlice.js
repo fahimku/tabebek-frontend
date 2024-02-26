@@ -27,8 +27,18 @@ const PatientSlice = createSlice({
     buInPatientList: [],
     patientTransferAmt: 0,
     patientSettings: null,
+    activityLogs: [],
   },
   reducers: {
+    handlePatientActivityLogs: (state, { payload }) => {
+      const arr = [...state.activityLogs];
+      if (payload.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.activityLogs = addOrReplace(arr, payload);
+      } else {
+        state.activityLogs = [];
+      }
+    },
     handleSinglePatientView: (state, { payload }) => {
       state.singlePatientView = {};
     },
@@ -226,6 +236,7 @@ export const {
   HandleTableFilter,
   handleSelectedClass,
   handlePatientInsuranceObj,
+  handlePatientActivityLogs,
   handleSinglePatientView,
   handlePatienType,
   handlePatientTreatmentForm,

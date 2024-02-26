@@ -28,13 +28,14 @@ const AssignedPatientsTableAction = ({ row, index, viewOnly }) => {
     if (isConfirm) {
       if (row?.patientData?.status === 'prev') {
         dispatch(DeleteClassPatient(body));
+      } else {
+        dispatch(
+          handlePatientJson({
+            check: 'patientDelete',
+            pIndex: index,
+          })
+        );
       }
-      dispatch(
-        handlePatientJson({
-          check: 'patientDelete',
-          pIndex: index,
-        })
-      );
       setIsConfirm(false);
       setOpenDelete(false);
     }

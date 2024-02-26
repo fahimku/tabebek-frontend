@@ -12,6 +12,8 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import moment from 'moment';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { useDispatch } from 'react-redux';
+import { handlePatientActivityLogs } from 'src/features/patients/config/PatientSlice';
 
 const PatientFilesTable = ({
   loading,
@@ -22,6 +24,7 @@ const PatientFilesTable = ({
   handlePerRowsChange,
   fetchList,
 }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([
@@ -38,6 +41,14 @@ const PatientFilesTable = ({
   ]);
 
   const PatientName = ({ row }) => {
+    const handlePatientNavigate = () => {
+      // dispatch(
+      //   handlePatientActivityLogs({
+      //     value: 'user 123 view this patient.',
+      //   })
+      // );
+      navigate(`update/${row?.id}`);
+    };
     const name = (
       <Typography
         component="p"
@@ -49,7 +60,7 @@ const PatientFilesTable = ({
             cursor: 'pointer',
           },
         }}
-        onClick={() => navigate(`update/${row?.id}`)}
+        onClick={() => handlePatientNavigate()}
       >
         <Tooltip placement="left" title={`${row?.patient_mrn} - ${row?.name || ''}`}>
           <span>{`${row?.patient_mrn} - ${row?.name || ''}`}</span>

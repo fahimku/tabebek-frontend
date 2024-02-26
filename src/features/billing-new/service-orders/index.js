@@ -48,7 +48,7 @@ const ServiceOrders = () => {
   const { serviceOrderList } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_service_orders } = roleHasPermissionList;
-  console.log(roleHasPermissionList);
+  // console.log(roleHasPermissionList);
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -301,52 +301,61 @@ const ServiceOrders = () => {
 
   return (
     <>
-      <Box sx={boxWrapper}>
-        <TitleWrapper>
-          <HeadTitle>
-            {t('Service Orders')}
-            <PermissionsGate access={billing_service_orders?.add}>
-              <IconButton
-                sx={{
-                  marginLeft: '5px',
-                  ':hover': {
-                    backgroundColor: (t) => t.palette.primary.main,
-                    color: (t) => t.palette.common.white,
-                  },
-                }}
-                onClick={() => handleCreateOrder()}
-              >
-                <AddIcon />
-              </IconButton>
-            </PermissionsGate>
-          </HeadTitle>
-          <Wrapper>
+      {/* <TitleWrapper>
+        <HeadTitle>
+          {t('Service Orders')}
+          <PermissionsGate access={billing_service_orders?.add}>
             <IconButton
               sx={{
-                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-                color: (t) => (isShow ? t.palette.secondary.main : ''),
+                marginLeft: '5px',
+                ':hover': {
+                  backgroundColor: (t) => t.palette.primary.main,
+                  color: (t) => t.palette.common.white,
+                },
               }}
-              onClick={() => setIsShow(!isShow)}
+              onClick={() => handleCreateOrder()}
             >
-              <FilterAltIcon />
+              <AddIcon />
             </IconButton>
-            <IconButton onClick={() => handleReset()}>
-              <FilterAltOffIcon />
-            </IconButton>
-            <SOImportDropdown fetchList={fetchList} />
-          </Wrapper>
-        </TitleWrapper>
-        <ServiceOrderTable
-          tableData={serviceOrderList?.data}
-          filters={isShow ? filters : ''}
-          loading={loading}
-          totalRows={totalRows}
-          body={body}
-          fetchList={fetchList}
-          setRowsPerPage={setRowsPerPage}
-          handlePageChange={handlePageChange}
-          handlePerRowsChange={handlePerRowsChange}
-        />
+          </PermissionsGate>
+        </HeadTitle>
+      </TitleWrapper> */}
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={10}>
+            {isShow ? filters : ''}
+          </Grid>
+          <Grid item xs={12} md={2}>
+            <Wrapper sx={{ justifyContent: 'flex-end', pt: 3 }}>
+              <IconButton
+                sx={{
+                  backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                  color: (t) => (isShow ? t.palette.secondary.main : ''),
+                }}
+                onClick={() => setIsShow(!isShow)}
+              >
+                <FilterAltIcon />
+              </IconButton>
+              <IconButton onClick={() => handleReset()}>
+                <FilterAltOffIcon />
+              </IconButton>
+              <SOImportDropdown fetchList={fetchList} />
+            </Wrapper>
+          </Grid>
+          <Grid item xs={12}>
+            <ServiceOrderTable
+              tableData={serviceOrderList?.data}
+              filters=""
+              loading={loading}
+              totalRows={totalRows}
+              body={body}
+              fetchList={fetchList}
+              setRowsPerPage={setRowsPerPage}
+              handlePageChange={handlePageChange}
+              handlePerRowsChange={handlePerRowsChange}
+            />
+          </Grid>
+        </Grid>
       </Box>
     </>
   );

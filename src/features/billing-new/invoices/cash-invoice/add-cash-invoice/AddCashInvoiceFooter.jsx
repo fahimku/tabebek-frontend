@@ -7,6 +7,7 @@ import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 import { useLocation } from 'react-router-dom';
+import { getFixedAmount } from 'src/constants/helper';
 
 const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOnly, handleAdded }) => {
   const dispatch = useDispatch();
@@ -89,6 +90,7 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
             label="Receipt Amount"
             type="number"
             disabled={viewOnly}
+            inputValue={Number(getFixedAmount(watch('receipt_amount'))).toString()}
             changehandler={(newValue) => handleReceiptAmt(newValue)}
             control={control}
             rules={{

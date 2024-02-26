@@ -335,13 +335,13 @@ const SearchApptTable = ({
       ),
       selector: (row) => `${row?.start_time || ''} - ${row?.end_time || ''}`,
     },
-    {
-      name: 'Duration',
-      sortable: false,
-      omit: false,
-      grow: 0,
-      selector: (row) => row?.duration || '-',
-    },
+    // {
+    //   name: 'Duration',
+    //   sortable: false,
+    //   omit: false,
+    //   grow: 0,
+    //   selector: (row) => row?.duration || '-',
+    // },
     {
       name: 'Status',
       sortable: false,

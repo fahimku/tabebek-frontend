@@ -252,7 +252,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       name: 'Price',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : '-' || 0),
+      selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
     },
     {
       name: 'Qty',

@@ -7,7 +7,7 @@ import AddCashInvoiceFooter from './AddCashInvoiceFooter';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
-import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
+import { currentTime, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import { useSelector } from 'react-redux';
 import CashInvoiceAccountDimentions from '../CashInvoiceAccountDimentions';
 import CashInvoiceActivityLogs from '../CashInvoiceActivityLogs';
@@ -439,8 +439,8 @@ const CashInvoiceDetails = () => {
 
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = parseFloat(watch('advance_amount')) || 0;
-    var netAmt = parseFloat(totalObj?.net_amount) || 0;
-    var receiptAmt = parseFloat(watch('receipt_amount')) || 0;
+    var netAmt = getFixedAmount(totalObj?.net_amount) || 0;
+    var receiptAmt = getFixedAmount(watch('receipt_amount')) || 0;
     var diffAmt = netAmt - receiptAmt;
     var totalReceived = receiptAmt + advanceAmt;
     var pendingAmt = netAmt - totalReceived;
@@ -607,7 +607,7 @@ const CashInvoiceDetails = () => {
             discount_amount: totalObj?.discount_amount,
             net_before_vat: totalObj?.before_vat,
             tax: totalObj?.vat,
-            net_amount: totalObj?.net_amount,
+            net_amount: netAmt,
             receipt_amount: receiptAmt,
             pending_amount: pendingAmt,
             citizen_vat_exemption: totalObj?.citizen_vat_exemption,

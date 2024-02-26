@@ -89,7 +89,9 @@ const DeliveryNoteTable = ({
       grow: '0',
       selector: (row) => (
         <Box className="styledLink" onClick={() => handleNavigate(row)}>
-          {`DRFT - ${row?.draft_number}` || `DLIVER - ${row?.delivery_number}` || '-'}
+          {row?.delivery_number
+            ? `DN - ${row?.delivery_number}`
+            : `DRFT - ${row?.service_order_information?.draft_number}` || '-'}
         </Box>
       ),
     },

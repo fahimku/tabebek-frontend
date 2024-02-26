@@ -26,7 +26,7 @@ const WarehouseMain = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/accounts" />
+        <GoBack to="/services" />
         <HeadTitle>{t('Warehouse')}</HeadTitle>
         <Wrapper>
           <MuiSubmitBtn

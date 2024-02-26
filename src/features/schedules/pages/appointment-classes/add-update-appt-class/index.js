@@ -214,10 +214,11 @@ const AddUpdateApptClass = () => {
               time: `${sHour}:${sMinute}`,
               status: false,
             });
-            setValue('end_time', {
-              time: `${eHour}:${eMinute}`,
-              status: false,
-            });
+            setValue('end_time', `${eHour}:${eMinute}`);
+            // setValue('end_time', {
+            //   time: `${eHour}:${eMinute}`,
+            //   status: false,
+            // });
 
             dispatch(
               handleClassDays({
@@ -445,9 +446,9 @@ const AddUpdateApptClass = () => {
     });
     if (!isValidAllUsers) return toast.warn('Each user details should be full filled.');
     var sTime = toSeconds(watch('start_time')?.time);
-    var eTime = toSeconds(watch('end_time')?.time);
+    var eTime = toSeconds(watch('end_time'));
     var diffTime = (eTime - sTime) / 60;
-    // console.log({ sDurSum, diffTime });
+    // console.log({ sDurSum, diffTime, sTime, eTime, sdfsd: watch('end_time') });
     if (sDurSum !== diffTime)
       return alert(
         `Your service duration is: ${sDurSum} and Time diff. is: ${diffTime}. Please adjust your time like. ${sDurSum} = ${diffTime}`
@@ -481,7 +482,7 @@ const AddUpdateApptClass = () => {
         start_date: moment(watch('start_date')).format('DD-MM-YYYY'),
         end_date: moment(watch('end_date')).format('DD-MM-YYYY'),
         start_time: watch('start_time')?.time,
-        end_time: watch('end_time')?.time,
+        end_time: watch('end_time'),
         staff_id: watch('staff_id')?.id || '',
         speciality_id: watch('speciality_id')?.id || '',
         sub_speciality_id: watch('sub_speciality_id')?.id || '',

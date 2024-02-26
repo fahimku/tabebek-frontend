@@ -17,7 +17,7 @@ import { RandomGeneratedCode } from '../../../services/shared/SharedApi';
 import { HeadTitle, TitleWrapper, boxWrapper } from '../../../services/shared/sharedStyle';
 // import { LogoDiv } from "../../business-unit/styles";
 import { AddPatient, GetCreditCompanies, UpdatePatient, UpdateTempPatient, ViewPatient } from '../config/PatientApi';
-import { handlePatientInsuranceObj, handlePatienType } from '../config/PatientSlice';
+import { handlePatientActivityLogs, handlePatientInsuranceObj, handlePatienType } from '../config/PatientSlice';
 import PatientInsuranceModal from './PatientInsuranceModal';
 import { toast } from 'react-toastify';
 import { SearchPatient } from '../../schedules/pages/appointments/config/AppointmentApi';
@@ -26,6 +26,7 @@ import { country_list } from '../../../services/shared/SharedObjects';
 import { useRef } from 'react';
 import hijriDate from 'hijri-date';
 import { pWrapper } from './AddUpdatePatient';
+import moment from 'moment';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -79,8 +80,10 @@ const PatientProfile = () => {
     buUserList,
     // randomCode,
   } = useSelector((state) => state.SharedSlice);
-  const { patientInsuranceObj, singlePatientView, creditCompanyList } = useSelector((state) => state.PatientSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { patientInsuranceObj, singlePatientView, creditCompanyList, activityLogs } = useSelector(
+    (state) => state.PatientSlice
+  );
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { patient_basic_Information } = roleHasPermissionList;
   var hijriInput = document.getElementById('calender');
   // if (hijriInput) hijriInput.value = singlePatientView?.hijri_date_of_birth || '';
@@ -179,6 +182,15 @@ const PatientProfile = () => {
     setValue('age', `${age?.years} year, ${age?.months} month, ${age?.days} days. `);
     setValue('hijri_date_of_birth', `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`);
     hijriInput.value = `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`;
+    dispatch(
+      handlePatientActivityLogs({
+        check: 'addUpdate',
+        id: `Date of Birth`,
+        newLog: moment(newValue).format('DD-MM-YYYY'),
+        updatedBy: userData?.name,
+        prevValue: moment(singlePatientView?.date_of_birth).format('DD-MM-YYYY'),
+      })
+    );
   };
 
   const handleHijriDate = () => {
@@ -186,6 +198,15 @@ const PatientProfile = () => {
     var newdate = new hijriDate(Number(newone[2]), Number(newone[1]), Number(newone[0]));
     const dayGreg = newdate.toGregorian();
     setValue('date_of_birth', dayGreg);
+    dispatch(
+      handlePatientActivityLogs({
+        check: 'addUpdate',
+        id: `Hijri Date of Birth`,
+        newLog: hijriInput?.value,
+        updatedBy: userData?.name,
+        prevValue: singlePatientView?.hijri_date_of_birth,
+      })
+    );
   };
 
   const handleIqamaId = (newValue) => {
@@ -213,12 +234,32 @@ const PatientProfile = () => {
     //   setType(newValue);
     //   setShow(true);
     // }
+
+    dispatch(
+      handlePatientActivityLogs({
+        check: 'addUpdate',
+        id: `Bill Type`,
+        newLog: newValue,
+        updatedBy: userData?.name,
+        prevValue: singlePatientView?.bill_type,
+      })
+    );
   };
 
   const handlePatientTitle = (newValue) => {
     if (newValue === 'Mr' || newValue === 'Ms') setValue('gender', 'Male');
     else if (newValue === 'Mrs' || newValue === 'Miss') setValue('gender', 'Female');
     else setValue('gender', '');
+
+    dispatch(
+      handlePatientActivityLogs({
+        check: 'addUpdate',
+        id: `Title`,
+        newLog: newValue,
+        updatedBy: userData?.name,
+        prevValue: singlePatientView?.salutation,
+      })
+    );
   };
 
   const handleAddUpdateProfile = (data) => {
@@ -229,6 +270,7 @@ const PatientProfile = () => {
     data.registration_date = id ? '' : getDateFormate(getToday());
     data.hijri_date_of_birth = hijriInput?.value;
     data.date_of_birth = getDateFormate(new Date(data?.date_of_birth));
+    data.activity_logs = activityLogs;
     if (type === 'Insurance') {
       const { selectedInsurance, selectedPolicy, selectedClass, memberId } = patientInsuranceObj;
       data.insurance_company_id = selectedInsurance;
@@ -284,7 +326,7 @@ const PatientProfile = () => {
                     })
                   );
                 });
-              navigate('/patient');
+              // navigate('/patient');
             }
           });
       } else {
@@ -322,7 +364,7 @@ const PatientProfile = () => {
                     })
                   );
                 });
-              navigate('/patient');
+              // navigate('/patient');
             }
           });
       }
@@ -409,9 +451,17 @@ const PatientProfile = () => {
                   name="first_name"
                   isRequired={true}
                   inputValue={`${watch('first_name')?.charAt(0).toUpperCase()}${watch('first_name')?.slice(1)}`}
-                  // changehandler={(newValue) =>
-                  //   setValue('first_name', `${newValue.charAt(0).toUpperCase()}${newValue.slice(1)}`)
-                  // }
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `First Name`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.first_name,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: true,
@@ -424,6 +474,17 @@ const PatientProfile = () => {
                   name="middle_name"
                   isRequired={false}
                   inputValue={`${watch('middle_name')?.charAt(0).toUpperCase()}${watch('middle_name')?.slice(1)}`}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Middle Name`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.middle_name,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -436,6 +497,17 @@ const PatientProfile = () => {
                   name="family_name"
                   isRequired={true}
                   inputValue={`${watch('family_name')?.charAt(0).toUpperCase()}${watch('family_name')?.slice(1)}`}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Family Name`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.family_name,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: true,
@@ -447,7 +519,18 @@ const PatientProfile = () => {
                   isRequired={true}
                   label={t('id_type')}
                   name="id_type"
-                  changeHandler={(_) => setValue('iqama_id_no', '')}
+                  changeHandler={(newValue) => {
+                    setValue('iqama_id_no', '');
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `ID Type`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.id_type,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: true,
@@ -475,7 +558,18 @@ const PatientProfile = () => {
                   isRequired={watch('id_type') ? true : false}
                   type={watch('id_type') !== 'PassPort' ? 'number' : 'text'}
                   inputValue={watch('iqama_id_no')}
-                  changehandler={(newValue) => handleIqamaId(newValue)}
+                  changehandler={(newValue) => {
+                    handleIqamaId(newValue);
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `ID No.`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.iqama_id_no,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: true,
@@ -491,6 +585,17 @@ const PatientProfile = () => {
                   defaultValue={country_list[0]}
                   list={country_list}
                   getOptionLabel={(option) => option?.label || ''}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Country`,
+                        newLog: newValue?.label,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.country_id?.label,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: true,
@@ -503,6 +608,17 @@ const PatientProfile = () => {
                   name="gender"
                   isRequired={true}
                   // defaultValue={updatePatientData?.gender}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Gender`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.gender,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: true,
@@ -569,6 +685,17 @@ const PatientProfile = () => {
                   label={t('age')}
                   name="age"
                   disabled={true}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Age`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.age,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -581,6 +708,17 @@ const PatientProfile = () => {
                   name="phone"
                   isRequired={true}
                   type="number"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Phone No.`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.phone,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: true,
@@ -612,6 +750,17 @@ const PatientProfile = () => {
                   label={t('religion')}
                   name="religion"
                   defaultValue={updatePatientData?.religion}
+                  changeHandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Religion`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.religion,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -627,6 +776,17 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('profession')}
                   name="profession"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Profession`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.profession,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -638,6 +798,17 @@ const PatientProfile = () => {
                   label={t('referred_by')}
                   name="referred_by"
                   isRequired={false}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Refferred By`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.referred_by,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -649,6 +820,17 @@ const PatientProfile = () => {
                   label={t('Parent/Patient Employer')}
                   name="parent_employer"
                   isRequired={false}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Parent/Patient Employer`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.parent_employer,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -669,6 +851,17 @@ const PatientProfile = () => {
                     }}
                     isOptionEqualToValue={(option, value) => option?.id === value?.id}
                     getOptionLabel={(option) => option?.name || ''}
+                    changehandler={(newValue) => {
+                      dispatch(
+                        handlePatientActivityLogs({
+                          check: 'addUpdate',
+                          id: `Co-Insurance BY`,
+                          newLog: newValue,
+                          updatedBy: userData?.name,
+                          prevValue: singlePatientView?.paid_credit_id,
+                        })
+                      );
+                    }}
                     control={control}
                     rules={{
                       required: false,
@@ -691,6 +884,17 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('reference_mrn')}
                   name="reference_mrn"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Reference MRN`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.reference_mrn,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -701,6 +905,17 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('company_id')}
                   name="company_id"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Company ID`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.company_id,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -712,6 +927,17 @@ const PatientProfile = () => {
                   label={t('marital_status')}
                   name="marital_status"
                   defaultValue={updatePatientData?.marital_status}
+                  changeHandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Marital Status`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.marital_status,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -732,6 +958,17 @@ const PatientProfile = () => {
                   list={locationList}
                   isOptionEqualToValue={(option, value) => option === value}
                   getOptionLabel={(option) => option || ''}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Location`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.location,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -744,6 +981,17 @@ const PatientProfile = () => {
                   name="address"
                   multiline={true}
                   rows={4}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Address`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.address,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -752,10 +1000,21 @@ const PatientProfile = () => {
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiAutoComplete
-                  label={t('consulting_doctor_id')}
+                  label={t('Consulting Doctor')}
                   name="consulting_doctor_id"
                   list={buUserList}
                   getOptionLabel={(option) => option.name || ''}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Consulting Doctor`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.consulting_doctor_id,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -763,54 +1022,70 @@ const PatientProfile = () => {
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                {updatePatientData?.patient_source ? (
-                  <MuiAutoComplete
-                    label={t('patient_source')}
-                    name="patient_source"
-                    defaultValue={updatePatientData?.patient_source}
-                    list={patientSourceList}
-                    isOptionEqualToValue={(option, value) => option === value}
-                    getOptionLabel={(option) => option || ''}
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                ) : (
-                  <MuiAutoComplete
-                    label={t('patient_source')}
-                    name="patient_source"
-                    list={patientSourceList}
-                    isOptionEqualToValue={(option, value) => option === value}
-                    getOptionLabel={(option) => option || ''}
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                )}
+                <MuiAutoComplete
+                  label={t('patient_source')}
+                  name="patient_source"
+                  defaultValue={updatePatientData?.patient_source || ''}
+                  list={patientSourceList}
+                  isOptionEqualToValue={(option, value) => option === value}
+                  getOptionLabel={(option) => option || ''}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Patient Source`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.patient_source,
+                      })
+                    );
+                  }}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
               </Grid>
               <Grid item xs={12} md={3}>
-                {/* {updatePatientData?.speciality_id ? ( */}
                 <MuiAutoComplete
                   label={t('speciality_id')}
                   name="speciality_id"
-                  defaultValue={updatePatientData?.speciality_id}
+                  defaultValue={updatePatientData?.speciality_id || ''}
                   list={buSpecialitiesList}
                   getOptionLabel={(option) => option.speciality_name || ''}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Speciality`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.speciality_id,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
                   }}
                 />
-                {/* ) : (
-                ""
-              )} */}
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiTextField
                   label={t('password')}
                   name="password"
+                  type="password"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Password`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.password,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -825,6 +1100,17 @@ const PatientProfile = () => {
                   list={languagesList}
                   isOptionEqualToValue={(option, value) => option === value}
                   getOptionLabel={(option) => option || ''}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Language`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.language,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -836,6 +1122,17 @@ const PatientProfile = () => {
                   label={t('email')}
                   name="email"
                   isRequired={false}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Email`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.email,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -847,6 +1144,17 @@ const PatientProfile = () => {
                   label={t('blood_group')}
                   name="blood_group"
                   defaultValue={updatePatientData?.blood_group}
+                  changeHandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Blood Group`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.blood_group,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -866,6 +1174,17 @@ const PatientProfile = () => {
                   list={patientCategoriesList}
                   isOptionEqualToValue={(option, value) => option === value}
                   getOptionLabel={(option) => option || ''}
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Patient Category`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.first_name,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -887,6 +1206,17 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('Emergency Contact Person')}
                   name="emergency_contact_person"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Emergency Contact Person`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.emergency_contact_person,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -897,6 +1227,17 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('emergency_contact_no')}
                   name="emergency_contact_no"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Emergency Contact No.`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.emergency_contact_no,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -907,6 +1248,17 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('Location')}
                   name="location"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Location`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.location,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
@@ -917,6 +1269,17 @@ const PatientProfile = () => {
                 <MuiTextField
                   label={t('Relationship')}
                   name="relationship"
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Relationship`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.emergency_relationship,
+                      })
+                    );
+                  }}
                   control={control}
                   rules={{
                     required: false,
