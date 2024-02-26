@@ -186,11 +186,7 @@ const RequestQuotationDetails = () => {
         noValidate
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>{t('Material Request Details')}</HeadTitle>
-          </TitleWrapper>
-        </Grid>
+
         <Grid item xs={6} md={3}>
           <MuiTextField
             name="code"
@@ -392,6 +388,19 @@ const RequestQuotationDetails = () => {
           </AccordionStyle>
         </Grid>
 
+        <Grid item xs={12} textAlign="right">
+          <Button
+            type="submit"
+            onClick={() => {
+              formikTable.handleSubmit();
+              formikSuppliersTable.handleSubmit();
+            }}
+            sx={{ textTransform: 'capitalize' }}
+            variant="contained"
+          >
+            {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+          </Button>
+        </Grid>
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
@@ -411,20 +420,6 @@ const RequestQuotationDetails = () => {
               <LogsComponent />
             </AccordionDetails>
           </AccordionStyle>
-        </Grid>
-
-        <Grid item xs={12} textAlign="right">
-          <Button
-            type="submit"
-            onClick={() => {
-              formikTable.handleSubmit();
-              formikSuppliersTable.handleSubmit();
-            }}
-            sx={{ textTransform: 'capitalize' }}
-            variant="contained"
-          >
-            {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
-          </Button>
         </Grid>
       </Grid>
     </>

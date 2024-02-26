@@ -206,6 +206,8 @@ import RequestQuotation from 'src/features/purchases/pages/purchase-orders/reque
 import AddUpdateRequestQuotation from 'src/features/purchases/pages/purchase-orders/request-quotation/components/AddUpdateRequestQuotation';
 import VendorQuotation from 'src/features/purchases/pages/purchase-orders/vendor-quotation';
 import AddUpdateVendorQuotation from 'src/features/purchases/pages/purchase-orders/vendor-quotation/components/AddUpdateVendorQuotation';
+import PricingOrder from 'src/features/purchases/pages/purchase-orders/purchase-order';
+import AddUpdatePurchaseOrder from 'src/features/purchases/pages/purchase-orders/purchase-order/components/AddUpdatePurchaseOrder';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -599,8 +601,12 @@ const MainRoutes = () => {
           <Route path="buying/request-for-quotation/:id" element={<AddUpdateRequestQuotation />} />
 
           <Route path="buying/vendor-quotations" element={<VendorQuotation />} />
-          <Route path="buying/vendor-quotations/add" element={<AddUpdateVendorQuotation />} />
+          <Route path="buying/vendor-quotations" element={<VendorQuotation />} />
           <Route path="buying/vendor-quotations/:id" element={<AddUpdateVendorQuotation />} />
+
+          <Route path="buying/purchase-orders" element={<PricingOrder />} />
+          <Route path="buying/purchase-orders/add" element={<AddUpdatePurchaseOrder />} />
+          <Route path="buying/purchase-orders/:id" element={<AddUpdateVendorQuotation />} />
 
           <Route path="vendors" element={<Vendors />} />
           <Route path="vendors" element={<VendorsOutlet />}>

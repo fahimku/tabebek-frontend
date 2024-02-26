@@ -11,6 +11,9 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Dropdown } from '@mui/joy';
 import DropDowns from './DropDowns';
 import VendorRequestDetails from './VendorRequestDetails';
+import AddressAndQuotation from './AddressAndQuotation';
+import Terms from './Terms';
+import MoreInfo from './MoreInfo';
 
 const AddUpdateVendorQuotation = () => {
   const { id } = useParams();
@@ -25,15 +28,15 @@ const AddUpdateVendorQuotation = () => {
     },
     {
       Tab: <Tab label="Address & Contact" value={1} />,
-      TabPanel: <>Coming Soon</>,
+      TabPanel: <AddressAndQuotation />,
     },
     {
       Tab: <Tab label="Terms" value={2} />,
-      TabPanel: <>Coming Soon</>,
+      TabPanel: <Terms />,
     },
     {
       Tab: <Tab label="More Info" value={3} />,
-      TabPanel: <>Coming Soon</>,
+      TabPanel: <MoreInfo />,
     },
   ];
 

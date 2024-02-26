@@ -418,152 +418,173 @@ const VendorRequestDetails = () => {
           <DragableTaxesAndChargeTable formik={formikTaxAndChangesTable} setIsDraft={setIsDraft} />
         </Grid>
 
-        <Grid item xs={12} md={6}></Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="taxes_and_charges_added"
-            label={t('Taxes and Charges Added (SR)')}
-            isRequired={true}
-            control={control}
-            disabled={true}
-            changehandler={() => setIsDraft(true)}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}></Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="taxes_and_charges_deducted"
-            label={t('Taxes and Charges Deducted (SR)')}
-            isRequired={true}
-            disabled={true}
-            control={control}
-            changehandler={() => setIsDraft(true)}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}></Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="total_taxes_and_charges"
-            disabled={true}
-            label={t('Total Taxes and Charges (SR)')}
-            isRequired={true}
-            control={control}
-            changehandler={() => setIsDraft(true)}
-            rules={{
-              required: true,
-            }}
-          />
+        <Grid item xs={12} pt={2}>
+          <Grid container spacing={2}>
+            <Grid item xs={12} md={6}>
+              <TitleWrapper>
+                <HeadTitle>{t('Totals')}</HeadTitle>
+              </TitleWrapper>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="taxes_and_charges_added"
+                label={t('Taxes and Charges Added (SR)')}
+                isRequired={true}
+                control={control}
+                disabled={true}
+                changehandler={() => setIsDraft(true)}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}></Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="taxes_and_charges_deducted"
+                label={t('Taxes and Charges Deducted (SR)')}
+                isRequired={true}
+                disabled={true}
+                control={control}
+                changehandler={() => setIsDraft(true)}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}></Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="total_taxes_and_charges"
+                disabled={true}
+                label={t('Total Taxes and Charges (SR)')}
+                isRequired={true}
+                control={control}
+                changehandler={() => setIsDraft(true)}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12}>
+              <AccordionStyle>
+                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                  <HeadTitle sx={{ fontSize: '.9rem' }}>Additional Discount</HeadTitle>
+                </AccordionSummary>
+                <AccordionDetails>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} sm={6}>
+                      <MuiAutoComplete
+                        name="apply_additional_discount_on"
+                        label={t('Apply Additional Discount On')}
+                        list={['Grand Total', 'Net Amount']}
+                        getOptionLabel={(option) => option || ''}
+                        value={watch('apply_additional_discount_on') || ''}
+                        changehandler={(newValue) => setValue('apply_additional_discount_on', newValue)}
+                        control={control}
+                        isRequired={true}
+                        rules={{
+                          required: true,
+                        }}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <MuiTextField
+                        name="additional_discount_amount"
+                        label={t('Additional Discount Amount')}
+                        isRequired={true}
+                        control={control}
+                        rules={{
+                          required: true,
+                        }}
+                      />
+                    </Grid>
+                    <Grid item xs={12} sm={6}>
+                      <MuiTextField
+                        name="additional_discount_percentage"
+                        label={t('Additional Discount Percentage')}
+                        isRequired={true}
+                        control={control}
+                        rules={{
+                          required: true,
+                        }}
+                      />
+                    </Grid>
+                  </Grid>
+                </AccordionDetails>
+              </AccordionStyle>
+            </Grid>
+
+            <Grid item xs={12} md={6}></Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="grand_total"
+                label={t('Grand Total (SR)')}
+                isRequired={true}
+                control={control}
+                disabled={true}
+                changehandler={() => setIsDraft(true)}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}></Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="rounding_adjustment"
+                label={t('Rounding Adjustment (SR)')}
+                isRequired={true}
+                disabled={true}
+                control={control}
+                changehandler={() => setIsDraft(true)}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}></Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="rounded_total"
+                disabled={true}
+                label={t('Rounded Total (SR)')}
+                isRequired={true}
+                control={control}
+                changehandler={() => setIsDraft(true)}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}></Grid>
+            <Grid item xs={12} md={6}>
+              <MuiCheckBox
+                name="disable_rounded_total"
+                label={t('Disable Rounded Total')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+          </Grid>
         </Grid>
 
-        <Grid item xs={12}>
-          <AccordionStyle>
-            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle sx={{ fontSize: '.9rem' }}>Additional Discount</HeadTitle>
-            </AccordionSummary>
-            <AccordionDetails>
-              <Grid container spacing={2}>
-                <Grid item xs={12} sm={6}>
-                  <MuiAutoComplete
-                    name="apply_additional_discount_on"
-                    label={t('Vendor')}
-                    list={['Grand Total', 'Net Amount']}
-                    getOptionLabel={(option) => option || ''}
-                    value={watch('apply_additional_discount_on') || ''}
-                    changehandler={(newValue) => setValue('apply_additional_discount_on', newValue)}
-                    control={control}
-                    isRequired={true}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <MuiTextField
-                    name="additional_discount_amount"
-                    label={t('Additional Discount Amount')}
-                    isRequired={true}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} sm={6}>
-                  <MuiTextField
-                    name="additional_discount_percentage"
-                    label={t('Additional Discount Percentage')}
-                    isRequired={true}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
-              </Grid>
-            </AccordionDetails>
-          </AccordionStyle>
-        </Grid>
-
-        <Grid item xs={12} md={6}></Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="grand_total"
-            label={t('Grand Total (SR)')}
-            isRequired={true}
-            control={control}
-            disabled={true}
-            changehandler={() => setIsDraft(true)}
-            rules={{
-              required: true,
+        <Grid item xs={12} textAlign="right">
+          <Button
+            type="submit"
+            onClick={() => {
+              formikTable.handleSubmit();
+              formikTaxAndChangesTable.handleSubmit();
             }}
-          />
+            sx={{ textTransform: 'capitalize' }}
+            variant="contained"
+          >
+            {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+          </Button>
         </Grid>
-        <Grid item xs={12} md={6}></Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="rounding_adjustment"
-            label={t('Rounding Adjustment (SR)')}
-            isRequired={true}
-            disabled={true}
-            control={control}
-            changehandler={() => setIsDraft(true)}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}></Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="rounded_total"
-            disabled={true}
-            label={t('Rounded Total (SR)')}
-            isRequired={true}
-            control={control}
-            changehandler={() => setIsDraft(true)}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}></Grid>
-        <Grid item xs={12} md={6}>
-          <MuiCheckBox
-            name="disable_rounded_total"
-            label={t('Disable Rounded Total')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
@@ -583,20 +604,6 @@ const VendorRequestDetails = () => {
               <LogsComponent />
             </AccordionDetails>
           </AccordionStyle>
-        </Grid>
-
-        <Grid item xs={12} textAlign="right">
-          <Button
-            type="submit"
-            onClick={() => {
-              formikTable.handleSubmit();
-              formikTaxAndChangesTable.handleSubmit();
-            }}
-            sx={{ textTransform: 'capitalize' }}
-            variant="contained"
-          >
-            {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
-          </Button>
         </Grid>
       </Grid>
     </>

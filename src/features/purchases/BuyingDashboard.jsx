@@ -77,7 +77,7 @@ const BuyingDashboard = () => {
             },
             {
               title: 'Purchase Order',
-              redirect: '/vendors',
+              redirect: '/buying/purchase-orders',
               hasPermission: services?.view,
             },
           ],
