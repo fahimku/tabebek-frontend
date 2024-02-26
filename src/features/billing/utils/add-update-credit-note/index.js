@@ -71,7 +71,7 @@ const AddupdateCreditNote = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/billings/4" />
+          <GoBack to="/billings/5" />
           {id ? (viewOnly ? t('View Credit Note') : t('Update Credit Note')) : t('Create Credit Note')}
         </HeadTitle>
         <Wrapper>{/* <InvoiceTableAction /> */}</Wrapper>

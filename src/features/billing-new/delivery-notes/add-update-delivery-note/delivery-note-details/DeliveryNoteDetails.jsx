@@ -5,7 +5,7 @@ import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import DeliveryNotePatient from './DeliveryNotePatient';
 import DeliveryNoteCustomer from './DeliveryNoteCustomer';
 import { useForm } from 'react-hook-form';
-import { currentTime, getToday } from 'src/constants/helper';
+import { currentTime, getDiscountAmount, getGrossAmount, getToday } from 'src/constants/helper';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useSelector } from 'react-redux';
@@ -63,11 +63,14 @@ const DeliveryNoteDetails = () => {
     var grandValue = 0;
     var totalQty = 0;
     deliveryNoteServices?.map((i) => {
-      var itemTax = i?.tax_information?.precentage || i?.tax || 0;
-      var taxAmt = (itemTax / 100) * parseFloat(i?.price);
-      var grandAmt = parseFloat(i?.quantity) * parseFloat(i?.price) + taxAmt;
+      var grossAmt = getGrossAmount(i?.quantity, i?.price);
+      var discAmt = getDiscountAmount(Number(i?.discount || 0), Number(i?.quantity), Number(i?.price || 0));
+      var netBeforeVat = grossAmt - discAmt;
+      var vatAmount = i?.vat / i?.actual_quantity;
+      var isExemption = i?.vat_exemption > 0 ? 0 : vatAmount;
+      var netAmt = netBeforeVat + isExemption;
       totalQty += parseFloat(i?.quantity);
-      grandValue += parseFloat(grandAmt);
+      grandValue += parseFloat(netAmt);
     });
     settotalObj({
       grand_total: grandValue,
@@ -302,7 +305,7 @@ const DeliveryNoteDetails = () => {
             } else {
               dispatch(handleDeliveryNoteStatus(true));
             }
-            // navigate('/billings/1');
+            navigate('/billings/1');
             // handleDraftSingleApi(data?.data?.id);
             // navigate(`/update-delivery-note/${data?.data?.id}`);
           }

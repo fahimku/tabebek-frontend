@@ -185,9 +185,10 @@ const SearchApptTable = ({
     var fi = row?.services[0];
     var qty1 = fi?.actual_quantity;
     // var qty2 = fi?.actual_quantity - parseFloat(row?.consumed_qty) + parseFloat(fi?.credit_note_qty);
+    // var qty2 = fi?.actual_quantity - parseFloat(row?.consumed_qty) + parseFloat(fi?.credit_note_qty);
 
     const qty2 = row?.services?.reduce((a, object) => {
-      return a + parseFloat(object?.delivery_qty || 0);
+      return a + (parseFloat(object?.delivery_qty || 0) - parseFloat(object?.credit_note_qty));
     }, 0);
 
     const handleNavigate = (row) => {
