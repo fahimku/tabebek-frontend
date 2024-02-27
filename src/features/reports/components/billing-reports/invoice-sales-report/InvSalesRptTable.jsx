@@ -10,6 +10,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import SettingsIcon from '@mui/icons-material/Settings';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const InvSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
@@ -65,6 +66,15 @@ const InvSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
       name: 'Branch',
       sortable: false,
       omit: false,
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            <Tooltip placement="left" title={buInfo(row)?.name || '-'}>
+              <span>{buInfo(row)?.name || '-'}</span>
+            </Tooltip>
+          }
+        />
+      ),
       selector: (row) => (
         <Tooltip placement="left" title={buInfo(row)?.name || '-'}>
           <span>{buInfo(row)?.name || '-'}</span>
@@ -93,6 +103,15 @@ const InvSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
       name: 'Customer',
       sortable: false,
       omit: false,
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            <Tooltip placement="left" title={tableCalc(row)?.customer || ''}>
+              <span>{tableCalc(row)?.customer || '-'}</span>
+            </Tooltip>
+          }
+        />
+      ),
       selector: (row) => (
         <Tooltip placement="left" title={tableCalc(row)?.customer || ''}>
           <span>{tableCalc(row)?.customer || '-'}</span>
@@ -163,6 +182,7 @@ const InvSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
       name: 'Invoice Created By',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.invoice_information?.created_by} />,
       selector: (row) => row?.invoice_information?.created_by || '-',
     },
     {

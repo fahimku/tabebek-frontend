@@ -224,6 +224,7 @@ const BodyChart = ({ open, setOpen }) => {
         </Box>
       );
     };
+
     return (
       <>
         <Box>

@@ -1,5 +1,6 @@
 import React from 'react';
 import DataTable from 'react-data-table-component';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDateFormate } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import {
@@ -55,7 +56,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => row?.business_unit_name || '-',
     },
     {
-      name: 'Patient',
+      name: 'Patient MRN',
       sortable: false,
       omit: false,
       selector: (row) => row?.patient_mrn || '-',
@@ -64,10 +65,14 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Patient Name',
       sortable: false,
       omit: false,
-      selector: (row) => row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
+      cell: (row) => (
+        <CustomTableCell value={`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`} />
+      ),
+      selector: (row) => `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+      // selector: (row) => row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
     },
     {
-      name: 'Patient Iqama',
+      name: 'Patient ID',
       sortable: false,
       omit: false,
       selector: (row) => row?.iqama_id_no || '-',

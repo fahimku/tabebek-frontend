@@ -3862,6 +3862,10 @@ export const time_zone_list = [
     id: 418,
     timezone: '(UTC+11:13) Africa/Harare',
   },
+  {
+    id: 419,
+    timezone: 'Displaced Tribes',
+  },
 ];
 
 export const currency_list = [

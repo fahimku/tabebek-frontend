@@ -31,10 +31,16 @@ import { Height } from '@mui/icons-material';
 import BodyChart from 'src/features/body-chart';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiDialog from 'src/components/form/MuiDialog';
+import { clinicChartDelete } from 'src/features/clinical/config/ClinicalApi';
 
 const ImgviewModal = ({ open, close, selectedImg }) => {
   return (
-    <MuiDialog open={open} close={close} title={`${selectedImg?.index} of ${selectedImg?.total} Body Charts`} size="md">
+    <MuiDialog
+      open={open}
+      close={close}
+      title={`${selectedImg?.index + 1} of ${selectedImg?.total} Body Charts`}
+      size="md"
+    >
       <Box
         sx={{
           textAlign: 'center',
@@ -56,8 +62,6 @@ const BodyCharts = ({}) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { SingleAptClinicObj, bodyCharts } = useSelector((state) => state.ClinicalSlice);
 
-  console.log(bodyCharts);
-
   const [isExpand, setIsExpand] = useState(false);
   const [open, setOpen] = useState(false);
   const [spList, setSpList] = useState([]);
@@ -66,13 +70,28 @@ const BodyCharts = ({}) => {
   const [showModal, setShowModal] = useState(false);
   const [selectedImg, setSelectedImg] = useState(null);
 
-  const handleDeleteImg = (index) => {
-    dispatch(
-      handleBodyCharts({
-        check: 'delete',
-        index,
-      })
-    );
+  const handleDeleteImg = (item, index) => {
+    if (item?.id) {
+      dispatch(clinicChartDelete(item?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handleBodyCharts({
+                check: 'delete',
+                index,
+              })
+            );
+          }
+        });
+    } else {
+      dispatch(
+        handleBodyCharts({
+          check: 'delete',
+          index,
+        })
+      );
+    }
   };
 
   const handleViewImg = (index, imgSrc) => {
@@ -105,7 +124,7 @@ const BodyCharts = ({}) => {
             <Box sx={selectedChartImgsStyle}>
               {bodyCharts?.map((item, index) => (
                 <Box position="relative">
-                  <IconButton className="deleteicon" onClick={() => handleDeleteImg(index)}>
+                  <IconButton className="deleteicon" onClick={() => handleDeleteImg(item, index)}>
                     <DeleteIcon />
                   </IconButton>
                   <img

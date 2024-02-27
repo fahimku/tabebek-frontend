@@ -187,6 +187,10 @@ export default function ReceiptPrint({ invoice }) {
             <Text style={styles.subtitle2}>Desc.</Text>
             <Text style={styles.titleArabic1}> وصف</Text>
           </View>
+          <View style={[styles.tableCell_3, styles.tableBorder]}>
+            <Text style={styles.subtitle2}>Qty</Text>
+            <Text style={styles.titleArabic1}>العدد</Text>
+          </View>
           <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Grand Total (Amt)</Text>
             <Text style={styles.titleArabic1}> صافي المبلغ </Text>
@@ -209,11 +213,14 @@ export default function ReceiptPrint({ invoice }) {
               <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{`INV - ${item?.invoice_information?.invoice_number}`}</Text>
               </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{item?.code}</Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{item?.service_description_english}</Text>
+              </View>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{item?.quantity}</Text>
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{fNumber(item?.cash_invoice_information?.net_amount)}</Text>
@@ -300,6 +307,10 @@ export default function ReceiptPrint({ invoice }) {
             <Text style={styles.subtitle2}>Desc.</Text>
             <Text style={styles.titleArabic1}> وصف الخدمات</Text>
           </View>
+          <View style={[styles.tableCell_3, styles.tableBorder]}>
+            <Text style={styles.subtitle2}>Qty</Text>
+            <Text style={styles.titleArabic1}>العدد</Text>
+          </View>
           <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
             <Text style={styles.subtitle2}>Grand Total (Amt)</Text>
             <Text style={styles.titleArabic1}> صافي المبلغ </Text>
@@ -322,11 +333,14 @@ export default function ReceiptPrint({ invoice }) {
               <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{`Order - ${item?.service_order_information?.order_number}`}</Text>
               </View>
-              <View style={[styles.tableCell_5, styles.tableBorder]}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{item?.code}</Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{item?.english_description}</Text>
+              </View>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
+                <Text style={styles.titleArabic1}>{item?.quantity}</Text>
               </View>
               <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{fNumber(item?.service_order_information?.grand_total)}</Text>
