@@ -115,6 +115,22 @@ const Terms = () => {
       >
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
+            name="payment_terms_template"
+            label={t('Payment Terms Template')}
+            list={[]}
+            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option.name || ''}
+            value={watch('payment_terms_template') || ''}
+            changehandler={(newValue) => setValue('payment_terms_template', newValue)}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
             name="  "
             label={t('Terms Template')}
             list={[]}

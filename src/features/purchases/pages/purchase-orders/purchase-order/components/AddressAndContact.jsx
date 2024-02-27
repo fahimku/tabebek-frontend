@@ -199,7 +199,7 @@ const AddressAndContact = () => {
 
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
-            name="Company Billing Address"
+            name="Company Billing address"
             label={t('Company Billing Address')}
             list={[]}
             //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
