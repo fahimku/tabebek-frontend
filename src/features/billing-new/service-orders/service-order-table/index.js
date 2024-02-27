@@ -203,11 +203,11 @@ const ServiceOrderTable = ({
               }}
             >
               <Typography>{`${row?.bill_type}`}</Typography>
-              <Tooltip title={row?.paid_status || ''}>
+              {/* <Tooltip title={row?.paid_status || ''}>
                 {row?.paid_status === 'Paid' && <AttachMoneyIcon color="success" />}
                 {row?.paid_status === 'Unpaid' && <AttachMoneyIcon color="error" />}
                 {row?.paid_status === 'Partially Paid' && <AttachMoneyIcon sx={{ color: '#ffa500' }} />}
-              </Tooltip>
+              </Tooltip> */}
             </Box>
           </>
         );

@@ -51,6 +51,27 @@ const ReportsSlice = createSlice({
     handleSelectedInsurance: (state, { payload }) => {
       state.selectedInsurance = payload;
     },
+    handleCashReportTotal: (state, { payload }) => {
+      if (payload.check === 'total') {
+        var modeObj = {};
+        var finalTotal = 0;
+        payload.arr?.forEach((item) => {
+          item?.payment_method.forEach(function (d) {
+            if (modeObj.hasOwnProperty(d.payment_method)) {
+              modeObj[d.payment_method] = modeObj[d.payment_method] + d.amount;
+            } else {
+              modeObj[d.payment_method] = d.amount;
+            }
+          });
+        });
+        Object?.keys(modeObj).map((key, index) => {
+          finalTotal += modeObj[key];
+        });
+        state.dailyCashSummaryTotalObj = { ...modeObj, final: finalTotal };
+      } else {
+        state.dailyCashSummaryTotalObj = {};
+      }
+    },
     handleSelectedPolicy: (state, { payload }) => {
       state.selectedPolicy = payload;
     },
@@ -277,7 +298,12 @@ const ReportsSlice = createSlice({
   },
 });
 
-export const { handleSelectedInsurance, handleSelectedPolicy, handleSelectedReceptionist, handleSpSubSpStaff } =
-  ReportsSlice.actions;
+export const {
+  handleSelectedInsurance,
+  handleCashReportTotal,
+  handleSelectedPolicy,
+  handleSelectedReceptionist,
+  handleSpSubSpStaff,
+} = ReportsSlice.actions;
 
 export default ReportsSlice.reducer;

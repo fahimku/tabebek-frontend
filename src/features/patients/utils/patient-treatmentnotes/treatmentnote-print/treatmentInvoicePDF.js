@@ -248,6 +248,7 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
       </>
     );
   };
+  console.log(invoice?.body_chart, 'rizwan');
   return (
     <Document>
       <Page style={styles.page}>
@@ -424,6 +425,16 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
               </View>
             </View>
             <View style={styles.tableBody}>{serAndPkgs?.map((item) => tablePrintCell(item))}</View>
+          </View>
+        )}
+
+        {invoice?.body_chart?.length > 0 && (
+          <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
+            <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+              {invoice?.body_chart?.map((bItem) => (
+                <Image source={bItem?.chart} style={{ height: 70, width: 80 }} alt="stamp" />
+              ))}
+            </View>
           </View>
         )}
       </Page>

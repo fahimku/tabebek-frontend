@@ -101,7 +101,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
         setValue('bank_account_swift', data?.bank_details?.bank_account_swift);
         setValue('bank_account_format', data?.bank_details?.bank_account_format);
         setValue('currency_converter', '123');
-        // setLogoShow(data?.logo);
+        setLogoShow(data?.logo);
         // setStampShow(data?.stamp);
         // setSignatureShow(data?.signature);
         setValue('country_id', data?.country_id);
@@ -420,7 +420,11 @@ const BusinessUnitProfile = ({ setvalue }) => {
                 isImage={singleBusinessUnitData?.logo}
                 sendLogo={setLogoShow}
               /> */}
-              <Box>
+              <Box
+                sx={{
+                  marginBottom: '8px',
+                }}
+              >
                 <Avatar
                   src={logoShow}
                   sx={{
