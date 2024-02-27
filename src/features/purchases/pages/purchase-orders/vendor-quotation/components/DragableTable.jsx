@@ -106,8 +106,23 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
   };
 
   const handleRemoveRow = (index) => {
-    setActionIndex(index);
-    setOpenDelete(true);
+    const { code, uom, amount, quantity, rate } = formik.values.rows[index];
+
+    if (!code && !uom && !quantity && !rate && !amount) {
+      const updatedRows = [...formik.values.rows];
+
+      if (updatedRows.length === 1) {
+        formik.setFieldValue('rows', []);
+        setIsDraft(true);
+      } else {
+        updatedRows.splice(actionIndex, 1);
+        formik.setFieldValue('rows', updatedRows);
+        setIsDraft(true);
+      }
+    } else {
+      setActionIndex(index);
+      setOpenDelete(true);
+    }
   };
 
   const handleDragEnd = (result) => {

@@ -99,17 +99,32 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
           amount: '0',
           total: '0',
         },
-        ,
       ]);
       setIsDraft(true);
     }
   };
 
   const handleRemoveRow = (index) => {
-    setActionIndex(index);
-    setOpenDelete(true);
+    const { type, account } = formik.values.rows[index];
+
+    if (!type && !account) {
+      const updatedRows = [...formik.values.rows];
+
+      if (updatedRows.length === 1) {
+        formik.setFieldValue('rows', []);
+        setIsDraft(true);
+      } else {
+        updatedRows.splice(actionIndex, 1);
+        formik.setFieldValue('rows', updatedRows);
+        setIsDraft(true);
+      }
+    } else {
+      setActionIndex(index);
+      setOpenDelete(true);
+    }
   };
 
+  console.log('formik', formik.values);
   const handleDragEnd = (result) => {
     if (!result.destination) {
       return;
@@ -329,7 +344,7 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
                                     >
                                       <TextField
                                         variant="outlined"
-                                        value={row.rate || '0'}
+                                        value={formik.values.rows?.[index]?.rate}
                                         InputLabelProps={{
                                           shrink: true,
                                         }}
@@ -369,7 +384,7 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
                                     >
                                       <TextField
                                         variant="outlined"
-                                        value={row.amount || '0'}
+                                        value={formik.values.rows?.[index]?.amount}
                                         InputLabelProps={{
                                           shrink: true,
                                         }}
@@ -409,7 +424,7 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
                                     >
                                       <TextField
                                         variant="outlined"
-                                        value={row.total || '0'}
+                                        value={formik.values.rows?.[index]?.total}
                                         InputLabelProps={{
                                           shrink: true,
                                         }}

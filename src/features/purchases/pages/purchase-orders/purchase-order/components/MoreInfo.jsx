@@ -29,10 +29,12 @@ const MoreInfo = () => {
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       letter_head: '',
+      credit_to: '',
+      status: '',
       printing_head: '',
       group_same_items: false,
-      print_language: 'en',
-      is_subcontracted: false,
+      hold_invoice: false,
+      is_opening_entry: '',
     },
   });
 
@@ -126,6 +128,130 @@ const MoreInfo = () => {
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Status </HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="status"
+                    label={t('Status')}
+                    list={[
+                      'Draft',
+                      'Return',
+                      'Debit Not Issued',
+                      'Submitted',
+                      'Paid',
+                      'Party Paid',
+                      'Unpaid',
+                      'Overdue',
+                      'Cancelled',
+                      'Internal Transfer',
+                    ]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option || ''}
+                    value={watch('status') || ''}
+                    changehandler={(newValue) => setValue('status', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
+        </Grid>
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Accounting Details</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="credit_to"
+                    label={t('Credit To')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('credit_to') || ''}
+                    changehandler={(newValue) => setValue('credit_to', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="is_opening_entry"
+                    label={t('Is Opening Entry')}
+                    list={['Yes', 'No']}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option || ''}
+                    value={watch('is_opening_entry') || ''}
+                    changehandler={(newValue) => setValue('is_opening_entry', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
+        </Grid>
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Subscription </HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={6}>
+                  <MuiDatePicker
+                    name="from_date"
+                    label={t('From Date')}
+                    maxDate={watch('to_date')}
+                    inputFormat="dd-MM-yyyy"
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                  <Typography variant="body2" mt={1} color="textSecondary">
+                    Start date of current invoice's period
+                  </Typography>
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiDatePicker
+                    name="to_date"
+                    label={t('To Date')}
+                    minDate={watch('from_date')}
+                    inputFormat="dd-MM-yyyy"
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+
+                  <Typography variant="body2" mt={1} color="textSecondary">
+                    End date of current invoice's period
+                  </Typography>
+                </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
+        </Grid>
+
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
               <HeadTitle sx={{ fontSize: '.9rem' }}>Printing Settings </HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
@@ -173,12 +299,22 @@ const MoreInfo = () => {
                     }}
                   />
                 </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
+        </Grid>
+
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Hold Invoice </HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
-                  <MuiTextField
-                    name="print_language"
-                    disabled={true}
-                    label={t('Print Language')}
-                    // isRequired={true}
+                  <MuiCheckBox
+                    name="hold_invoice"
+                    label={t('Hold Invoice')}
                     control={control}
                     rules={{
                       required: false,
@@ -189,18 +325,30 @@ const MoreInfo = () => {
             </AccordionDetails>
           </AccordionStyle>
         </Grid>
-
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-              <HeadTitle sx={{ fontSize: '.9rem' }}>Additional Discount</HeadTitle>
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Additional Info</HeadTitle>
             </AccordionSummary>
             <AccordionDetails>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
                   <MuiCheckBox
-                    name="is_subcontracted"
-                    label={t('Is Subcontracted')}
+                    name="is_internal_supplier"
+                    label={t('Is Internal Supplier')}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12}>
+                  <MuiTextField
+                    name="remarks"
+                    label={t('Remarks')}
+                    required={false}
+                    multiline={true}
+                    rows={3}
                     control={control}
                     rules={{
                       required: false,

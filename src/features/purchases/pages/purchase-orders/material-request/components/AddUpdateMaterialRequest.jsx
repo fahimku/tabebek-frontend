@@ -11,6 +11,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDownItm from './DropDownItm';
 import Terms from './Terms';
 import MoreInfo from './MoreInfo';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const AddUpdateMaterialRequest = () => {
   const { id } = useParams();
@@ -44,6 +45,7 @@ const AddUpdateMaterialRequest = () => {
           <HeadTitle>
             <GoBack to="/buying/material-request" />
             {id ? t('Update Material Request') : t('Add Material Request')}
+            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         <DropDownItm />

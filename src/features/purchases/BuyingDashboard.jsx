@@ -50,16 +50,17 @@ const BuyingDashboard = () => {
               redirect: '/vendors',
               hasPermission: services?.view,
             },
-            {
-              title: 'Bills',
-              redirect: '/vendors',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Vendor Payments',
-              redirect: '/vendors',
-              hasPermission: services?.view,
-            },
+            // {
+            //   title: 'Bills',
+            //   redirect: '/vendors',
+            //   hasPermission: services?.view,
+            // },
+
+            // {
+            //   title: 'Vendor Payments',
+            //   redirect: '/vendors',
+            //   hasPermission: services?.view,
+            // },
             {
               title: 'Material Request',
               redirect: '/buying/material-request',

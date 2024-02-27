@@ -13,6 +13,7 @@ import AddressAndContact from './AddressAndContact';
 import Terms from './Terms';
 import MoreInfo from './MoreInfo';
 import PurchaseOrderDetails from './PurchaseOrderDetails';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const AddUpdatePurchaseOrder = () => {
   const { id } = useParams();
@@ -50,6 +51,7 @@ const AddUpdatePurchaseOrder = () => {
           <HeadTitle>
             <GoBack to="/buying/purchase-orders" />
             {id ? t('Update Purchase Orders') : t('Add Purchase Orders')}
+            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         <DropDowns />

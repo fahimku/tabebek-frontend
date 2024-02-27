@@ -14,6 +14,7 @@ import VendorRequestDetails from './VendorRequestDetails';
 import AddressAndQuotation from './AddressAndQuotation';
 import Terms from './Terms';
 import MoreInfo from './MoreInfo';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const AddUpdateVendorQuotation = () => {
   const { id } = useParams();
@@ -51,6 +52,7 @@ const AddUpdateVendorQuotation = () => {
           <HeadTitle>
             <GoBack to="/buying/vendor-quotations" />
             {id ? t('Update Vendor Quotation') : t('Add Vendor Quotation')}
+            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         <DropDowns />
