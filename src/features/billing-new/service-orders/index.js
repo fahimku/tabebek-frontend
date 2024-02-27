@@ -182,7 +182,7 @@ const ServiceOrders = () => {
 
   const filters = (
     // <Grow in={isShow} style={{ transformOrigin: '0 0 0' }} {...(isShow ? { timeout: 1000 } : {})}>
-    <Grid container spacing={2} marginTop component="form" noValidate>
+    <Grid container spacing={2} component="form" noValidate>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
       </Grid>
@@ -301,46 +301,46 @@ const ServiceOrders = () => {
 
   return (
     <>
-      {/* <TitleWrapper>
-        <HeadTitle>
-          {t('Service Orders')}
-          <PermissionsGate access={billing_service_orders?.add}>
-            <IconButton
-              sx={{
-                marginLeft: '5px',
-                ':hover': {
-                  backgroundColor: (t) => t.palette.primary.main,
-                  color: (t) => t.palette.common.white,
-                },
-              }}
-              onClick={() => handleCreateOrder()}
-            >
-              <AddIcon />
-            </IconButton>
-          </PermissionsGate>
-        </HeadTitle>
-      </TitleWrapper> */}
       <Box sx={boxWrapper}>
         <Grid container spacing={2}>
-          <Grid item xs={12} md={10}>
-            {isShow ? filters : ''}
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>
+                {t('Service Orders')}
+                <PermissionsGate access={billing_service_orders?.add}>
+                  <IconButton
+                    sx={{
+                      marginLeft: '5px',
+                      ':hover': {
+                        backgroundColor: (t) => t.palette.primary.main,
+                        color: (t) => t.palette.common.white,
+                      },
+                    }}
+                    onClick={() => handleCreateOrder()}
+                  >
+                    <AddIcon />
+                  </IconButton>
+                </PermissionsGate>
+              </HeadTitle>
+              <Wrapper>
+                <IconButton
+                  sx={{
+                    backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                    color: (t) => (isShow ? t.palette.secondary.main : ''),
+                  }}
+                  onClick={() => setIsShow(!isShow)}
+                >
+                  <FilterAltIcon />
+                </IconButton>
+                <IconButton onClick={() => handleReset()}>
+                  <FilterAltOffIcon />
+                </IconButton>
+                <SOImportDropdown fetchList={fetchList} />
+              </Wrapper>
+            </TitleWrapper>
           </Grid>
-          <Grid item xs={12} md={2}>
-            <Wrapper sx={{ justifyContent: 'flex-end', pt: 3 }}>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-                  color: (t) => (isShow ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShow(!isShow)}
-              >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton onClick={() => handleReset()}>
-                <FilterAltOffIcon />
-              </IconButton>
-              <SOImportDropdown fetchList={fetchList} />
-            </Wrapper>
+          <Grid item xs={12}>
+            {isShow ? filters : ''}
           </Grid>
           <Grid item xs={12}>
             <ServiceOrderTable

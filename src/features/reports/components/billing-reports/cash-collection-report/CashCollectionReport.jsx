@@ -33,6 +33,7 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import CashTableFooter from './CashTableFooter';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import moment from 'moment';
 
 const CashCollectionReport = () => {
   const dispatch = useDispatch();
@@ -187,15 +188,15 @@ const CashCollectionReport = () => {
       displayData?.reduce((result, row) => {
         // Add speciality to the result array
         result.push([
-          row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
+          row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
+          getSection(row) || '-',
           row?.receipt_number || '-',
           row?.business_unit_name || '-',
           row?.patient_mrn || '-',
-          row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
-          row?.patient_information?.iqama_id_no || '-',
+          `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+          row?.iqama_id_no || '-',
           row?.doctor || '-',
           row?.receipt_type || '-',
-          getSection(row) || '-',
           getRcptAmount(row) || '-',
           getPmntMethod(row) || '-',
           getPmntRefNo(row) || '-',
@@ -215,14 +216,14 @@ const CashCollectionReport = () => {
       [
         [
           'Date',
+          'Section',
           'Receipt Number',
           'Branch',
-          'Patient',
+          'Patient MRN',
           'Patient Name',
-          'Patient Iqama',
+          'Patient ID',
           'Practitioner',
           'Receipt Type',
-          'Section',
           'Receipt Amount',
           'Payment Method',
           'Payment Reference Number',

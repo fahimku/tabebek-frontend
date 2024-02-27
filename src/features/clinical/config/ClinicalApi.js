@@ -682,3 +682,16 @@ export const UpdateAppointmentReferral = createAsyncThunk(
     return result;
   }
 );
+
+export const clinicChartDelete = createAsyncThunk('clinical/clinicChartDelete', async (id) => {
+  let result = await apiInstance
+    .get(`delete-appt-template-body-chart/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

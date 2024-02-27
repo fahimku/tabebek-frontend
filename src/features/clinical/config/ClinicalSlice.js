@@ -259,9 +259,9 @@ const ClinicalSlice = createSlice({
       };
     },
     handleBodyCharts: (state, { payload }) => {
-      if (payload.check === 'add') {
+      if (payload?.check === 'add') {
         state.bodyCharts = [...state.bodyCharts, payload.imgObj];
-      } else if (payload.check === 'delete') {
+      } else if (payload?.check === 'delete') {
         var arr = state.bodyCharts?.filter((_, i) => i !== payload.index);
         state.bodyCharts = arr;
       } else {
@@ -1085,6 +1085,11 @@ const ClinicalSlice = createSlice({
     ['clinical/UpdateAppointmentReferral/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['clinical/viewAppointmentTemplateNote/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.bodyCharts = data?.data?.body_chart;
       }
     },
   },

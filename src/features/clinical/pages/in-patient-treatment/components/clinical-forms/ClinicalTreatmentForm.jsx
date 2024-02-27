@@ -17,6 +17,7 @@ import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyl
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc } from 'src/constants/helper';
 import {
+  handleBodyCharts,
   handleTreatmentNote,
   handleTreatmentSelectedServicesAndPackages,
 } from 'src/features/clinical/config/ClinicalSlice';
@@ -168,6 +169,7 @@ const ClinicalTreatmentForm = ({
 
   const handleRefresh = () => {
     dispatch(handleTreatmentNote({ type: 'empty', singleObj: {} }));
+    dispatch(handleBodyCharts());
     setTempSearch('');
     setTempObj(null);
     setPrevNote(null);
@@ -231,6 +233,12 @@ const ClinicalTreatmentForm = ({
         return { id, quantity };
       }
     });
+    var bChartArr = [];
+    bodyCharts?.map((i) => {
+      if (!i?.id) {
+        bChartArr.push(i);
+      }
+    });
     const obj = {
       appointment_id: aptId,
       bill_type: SingleAptClinicObj?.patient_type,
@@ -248,9 +256,8 @@ const ClinicalTreatmentForm = ({
         services: services,
         packages: packages,
       },
-      body_chart: bodyCharts,
+      body_chart: bChartArr,
     };
-    console.log(bodyCharts);
 
     dispatch(
       singleNoteId

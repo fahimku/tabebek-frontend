@@ -588,6 +588,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     else if (!appointmentData?.patient_id?.id) return toast.warn('Please select patient.');
     else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
       return toast.warn('Please select time and duration.');
+    else if (!appointmentData.service_type) return toast.warn('Please select service type.');
     else {
       const data1 = { ...appointmentData };
 
