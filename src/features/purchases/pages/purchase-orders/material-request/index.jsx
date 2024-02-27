@@ -159,8 +159,7 @@ const MaterialRequest = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to={'/buying'}/>
-         <HeadTitle>{t('Material Request')}</HeadTitle>
+        <GoBack to={'/buying'} />
         <Wrapper>
           {customers?.add && (
             <Button
@@ -186,69 +185,78 @@ const MaterialRequest = () => {
 
       {/* <PermissionsGate access={customers?.view}> */}
       <Box sx={boxWrapper}>
-        <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-          <IconButton
-            sx={{
-              backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-              color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-            }}
-            onClick={() => setIsShowFilter((o) => !o)}
-          >
-            <FilterAltIcon />
-          </IconButton>
-          <IconButton
-            onClick={() => {
-              if (watch('search') === '') {
-                return;
-              }
-              setValue('search', '');
-              fetchList();
-            }}
-          >
-            <FilterAltOffIcon />
-          </IconButton>
-        </Box>
-        {isShowFilter && (
-          <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-            <Grid item xs={6}>
-              <MuiTextField
-                name="search"
-                label={t('Search')}
-                placeholder=""
-                required={false}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
-            <Grid item xs={2}>
-              <MuiSubmitBtn text={t('filter')} />
-            </Grid>
-          </Grid>
-        )}
+        <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('Material Request')}</HeadTitle>
 
-        <DataTable
-          // title={' '}
-          columns={visibleColumns}
-          data={customersList?.data}
-          pagination
-          paginationServer
-          paginationTotalRows={customersList?.total_rows}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
+              <Wrapper>
+                <IconButton
+                  sx={{
+                    backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                    color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+                  }}
+                  onClick={() => setIsShowFilter((o) => !o)}
+                >
+                  <FilterAltIcon />
+                </IconButton>
+                <IconButton
+                  onClick={() => {
+                    if (watch('search') === '') {
+                      return;
+                    }
+                    setValue('search', '');
+                    fetchList();
+                  }}
+                >
+                  <FilterAltOffIcon />
+                </IconButton>
+              </Wrapper>
+            </TitleWrapper>
+          </Grid>
+          {isShowFilter && (
+            <>
+              <Grid item xs={6}>
+                <MuiTextField
+                  name="search"
+                  label={t('Search')}
+                  placeholder=""
+                  required={false}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={2}>
+                <MuiSubmitBtn text={t('filter')} />
+              </Grid>
+            </>
+          )}
+          <Grid item xs={12}>
+            <DataTable
+              // title={' '}
+              columns={visibleColumns}
+              data={customersList?.data}
+              pagination
+              paginationServer
+              paginationTotalRows={customersList?.total_rows}
+              paginationComponent={CustomTablePagination}
+              progressPending={loading}
+              progressComponent={<LinearIndeterminate />}
+              onChangeRowsPerPage={handlePerRowsChange}
+              onChangePage={handlePageChange}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              subHeaderWrap
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
+          </Grid>
+        </Grid>
       </Box>
       {/* </PermissionsGate> */}
 

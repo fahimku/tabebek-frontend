@@ -9,6 +9,8 @@ import MaterialRequestDetails from './MaterialRequestDetails';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDownItm from './DropDownItm';
+import Terms from './Terms';
+import MoreInfo from './MoreInfo';
 
 const AddUpdateMaterialRequest = () => {
   const { id } = useParams();
@@ -23,11 +25,11 @@ const AddUpdateMaterialRequest = () => {
     },
     {
       Tab: <Tab label="Terms" value={1} />,
-      TabPanel: <>coming soon</>,
+      TabPanel: <Terms />,
     },
     {
       Tab: <Tab label="More Info" value={2} />,
-      TabPanel: <>coming soon</>,
+      TabPanel: <MoreInfo />,
     },
   ];
 
