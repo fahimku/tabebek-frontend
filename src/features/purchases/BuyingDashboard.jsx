@@ -61,6 +61,7 @@ const BuyingDashboard = () => {
             //   redirect: '/vendors',
             //   hasPermission: services?.view,
             // },
+
             {
               title: 'Material Request',
               redirect: '/buying/material-request',
@@ -79,6 +80,11 @@ const BuyingDashboard = () => {
             {
               title: 'Purchase Order',
               redirect: '/buying/purchase-orders',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Purchase Invoice',
+              redirect: '/buying/purchase-invoices',
               hasPermission: services?.view,
             },
           ],
