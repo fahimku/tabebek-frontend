@@ -98,15 +98,29 @@ const DragableSuppliersTable = ({ formik, isAdd, isDraft, setIsDraft, editJourna
           email: null,
           is_send_email: false,
         },
-        ,
       ]);
       setIsDraft(true);
     }
   };
 
   const handleRemoveRow = (index) => {
-    setActionIndex(index);
-    setOpenDelete(true);
+    const { supplier, contact, email } = formik.values.rows[index];
+
+    if (!supplier && !contact && !email) {
+      const updatedRows = [...formik.values.rows];
+
+      if (updatedRows.length === 1) {
+        formik.setFieldValue('rows', []);
+        setIsDraft(true);
+      } else {
+        updatedRows.splice(actionIndex, 1);
+        formik.setFieldValue('rows', updatedRows);
+        setIsDraft(true);
+      }
+    } else {
+      setActionIndex(index);
+      setOpenDelete(true);
+    }
   };
 
   const handleDragEnd = (result) => {
@@ -358,8 +372,8 @@ const DragableSuppliersTable = ({ formik, isAdd, isDraft, setIsDraft, editJourna
                                         width: '5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.isSendEmail &&
-                                          Boolean(formik.errors.rows?.[index]?.isSendEmail)
+                                          formik.touched.rows?.[index]?.is_send_email &&
+                                          Boolean(formik.errors.rows?.[index]?.is_send_email)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -367,12 +381,9 @@ const DragableSuppliersTable = ({ formik, isAdd, isDraft, setIsDraft, editJourna
                                       <Checkbox
                                         size="small"
                                         sx={{ margin: 'auto' }}
-                                        value={formik.values.rows?.[index]?.isSendEmail}
+                                        value={row?.is_send_email}
                                         onChange={(e) => {
-                                          formik.setFieldValue(
-                                            `rows[${index}].email`,
-                                            !formik.values.rows?.[index]?.isSendEmail
-                                          );
+                                          formik.setFieldValue(`rows[${index}].is_send_email`, e.target.checked);
                                           setIsDraft(true);
                                         }}
                                       />

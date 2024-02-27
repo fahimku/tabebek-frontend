@@ -33,7 +33,7 @@ const RequestQuotationDetails = () => {
           code: null,
           uom: null,
           target_warehouse: null,
-          required_by: '',
+          required_by: new Date(),
           quantity: '',
           rate: '',
         },
@@ -186,7 +186,6 @@ const RequestQuotationDetails = () => {
         noValidate
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
-
         <Grid item xs={6} md={3}>
           <MuiTextField
             name="code"

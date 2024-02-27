@@ -55,8 +55,9 @@ export default function DropDowns() {
         onClick={(e) => setOpen(e.currentTarget)}
       />
       <DropDown ddlist={[]} control={open} setcontrol={setOpen}>
+        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Product Bundle</MenuItem>
         <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Material Request</MenuItem>
-        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Request For Quotation</MenuItem>
+        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>vendor Quotation</MenuItem>
       </DropDown>
       <MuiSubmitBtn
         text="Tools"
@@ -69,6 +70,7 @@ export default function DropDowns() {
         onClick={(e) => setOpenT(e.currentTarget)}
       />
       <DropDown ddlist={[]} control={openT} setcontrol={setOpenT}>
+        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Update Rate as per Last Request</MenuItem>
         <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Link to Material Request</MenuItem>
       </DropDown>
       {/* {showModal && <ServiceOrderStatusCommentModal open={showModal} close={() => setShowModal(false)} type={type} />} */}

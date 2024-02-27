@@ -10,6 +10,7 @@ import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Dropdown } from '@mui/joy';
 import DropDowns from './DropDowns';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const AddUpdateRequestQuotation = () => {
   const { id } = useParams();
@@ -35,6 +36,7 @@ const AddUpdateRequestQuotation = () => {
           <HeadTitle>
             <GoBack to="/buying/request-for-quotation" />
             {id ? t('Update Request For Quotation') : t('Add Request For Quotation')}
+            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
         <DropDowns />
