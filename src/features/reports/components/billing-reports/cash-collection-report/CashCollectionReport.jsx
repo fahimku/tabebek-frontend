@@ -26,7 +26,7 @@ import {
   GetReportBUApi,
   GetReportReceptionistUsers,
 } from '../../../config/ReportsApi';
-import { handleSelectedReceptionist } from '../../../config/ReportsSlice';
+import { handleCashReportTotal, handleSelectedReceptionist } from '../../../config/ReportsSlice';
 import DropDown from 'src/components/ui/DropDown';
 import CashCollectionRptTable from './CashCollectionRptTable';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
@@ -239,24 +239,49 @@ const CashCollectionReport = () => {
     setDisplayData(dailyCashSummaryList?.data);
   }, [dailyCashSummaryList?.data]);
 
-  useEffect(() => {
-    const newArr = dailyCashSummaryList?.data?.filter((item) => {
-      const isStaff =
-        !watch('staff_id') ||
-        (watch('staff_id').name && watch('staff_id').name.toLowerCase() === item.doctor.toLowerCase());
+  // useEffect(() => {
+  //   const newArr = dailyCashSummaryList?.data?.filter((item) => {
+  //     const isStaff =
+  //       !watch('staff_id') ||
+  //       (watch('staff_id').name && watch('staff_id').name.toLowerCase() === item.doctor.toLowerCase());
 
-      const isPaymentType =
-        !watch('payment_type') ||
-        (watch('payment_type').type &&
-          item?.payment_method.some(
-            (item) => watch('payment_type').type.toLowerCase() === item?.payment_method.toLowerCase()
-          ));
+  //     const isPaymentType =
+  //       !watch('payment_type') ||
+  //       (watch('payment_type').type &&
+  //         item?.payment_method.some(
+  //           (item) => watch('payment_type').type.toLowerCase() === item?.payment_method.toLowerCase()
+  //         ));
 
-      return isStaff && isPaymentType;
-    });
+  //     return isStaff && isPaymentType;
+  //   });
 
-    setDisplayData(newArr);
-  }, [watch('staff_id'), watch('payment_type')]);
+  //   setDisplayData(newArr);
+  // }, [watch('staff_id'), watch('payment_type')]);
+
+  const handlePaymentMode = (newValue) => {
+    setValue('payment_type', newValue);
+    if (!newValue) {
+      setDisplayData(dailyCashSummaryList?.data || []);
+    } else {
+      // Use filter directly with the condition
+      const newArr = [];
+      dailyCashSummaryList?.data.map((item) => {
+        var findMode = item?.payment_method?.find((j) => j?.payment_method === newValue?.mode);
+        if (findMode) {
+          var filterArr = item?.payment_method?.filter((z) => z?.payment_method !== newValue?.mode);
+          console.log({ findMode, filterArr, item, newValue });
+          newArr.push({ ...item, payment_method: filterArr });
+        }
+      });
+      dispatch(
+        handleCashReportTotal({
+          check: 'total',
+          arr: newArr,
+        })
+      );
+      setDisplayData(newArr || []);
+    }
+  };
 
   const filters = (
     <Grid
@@ -317,20 +342,7 @@ const CashCollectionReport = () => {
           label={t('Payment Mode')}
           list={payments}
           getOptionLabel={(option) => option?.mode || ''}
-          changehandler={(newValue) => {
-            setValue('payment_type', newValue);
-
-            if (newValue === null) {
-              // If the user clears the filter, display all actual records
-              setDisplayData(dailyCashSummaryList?.data || []);
-              return; // Exit early to avoid unnecessary filtering
-            }
-
-            // Use filter directly with the condition
-            const newArr = dailyCashSummaryList?.data.filter((item) => item.doctor === newValue?.name);
-
-            setDisplayData(newArr || []);
-          }}
+          changehandler={(newValue) => handlePaymentMode(newValue)}
           control={control}
           rules={{
             required: false,
@@ -384,7 +396,7 @@ const CashCollectionReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={2}>
-        <MuiSubmitBtn text={t('filter')} />
+        <MuiSubmitBtn marginLeft="0" text={t('filter')} />
       </Grid>
     </Grid>
   );

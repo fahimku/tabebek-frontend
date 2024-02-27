@@ -984,6 +984,10 @@ export const country_list = [
     value: 246,
     label: 'Zimbabwe',
   },
+  {
+    id: 419,
+    label: 'Displaced Tribes',
+  },
 ];
 
 export const country_code_list = [
@@ -3861,10 +3865,6 @@ export const time_zone_list = [
   {
     id: 418,
     timezone: '(UTC+11:13) Africa/Harare',
-  },
-  {
-    id: 419,
-    timezone: 'Displaced Tribes',
   },
 ];
 
