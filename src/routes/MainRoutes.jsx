@@ -629,6 +629,10 @@ const MainRoutes = () => {
           <Route path="buying/purchase-orders/add" element={<AddUpdatePurchaseOrder />} />
           <Route path="buying/purchase-orders/:id" element={<AddUpdateVendorQuotation />} />
 
+          <Route path="buying/purchase-invoices" element={<PricingOrder />} />
+          <Route path="buying/purchase-invoices/add" element={<AddUpdatePurchaseOrder />} />
+          <Route path="buying/purchase-invoices/:id" element={<AddUpdateVendorQuotation />} />
+
           <Route path="vendors" element={<Vendors />} />
           <Route path="vendors" element={<VendorsOutlet />}>
             <Route path="add-vendor" element={<AddupdateVendors />} />
