@@ -335,22 +335,22 @@ const AddUpdateServiceOrderPayment = () => {
   }, []);
 
   const handleServiceOrderPayment = (type) => {
-    // var usedAdvance = [];
-    // patientAdvncPaymentList?.map((item) => {
-    //   if (item?.allocate_amount > 0) {
-    //     usedAdvance.push({
-    //       id: item?.id,
-    //       branch_receipt_id: item?.branch_receipt_id,
-    //       allocate_amount: parseFloat(item?.allocate_amount),
-    //       section: item?.section,
-    //     });
-    //   }
-    // });
-    // const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
-    //   return a + parseFloat(object?.allocate_amount);
-    // }, 0);
+    var usedAdvance = [];
+    patientAdvncPaymentList?.map((item) => {
+      if (item?.allocate_amount > 0) {
+        usedAdvance.push({
+          id: item?.id,
+          branch_receipt_id: item?.branch_receipt_id,
+          allocate_amount: parseFloat(item?.allocate_amount),
+          section: item?.section,
+        });
+      }
+    });
+    const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
+      return a + parseFloat(object?.allocate_amount);
+    }, 0);
     var rAmt = parseFloat(watch('receipt_amount') || 0);
-    // var totalPaidAmt = rAmt  || 0;
+    var totalPaidAmt = rAmt  || 0;
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
@@ -370,11 +370,11 @@ const AddUpdateServiceOrderPayment = () => {
     });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
-    if (rAmt <= 0) toast.warn('Paid amount should not be empty.');
-    else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
-    else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
+    // if (rAmt <= 0) toast.warn('Paid amount should not be empty.');
+     if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
+    // else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
     // else if (isDuplicate) toast.warn('Duplicate mode of payment.');
-    else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
+    // else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
     // else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
     else {
       const body = {
@@ -395,9 +395,9 @@ const AddUpdateServiceOrderPayment = () => {
           account_paid_to: watch('account_paid_to')?.id,
           account_paid_from: watch('account_paid_from')?.id,
           comment: watch('comment'),
-          // service_order: soArr,
+          service_order: soArr,
           activity_log: '',
-          // advance_use: usedAdvance,
+          advance_use: usedAdvance,
         },
       };
 
@@ -489,7 +489,7 @@ const AddUpdateServiceOrderPayment = () => {
           <Grid item xs={12}>
             <SOPaymentAccountCollapse control={control} watch={watch} />
           </Grid>
-          {/* {!viewOnly && (
+          {!viewOnly && (
             <Grid item xs={12}>
               <SOPaymentAdvance
                 setValue={setValue}
@@ -504,7 +504,7 @@ const AddUpdateServiceOrderPayment = () => {
                 watch={watch}
               />
             </Grid>
-          )} */}
+          )}
           <Grid item xs={12}>
             <TitleWrapper>
               <HeadTitle>{t('Amount')}</HeadTitle>
