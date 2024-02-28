@@ -624,7 +624,7 @@ const InPatientTreatment = () => {
                 }
               })}
 
-              <InvoiceToolbar
+              {/* <InvoiceToolbar
                 handleOpen={() => {
                   dispatch(getPrintClinicalNote(aptId))
                     .unwrap()
@@ -660,7 +660,7 @@ const InPatientTreatment = () => {
                     servicesData={servicesData}
                   />
                 )}
-              </InvoiceToolbar>
+              </InvoiceToolbar> */}
               {/* <InvoiceToolbar handleOpen={() => {}}></InvoiceToolbar> */}
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
                 <MoreVertIcon />
