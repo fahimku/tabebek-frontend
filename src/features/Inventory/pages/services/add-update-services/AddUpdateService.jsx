@@ -10,7 +10,6 @@ import { t } from 'i18next';
 import AssignedBusinessUnits from './AssignedBusinessUnits';
 import AssignedDiagnosis from './AssignedDiagnosis';
 import AssignedConsentForms from './AssignedConsentForms';
-import ServiceSettings from './ServiceSettings';
 import Settings from './Settings';
 
 const AddUpdateService = () => {

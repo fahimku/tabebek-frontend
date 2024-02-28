@@ -258,6 +258,16 @@ const CashCollectionReport = () => {
   //   setDisplayData(newArr);
   // }, [watch('staff_id'), watch('payment_type')]);
 
+  const handleDoctorChange = (newValue) => {
+    setValue('staff_id', newValue);
+    if (!newValue) {
+      setDisplayData(dailyCashSummaryList?.data || []);
+    } else {
+      const newArr = dailyCashSummaryList?.data.filter((item) => item.doctor === newValue?.name);
+      setDisplayData(newArr || []);
+    }
+  };
+
   const handlePaymentMode = (newValue) => {
     setValue('payment_type', newValue);
     if (!newValue) {
@@ -266,10 +276,11 @@ const CashCollectionReport = () => {
       // Use filter directly with the condition
       const newArr = [];
       dailyCashSummaryList?.data.map((item) => {
-        var findMode = item?.payment_method?.find((j) => j?.payment_method === newValue?.mode);
+        var findMode = item?.payment_method?.find((j) => j?.payment_method?.toString() === newValue?.mode?.toString());
         if (findMode) {
-          var filterArr = item?.payment_method?.filter((z) => z?.payment_method !== newValue?.mode);
-          console.log({ findMode, filterArr, item, newValue });
+          var filterArr = item?.payment_method?.filter(
+            (z) => z?.payment_method?.toString() === newValue?.mode?.toString()
+          );
           newArr.push({ ...item, payment_method: filterArr });
         }
       });
@@ -283,6 +294,18 @@ const CashCollectionReport = () => {
     }
   };
 
+  const handleUserChange = (newValue) => {
+    dispatch(handleSelectedReceptionist(newValue));
+    if (newValue?.length > 0) {
+      const newArr = dailyCashSummaryList?.data.filter((item) =>
+        newValue?.find(({ id }) => item?.created_by_id === id)
+      );
+      setDisplayData(newArr || []);
+    } else {
+      setDisplayData(dailyCashSummaryList?.data);
+    }
+  };
+
   const filters = (
     <Grid
       container
@@ -290,7 +313,7 @@ const CashCollectionReport = () => {
       marginTop
       component="form"
       noValidate
-      onSubmit={handleSubmit((data) => handleFilters(data))}
+      // onSubmit={handleSubmit((data) => handleFilters(data))}
     >
       <Grid item xs={12} md={3}>
         <MuiAutoComplete
@@ -316,20 +339,7 @@ const CashCollectionReport = () => {
           label={t('Doctor')}
           list={doctors}
           getOptionLabel={(option) => option?.name || ''}
-          changehandler={(newValue) => {
-            setValue('staff_id', newValue);
-
-            if (newValue === null) {
-              // If the user clears the filter, display all actual records
-              setDisplayData(dailyCashSummaryList?.data || []);
-              return; // Exit early to avoid unnecessary filtering
-            }
-
-            // Use filter directly with the condition
-            const newArr = dailyCashSummaryList?.data.filter((item) => item.doctor === newValue?.name);
-
-            setDisplayData(newArr || []);
-          }}
+          changehandler={(newValue) => handleDoctorChange(newValue)}
           control={control}
           rules={{
             required: false,
@@ -358,7 +368,7 @@ const CashCollectionReport = () => {
           options={reportReceptionistUsersList}
           disableCloseOnSelect={true}
           value={selectedReceptionist}
-          onChange={(_, newValue) => dispatch(handleSelectedReceptionist(newValue))}
+          onChange={(_, newValue) => handleUserChange(newValue)}
           getOptionLabel={(option) => option?.name}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
@@ -377,6 +387,7 @@ const CashCollectionReport = () => {
           label={t('Start date')}
           maxDate={watch('end_date')}
           inputFormat="dd-MM-yyyy"
+          handleChange={() => fetchList()}
           control={control}
           rules={{
             required: false,
@@ -389,15 +400,16 @@ const CashCollectionReport = () => {
           label={t('End Date')}
           minDate={watch('start_date')}
           inputFormat="dd-MM-yyyy"
+          handleChange={() => fetchList()}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      {/* <Grid item xs={12} md={2}>
         <MuiSubmitBtn marginLeft="0" text={t('filter')} />
-      </Grid>
+      </Grid> */}
     </Grid>
   );
 

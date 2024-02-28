@@ -219,7 +219,6 @@ import Invoices from 'src/features/billing-new/invoices';
 import Receipts from 'src/features/billing/components/Receipts';
 import CreditNotes from 'src/features/billing/components/CreditNotes';
 
-
 const MainRoutes = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();

@@ -17,7 +17,7 @@ const DeliveryNoteSlice = createSlice({
     },
     handleDeliveryNoteServiceTable: (state, { payload }) => {
       var copyArr = [...state.deliveryNoteServices];
-      if (payload.check === 'changQty') {
+      if (payload?.check === 'changQty') {
         var selectedItem = payload.item;
         var grossAmt = getGrossAmount(payload.newValue, selectedItem?.price);
         var discAmt = getDiscountAmount(
@@ -39,8 +39,15 @@ const DeliveryNoteSlice = createSlice({
         // });
         copyArr[payload.index].quantity = payload.newValue;
         copyArr[payload.index].net_amount = netAmt;
+        state.deliveryNoteServices = copyArr;
+      } else {
+        state.deliveryNoteServices = [];
       }
-      state.deliveryNoteServices = copyArr;
+    },
+    handleDeliveryNoteReset: (state, { payload }) => {
+      state.deliveryNoteServices = [];
+      state.singleDeliveryNoteObj = null;
+      state.singleSOForDelivery = null;
     },
   },
   extraReducers: {
@@ -118,6 +125,7 @@ const DeliveryNoteSlice = createSlice({
   },
 });
 
-export const { handleDeliveryNoteStatus, handleDeliveryNoteServiceTable } = DeliveryNoteSlice.actions;
+export const { handleDeliveryNoteStatus, handleDeliveryNoteServiceTable, handleDeliveryNoteReset } =
+  DeliveryNoteSlice.actions;
 
 export default DeliveryNoteSlice.reducer;

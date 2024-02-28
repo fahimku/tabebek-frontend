@@ -985,7 +985,7 @@ export const country_list = [
     label: 'Zimbabwe',
   },
   {
-    id: 419,
+    value: 419,
     label: 'Displaced Tribes',
   },
 ];

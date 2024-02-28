@@ -128,6 +128,13 @@ const DeliveryNoteTable = ({
       fixed: true,
     },
     {
+      name: 'Grand Total',
+      sortable: false,
+      omit: false,
+      grow: '1',
+      selector: (row) => row?.grand_total,
+    },
+    {
       name: 'Bill Type',
       sortable: false,
       omit: false,
