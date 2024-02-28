@@ -51,6 +51,9 @@ import NoteForms from './components/NoteForms';
 import DocumentForm from './components/DocumentForm';
 import Referral from './components/Referral';
 import MuiDialog from 'src/components/form/MuiDialog';
+import InvoiceNotes from './invoices/InvoiceNotes';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import PrintData from './invoices/InvoiceVisitSummary';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -454,58 +457,130 @@ const InPatientTreatment = () => {
     });
   };
 
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
+  useEffect(() => {
+    dispatch(storeAppointmentID(aptId));
+  }, []);
+
   const patientTreatmentList = [
     {
       title: 'Vital Signs',
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} />
+        </InvoiceToolbar>
+      ),
     },
     {
       title: 'Allergies',
       to: 'allergies',
       role: clinical_allergies_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} />
+        </InvoiceToolbar>
+      ),
     },
     {
       title: 'Medical History',
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} />
+        </InvoiceToolbar>
+      ),
     },
     {
       title: 'CCHPI',
       to: 'complaint',
       role: clinical_cchpi_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceCCHPI
+            invoice={SingleAptClinicObj}
+            {...{
+              body_sites,
+              hpi_remarks,
+              present_illness,
+              provisional_diagnosis,
+              chief_complaints,
+            }}
+          />
+        </InvoiceToolbar>
+      ),
     },
     {
       title: 'Investigation',
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceInvestigation
+            invoice={SingleAptClinicObj}
+            tableData={selectedServicesAndPackages}
+            SingleAptClinicObj={SingleAptClinicObj}
+          />
+        </InvoiceToolbar>
+      ),
     },
-    {
-      title: 'Prescription Medicine',
-      to: 'presc-medic',
-      role: clinical_prescription_medicine_module?.view,
-    },
+    // {
+    //   title: 'Prescription Medicine',
+    //   to: 'presc-medic',
+    //   role: clinical_prescription_medicine_module?.view,
+    // },
     {
       title: 'Final Diagnosis',
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+        </InvoiceToolbar>
+      ),
     },
     {
       title: 'Treatment Forms',
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
+      print: <></>,
     },
     {
       title: 'Soap Notes',
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'Notes',
+      to: 'notes',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'Documents',
+      to: 'documents',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: <></>,
+    },
+    {
+      title: 'Referral',
+      to: 'referral',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: <></>,
     },
   ];
 
-  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
-  useEffect(() => {
-    dispatch(storeAppointmentID(aptId));
-  }, []);
   return (
     <>
       <Grid container spacing={1} marginTop={0}>
@@ -541,6 +616,14 @@ const InPatientTreatment = () => {
                 height="2rem"
                 onClick={() => setOpen(true)}
               />
+              {patientTreatmentList.map(({ print, to }) => {
+                if (to === active) {
+                  return print;
+                } else {
+                  return <></>;
+                }
+              })}
+
               <InvoiceToolbar
                 handleOpen={() => {
                   dispatch(getPrintClinicalNote(aptId))
@@ -578,7 +661,6 @@ const InPatientTreatment = () => {
                   />
                 )}
               </InvoiceToolbar>
-
               {/* <InvoiceToolbar handleOpen={() => {}}></InvoiceToolbar> */}
               <IconButton onClick={(event) => setShow(event.currentTarget)}>
                 <MoreVertIcon />
@@ -587,9 +669,47 @@ const InPatientTreatment = () => {
                 <MenuItem
                   onClick={() => {
                     setShow(null);
+                    dispatch(getPrintClinicalNote(aptId))
+                      .unwrap()
+                      .then(({ data }) => {
+                        if (data.success) {
+                          setPrintData(data?.data);
+                          dispatch(
+                            GetRecordSingleServiceOrderAppointment({
+                              appointment_id: aptId,
+                              business_unit_id: userData?.default_login_business_unit_id,
+                              bill_type: SingleAptClinicObj?.patient_type,
+                              practitioner_id: SingleAptClinicObj?.staff_id,
+                              patient_id: SingleAptClinicObj?.id,
+                              gender: SingleAptClinicObj?.gender,
+                              type: SingleAptClinicObj?.class_relation_id ? 'Service Order' : 'Appointment',
+                            })
+                          )
+                            .unwrap()
+                            .then(({ data }) => {
+                              if (data.success) {
+                                setServicesData(data?.data);
+                              }
+                            });
+                        }
+                      });
                   }}
                 >
                   Visit summary
+                  {printData && (
+                    <PrintComponent
+                      text={'Visit summary'}
+                      onPrintOpen={() => setPrintData(null)}
+                      child={
+                        <InvoiceVisitSummary
+                          roleHasPermissionList={roleHasPermissionList}
+                          invoice={SingleAptClinicObj}
+                          printData={printData}
+                          servicesData={servicesData}
+                        />
+                      }
+                    />
+                  )}
                 </MenuItem>
                 <MenuItem
                   onClick={() => {
