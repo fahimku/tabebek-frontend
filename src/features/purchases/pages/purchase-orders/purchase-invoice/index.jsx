@@ -27,7 +27,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import GoBack from 'src/components/ui/GoBack';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
-const PricingOrder = () => {
+const PricingInvoice = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
@@ -160,7 +160,7 @@ const PricingOrder = () => {
     <>
       <TitleWrapper>
         <GoBack to={'/buying'} />
-        <HeadTitle>{t('Purchase Orders')}</HeadTitle>
+        <HeadTitle>{t('Purchase Invoice')}</HeadTitle>
         <Wrapper>
           {customers?.add && (
             <Button
@@ -287,4 +287,4 @@ const PricingOrder = () => {
   );
 };
 
-export default PricingOrder;
+export default PricingInvoice;

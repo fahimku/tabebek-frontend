@@ -52,64 +52,64 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Vital Signs',
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
-      print: (
-        <InvoiceToolbar handleOpen={() => {}}>
-          <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} />
-        </InvoiceToolbar>
-      ),
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} />
+      //   </InvoiceToolbar>
+      // ),
     },
     {
       title: 'Allergies',
       to: 'allergies',
       role: clinical_allergies_module?.view,
-      print: (
-        <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} />
-        </InvoiceToolbar>
-      ),
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} />
+      //   </InvoiceToolbar>
+      // ),
     },
     {
       title: 'Medical History',
       to: 'history-and-examination',
       role: clinical_medical_history_module?.view,
-      print: (
-        <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} />
-        </InvoiceToolbar>
-      ),
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} />
+      //   </InvoiceToolbar>
+      // ),
     },
     {
       title: 'CCHPI',
       to: 'complaint',
       role: clinical_cchpi_module?.view,
-      print: (
-        <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceCCHPI
-            invoice={SingleAptClinicObj}
-            {...{
-              body_sites,
-              hpi_remarks,
-              present_illness,
-              provisional_diagnosis,
-              chief_complaints,
-            }}
-          />
-        </InvoiceToolbar>
-      ),
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <InvoiceCCHPI
+      //       invoice={SingleAptClinicObj}
+      //       {...{
+      //         body_sites,
+      //         hpi_remarks,
+      //         present_illness,
+      //         provisional_diagnosis,
+      //         chief_complaints,
+      //       }}
+      //     />
+      //   </InvoiceToolbar>
+      // ),
     },
     {
       title: 'Investigation',
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
-      print: (
-        <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceInvestigation
-            invoice={SingleAptClinicObj}
-            tableData={selectedServicesAndPackages}
-            SingleAptClinicObj={SingleAptClinicObj}
-          />
-        </InvoiceToolbar>
-      ),
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <InvoiceInvestigation
+      //       invoice={SingleAptClinicObj}
+      //       tableData={selectedServicesAndPackages}
+      //       SingleAptClinicObj={SingleAptClinicObj}
+      //     />
+      //   </InvoiceToolbar>
+      // ),
     },
     // {
     //   title: 'Prescription Medicine',
@@ -120,49 +120,49 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       title: 'Final Diagnosis',
       to: 'diagnosis',
       role: clinical_final_diagnosis_module?.view,
-      print: (
-        <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
-        </InvoiceToolbar>
-      ),
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+      //   </InvoiceToolbar>
+      // ),
     },
     {
       title: 'Treatment Forms',
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
-      print: <></>,
+      // print: <></>,
     },
     {
       title: 'Soap Notes',
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
-      print: (
-        <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} />
-        </InvoiceToolbar>
-      ),
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} />
+      //   </InvoiceToolbar>
+      // ),
     },
     {
       title: 'Notes',
       to: 'notes',
       role: clinical_treatment_forms_module?.view, // change the permission
-      print: (
-        <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} />
-        </InvoiceToolbar>
-      ),
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} />
+      //   </InvoiceToolbar>
+      // ),
     },
     {
       title: 'Documents',
       to: 'documents',
       role: clinical_treatment_forms_module?.view, // change the permission
-      print: <></>,
+      // print: <></>,
     },
     {
       title: 'Referral',
       to: 'referral',
       role: clinical_treatment_forms_module?.view, // change the permission
-      print: <></>,
+      // print: <></>,
     },
   ];
 
@@ -182,13 +182,11 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
                   <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
                     {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
                     <ListItemText primary={title} />
-                    {print}
                   </ListSideBarStyle>
                 ) : (
                   <ListSimpleStyle selected={to === active} onClick={() => handleClick(to)}>
                     {/* <ListItemIcon>{item?.icon}</ListItemIcon> */}
                     <ListItemText primary={title} />
-                    {print}
                   </ListSimpleStyle>
                 )}
               </ListItem>
