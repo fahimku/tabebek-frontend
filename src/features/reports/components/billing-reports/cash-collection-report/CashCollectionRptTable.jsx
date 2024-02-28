@@ -53,6 +53,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Branch',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.business_unit_name} />,
       selector: (row) => row?.business_unit_name || '-',
     },
     {
@@ -81,6 +82,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Practitioner',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.doctor} />,
       selector: (row) => row?.doctor || '-',
     },
     {
@@ -114,15 +116,16 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       name: 'Payment Reference Number',
       sortable: false,
       omit: false,
-      selector: (row) => {
-        const tId = row?.payment_method.map((v) => v.payment_transaction_id || '-').join(', ');
-        return tId;
-      },
+      cell: (row) => (
+        <CustomTableCell value={row?.payment_method.map((v) => v.payment_transaction_id || '-').join(', ')} />
+      ),
+      selector: (row) => row?.payment_method.map((v) => v.payment_transaction_id || '-').join(', '),
     },
     {
       name: 'Create By',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.created_by} />,
       selector: (row) => row?.created_by || '-',
     },
   ];

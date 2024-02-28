@@ -143,6 +143,7 @@ const ClinicalTreatmentForm = ({
   const handleTempObj = (newValue) => {
     setTempObj(newValue);
     setLoading(true);
+    dispatch(handleBodyCharts());
     if (newValue?.id) {
       reset();
       dispatch(GetSingleTreatmentNote(newValue?.id))

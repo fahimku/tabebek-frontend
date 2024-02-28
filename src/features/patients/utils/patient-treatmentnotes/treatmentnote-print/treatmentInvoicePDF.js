@@ -248,7 +248,6 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
       </>
     );
   };
-  console.log(invoice?.body_chart, 'rizwan');
   return (
     <Document>
       <Page style={styles.page}>
@@ -372,15 +371,6 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
           );
         })}
 
-        {/* page numbering */}
-        <Text style={styles.createdBy} fixed>
-          {`Created by: ${invoice?.created_by_information?.name || ''}`}
-        </Text>
-        <Text
-          style={styles.pageNumber}
-          render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
-          fixed
-        />
         {serAndPkgs && serAndPkgs.length > 0 && (
           <View style={styles.table}>
             <View style={styles.tableHeader}>
@@ -428,15 +418,31 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
           </View>
         )}
 
+        <View style={{ alignItems: 'right', flexDirection: 'column' }}>
+          <Text style={styles.h3}>Body Charts</Text>
+        </View>
+
         {invoice?.body_chart?.length > 0 && (
           <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
-            <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
+            <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
               {invoice?.body_chart?.map((bItem) => (
-                <Image source={bItem?.chart} style={{ height: 70, width: 80 }} alt="stamp" />
+                <View style={{ margin: 1 }}>
+                  <Image source={bItem?.chart} style={{ height: 150, width: 200 }} alt="stamp" />
+                </View>
               ))}
             </View>
           </View>
         )}
+
+        {/* page numbering */}
+        <Text style={styles.createdBy} fixed>
+          {`Created by: ${invoice?.created_by_information?.name || ''}`}
+        </Text>
+        <Text
+          style={styles.pageNumber}
+          render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+          fixed
+        />
       </Page>
     </Document>
   );

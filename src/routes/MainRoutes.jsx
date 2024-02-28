@@ -220,7 +220,6 @@ import Receipts from 'src/features/billing/components/Receipts';
 import CreditNotes from 'src/features/billing/components/CreditNotes';
 import PricingInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice';
 
-
 const MainRoutes = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();

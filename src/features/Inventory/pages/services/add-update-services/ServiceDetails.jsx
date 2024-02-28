@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Grid, IconButton, MenuItem, Tooltip } from '@mui/material';
+import { Box, Grid, MenuItem } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -9,7 +9,6 @@ import MuiTextField from '../../../../../components/form/MuiTextField';
 import {
   AddServices,
   BUServiceClassification,
-  BUServiceSubClassification,
   BusinessUnitTax,
   ServiceType,
   UpdateServices,
@@ -23,7 +22,7 @@ import { toast } from 'react-toastify';
 import { getFixedAmount, toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import { urlPattern } from 'src/utils/urlValidation';
-import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+// import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
 const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnableForClService }) => {
@@ -335,11 +334,11 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
               isRequired={true}
               type="number"
               changehandler={(newValue) => {
-                if (Number(newValue) !== 0) {
+                if (Number(newValue) > 0) {
                   setValue('price', newValue);
                   handleServiceCal('max_disc_percent');
                 } else {
-                  setValue('price', '');
+                  setValue('price', 0);
                 }
               }}
               control={control}

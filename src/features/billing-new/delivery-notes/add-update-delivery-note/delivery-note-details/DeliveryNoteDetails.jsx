@@ -9,7 +9,7 @@ import { currentTime, getDiscountAmount, getGrossAmount, getToday } from 'src/co
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useSelector } from 'react-redux';
-import { handleDeliveryNoteStatus } from '../../config/DeliveryNoteSlice';
+import { handleDeliveryNoteReset, handleDeliveryNoteStatus } from '../../config/DeliveryNoteSlice';
 import DeliveryNoteAssignedItemTable from './DeliveryNoteAssignedItemTable';
 import DeliveryNoteFooter from './DeliveryNoteFooter';
 import DeliveryNoteActivityLogs from './DeliveryNoteActivityLogs';
@@ -228,6 +228,8 @@ const DeliveryNoteDetails = () => {
       handleApproveSingleApi();
     } else if (id) {
       handleDraftSingleApi(id);
+    } else {
+      dispatch(handleDeliveryNoteReset());
     }
   }, []);
 
