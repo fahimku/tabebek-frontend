@@ -110,7 +110,7 @@ const HistoryAndExamination = ({ setIsDraft }) => {
       <Grid item xs={12} md={6}>
         <MuiTextField
           name="past_dental_history"
-          label={t('Past dental History')}
+          label={t('Past Dental History')}
           multiline={true}
           disabled={disabledStatus}
           rows={3}

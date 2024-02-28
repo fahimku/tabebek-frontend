@@ -73,7 +73,7 @@ const BodySite = ({ loading, setIsDraft }) => {
               <MuiAutoComplete
                 name="body_site"
                 disabled={disabledStatus}
-                label={t('body site')}
+                label={t('Body Site')}
                 disableClearable={true}
                 required={true}
                 list={bodySiteList}
@@ -92,7 +92,7 @@ const BodySite = ({ loading, setIsDraft }) => {
               <MuiTextField
                 disabled={disabledStatus}
                 name="laterality"
-                label={t('laterailty')}
+                label={t('Laterailty')}
                 required={true}
                 control={control}
                 rules={{
@@ -108,7 +108,7 @@ const BodySite = ({ loading, setIsDraft }) => {
               <MuiTextField
                 disabled={disabledStatus}
                 name="onset"
-                label={t('on set')}
+                label={t('On Set')}
                 required={true}
                 control={control}
                 rules={{
@@ -124,7 +124,7 @@ const BodySite = ({ loading, setIsDraft }) => {
               <MuiSelect
                 name="onset_type"
                 disabled={disabledStatus}
-                label={t('type')}
+                label={t('Type')}
                 required={true}
                 control={control}
                 rules={{
@@ -146,7 +146,7 @@ const BodySite = ({ loading, setIsDraft }) => {
               <MuiSelect
                 disabled={disabledStatus}
                 name="pain_score"
-                label={t('pain score')}
+                label={t('Pain Score')}
                 required={true}
                 control={control}
                 rules={{

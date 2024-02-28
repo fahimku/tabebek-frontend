@@ -71,7 +71,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
             <MuiSelect
               disabled={disabledStatus}
               name="allergy_type"
-              label={t('allergy type')}
+              label={t('Allergy Type')}
               required={true}
               control={control}
               rules={{
@@ -86,7 +86,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
           <Grid item xs={12} md={3} xl={2}>
             <MuiSelect
               name="allergen"
-              label={t('allergen')}
+              label={t('Allergen')}
               disabled={disabledStatus}
               required={true}
               control={control}
@@ -103,7 +103,7 @@ const AddUpdateAllergies = ({ open, loading, setLoading, setIsDraft }) => {
             <MuiSelect
               disabled={disabledStatus}
               name="reaction"
-              label={t('reaction')}
+              label={t('Reaction')}
               required={true}
               control={control}
               rules={{

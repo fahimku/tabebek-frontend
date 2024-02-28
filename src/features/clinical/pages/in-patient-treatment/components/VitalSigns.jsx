@@ -86,7 +86,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="bp_systollc"
-              label={t('systolic B.P.')}
+              label={t('Systolic B.P.')}
               inputValue={vital_sign?.bp_systollc}
               changehandler={(newValue) => handleChange(newValue, 'bp_systollc')}
             >
@@ -108,7 +108,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="temperature"
-              label={t('temperature')}
+              label={t('Temperature')}
               type="number"
               inputValue={vital_sign?.temperature}
               changehandler={(newValue) => handleChange(newValue, 'temperature')}
@@ -130,7 +130,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="height"
-              label={t('height')}
+              label={t('Height')}
               type="number"
               inputValue={vital_sign?.height}
               changehandler={(newValue) => {
@@ -145,7 +145,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="weight"
-              label={t('weight')}
+              label={t('Weight')}
               type="number"
               inputValue={vital_sign?.weight}
               changehandler={(newValue) => {
@@ -160,7 +160,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="bmi"
-              label={t('bmi')}
+              label={t('BMI')}
               readOnly={true}
               inputValue={vital_sign?.bmi}
             />
@@ -169,7 +169,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="bmi_status"
-              label={t('bmi(status)')}
+              label={t('BMI(status)')}
               readOnly={true}
               inputValue={vital_sign?.bmi_status}
             />
@@ -297,7 +297,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="pulse"
-              label={t('pulse')}
+              label={t('Pulse')}
               type="number"
               inputValue={vital_sign?.pulse}
               changehandler={(newValue) => handleChange(newValue, 'pulse')}
@@ -310,7 +310,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="sugar_level"
-              label={t('sugar level')}
+              label={t('Sugar Level')}
               type="number"
               inputValue={vital_sign?.sugar_level}
               changehandler={(newValue) => handleChange(newValue, 'sugar_level')}
@@ -322,7 +322,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="head_circumference"
-              label={t('head circumference')}
+              label={t('Head Circumference')}
               type="number"
               inputValue={vital_sign?.head_circumference}
               changehandler={(newValue) => handleChange(newValue, 'head_circumference')}
@@ -334,7 +334,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="o_two_saturation"
-              label={t('O2 saturation')}
+              label={t('O2 Saturation')}
               type="number"
               inputValue={vital_sign?.o_two_saturation}
               changehandler={(newValue) => handleChange(newValue, 'o_two_saturation')}
@@ -346,7 +346,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="respiration"
-              label={t('respiration')}
+              label={t('Respiration')}
               type="number"
               inputValue={vital_sign?.respiration}
               changehandler={(newValue) => handleChange(newValue, 'respiration')}
@@ -358,7 +358,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="waist_size"
-              label={t('waist size')}
+              label={t('Waist Size')}
               type="number"
               inputValue={vital_sign?.waist_size}
               changehandler={(newValue) => handleChange(newValue, 'waist_size')}
@@ -370,7 +370,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiSelect
               disabled={disabledStatus}
               name="blood_group"
-              label={t('blood_group')}
+              label={t('Blood Group')}
               inputValue={vital_sign?.blood_group}
               changeHandler={(newValue) => handleChange(newValue, 'blood_group')}
             >
@@ -383,7 +383,7 @@ const VitalSign = ({ setIsDraft }) => {
             <MuiTextField
               disabled={disabledStatus}
               name="emi_status"
-              label={t('emi status')}
+              label={t('Emi Status')}
               type="number"
               inputValue={vital_sign?.emi_status}
               changehandler={(newValue) => handleChange(newValue, 'emi_status')}
@@ -397,7 +397,7 @@ const VitalSign = ({ setIsDraft }) => {
               rows={3}
               multiline={true}
               name="comment"
-              label={t('comments')}
+              label={t('Comments')}
               inputValue={vital_sign?.comment}
               changehandler={(newValue) => handleChange(newValue, 'comment')}
             />
