@@ -66,7 +66,7 @@ const MedicalHistoryView = ({ apptId }) => {
       </Grid>
       <Grid item xs={12} md={6}>
         <MuiTextField
-          label={t('Past dental History')}
+          label={t('Past Dental History')}
           multiline={true}
           disabled={true}
           rows={3}

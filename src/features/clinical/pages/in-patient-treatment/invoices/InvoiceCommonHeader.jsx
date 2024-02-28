@@ -298,21 +298,27 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
         <View style={[styles.tableRow1, styles.noBorder, styles.mtb3]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
             {invoice?.business_unit_information?.stamp && (
-              <Image source={invoice?.business_unit_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
+              <Text>
+                <Image
+                  source={invoice?.business_unit_information?.stamp}
+                  style={{ height: 70, width: 80 }}
+                  alt="stamp"
+                />
+              </Text>
             )}
-            {invoice?.staff_basic_information && invoice?.staff_basic_information?.signature && (
-              // <Text>
-              <Image
-                source={invoice?.staff_basic_infromation?.signature}
-                style={{ height: 70, width: 80 }}
-                alt="stamp"
-              />
-              // </Text>
-            )}
+              {invoice?.staff_basic_information && invoice?.staff_basic_information?.signature && (
+                <Text>
+                  <Image
+                    source={invoice?.staff_basic_information?.signature}
+                    style={{ height: 70, width: 80 }}
+                    alt="stamp"
+                  />
+                </Text>
+              )}
             {invoice?.staff_basic_information && invoice?.staff_basic_information?.stamp && (
-              // <Text>
-              <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
-              // </Text>
+              <Text>
+                <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
+              </Text>
             )}
           </View>
         </View>

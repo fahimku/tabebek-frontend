@@ -422,7 +422,7 @@ const VitalSign = () => {
         <Grid item xs={6} sm={3} md={2} xl={1}>
           <MuiTextField
             name="emi_status"
-            label={t("emi status")}
+            label={t("Emi Status")}
             type="number"
             required={false}
             inputValue={vital_sign?.emi_status}
