@@ -120,7 +120,7 @@ const Diagonisiscode = ({ skeletonLoading, setIsDraft }) => {
               <MuiSelect
                 disabled={disabledStatus}
                 name="status"
-                label={t('status')}
+                label={t('Status')}
                 required={true}
                 control={control}
                 rules={{
