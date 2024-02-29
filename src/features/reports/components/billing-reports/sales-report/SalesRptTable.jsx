@@ -10,6 +10,45 @@ import {
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+
+export const getCompName = (row) => {
+  return isInvoiceType(row?.invoice_type) === 'Cash'
+    ? 'Cash'
+    : isInvoiceType(row?.invoice_type) === 'Insurance'
+    ? insuranceInfo(row)?.name
+    : creditInfo(row)?.name || '-';
+};
+
+export const calcTotalVatExmpt = (row) => {
+  var totalVatExmpt = 0;
+  var totalNetWithVat = 0;
+  var cashExmpt = row?.cash_invoice_information?.citizen_vat_exemption || 0;
+  var creditExmpt = row?.credit_invoice_information?.vat_exemption_credit_receivable || 0;
+  var cashNet = row?.cash_invoice_information?.net_amount || 0;
+  var creditNet = row?.credit_invoice_information?.net_credit_receivable || 0;
+  var insNet = row?.performa_invoice_information?.net_insurance_receivable || 0;
+
+  totalVatExmpt = parseFloat(cashExmpt) + parseFloat(creditExmpt);
+  totalNetWithVat = parseFloat(cashNet) + parseFloat(creditNet) + parseFloat(insNet);
+
+  return { totalVatExmpt, totalNetWithVat };
+};
+
+export const getPaymentMethod = (row) => {
+  var methodArr = [],
+    refArr = [];
+  row?.payment_information?.map((i) => {
+    i?.payment_method?.map((j) => {
+      methodArr.push(j?.payment_method);
+      refArr.push(j?.payment_transaction_id);
+    });
+  });
+  return {
+    methodStr: methodArr?.toString(),
+    refStr: refArr?.toString(),
+  };
+};
 
 const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
@@ -19,34 +58,10 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
 
-  const companyName = (row) => {
-    var isCompany =
-      isInvoiceType(row?.invoice_type) === 'Cash'
-        ? 'Cash'
-        : isInvoiceType(row?.invoice_type) === 'Insurance'
-        ? insuranceInfo(row)?.name
-        : creditInfo(row)?.name || '-';
-    return (
-      <Tooltip placement="left" title={isCompany}>
-        <span>{isCompany || '-'}</span>
-      </Tooltip>
-    );
-  };
-
-  const calcTotalVatExmpt = useCallback((row) => {
-    var totalVatExmpt = 0;
-    var totalNetWithVat = 0;
-    var cashExmpt = row?.cash_invoice_information?.citizen_vat_exemption || 0;
-    var creditExmpt = row?.credit_invoice_information?.vat_exemption_credit_receivable || 0;
-    var cashNet = row?.cash_invoice_information?.net_amount || 0;
-    var creditNet = row?.credit_invoice_information?.net_credit_receivable || 0;
-    var insNet = row?.performa_invoice_information?.net_insurance_receivable || 0;
-
-    totalVatExmpt = parseFloat(cashExmpt) + parseFloat(creditExmpt);
-    totalNetWithVat = parseFloat(cashNet) + parseFloat(creditNet) + parseFloat(insNet);
-
-    return { totalVatExmpt, totalNetWithVat };
-  }, []);
+  const pName = (row) =>
+    ` ${row?.patient_information?.patient_mrn || ''} -  ${row?.patient_information?.first_name || ''}  ${
+      row?.patient_information?.family_name || ''
+    }`;
 
   const tableColums = [
     {
@@ -56,19 +71,19 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       selector: (row) => getDateFormate(new Date(row?.create_date)) || '-',
     },
     {
+      name: 'Appt. ID',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.appointment_id || '-',
+    },
+    {
       name: 'Patient Name',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={pName(row)} />,
       selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={` ${row?.patient_information?.patient_mrn || ''} -  ${row?.patient_information?.first_name || ''}  ${
-            row?.patient_information?.family_name || ''
-          }`}
-        >
-          <span>{` ${row?.patient_information?.patient_mrn || ''} -  ${row?.patient_information?.first_name || ''}  ${
-            row?.patient_information?.family_name || ''
-          }`}</span>
+        <Tooltip placement="left" title={pName(row)}>
+          <span>{pName(row)}</span>
         </Tooltip>
       ),
     },
@@ -88,6 +103,7 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       name: 'Branch',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={buInfo(row)?.name} />,
       selector: (row) => (
         <Tooltip placement="left" title={buInfo(row)?.name}>
           <span>{buInfo(row)?.name || '-'}</span>
@@ -98,6 +114,7 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       name: 'Practitioner',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.invoice_information?.practitioner_info} />,
       selector: (row) => (
         <Tooltip placement="left" title={row?.invoice_information?.practitioner_info}>
           <span>{row?.invoice_information?.practitioner_info || '-'}</span>
@@ -114,7 +131,11 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       name: 'Cash/Insurance/Creditor',
       sortable: false,
       omit: false,
-      selector: (row) => companyName(row),
+      selector: (row) => (
+        <Tooltip placement="left" title={getCompName(row)}>
+          <span>{getCompName(row) || '-'}</span>
+        </Tooltip>
+      ),
     },
     {
       name: 'Invoice No.',
@@ -147,9 +168,29 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalNetWithVat) || 0,
     },
     {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.invoice_status || 0,
+    },
+    {
+      name: 'Payment Method',
+      sortable: false,
+      omit: false,
+      selector: (row) => getPaymentMethod(row)?.methodStr,
+    },
+    {
+      name: 'Payment Reference Number',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={getPaymentMethod(row)?.refStr} />,
+      selector: (row) => getPaymentMethod(row)?.refStr,
+    },
+    {
       name: 'Invoice Created By',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.invoice_information?.created_by} />,
       selector: (row) => row?.invoice_information?.created_by || '-',
     },
     {

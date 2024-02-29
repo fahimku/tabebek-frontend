@@ -90,6 +90,16 @@ export const getText = (row) => {
   return { tax, taxE, grossAmount, pkgPriceWithoutTax, discountAmount };
 };
 
+const totalReceipt = (row) => {
+  var pTotal = 0;
+  row?.services?.map((item) => {
+    item?.invoice_amount?.map((i) => {
+      pTotal += i?.receipt_amount;
+    });
+  });
+  return pTotal;
+};
+
 //Availed Amount with Tax
 export const withTaxCalc = (row) => {
   var availed_amt = 0;
@@ -136,7 +146,7 @@ export const withOutTaxCalc = (row) => {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
           grossTotal += parseFloat(innerItem?.gross_amount);
-          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+          var singlePrice = parseFloat(innerItem?.gross_amount) / parseFloat(innerItem?.quantity);
           availed_amt += parseFloat(innerItem?.consume_quantity) * singlePrice || 0;
         });
     }
@@ -202,6 +212,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '170px',
+      cell: (row) => <CustomTableCell value={row?.practitioner_name} />,
       selector: (row) => row?.practitioner_name || '-',
     },
     {
@@ -298,7 +309,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '160px',
-      selector: (row) => row?.consumed_qty || 0,
+      selector: (row) => parseFloat(row?.consumed_qty) - parseFloat(row?.credit_note_qty) || 0,
     },
     {
       name: 'Availed Amount',
@@ -355,6 +366,14 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       omit: false,
       minWidth: '150px',
       selector: (row) => fNumber(row?.paid_total),
+    },
+    {
+      name: 'Patient Receipt Amount',
+      sortable: false,
+      omit: false,
+      minWidth: '200px',
+      selector: (row) => totalReceipt(row) || '-',
+      // selector: (row) => patientBalanceCalc(row) || '-',
     },
     {
       name: 'OutStanding Amount',

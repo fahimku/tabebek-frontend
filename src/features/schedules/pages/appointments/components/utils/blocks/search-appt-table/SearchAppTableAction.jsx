@@ -181,7 +181,11 @@ const SearchAppTableAction = ({ selectedItem }) => {
           ? 'Paid'
           : paidStatus;
     });
+    if (i?.invoice_qty?.length > 0) {
+      invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
+    }
   });
+  console.log(invQtySum, deliveredQtySum);
   const isShowInvList = invQtySum > 0;
   const isShowCreateInv = invQtySum < deliveredQtySum;
   const isShowThreeDot = selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.class_relation_id;
@@ -223,7 +227,19 @@ const SearchAppTableAction = ({ selectedItem }) => {
           )
         )}
         {/* delivery note icon */}
-        {isShowDNote?.id ? (
+        <Tooltip title={isShowDNote?.id ? 'Issue Delivery Note' : 'Delivery Note Issued'}>
+          <IconButton
+            // disabled={!isShowDNote?.id}
+            onClick={() => {
+              isShowDNote?.id && handleDeliveryNote();
+            }}
+          >
+            {isShowDNote?.id ? <LowPriorityIcon /> : <AllInboxIcon />}
+          </IconButton>
+        </Tooltip>
+
+        {/* delivery note icon */}
+        {/* {isShowDNote?.id ? (
           <Tooltip title="Issue Delivery Note">
             <IconButton onClick={() => handleDeliveryNote()}>
               <LowPriorityIcon />
@@ -235,7 +251,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
               <AllInboxIcon />
             </IconButton>
           </Tooltip>
-        )}
+        )} */}
         {/* credit note icon */}
         <Tooltip placement="left" title="Credit note issued">
           <IconButton disabled={selectedItem?.credit_note_qty > 0 ? false : true}>

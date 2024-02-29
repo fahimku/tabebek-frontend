@@ -320,6 +320,12 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             );
           }
         });
+      dispatch(
+        handleAppointmentData({
+          check: 'serviceType',
+          value: 'Consultation',
+        })
+      );
     } else {
       dispatch(
         handleBillPackageService({
@@ -637,7 +643,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
                 else if (!consultArr) setShow2(true);
                 else if (consultArr?.bill_services?.length > 0) {
                   setconsultShow(true);
-                  reset();
+                  // reset();
                 } else reset();
               } else {
                 reset();
@@ -670,7 +676,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
                 else if (!consultArr) setShow2(true);
                 else if (consultArr?.bill_services?.length > 0) {
                   setconsultShow(true);
-                  reset();
+                  // reset();
                 } else reset();
               } else {
                 reset();
@@ -1194,7 +1200,16 @@ export default SaveAppointmentDetail;
 
 const patientTypeList = ['Cash'];
 // 'Insurance',, 'Credit'
-const serviceTypeList = ['Consultation', 'Treatment', 'Functional', 'Home care ', 'Yoga', 'Pilates'];
+const serviceTypeList = [
+  'Consultation',
+  'Free Consultation',
+  'Treatment',
+  'Free Treatment',
+  'Functional',
+  'Home care ',
+  'Yoga',
+  'Pilates',
+];
 
 const visitTypeList = ['Standard', 'Followup'];
 

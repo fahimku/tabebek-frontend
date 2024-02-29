@@ -85,6 +85,7 @@ export const getText = (row) => {
       taxE += parseFloat(i?.vat_exemption);
       grossAmount += parseFloat(i?.gross_amount);
       discountAmount += parseFloat(i?.discount_amount);
+      // console.log(i?.gross_amount);
     } else {
       i?.services?.length > 0 &&
         i?.services?.forEach((j) => {
@@ -95,6 +96,10 @@ export const getText = (row) => {
         });
     }
   });
+  // console.log({
+  //   grossAmount,
+  //   discountAmount,
+  // });
   pkgPriceWithoutTax = grossAmount - discountAmount;
   return { tax, taxE, grossAmount, pkgPriceWithoutTax, discountAmount };
 };
@@ -235,15 +240,16 @@ const PatientPackages = () => {
       sortable: false,
       omit: false,
       minWidth: '170px',
-      selector: (row) => row?.practitioner_name || '-',
+      cell: (row) => <CustomTableCell value={row?.staff_information?.name} />,
+      selector: (row) => row?.staff_information?.name || '-',
     },
     {
       name: 'Department',
       sortable: false,
       omit: false,
       minWidth: '170px',
-      cell: (row) => <CustomTableCell value={row?.speciality_name} />,
-      selector: (row) => row?.speciality_name || '-',
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.name} />,
+      selector: (row) => row?.speciality_information?.name || '-',
     },
     {
       name: 'Package code',

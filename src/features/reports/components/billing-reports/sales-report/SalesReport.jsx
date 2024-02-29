@@ -20,8 +20,11 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSelect from 'src/components/form/MuiSelect';
-import SalesRptTable from './SalesRptTable';
+import SalesRptTable, { calcTotalVatExmpt, getCompName, getPaymentMethod } from './SalesRptTable';
 import InvServiceSalesRptTableFooter from '../invoice-service-sales-report/InvServiceSalesRptTableFooter';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
+import moment from 'moment';
 
 const SalesReport = () => {
   const dispatch = useDispatch();
@@ -137,17 +140,131 @@ const SalesReport = () => {
     }
   };
 
-  const downloadExcel = () => {
-    const body = {
-      business_unit_id: watch('business_unit_id')?.id || '',
-      credit_company_id: watch('credit_company_id')?.id || '',
-      insurance_company_id: watch('insurance_company_id')?.id || '',
-      patient_id: watch('patient_id') || '',
-      type: watch('type'),
-      start_date: getDateFormate(watch('start_date')),
-      end_date: getDateFormate(watch('end_date')),
-    };
-    dispatch(ExportSalesSummary(body));
+  // const downloadExcel = () => {
+  //   const body = {
+  //     business_unit_id: watch('business_unit_id')?.id || '',
+  //     credit_company_id: watch('credit_company_id')?.id || '',
+  //     insurance_company_id: watch('insurance_company_id')?.id || '',
+  //     patient_id: watch('patient_id') || '',
+  //     type: watch('type'),
+  //     start_date: getDateFormate(watch('start_date')),
+  //     end_date: getDateFormate(watch('end_date')),
+  //   };
+  //   dispatch(ExportSalesSummary(body));
+  // };
+
+  const downloadExcel = async () => {
+    // set limit logic
+    const totalRecords = totalRows;
+    const batchSize = 500;
+
+    const recordsArray = [];
+    let currentBatch = [];
+
+    for (let i = 1; i <= totalRecords; i++) {
+      // Push the current record to the current batch
+      currentBatch.push(i);
+
+      // If the current batch size reaches 1000 or it's the last record
+      if (currentBatch.length === batchSize || i === totalRecords) {
+        // Push the current batch to the records array
+        recordsArray.push(currentBatch);
+
+        // Reset the current batch
+        currentBatch = [];
+      }
+    }
+
+    const fetchPromises = recordsArray.map((batch, index) => {
+      const body = {
+        business_unit_id: watch('business_unit_id')?.id || '',
+        credit_company_id: watch('credit_company_id')?.id || '',
+        insurance_company_id: watch('insurance_company_id')?.id || '',
+        patient_id: watch('patient_id') || '',
+        type: watch('type'),
+        start_date: getDateFormate(watch('start_date')),
+        end_date: getDateFormate(watch('end_date')),
+        start_point: 0, // Adjust this according to your API
+        limit: 100000,
+      };
+
+      return dispatch(GetSalesReport(body))
+        .unwrap()
+        .then(({ data }) => data?.data);
+    });
+    try {
+      const fetchArr = await Promise.all(fetchPromises);
+
+      const flattenedArray = fetchArr.reduce((result, rowData) => {
+        if (Array.isArray(rowData)) {
+          result.push(...rowData);
+        }
+        return result;
+      }, []);
+
+      const newArr =
+        flattenedArray &&
+        flattenedArray?.length > 0 &&
+        flattenedArray?.reduce((result, row) => {
+          // Add speciality to the result array
+
+          const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
+          result.push([
+            moment(row?.create_date).format('DD-MM-YYYY'),
+            row?.appointment_id,
+            `${row?.patient_information?.first_name} ${row?.patient_information?.middle_name} ${row?.patient_information?.family_name}`,
+            row?.patient_information?.patient_mrn,
+            row?.patient_information?.iqama_id_no,
+            row?.patient_information?.country_name,
+            buInfo(row)?.name || '',
+            row?.invoice_information?.practitioner_info,
+            isInvoiceType(row?.invoice_type),
+            getCompName(row),
+            row?.net_before_vat,
+            row?.invoice_number ? row?.invoice_number : row?.performa_number,
+            row?.net_before_vat,
+            row?.tax,
+            calcTotalVatExmpt(row)?.totalVatExmpt,
+            calcTotalVatExmpt(row)?.totalNetWithVat,
+            row?.invoice_status,
+            getPaymentMethod(row)?.methodStr,
+            getPaymentMethod(row)?.refStr,
+            row?.invoice_information?.created_by,
+          ]);
+
+          return result;
+        }, []);
+
+      await handleDownloadXLSX(
+        [
+          [
+            'Date',
+            'Appt. ID',
+            'Patient Name',
+            'Patient ID',
+            'Iqama / ID',
+            'Nationality',
+            'Branch',
+            'Practitioner',
+            'Invoice Type',
+            'Cash/Insurance/Creditor',
+            'Invoice No.',
+            'Amount',
+            'Vat',
+            'Vat Exemption',
+            'Net Amt.',
+            'Status',
+            'Payment Method',
+            'Payment Reference Number',
+            'Invoice Created By',
+          ],
+          ...(newArr || []),
+        ],
+        'SalesSummary'
+      );
+    } catch (error) {
+      console.error('Error fetching data:', error);
+    }
   };
 
   const filters = (
@@ -279,8 +396,8 @@ const SalesReport = () => {
 
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>
