@@ -32,7 +32,7 @@ const WantToCreateInvoiceModal = ({ open, close, newApt, reset }) => {
     //     section_type: 'CalendarScreen',
     //   },
     // });
-    // reset();
+    reset();
 
     navigate(`/add-delivery-note`, {
       state: {

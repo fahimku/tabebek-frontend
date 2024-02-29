@@ -219,6 +219,7 @@ import Invoices from 'src/features/billing-new/invoices';
 import Receipts from 'src/features/billing/components/Receipts';
 import CreditNotes from 'src/features/billing/components/CreditNotes';
 import PricingInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice';
+import InsuranceMain from 'src/features/insurance/pages/insurance/InsuranceMain';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -433,7 +434,8 @@ const MainRoutes = () => {
 
         {/* @insurance */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.insurance} />}>
-          <Route path="insurance" element={<Insurance />} />
+          <Route path="insurance-dashboard" element={<Insurance />} />
+          <Route path="insurance" element={<InsuranceMain />} />
           <Route path="insurance" element={<InsuranceOutlet />}>
             <Route path="create" element={<AddUpdateInsurance />} />
             <Route path="update/:id" element={<AddUpdateInsurance />} />

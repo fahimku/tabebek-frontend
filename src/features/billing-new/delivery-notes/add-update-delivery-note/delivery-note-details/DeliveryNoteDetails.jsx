@@ -33,7 +33,7 @@ const DeliveryNoteDetails = () => {
   const { id } = useParams();
   const viewOnly = state?.isView;
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { deliveryNoteStatus, singleSOForDelivery, deliveryNoteServices } = useSelector(
+  const { deliveryNoteStatus, singleSOForDelivery, deliveryNoteServices, singleDeliveryNoteObj } = useSelector(
     (state) => state.DeliveryNoteSlice
   );
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
@@ -233,6 +233,8 @@ const DeliveryNoteDetails = () => {
     }
   }, []);
 
+  console.log(singleDeliveryNoteObj?.service_order_id, state?.soID, state?.serviceOrderId);
+
   const handleCreateDeliveryNote = (type) => {
     var billArr = [];
     deliveryNoteServices?.map((i) => {
@@ -259,7 +261,7 @@ const DeliveryNoteDetails = () => {
         delivery_time: watch('delivery_time'),
         comment: watch('comment'),
         bill_services: billArr,
-        service_order_id: state?.soID || state?.serviceOrderId,
+        service_order_id: state?.soID || state?.serviceOrderId || singleDeliveryNoteObj?.service_order_id,
         appointment_id: state?.apptId,
         activity_log: '',
       },

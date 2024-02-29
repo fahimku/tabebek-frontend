@@ -228,8 +228,8 @@ export default function MiniDrawer() {
     },
     // {
     //   name: t('insurance'),
-    //   to: '/insurance',
-    //   icon: policyOutline,
+    //   to: '/insurance-dashboard',
+    //   icon: icon('ic_gen_setting'),
     //   role: insurance?.view,
     // },
     // {

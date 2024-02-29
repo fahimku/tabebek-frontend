@@ -21,7 +21,7 @@ export const handleStatus = (status) => {
   if (status === 'Approved') {
     color = 'rgb(17, 141, 87)';
     bgColor = 'rgba(34, 197, 94, 0.16)';
-  } else if (status === 'Completed') {
+  } else if (status === 'Completed' || status === 'Approved') {
     color = 'rgb(17, 141, 87)';
     bgColor = 'rgba(34, 197, 94, 0.16)';
   } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
@@ -47,7 +47,11 @@ export const handleStatus = (status) => {
     bgColor = 'rgba(145, 158, 171, 0.16)';
   }
 
-  return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
+  return (
+    <>
+      {status ? <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? 'Completed' : status} /> : ''}
+    </>
+  );
 };
 
 const ServiceOrderTable = ({

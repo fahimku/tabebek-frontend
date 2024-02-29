@@ -419,7 +419,7 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
         )}
 
         <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-          <Text style={styles.h3}>Body Charts</Text>
+          <Text style={[styles.sectionTitle, styles.mb8]}>Body Charts</Text>
         </View>
 
         {invoice?.body_chart?.length > 0 && (
