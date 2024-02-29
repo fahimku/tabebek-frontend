@@ -84,7 +84,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
-        return !row.code || !row.uom || !row.amount || !row.quantity || !row.rate;
+        return !row.code || !row.amount || !row.acceptedQuantity || !row.rate;
       });
     if (hasEmptyColumn) {
       // show a message
@@ -95,8 +95,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
         ...rows,
         {
           code: null,
-          uom: null,
-          quantity: '',
+          acceptedQuantity: '',
           rate: '',
           amount: '',
         },
@@ -106,9 +105,9 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
   };
 
   const handleRemoveRow = (index) => {
-    const { code, uom, quantity, rate, amount } = formik.values.rows[index];
+    const { code, uom, acceptedQuantity, rate, amount } = formik.values.rows[index];
 
-    if (!code && !uom && !quantity && !rate && !amount) {
+    if (!code && !uom && !acceptedQuantity && !rate && !amount) {
       const updatedRows = [...formik.values.rows];
 
       if (updatedRows.length === 1) {
@@ -138,25 +137,24 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
   };
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('vendorRequestTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('purchaseInvoiceTableColumns'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('vendorRequestTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('purchaseInvoiceTableColumns'));
     obj[val] = !obj[val];
-    localStorage.setItem('vendorRequestTableColumns', JSON.stringify(obj));
+    localStorage.setItem('purchaseInvoiceTableColumns', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('vendorRequestTableColumns')) {
+  if (!localStorage.getItem('purchaseInvoiceTableColumns')) {
     localStorage.setItem(
-      'vendorRequestTableColumns',
+      'purchaseInvoiceTableColumns',
       JSON.stringify({
         itemCode: true,
         amount: true,
-        quantity: true,
-        UOM: true,
+        acceptedQuantity: true,
         rate: true,
       })
     );
@@ -176,10 +174,9 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                       <TableCell style={{ width: '20rem', padding: '0' }}> Item Code</TableCell>
                     )}
 
-                    {isShowColumn('quantity') && (
+                    {isShowColumn('acceptedQuantity') && (
                       <TableCell style={{ width: '8.75rem', padding: '0' }}>Quantity</TableCell>
                     )}
-                    {isShowColumn('UOM') && <TableCell style={{ width: '18rem', padding: '0' }}>UOM</TableCell>}
                     {isShowColumn('rate') && <TableCell style={{ width: '5rem', padding: '0' }}>Rate</TableCell>}
                     {isShowColumn('amount') && <TableCell style={{ width: '12.5rem', padding: '0' }}>Amount</TableCell>}
 
@@ -288,20 +285,20 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                     </TableCell>
                                   )}
 
-                                  {isShowColumn('quantity') && (
+                                  {isShowColumn('acceptedQuantity') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.quantity &&
-                                          Boolean(formik.errors.rows?.[index]?.quantity)
+                                          formik.touched.rows?.[index]?.acceptedQuantity &&
+                                          Boolean(formik.errors.rows?.[index]?.acceptedQuantity)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
                                     >
                                       <TextField
-                                        name={`rows[${index}].quantity`}
+                                        name={`rows[${index}].acceptedQuantity`}
                                         variant="outlined"
                                         fullWidth
                                         size="small"
@@ -314,56 +311,16 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                         InputLabelProps={{
                                           shrink: true,
                                         }}
-                                        value={row.quantity}
+                                        value={row.acceptedQuantity}
                                         onChange={(e) => {
                                           e.target.value = e.target.value.replace(/[^0-9.]/g, '');
-                                          formik.setFieldValue(`rows[${index}].quantity`, e.target.value);
+                                          formik.setFieldValue(`rows[${index}].acceptedQuantity`, e.target.value);
                                           setIsDraft(true);
                                         }}
                                       />
                                     </TableCell>
                                   )}
-                                  {isShowColumn('UOM') && (
-                                    <TableCell
-                                      style={{
-                                        width: '18rem',
-                                        padding: '.25em',
-                                        outline:
-                                          formik.touched.rows?.[index]?.uom && Boolean(formik.errors.rows?.[index]?.uom)
-                                            ? `1px solid #d32f2f`
-                                            : `0.0625rem solid rgb(231, 231, 231)`,
-                                      }}
-                                    >
-                                      <Autocomplete
-                                        options={[]}
-                                        sx={{
-                                          fieldset: {
-                                            border: 'none',
-                                          },
-                                        }}
-                                        getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
-                                        }
-                                        value={formik.values.rows?.[index]?.uom}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
-                                        onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].uom`, newValue);
-                                          setIsDraft(true);
-                                        }}
-                                        renderInput={(params) => (
-                                          <TextField
-                                            {...params}
-                                            variant="outlined"
-                                            size="small"
-                                            error={
-                                              formik.touched.rows?.[index]?.uom &&
-                                              Boolean(formik.errors.rows?.[index]?.uom)
-                                            }
-                                          />
-                                        )}
-                                      />
-                                    </TableCell>
-                                  )}
+
                                   {isShowColumn('rate') && (
                                     <TableCell
                                       style={{
@@ -399,6 +356,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                       />
                                     </TableCell>
                                   )}
+
                                   {isShowColumn('amount') && (
                                     <TableCell
                                       style={{
@@ -536,50 +494,34 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
             }}
           />
         </Box>
+
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Required By</Typography>
+          <Typography>Accepted Quantity</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('requiredBy')}
+            checked={isShowColumn('acceptedQuantity')}
             disabled={true}
             onChange={() => {
-              hideShowTableColumns('requiredBy');
+              hideShowTableColumns('acceptedQuantity');
             }}
           />
         </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Quantity</Typography>
-          <Checkbox
-            checked={isShowColumn('quantity')}
-            disabled={true}
-            onChange={() => {
-              hideShowTableColumns('quantity');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Target Warehouse</Typography>
-          <Checkbox
-            checked={isShowColumn('targetWarehouse')}
-            onChange={() => {
-              hideShowTableColumns('targetWarehouse');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>UOM</Typography>
-          <Checkbox
-            checked={isShowColumn('UOM')}
-            onChange={() => {
-              hideShowTableColumns('UOM');
-            }}
-          />
-        </Box>
+
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Rate</Typography>
           <Checkbox
             checked={isShowColumn('rate')}
             onChange={() => {
               hideShowTableColumns('rate');
+            }}
+          />
+        </Box>
+
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Amount</Typography>
+          <Checkbox
+            checked={isShowColumn('amount')}
+            onChange={() => {
+              hideShowTableColumns('amount');
             }}
           />
         </Box>
