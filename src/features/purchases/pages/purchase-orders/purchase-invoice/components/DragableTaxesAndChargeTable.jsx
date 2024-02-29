@@ -138,20 +138,20 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
   };
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('purchaseTaxesAndChargesTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('purchaseInvoiceTaxChargesTableColumns'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('purchaseTaxesAndChargesTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('purchaseInvoiceTaxChargesTableColumns'));
     obj[val] = !obj[val];
-    localStorage.setItem('purchaseTaxesAndChargesTableColumns', JSON.stringify(obj));
+    localStorage.setItem('purchaseInvoiceTaxChargesTableColumns', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('purchaseTaxesAndChargesTableColumns')) {
+  if (!localStorage.getItem('purchaseInvoiceTaxChargesTableColumns')) {
     localStorage.setItem(
-      'purchaseTaxesAndChargesTableColumns',
+      'purchaseInvoiceTaxChargesTableColumns',
       JSON.stringify({
         type: true,
         account: true,

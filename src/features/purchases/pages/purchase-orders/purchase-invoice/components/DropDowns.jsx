@@ -55,24 +55,10 @@ export default function DropDowns() {
         onClick={(e) => setOpen(e.currentTarget)}
       />
       <DropDown ddlist={[]} control={open} setcontrol={setOpen}>
-        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Product Bundle</MenuItem>
-        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Material Request</MenuItem>
-        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>vendor Quotation</MenuItem>
+        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Purchase Order</MenuItem>
+        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Purchase Receipt</MenuItem>
       </DropDown>
-      <MuiSubmitBtn
-        text="Tools"
-        variant="contained"
-        type="button"
-        width="6rem"
-        height="2rem"
-        textSize="16px"
-        endIcon={<UnfoldMoreIcon />}
-        onClick={(e) => setOpenT(e.currentTarget)}
-      />
-      <DropDown ddlist={[]} control={openT} setcontrol={setOpenT}>
-        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Update Rate as per Last Request</MenuItem>
-        <MenuItem onClick={() => handleOnHoldOrClosed('On Hold')}>Link to Material Request</MenuItem>
-      </DropDown>
+
       {/* {showModal && <ServiceOrderStatusCommentModal open={showModal} close={() => setShowModal(false)} type={type} />} */}
     </>
   );

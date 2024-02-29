@@ -18,7 +18,7 @@ import LogsComponent from './LogsComponent';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
-const PurchaseOrderDetails = () => {
+const PurchaseInvoiceDetails = () => {
   const [isDraft, setIsDraft] = useState(false);
 
   const dispatch = useDispatch();
@@ -31,8 +31,7 @@ const PurchaseOrderDetails = () => {
       rows: [
         {
           code: null,
-          uom: null,
-          quantity: '',
+          acceptedQuantity: '',
           rate: '',
           amount: '',
         },
@@ -44,10 +43,9 @@ const PurchaseOrderDetails = () => {
       rows: Yup.array().of(
         Yup.object().shape({
           code: Yup.object().required('field is required'),
-          uom: Yup.object().required('field is required'),
           rate: Yup.string().required('field is required'),
           amount: Yup.string().required('field is required'),
-          quantity: Yup.number()
+          acceptedQuantity: Yup.number()
             .typeError('number must be a number')
             .positive('number must be positive')
             .required('field is required'),
@@ -88,17 +86,27 @@ const PurchaseOrderDetails = () => {
     defaultValues: {
       code: 'code',
       date: '',
+      due_date: '',
       vendor_id: '',
       business_unit_id: '',
-      required_by: '',
+      posting_time: '',
+      test_field: '',
+      tax_withholding_category: '',
+      is_apply_tax_withholding_amount: false,
+      is_edit_posting_date_and_time: false,
+      is_paid: false,
+      is_return_debit_note: false,
+      use_transaction_date_exchange_rate: false,
+      supplier_invoice_no: '',
+      supplier_invoice_date: '',
+
       apply_tax_withholding_amount: false,
       is_subcontracted: false,
       currency: '',
       price_list_id: '',
       is_ignore_pricing_rule: true,
       exchange_rate: true,
-      advance_paid: '0.00',
-
+      total_advance: '0.00',
       purchase_taxes_and_charges_template_id: '',
       tax_category_id: '',
       incoterm_id: '',
@@ -112,7 +120,7 @@ const PurchaseOrderDetails = () => {
       rounded_total: '0.00',
       grand_total: '0.00',
       rounding_adjustment: '0.00',
-      disable_rounded_total: false,
+      use_company_default_round_off_cost_center: false,
       comment: '',
     },
   });
@@ -217,30 +225,7 @@ const PurchaseOrderDetails = () => {
             }}
           />
         </Grid>
-        <Grid item xs={6} md={3}>
-          <MuiDatePicker
-            name="date"
-            label={t('Date')}
-            inputFormat="dd-MM-yyyy"
-            control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={3}>
-          <MuiDatePicker
-            name="required_by"
-            label={t('Required By')}
-            inputFormat="dd-MM-yyyy"
-            control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
+
         <Grid item xs={6} md={3}>
           <MuiAutoComplete
             name="vendor_id"
@@ -274,6 +259,57 @@ const PurchaseOrderDetails = () => {
           />
         </Grid>
         <Grid item xs={6} md={3}>
+          <MuiDatePicker
+            name="date"
+            label={t('Date')}
+            inputFormat="dd-MM-yyyy"
+            control={control}
+            isRequired={true}
+            disabled={!watch('is_edit_posting_date_and_time')}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiTextField
+            name="posting_time"
+            label={t('Posting Time')}
+            isRequired={true}
+            disabled={!watch('is_edit_posting_date_and_time')}
+            type="time"
+            control={control}
+            changehandler={() => setIsDraft(true)}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiDatePicker
+            name="due_date"
+            label={t('Due Date')}
+            inputFormat="dd-MM-yyyy"
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={3}>
+          <MuiTextField
+            name="test_field"
+            label={t('Test Field')}
+            isRequired={true}
+            control={control}
+            changehandler={() => setIsDraft(true)}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
           <MuiCheckBox
             name="apply_tax_withholding_amount"
             label={t('Ignore Pricing Rule')}
@@ -285,13 +321,88 @@ const PurchaseOrderDetails = () => {
         </Grid>
         <Grid item xs={6} md={3}>
           <MuiCheckBox
-            name="is_subcontracted"
-            label={t('Is Subcontracted')}
+            name="is_return_debit_note"
+            label={t('Is Return (Debit Note)')}
             control={control}
             rules={{
               required: false,
             }}
           />
+        </Grid>
+
+        <Grid item xs={6} md={3}>
+          <MuiCheckBox
+            name="is_paid"
+            label={t('Is Paid')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiCheckBox
+            name="is_apply_tax_withholding_amount"
+            label={t('Apply Tax Withholding Amount')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        {watch('is_apply_tax_withholding_amount') && (
+          <Grid item xs={6} md={3}>
+            <MuiAutoComplete
+              name="tax_withholding_category"
+              label={t('Tax Withholding Category')}
+              list={[]}
+              //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              getOptionLabel={(option) => option.name || ''}
+              value={watch('tax_withholding_category') || ''}
+              changehandler={(newValue) => setValue('tax_withholding_category', newValue)}
+              control={control}
+              isRequired={false}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+        )}
+
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Supplier Invoice</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={6}>
+                  <MuiTextField
+                    name="supplier_invoice_no"
+                    label={t('Supplier Invoice No')}
+                    isRequired={true}
+                    control={control}
+                    changehandler={() => setIsDraft(true)}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiDatePicker
+                    name="supplier_invoice_date"
+                    label={t('Supplier Invoice Date')}
+                    inputFormat="dd-MM-yyyy"
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
         </Grid>
 
         <Grid item xs={12}>
@@ -379,8 +490,18 @@ const PurchaseOrderDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiCheckBox
-                    name="is_ignore_pricing_rule"
+                    name="Use Transaction Date Exchange Rate"
                     label={t('Ignore Pricing Rule')}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiCheckBox
+                    name="use_transaction_date_exchange_rate"
+                    label={t('Use Transaction Date Exchange Rate')}
                     control={control}
                     rules={{
                       required: false,
@@ -548,6 +669,17 @@ const PurchaseOrderDetails = () => {
             </Grid>
             <Grid item xs={12} md={6}></Grid>
             <Grid item xs={12} md={6}>
+              <MuiCheckBox
+                name="use_company_default_round_off_cost_center"
+                label={t('Use Company Default Round Off Cost Center')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}></Grid>
+            <Grid item xs={12} md={6}>
               <MuiTextField
                 name="rounded_total"
                 disabled={true}
@@ -560,23 +692,13 @@ const PurchaseOrderDetails = () => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6}></Grid>
-            <Grid item xs={12} md={6}>
-              <MuiCheckBox
-                name="disable_rounded_total"
-                label={t('Disable Rounded Total')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Grid>
+
             <Grid item xs={12} md={6}></Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                name="advance_paid"
+                name="total_advance"
                 disabled={true}
-                label={t('Advance Paid')}
+                label={t('Total Advance')}
                 isRequired={true}
                 control={control}
                 changehandler={() => setIsDraft(true)}
@@ -675,4 +797,4 @@ const PurchaseOrderDetails = () => {
   );
 };
 
-export default PurchaseOrderDetails;
+export default PurchaseInvoiceDetails;
