@@ -219,6 +219,7 @@ import Invoices from 'src/features/billing-new/invoices';
 import Receipts from 'src/features/billing/components/Receipts';
 import CreditNotes from 'src/features/billing/components/CreditNotes';
 import PricingInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice';
+import AddUpdatePurchaseInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice/components/AddUpdatePurchaseInvoice';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -627,11 +628,11 @@ const MainRoutes = () => {
 
           <Route path="buying/purchase-orders" element={<PricingOrder />} />
           <Route path="buying/purchase-orders/add" element={<AddUpdatePurchaseOrder />} />
-          <Route path="buying/purchase-orders/:id" element={<AddUpdateVendorQuotation />} />
+          <Route path="buying/purchase-orders/:id" element={<AddUpdatePurchaseOrder />} />
 
           <Route path="buying/purchase-invoices" element={<PricingInvoice />} />
-          <Route path="buying/purchase-invoices/add" element={<AddUpdatePurchaseOrder />} />
-          <Route path="buying/purchase-invoices/:id" element={<AddUpdateVendorQuotation />} />
+          <Route path="buying/purchase-invoices/add" element={<AddUpdatePurchaseInvoice />} />
+          <Route path="buying/purchase-invoices/:id" element={<AddUpdatePurchaseInvoice />} />
 
           <Route path="vendors" element={<Vendors />} />
           <Route path="vendors" element={<VendorsOutlet />}>
