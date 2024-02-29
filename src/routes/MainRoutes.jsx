@@ -220,6 +220,11 @@ import Receipts from 'src/features/billing/components/Receipts';
 import CreditNotes from 'src/features/billing/components/CreditNotes';
 import PricingInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice';
 import InsuranceMain from 'src/features/insurance/pages/insurance/InsuranceMain';
+<<<<<<< HEAD
+=======
+import AddUpdatePurchaseInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice/components/AddUpdatePurchaseInvoice';
+
+>>>>>>> 0f545ff8b48362aa8c35ded3644d36035e89ba98
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
