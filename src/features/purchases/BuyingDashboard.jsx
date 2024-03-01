@@ -89,6 +89,53 @@ const BuyingDashboard = () => {
             },
           ],
         },
+        {
+          label: 'Items & Pricing',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Services',
+              redirect: '/services/list',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Packages',
+              redirect: '/services/packages/list',
+              hasPermission: packages?.view,
+            },
+            {
+              title: 'Products',
+              redirect: '/services/products',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Warehouse',
+              redirect: '/services/warehouse',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Settings',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Buying Settings',
+              redirect: '/buying/settings',
+              hasPermission: services?.view,
+            },
+            // {
+            //   title: 'Purchase Taxes and Charges Template',
+            //   redirect: '/services/packages/list',
+            //   hasPermission: packages?.view,
+            // },
+            // {
+            //   title: 'Terms and Conditions Template',
+            //   redirect: '/services/products',
+            //   hasPermission: services?.view,
+            // },
+          ],
+        },
       ],
     },
   };

@@ -124,7 +124,6 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
     }
   };
 
-  console.log('formik', formik.values);
   const handleDragEnd = (result) => {
     if (!result.destination) {
       return;
