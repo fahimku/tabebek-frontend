@@ -30,9 +30,51 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
     return { availed_sess, availed_amt, balance_amt };
   };
 
-  // useEffect(() => {
-  //   tableData?.length > 0 && viewOnly && footerCalc();
-  // }, [tableData]);
+  const outstandingCalc = () => {
+    var pTotal = 0;
+    singleObjData?.invoice_amount?.map((i) => {
+      pTotal += i?.receipt_amount;
+    });
+
+    var recPaid = pTotal + parseFloat(singleObjData?.paid_total);
+    var value1 = parseFloat(singleObjData?.pending_total || 0) - pTotal;
+    var pendingTotal = pTotal >= parseFloat(singleObjData?.pending_total || 0) ? 0 : fNumber(value1);
+
+    return {
+      pendingTotal,
+      pTotal,
+      recPaid,
+    };
+  };
+
+  const patientBalanceCalc = () => {
+    var availed_amt = 0;
+    var amtnew = '';
+    tableData?.map((item) => {
+      if (item?.type === 'Service') {
+        var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
+        availed_amt += (parseFloat(item?.invoice_qty || 0) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
+      } else {
+        item?.services?.length > 0 &&
+          item?.services?.map((innerItem) => {
+            var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+            availed_amt +=
+              (parseFloat(innerItem?.invoice_qty) - parseFloat(innerItem?.credit_note_qty || 0)) * singlePrice;
+          });
+      }
+    });
+    var pValue = outstandingCalc()?.recPaid;
+    if (pValue >= availed_amt) {
+      var pAmt = pValue - availed_amt;
+      amtnew = pAmt > 0 ? `(${fNumber(pAmt)})` : '-';
+    } else {
+      var pAmt = parseFloat(availed_amt) - pValue;
+      amtnew = pAmt > 0 ? `${fNumber(pAmt)}` : '-';
+    }
+    return {
+      amtnew,
+    };
+  };
 
   return (
     <>
@@ -73,10 +115,20 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
+                      label="Receipt Amount"
+                      disabled={true}
+                      inputValue={fNumber(outstandingCalc()?.pTotal)}
+                    />
+                  </Grid>
+                  <Grid item xs={12} md={12} lg={6}>
+                    <MuiTextField
                       label="Outstanding Amount"
                       disabled={true}
-                      inputValue={fNumber(singleObjData?.pending_total)}
+                      inputValue={fNumber(outstandingCalc()?.pendingTotal)}
                     />
+                  </Grid>
+                  <Grid item xs={12} md={12} lg={6}>
+                    <MuiTextField label="Patient Balance" disabled={true} inputValue={patientBalanceCalc()?.amtnew} />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField

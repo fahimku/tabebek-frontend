@@ -190,7 +190,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
           bill_services: [
             {
               id: row?.id,
-              quantity: row?.quantity,
+              quantity: row?.deliverd_quantities,
               amount: row?.net_amount,
             },
           ],

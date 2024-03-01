@@ -632,11 +632,11 @@ const MainRoutes = () => {
 
           <Route path="buying/purchase-orders" element={<PricingOrder />} />
           <Route path="buying/purchase-orders/add" element={<AddUpdatePurchaseOrder />} />
-          <Route path="buying/purchase-orders/:id" element={<AddUpdatePurchaseOrder />} />
+          <Route path="buying/purchase-orders/:id" element={<AddUpdateVendorQuotation />} />
 
           <Route path="buying/purchase-invoices" element={<PricingInvoice />} />
-          <Route path="buying/purchase-invoices/add" element={<AddUpdatePurchaseInvoice />} />
-          <Route path="buying/purchase-invoices/:id" element={<AddUpdatePurchaseInvoice />} />
+          <Route path="buying/purchase-invoices/add" element={<AddUpdatePurchaseOrder />} />
+          <Route path="buying/purchase-invoices/:id" element={<AddUpdateVendorQuotation />} />
 
           <Route path="buying/settings" element={<BuyingSettings />} />
           
