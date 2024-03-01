@@ -7,6 +7,10 @@ import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from '../../../../../serv
 import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import VendorDetails from './Details';
+import Tax from './Tax';
+import ContactAndAddress from './ContactAndAddress';
+import Accounting from './Accounting';
+import Settings from './Settings';
 
 const AddupdateVendors = () => {
   const { id } = useParams();
@@ -20,19 +24,19 @@ const AddupdateVendors = () => {
     },
     {
       Tab: <Tab label="Tax" value={1} />,
-      TabPanel: <>coming soon</>,
+      TabPanel: <Tax />,
     },
     {
       Tab: <Tab label="Contact & Address" value={2} />,
-      TabPanel: <>coming soon</>,
+      TabPanel: <ContactAndAddress />,
     },
     {
       Tab: <Tab label="Accounting" value={3} />,
-      TabPanel: <>coming soon</>,
+      TabPanel: <Accounting />,
     },
     {
       Tab: <Tab label="Settings" value={4} />,
-      TabPanel: <>coming soon</>,
+      TabPanel: <Settings />,
     },
   ];
 
