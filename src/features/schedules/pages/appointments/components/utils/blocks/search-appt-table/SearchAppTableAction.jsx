@@ -185,7 +185,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
     }
   });
-  console.log(invQtySum, deliveredQtySum);
+
   const isShowInvList = invQtySum > 0;
   const isShowCreateInv = invQtySum < deliveredQtySum;
   const isShowThreeDot = selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.class_relation_id;
@@ -206,6 +206,8 @@ const SearchAppTableAction = ({ selectedItem }) => {
       },
     },
   };
+
+  console.log({ selectedItem, isShowInvList, isShowCreateInv, invQtySum, deliveredQtySum });
 
   return (
     <>

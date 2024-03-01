@@ -439,8 +439,8 @@ const CashInvoiceDetails = () => {
 
   const handleCreateCashInvoice = (type) => {
     var advanceAmt = parseFloat(watch('advance_amount')) || 0;
-    var netAmt = getFixedAmount(totalObj?.net_amount) || 0;
-    var receiptAmt = getFixedAmount(watch('receipt_amount')) || 0;
+    var netAmt = parseFloat(totalObj?.net_amount) || 0;
+    var receiptAmt = parseFloat(watch('receipt_amount')) || 0;
     var diffAmt = netAmt - receiptAmt;
     var totalReceived = receiptAmt + advanceAmt;
     var pendingAmt = netAmt - totalReceived;

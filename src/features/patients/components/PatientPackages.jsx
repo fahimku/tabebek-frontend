@@ -104,28 +104,103 @@ export const getText = (row) => {
   return { tax, taxE, grossAmount, pkgPriceWithoutTax, discountAmount };
 };
 
-//Availed Amount with Tax
-export const withTaxCalc = (row) => {
+const totalReceipt = (row) => {
+  var pTotal = 0;
+  row?.services?.map((item) => {
+    item?.invoice_amount?.map((i) => {
+      pTotal += i?.receipt_amount;
+    });
+  });
+  return pTotal;
+};
+
+const paidTotalValue = (row) => {
+  var pTotal = 0;
+  row?.services?.map((item) => {
+    item?.invoice_amount?.map((i) => {
+      pTotal += i?.receipt_amount;
+    });
+  });
+  pTotal += parseFloat(row?.paid_total);
+  return pTotal;
+};
+
+const availedAmtCalc = (row) => {
   var availed_amt = 0;
-  var balance_amt = 0;
+  var availed_sess = parseFloat(row?.consumed_qty || 0) - parseFloat(row?.credit_note_qty || 0);
   row?.services?.map((item) => {
     if (item?.type === 'Service') {
       var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-      availed_amt += parseFloat(item?.consume_quantity) * singlePrice;
+      availed_amt += availed_sess * singlePrice;
     } else {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
           var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-          availed_amt += parseFloat(innerItem?.consume_quantity) * singlePrice || 0;
+          availed_amt += availed_sess * singlePrice || 0;
+        });
+    }
+  });
+  return {
+    availed_amt,
+  };
+};
+
+//Availed Amount with Tax
+export const withTaxCalc = (row) => {
+  var availed_amt = 0;
+  var balance_amt = 0;
+  var amtnew = '';
+  row?.services?.map((item) => {
+    if (item?.type === 'Service') {
+      var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
+      availed_amt += (parseFloat(item?.invoice_qty) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
+    } else {
+      item?.services?.length > 0 &&
+        item?.services?.map((innerItem) => {
+          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+          availed_amt +=
+            (parseFloat(innerItem?.invoice_qty) - parseFloat(innerItem?.credit_note_qty || 0)) * singlePrice;
         });
     }
   });
   balance_amt = parseFloat(row?.grand_total) - availed_amt;
+  var pValue = paidTotalValue(row);
+  if (pValue >= availed_amt) {
+    var pAmt = pValue - availed_amt;
+    amtnew = pAmt > 0 ? `(${fNumber(pAmt)})` : '-';
+  } else {
+    var pAmt = parseFloat(availed_amt) - pValue;
+    amtnew = pAmt > 0 ? `${fNumber(pAmt)}` : '-';
+  }
   return {
     availed_amt,
     balance_amt,
+    amtnew,
   };
 };
+
+//Availed Amount with Tax
+// export const withTaxCalc = (row) => {
+//   var availed_amt = 0;
+//   var balance_amt = 0;
+//   row?.services?.map((item) => {
+//     if (item?.type === 'Service') {
+//       var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
+//       availed_amt += parseFloat(item?.consume_quantity) * singlePrice;
+//     } else {
+//       item?.services?.length > 0 &&
+//         item?.services?.map((innerItem) => {
+//           var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+//           availed_amt += parseFloat(innerItem?.consume_quantity) * singlePrice || 0;
+//         });
+//     }
+//   });
+//   balance_amt = parseFloat(row?.grand_total) - availed_amt;
+//   return {
+//     availed_amt,
+//     balance_amt,
+//   };
+// };
 
 //Availed Amount without Tax
 export const withOutTaxCalc = (row) => {
@@ -141,7 +216,7 @@ export const withOutTaxCalc = (row) => {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
           grossTotal += parseFloat(innerItem?.gross_amount);
-          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
+          var singlePrice = parseFloat(innerItem?.gross_amount) / parseFloat(innerItem?.quantity);
           availed_amt += parseFloat(innerItem?.consume_quantity) * singlePrice || 0;
         });
     }
@@ -152,6 +227,19 @@ export const withOutTaxCalc = (row) => {
     availed_amt,
     balance_amt,
   };
+};
+
+const outstandingCalc = (row) => {
+  var pTotal = 0;
+  row?.services?.map((item) => {
+    item?.invoice_amount?.map((i) => {
+      pTotal += i?.receipt_amount;
+    });
+  });
+  // pTotal += parseFloat(row?.paid_total);
+  var value1 = parseFloat(row?.pending_total || 0) - pTotal;
+
+  return pTotal >= parseFloat(row?.pending_total || 0) ? 0 : fNumber(value1);
 };
 
 const PatientPackages = () => {
@@ -200,41 +288,6 @@ const PatientPackages = () => {
       omit: false,
       selector: (row) => moment(row?.create_date).format('DD-MM-YYYY') || '-',
     },
-    // {
-    //   name: 'Patient Name',
-    //   sortable: false,
-    //   omit: false,
-    //   minWidth: '150px',
-    //   cell: (row) => <CustomTableCell value={`${row?.first_name} ${row?.middle_name} ${row?.family_name}`} />,
-    // },
-    // {
-    //   name: 'MRN',
-    //   sortable: false,
-    //   omit: false,
-    //   minWidth: '100px',
-    //   selector: (row) => row?.patient_mrn || '-',
-    // },
-    // {
-    //   name: 'Reference',
-    //   sortable: false,
-    //   omit: false,
-    //   minWidth: '120px',
-    //   selector: (row) => row?.patient_reference || '-',
-    // },
-    // {
-    //   name: 'ID / Iqama',
-    //   sortable: false,
-    //   omit: false,
-    //   minWidth: '150px',
-    //   selector: (row) => row?.iqama_id_no || '-',
-    // },
-    // {
-    //   name: 'Nationality',
-    //   sortable: false,
-    //   omit: false,
-    //   minWidth: '150px',
-    //   selector: (row) => row?.country_name || '-',
-    // },
     {
       name: 'Practitioner',
       sortable: false,
@@ -343,7 +396,7 @@ const PatientPackages = () => {
       sortable: false,
       omit: false,
       minWidth: '180px',
-      selector: (row) => fNumber(withTaxCalc(row).availed_amt) || '-',
+      selector: (row) => fNumber(availedAmtCalc(row).availed_amt) || '-',
     },
     {
       name: 'Availed amount without Tax',
@@ -395,11 +448,19 @@ const PatientPackages = () => {
       selector: (row) => fNumber(row?.paid_total),
     },
     {
+      name: 'Patient Receipt Amount',
+      sortable: false,
+      omit: false,
+      minWidth: '200px',
+      selector: (row) => totalReceipt(row) || '-',
+      // selector: (row) => patientBalanceCalc(row) || '-',
+    },
+    {
       name: 'OutStanding amount',
       sortable: false,
       omit: false,
       minWidth: '170px',
-      selector: (row) => fNumber(row?.pending_total),
+      selector: (row) => outstandingCalc(row),
     },
     {
       name: 'Patient balance',
@@ -429,8 +490,8 @@ const PatientPackages = () => {
       sortable: false,
       omit: false,
       minWidth: '150px',
-      cell: (row) => <CustomTableCell value={row?.status} />,
-      selector: (row) => row?.status || '-',
+      cell: (row) => <CustomTableCell value={row?.paid_status} />,
+      selector: (row) => row?.paid_status || '-',
     },
     {
       name: (
