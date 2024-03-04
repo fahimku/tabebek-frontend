@@ -1,4 +1,172 @@
 import { createSlice } from '@reduxjs/toolkit';
+import { fNumber } from 'src/utils/formatNumber';
+
+// ---------------------------------------------------
+
+const handlePayModesValues = (row) => {
+  var methodArr = [];
+  var transIdArr = [];
+  row?.service_order_receipts?.map((i) => {
+    i?.payment_method?.map((p) => {
+      methodArr.push(p?.payment_method);
+      transIdArr.push(p?.payment_transaction_id);
+    });
+  });
+  return {
+    methodString: methodArr.toString() || '',
+    transIDString: transIdArr.toString() || '',
+  };
+};
+
+export const handlePkgRptData = (data) => {
+  let newFormatedArr = [];
+  data?.map((row) => {
+    let srvCodeArr = [],
+      srvDescArr = [],
+      pkgCodeArr = [],
+      pkgDescArr = [],
+      tax = 0,
+      taxE = 0,
+      discountAmount = 0,
+      grossAmount = 0,
+      receiptTotal = 0,
+      availed_sess = 0,
+      availed_amt = 0,
+      pkgPriceWithoutTax = 0,
+      receiptPlusPaidTotal = 0,
+      balance_amt = 0,
+      availed_with_inv_qty = 0,
+      patient_balance = 0,
+      balance_amt_without_tax = 0,
+      pending_total = 0;
+    row?.services?.map((i) => {
+      if (i?.type === 'Service') {
+        srvCodeArr.push(`SER - ${i?.code}`);
+        srvDescArr.push(i?.english_description);
+        tax += parseFloat(i?.vat);
+        taxE += parseFloat(i?.vat_exemption);
+        grossAmount += parseFloat(i?.gross_amount);
+        discountAmount += parseFloat(i?.discount_amount);
+
+        // availed amt calc
+        // var singlePrice = parseFloat(i?.net_amount) / parseFloat(i?.quantity);
+        availed_sess = parseFloat(i?.consume_quantity || 0) - parseFloat(i?.credit_note_qty || 0);
+        if (availed_sess > 0) {
+          availed_amt += availed_sess * i?.price - parseFloat(i?.discount_amount);
+          availed_amt = parseFloat(i?.vat_exemption) > 0 ? availed_amt : availed_amt + parseFloat(i?.vat_exemption);
+        }
+
+        // with tax calc
+        var price = parseFloat(i?.gross_amount) / parseFloat(i?.quantity) - parseFloat(i?.discount_amount);
+        availed_with_inv_qty += (parseFloat(i?.invoice_qty || 0) - parseFloat(i?.credit_note_qty || 0)) * price;
+        // total receipt amt
+        i?.invoice_amount?.map((invItem) => {
+          receiptTotal += invItem?.receipt_amount;
+        });
+      } else {
+        pkgCodeArr.push(`PKG - ${i?.code}`);
+        pkgDescArr.push(i?.english_description);
+        if (i?.services?.length > 0) {
+          i?.services?.map((j) => {
+            srvCodeArr.push(`SER - ${j?.code}`); // all service codes
+            srvDescArr.push(j?.english_description); // all service descriptions
+            tax += parseFloat(j?.vat); // tax or vat total
+            taxE += parseFloat(j?.vat_exemption); // vat exemption total
+            grossAmount += parseFloat(j?.gross_amount); // gross total
+            discountAmount += parseFloat(j?.discount_amount); // disc total
+
+            // availed amt calc
+            // var singlePrice = parseFloat(j?.net_amount) / parseFloat(j?.quantity);
+            availed_sess = parseFloat(j?.consume_quantity || 0) - parseFloat(row?.credit_note_qty || 0);
+            if (availed_sess > 0) {
+              availed_amt += availed_sess * j?.price - parseFloat(j?.discount_amount);
+              availed_amt = parseFloat(j?.vat_exemption) > 0 ? availed_amt : availed_amt + parseFloat(j?.vat_exemption);
+            }
+
+            // with tax calc
+            var price = parseFloat(j?.gross_amount) / parseFloat(j?.quantity) - parseFloat(j?.discount_amount);
+            availed_with_inv_qty += (parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0)) * price;
+
+            // total receipt amt
+            j?.invoice_amount?.map((invItem) => {
+              receiptTotal += invItem?.receipt_amount;
+            });
+          });
+        }
+      }
+    });
+
+    const { methodString, transIDString } = handlePayModesValues(row);
+    pkgPriceWithoutTax = grossAmount - discountAmount;
+    receiptPlusPaidTotal = receiptTotal + parseFloat(row?.paid_total);
+    balance_amt = parseFloat(row?.grand_total) - availed_amt;
+    balance_amt_without_tax = parseFloat(row?.grand_total) - availed_with_inv_qty;
+    console.log({
+      availed_amt,
+      balance_amt,
+      receiptPlusPaidTotal,
+      availed_with_inv_qty,
+      receiptTotal,
+    });
+
+    // patient balance
+    if (receiptPlusPaidTotal >= availed_with_inv_qty) {
+      var pAmt = receiptPlusPaidTotal - availed_with_inv_qty;
+      patient_balance = pAmt > 0 ? `(${fNumber(pAmt)})` : '-';
+    } else {
+      var pAmt = availed_with_inv_qty - receiptPlusPaidTotal;
+      patient_balance = pAmt > 0 ? `${fNumber(pAmt)}` : '-';
+    }
+    // pending total
+    var value1 = parseFloat(row?.pending_total || 0) - receiptTotal;
+    pending_total = receiptTotal >= parseFloat(row?.pending_total || 0) ? 0 : fNumber(value1);
+
+    newFormatedArr.push({
+      id: row?.id,
+      create_date: row?.create_date,
+      first_name: row?.first_name,
+      middle_name: row?.middle_name,
+      family_name: row?.family_name,
+      reference_mrn: row?.reference_mrn,
+      patient_mrn: row?.patient_mrn,
+      patient_id: row?.patient_id,
+      iqama_id_no: row?.iqama_id_no,
+      country_name: row?.country_name,
+      speciality_name: row?.speciality_name,
+      practitioner_name: row?.practitioner_name,
+      paid_status: row?.paid_status,
+      status: row?.status,
+      grand_total: row?.grand_total,
+      paid_total: row?.paid_total,
+      pending_total: row?.pending_total,
+      quantity: row?.quantity,
+      credit_note_qty: row?.credit_note_qty,
+      consumed_qty: row?.consumed_qty,
+      srvCodeStr: srvCodeArr.toString(),
+      srvDescStr: srvDescArr.toString(),
+      pkgCodeStr: pkgCodeArr.toString(),
+      pkgDescStr: pkgDescArr.toString(),
+      methodString,
+      transIDString,
+      tax,
+      taxE,
+      grossAmount,
+      discountAmount,
+      pkgPriceWithoutTax,
+      receiptTotal,
+      receiptPlusPaidTotal,
+      availed_sess,
+      availed_amt,
+      balance_amt,
+      patient_balance,
+      availed_amt_without_tax: availed_with_inv_qty,
+      balance_amt_without_tax,
+      pending_total,
+    });
+  });
+
+  return newFormatedArr;
+};
 
 const ReportsSlice = createSlice({
   name: 'reports',
@@ -137,7 +305,8 @@ const ReportsSlice = createSlice({
     },
     ['reports/GetPackageAssignment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.packageAssignmentList = data;
+        const newArr = handlePkgRptData(data?.data);
+        state.packageAssignmentList = { ...data, data: newArr };
       }
     },
     ['reports/GetCreditCompanySummary/fulfilled']: (state, { payload: { data, status } }) => {

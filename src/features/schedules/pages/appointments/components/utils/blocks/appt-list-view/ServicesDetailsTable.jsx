@@ -49,7 +49,8 @@ const ServicesDetailsTable = ({ selectedItem }) => {
       selector: (row) => {
         var v1 = Number(row?.delivery_note_quantity?.completed_note || 0);
         var v2 = Number(row?.credit_note_qty || 0);
-        return v1 > 0 ? v1 - v2 : 0;
+        // return v1 > 0 ? v1 - v2 : 0;
+        return v1;
       },
     },
     {

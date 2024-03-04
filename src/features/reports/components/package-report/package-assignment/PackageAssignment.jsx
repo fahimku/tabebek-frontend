@@ -30,6 +30,7 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import moment from 'moment';
+import { handlePkgRptData } from 'src/features/reports/config/ReportsSlice';
 
 const PackageAssignment = () => {
   const dispatch = useDispatch();
@@ -167,7 +168,7 @@ const PackageAssignment = () => {
         currentBatch = [];
       }
     }
-   
+
     const fetchPromises = recordsArray.map((batch, index) => {
       const body = {
         search: watch('search'),
@@ -183,10 +184,12 @@ const PackageAssignment = () => {
 
       return dispatch(ExportPackageAssignment(body))
         .unwrap()
-        .then(({ data }) => data?.data);
+        .then(({ data }) => {
+          const newArr = handlePkgRptData(data?.data);
+          return newArr;
+        });
     });
     try {
-      
       const fetchArr = await Promise.all(fetchPromises);
 
       const flattenedArray = fetchArr.reduce((result, rowData) => {
@@ -197,49 +200,48 @@ const PackageAssignment = () => {
       }, []);
 
       const newArr =
-      flattenedArray &&
-      flattenedArray?.length > 0 &&
-      flattenedArray?.reduce((result, row) => {
-        // Add speciality to the result array
-        result.push([
-          moment(row?.create_date).format('DD-MM-YYYY'),
-          `${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
-          row?.patient_mrn,
-          row?.iqama_id_no,
-          row?.country_name,
-          row?.practitioner_name,
-          row?.speciality_name,
-          getPkgCode(row)?.codeString,
-          getPkgCode(row)?.descString,
-          row?.status,
-          row?.grand_total,
-          getText(row).tax,
-          getText(row).taxE,
-          getText(row).pkgPriceWithoutTax,
-          row?.paid_total,
-          row?.pending_total,
-          withOutTaxCalc(row).availed_amt,
-          withTaxCalc(row).availed_amt,
-          withOutTaxCalc(row).balance_amt,
-          withTaxCalc(row).balance_amt,
-          row?.pending_total,
-          row?.quantity,
-          getText(row).grossAmount,
-          getText(row).discountAmount,
-          getText(row).availed_amt,
-          row?.consumed_qty,
-          withTaxCalc(row).balance_amt,
-          parseFloat(row?.quantity) - parseFloat(row?.consumed_qty),
-          row?.pending_total,
-          getServiceCode(row)?.codeString,
-          getServiceCode(row)?.descString,
-          row?.paid_total,
-          getPaymentMethods(row)?.methodString,
-          getPaymentMethods(row)?.transIDString,
-        ]);
+        flattenedArray &&
+        flattenedArray?.length > 0 &&
+        flattenedArray?.reduce((result, row) => {
+          // Add speciality to the result array
+          result.push([
+            moment(row?.create_date).format('DD-MM-YYYY'),
+            `${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
+            row?.patient_mrn,
+            row?.iqama_id_no,
+            row?.country_name,
+            row?.practitioner_name,
+            row?.speciality_name,
+            row?.pkgCodeStr,
+            row?.pkgDescStr,
+            row?.srvCodeStr,
+            row?.srvDescStr,
+            row?.quantity,
+            row?.grossAmount,
+            row?.discountAmount,
+            row?.pkgPriceWithoutTax,
+            row?.tax,
+            row?.taxE,
+            row?.grand_total,
+            parseFloat(row?.consumed_qty) - parseFloat(row?.credit_note_qty) || 0,
+            row?.availed_amt,
+            row?.availed_amt_without_tax,
+            row?.availed_amt,
+            parseFloat(row?.quantity || 0) - row?.availed_sess,
+            row?.balance_amt,
+            row?.balance_amt,
+            row?.balance_amt_without_tax,
+            row?.paid_total,
+            row?.receiptTotal,
+            row?.pending_total,
+            row?.patient_balance,
+            row?.methodString,
+            row?.transIDString,
+            row?.status,
+          ]);
 
-        return result;
-      }, []);
+          return result;
+        }, []);
 
       await handleDownloadXLSX(
         [
@@ -253,31 +255,30 @@ const PackageAssignment = () => {
             'Department',
             'Package Code',
             'Description',
-            'Status',
-            'Package price with Tax',
-            'Tax',
-            'Tax Exemption',
-            'Package Price without Tax',
-            'Paid Amount',
-            'OutStanding Amount',
-            'Availed Amount without Tax',
-            'Availed Amount with Tax',
-            'Package Balance Amount without tax',
-            'Package Balance Amount with tax',
-            'Patient Balance',
+            'Service Code',
+            'Description',
             'Sessions',
             'Session Amount',
             'Discount Amount',
-            'Availed Amount',
+            'Package Price Without Tax',
+            'Tax',
+            'Tax Exemption',
+            'Package Price With Tax',
             'Availed Sessions',
-            'Balance Amount',
+            'Availed Amount',
+            'Availed Amount Without Tax',
+            'Availed Amount With Tax',
             'Balance Sessions',
-            'Healthcare Package Assignment: Balance Amount',
-            'Service Code',
-            'Description',
-            'Healthcare Package Assignment: Paid Amount',
+            'Balance Amount',
+            'Package Balance Amount Without Tax',
+            'Package Balance Amount With Tax',
+            'Paid Amount',
+            'Patient Receipt Amount',
+            'OutStanding Amount',
+            'Patient Balance',
             'Mode Of Payment',
             'Cheque/Reference No',
+            'Status',
           ],
           ...(newArr || []),
         ],

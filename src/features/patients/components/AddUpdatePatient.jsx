@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import PatientFinancialInfo from './PatientFinancialInfo';
 import PatientInsuranceInfo from './PatientInsuranceInfo';
-import PatientPackages from './PatientPackages';
+import PatientPackagesTable from './patient-packages/PatientPackagesTable';
 import PatientProfile from './PatientProfile';
 import { useParams } from 'react-router-dom';
 import NoData from 'src/components/ui/NoData';
@@ -146,7 +146,7 @@ const AddUpdatePatient = () => {
             {patient_document_Information?.view && (
               <TabPanel value={value} index={5}>
                 <Box sx={pWrapper}>
-                  <PatientPackages />
+                  <PatientPackagesTable />
                 </Box>
               </TabPanel>
             )}

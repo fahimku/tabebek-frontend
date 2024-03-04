@@ -1107,7 +1107,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           <MuiCheckBox
             name="allow_sms"
             label={t('Allow SMS')}
-            disabled={!appointmentData?.patient_id?.allow_sms}
+            disabled={!Number(appointmentData?.patient_id?.allow_sms)}
             value={appointmentData?.allow_sms}
             changehandler={(newValue) => handleAllowSMS(newValue)}
           />

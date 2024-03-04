@@ -368,7 +368,7 @@ export default function ReceiptPrint({ invoice }) {
             <Text style={[styles.headEng, { lineHeight: 1.2 }]}>
               {invoice?.receipt_status === 'Approved' ? 'Payment' : 'Draft Payment'}
             </Text>
-            <Text style={styles.headArabic}>سند قبض</Text>
+            <Text style={styles.headArabic}> {invoice?.pay_receipts?.length > 0 ? 'سند الدفع' : 'سند قبض'} </Text>
           </View>
           <Image source={invoice?.business_unit_information?.image} style={{ height: 70 }} alt="business Unit Image" />
         </View>

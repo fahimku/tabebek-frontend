@@ -95,7 +95,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
         <Tooltip title="Go to item payment">
           <Box
             className="styledLink"
-            //    onClick={() => GoToPayment(row)}
+            // onClick={() => GoToPayment(row)}
           >
             {row?.section === 'Service Order Amount'
               ? row?.service_order_information?.order_number
@@ -106,7 +106,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
         <Tooltip title="Go to item Order">
           <Box
             className="styledLink"
-            //    onClick={() => GoToServiceOrder(row)}
+            //  onClick={() => GoToServiceOrder(row)}
           >
             {row?.section}
           </Box>

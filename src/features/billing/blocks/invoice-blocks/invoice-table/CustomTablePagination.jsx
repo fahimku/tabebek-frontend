@@ -61,7 +61,7 @@ const CustomTablePagination = (props) => {
     <TablePagination
       component="nav"
       count={rowCount}
-      rowsPerPageOptions={[10, 25, 50, 100]}
+      rowsPerPageOptions={[10, 25, 50, 100, 500, 1000, 10000]}
       rowsPerPage={rowsPerPage}
       page={currentPage - 1}
       onPageChange={onChangePage}
