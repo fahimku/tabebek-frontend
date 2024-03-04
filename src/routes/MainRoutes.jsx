@@ -226,6 +226,8 @@ import PurchasesChargesAndTaxesTemplate from 'src/features/purchases/pages/Setti
 import AddUpdatePurchaseCharges from 'src/features/purchases/pages/Settings/PurchasesChargesAndTaxesTemplate/AddUpdatePurchagesCharges';
 import TermsAndConditionsMain from 'src/features/purchases/pages/Settings/TermsAndConditions/TermsAndConditionsMain';
 import AddUpdateTermsAndConditions from 'src/features/purchases/pages/Settings/TermsAndConditions/components/AddUpdateTermsAndConditions';
+import VendorsGroupMain from 'src/features/purchases/pages/vendor-groups/VendorsGroupMain';
+// import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -655,6 +657,10 @@ const MainRoutes = () => {
             <Route path="add-vendor" element={<AddupdateVendors />} />
             <Route path="update-vendor/:id" element={<AddupdateVendors />} />
           </Route>
+
+          <Route path="vendors-groups" element={<VendorsGroupMain />} />
+          {/* <Route path="vendors-groups/add" element={<AddUpdateVendorsGroup />} /> */}
+          {/* <Route path="vendors-groups/:id" element={<AddUpdateVendorsGroup />} /> */}
 
           {/* purchased orders*/}
           <Route path="purchase-orders/:id" element={<PurchaseOrder />} />

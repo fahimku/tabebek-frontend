@@ -1,5 +1,5 @@
 import React, { useRef, useState } from 'react';
-import { Button, Grid } from '@mui/material';
+import { Box, Button, Grid } from '@mui/material';
 import { HeadTitle, AccordionStyle } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
@@ -14,6 +14,7 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { country_list } from 'src/services/shared/SharedObjects';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const QuickAddTermsAndConditionsModel = ({ open, setOpen }) => {
   const [contentString, setContentString] = useState('');
@@ -77,7 +78,11 @@ const QuickAddTermsAndConditionsModel = ({ open, setOpen }) => {
   return (
     <>
       <MuiDialog
-        title={'Add Terms And Conditions'}
+        title={
+          <Box display={'flex'}>
+            Add Terms And Conditions<Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
+          </Box>
+        }
         open={open}
         close={() => {
           setOpen(!open);

@@ -45,11 +45,6 @@ const BuyingDashboard = () => {
           label: 'Buying',
           hasPermission: services?.view,
           child: [
-            {
-              title: 'Vendors',
-              redirect: '/vendors',
-              hasPermission: services?.view,
-            },
             // {
             //   title: 'Bills',
             //   redirect: '/vendors',
@@ -153,6 +148,22 @@ const BuyingDashboard = () => {
             {
               title: 'Invoice Service Sale Summary',
               redirect: '/reports/invoice-service-sale-summary',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Vendors',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Vendors',
+              redirect: '/vendors',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Vendors Groups',
+              redirect: '/vendors-groups',
               hasPermission: services?.view,
             },
           ],

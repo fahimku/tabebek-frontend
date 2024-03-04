@@ -11,6 +11,7 @@ import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi'
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import GoBack from 'src/components/ui/GoBack';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const AddUpdateTermsAndConditions = () => {
   const [isDraft, setIsDraft] = useState(false);
@@ -115,7 +116,10 @@ const AddUpdateTermsAndConditions = () => {
       <Box>
         <TitleWrapper>
           <GoBack to={'/buying/terms-and-conditions'} />
-          <HeadTitle>{id ? t('Update Terms and Conditions') : t('Add Terms and Conditions')}</HeadTitle>
+          <HeadTitle>
+            {id ? t('Update Terms and Conditions') : t('Add Terms and Conditions')}
+            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
+          </HeadTitle>
         </TitleWrapper>
       </Box>
       <Box sx={boxWrapper}>
