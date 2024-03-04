@@ -31,6 +31,20 @@ const ApptClassTable = ({
 
   const tableColums = [
     {
+      name: 'Code',
+      sortable: false,
+      omit: false,
+      grow: '0',
+      cell: (row) => {
+        return (
+          <Box className="styledLink" onClick={() => handleEdit(row)}>
+            {`CLS - ${row?.code}` || '-'}
+          </Box>
+        );
+      },
+      selector: (row) => `CLS - ${row?.code}` || '-',
+    },
+    {
       name: 'Name',
       sortable: false,
       omit: false,
@@ -42,12 +56,6 @@ const ApptClassTable = ({
         );
       },
       selector: (row) => row?.name || '-',
-    },
-    {
-      name: 'Code',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.code || '-',
     },
     {
       name: 'Patient Count',

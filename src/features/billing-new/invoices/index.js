@@ -75,7 +75,7 @@ const Invoices = () => {
 
   const fetchList = () => {
     setLoading(true);
-    body.invoice_number = watch('invoice_number');
+    body.invoice_number = watch('invoice_number') ;
     body.search = watch('search');
     body.invoice_status = watch('invoice_status');
     body.bill_type = watch('bill_type');
@@ -99,14 +99,19 @@ const Invoices = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    fetchList();
-    dispatch(handleInvoiceStatus(false));
+    if (state?.invoice_number) {
+      setValue('invoice_number', state?.invoice_number);
+      body.invoice_number = state?.invoice_number;
+      fetchList();
+      dispatch(handleInvoiceStatus(false));
+    } else if (state?.appointment_id) {
+      fetchList();
+      dispatch(handleInvoiceStatus(false));
+    } else {
+      fetchList();
+      dispatch(handleInvoiceStatus(false));
+    }
   }, []);
-
-  useEffect(() => {
-    fetchList();
-    dispatch(handleInvoiceStatus(false));
-  }, [state?.appointment_id]);
 
   const handlePatientName = (newValue) => {
     setIsClear(false);

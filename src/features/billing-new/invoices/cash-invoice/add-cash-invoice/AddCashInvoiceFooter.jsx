@@ -18,13 +18,12 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
   useEffect(() => {
     const newAdvance = ciAdvancePaymentsList.reduce((a, item) => a + parseFloat(item?.allocate_amount), 0);
     if (ciAdvancePaymentsList?.length > 0) {
-      setValue('advance_amount', fNumber(newAdvance) || 0);
+      setValue('advance_amount', newAdvance || 0);
     }
     if (state?.section_type === 'Calendar' || state?.section_type === 'CalendarScreen') {
       setValue('receipt_amount', newAdvance > 0 ? 0 : totalObj?.net_amount);
     }
   }, [ciAdvancePaymentsList]);
-
   // console.log(ciAdvancePaymentsList);
 
   // setValue('advance_amount', fNumber(totalObj?.net_amount));
@@ -39,9 +38,9 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
   //     });
 
   const handleReceiptAmt = (newValue) => {
-    var netAmt = parseFloat(totalObj?.net_amount);
+    var netAmt = getFixedAmount(totalObj?.net_amount);
     var value = parseFloat(newValue);
-    if (value > netAmt) setValue('receipt_amount', totalObj?.net_amount);
+    if (value >= netAmt) setValue('receipt_amount', totalObj?.net_amount);
     else {
       setValue('receipt_amount', newValue);
     }
@@ -71,12 +70,13 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
+          <MuiTextField label="Net Amount" disabled={true} inputValue={getFixedAmount(totalObj?.net_amount)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             name="advance_amount"
             label="Advance Amount"
+            inputValue={fNumber(watch('advance_amount'))}
             disabled={true}
             control={control}
             rules={{

@@ -66,7 +66,7 @@ const PackagesSlice = createSlice({
           arr?.map((item) => {
             latestPrice += item?.net_amount;
           });
-          state.totalNetAmount = Math.round(latestPrice);
+          state.totalNetAmount = latestPrice;
         } else {
           arr[payload.index].quantity = 1;
         }

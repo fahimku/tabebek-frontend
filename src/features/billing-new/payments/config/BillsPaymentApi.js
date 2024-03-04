@@ -213,7 +213,7 @@ export const DraftSimplePayment = createAsyncThunk('billspayment/DraftSimplePaym
 
 export const GetSingleSimplePayment = createAsyncThunk('billspayment/GetSingleSimplePayment', async (id) => {
   let result = await apiInstance
-    .get(`appear-receipt/${id}`)
+    .get(`print-receipt/${id}`)
     .then((response) => {
       return response;
     })

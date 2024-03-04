@@ -404,7 +404,7 @@ const AppointmentSlice = createSlice({
           invoice_service: [],
           charge_consultation: false,
           comment: '',
-          allow_sms: false,
+          allow_sms: 0,
         };
         state.singleAppointment = [];
         state.cheifComplaintList = [];
@@ -704,7 +704,7 @@ const AppointmentSlice = createSlice({
           invoice_service: data?.invoice_service,
           charge_consultation: data?.charge_consultation,
           comment: data?.comment,
-          allow_sms: data?.patient_id?.allow_sms,
+          // allow_sms: Number(data?.patient_id?.allow_sms) || 0,
         };
       }
     },

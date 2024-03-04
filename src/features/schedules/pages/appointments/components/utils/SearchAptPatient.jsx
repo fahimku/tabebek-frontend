@@ -92,7 +92,7 @@ const SearchAptPatient = ({ consultationService }) => {
       dispatch(
         handleAppointmentData({
           check: 'allowSms',
-          value: newValue?.allow_sms,
+          value: Number(newValue?.allow_sms),
         })
       );
     } else {

@@ -11,7 +11,6 @@ import {
 import { fNumber } from 'src/utils/formatNumber';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { getFixedAmount } from 'src/constants/helper';
 
 export const getPkgCode = (row) => {
   var codeArr = [];
@@ -93,20 +92,26 @@ export const getText = (row) => {
 const totalReceipt = (row) => {
   var pTotal = 0;
   row?.services?.map((item) => {
-    item?.invoice_amount?.map((i) => {
-      pTotal += i?.receipt_amount;
-    });
+    if (item?.type === 'Service') {
+      item?.invoice_amount?.map((i) => {
+        pTotal += i?.receipt_amount;
+      });
+    } else {
+      item?.services?.length > 0 &&
+        item?.services?.map((innerItem) => {
+          innerItem?.invoice_amount?.map((i) => {
+            pTotal += i?.receipt_amount;
+          });
+        });
+    }
   });
+
   return pTotal;
 };
 
 const paidTotalValue = (row) => {
-  var pTotal = 0;
-  row?.services?.map((item) => {
-    item?.invoice_amount?.map((i) => {
-      pTotal += i?.receipt_amount;
-    });
-  });
+  var pTotal = totalReceipt(row);
+
   pTotal += parseFloat(row?.paid_total);
   return pTotal;
 };
@@ -182,42 +187,30 @@ export const withTaxCalc = (row) => {
 export const withOutTaxCalc = (row) => {
   var availed_amt = 0;
   var balance_amt = 0;
-  var grossTotal = 0;
   row?.services?.map((item) => {
     if (item?.type === 'Service') {
-      grossTotal += parseFloat(item?.gross_amount);
-      var singlePrice = parseFloat(item?.gross_amount) / parseFloat(item?.quantity);
-      availed_amt += (parseFloat(item?.consume_quantity) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
+      var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
+      availed_amt += (parseFloat(item?.invoice_qty) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
     } else {
       item?.services?.length > 0 &&
         item?.services?.map((innerItem) => {
-          grossTotal += parseFloat(innerItem?.gross_amount);
-          var singlePrice = parseFloat(innerItem?.gross_amount) / parseFloat(innerItem?.quantity);
+          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
           availed_amt +=
-            (parseFloat(innerItem?.consume_quantity) - parseFloat(innerItem?.credit_note_qty || 0)) * singlePrice || 0;
+            (parseFloat(innerItem?.invoice_qty) - parseFloat(innerItem?.credit_note_qty || 0)) * singlePrice || 0;
         });
     }
   });
   //all gross plus  --parseFloat(row?.grand_total)
-  balance_amt = grossTotal - availed_amt;
+  balance_amt = parseFloat(row?.grand_total) - availed_amt;
   return {
     availed_amt,
     balance_amt,
   };
 };
 
-export const patientBalanceCalc = (row) => {};
-
 const outstandingCalc = (row) => {
-  var pTotal = 0;
-  row?.services?.map((item) => {
-    item?.invoice_amount?.map((i) => {
-      pTotal += i?.receipt_amount;
-    });
-  });
-  // pTotal += parseFloat(row?.paid_total);
+  var pTotal = totalReceipt(row);
   var value1 = parseFloat(row?.pending_total || 0) - pTotal;
-
   return pTotal >= parseFloat(row?.pending_total || 0) ? 0 : fNumber(value1);
 };
 
@@ -288,32 +281,32 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '150px',
-      cell: (row) => <CustomTableCell value={getPkgCode(row)?.codeString} />,
-      selector: (row) => getPkgCode(row)?.codeString || '-',
+      cell: (row) => <CustomTableCell value={row?.pkgCodeStr} />,
+      selector: (row) => row?.pkgCodeStr || '-',
     },
     {
       name: 'Description',
       sortable: false,
       omit: false,
       minWidth: '150px',
-      selector: (row) => getPkgCode(row)?.descString,
-      cell: (row) => <CustomTableCell value={getPkgCode(row)?.descString} />,
+      selector: (row) => row?.pkgDescStr,
+      cell: (row) => <CustomTableCell value={row?.pkgDescStr} />,
     },
     {
       name: 'Service Code',
       sortable: false,
       omit: false,
       minWidth: '150px',
-      cell: (row) => <CustomTableCell value={getServiceCode(row)?.codeString} />,
-      selector: (row) => getServiceCode(row)?.codeString,
+      cell: (row) => <CustomTableCell value={row?.srvCodeStr} />,
+      selector: (row) => row?.srvCodeStr,
     },
     {
       name: 'Description',
       sortable: false,
       minWidth: '180px',
       omit: false,
-      selector: (row) => getServiceCode(row)?.descString,
-      cell: (row) => <CustomTableCell value={getServiceCode(row)?.descString} />,
+      selector: (row) => row?.srvDescStr,
+      cell: (row) => <CustomTableCell value={row?.srvDescStr} />,
     },
     {
       name: 'Sessions',
@@ -327,34 +320,34 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '160px',
-      selector: (row) => getText(row).grossAmount,
+      selector: (row) => row?.grossAmount,
     },
     {
       name: 'Discount Amount',
       sortable: false,
       omit: false,
       minWidth: '160px',
-      selector: (row) => getText(row).discountAmount,
+      selector: (row) => row?.discountAmount,
     },
     {
       name: 'Package Price Without Tax',
       sortable: false,
       omit: false,
       minWidth: '200px',
-      selector: (row) => fNumber(getText(row).pkgPriceWithoutTax),
+      selector: (row) => row?.pkgPriceWithoutTax,
     },
     {
       name: 'Tax',
       sortable: false,
       omit: false,
       minWidth: '120px',
-      selector: (row) => fNumber(getText(row).tax),
+      selector: (row) => fNumber(row?.tax),
     },
     {
       name: 'Tax Exemption',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(getText(row).taxE),
+      selector: (row) => fNumber(row?.taxE),
       minWidth: '160px',
     },
     {
@@ -376,49 +369,49 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '180px',
-      selector: (row) => fNumber(availedAmtCalc(row).availed_amt) || '-',
+      selector: (row) => fNumber(row?.availed_amt) || '-',
     },
     {
       name: 'Availed Amount Without Tax',
       sortable: false,
       omit: false,
       minWidth: '220px',
-      selector: (row) => fNumber(withOutTaxCalc(row).availed_amt) || '-', // do
+      selector: (row) => fNumber(row?.availed_amt_without_tax) || '-', // do
     },
     {
       name: 'Availed Amount With Tax',
       minWidth: '220px',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(availedAmtCalc(row).availed_amt) || '-',
+      selector: (row) => fNumber(row?.availed_amt) || '-',
     },
     {
       name: 'Balance Sessions',
       sortable: false,
       omit: false,
       minWidth: '180px',
-      selector: (row) => parseFloat(row?.quantity || 0) - availedAmtCalc(row)?.availed_sess,
+      selector: (row) => parseFloat(row?.quantity || 0) - row?.availed_sess,
     },
     {
       name: 'Balance Amount',
       sortable: false,
       omit: false,
       minWidth: '180px',
-      selector: (row) => fNumber(availedAmtCalc(row).balance_amt) || '-',
+      selector: (row) => fNumber(row?.balance_amt) || '-',
     },
     {
       name: 'Package Balance Amount Without Tax',
       sortable: false,
       omit: false,
       minWidth: '280px',
-      selector: (row) => fNumber(withOutTaxCalc(row).balance_amt) || '-', //do
+      selector: (row) => fNumber(row?.balance_amt_without_tax) || '-', //do
     },
     {
       name: 'Package Balance Amount With Tax',
       sortable: false,
       omit: false,
       minWidth: '280px',
-      selector: (row) => fNumber(availedAmtCalc(row).balance_amt) || '-',
+      selector: (row) => fNumber(row?.balance_amt) || '-',
     },
     {
       name: 'Paid Amount',
@@ -432,39 +425,37 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '200px',
-      selector: (row) => totalReceipt(row) || '-',
-      // selector: (row) => patientBalanceCalc(row) || '-',
+      selector: (row) => row?.receiptTotal || '-',
     },
     {
       name: 'OutStanding Amount',
       sortable: false,
       omit: false,
       minWidth: '170px',
-      selector: (row) => outstandingCalc(row),
+      selector: (row) => row?.pending_total,
     },
     {
       name: 'Patient Balance',
       sortable: false,
       omit: false,
       minWidth: '160px',
-      selector: (row) => withTaxCalc(row).amtnew || '-',
-      // selector: (row) => patientBalanceCalc(row) || '-',
+      selector: (row) => row?.patient_balance || '-',
     },
     {
       name: 'Mode Of Payment',
       sortable: false,
       omit: false,
       minWidth: '180px',
-      cell: (row) => <CustomTableCell value={getPaymentMethods(row)?.methodString} />,
-      selector: (row) => getPaymentMethods(row)?.methodString || '-',
+      cell: (row) => <CustomTableCell value={row?.methodString} />,
+      selector: (row) => row?.methodString || '-',
     },
     {
       name: 'Cheque/Reference No',
       sortable: false,
       omit: false,
       minWidth: '200px',
-      cell: (row) => <CustomTableCell value={getPaymentMethods(row)?.transIDString} />,
-      selector: (row) => getPaymentMethods(row)?.transIDString || '-',
+      cell: (row) => <CustomTableCell value={row?.transIDString} />,
+      selector: (row) => row?.transIDString || '-',
     },
     {
       name: 'Status',
@@ -537,20 +528,3 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
 };
 
 export default PackageAssignmentTable;
-
-//---------------------
-
-// {
-//   name: 'Healthcare Package Assignment: Balance Amount',
-//   sortable: false,
-//   omit: false,
-//   grow: 5,
-//   selector: (row) => row?.pending_total || '0',
-// },
-// {
-//   name: 'Healthcare Package Assignment: Paid Amount',
-//   sortable: false,
-//   omit: false,
-//   grow: 5,
-//   selector: (row) => row?.paid_total || '0',
-// },

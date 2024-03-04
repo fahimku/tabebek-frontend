@@ -27,6 +27,7 @@ import AddUpdateClassAppointment from 'src/features/schedules/class-appointments
 // import PrintApt from '../print-appt';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
+import { toast } from 'react-toastify';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -146,6 +147,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       state: {
         // appointment_id: selectedItem?.invoice_appt_id,
         appointment_id: selectedItem?.id,
+        invoice_number: selectedItem?.services[0]?.invoice_qty[0]?.invoice_number,
       },
     });
   };
@@ -170,17 +172,20 @@ const SearchAppTableAction = ({ selectedItem }) => {
   selectedItem?.services?.map((i) => {
     var cNote = Number(i?.delivery_note_quantity?.completed_note) || 0;
     deliveredQtySum += cNote;
-    i?.invoice_qty?.map((j) => {
-      invQtySum += j?.quantity;
-      paidStatus =
-        j?.paid_status === 'Partially Paid'
-          ? 'Partially Paid'
-          : j?.paid_status === 'UnPaid'
-          ? 'UnPaid'
-          : j?.paid_status === 'Paid'
-          ? 'Paid'
-          : paidStatus;
-    });
+    if (i?.invoice_qty?.length <= 0) paidStatus = '';
+    else {
+      i?.invoice_qty?.map((j) => {
+        invQtySum += j?.quantity;
+        paidStatus =
+          j?.paid_status === 'Partially Paid'
+            ? 'Partially Paid'
+            : j?.paid_status === 'Unpaid'
+            ? 'UnPaid'
+            : j?.paid_status === 'Paid'
+            ? 'Paid'
+            : paidStatus;
+      });
+    }
     if (i?.invoice_qty?.length > 0) {
       invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
     }
@@ -200,66 +205,60 @@ const SearchAppTableAction = ({ selectedItem }) => {
       : '';
   const paidStatusStyle = {
     '.MuiSvgIcon-root': {
-      fill: paidStatusColor,
-      ':hover': {
-        fill: paidStatusColor,
+      fill: `${paidStatusColor} !important`,
+    },
+    '&:hover': {
+      backgroundColor: !paidStatusColor && !isShowCreateInv && 'transparent',
+      '.MuiSvgIcon-root': {
+        fill: `${paidStatusColor || 'currentColor'} !important`,
       },
     },
   };
 
-  console.log({ selectedItem, isShowInvList, isShowCreateInv, invQtySum, deliveredQtySum });
-
+  // console.log({ selectedItem, isShowInvList, isShowCreateInv, invQtySum, deliveredQtySum });
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
-        {isShowCreateInv ? (
-          <Tooltip title={paidStatus || ''}>
-            <IconButton onClick={() => handleCreateInv()} sx={paidStatusStyle}>
-              <AttachMoneyIcon />
-            </IconButton>
-          </Tooltip>
-        ) : (
-          isShowInvList && (
-            <Tooltip title={paidStatus || ''}>
-              <IconButton onClick={() => handleInvListing()} sx={paidStatusStyle}>
-                <AttachMoneyIcon />
-              </IconButton>
-            </Tooltip>
-          )
-        )}
-        {/* delivery note icon */}
-        <Tooltip title={isShowDNote?.id ? 'Issue Delivery Note' : 'Delivery Note Issued'}>
+        <Tooltip title={isShowCreateInv ? 'Create Invoice' : paidStatus}>
           <IconButton
-            // disabled={!isShowDNote?.id}
+            disabled={selectedItem?.services?.length <= 0 || (!isShowCreateInv && !isShowInvList)}
             onClick={() => {
-              isShowDNote?.id && handleDeliveryNote();
+              if (isShowCreateInv) {
+                handleCreateInv();
+              } else if (isShowInvList) {
+                handleInvListing();
+              }
             }}
+            sx={paidStatusStyle}
           >
-            {isShowDNote?.id ? <LowPriorityIcon /> : <AllInboxIcon />}
+            <AttachMoneyIcon />
           </IconButton>
         </Tooltip>
 
         {/* delivery note icon */}
-        {/* {isShowDNote?.id ? (
-          <Tooltip title="Issue Delivery Note">
-            <IconButton onClick={() => handleDeliveryNote()}>
+        <Tooltip title={isShowDNote?.id && deliveredQtySum < 1 ? 'Issue Delivery Note' : 'Delivery Note Issued'}>
+          <IconButton
+            disabled={!selectedItem?.services?.length > 0 && !isShowDNote?.id}
+            onClick={() => {
+              isShowDNote?.id && deliveredQtySum < 1 && handleDeliveryNote();
+            }}
+          >
+            {(isShowDNote?.id || selectedItem?.services?.length === 0) && deliveredQtySum < 1 ? (
               <LowPriorityIcon />
-            </IconButton>
-          </Tooltip>
-        ) : (
-          <Tooltip title="Delivery Note Issued">
-            <IconButton>
-              <AllInboxIcon />
-            </IconButton>
-          </Tooltip>
-        )} */}
+            ) : (
+              selectedItem?.services?.length > 0 && <AllInboxIcon />
+            )}
+          </IconButton>
+        </Tooltip>
+
         {/* credit note icon */}
         <Tooltip placement="left" title="Credit note issued">
-          <IconButton disabled={selectedItem?.credit_note_qty > 0 ? false : true}>
+          <IconButton disabled={selectedItem?.credit_note_qty > 0}>
             {selectedItem?.credit_note_qty > 0 && <PaymentsIcon />}
           </IconButton>
         </Tooltip>
+
         {/* three dot icon */}
         <IconButton disabled={!isShowThreeDot} onClick={(event) => handleMenu(event)}>
           {isShowThreeDot && <MoreVertIcon />}

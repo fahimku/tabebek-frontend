@@ -199,6 +199,10 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     }
   };
 
+  const handleConsumQty = (row) => {
+    return Number(row?.delivery_note_quantity) - Number(row?.credit_note_qty);
+  };
+
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
   const tableColums = [
@@ -241,7 +245,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     {
       name: 'Consumed Qty',
       sortable: false,
-      selector: (row) => row?.delivery_note_quantity || '-',
+      selector: (row) => handleConsumQty(row),
     },
     {
       name: 'Delivery Qty',
