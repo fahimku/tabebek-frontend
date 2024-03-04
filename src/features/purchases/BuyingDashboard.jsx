@@ -45,11 +45,6 @@ const BuyingDashboard = () => {
           label: 'Buying',
           hasPermission: services?.view,
           child: [
-            {
-              title: 'Vendors',
-              redirect: '/vendors',
-              hasPermission: services?.view,
-            },
             // {
             //   title: 'Bills',
             //   redirect: '/vendors',
@@ -124,16 +119,53 @@ const BuyingDashboard = () => {
               redirect: '/buying/settings',
               hasPermission: services?.view,
             },
-            // {
-            //   title: 'Purchase Taxes and Charges Template',
-            //   redirect: '/services/packages/list',
-            //   hasPermission: packages?.view,
-            // },
-            // {
-            //   title: 'Terms and Conditions Template',
-            //   redirect: '/services/products',
-            //   hasPermission: services?.view,
-            // },
+            {
+              title: 'Purchase Taxes And Charges Template',
+              redirect: '/buying/purchase-taxes-and-charges-template',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Terms and Conditions',
+              redirect: '/buying/terms-and-conditions',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Key Reports',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Package Summary',
+              redirect: '/reports/package-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Package Assignment',
+              redirect: '/reports/package-assignment',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Invoice Service Sale Summary',
+              redirect: '/reports/invoice-service-sale-summary',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Vendors',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Vendors',
+              redirect: '/vendors',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Vendors Groups',
+              redirect: '/vendors-groups',
+              hasPermission: services?.view,
+            },
           ],
         },
       ],

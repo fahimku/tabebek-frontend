@@ -222,7 +222,12 @@ import PricingInvoice from 'src/features/purchases/pages/purchase-orders/purchas
 import InsuranceMain from 'src/features/insurance/pages/insurance/InsuranceMain';
 import AddUpdatePurchaseInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice/components/AddUpdatePurchaseInvoice';
 import BuyingSettings from 'src/features/purchases/pages/Settings/BuyingSettings';
-
+import PurchasesChargesAndTaxesTemplate from 'src/features/purchases/pages/Settings/PurchasesChargesAndTaxesTemplate';
+import AddUpdatePurchaseCharges from 'src/features/purchases/pages/Settings/PurchasesChargesAndTaxesTemplate/AddUpdatePurchagesCharges';
+import TermsAndConditionsMain from 'src/features/purchases/pages/Settings/TermsAndConditions/TermsAndConditionsMain';
+import AddUpdateTermsAndConditions from 'src/features/purchases/pages/Settings/TermsAndConditions/components/AddUpdateTermsAndConditions';
+import VendorsGroupMain from 'src/features/purchases/pages/vendor-groups/VendorsGroupMain';
+// import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
   const dispatch = useDispatch();
@@ -639,13 +644,23 @@ const MainRoutes = () => {
           <Route path="buying/purchase-invoices/:id" element={<AddUpdateVendorQuotation />} />
 
           <Route path="buying/settings" element={<BuyingSettings />} />
-          
+          <Route path="buying/purchase-taxes-and-charges-template" element={<PurchasesChargesAndTaxesTemplate />} />
+          <Route path="buying/purchase-taxes-and-charges-template/add" element={<AddUpdatePurchaseCharges />} />
+          <Route path="buying/purchase-taxes-and-charges-template/:id" element={<AddUpdatePurchaseCharges />} />
+
+          <Route path="buying/terms-and-conditions" element={<TermsAndConditionsMain />} />
+          <Route path="buying/terms-and-conditions/add" element={<AddUpdateTermsAndConditions />} />
+          <Route path="buying/terms-and-conditions/:id" element={<AddUpdateTermsAndConditions />} />
 
           <Route path="vendors" element={<Vendors />} />
           <Route path="vendors" element={<VendorsOutlet />}>
             <Route path="add-vendor" element={<AddupdateVendors />} />
             <Route path="update-vendor/:id" element={<AddupdateVendors />} />
           </Route>
+
+          <Route path="vendors-groups" element={<VendorsGroupMain />} />
+          {/* <Route path="vendors-groups/add" element={<AddUpdateVendorsGroup />} /> */}
+          {/* <Route path="vendors-groups/:id" element={<AddUpdateVendorsGroup />} /> */}
 
           {/* purchased orders*/}
           <Route path="purchase-orders/:id" element={<PurchaseOrder />} />
