@@ -7,6 +7,8 @@ import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared
 import GoBack from 'src/components/ui/GoBack';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import NamingAndPrice from './NamingAndPrice';
+import TransactionSettings from './TransactionSettings';
+import SubcontractingSettings from './SubcontractingSettings';
 
 const BuyingSettings = () => {
   const { id } = useParams();
@@ -18,6 +20,15 @@ const BuyingSettings = () => {
       Tab: <Tab label="Naming Series and Price Defaults" value={0} />,
       TabPanel: <NamingAndPrice />,
     },
+    {
+      Tab: <Tab label="Transaction Settings" value={1} />,
+      TabPanel: <TransactionSettings />,
+    },
+    {
+      Tab: <Tab label="Subcontracting Settings" value={2} />,
+      TabPanel: <SubcontractingSettings />,
+    },
+
   ];
 
   const handleChange = (_, newValue) => {
