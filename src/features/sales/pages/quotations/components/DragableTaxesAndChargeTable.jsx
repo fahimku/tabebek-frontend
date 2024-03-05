@@ -7,8 +7,6 @@ import { DragDropContext, Droppable, Draggable } from 'react-beautiful-dnd';
 import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DesktopDatePicker } from '@mui/x-date-pickers/DesktopDatePicker';
-import { useFormik } from 'formik';
-import * as Yup from 'yup';
 
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import {
@@ -30,7 +28,6 @@ import {
   Checkbox,
   Box,
   FormControlLabel,
-  Grid,
 } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import AddIcon from '@mui/icons-material/Add';
@@ -44,12 +41,10 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import i18n from 'src/i18n/i18n';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiDialog from 'src/components/form/MuiDialog';
-import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 
-const Accounting = () => {
+const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { id } = useParams();
 
   const { inventoryUnitTypes } = useSelector((s) => s.InventoryProductsSlice);
 
@@ -58,36 +53,7 @@ const Accounting = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [openClmn, setOpenClmn] = useState(false);
-  const [isDraft, setIsDraft] = useState(false);
   const [clmn, setClmn] = useState(0);
-
-  const formik = useFormik({
-    initialValues: {
-      rows: [
-        {
-          branch: null,
-          account: null,
-        },
-      ],
-    },
-    validationSchema: Yup.object({
-      rows: Yup.array().of(
-        Yup.object().shape({
-          code: Yup.object().required('field is required'),
-          rate: Yup.string().required('field is required'),
-          amount: Yup.string().required('field is required'),
-          acceptedQuantity: Yup.number()
-            .typeError('number must be a number')
-            .positive('number must be positive')
-            .required('field is required'),
-        })
-      ),
-      total_quantity: Yup.string(),
-      total: Yup.string(),
-    }),
-    onSubmit: (values) => {},
-  });
-
   useEffect(() => {
     if (isConfirm) {
       const updatedRows = [...formik.values.rows];
@@ -117,7 +83,7 @@ const Accounting = () => {
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
-        return !row.branch || !row.account;
+        return !row.type || !row.account || !row.rate || !row.amount || !row.total;
       });
     if (hasEmptyColumn) {
       // show a message
@@ -127,8 +93,11 @@ const Accounting = () => {
       formik.setFieldValue('rows', [
         ...rows,
         {
-          branch: null,
+          type: null,
           account: null,
+          rate: '0',
+          amount: '0',
+          total: '0',
         },
       ]);
       setIsDraft(true);
@@ -136,9 +105,9 @@ const Accounting = () => {
   };
 
   const handleRemoveRow = (index) => {
-    const { branch, account } = formik.values.rows[index];
+    const { type, account, rate, amount, total } = formik.values.rows[index];
 
-    if (!account && !branch) {
+    if (!type && !account) {
       const updatedRows = [...formik.values.rows];
 
       if (updatedRows.length === 1) {
@@ -168,35 +137,33 @@ const Accounting = () => {
   };
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('vendorAccountTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('purchaseTaxesAndChargesTableColumns'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('vendorAccountTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('purchaseTaxesAndChargesTableColumns'));
     obj[val] = !obj[val];
-    localStorage.setItem('vendorAccountTableColumns', JSON.stringify(obj));
+    localStorage.setItem('purchaseTaxesAndChargesTableColumns', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('vendorAccountTableColumns')) {
+  if (!localStorage.getItem('purchaseTaxesAndChargesTableColumns')) {
     localStorage.setItem(
-      'vendorAccountTableColumns',
+      'purchaseTaxesAndChargesTableColumns',
       JSON.stringify({
-        branch: true,
+        type: true,
         account: true,
+        rate: true,
+        amount: true,
+        total: true,
       })
     );
   }
 
   return (
     <>
-      <TitleWrapper>
-        <HeadTitle>{t('Accounts')}</HeadTitle>
-      </TitleWrapper>
-      <HeadTitle sx={{fontSize:'.9rem'}}>{t('Mention if non-standard payable account')}</HeadTitle>
-
-      <form onSubmit={formik.handleSubmit}>
+      <form style={{ marginTop: '1rem' }}>
         {clmn !== -1 && (
           <Paper sx={accountTableStyle}>
             <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
@@ -204,8 +171,13 @@ const Accounting = () => {
                 <TableHead>
                   <TableRow>
                     <TableCell>No</TableCell>
-                    {isShowColumn('branch') && <TableCell style={{ width: '20rem', padding: '0' }}>Branch</TableCell>}
-                    {isShowColumn('account') && <TableCell style={{ width: '20rem', padding: '0' }}>Account</TableCell>}
+                    {isShowColumn('type') && <TableCell style={{ width: '20rem', padding: '0' }}>Type</TableCell>}
+                    {isShowColumn('account') && (
+                      <TableCell style={{ width: '6.25rem', padding: '0' }}>Account</TableCell>
+                    )}
+                    {isShowColumn('rate') && <TableCell style={{ width: '8.75rem', padding: '0' }}>Rate</TableCell>}
+                    {isShowColumn('amount') && <TableCell style={{ width: '5rem', padding: '0' }}>Amount</TableCell>}
+                    {isShowColumn('total') && <TableCell style={{ width: '5rem', padding: '0' }}>Total</TableCell>}
 
                     <TableCell align="center" width={20}>
                       <IconButton
@@ -269,32 +241,36 @@ const Accounting = () => {
                                       <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
                                     </Box>
                                   </TableCell>
-                                  {isShowColumn('branch') && (
+                                  {isShowColumn('type') && (
                                     <TableCell
                                       style={{
                                         width: '20rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.branch &&
-                                          Boolean(formik.errors.rows?.[index]?.branch)
+                                          formik.touched.rows?.[index]?.type &&
+                                          Boolean(formik.errors.rows?.[index]?.type)
                                             ? `0.0625rem solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
                                     >
                                       <Autocomplete
-                                        options={[]}
+                                        options={[
+                                          'Actual',
+                                          'on Net Total',
+                                          'On Previous Row Amount',
+                                          'On Previous Row Total',
+                                          'On Item Quantity',
+                                        ]}
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
-                                        getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
-                                        }
-                                        value={formik.values.rows?.[index]?.branch}
+                                        getOptionLabel={(option) => option}
+                                        value={formik.values.rows?.[index]?.type}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].branch`, newValue);
+                                          formik.setFieldValue(`rows[${index}].type`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -303,19 +279,18 @@ const Accounting = () => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.branch &&
-                                              Boolean(formik.errors.rows?.[index]?.branch)
+                                              formik.touched.rows?.[index]?.type &&
+                                              Boolean(formik.errors.rows?.[index]?.type)
                                             }
                                           />
                                         )}
                                       />
                                     </TableCell>
                                   )}
-
                                   {isShowColumn('account') && (
                                     <TableCell
                                       style={{
-                                        width: '8.5rem',
+                                        width: '12.5rem',
                                         padding: '.25em',
                                         outline:
                                           formik.touched.rows?.[index]?.account &&
@@ -351,6 +326,125 @@ const Accounting = () => {
                                             }
                                           />
                                         )}
+                                      />
+                                    </TableCell>
+                                  )}
+                                  {isShowColumn('rate') && (
+                                    <TableCell
+                                      style={{
+                                        width: '8.5rem',
+                                        padding: '.25em',
+                                        outline:
+                                          formik.touched.rows?.[index]?.rate &&
+                                          Boolean(formik.errors.rows?.[index]?.rate)
+                                            ? `1px solid #d32f2f`
+                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                      }}
+                                    >
+                                      <TextField
+                                        variant="outlined"
+                                        // value={formik.values.rows[index].rate || '0'}
+                                        InputLabelProps={{
+                                          shrink: true,
+                                        }}
+                                        size={'small'}
+                                        fullWidth
+                                        id="rate"
+                                        sx={{
+                                          fieldset: {
+                                            border: 'none',
+                                          },
+                                        }}
+                                        name="rate"
+                                        disabled
+                                        onChange={(e) => {
+                                          formik.setFieldValue(`rows[${index}].rate`, e.target.value);
+                                          setIsDraft(true);
+                                        }}
+                                        error={
+                                          formik.touched.rows?.[index]?.rate &&
+                                          Boolean(formik.errors.rows?.[index]?.rate)
+                                        }
+                                      />
+                                    </TableCell>
+                                  )}
+
+                                  {isShowColumn('amount') && (
+                                    <TableCell
+                                      style={{
+                                        width: '8.5rem',
+                                        padding: '.25em',
+                                        outline:
+                                          formik.touched.rows?.[index]?.amount &&
+                                          Boolean(formik.errors.rows?.[index]?.amount)
+                                            ? `1px solid #d32f2f`
+                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                      }}
+                                    >
+                                      <TextField
+                                        variant="outlined"
+                                        value={row.amount || '0'}
+                                        InputLabelProps={{
+                                          shrink: true,
+                                        }}
+                                        size={'small'}
+                                        fullWidth
+                                        id="amount"
+                                        sx={{
+                                          fieldset: {
+                                            border: 'none',
+                                          },
+                                        }}
+                                        name="amount"
+                                        disabled
+                                        onChange={(e) => {
+                                          formik.setFieldValue(`rows[${index}].amount`, e.target.value);
+                                          setIsDraft(true);
+                                        }}
+                                        error={
+                                          formik.touched.rows?.[index]?.amount &&
+                                          Boolean(formik.errors.rows?.[index]?.amount)
+                                        }
+                                      />
+                                    </TableCell>
+                                  )}
+
+                                  {isShowColumn('total') && (
+                                    <TableCell
+                                      style={{
+                                        width: '8.5rem',
+                                        padding: '.25em',
+                                        outline:
+                                          formik.touched.rows?.[index]?.total &&
+                                          Boolean(formik.errors.rows?.[index]?.total)
+                                            ? `1px solid #d32f2f`
+                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                      }}
+                                    >
+                                      <TextField
+                                        variant="outlined"
+                                        value={formik.values.rows[index].total}
+                                        InputLabelProps={{
+                                          shrink: true,
+                                        }}
+                                        size={'small'}
+                                        fullWidth
+                                        id="total"
+                                        sx={{
+                                          fieldset: {
+                                            border: 'none',
+                                          },
+                                        }}
+                                        name="total"
+                                        disabled
+                                        onChange={(e) => {
+                                          formik.setFieldValue(`rows[${index}].total`, event.target.value);
+                                          setIsDraft(true);
+                                        }}
+                                        error={
+                                          formik.touched.rows?.[index]?.total &&
+                                          Boolean(formik.errors.rows?.[index]?.total)
+                                        }
                                       />
                                     </TableCell>
                                   )}
@@ -390,11 +484,6 @@ const Accounting = () => {
             Add Row
           </Button>
         </Box>
-        <Box width={'100%'} textAlign="right">
-          <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
-            {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
-          </Button>
-        </Box>
       </form>
 
       <MuiDialog
@@ -406,22 +495,47 @@ const Accounting = () => {
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Branch</Typography>
+          <Typography>Type</Typography>
           <Checkbox
-            checked={isShowColumn('branch')}
-            disabled={true}
+            checked={isShowColumn('type')}
             onChange={() => {
-              hideShowTableColumns('branch');
+              hideShowTableColumns('type');
             }}
           />
         </Box>
-
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Account</Typography>{' '}
+          <Typography>Account</Typography>
           <Checkbox
             checked={isShowColumn('account')}
             onChange={() => {
               hideShowTableColumns('account');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Rate</Typography>
+          <Checkbox
+            checked={isShowColumn('rate')}
+            onChange={() => {
+              hideShowTableColumns('rate');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Amount</Typography>
+          <Checkbox
+            checked={isShowColumn('amount')}
+            onChange={() => {
+              hideShowTableColumns('amount');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Total</Typography>
+          <Checkbox
+            checked={isShowColumn('total')}
+            onChange={() => {
+              hideShowTableColumns('total');
             }}
           />
         </Box>
@@ -436,4 +550,4 @@ const Accounting = () => {
   );
 };
 
-export default Accounting;
+export default DragableTaxesAndChargeTable;

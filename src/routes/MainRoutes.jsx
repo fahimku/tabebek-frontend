@@ -227,6 +227,13 @@ import AddUpdatePurchaseCharges from 'src/features/purchases/pages/Settings/Purc
 import TermsAndConditionsMain from 'src/features/purchases/pages/Settings/TermsAndConditions/TermsAndConditionsMain';
 import AddUpdateTermsAndConditions from 'src/features/purchases/pages/Settings/TermsAndConditions/components/AddUpdateTermsAndConditions';
 import VendorsGroupMain from 'src/features/purchases/pages/vendor-groups/VendorsGroupMain';
+import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddUpdateVendorsGroup';
+import ContactMain from 'src/features/purchases/pages/contact/ContactMain';
+import AddUpdateContact from 'src/features/purchases/pages/contact/components/AddUpdateContact';
+import AddressMain from 'src/features/purchases/pages/address/AddressMain';
+import AddUpdateAddress from 'src/features/purchases/pages/address/components/AddUpdateAddress';
+import QuotationMain from 'src/features/sales/pages/quotations';
+import AddUpdateQuotation from 'src/features/sales/pages/quotations/components/AddUpdateQuotation';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -438,6 +445,10 @@ const MainRoutes = () => {
             <Route path="update/:id" element={<AddUpdateCustomer />} />
             <Route path="view/:id" element={<CustomerView />} />
           </Route>
+          
+          <Route path="sales/quotations" element={<QuotationMain />} />
+          <Route path="sales/quotations/add" element={<AddUpdateQuotation />} />
+          <Route path="sales/quotations/:id" element={<AddUpdateQuotation />} />
         </Route>
 
         {/* @insurance */}
@@ -659,8 +670,16 @@ const MainRoutes = () => {
           </Route>
 
           <Route path="vendors-groups" element={<VendorsGroupMain />} />
-          {/* <Route path="vendors-groups/add" element={<AddUpdateVendorsGroup />} /> */}
-          {/* <Route path="vendors-groups/:id" element={<AddUpdateVendorsGroup />} /> */}
+          <Route path="vendors-groups/add" element={<AddUpdateVendorsGroup />} />
+          <Route path="vendors-groups/:id" element={<AddUpdateVendorsGroup />} />
+
+          <Route path="contacts" element={<ContactMain />} />
+          <Route path="contacts/add" element={<AddUpdateContact />} />
+          <Route path="contacts/:id" element={<AddUpdateContact />} />
+
+          <Route path="address" element={<AddressMain />} />
+          <Route path="address/add" element={<AddUpdateAddress />} />
+          <Route path="address/:id" element={<AddUpdateAddress />} />
 
           {/* purchased orders*/}
           <Route path="purchase-orders/:id" element={<PurchaseOrder />} />

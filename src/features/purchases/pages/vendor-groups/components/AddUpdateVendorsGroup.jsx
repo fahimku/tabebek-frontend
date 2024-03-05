@@ -1,16 +1,23 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import { Box, Button, Grid } from '@mui/material';
-import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
+import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
+import { AccordionStyle, HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
+import { useFormik } from 'formik';
+import * as Yup from 'yup';
 import { useForm } from 'react-hook-form';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import GoBack from 'src/components/ui/GoBack';
 import TextSelectionQuillEditor from 'src/components/ui/TextSelectionQuillEditor';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import LogsComponent from './LogsComponent';
+import AccountsTable from './AccountsTable';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const AddUpdateVendorsGroup = () => {
   const [isDraft, setIsDraft] = useState(false);
@@ -23,13 +30,31 @@ const AddUpdateVendorsGroup = () => {
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      title: '',
-      terms_and_conditions: '',
-      disabled: true,
-      HR: true,
-      buying: true,
-      selling: true,
+      vendor_group_name: '',
+      parent_group_name: '',
+      default_payment_terms_template: '',
+      is_group: true,
     },
+  });
+
+  const formik = useFormik({
+    initialValues: {
+      rows: [
+        {
+          branch: null,
+          account: null,
+        },
+      ],
+    },
+    validationSchema: Yup.object({
+      rows: Yup.array().of(
+        Yup.object().shape({
+          branch: Yup.object().required('field is required'),
+          account: Yup.object(),
+        })
+      ),
+    }),
+    onSubmit: (values) => {},
   });
 
   useEffect(() => {
@@ -114,8 +139,11 @@ const AddUpdateVendorsGroup = () => {
     <>
       <Box>
         <TitleWrapper>
-          <GoBack to={'/buying/terms-and-conditions'} />
-          <HeadTitle>{id ? t('Update Terms and Conditions') : t('Add Terms and Conditions')}</HeadTitle>
+          <GoBack to={'/vendors-groups'} />
+          <HeadTitle>
+            {id ? t('Update Vendor Group') : t('Add Vendor Group')}
+            <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
+          </HeadTitle>
         </TitleWrapper>
       </Box>
       <Box sx={boxWrapper}>
@@ -130,8 +158,8 @@ const AddUpdateVendorsGroup = () => {
         >
           <Grid item xs={12} md={6}>
             <MuiTextField
-              name="title"
-              label={t('Title')}
+              name="vendor_group_name"
+              label={t('Vendor Group Name')}
               isRequired={true}
               control={control}
               changehandler={() => setIsDraft(true)}
@@ -140,63 +168,96 @@ const AddUpdateVendorsGroup = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12}>
-            <MuiCheckBox
-              name="disabled"
-              label={t('disabled')}
+          <Grid item xs={12} md={6}>
+            <MuiAutoComplete
+              name="parent_group_name"
+              label={t('Parent Group Name')}
+              list={[]}
+              changehandler={() => setIsDraft(true)}
+              getOptionLabel={(option) => option.label || ''}
               control={control}
               rules={{
                 required: false,
               }}
             />
           </Grid>
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>{t('Applicable Modules')}</HeadTitle>
-            </TitleWrapper>
-          </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={6}>
             <MuiCheckBox
-              name="selling"
-              label={t('Selling')}
+              name="is_group"
+              label={t('Is Group')}
               control={control}
               rules={{
                 required: false,
               }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiCheckBox
-              name="buying"
-              label={t('Buying')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiCheckBox
-              name="HR"
-              label={t('HR')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12}>
-            <TextSelectionQuillEditor
-              value={quillEmailContent}
-              onChange={handleEmailContent}
-              customString={contentString}
             />
           </Grid>
 
+          <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle sx={{ fontSize: '.9rem' }}> Credit Limit</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                <Grid container spacing={2}>
+                  <Grid item xs={12} sm={6}>
+                    <MuiAutoComplete
+                      name="default_payment_terms_template"
+                      label={t('Default Payment Terms Template')}
+                      list={[]}
+                      changehandler={() => setIsDraft(true)}
+                      getOptionLabel={(option) => option.label || ''}
+                      control={control}
+                      rules={{
+                        required: false,
+                      }}
+                    />
+                  </Grid>
+                </Grid>
+              </AccordionDetails>
+            </AccordionStyle>
+          </Grid>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('Default Payable Account')}</HeadTitle>
+            </TitleWrapper>
+          </Grid>
+          <Grid item xs={12}>
+            <HeadTitle sx={{ fontSize: '.9rem' }}>{t('Accounts')}</HeadTitle>
+            <HeadTitle sx={{ fontSize: '.9rem' }}>
+              {t('Mention if non-standard receivable account applicable')}
+            </HeadTitle>
+            <AccountsTable formik={formik} setIsDraft={setIsDraft} />
+          </Grid>
+
           <Grid item xs={12} textAlign="right">
-            <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
+            <Button
+              type="submit"
+              onClick={() => formik.handleSubmit()}
+              sx={{ textTransform: 'capitalize' }}
+              variant="contained"
+            >
               {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
             </Button>
+          </Grid>
+          <Grid item xs={12}>
+            <AccordionStyle>
+              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+                <HeadTitle>Comments & Logs</HeadTitle>
+              </AccordionSummary>
+              <AccordionDetails>
+                <MuiTextField
+                  name="comment"
+                  label={t('Comment')}
+                  rows={3}
+                  multiline={true}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+                <LogsComponent />
+              </AccordionDetails>
+            </AccordionStyle>
           </Grid>
         </Grid>
       </Box>

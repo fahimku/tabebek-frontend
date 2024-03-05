@@ -8,14 +8,17 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import DragableTable from './DragableTable';
+import DragableTaxesAndChargeTable from './DragableTaxesAndChargeTable';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import LogsComponent from './LogsComponent';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
-const Tax = () => {
+const MoreInfo = () => {
   const [isDraft, setIsDraft] = useState(false);
 
   const dispatch = useDispatch();
@@ -25,9 +28,11 @@ const Tax = () => {
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      tax_id: '',
-      tax_category: '',
-      tax_withholding_category: '',
+      letter_head: '',
+      printing_head: '',
+      group_same_items: false,
+      print_language: 'en',
+      is_subcontracted: false,
     },
   });
 
@@ -65,6 +70,9 @@ const Tax = () => {
   //   }, []);
 
   const handleAddUpdate = () => {
+    if (!formikTable.isValid) {
+      return;
+    }
     const obj = {
       id,
       body: {
@@ -115,54 +123,105 @@ const Tax = () => {
         noValidate
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
-        {/*  */}
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Printing Settings </HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="letter_head"
+                    label={t('Letter Head')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('letter_head') || ''}
+                    changehandler={(newValue) => setValue('letter_head', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="printing_head"
+                    label={t('Printing Head')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('printing_head') || ''}
+                    changehandler={(newValue) => setValue('printing_head', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
 
-        <Grid item xs={12} md={6}>
-          <MuiTextField
-            name="tax_id"
-            label={t('Tax Id')}
-            isRequired={true}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
+                <Grid item xs={12} md={6}>
+                  <MuiCheckBox
+                    name="group_same_items"
+                    label={t('Group Same Items')}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiTextField
+                    name="print_language"
+                    disabled={true}
+                    label={t('Print Language')}
+                    // isRequired={true}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
         </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="tax_category"
-            label={t('Tax Category')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('tax_category') || ''}
-            changehandler={(newValue) => setValue('tax_category', newValue)}
-            control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="tax_withholding_category"
-            label={t('Tax Withholding Category')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('tax_withholding_category') || ''}
-            changehandler={(newValue) => setValue('tax_withholding_category', newValue)}
-            control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
-          />
+
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Additional Discount</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={6}>
+                  <MuiCheckBox
+                    name="is_subcontracted"
+                    label={t('Is Subcontracted')}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
         </Grid>
 
         <Grid item xs={12} textAlign="right">
-          <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
+          <Button
+            type="submit"
+            onClick={() => {
+              formikTable.handleSubmit();
+              formikTaxAndChangesTable.handleSubmit();
+            }}
+            sx={{ textTransform: 'capitalize' }}
+            variant="contained"
+          >
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>
         </Grid>
@@ -171,4 +230,4 @@ const Tax = () => {
   );
 };
 
-export default Tax;
+export default MoreInfo;
