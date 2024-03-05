@@ -10,12 +10,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 
-// import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
-
-const ContactAndAddress = () => {
+const Terms = () => {
   const [isDraft, setIsDraft] = useState(false);
 
   const dispatch = useDispatch();
@@ -25,8 +21,8 @@ const ContactAndAddress = () => {
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      supplier_primary_contact: '',
-      supplier_primary_address: '',
+      terms_template_id: '',
+      terms_and_conditions: '',
     },
   });
 
@@ -64,6 +60,9 @@ const ContactAndAddress = () => {
   //   }, []);
 
   const handleAddUpdate = () => {
+    if (!formikTable.isValid) {
+      return;
+    }
     const obj = {
       id,
       body: {
@@ -114,47 +113,36 @@ const ContactAndAddress = () => {
         noValidate
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
-        {/*  */}
-
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
-            name="supplier_primary_contact"
-            label={t('Supplier Primary Contact')}
+            name="  "
+            label={t('Terms Template')}
             list={[]}
             //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option.name || ''}
-            value={watch('supplier_primary_contact') || ''}
-            changehandler={(newValue) => setValue('supplier_primary_contact', newValue)}
+            value={watch('terms_template_id') || ''}
+            changehandler={(newValue) => setValue('terms_template_id', newValue)}
             control={control}
             isRequired={true}
             rules={{
               required: true,
             }}
           />
-          <Box>
-            {' '}
-            <Typography variant="caption">Reselect, if the chosen contact is edited after save</Typography>
-          </Box>
         </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="supplier_primary_address"
-            label={t('Supplier Primary Address')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('supplier_primary_address') || ''}
-            changehandler={(newValue) => setValue('supplier_primary_address', newValue)}
-            control={control}
+
+        <Grid item xs={12}>
+          <MuiTextField
+            name="terms_and_conditions"
+            label={t('Terms And Conditions')}
+            multiline
+            rows={4}
             isRequired={true}
+            control={control}
+            changehandler={() => setIsDraft(true)}
             rules={{
               required: true,
             }}
           />
-          <Box>
-            {' '}
-            <Typography variant="caption">Reselect, if the chosen address is edited after save</Typography>
-          </Box>
         </Grid>
 
         <Grid item xs={12} textAlign="right">
@@ -167,4 +155,4 @@ const ContactAndAddress = () => {
   );
 };
 
-export default ContactAndAddress;
+export default Terms;

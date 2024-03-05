@@ -10,13 +10,8 @@ import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
 
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 
-// import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
-
-const Settings = () => {
+const AddressAndQuotation = () => {
   const [isDraft, setIsDraft] = useState(false);
 
   const dispatch = useDispatch();
@@ -26,13 +21,8 @@ const Settings = () => {
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      without_purchase_order: false,
-      without_purchase_receipt: false,
-      is_frozen: false,
-      disabled: false,
-      block_supplier: false,
-      hold_type: '',
-      release_date: '',
+      contact_person: '',
+      vendor_address: '',
     },
   });
 
@@ -70,6 +60,9 @@ const Settings = () => {
   //   }, []);
 
   const handleAddUpdate = () => {
+    if (!formikTable.isValid) {
+      return;
+    }
     const obj = {
       id,
       body: {
@@ -121,97 +114,38 @@ const Settings = () => {
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
         <Grid item xs={12} md={6}>
-          <MuiCheckBox
-            name="without_purchase_order"
-            label={t('Allow Purchase Invoice Creation Without Purchase Order')}
+          <MuiAutoComplete
+            name="vendor_address"
+            label={t('Vendor Address')}
+            list={[]}
+            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option.name || ''}
+            value={watch('vendor_address') || ''}
+            changehandler={(newValue) => setValue('vendor_address', newValue)}
             control={control}
+            isRequired={true}
             rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiCheckBox
-            name="without_purchase_receipt"
-            label={t('Allow Purchase Invoice Creation Without Purchase Receipt')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiCheckBox
-            name="is_frozen"
-            label={t('Is Frozen')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiCheckBox
-            name="disabled"
-            label={t('Disabled')}
-            control={control}
-            rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
 
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>{t('Block Supplier')}</HeadTitle>
-          </TitleWrapper>
-        </Grid>
-
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="block_supplier"
-            label={t('Block Supplier')}
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="contact_person"
+            label={t('Contact Person')}
+            list={[]}
+            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option.name || ''}
+            value={watch('contact_person') || ''}
+            changehandler={(newValue) => setValue('contact_person', newValue)}
             control={control}
+            isRequired={true}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Grid>
-        {watch('block_supplier') && (
-          <>
-            <Grid item xs={12} md={6}>
-              <MuiAutoComplete
-                name="hold_type"
-                label={t('Hold Type')}
-                list={['All', 'Invoices', 'Payments']}
-                //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                getOptionLabel={(option) => option || ''}
-                value={watch('hold_type') || ''}
-                changehandler={(newValue) => setValue('hold_type', newValue)}
-                control={control}
-                isRequired={true}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-
-            <Grid item xs={12} md={6}>
-              <MuiDatePicker
-                name="release_date"
-                label={t('release_date')}
-                inputFormat="dd-MM-yyyy"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-              <Box>
-                <Typography variant="caption">Leave blank if the Supplier is blocked indefinitely</Typography>
-              </Box>
-            </Grid>
-          </>
-        )}
 
         <Grid item xs={12} textAlign="right">
           <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
@@ -223,4 +157,4 @@ const Settings = () => {
   );
 };
 
-export default Settings;
+export default AddressAndQuotation;

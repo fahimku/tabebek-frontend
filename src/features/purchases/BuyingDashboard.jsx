@@ -166,6 +166,16 @@ const BuyingDashboard = () => {
               redirect: '/vendors-groups',
               hasPermission: services?.view,
             },
+            {
+              title: 'Contact',
+              redirect: '/contacts',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Address',
+              redirect: '/address',
+              hasPermission: services?.view,
+            },
           ],
         },
       ],

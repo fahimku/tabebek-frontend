@@ -1,18 +1,12 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
-import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import DropDown from '../../../../components/ui/DropDown';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import NoData from '../../../../components/ui/NoData';
-import MuiTable from '../../../../components/ui/MuiTable';
 import { DeleteSingleVendor, GetVendors } from './config/VendorApi';
-import MuiPagination from 'src/components/form/MuiPagination';
-import MoreHorizIcon from '@mui/icons-material/MoreHoriz';
-import { handleVendorList } from './config/VendorSlice';
 import AddIcon from '@mui/icons-material/Add';
 import GoBack from 'src/components/ui/GoBack';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
@@ -21,11 +15,8 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import DataTable from 'react-data-table-component';
-import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import MuiModal from 'src/components/ui/MuiModal';
-import QuickAddVendorModel from './components/QuickAddVendorModel';
 
 const Menu1 = () => {
   const [menu1, setMenu1] = useState(null);
@@ -52,31 +43,6 @@ const Menu1 = () => {
   );
 };
 
-const Menu2 = ({ navigate, id, setOpenDelete, setDeleteID }) => {
-  const dispatch = useDispatch();
-  const [menu, setMenu] = useState(null);
-
-  const handleDelete = () => {
-    setOpenDelete(true);
-    setDeleteID(id);
-    setMenu(null);
-  };
-
-  return (
-    <>
-      <IconButton onClick={(event) => setMenu(event.currentTarget)}>
-        <MoreVertIcon />
-      </IconButton>
-      {menu && (
-        <DropDown ddlist={[]} ddWidth="5rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => navigate(`update-vendor/${id}`)}>Edit</MenuItem>
-          <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
-        </DropDown>
-      )}
-    </>
-  );
-};
-
 const VendorsGroupMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -91,7 +57,6 @@ const VendorsGroupMain = () => {
   const [loading, setLoading] = useState(true);
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
-  const [openQuickDlg, setOpenQuickDlg] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [deleteID, setDeleteID] = useState('');
 
@@ -133,8 +98,7 @@ const VendorsGroupMain = () => {
   }, []);
 
   const handleNewVendor = () => {
-    setOpenQuickDlg(true);
-    // navigate('/vendors/add-vendor');
+    navigate('/vendors-groups/add');
   };
 
   const handleSearch = (newValue) => {
@@ -150,60 +114,41 @@ const VendorsGroupMain = () => {
       selector: (row) => row?.name || '-',
     },
     {
-      name: 'Organization Name',
+      name: 'Parent Supplier Group',
       sortable: false,
       selector: (row) => row?.vendor_name || '-',
     },
     {
-      name: 'Code',
+      name: 'Is Group',
       sortable: false,
       selector: (row) => row?.vendor_code || '-',
     },
-    {
-      name: 'Email',
-      sortable: false,
-      selector: (row) => row?.primary_email_id || '-',
-    },
-    {
-      name: 'Performa Balance',
-      sortable: false,
-      selector: (row) => row?.balance || '-',
-    },
-    {
-      name: 'status',
-      sortable: false,
-      selector: (row) => row?.status || '-',
-    },
-    {
-      name: 'Overdue',
-      sortable: false,
-      selector: (row) => row?.overdue || '-',
-    },
-    {
-      name: (
-        <>
-          <IconButton
-            onClick={() => {
-              setOpen(!open);
-            }}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </>
-      ),
 
-      cell: (row, index) => (
-        <Menu2
-          navigate={navigate}
-          id={row?.id}
-          setDeleteID={setDeleteID}
-          setOpenDelete={setOpenDelete}
-          fetchList={fetchList}
-        />
-      ),
-      allowOverflow: true,
-      button: true,
-    },
+    // {
+    //   name: (
+    //     <>
+    //       <IconButton
+    //         onClick={() => {
+    //           setOpen(!open);
+    //         }}
+    //       >
+    //         <SettingsIcon />
+    //       </IconButton>
+    //     </>
+    //   ),
+
+    //   cell: (row, index) => (
+    //     <Menu2
+    //       navigate={navigate}
+    //       id={row?.id}
+    //       setDeleteID={setDeleteID}
+    //       setOpenDelete={setOpenDelete}
+    //       fetchList={fetchList}
+    //     />
+    //   ),
+    //   allowOverflow: true,
+    //   button: true,
+    // },
   ];
 
   const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
@@ -316,7 +261,6 @@ const VendorsGroupMain = () => {
           <Typography align="center">{t('delete_confirmation_msg')}</Typography>
         </MuiModal>
       )}
-      {openQuickDlg && <QuickAddVendorModel open={openQuickDlg} setOpen={setOpenQuickDlg} />}
     </>
   );
 };
