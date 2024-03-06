@@ -234,6 +234,8 @@ import AddressMain from 'src/features/purchases/pages/address/AddressMain';
 import AddUpdateAddress from 'src/features/purchases/pages/address/components/AddUpdateAddress';
 import QuotationMain from 'src/features/sales/pages/quotations';
 import AddUpdateQuotation from 'src/features/sales/pages/quotations/components/AddUpdateQuotation';
+import SalesOrderMain from 'src/features/sales/pages/sales-order';
+import AddUpdateSalesOrder from 'src/features/sales/pages/sales-order/components/AddUpdateSalesOrder';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -449,6 +451,10 @@ const MainRoutes = () => {
           <Route path="sales/quotations" element={<QuotationMain />} />
           <Route path="sales/quotations/add" element={<AddUpdateQuotation />} />
           <Route path="sales/quotations/:id" element={<AddUpdateQuotation />} />
+          
+          <Route path="sales/sales-order" element={<SalesOrderMain />} />
+          <Route path="sales/sales-order/add" element={<AddUpdateSalesOrder />} />
+          <Route path="sales/sales-order/:id" element={<AddUpdateSalesOrder />} />
         </Route>
 
         {/* @insurance */}

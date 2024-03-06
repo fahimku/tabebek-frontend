@@ -84,7 +84,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
-        return !row.code || !row.uom || !row.amount || !row.quantity || !row.rate;
+        return !row.code || !row.amount || !row.quantity || !row.rate;
       });
     if (hasEmptyColumn) {
       // show a message
@@ -95,7 +95,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
         ...rows,
         {
           code: null,
-          uom: null,
+
           quantity: '',
           rate: '',
           amount: '',
@@ -138,25 +138,24 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
   };
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('vendorRequestTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('quotationsItemTblClmns'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('vendorRequestTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('quotationsItemTblClmns'));
     obj[val] = !obj[val];
-    localStorage.setItem('vendorRequestTableColumns', JSON.stringify(obj));
+    localStorage.setItem('quotationsItemTblClmns', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('vendorRequestTableColumns')) {
+  if (!localStorage.getItem('quotationsItemTblClmns')) {
     localStorage.setItem(
-      'vendorRequestTableColumns',
+      'quotationsItemTblClmns',
       JSON.stringify({
         itemCode: true,
         amount: true,
         quantity: true,
-        UOM: true,
         rate: true,
       })
     );
@@ -179,7 +178,6 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                     {isShowColumn('quantity') && (
                       <TableCell style={{ width: '8.75rem', padding: '0' }}>Quantity</TableCell>
                     )}
-                    {isShowColumn('UOM') && <TableCell style={{ width: '18rem', padding: '0' }}>UOM</TableCell>}
                     {isShowColumn('rate') && <TableCell style={{ width: '5rem', padding: '0' }}>Rate</TableCell>}
                     {isShowColumn('amount') && <TableCell style={{ width: '12.5rem', padding: '0' }}>Amount</TableCell>}
 
@@ -324,47 +322,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                       />
                                     </TableCell>
                                   )}
-                                  {isShowColumn('UOM') && (
-                                    <TableCell
-                                      style={{
-                                        width: '18rem',
-                                        padding: '.25em',
-                                        outline:
-                                          formik.touched.rows?.[index]?.uom && Boolean(formik.errors.rows?.[index]?.uom)
-                                            ? `1px solid #d32f2f`
-                                            : `0.0625rem solid rgb(231, 231, 231)`,
-                                      }}
-                                    >
-                                      <Autocomplete
-                                        options={[]}
-                                        sx={{
-                                          fieldset: {
-                                            border: 'none',
-                                          },
-                                        }}
-                                        getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
-                                        }
-                                        value={formik.values.rows?.[index]?.uom}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
-                                        onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].uom`, newValue);
-                                          setIsDraft(true);
-                                        }}
-                                        renderInput={(params) => (
-                                          <TextField
-                                            {...params}
-                                            variant="outlined"
-                                            size="small"
-                                            error={
-                                              formik.touched.rows?.[index]?.uom &&
-                                              Boolean(formik.errors.rows?.[index]?.uom)
-                                            }
-                                          />
-                                        )}
-                                      />
-                                    </TableCell>
-                                  )}
+
                                   {isShowColumn('rate') && (
                                     <TableCell
                                       style={{
@@ -401,6 +359,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
                                       />
                                     </TableCell>
                                   )}
+
                                   {isShowColumn('amount') && (
                                     <TableCell
                                       style={{
@@ -572,15 +531,7 @@ const DragableTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, co
             }}
           />
         </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>UOM</Typography>
-          <Checkbox
-            checked={isShowColumn('UOM')}
-            onChange={() => {
-              hideShowTableColumns('UOM');
-            }}
-          />
-        </Box>
+
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Rate</Typography>
           <Checkbox
