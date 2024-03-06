@@ -185,51 +185,51 @@ const AppointmentReport = () => {
 
     // Flatten the array
 
-    const flattenedArray =
-      appointmentSummaryList?.data &&
-      appointmentSummaryList?.data?.length > 0 &&
-      appointmentSummaryList?.data?.reduce((result, row) => {
-        // Add speciality to the result array
-        result.push([
-          row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
-          row?.receipt_number || '-',
-          row?.business_unit_name || '-',
-          row?.patient_mrn || '-',
-          row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
-          row?.patient_information?.iqama_id_no || '-',
-          row?.doctor || '-',
-          row?.receipt_type || '-',
-          getSection(row) || '-',
-          getRcptAmount(row) || '-',
-          getPmntMethod(row) || '-',
-          getPmntRefNo(row) || '-',
-          row?.created_by,
-        ]);
+    // const flattenedArray =
+    //   appointmentSummaryList?.data &&
+    //   appointmentSummaryList?.data?.length > 0 &&
+    //   appointmentSummaryList?.data?.reduce((result, row) => {
+    //     // Add speciality to the result array
+    //     result.push([
+    //       row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
+    //       row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
+    //       row?.doctor || '-',
+    //       row?.receipt_number || '-',
+    //       row?.business_unit_name || '-',
+    //       row?.patient_mrn || '-',
+    //       row?.patient_information?.iqama_id_no || '-',
+    //       row?.receipt_type || '-',
+    //       getSection(row) || '-',
+    //       getRcptAmount(row) || '-',
+    //       getPmntMethod(row) || '-',
+    //       getPmntRefNo(row) || '-',
+    //       row?.created_by,
+    //     ]);
 
-        return result;
-      }, []);
+    //     return result;
+    //   }, []);
 
-    await handleDownloadXLSX(
-      [
-        [
-          'Date',
-          'Patient Name',
-          'Doctor',
-          'Speciality',
-          'Sub Speciality',
-          'Appt Date',
-          'Appt Time',
-          'Status Time',
-          'Canceled Time',
-          'Canceled Reason',
-          'Delete Date',
-          'Delete Comment',
-          'Create By',
-        ],
-        ...(flattenedArray || []),
-      ],
-      'AppointmentSummaryList'
-    );
+    // await handleDownloadXLSX(
+    //   [
+    //     [
+    //       'Date',
+    //       'Patient Name',
+    //       'Doctor',
+    //       'Speciality',
+    //       'Sub Speciality',
+    //       'Appt Date',
+    //       'Appt Time',
+    //       'Status Time',
+    //       'Canceled Time',
+    //       'Canceled Reason',
+    //       'Delete Date',
+    //       'Delete Comment',
+    //       'Create By',
+    //     ],
+    //     ...(flattenedArray || []),
+    //   ],
+    //   'AppointmentSummaryList'
+    // );
   };
 
   const filters = (
@@ -373,6 +373,7 @@ const AppointmentReport = () => {
             required: false,
           }}
         >
+          <MenuItem value="">Choose</MenuItem>
           {statusList.map((item) => (
             <MenuItem value={item}>{item}</MenuItem>
           ))}

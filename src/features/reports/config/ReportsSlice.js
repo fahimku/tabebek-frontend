@@ -32,6 +32,7 @@ export const handlePkgRptData = (data) => {
       receiptTotal = 0,
       availed_sess = 0,
       availed_amt = 0,
+      availed_amt_without_tax = 0,
       pkgPriceWithoutTax = 0,
       receiptPlusPaidTotal = 0,
       balance_amt = 0,
@@ -53,7 +54,6 @@ export const handlePkgRptData = (data) => {
         availed_sess = parseFloat(i?.consume_quantity || 0) - parseFloat(i?.credit_note_qty || 0);
         if (availed_sess > 0) {
           availed_amt += availed_sess * i?.price - parseFloat(i?.discount_amount);
-          availed_amt = parseFloat(i?.vat_exemption) > 0 ? availed_amt : availed_amt + parseFloat(i?.vat_exemption);
         }
 
         // with tax calc
@@ -80,7 +80,6 @@ export const handlePkgRptData = (data) => {
             availed_sess = parseFloat(j?.consume_quantity || 0) - parseFloat(row?.credit_note_qty || 0);
             if (availed_sess > 0) {
               availed_amt += availed_sess * j?.price - parseFloat(j?.discount_amount);
-              availed_amt = parseFloat(j?.vat_exemption) > 0 ? availed_amt : availed_amt + parseFloat(j?.vat_exemption);
             }
 
             // with tax calc
@@ -98,9 +97,12 @@ export const handlePkgRptData = (data) => {
 
     const { methodString, transIDString } = handlePayModesValues(row);
     pkgPriceWithoutTax = grossAmount - discountAmount;
+    availed_amt = taxE > 0 ? availed_amt : availed_amt + taxE;
+    availed_amt_without_tax = availed_amt;
     receiptPlusPaidTotal = receiptTotal + parseFloat(row?.paid_total);
     balance_amt = parseFloat(row?.grand_total) - availed_amt;
-    balance_amt_without_tax = parseFloat(row?.grand_total) - availed_with_inv_qty;
+    balance_amt_without_tax = parseFloat(row?.grand_total) - availed_amt_without_tax;
+
     console.log({
       availed_amt,
       balance_amt,
@@ -159,7 +161,7 @@ export const handlePkgRptData = (data) => {
       availed_amt,
       balance_amt,
       patient_balance,
-      availed_amt_without_tax: availed_with_inv_qty,
+      availed_amt_without_tax: availed_amt_without_tax,
       balance_amt_without_tax,
       pending_total,
     });

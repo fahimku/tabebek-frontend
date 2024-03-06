@@ -603,12 +603,16 @@ const UsersSlice = createSlice({
         data?.data?.service_permission?.map((i) => {
           arr1.push({
             ...i,
+            // defaultDisc: i?.discount || i?.service_information?.discount,
             classification_id: i?.parent_classification_id,
           });
         });
         data?.data?.package_permission?.map((i) => {
           arr2.push({
             ...i,
+            services: i?.services?.map((j) => {
+              return { ...j, defaultDisc: j?.discount || j?.service_information?.discount };
+            }),
             classification_id: i?.parent_classification_id,
           });
         });
