@@ -8,8 +8,8 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
-
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import PaymentScheduleTable from './PaymentScheduleTable';
 
 const Terms = () => {
   const [isDraft, setIsDraft] = useState(false);
@@ -18,6 +18,32 @@ const Terms = () => {
   const navigate = useNavigate();
   const cleanUp = useRef(true);
   const { id } = useParams();
+
+  const formikTable = useFormik({
+    initialValues: {
+      rows: [
+        {
+          paymentTerm: null,
+          dueDate: '',
+          description: '',
+          invoicePortion: '0.00',
+          paymentAmount: '0.00',
+        },
+      ],
+    },
+    validationSchema: Yup.object({
+      rows: Yup.array().of(
+        Yup.object().shape({
+          paymentTerm: Yup.object().required('field is required'),
+          dueDate: Yup.string().required('field is required'),
+          description: Yup.string(),
+          invoicePortion: Yup.string().required('field is required'),
+          paymentAmount: Yup.string().required('field is required'),
+        })
+      ),
+    }),
+    onSubmit: (values) => {},
+  });
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
@@ -113,6 +139,40 @@ const Terms = () => {
         noValidate
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Payment Terms')}</HeadTitle>
+          </TitleWrapper>
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="payment_terms_template"
+            label={t('Payment Terms Template')}
+            list={[]}
+            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option.name || ''}
+            value={watch('payment_terms_template') || ''}
+            changehandler={(newValue) => setValue('payment_terms_template', newValue)}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle sx={{ fontSize: '.9rem' }}>{t('Payment Schedule')}</HeadTitle>
+          </TitleWrapper>
+          <PaymentScheduleTable formik={formikTable} setIsDraft={setIsDraft} />
+        </Grid>
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Terms & Conditions')}</HeadTitle>
+          </TitleWrapper>
+        </Grid>
+
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="  "
@@ -130,6 +190,7 @@ const Terms = () => {
           />
         </Grid>
 
+ 
         <Grid item xs={12}>
           <MuiTextField
             name="terms_and_conditions"
@@ -146,7 +207,14 @@ const Terms = () => {
         </Grid>
 
         <Grid item xs={12} textAlign="right">
-          <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
+          <Button
+            type="submit"
+            onClick={() => {
+              formikTable.handleSubmit();
+            }}
+            sx={{ textTransform: 'capitalize' }}
+            variant="contained"
+          >
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>
         </Grid>

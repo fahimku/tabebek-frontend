@@ -18,7 +18,7 @@ import LogsComponent from './LogsComponent';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
-const VendorRequestDetails = () => {
+const Details = () => {
   const [isDraft, setIsDraft] = useState(false);
 
   const dispatch = useDispatch();
@@ -31,8 +31,11 @@ const VendorRequestDetails = () => {
       rows: [
         {
           code: null,
-          uom: null,
+          itemTaxTerms: null,
           quantity: '',
+          marginRate: '',
+          rateWith: '',
+          discount: '',
           rate: '',
           amount: '',
         },
@@ -44,9 +47,12 @@ const VendorRequestDetails = () => {
       rows: Yup.array().of(
         Yup.object().shape({
           code: Yup.object().required('field is required'),
-          uom: Yup.object().required('field is required'),
+          itemTaxTerms: Yup.object().required('field is required'),
           rate: Yup.string().required('field is required'),
           amount: Yup.string().required('field is required'),
+          rateWith: Yup.string().required('field is required'),
+          marginRate: Yup.string(),
+          discount: Yup.string(),
           quantity: Yup.number()
             .typeError('number must be a number')
             .positive('number must be positive')
@@ -86,18 +92,28 @@ const VendorRequestDetails = () => {
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      code: 'code',
+      series: '',
       date: '',
-      vendor_id: '',
+      customer_id: '',
       business_unit_id: '',
-      valid_till: '',
-      quotation_number: '',
+      delivery_date: '',
+      customers_purchase_order: '',
+      order_type: '',
+      woComm_id: '',
       currency: '',
       price_list_id: '',
+      scan_barcode: '',
+      cost_center: '',
+      project: '',
+      set_source_warehouse: '',
+
+      total_taxes_and_charges: '0.00',
       is_ignore_pricing_rule: true,
-      purchase_taxes_and_charges_template_id: '',
+      sales_taxes_and_charges_template_id: '',
       tax_category_id: '',
       incoterm_id: '',
+
+      coupon_code: '',
       shipping_rule_id: '',
       apply_additional_discount_on: '',
       additional_discount_percentage: '',
@@ -108,7 +124,6 @@ const VendorRequestDetails = () => {
       rounded_total: '0.00',
       grand_total: '0.00',
       rounding_adjustment: '0.00',
-      disable_rounded_total: false,
       comment: '',
     },
   });
@@ -200,15 +215,10 @@ const VendorRequestDetails = () => {
         noValidate
         onSubmit={handleSubmit((data) => handleAddUpdate())}
       >
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>{t('Vendor Quotation Details')}</HeadTitle>
-          </TitleWrapper>
-        </Grid>
         <Grid item xs={6} md={3}>
           <MuiTextField
-            name="code"
-            label={t('code')}
+            name="series"
+            label={t('Series')}
             isRequired={true}
             disabled={true}
             control={control}
@@ -232,7 +242,7 @@ const VendorRequestDetails = () => {
         </Grid>
         <Grid item xs={6} md={3}>
           <MuiDatePicker
-            name="valid_till"
+            name="delivery_date"
             label={t('Valid Till')}
             inputFormat="dd-MM-yyyy"
             control={control}
@@ -244,13 +254,13 @@ const VendorRequestDetails = () => {
         </Grid>
         <Grid item xs={6} md={3}>
           <MuiAutoComplete
-            name="vendor_id"
+            name="customer_id"
             label={t('Vendor')}
             list={[]}
             //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option.name || ''}
-            value={watch('vendor_id') || ''}
-            changehandler={(newValue) => setValue('vendor_id', newValue)}
+            value={watch('customer_id') || ''}
+            changehandler={(newValue) => setValue('customer_id', newValue)}
             control={control}
             isRequired={true}
             rules={{
@@ -275,10 +285,38 @@ const VendorRequestDetails = () => {
             }}
           />
         </Grid>
+
+        <Grid item xs={6} md={3}>
+          <MuiAutoComplete
+            name="order_type"
+            label={t('Order Type')}
+            list={['Sales', 'Maintenance', 'Shopping Cart']}
+            getOptionLabel={(option) => option || ''}
+            value={watch('order_type') || ''}
+            changehandler={(newValue) => setValue('order_type', newValue)}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
         <Grid item xs={6} md={3}>
           <MuiTextField
-            name="quotation_number"
-            label={t('Quotation Number')}
+            name="customers_purchase_order"
+            label={t("Customer's Purchase Order")}
+            isRequired={true}
+            control={control}
+            changehandler={() => setIsDraft(true)}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiTextField
+            name="woComm_id"
+            label={t('WoComm ID')}
             isRequired={true}
             control={control}
             changehandler={() => setIsDraft(true)}
@@ -288,6 +326,49 @@ const VendorRequestDetails = () => {
           />
         </Grid>
 
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Accounting Dimensions </HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="cost_center"
+                    label={t('Cost Center')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('cost_center') || ''}
+                    changehandler={(newValue) => setValue('cost_center', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="project"
+                    label={t('Project')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('project') || ''}
+                    changehandler={(newValue) => setValue('project', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
+        </Grid>
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
@@ -314,7 +395,7 @@ const VendorRequestDetails = () => {
                 <Grid item xs={12} md={6}>
                   <MuiAutoComplete
                     name="price_list_id"
-                    label={t('Price List Id')}
+                    label={t('Price List')}
                     list={[]}
                     //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
                     getOptionLabel={(option) => option.name || ''}
@@ -340,6 +421,34 @@ const VendorRequestDetails = () => {
               </Grid>
             </AccordionDetails>
           </AccordionStyle>
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiTextField
+            name="scan_barcode"
+            label={t('Scan Barcode')}
+            isRequired={true}
+            disabled={true}
+            control={control}
+            changehandler={() => setIsDraft(true)}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={6} md={3}>
+          <MuiAutoComplete
+            name="set_source_warehouse"
+            label={t('Order Type')}
+            list={[]}
+            getOptionLabel={(option) => option || ''}
+            value={watch('set_source_warehouse') || ''}
+            changehandler={(newValue) => setValue('set_source_warehouse', newValue)}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
         </Grid>
 
         <Grid item xs={12}>
@@ -401,12 +510,12 @@ const VendorRequestDetails = () => {
         </Grid>
         <Grid item xs={12} md={4}>
           <MuiAutoComplete
-            name="purchase_taxes_and_charges_template_id"
-            label={t('Purchase Taxes and Charges Template')}
+            name="sales_taxes_and_charges_template_id"
+            label={t('Sales Taxes and Charges Template')}
             list={[]}
             getOptionLabel={(option) => option.name || ''}
-            value={watch('purchase_taxes_and_charges_template_id') || ''}
-            changehandler={(newValue) => setValue('purchase_taxes_and_charges_template_id', newValue)}
+            value={watch('sales_taxes_and_charges_template_id') || ''}
+            changehandler={(newValue) => setValue('sales_taxes_and_charges_template_id', newValue)}
             control={control}
             isRequired={true}
             rules={{
@@ -415,20 +524,38 @@ const VendorRequestDetails = () => {
           />
         </Grid>
         <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Sales Taxes and Charges')}</HeadTitle>
+          </TitleWrapper>
           <DragableTaxesAndChargeTable formik={formikTaxAndChangesTable} setIsDraft={setIsDraft} />
         </Grid>
+        <Grid item xs={12} md={6}></Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="total_taxes_and_charges"
+            label={t('Total Taxes and Charges (SAR)')}
+            isRequired={true}
+            control={control}
+            disabled={true}
+            changehandler={() => setIsDraft(true)}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
 
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Totals')}</HeadTitle>
+          </TitleWrapper>
+        </Grid>
         <Grid item xs={12} pt={2}>
           <Grid container spacing={2}>
-            <Grid item xs={12} md={6}>
-              <TitleWrapper>
-                <HeadTitle>{t('Totals')}</HeadTitle>
-              </TitleWrapper>
-            </Grid>
+            <Grid item xs={12} md={6}></Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                name="taxes_and_charges_added"
-                label={t('Taxes and Charges Added (SR)')}
+                name="grand_total"
+                label={t('Grand Total (SR)')}
                 isRequired={true}
                 control={control}
                 disabled={true}
@@ -441,8 +568,8 @@ const VendorRequestDetails = () => {
             <Grid item xs={12} md={6}></Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                name="taxes_and_charges_deducted"
-                label={t('Taxes and Charges Deducted (SR)')}
+                name="rounding_adjustment"
+                label={t('Rounding Adjustment (SR)')}
                 isRequired={true}
                 disabled={true}
                 control={control}
@@ -455,9 +582,24 @@ const VendorRequestDetails = () => {
             <Grid item xs={12} md={6}></Grid>
             <Grid item xs={12} md={6}>
               <MuiTextField
-                name="total_taxes_and_charges"
+                name="rounded_total"
                 disabled={true}
-                label={t('Total Taxes and Charges (SR)')}
+                label={t('Rounded Total (SR)')}
+                isRequired={true}
+                control={control}
+                changehandler={() => setIsDraft(true)}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}></Grid>
+
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="advance_paid"
+                disabled={true}
+                label={t('Advance Paid')}
                 isRequired={true}
                 control={control}
                 changehandler={() => setIsDraft(true)}
@@ -511,63 +653,25 @@ const VendorRequestDetails = () => {
                         }}
                       />
                     </Grid>
+
+                    <Grid item xs={12} sm={6}>
+                      <MuiAutoComplete
+                        name="coupon_code"
+                        label={t('Coupon Code')}
+                        list={['']}
+                        getOptionLabel={(option) => option || ''}
+                        value={watch('coupon_code') || ''}
+                        changehandler={(newValue) => setValue('coupon_code', newValue)}
+                        control={control}
+                        isRequired={true}
+                        rules={{
+                          required: true,
+                        }}
+                      />
+                    </Grid>
                   </Grid>
                 </AccordionDetails>
               </AccordionStyle>
-            </Grid>
-
-            <Grid item xs={12} md={6}></Grid>
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="grand_total"
-                label={t('Grand Total (SR)')}
-                isRequired={true}
-                control={control}
-                disabled={true}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={6}></Grid>
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="rounding_adjustment"
-                label={t('Rounding Adjustment (SR)')}
-                isRequired={true}
-                disabled={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={6}></Grid>
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="rounded_total"
-                disabled={true}
-                label={t('Rounded Total (SR)')}
-                isRequired={true}
-                control={control}
-                changehandler={() => setIsDraft(true)}
-                rules={{
-                  required: true,
-                }}
-              />
-            </Grid>
-            <Grid item xs={12} md={6}></Grid>
-            <Grid item xs={12} md={6}>
-              <MuiCheckBox
-                name="disable_rounded_total"
-                label={t('Disable Rounded Total')}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
             </Grid>
           </Grid>
         </Grid>
@@ -610,4 +714,4 @@ const VendorRequestDetails = () => {
   );
 };
 
-export default VendorRequestDetails;
+export default Details;

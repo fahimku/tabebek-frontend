@@ -40,6 +40,11 @@ const SalesDashboard = () => {
               redirect: '/sales/quotations',
               hasPermission: services?.view,
             },
+            {
+              title: 'Sales Order',
+              redirect: '/sales/sales-order',
+              hasPermission: services?.view,
+            },
           ],
         },
       ],

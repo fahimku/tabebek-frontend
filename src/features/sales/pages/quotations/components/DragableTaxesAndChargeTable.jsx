@@ -137,20 +137,20 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
   };
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('purchaseTaxesAndChargesTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('salesTaxesAndChargesTableColumns'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('purchaseTaxesAndChargesTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('salesTaxesAndChargesTableColumns'));
     obj[val] = !obj[val];
-    localStorage.setItem('purchaseTaxesAndChargesTableColumns', JSON.stringify(obj));
+    localStorage.setItem('salesTaxesAndChargesTableColumns', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('purchaseTaxesAndChargesTableColumns')) {
+  if (!localStorage.getItem('salesTaxesAndChargesTableColumns')) {
     localStorage.setItem(
-      'purchaseTaxesAndChargesTableColumns',
+      'salesTaxesAndChargesTableColumns',
       JSON.stringify({
         type: true,
         account: true,
@@ -163,7 +163,7 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
 
   return (
     <>
-      <form style={{ marginTop: '1rem' }}>
+      <form>
         {clmn !== -1 && (
           <Paper sx={accountTableStyle}>
             <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">

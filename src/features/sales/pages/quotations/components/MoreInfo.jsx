@@ -173,18 +173,6 @@ const MoreInfo = () => {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} md={6}>
-                  <MuiTextField
-                    name="print_language"
-                    disabled={true}
-                    label={t('Print Language')}
-                    // isRequired={true}
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                </Grid>
               </Grid>
             </AccordionDetails>
           </AccordionStyle>
@@ -198,12 +186,78 @@ const MoreInfo = () => {
             <AccordionDetails>
               <Grid container spacing={2}>
                 <Grid item xs={12} md={6}>
-                  <MuiCheckBox
-                    name="is_subcontracted"
-                    label={t('Is Subcontracted')}
+                  <MuiTextField
+                    name="status"
+                    disabled={true}
+                    label={t('tatus')}
+                    // isRequired={true}
                     control={control}
                     rules={{
                       required: false,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="camping"
+                    label={t('Camping')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('camping') || ''}
+                    changehandler={(newValue) => setValue('camping', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="vendor_quotation"
+                    label={t('Vendor Quotation')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('vendor_quotation') || ''}
+                    changehandler={(newValue) => setValue('vendor_quotation', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="territory"
+                    label={t('Territory')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('territory') || ''}
+                    changehandler={(newValue) => setValue('territory', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    name="source"
+                    label={t('Source')}
+                    list={[]}
+                    //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                    getOptionLabel={(option) => option.name || ''}
+                    value={watch('source') || ''}
+                    changehandler={(newValue) => setValue('source', newValue)}
+                    control={control}
+                    isRequired={true}
+                    rules={{
+                      required: true,
                     }}
                   />
                 </Grid>
