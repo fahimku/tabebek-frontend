@@ -18,7 +18,7 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getDiscountPercent, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 
-const InnerPackageServices = ({ selectedItem, billType }) => {
+const InnerPackageServices = ({ selectedItem, billType, isEdit, handleInnerDiscount }) => {
   const tableColums = [
     {
       name: 'Code',
@@ -47,10 +47,44 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
       sortable: false,
       selector: (row) => fNumber(row?.gross_amount) || 0,
     },
+    // {
+    //   name: 'Disc.(%)',
+    //   sortable: false,
+    //   selector: (row) => fNumber(row?.discount) || 0,
+    // },
     {
       name: 'Disc.(%)',
       sortable: false,
-      selector: (row) => fNumber(row?.discount) || 0,
+      omit: false,
+      cell: (row, index) => (
+        <Box
+          sx={{
+            ':hover': {
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              border: isEdit ? '' : '.3px solid #c5c5c5',
+              height: '100%',
+            },
+          }}
+        >
+          <MuiTextField
+            inputValue={Number(getFixedAmount(row?.discount)).toString()}
+            type="number"
+            disabled={isEdit}
+            changehandler={(newValue) => handleInnerDiscount(newValue, row, index, selectedItem)}
+          />
+        </Box>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+      // selector: (row) => fNumber(row?.discount) || 0,
     },
     {
       name: 'Disc. Amt.',
@@ -118,6 +152,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
   const { service_order_qty, service_order_discount, service_order_discount_amount, service_order_add_item } =
     roleHasPermissionList;
   //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
+  console.log(tableData, 'asdf');
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
   const [actionId, setActionId] = useState(null);
@@ -179,6 +214,37 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
         newObj.discount = newDisc;
         arr[index] = newObj;
         calcFunc(arr);
+        dispatch(handleServiceOrderStatus(true));
+      }
+    },
+    [tableData]
+  );
+
+  const handleInnerDiscount = useCallback(
+    (newValue, row, index, selectedItem) => {
+      var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+      var totalDisc = userMaxDisc;
+      if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+
+      if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+      else {
+        var findone = tableData?.find((i) => i?.id === selectedItem?.id);
+        var serviceArr = [...findone.services];
+        Object.freeze(serviceArr);
+        var arr = [...serviceArr];
+        var newObj = { ...arr[index] };
+        newObj.discount = newValue;
+        arr[index] = newObj;
+
+        var arr123 = [];
+        tableData?.map((i) => {
+          if (i?.id === findone?.id) {
+            arr123.push({ ...i, services: arr });
+          } else {
+            arr123.push(i);
+          }
+        });
+        calcFunc(arr123);
         dispatch(handleServiceOrderStatus(true));
       }
     },
@@ -437,7 +503,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
   ];
 
   const handleRowSelected = useCallback((state) => {
-    console.log(state.selectedRows);
+    // console.log(state.selectedRows);
     // setSelectedRows(state.selectedRows);
   }, []);
 
@@ -448,7 +514,14 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
     );
   };
 
-  const ExpandedComponent = ({ data }) => <InnerPackageServices selectedItem={data} billType={billType} />;
+  const ExpandedComponent = ({ data }) => (
+    <InnerPackageServices
+      selectedItem={data}
+      billType={billType}
+      isEdit={viewOnly || !service_order_discount?.add}
+      handleInnerDiscount={handleInnerDiscount}
+    />
+  );
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };

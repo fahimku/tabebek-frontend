@@ -172,8 +172,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   selectedItem?.services?.map((i) => {
     var cNote = Number(i?.delivery_note_quantity?.completed_note) || 0;
     deliveredQtySum += cNote;
-    if (i?.invoice_qty?.length <= 0) paidStatus = '';
-    else {
+    if (i?.invoice_qty?.length > 0) {
       i?.invoice_qty?.map((j) => {
         invQtySum += j?.quantity;
         paidStatus =
@@ -185,10 +184,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
             ? 'Paid'
             : paidStatus;
       });
-    }
-    if (i?.invoice_qty?.length > 0) {
       invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
     }
+    if (invQtySum <= 0) paidStatus = '';
   });
 
   const isShowInvList = invQtySum > 0;

@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { useNavigate } from 'react-router-dom';
 import { handleSOPaymentAdvance, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, totalObj, watch, viewOnly, loading }) => {
   const { patientAdvncPaymentList } = useSelector((state) => state.BillsPaymentSlice);
@@ -64,12 +65,14 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
 
   const RefName = ({ row }) => {
     const GoToServiceOrder = () => {
-      navigate(`/view-service-order`, {
-        state: {
-          isView: true,
-          id: row?.service_order_id,
-        },
-      });
+      if (row?.section === 'Service Order Amount') {
+        navigate(`/view-service-order`, {
+          state: {
+            isView: true,
+            id: row?.service_order_id,
+          },
+        });
+      }
     };
     const GoToPayment = () => {
       if (row?.section === 'Service Order Amount') {
@@ -81,7 +84,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
           },
         });
       } else {
-        navigate(`/receipts/simple-payment/${row?.id}`, {
+        navigate(`/receipts/simple-payment/${row?.branch_receipt_id}`, {
           state: {
             isView: true,
             section: row?.section,
@@ -93,10 +96,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
     return (
       <Box display="flex">
         <Tooltip title="Go to item payment">
-          <Box
-            className="styledLink"
-            // onClick={() => GoToPayment(row)}
-          >
+          <Box className="styledLink" onClick={() => GoToPayment(row)}>
             {row?.section === 'Service Order Amount'
               ? row?.service_order_information?.order_number
               : row?.receipt_information?.receipt_number}
@@ -104,10 +104,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
         </Tooltip>
         &nbsp;-&nbsp;
         <Tooltip title="Go to item Order">
-          <Box
-            className="styledLink"
-            //  onClick={() => GoToServiceOrder(row)}
-          >
+          <Box className="styledLink" onClick={() => GoToServiceOrder(row)}>
             {row?.section}
           </Box>
         </Tooltip>
@@ -130,10 +127,19 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
       selector: (row) => <RefName row={row} />,
     },
     {
-      name: 'Remarks',
+      name: 'Service / Package',
       sortable: false,
       omit: false,
-      selector: (row) => row?.section || '',
+      cell: (row) => <CustomTableCell value={row?.packg_details || ''} />,
+      selector: (row) => row?.packg_details || '',
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      omit: false,
+      grow: 0,
+      cell: (row) => row?.packg_quantity || '-',
+      selector: (row) => row?.packg_quantity || '',
     },
     {
       name: 'Advance Amt.',
