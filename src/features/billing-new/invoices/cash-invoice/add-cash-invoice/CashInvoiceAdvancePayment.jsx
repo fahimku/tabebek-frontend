@@ -9,6 +9,7 @@ import { useSelector } from 'react-redux';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { getFixedAmount } from 'src/constants/helper';
 
 const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   const dispatch = useDispatch();
@@ -117,7 +118,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
             }}
           >
             <MuiTextField
-              inputValue={parseFloat(row?.allocate_amount)}
+              inputValue={getFixedAmount(row?.allocate_amount)}
               type="number"
               disabled={viewOnly}
               changehandler={(newValue) => handleAllocateAmt(newValue, row, index)}

@@ -44,6 +44,7 @@ const AppointmentReport = () => {
       limit: 10,
       type: '',
       status: '',
+      service_type: '',
       start_date: getToday(),
       end_date: getToday(),
     },
@@ -71,6 +72,7 @@ const AppointmentReport = () => {
     starff_ids: [],
     type: watch('type') || '',
     status: watch('status') || '',
+    service_type: watch('service_type') || '',
     start_point: 0,
     limit: rowsPerPage,
     start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
@@ -90,6 +92,7 @@ const AppointmentReport = () => {
     body.starff_ids = arr;
     body.type = watch('type') || '';
     body.status = watch('status') || '';
+    body.service_type = watch('service_type') || '';
     body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
     body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
 
@@ -178,6 +181,7 @@ const AppointmentReport = () => {
     body.starff_ids = arr;
     body.type = watch('type') || '';
     body.status = watch('status') || '';
+    body.service_type = watch('service_type') || '';
     body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
     body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
 
@@ -364,6 +368,21 @@ const AppointmentReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
+          label={t('Service Type')}
+          name="service_type"
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {serviceTypeList.map((item) => (
+            <MenuItem value={item}>{item}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSelect
           name="status"
           label={t('Appointment Status')}
           // value={appointmentData.visit_type}
@@ -447,6 +466,17 @@ export default AppointmentReport;
 const typeList = ['Cash', 'Credit', 'Insurance'];
 
 const statusList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show', 'Walk In'];
+const serviceTypeList = [
+  'Consultation',
+  'Free Consultation',
+  'Treatment',
+  'Free Treatment',
+  'Functional',
+  'Home care ',
+  'Yoga',
+  'Pilates',
+  'Splint',
+];
 
 const insuranceStyle = {
   '& .MuiAutocomplete-tag': {

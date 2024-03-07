@@ -438,7 +438,7 @@ const CashInvoiceDetails = () => {
   };
 
   const handleCreateCashInvoice = (type) => {
-    var advanceAmt = parseFloat(watch('advance_amount')) || 0;
+    var advanceAmt = getFixedAmount(watch('advance_amount')) || 0;
     var netAmt = getFixedAmount(totalObj?.net_amount) || 0;
     var receiptAmt = getFixedAmount(watch('receipt_amount')) || 0;
     var diffAmt = netAmt - receiptAmt;
@@ -463,6 +463,7 @@ const CashInvoiceDetails = () => {
       return i.mode_of_payment?.type;
     });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
+    // console.log(diffAmt , advanceAmt)
 
     if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');

@@ -1209,6 +1209,7 @@ const serviceTypeList = [
   'Home care ',
   'Yoga',
   'Pilates',
+  'Splint',
 ];
 
 const visitTypeList = ['Standard', 'Followup'];

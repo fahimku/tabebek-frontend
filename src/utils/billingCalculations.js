@@ -28,11 +28,11 @@ export const cashItemsCalculation = (mainArr, c_id) => {
       var sVatAmt = (sNetBeforeVat / 100) * iTax;
       var sVatExmpt = isExempt ? sVatAmt : 0;
       var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-      console.log({
-        sNetBeforeVat,
-        sVatAmt,
-        sVatExmpt,
-      });
+      // console.log({
+      //   sNetBeforeVat,
+      //   sVatAmt,
+      //   sVatExmpt,
+      // });
       servicePkgObj = {
         ...i,
         gross_amount: sGrossAmt,

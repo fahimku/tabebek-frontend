@@ -346,6 +346,7 @@ const AddUpdateSimplePayment = () => {
       setValue('payment_type', '');
     }
   }, []);
+  console.log(watch('patient_id'));
 
   const handleSimplePayment = (type) => {
     var rAmt = parseFloat(watch('receipt_amount'));
@@ -447,6 +448,7 @@ const AddUpdateSimplePayment = () => {
               }
             });
         } else {
+          body.obj.patient_id = watch('patient_id')?.patient_id;
           dispatch(ApproveSimpleDraftPayment(body))
             .unwrap()
             .then(({ data }) => {

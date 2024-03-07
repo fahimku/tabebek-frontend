@@ -305,14 +305,14 @@ const AddUpdateServiceOrderPayment = () => {
               },
             ]);
             setValue('receipt_amount', dObj?.pending_total);
-            // dispatch(
-            //   handleSplitPaymentMode({
-            //     check: 'update',
-            //     name: 'amount',
-            //     index: 0,
-            //     newValue: dObj?.pending_total,
-            //   })
-            // );
+            dispatch(
+              handleSplitPaymentMode({
+                check: 'update',
+                name: 'amount',
+                index: 0,
+                newValue: dObj?.pending_total,
+              })
+            );
             setTotalObj({
               allowcated_amt: dObj?.pending_total,
               unAllowcated_amt: 0,

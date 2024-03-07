@@ -337,7 +337,7 @@ export default function ReceiptPrint({ invoice }) {
                 <Text style={styles.titleArabic1}>{item?.code}</Text>
               </View>
               <View style={[styles.tableCell_5, styles.tableBorder]}>
-                <Text style={styles.titleArabic1}>{item?.english_description}</Text>
+                <Text style={styles.titleArabic1}>{item?.pack_name}</Text>
               </View>
               <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.titleArabic1}>{item?.quantity}</Text>
@@ -472,7 +472,7 @@ export default function ReceiptPrint({ invoice }) {
                 </Text>
               </View>
               <View style={[styles.tableCell_1, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>{currencyFormate(invoice?.advance_amount) || 0}</Text>
+                <Text style={styles.titleArabic1}>{currencyFormate(invoice?.allocated_amount) || 0}</Text>
               </View>
             </View>
 
@@ -485,7 +485,7 @@ export default function ReceiptPrint({ invoice }) {
               </View>
               <View style={[styles.tableCell_1, styles.alignRight, styles.lowerTitle]}>
                 <Text style={styles.titleArabic1}>
-                  {currencyFormate(invoice?.receipt_amount + invoice?.advance_amount) || 0}
+                  {currencyFormate(invoice?.receipt_amount + invoice?.allocated_amount) || 0}
                 </Text>
               </View>
             </View>

@@ -97,9 +97,9 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
       <Box display="flex">
         <Tooltip title="Go to item payment">
           <Box className="styledLink" onClick={() => GoToPayment(row)}>
-            {row?.section === 'Service Order Amount'
-              ? row?.service_order_information?.order_number
-              : row?.receipt_information?.receipt_number}
+            {row?.section === 'Service Order Amount' && row?.service_order_information?.order_number}
+            {row?.section === 'Credit Note Amount' && row?.invoice_information?.invoice_number}
+            {row?.section === 'Unallocated Amount' && row?.receipt_information?.receipt_number}
           </Box>
         </Tooltip>
         &nbsp;-&nbsp;
@@ -133,14 +133,14 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
       cell: (row) => <CustomTableCell value={row?.packg_details || ''} />,
       selector: (row) => row?.packg_details || '',
     },
-    {
-      name: 'Qty',
-      sortable: false,
-      omit: false,
-      grow: 0,
-      cell: (row) => row?.packg_quantity || '-',
-      selector: (row) => row?.packg_quantity || '',
-    },
+    // {
+    //   name: 'Qty',
+    //   sortable: false,
+    //   omit: false,
+    //   grow: 0,
+    //   cell: (row) => row?.packg_quantity || '-',
+    //   selector: (row) => row?.packg_quantity || '',
+    // },
     {
       name: 'Advance Amt.',
       sortable: false,
