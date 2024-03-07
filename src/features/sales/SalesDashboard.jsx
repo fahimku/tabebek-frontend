@@ -45,6 +45,88 @@ const SalesDashboard = () => {
               redirect: '/sales/sales-order',
               hasPermission: services?.view,
             },
+            {
+              title: 'Sales Invoice',
+              redirect: '/sales/sales-invoices',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Blanket order',
+              redirect: '/sales/blanket-order',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Sales Partner',
+              redirect: '/sales/sales-partner',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Sales Person',
+              redirect: '/sales/sales-person',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Items & Pricing',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Services',
+              redirect: '/services/list',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Packages',
+              redirect: '/services/packages/list',
+              hasPermission: packages?.view,
+            },
+            {
+              title: 'Products',
+              redirect: '/services/products',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Warehouse',
+              redirect: '/services/warehouse',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Key Reports',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Cash Collection Summary',
+              redirect: '/reports/daily-cash-collection-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Discount Summary',
+              redirect: '/reports/discount-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Package Summary',
+              redirect: '/reports/package-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Package Assignment',
+              redirect: '/reports/package-assignment',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Invoice Service Sale Summary',
+              redirect: '/reports/invoice-service-sale-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Monthly Sale Summary',
+              redirect: '/reports/monthly-sales-summary',
+              hasPermission: services?.view,
+            },
           ],
         },
       ],
