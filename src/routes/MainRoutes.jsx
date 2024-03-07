@@ -236,6 +236,14 @@ import QuotationMain from 'src/features/sales/pages/quotations';
 import AddUpdateQuotation from 'src/features/sales/pages/quotations/components/AddUpdateQuotation';
 import SalesOrderMain from 'src/features/sales/pages/sales-order';
 import AddUpdateSalesOrder from 'src/features/sales/pages/sales-order/components/AddUpdateSalesOrder';
+import SalesInvoiceMain from 'src/features/sales/pages/sales-invoice';
+import AddUpdateSalesInvoice from 'src/features/sales/pages/sales-invoice/components/AddUpdateSalesInvoice';
+import BlanketOrderMain from 'src/features/sales/pages/blanket-order/BlanketOrderMain';
+import AddUpdateBlanketOrder from 'src/features/sales/pages/blanket-order/components/AddUpdateBlanketOrder';
+import SalesPartnerMain from 'src/features/sales/pages/sales-partner/SalesPartnerMain';
+import AddUpdateSalesPartner from 'src/features/sales/pages/sales-partner/components/AddUpdateSalesPartner';
+import SalesPersonMain from 'src/features/sales/pages/sales-person/SalesPersonMain';
+import AddUpdateSalesPerson from 'src/features/sales/pages/sales-person/components/AddUpdateSalesPerson';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -447,14 +455,30 @@ const MainRoutes = () => {
             <Route path="update/:id" element={<AddUpdateCustomer />} />
             <Route path="view/:id" element={<CustomerView />} />
           </Route>
-          
+
           <Route path="sales/quotations" element={<QuotationMain />} />
           <Route path="sales/quotations/add" element={<AddUpdateQuotation />} />
           <Route path="sales/quotations/:id" element={<AddUpdateQuotation />} />
-          
+
           <Route path="sales/sales-order" element={<SalesOrderMain />} />
           <Route path="sales/sales-order/add" element={<AddUpdateSalesOrder />} />
           <Route path="sales/sales-order/:id" element={<AddUpdateSalesOrder />} />
+
+          <Route path="sales/sales-invoices" element={<SalesInvoiceMain />} />
+          <Route path="sales/sales-invoices/add" element={<AddUpdateSalesInvoice />} />
+          <Route path="sales/sales-invoices/:id" element={<AddUpdateSalesInvoice />} />
+
+          <Route path="sales/blanket-order" element={<BlanketOrderMain />} />
+          <Route path="sales/blanket-order/add" element={<AddUpdateBlanketOrder />} />
+          <Route path="sales/blanket-order/:id" element={<AddUpdateBlanketOrder />} />
+
+          <Route path="sales/sales-partner" element={<SalesPartnerMain />} />
+          <Route path="sales/sales-partner/add" element={<AddUpdateSalesPartner />} />
+          <Route path="sales/sales-partner/:id" element={<AddUpdateSalesPartner />} />
+
+          <Route path="sales/sales-person" element={<SalesPersonMain />} />
+          <Route path="sales/sales-person/add" element={<AddUpdateSalesPerson />} />
+          <Route path="sales/sales-person/:id" element={<AddUpdateSalesPerson />} />
         </Route>
 
         {/* @insurance */}

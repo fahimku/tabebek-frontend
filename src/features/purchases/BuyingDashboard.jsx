@@ -23,17 +23,17 @@ const BuyingDashboard = () => {
         },
         {
           label: 'Purchase Orders',
-          redirect: '/purchase-orders/0',
+          redirect: '/buying/purchase-orders',
           hasPermission: services?.view,
         },
+        // {
+        //   label: 'Bills',
+        //   redirect: '/',
+        //   hasPermission: services?.view,
+        // },
         {
-          label: 'Bills',
-          redirect: '/',
-          hasPermission: services?.view,
-        },
-        {
-          label: 'Vendor Payments',
-          redirect: '/',
+          label: 'Vendor Quotation',
+          redirect: '/buying/vendor-quotations',
           hasPermission: services?.view,
         },
       ],
