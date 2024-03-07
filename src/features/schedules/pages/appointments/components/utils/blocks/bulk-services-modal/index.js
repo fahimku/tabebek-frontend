@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Grid, IconButton } from '@mui/material';
+import { Grid, IconButton, Typography } from '@mui/material';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
@@ -19,6 +19,10 @@ import MuiSideModal from 'src/components/ui/MuiSideModal';
 import { toSeconds } from 'src/constants/helper';
 import moment from 'moment';
 import MuiChip from 'src/components/form/MuiChip';
+import MuiDialog from 'src/components/form/MuiDialog';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiModal from 'src/components/ui/MuiModal';
+import { toast } from 'react-toastify';
 
 export const handleMyPkgStatus = (status) => {
   var color = '';
@@ -45,6 +49,10 @@ const BulkServicesModal = ({ open, close }) => {
   const { bulkAptsServicesList, appointmentData } = useSelector((state) => state.AppointmentSlice);
 
   const [list, setList] = useState([]);
+  const [cOpen, setCOpen] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [selectedItem, setSelectedItem] = useState(null);
+  // console.log(appointmentData);
 
   const body = {
     start_point: 0,
@@ -75,13 +83,21 @@ const BulkServicesModal = ({ open, close }) => {
     fetchList();
   }, []);
 
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(
+        handleApptBulkServices({
+          check: 'addBulkService',
+          item: selectedItem,
+        })
+      );
+      setCOpen(false);
+    }
+  }, [isConfirm]);
+
   const handleAdd = (item) => {
-    dispatch(
-      handleApptBulkServices({
-        check: 'addBulkService',
-        item,
-      })
-    );
+    setCOpen(true);
+    setSelectedItem(item);
   };
 
   const tableColums = [
@@ -127,7 +143,13 @@ const BulkServicesModal = ({ open, close }) => {
     {
       name: 'Action',
       cell: (row, index) => (
-        <IconButton disabled={row?.service_information?.quantity <= 0} onClick={() => handleAdd(row)}>
+        <IconButton
+          disabled={
+            row?.service_information?.quantity <= 0 ||
+            row?.service_order_information?.specialty_id !== appointmentData?.specialty_id
+          }
+          onClick={() => handleAdd(row)}
+        >
           <AddBoxIcon />
         </IconButton>
       ),
@@ -195,6 +217,12 @@ const BulkServicesModal = ({ open, close }) => {
           customStyles={customStyles}
         />
       </MuiSideModal>
+      {cOpen && (
+        <MuiModal open={cOpen} text1="No" text2="Yes" close={() => setCOpen(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('Difference in price for this service / package.')}</Typography>
+          <Typography align="center">{t('You want to proceed?')}</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };

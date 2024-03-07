@@ -18,7 +18,38 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getDiscountPercent, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 
-const InnerPackageServices = ({ selectedItem, billType, isEdit, handleInnerDiscount }) => {
+const InnerPackageServices = ({ selectedItem, billType, isEdit, tableData, calcFunc }) => {
+  const dispatch = useDispatch();
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+
+  const handleInnerDiscount = (newValue, row, index) => {
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var totalDisc = userMaxDisc;
+    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+
+    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+    else {
+      var findone = tableData?.find((i) => i?.id === selectedItem?.id);
+      var serviceArr = [...findone.services];
+      Object.freeze(serviceArr);
+      var arr = [...serviceArr];
+      var newObj = { ...arr[index] };
+      newObj.discount = newValue;
+      arr[index] = newObj;
+
+      var arr123 = [];
+      tableData?.map((i) => {
+        if (i?.id === findone?.id) {
+          arr123.push({ ...i, services: arr });
+        } else {
+          arr123.push(i);
+        }
+      });
+      calcFunc(arr123);
+      dispatch(handleServiceOrderStatus(true));
+    }
+  };
   const tableColums = [
     {
       name: 'Code',
@@ -72,7 +103,7 @@ const InnerPackageServices = ({ selectedItem, billType, isEdit, handleInnerDisco
             inputValue={Number(getFixedAmount(row?.discount)).toString()}
             type="number"
             disabled={isEdit}
-            changehandler={(newValue) => handleInnerDiscount(newValue, row, index, selectedItem)}
+            changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
           />
         </Box>
       ),
@@ -152,7 +183,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
   const { service_order_qty, service_order_discount, service_order_discount_amount, service_order_add_item } =
     roleHasPermissionList;
   //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
-  console.log(tableData, 'asdf');
+  // console.log(tableData, 'asdf');
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
   const [actionId, setActionId] = useState(null);
@@ -220,36 +251,33 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
     [tableData]
   );
 
-  const handleInnerDiscount = useCallback(
-    (newValue, row, index, selectedItem) => {
-      var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-      var totalDisc = userMaxDisc;
-      if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+  const handleInnerDiscount = (newValue, row, index, selectedItem) => {
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var totalDisc = userMaxDisc;
+    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
 
-      if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
-      else {
-        var findone = tableData?.find((i) => i?.id === selectedItem?.id);
-        var serviceArr = [...findone.services];
-        Object.freeze(serviceArr);
-        var arr = [...serviceArr];
-        var newObj = { ...arr[index] };
-        newObj.discount = newValue;
-        arr[index] = newObj;
+    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+    else {
+      var findone = tableData?.find((i) => i?.id === selectedItem?.id);
+      var serviceArr = [...findone.services];
+      Object.freeze(serviceArr);
+      var arr = [...serviceArr];
+      var newObj = { ...arr[index] };
+      newObj.discount = newValue;
+      arr[index] = newObj;
 
-        var arr123 = [];
-        tableData?.map((i) => {
-          if (i?.id === findone?.id) {
-            arr123.push({ ...i, services: arr });
-          } else {
-            arr123.push(i);
-          }
-        });
-        calcFunc(arr123);
-        dispatch(handleServiceOrderStatus(true));
-      }
-    },
-    [tableData]
-  );
+      var arr123 = [];
+      tableData?.map((i) => {
+        if (i?.id === findone?.id) {
+          arr123.push({ ...i, services: arr });
+        } else {
+          arr123.push(i);
+        }
+      });
+      calcFunc(arr123);
+      dispatch(handleServiceOrderStatus(true));
+    }
+  };
 
   useEffect(() => {
     if (isConfirm && service_order_add_item?.delete) {
@@ -519,7 +547,8 @@ const ServiceOrderAssignedItemTable = ({ tableData, calcFunc, billType, viewOnly
       selectedItem={data}
       billType={billType}
       isEdit={viewOnly || !service_order_discount?.add}
-      handleInnerDiscount={handleInnerDiscount}
+      tableData={tableData}
+      calcFunc={calcFunc}
     />
   );
 
