@@ -32,14 +32,13 @@ const AddUpdateSalesPerson = () => {
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      partner_type: '',
-      territory: '',
-      name: '',
       commission_rate: '',
-      referral_code: '',
-      route: '',
-      introduction: '',
-      description: '',
+      name:'',
+      Employee: '',
+      parent_sales_person: '',
+      enabled: false,
+      is_group: false,
+      comment: '',
     },
   });
 
@@ -151,9 +150,9 @@ const AddUpdateSalesPerson = () => {
     <>
       <Box>
         <TitleWrapper>
-          <GoBack to={'/sales-partner'} />
+          <GoBack to={'/sales/sales-person'} />
           <HeadTitle>
-            {id ? t('Update Sales Partner') : t('Add Sales Partner')}
+            {id ? t('Update Sales Person') : t('Add Sales Person')}
             <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
@@ -171,12 +170,39 @@ const AddUpdateSalesPerson = () => {
           <Grid item xs={12} md={4}>
             <MuiTextField
               name="name"
-              label={t('Sales Partner Name')}
+              label={t('Sales Person Name')}
               isRequired={true}
               control={control}
               changehandler={() => setIsDraft(true)}
               rules={{
                 required: true,
+              }}
+            />
+          </Grid>
+
+          <Grid item xs={12} md={4}>
+            <MuiAutoComplete
+              name="employee"
+              label={t('Employee')}
+              list={[]}
+              changehandler={() => setIsDraft(true)}
+              getOptionLabel={(option) => option.label || ''}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={4}>
+            <MuiAutoComplete
+              name="parent_sales_Person"
+              label={t('Parent Sales Person')}
+              list={[]}
+              changehandler={() => setIsDraft(true)}
+              getOptionLabel={(option) => option.label || ''}
+              control={control}
+              rules={{
+                required: false,
               }}
             />
           </Grid>
@@ -193,110 +219,30 @@ const AddUpdateSalesPerson = () => {
               }}
             />
           </Grid>
-
           <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="partner_type"
-              label={t('Partner Type')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="territory"
-              label={t('Territory')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={12}>
-            <HeadTitle sx={{ fontSize: '.9rem' }}>{t('Sales Partner Target')}</HeadTitle>
-            <TargetTable formik={formik} setIsDraft={setIsDraft} />
-          </Grid>
-
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>Website</HeadTitle>
-            </TitleWrapper>
-          </Grid>
-          <Grid item xs={12} sm={6}>
             <MuiCheckBox
-              name="show_in_website"
-              label={t('Show In Website')}
+              name="is_group"
+              label={t('Is Group')}
               control={control}
               rules={{
                 required: false,
               }}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <MuiTextField
-              name="referral_code"
-              label={t('Referral Code')}
-              isRequired={true}
+          <Grid item xs={12} md={4}>
+            <MuiCheckBox
+              name="enabled"
+              label={t('Enabled')}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>
-          <Grid item xs={12} sm={6}>
-            <MuiTextField
-              name="route"
-              label={t('Route')}
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} sm={6}>
-            <MuiTextField
-              name="partner_website"
-              label={t('Partner website')}
-              isRequired={true}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
+
           <Grid item xs={12}>
-            <MuiTextField
-              name="introduction"
-              label={t('Introduction')}
-              multiline
-              rows={4}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12}>
-            <MuiTextField
-              name="description"
-              label={t('Description')}
-              multiline
-              rows={4}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+            <HeadTitle sx={{ fontSize: '.9rem' }}>{t('Sales Person Targets')}</HeadTitle>
+            <TargetTable formik={formik} setIsDraft={setIsDraft} />
           </Grid>
 
           <Grid item xs={12} textAlign="right">

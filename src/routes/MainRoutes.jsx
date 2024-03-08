@@ -244,6 +244,15 @@ import SalesPartnerMain from 'src/features/sales/pages/sales-partner/SalesPartne
 import AddUpdateSalesPartner from 'src/features/sales/pages/sales-partner/components/AddUpdateSalesPartner';
 import SalesPersonMain from 'src/features/sales/pages/sales-person/SalesPersonMain';
 import AddUpdateSalesPerson from 'src/features/sales/pages/sales-person/components/AddUpdateSalesPerson';
+import SellingSettingsMain from 'src/features/sales/pages/selling-settings/SellingSettingsMain';
+import AddUpdateSalesCharges from 'src/features/sales/pages/sales-taxes-and-charges-template/AddUpdateSalesCharges';
+import SalesChargesAndTaxesTemplate from 'src/features/sales/pages/sales-taxes-and-charges-template';
+import TerritoryMain from 'src/features/sales/pages/territory/TerritoryMain';
+import AddUpdateTerritory from 'src/features/sales/pages/territory/components/AddUpdateTerritory';
+import CampaignMain from 'src/features/sales/pages/campaign/CampaignMain';
+import AddUpdateCampaign from 'src/features/sales/pages/campaign/components/AddUpdateCampaign';
+import LeadSourceMain from 'src/features/sales/pages/lead-source/LeadSourceMain';
+import AddUpdateLeadSource from 'src/features/sales/pages/lead-source/components/AddUpdateLeadSource';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -479,6 +488,24 @@ const MainRoutes = () => {
           <Route path="sales/sales-person" element={<SalesPersonMain />} />
           <Route path="sales/sales-person/add" element={<AddUpdateSalesPerson />} />
           <Route path="sales/sales-person/:id" element={<AddUpdateSalesPerson />} />
+
+          <Route path="sales/sales-taxes-and-charges-template" element={<SalesChargesAndTaxesTemplate />} />
+          <Route path="sales/sales-taxes-and-charges-template/add" element={<AddUpdateSalesCharges />} />
+          <Route path="sales/sales-taxes-and-charges-template/:id" element={<AddUpdateSalesPerson />} />
+          
+          <Route path="sales/Territory" element={<TerritoryMain />} />
+          <Route path="sales/Territory/add" element={<AddUpdateTerritory />} />
+          <Route path="sales/Territory/:id" element={<AddUpdateTerritory />} />
+
+          <Route path="sales/campaign" element={<CampaignMain />} />
+          <Route path="sales/campaign/add" element={<AddUpdateCampaign />} />
+          <Route path="sales/campaign/:id" element={<AddUpdateCampaign />} />
+
+          <Route path="sales/lead-source" element={<LeadSourceMain />} />
+          <Route path="sales/lead-source/add" element={<AddUpdateLeadSource />} />
+          <Route path="sales/lead-source/:id" element={<AddUpdateLeadSource />} />
+
+          <Route path="sales/selling-settings" element={<SellingSettingsMain />} />
         </Route>
 
         {/* @insurance */}

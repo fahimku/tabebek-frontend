@@ -114,12 +114,12 @@ const SalesPersonMain = () => {
       selector: (row) => row?.name || '-',
     },
     {
-      name: 'Partner Type',
+      name: 'Status',
       sortable: false,
       selector: (row) => row?.vendor_name || '-',
     },
     {
-      name: 'Territory',
+      name: 'Sales Person Name',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
@@ -176,7 +176,7 @@ const SalesPersonMain = () => {
     <>
       <TitleWrapper>
         <GoBack to="/sales" />
-        <HeadTitle>{t('Sales Partner')}</HeadTitle>
+        <HeadTitle>{t('Sales Person')}</HeadTitle>
         <Wrapper>
           <Button
             onClick={() => handleNewBlanketOrder()}
