@@ -151,7 +151,7 @@ const AddUpdateSalesPartner = () => {
     <>
       <Box>
         <TitleWrapper>
-          <GoBack to={'/sales-partner'} />
+          <GoBack to={'/sales/sales-partner'} />
           <HeadTitle>
             {id ? t('Update Sales Partner') : t('Add Sales Partner')}
             <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>

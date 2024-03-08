@@ -68,6 +68,57 @@ const SalesDashboard = () => {
           ],
         },
         {
+          label: 'Settings',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Selling Setting',
+              redirect: '/sales/selling-settings',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Terms and Conditions',
+              redirect: '/buying/terms-and-conditions',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Sales Taxes and Charges Template',
+              redirect: '/sales/sales-taxes-and-charges-template',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Lead Source',
+              redirect: '/sales/lead-source',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Customer Group',
+              redirect: '/sales/selling-settings',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Contact',
+              redirect: '/contacts',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Address',
+              redirect: '/address',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Territory',
+              redirect: '/sales/territory',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Campaign',
+              redirect: '/sales/campaign',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
           label: 'Items & Pricing',
           hasPermission: services?.view,
           child: [
@@ -93,6 +144,7 @@ const SalesDashboard = () => {
             },
           ],
         },
+
         {
           label: 'Key Reports',
           hasPermission: services?.view,
