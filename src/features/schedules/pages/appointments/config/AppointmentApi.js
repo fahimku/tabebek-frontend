@@ -509,3 +509,16 @@ export const AppointmentReferral = createAsyncThunk('appointment/AppointmentRefe
 
   return result;
 });
+
+// appt staff price
+export const ApptStaffPrice = createAsyncThunk('appointment/ApptStaffPrice', async (body) => {
+  let result = await AsyncInstance.post(`appointment-staff-price`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

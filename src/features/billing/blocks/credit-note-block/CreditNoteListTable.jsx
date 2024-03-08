@@ -11,6 +11,7 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const companyType = (row) => {
   var newValue = '';
@@ -134,6 +135,25 @@ const CreditNoteListTable = ({
       sortable: false,
       omit: false,
       grow: 3,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_id}`);
+            }}
+          >
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.family_name || ''
+            } `}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
       selector: (row) => (
         <Tooltip
           placement="left"

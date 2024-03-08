@@ -12,206 +12,15 @@ import { fNumber } from 'src/utils/formatNumber';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
-export const getPkgCode = (row) => {
-  var codeArr = [];
-  var descArr = [];
-  row?.services?.map((i) => {
-    if (i?.type === 'Package') {
-      codeArr.push(`PKG - ${i?.code}`);
-      descArr.push(i?.english_description);
-    }
-  });
-  return {
-    codeString: codeArr.toString(),
-    descString: descArr.toString(),
-  };
-};
-
-export const getServiceCode = (row) => {
-  var codeArr = [];
-  var descArr = [];
-  row?.services?.map((i) => {
-    if (i?.type === 'Service') {
-      codeArr.push(`SER - ${i?.code}`);
-      descArr.push(i?.english_description);
-    } else {
-      i?.services?.length > 0 &&
-        i?.services?.map((j) => {
-          codeArr.push(`SER - ${j?.code}`);
-          descArr.push(j?.english_description);
-        });
-    }
-  });
-  return {
-    codeString: codeArr.toString(),
-    descString: descArr.toString(),
-  };
-};
-
-export const getPaymentMethods = (row) => {
-  var methodArr = [];
-  var transIdArr = [];
-  row?.service_order_receipts?.map((i) => {
-    i?.payment_method?.map((p) => {
-      methodArr.push(p?.payment_method);
-      transIdArr.push(p?.payment_transaction_id);
-    });
-  });
-  return {
-    methodString: methodArr.toString(),
-    transIDString: transIdArr.toString(),
-  };
-};
-
-export const getText = (row) => {
-  let tax = 0,
-    taxE = 0,
-    discountAmount = 0,
-    grossAmount = 0,
-    pkgPriceWithoutTax = 0;
-  row?.services?.forEach((i) => {
-    if (i?.type === 'Service') {
-      tax += parseFloat(i?.vat);
-      taxE += parseFloat(i?.vat_exemption);
-      grossAmount += parseFloat(i?.gross_amount);
-      discountAmount += parseFloat(i?.discount_amount);
-    } else {
-      i?.services?.length > 0 &&
-        i?.services?.forEach((j) => {
-          tax += parseFloat(j?.vat);
-          taxE += parseFloat(j?.vat_exemption);
-          grossAmount += parseFloat(j?.gross_amount);
-          discountAmount += parseFloat(j?.discount_amount);
-        });
-    }
-  });
-  pkgPriceWithoutTax = grossAmount - discountAmount;
-  return { tax, taxE, grossAmount, pkgPriceWithoutTax, discountAmount };
-};
-
-const totalReceipt = (row) => {
-  var pTotal = 0;
-  row?.services?.map((item) => {
-    if (item?.type === 'Service') {
-      item?.invoice_amount?.map((i) => {
-        pTotal += i?.receipt_amount;
-      });
-    } else {
-      item?.services?.length > 0 &&
-        item?.services?.map((innerItem) => {
-          innerItem?.invoice_amount?.map((i) => {
-            pTotal += i?.receipt_amount;
-          });
-        });
-    }
-  });
-
-  return pTotal;
-};
-
-const paidTotalValue = (row) => {
-  var pTotal = totalReceipt(row);
-
-  pTotal += parseFloat(row?.paid_total);
-  return pTotal;
-};
-
-const availedAmtCalc = (row) => {
-  var availed_amt = 0;
-  var balance_amt = 0;
-  var availed_sess = 0;
-  // var availed_sess = parseFloat(row?.consumed_qty || 0) - parseFloat(row?.credit_note_qty || 0);
-  row?.services?.map((item) => {
-    if (item?.type === 'Service') {
-      var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-      availed_sess = parseFloat(item?.consume_quantity || 0) - parseFloat(row?.credit_note_qty || 0);
-      availed_amt += availed_sess * singlePrice;
-    } else {
-      item?.services?.length > 0 &&
-        item?.services?.map((innerItem) => {
-          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-          availed_sess = parseFloat(innerItem?.consume_quantity || 0) - parseFloat(row?.credit_note_qty || 0);
-          availed_amt += availed_sess * singlePrice || 0;
-        });
-    }
-  });
-  balance_amt = parseFloat(row?.grand_total) - availed_amt;
-  return {
-    balance_amt,
-    availed_amt,
-    availed_sess,
-  };
-};
-
-//Availed Amount with Tax
-export const withTaxCalc = (row) => {
-  var availed_amt = 0;
-  var balance_amt = 0;
-  var amtnew = '';
-  row?.services?.map((item) => {
-    if (item?.type === 'Service') {
-      var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-      availed_amt += (parseFloat(item?.invoice_qty || 0) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
-    } else {
-      // console.log('0000',item, item?.services);
-      item?.services?.length > 0 &&
-        item?.services?.map((innerItem) => {
-          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-          availed_amt +=
-            (parseFloat(innerItem?.invoice_qty || 0) - parseFloat(innerItem?.credit_note_qty || 0)) * singlePrice;
-          // console.log('sssss', innerItem?.invoice_qty, innerItem?.credit_note_qty, { singlePrice, availed_amt });
-        });
-    }
-  });
-  balance_amt = parseFloat(row?.grand_total) - availed_amt;
-  var pValue = paidTotalValue(row);
-
-  // console.log({ pValue, availed_amt });
-
-  if (pValue >= availed_amt) {
-    var pAmt = pValue - availed_amt;
-    // console.log('asdf', pAmt);
-    amtnew = pAmt > 0 ? `(${fNumber(pAmt)})` : '-';
-  } else {
-    var pAmt = parseFloat(availed_amt) - pValue;
-    amtnew = pAmt > 0 ? `${fNumber(pAmt)}` : '-';
+const PkgAssignmentStatus = ({ row }) => {
+  var statusString = row?.status;
+  console.log(row);
+  if (Number(row?.availed_sess) === Number(row?.credit_note_qty)) {
+    statusString = 'Cancelled';
+  } else if (Number(row?.availed_sess) === Number(row?.credit_note_qty)) {
+    statusString = 'Cancelled';
   }
-  return {
-    availed_amt,
-    balance_amt,
-    amtnew,
-  };
-};
-
-//Availed Amount without Tax
-export const withOutTaxCalc = (row) => {
-  var availed_amt = 0;
-  var balance_amt = 0;
-  row?.services?.map((item) => {
-    if (item?.type === 'Service') {
-      var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-      availed_amt += (parseFloat(item?.invoice_qty) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
-    } else {
-      item?.services?.length > 0 &&
-        item?.services?.map((innerItem) => {
-          var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-          availed_amt +=
-            (parseFloat(innerItem?.invoice_qty) - parseFloat(innerItem?.credit_note_qty || 0)) * singlePrice || 0;
-        });
-    }
-  });
-  //all gross plus  --parseFloat(row?.grand_total)
-  balance_amt = parseFloat(row?.grand_total) - availed_amt;
-  return {
-    availed_amt,
-    balance_amt,
-  };
-};
-
-const outstandingCalc = (row) => {
-  var pTotal = totalReceipt(row);
-  var value1 = parseFloat(row?.pending_total || 0) - pTotal;
-  return pTotal >= parseFloat(row?.pending_total || 0) ? 0 : fNumber(value1);
+  return <CustomTableCell value={statusString} />;
 };
 
 const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
@@ -462,7 +271,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '150px',
-      cell: (row) => <CustomTableCell value={row?.status} />,
+      cell: (row) => <PkgAssignmentStatus row={row} />,
       selector: (row) => row?.status || '-',
     },
     {

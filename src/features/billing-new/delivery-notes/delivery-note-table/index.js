@@ -3,7 +3,7 @@ import DataTable from 'react-data-table-component';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import DataTablePagination from 'src/components/ui/DataTablePagination';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useNavigate } from 'react-router-dom';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
@@ -113,6 +113,25 @@ const DeliveryNoteTable = ({
       name: 'Patient',
       sortable: false,
       omit: false,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_id}`);
+            }}
+          >
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.family_name || ''
+            } `}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
       selector: (row) => (
         <Tooltip
           placement="left"

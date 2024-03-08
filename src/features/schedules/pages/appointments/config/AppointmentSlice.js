@@ -150,6 +150,7 @@ const AppointmentSlice = createSlice({
     bulkAptsServicesList: [],
     selectedBulkServices: [],
     isCalendarView: 'Calendar',
+    selectedStaffPrice: 0,
   },
   reducers: {
     handleCalendarView: (state, { payload }) => {
@@ -413,6 +414,7 @@ const AppointmentSlice = createSlice({
         state.aptconsentsList = [];
         state.isConsentApiCall = false;
         state.selectedBulkServices = [];
+        state.selectedStaffPrice = 0;
       }
     },
     openCreateAppointment: (state, action) => {
@@ -856,6 +858,11 @@ const AppointmentSlice = createSlice({
     ['appointment/GetBulkAptsServices/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.bulkAptsServicesList = data?.data;
+      }
+    },
+    ['appointment/ApptStaffPrice/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.selectedStaffPrice = data?.data;
       }
     },
   },

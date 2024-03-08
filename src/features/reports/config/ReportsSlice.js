@@ -102,14 +102,16 @@ export const handlePkgRptData = (data) => {
     receiptPlusPaidTotal = receiptTotal + parseFloat(row?.paid_total);
     balance_amt = parseFloat(row?.grand_total) - availed_amt;
     balance_amt_without_tax = parseFloat(row?.grand_total) - availed_amt_without_tax;
+    // var isStatus = availed_sess === row?.credit_note_qty ? 'Cancelled' : '';
+    // // console.log(isStatus, availed_sess, row?.credit_note_qty);
 
-    console.log({
-      availed_amt,
-      balance_amt,
-      receiptPlusPaidTotal,
-      availed_with_inv_qty,
-      receiptTotal,
-    });
+    // console.log({
+    //   availed_amt,
+    //   balance_amt,
+    //   receiptPlusPaidTotal,
+    //   availed_with_inv_qty,
+    //   receiptTotal,
+    // });
 
     // patient balance
     if (receiptPlusPaidTotal >= availed_with_inv_qty) {
