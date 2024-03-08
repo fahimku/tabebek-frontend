@@ -577,10 +577,11 @@ const CashInvoiceDetails = () => {
       });
 
       ciAdvancePaymentsList?.map((item) => {
-        if (item?.allocate_amount > 0) {
+        if (Number(item?.allocate_amount) > 0) {
           usedAdvance.push({
             id: item?.id,
-            branch_receipt_id: item?.branch_receipt_id,
+            branch_receipt_id: item?.branch_receipt_id || '',
+            brach_invoice_id: item?.brach_invoice_id || '',
             allocate_amount: parseFloat(item?.allocate_amount),
             section: item?.section,
           });

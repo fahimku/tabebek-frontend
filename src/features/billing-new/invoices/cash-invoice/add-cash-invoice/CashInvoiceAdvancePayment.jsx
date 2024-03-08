@@ -30,12 +30,14 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
 
   const RefName = ({ row }) => {
     const GoToServiceOrder = () => {
-      navigate(`/view-service-order`, {
-        state: {
-          isView: true,
-          id: row?.service_order_id,
-        },
-      });
+      if (row?.section === 'Service Order Amount') {
+        navigate(`/view-service-order`, {
+          state: {
+            isView: true,
+            id: row?.service_order_id,
+          },
+        });
+      }
     };
     const GoToPayment = () => {
       if (row?.section === 'Service Order Amount') {
@@ -47,22 +49,24 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
           },
         });
       } else {
-        navigate(`/receipts/simple-payment/${row?.id}`, {
-          state: {
-            isView: true,
-            section: row?.section,
-            type: 'Receive',
-          },
-        });
+        if (row?.section !== 'Credit Note Amount') {
+          navigate(`/receipts/simple-payment/${row?.id}`, {
+            state: {
+              isView: true,
+              section: row?.section,
+              type: 'Receive',
+            },
+          });
+        }
       }
     };
     return (
       <Box display="flex">
         <Tooltip title="Go to item payment">
           <Box className="styledLink" onClick={() => GoToPayment(row)}>
-            {row?.section === 'Service Order Amount'
-              ? row?.service_order_information?.order_number
-              : row?.receipt_information?.receipt_number}
+            {row?.section === 'Service Order Amount' && row?.service_order_information?.order_number}
+            {row?.section === 'Credit Note Amount' && row?.invoice_information?.invoice_number}
+            {row?.section === 'Unallocated Amount' && row?.receipt_information?.receipt_number}
           </Box>
         </Tooltip>
         &nbsp;-&nbsp;

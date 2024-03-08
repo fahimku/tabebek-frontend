@@ -14,6 +14,7 @@ import { useDispatch } from 'react-redux';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 export const receiptStatus = (status) => (
   <MuiChip
@@ -110,6 +111,25 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       sortable: false,
       omit: false,
       grow: 3,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_id}`);
+            }}
+          >
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.family_name || ''
+            } `}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
       selector: (row) => (
         <Tooltip
           placement="left"

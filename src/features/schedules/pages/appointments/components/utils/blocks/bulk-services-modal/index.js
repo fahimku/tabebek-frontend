@@ -5,7 +5,7 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from '../../../../../../../../components/form/MuiTextField';
-import { GetBulkAptsServices } from '../../../../config/AppointmentApi';
+import { ApptStaffPrice, GetBulkAptsServices } from '../../../../config/AppointmentApi';
 import {
   handleAppointmentData,
   handleApptBulkServices,
@@ -96,8 +96,29 @@ const BulkServicesModal = ({ open, close }) => {
   }, [isConfirm]);
 
   const handleAdd = (item) => {
-    setCOpen(true);
-    setSelectedItem(item);
+    if (appointmentData?.staff_id?.id !== item?.service_information?.staff_id) {
+      const body = {
+        type: item?.service_information?.type,
+        service_package_id: item?.service_information?.service_package_id,
+        staff_id: appointmentData?.staff_id?.id,
+      };
+      dispatch(ApptStaffPrice(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            if (item?.service_information?.price !== data?.data?.price) {
+              setCOpen(true);
+              setSelectedItem(item);
+            } else {
+              setSelectedItem(item);
+              setIsConfirm(true);
+            }
+          }
+        });
+    } else {
+      setSelectedItem(item);
+      setIsConfirm(true);
+    }
   };
 
   const tableColums = [
@@ -219,7 +240,7 @@ const BulkServicesModal = ({ open, close }) => {
       </MuiSideModal>
       {cOpen && (
         <MuiModal open={cOpen} text1="No" text2="Yes" close={() => setCOpen(false)} isdelete={setIsConfirm}>
-          <Typography align="center">{t('Difference in price for this service / package.')}</Typography>
+          <Typography align="center">{t('There is Difference in price for this service / package.')}</Typography>
           <Typography align="center">{t('You want to proceed?')}</Typography>
         </MuiModal>
       )}

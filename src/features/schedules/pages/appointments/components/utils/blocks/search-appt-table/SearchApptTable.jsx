@@ -286,23 +286,32 @@ const SearchApptTable = ({
       cell: (row) => {
         const iValue = (
           <Box
-            sx={{
-              fontWeight: 'bold',
-              '.MuiTypography-root': {
-                color: (t) => t.palette.primary.main,
-                fontWeight: 'bold',
-                fontSize: '13px',
-              },
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
             {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
               row?.patient_information?.family_name || ''
             } `}
             <br />
-            <Typography component="span">{row?.patient_information?.phone || ''}</Typography>
+            <Typography
+              component="span"
+              sx={{
+                color: (t) => t.palette.primary.main,
+                fontWeight: 'bold',
+                fontSize: '13px',
+              }}
+            >
+              {row?.patient_information?.phone || ''}
+            </Typography>
           </Box>
         );
-        return <CustomTableCell value={iValue} />;
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
       },
       selector: (row) =>
         `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${

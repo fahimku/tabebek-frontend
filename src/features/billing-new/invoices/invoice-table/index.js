@@ -14,6 +14,7 @@ import PaymentsIcon from '@mui/icons-material/Payments';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -199,6 +200,25 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
       sortable: false,
       omit: false,
       grow: 3,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_id}`);
+            }}
+          >
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.family_name || ''
+            } `}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
       selector: (row) => (
         <Tooltip
           placement="left"
