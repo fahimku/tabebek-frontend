@@ -57,14 +57,13 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
     end_time: null,
   });
 
-
   const dispatch = useDispatch();
 
   const handleAddBreakTime = () => {
     let isValid = true;
 
-    const inputStartTime = inputValues.start_time || selectedItem.start_time
-    const inputEndTime = inputValues.end_time || selectedItem.end_time
+    const inputStartTime = inputValues.start_time || selectedItem.start_time;
+    const inputEndTime = inputValues.end_time || selectedItem.end_time;
 
     if (breakTimes.break_time.length > 0) {
       const brks = breakTimes?.break_time.length > 0 && breakTimes?.break_time;
@@ -97,7 +96,7 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
       })
     );
   };
-  // console.log('selectedItem.start_time', selectedItem);
+  console.log('selectedItem.start_time', selectedItem,open);
   return (
     <MuiDialog
       title={'Break Times'}
