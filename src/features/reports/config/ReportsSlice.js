@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { fNumber } from 'src/utils/formatNumber';
+import { PkgAssignmentStatus } from '../components/package-report/package-assignment/PackageAssignmentTable';
 
 // ---------------------------------------------------
 
@@ -24,6 +25,7 @@ export const handlePkgRptData = (data) => {
     let srvCodeArr = [],
       srvDescArr = [],
       pkgCodeArr = [],
+      pkgOtherCodeArr = [],
       pkgDescArr = [],
       tax = 0,
       taxE = 0,
@@ -39,7 +41,8 @@ export const handlePkgRptData = (data) => {
       availed_with_inv_qty = 0,
       patient_balance = 0,
       balance_amt_without_tax = 0,
-      pending_total = 0;
+      pending_total = 0,
+      invQtyTotal = 0;
     row?.services?.map((i) => {
       if (i?.type === 'Service') {
         srvCodeArr.push(`SER - ${i?.code}`);
@@ -57,14 +60,18 @@ export const handlePkgRptData = (data) => {
         }
 
         // with tax calc
-        var price = parseFloat(i?.gross_amount) / parseFloat(i?.quantity) - parseFloat(i?.discount_amount);
-        availed_with_inv_qty += (parseFloat(i?.invoice_qty || 0) - parseFloat(i?.credit_note_qty || 0)) * price;
+        // var price = parseFloat(i?.gross_amount) / parseFloat(i?.quantity) - parseFloat(i?.discount_amount);
+        var discAmt = (i?.price * i?.discount) / 100;
+        var calcPrice = i?.price - discAmt;
+        availed_with_inv_qty += (parseFloat(i?.invoice_qty || 0) - parseFloat(i?.credit_note_qty || 0)) * calcPrice;
+        invQtyTotal += parseFloat(i?.invoice_qty || 0);
         // total receipt amt
         i?.invoice_amount?.map((invItem) => {
           receiptTotal += invItem?.receipt_amount;
         });
       } else {
         pkgCodeArr.push(`PKG - ${i?.code}`);
+        pkgOtherCodeArr.push(`${i?.nphies_code}`);
         pkgDescArr.push(i?.english_description);
         if (i?.services?.length > 0) {
           i?.services?.map((j) => {
@@ -83,8 +90,12 @@ export const handlePkgRptData = (data) => {
             }
 
             // with tax calc
-            var price = parseFloat(j?.gross_amount) / parseFloat(j?.quantity) - parseFloat(j?.discount_amount);
-            availed_with_inv_qty += (parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0)) * price;
+            // var price = parseFloat(j?.gross_amount) / parseFloat(j?.quantity) - parseFloat(j?.discount_amount);
+            // availed_with_inv_qty += (parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0)) * price;
+            var discAmt = (j?.price * j?.discount) / 100;
+            var calcPrice = j?.price - discAmt;
+            availed_with_inv_qty += (parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0)) * calcPrice;
+            invQtyTotal += parseFloat(j?.invoice_qty || 0);
 
             // total receipt amt
             j?.invoice_amount?.map((invItem) => {
@@ -102,16 +113,14 @@ export const handlePkgRptData = (data) => {
     receiptPlusPaidTotal = receiptTotal + parseFloat(row?.paid_total);
     balance_amt = parseFloat(row?.grand_total) - availed_amt;
     balance_amt_without_tax = parseFloat(row?.grand_total) - availed_amt_without_tax;
-    // var isStatus = availed_sess === row?.credit_note_qty ? 'Cancelled' : '';
-    // // console.log(isStatus, availed_sess, row?.credit_note_qty);
 
-    // console.log({
-    //   availed_amt,
-    //   balance_amt,
-    //   receiptPlusPaidTotal,
-    //   availed_with_inv_qty,
-    //   receiptTotal,
-    // });
+    console.log({
+      availed_amt,
+      balance_amt,
+      receiptPlusPaidTotal,
+      availed_with_inv_qty,
+      receiptTotal,
+    });
 
     // patient balance
     if (receiptPlusPaidTotal >= availed_with_inv_qty) {
@@ -125,8 +134,9 @@ export const handlePkgRptData = (data) => {
     var value1 = parseFloat(row?.pending_total || 0) - receiptTotal;
     pending_total = receiptTotal >= parseFloat(row?.pending_total || 0) ? 0 : fNumber(value1);
 
-    newFormatedArr.push({
+    var newRow = {
       id: row?.id,
+      invoice_qty: invQtyTotal,
       create_date: row?.create_date,
       first_name: row?.first_name,
       middle_name: row?.middle_name,
@@ -149,6 +159,7 @@ export const handlePkgRptData = (data) => {
       srvCodeStr: srvCodeArr.toString(),
       srvDescStr: srvDescArr.toString(),
       pkgCodeStr: pkgCodeArr.toString(),
+      pkgOtherCodeStr: pkgOtherCodeArr.toString(),
       pkgDescStr: pkgDescArr.toString(),
       methodString,
       transIDString,
@@ -166,7 +177,12 @@ export const handlePkgRptData = (data) => {
       availed_amt_without_tax: availed_amt_without_tax,
       balance_amt_without_tax,
       pending_total,
-    });
+    };
+
+    var newStatus = PkgAssignmentStatus(newRow);
+    newRow.status = newStatus;
+
+    newFormatedArr.push(newRow);
   });
 
   return newFormatedArr;

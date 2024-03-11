@@ -10,14 +10,12 @@ import AddIcon from '@mui/icons-material/Add';
 import { HeadTitle, TitleWrapper, MoreIcon, Wrapper, boxWrapper } from '../../services/shared/sharedStyle';
 import { handleSinglePatientView } from './config/PatientSlice';
 import ImportModal from '../../components/ui/ImportModal';
-import { ExportFile } from '../../services/shared/SharedApi';
 import PermissionsGate from '../../routes/permissions/PermissionsGate';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import PatientTempFiles from './utils/patients-list-components/patient-temp-files';
 import PatientFiles from './utils/patients-list-components/patient-files';
 import PatientDeletionFiles from './utils/patients-list-components/patient-Deletion-files';
 import moment from 'moment';
-import { GetPatients } from './config/PatientApi';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const PatientMain = () => {
@@ -66,7 +64,7 @@ const PatientMain = () => {
         search: pFsearch,
       };
 
-      return dispatch(GetPatients(body))
+      return dispatch(ExportPatients(body))
         .unwrap()
         .then(({ data }) => data?.data);
     });

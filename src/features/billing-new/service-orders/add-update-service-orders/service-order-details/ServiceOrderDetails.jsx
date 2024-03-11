@@ -78,6 +78,7 @@ const ServiceOrderDetails = () => {
   const [totalObj, setTotalObj] = useState(null);
   const [servicePkgMainArr, setServicePkgMainArr] = useState([]);
   const [show, setShow] = useState(false);
+  console.log(singlePackageServicesList)
 
   const calcFunc = (arr) => {
     var c_id = singleObjData?.patient_information?.country_id || watch('patient_id')?.country_id;
@@ -342,6 +343,8 @@ const ServiceOrderDetails = () => {
   const handleServiceOrder = (type) => {
     if (servicePkgMainArr?.length <= 0) return toast.warn('Please select atleast one Item.');
     var billArr = [];
+    var Apptdate = new Date(singleObjData?.appt_class_information?.appointment_date) > new Date('2012-01-01');
+
     servicePkgMainArr?.map((i) => {
       var servicePkgObj = {
         id: i?.id,
@@ -368,11 +371,13 @@ const ServiceOrderDetails = () => {
         type: i?.type,
         approval: 'No',
         allow_bulk:
-          i?.quantity <= 1
-            ? false
-            : singleObjData?.type === 'Class'
-            ? false
-            : i?.inventory_setting_information?.allow_bulk || false,
+          id && Apptdate
+            ? i?.quantity <= 1
+              ? false
+              : singleObjData?.type === 'Class'
+              ? false
+              : i?.inventory_setting_information?.allow_bulk || false
+            : true,
       };
       if (i?.type === 'Service') {
         servicePkgObj.order_item_id = i?.order_item_id;
@@ -530,7 +535,7 @@ const ServiceOrderDetails = () => {
         // delivery_date: getDateFormate(new Date(watch('delivery_date'))),
         // cost_center_id: watch('cost_center_id') || '',
         // warehouses_id: watch('warehouses_id') || '',
-        // allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
+        allow_bulk: true,
         // appt_class_id: singleObjData?.appt_class_id,
         // type: singleObjData?.type,
         billing: {

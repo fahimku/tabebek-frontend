@@ -168,8 +168,10 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
 
   return (
     <>
-      {dataSet?.length === 0 || loading ? (
+      {loading ? (
         <ApptSkeleton />
+      ) : dataSet?.length === 0 ? (
+        <NoData value="Roster available on selected date" />
       ) : practitionerList?.length === 0 ? (
         <NoData value="Doctor Available" />
       ) : (

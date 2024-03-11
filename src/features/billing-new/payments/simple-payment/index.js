@@ -79,6 +79,7 @@ const AddUpdateSimplePayment = () => {
   });
   const {
     singleSOPaymentObj,
+    singlePaymentObj,
     soPaymentStatus,
     advanceGrandTotal,
     paymentFooterCalc,
@@ -346,7 +347,7 @@ const AddUpdateSimplePayment = () => {
       setValue('payment_type', '');
     }
   }, []);
-  console.log(watch('patient_id'));
+  console.log(watch('patient_id'), singleSOPaymentObj);
 
   const handleSimplePayment = (type) => {
     var rAmt = parseFloat(watch('receipt_amount'));
@@ -386,9 +387,9 @@ const AddUpdateSimplePayment = () => {
             cash_invoice_id: item?.cash_invoice_id,
             brach_invoice_id: item?.brach_invoice_id,
             advance_amount: 0,
-            paid_amount: item?.paid_amount,
-            patient_id: item?.patient_information?.patient_id,
-            appointment_id: item?.appointment_id,
+            paid_amount: item?.paid_amount || 0,
+            patient_id: item?.patient_information?.patient_id || singlePaymentObj?.patient_information?.patient_id,
+            appointment_id: item?.appointment_id || '',
             insurance_credit_id: '',
           });
         }
@@ -410,8 +411,8 @@ const AddUpdateSimplePayment = () => {
           business_unit_id: buObj?.id,
           receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
           receipt_time: watch('receipt_time'),
-          customer_id: watch('party_name')?.id,
-          patient_id: watch('patient_id')?.id,
+          customer_id: watch('party_name')?.id || '',
+          patient_id: watch('patient_id')?.id || '',
           staff_id: '',
           account_paid_to: watch('account_paid_to_information')?.id,
           account_paid_from: watch('account_paid_from_information')?.id,
@@ -420,7 +421,7 @@ const AddUpdateSimplePayment = () => {
           allocated_amount: paymentFooterCalc?.allowcated_amt,
           unallocated_amount: paymentFooterCalc?.unAllowcated_amt,
           payment_method: modeArr,
-          bill_type: watch('patient_id')?.bill_type,
+          bill_type: watch('patient_id')?.bill_type || 'Cash',
           account_paid_to: watch('account_paid_to')?.id,
           account_paid_from: watch('account_paid_from')?.id,
           comment: watch('comment'),

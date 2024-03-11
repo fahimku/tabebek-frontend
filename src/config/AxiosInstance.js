@@ -24,8 +24,13 @@ const responseErrorHandler = (error) => {
   if (!navigator.onLine) {
     toast.error("It seems there's an issue with your internet connection. Please check your network and try again.");
   }
+  console.log(error);
   const errorObject = getErrorMessageByStatusCode(error);
-  toast.error(errorObject?.message);
+  if (error?.response?.status === 404) {
+    toast.warn(errorObject?.message);
+  } else {
+    toast.error(errorObject?.message);
+  }
 
   return Promise.reject(error);
 };

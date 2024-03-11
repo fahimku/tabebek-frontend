@@ -12,15 +12,47 @@ import { fNumber } from 'src/utils/formatNumber';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
-const PkgAssignmentStatus = ({ row }) => {
+export const PkgAssignmentStatus = (row) => {
   var statusString = row?.status;
   console.log(row);
-  if (Number(row?.availed_sess) === Number(row?.credit_note_qty)) {
-    statusString = 'Cancelled';
-  } else if (Number(row?.availed_sess) === Number(row?.credit_note_qty)) {
-    statusString = 'Cancelled';
+  const balanceSess = Number(row?.quantity || 0) - row?.availed_sess;
+  if (
+    Number(row?.receiptPlusPaidTotal) === Number(row?.grossAmount) &&
+    balanceSess > 0 &&
+    Number(row?.availed_sess) > 0
+  ) {
+    statusString = 'Paid & Partial';
+  } else if (Number(row?.receiptPlusPaidTotal) === Number(row?.grossAmount) && balanceSess === 0) {
+    statusString = 'Paid and Completed';
+  } else if (Number(row?.receiptPlusPaidTotal) === 0 && balanceSess > 0 && Number(row?.availed_sess) > 0) {
+    statusString = 'Unpaid and Partial';
+  } else if (Number(row?.receiptPlusPaidTotal) === 0 && balanceSess === 0 && Number(row?.invoice_qty) > 0) {
+    statusString = 'Unpaid and Completed';
+  } else if (Number(row?.receiptPlusPaidTotal) === 0 && balanceSess === 0) {
+    statusString = 'Unpaid and Delivered';
+  } else if (
+    Number(row?.receiptPlusPaidTotal) > 0 &&
+    Number(row?.receiptPlusPaidTotal) < Number(row?.grossAmount) &&
+    balanceSess > 0 &&
+    Number(row?.availed_sess) > 0
+  ) {
+    statusString = 'Partially paid & Partial';
+  } else if (
+    Number(row?.receiptPlusPaidTotal) > 0 &&
+    Number(row?.receiptPlusPaidTotal) < Number(row?.grossAmount) &&
+    balanceSess === 0
+  ) {
+    statusString = 'Partially paid & Completed';
+  } else if (Number(row?.receiptPlusPaidTotal) === 0) {
+    statusString = 'Unpaid';
+  } else if (Number(row?.receiptPlusPaidTotal) > 0 && Number(row?.receiptPlusPaidTotal) < Number(row?.grossAmount)) {
+    statusString = 'Partially paid';
+  } else if (Number(row?.receiptPlusPaidTotal) === Number(row?.grossAmount)) {
+    statusString = 'Paid';
+  } else {
+    statusString = row?.status;
   }
-  return <CustomTableCell value={statusString} />;
+  return statusString;
 };
 
 const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
@@ -92,6 +124,14 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       minWidth: '150px',
       cell: (row) => <CustomTableCell value={row?.pkgCodeStr} />,
       selector: (row) => row?.pkgCodeStr || '-',
+    },
+    {
+      name: 'Other Code',
+      sortable: false,
+      omit: false,
+      minWidth: '150px',
+      cell: (row) => <CustomTableCell value={row?.pkgOtherCodeStr} />,
+      selector: (row) => row?.pkgOtherCodeStr || '-',
     },
     {
       name: 'Description',
@@ -271,7 +311,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '150px',
-      cell: (row) => <PkgAssignmentStatus row={row} />,
+      cell: (row) => <CustomTableCell value={row?.status} />,
       selector: (row) => row?.status || '-',
     },
     {

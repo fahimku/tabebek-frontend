@@ -233,7 +233,6 @@ const DeliveryNoteDetails = () => {
     }
   }, []);
 
-  console.log(singleDeliveryNoteObj?.service_order_id, state?.soID, state?.serviceOrderId);
 
   const handleCreateDeliveryNote = (type) => {
     var billArr = [];

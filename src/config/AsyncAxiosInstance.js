@@ -27,7 +27,11 @@ const responseErrorHandler = (error) => {
   }
 
   const errorObject = getErrorMessageByStatusCode(error);
-  toast.error(errorObject?.message);
+  if (error?.response?.status === 404) {
+    toast.warn(errorObject?.message);
+  } else {
+    toast.error(errorObject?.message);
+  }
 
   return Promise.reject(error);
 };
