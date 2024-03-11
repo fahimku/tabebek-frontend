@@ -14,50 +14,74 @@ const formatTime = (date) => {
   return date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', hour12: false });
 };
 
+// const generateTimeOptions = (startTime, endTime, timeDifference, disabledTimeSlots, isStartTime, name) => {
+  
+//   const options = [];
+//   let currentDate = convertTimeStringToDate(startTime);
+
+//   while (
+//     currentDate.getHours() < convertTimeStringToDate(endTime).getHours() ||
+//     (currentDate.getHours() === convertTimeStringToDate(endTime).getHours() &&
+//       currentDate.getMinutes() <= convertTimeStringToDate(endTime).getMinutes())
+//   ) {
+//     const timestamp = new Date(currentDate);
+//     const hours = timestamp.getHours().toString().padStart(2, '0');
+//     const minutes = timestamp.getMinutes().toString().padStart(2, '0');
+
+//     const rFormattedTime = `${hours}:${minutes}`;
+
+//     // const isDisabled = disabledTimeSlots.some((slot) => {
+//     //   const [start, end] = slot.split('-');
+//     //   const startDateTime = convertTimeStringToDate(start);
+//     //   const endDateTime = convertTimeStringToDate(end);
+
+//     //   if (isStartTime) {
+//     //     return (
+//     //       (currentDate >= startDateTime && currentDate <= endDateTime) ||
+//     //       (currentDate <= startDateTime && startDateTime <= endDateTime)
+//     //     );
+//     //   } else {
+//     //     return (
+//     //       (currentDate >= startDateTime && currentDate <= endDateTime) ||
+//     //       (currentDate >= startDateTime && currentDate <= endDateTime)
+//     //     );
+//     //   }
+//     // });
+
+//     options.push({
+//       value: rFormattedTime,
+//       // disabled: name === 'start_time' ? startTime > endTime : endTime < startTime,
+//       disabled: false,
+//     });
+
+//     currentDate.setMinutes(currentDate.getMinutes() + timeDifference);
+//   }
+
+//   return options;
+// };
 const generateTimeOptions = (startTime, endTime, timeDifference, disabledTimeSlots, isStartTime, name) => {
   const options = [];
-  let currentDate = convertTimeStringToDate(startTime);
+  const startDateTime = convertTimeStringToDate(startTime);
+  const endDateTime = convertTimeStringToDate(endTime);
 
-  while (
-    currentDate.getHours() < convertTimeStringToDate(endTime).getHours() ||
-    (currentDate.getHours() === convertTimeStringToDate(endTime).getHours() &&
-      currentDate.getMinutes() <= convertTimeStringToDate(endTime).getMinutes())
+  for (
+    let currentDate = new Date(startDateTime);
+    currentDate <= endDateTime;
+    currentDate.setMinutes(currentDate.getMinutes() + timeDifference)
   ) {
-    const timestamp = new Date(currentDate);
-    const hours = timestamp.getHours().toString().padStart(2, '0');
-    const minutes = timestamp.getMinutes().toString().padStart(2, '0');
-
+    const hours = currentDate.getHours().toString().padStart(2, '0');
+    const minutes = currentDate.getMinutes().toString().padStart(2, '0');
     const rFormattedTime = `${hours}:${minutes}`;
-
-    // const isDisabled = disabledTimeSlots.some((slot) => {
-    //   const [start, end] = slot.split('-');
-    //   const startDateTime = convertTimeStringToDate(start);
-    //   const endDateTime = convertTimeStringToDate(end);
-
-    //   if (isStartTime) {
-    //     return (
-    //       (currentDate >= startDateTime && currentDate <= endDateTime) ||
-    //       (currentDate <= startDateTime && startDateTime <= endDateTime)
-    //     );
-    //   } else {
-    //     return (
-    //       (currentDate >= startDateTime && currentDate <= endDateTime) ||
-    //       (currentDate >= startDateTime && currentDate <= endDateTime)
-    //     );
-    //   }
-    // });
 
     options.push({
       value: rFormattedTime,
-      // disabled: name === 'start_time' ? startTime > endTime : endTime < startTime,
-      disabled: false,
+      disabled: name === 'start_time' ? rFormattedTime >= endTime : rFormattedTime <= startTime,
     });
-
-    currentDate.setMinutes(currentDate.getMinutes() + timeDifference);
   }
 
   return options;
 };
+
 
 export default function TimeAutocomplete({
   startTime,

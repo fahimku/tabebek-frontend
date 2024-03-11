@@ -144,41 +144,40 @@ const SalesDashboard = () => {
             },
           ],
         },
-
         {
           label: 'Key Reports',
           hasPermission: services?.view,
           child: [
             {
-              title: 'Cash Collection Summary',
-              redirect: '/reports/daily-cash-collection-summary',
+              title: 'Sales Analytics',
+              redirect: '/sales/sales-analytics',
               hasPermission: services?.view,
             },
-            {
-              title: 'Discount Summary',
-              redirect: '/reports/discount-summary',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Package Summary',
-              redirect: '/reports/package-summary',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Package Assignment',
-              redirect: '/reports/package-assignment',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Invoice Service Sale Summary',
-              redirect: '/reports/invoice-service-sale-summary',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Monthly Sale Summary',
-              redirect: '/reports/monthly-sales-summary',
-              hasPermission: services?.view,
-            },
+            // {
+            //   title: 'Discount Summary',
+            //   redirect: '/reports/discount-summary',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: 'Package Summary',
+            //   redirect: '/reports/package-summary',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: 'Package Assignment',
+            //   redirect: '/reports/package-assignment',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: 'Invoice Service Sale Summary',
+            //   redirect: '/reports/invoice-service-sale-summary',
+            //   hasPermission: services?.view,
+            // },
+            // {
+            //   title: 'Monthly Sale Summary',
+            //   redirect: '/reports/monthly-sales-summary',
+            //   hasPermission: services?.view,
+            // },
           ],
         },
       ],
