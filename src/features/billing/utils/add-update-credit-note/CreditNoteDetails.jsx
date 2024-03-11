@@ -142,7 +142,7 @@ const CreditNoteDetails = () => {
         handleCalculateTotal();
       });
   };
-  console.log(printCreditNoteData);
+  // console.log(printCreditNoteData);
   useEffect(() => {
     if (state?.isInvoiceCredit) {
       setIsList(true);
@@ -151,7 +151,7 @@ const CreditNoteDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            console.log(data);
+            // console.log(data);
             const dObj = data?.data;
             setIsList(false);
             const name = `${dObj?.patient_information?.patient_mrn} - ${dObj?.patient_information?.first_name} ${dObj?.patient_information?.family_name}`;

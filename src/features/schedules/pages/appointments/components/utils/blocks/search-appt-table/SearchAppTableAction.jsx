@@ -3,6 +3,7 @@ import { Box, IconButton, MenuItem, Tooltip } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import {
+  GetAptPractitioners,
   // AppointmentServiceOrder,
   GetCodeAndComplaints,
   ViewSingleAppointment,
@@ -12,6 +13,7 @@ import {
   handleAppointmentData,
   handleAptTimeList,
   handleBillPackageService,
+  handleSubSpecList,
   openCreateAppointment,
 } from '../../../../config/AppointmentSlice';
 import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
@@ -28,6 +30,7 @@ import AddUpdateClassAppointment from 'src/features/schedules/class-appointments
 import PaymentsIcon from '@mui/icons-material/Payments';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
 import { toast } from 'react-toastify';
+import moment from 'moment';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -43,59 +46,72 @@ const SearchAppTableAction = ({ selectedItem }) => {
     setMenu(null);
     dispatch(ViewSingleAppointment(selectedItem?.id))
       .unwrap()
-      .then(({ data: { data } }) => {
+      .then(({ data }) => {
+        var newData = data?.data;
         // cheif complaint and icd code list
         dispatch(GetCodeAndComplaints(selectedItem?.id));
-        const index = createAptStaffList.findIndex((i) => i.id === data?.staff_id?.id);
-        const docObj = createAptStaffList[index];
+        dispatch(handleSubSpecList([newData?.sub_specialty_id]));
 
         dispatch(
           handleAppointmentData({
             check: 'spec',
-            value: data?.speciality_information?.id,
+            value: newData?.speciality_information?.id,
           })
         );
         dispatch(
           handleAppointmentData({
             check: 'subspec',
-            value: data?.sub_specialty_id?.id,
+            value: newData?.sub_specialty_id?.id,
           })
         );
 
         dispatch(
-          handleAppointmentData({
-            check: 'doctor',
-            value: docObj,
+          GetAptPractitioners({
+            sub_speciality_id: newData?.sub_specialty_id?.id || '',
+            appointment_date: moment(newData?.appointment_date).format('DD-MM-YYYY'),
           })
-        );
-        dispatch(
-          handleAptTimeList({
-            doctor: docObj,
-          })
-        );
+        )
+          .unwrap()
+          .then(({ data }) => {
+            const index = data?.data?.findIndex((i) => i.id === newData?.staff_id?.id);
+            const docObj = data?.data[index];
+            console.log(docObj, data);
+
+            dispatch(
+              handleAppointmentData({
+                check: 'doctor',
+                value: docObj,
+              })
+            );
+            dispatch(
+              handleAptTimeList({
+                doctor: docObj,
+              })
+            );
+          });
 
         dispatch(
           handleAppointmentData({
             check: 'startTime',
             value: {
               status: false,
-              start_time: data?.start_time?.start_time?.slice(0, 5),
+              start_time: newData?.start_time?.start_time?.slice(0, 5),
             },
           })
         );
         dispatch(
           handleAppointmentData({
             check: 'duration',
-            value: data?.start_time?.duration,
+            value: newData?.start_time?.duration,
           })
         );
         const billBody = {
           appointment_id: selectedItem?.id,
           business_unit_id: userData?.default_login_business_unit_id,
-          bill_type: data?.patient_type,
-          practitioner_id: data?.staff_id?.id,
-          patient_id: data?.patient_id?.id,
-          gender: data?.patient_id?.gender,
+          bill_type: newData?.patient_type,
+          practitioner_id: newData?.staff_id?.id,
+          patient_id: newData?.patient_id?.id,
+          gender: newData?.patient_id?.gender,
         };
         dispatch(GetSingleBillingAppointment(billBody))
           .unwrap()
@@ -271,6 +287,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
           selectedItem?.appointment_status !== 'Cancelled' && (
             <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
           )
+        )}
+        {selectedItem?.services?.length > 0 && isShowDNote?.id && (
+          <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>
         )}
       </DropDown>
 

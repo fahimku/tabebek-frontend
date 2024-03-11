@@ -23,6 +23,7 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiModal from 'src/components/ui/MuiModal';
 import { toast } from 'react-toastify';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 export const handleMyPkgStatus = (status) => {
   var color = '';
@@ -132,6 +133,7 @@ const BulkServicesModal = ({ open, close }) => {
       name: 'Description',
       sortable: false,
       grow: '3',
+      cell: (row) => <CustomTableCell value={row?.service_information?.english_description} />,
       selector: (row) => row?.service_information?.english_description || '',
     },
     {

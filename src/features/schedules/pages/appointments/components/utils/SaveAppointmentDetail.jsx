@@ -864,15 +864,25 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           >
             <CreateIcon />
           </IconButton>
+          <Typography className="balanceText">balance:</Typography>
           <Typography className="balanceText">
-            advance balance:
-            <br />
-            patient due balance:
-          </Typography>
-          <Typography className="balanceText">
-            <span className="value1">{getFixedAmount(appointmentData?.patient_id?.advance_balance) || 0}</span>
-            <br />
-            <span className="value2">{getFixedAmount(appointmentData?.patient_id?.due_balance) || 0}</span>
+            <span
+              className={
+                !appointmentData?.patient_id?.pat_balamount?.debit
+                  ? 'value1'
+                  : !appointmentData?.patient_id?.pat_balamount?.credit
+                  ? 'value2'
+                  : ''
+              }
+            >
+              {appointmentData?.patient_id?.pat_balamount?.balance || 0}
+            </span>
+            {/* {appointmentData?.patient_id?.advance_balance !== 0 && (
+              <span className="value1">{getFixedAmount(appointmentData?.patient_id?.advance_balance) || 0}</span>
+            )}
+            {appointmentData?.patient_id?.due_balance !== 0 && (
+              <span className="value2">{`(${getFixedAmount(appointmentData?.patient_id?.due_balance) || 0})`}</span>
+            )} */}
           </Typography>
         </PatientSection>
         <Grid item xs={12} md={4}>

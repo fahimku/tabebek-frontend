@@ -22,9 +22,9 @@ import { t } from 'i18next';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
-import { handleAptData, handleAptFilters } from '../config/AppointmentSlice';
+import { handleAppointmentData, handleAptData, handleAptFilters } from '../config/AppointmentSlice';
 import { getDateFormate, getToday } from '../../../../../constants/helper';
-import { AptInfo, GetAptPractitioners } from '../config/AppointmentApi';
+import { AptInfo, AptSpecialities, GetAptPractitioners } from '../config/AppointmentApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const Tags = (tagValue, getTagProps) =>
@@ -65,40 +65,58 @@ const AppointmentFilters = ({ getLoading }) => {
         isChecked: false,
       })
     );
-    getLoading(true);
     dispatch(
-      handleAptFilters({
-        check: 'calDate',
-        newValue: new Date(newValue),
+      handleAppointmentData({
+        check: 'reset',
       })
     );
     dispatch(
-      GetAptPractitioners({
-        sub_speciality_id: aptFilters?.sub_speciality_id,
-        appointment_date: getDateFormate(new Date(newValue)),
+      handleAptData({
+        check: '0',
       })
-    )
+    );
+    getLoading(true);
+
+    dispatch(AptSpecialities(getDateFormate(new Date(newValue))))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          const spList = data?.data;
           dispatch(
-            AptInfo({
-              date: getDateFormate(new Date(newValue)),
-              day_count: aptFilters?.day_count,
-              speciality_id: aptFilters.speciality_id || '',
-              sub_speciality_id: aptFilters?.sub_speciality_id || '',
-              staff_id: [],
+            handleAptFilters({
+              check: 'calDate',
+              newValue: new Date(newValue),
+            })
+          );
+          dispatch(
+            GetAptPractitioners({
+              sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+              appointment_date: getDateFormate(new Date(newValue)),
             })
           )
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
                 dispatch(
-                  handleAptData({
-                    check: '1',
+                  AptInfo({
+                    date: getDateFormate(new Date(newValue)),
+                    day_count: aptFilters?.day_count,
+                    speciality_id: spList[0]?.id || '',
+                    sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                    staff_id: [],
                   })
-                );
-                getLoading(false);
+                )
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data?.success) {
+                      dispatch(
+                        handleAptData({
+                          check: '1',
+                        })
+                      );
+                      getLoading(false);
+                    }
+                  });
               }
             });
         }
@@ -113,46 +131,62 @@ const AppointmentFilters = ({ getLoading }) => {
         isChecked: false,
       })
     );
+    dispatch(
+      handleAppointmentData({
+        check: 'reset',
+      })
+    );
+    dispatch(
+      handleAptData({
+        check: '0',
+      })
+    );
     getLoading(true);
     const existingDate = aptFilters?.date;
     const newDay = new Date(existingDate).setDate(
       type === 'next' ? new Date(existingDate).getDate() + 1 : new Date(existingDate).getDate() - 1
     );
 
-    dispatch(
-      handleAptFilters({
-        check: 'date',
-        newValue: new Date(newDay),
-      })
-    );
-
-    dispatch(
-      GetAptPractitioners({
-        sub_speciality_id: aptFilters?.sub_speciality_id,
-        appointment_date: getDateFormate(newDay),
-      })
-    )
+    dispatch(AptSpecialities(getDateFormate(new Date(newDay))))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          const spList = data?.data;
           dispatch(
-            AptInfo({
-              date: getDateFormate(newDay),
-              day_count: aptFilters?.day_count,
-              speciality_id: aptFilters.speciality_id || '',
-              sub_speciality_id: aptFilters?.sub_speciality_id || '',
-              staff_id: [],
+            handleAptFilters({
+              check: 'date',
+              newValue: new Date(newDay),
+            })
+          );
+          dispatch(
+            GetAptPractitioners({
+              sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+              appointment_date: getDateFormate(newDay),
             })
           )
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
                 dispatch(
-                  handleAptData({
-                    check: '1',
+                  AptInfo({
+                    date: getDateFormate(newDay),
+                    day_count: aptFilters?.day_count,
+                    speciality_id: spList[0]?.id || '',
+                    sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                    staff_id: [],
                   })
-                );
-                getLoading(false);
+                )
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data?.success) {
+                      dispatch(
+                        handleAptData({
+                          check: '1',
+                        })
+                      );
+                      getLoading(false);
+                    }
+                  });
               }
             });
         }
@@ -168,40 +202,48 @@ const AppointmentFilters = ({ getLoading }) => {
       })
     );
     getLoading(true);
-    dispatch(
-      handleAptFilters({
-        check: 'calDate',
-        newValue: getToday(),
-      })
-    );
 
-    dispatch(
-      GetAptPractitioners({
-        sub_speciality_id: aptFilters?.sub_speciality_id,
-        appointment_date: getDateFormate(getToday()),
-      })
-    )
+    dispatch(AptSpecialities(getDateFormate(getToday())))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
+          const spList = data?.data;
+
           dispatch(
-            AptInfo({
-              date: getDateFormate(getToday()),
-              day_count: aptFilters?.day_count,
-              speciality_id: aptFilters.speciality_id || '',
-              sub_speciality_id: aptFilters?.sub_speciality_id || '',
-              staff_id: [],
+            handleAptFilters({
+              check: 'calDate',
+              newValue: getToday(),
+            })
+          );
+          dispatch(
+            GetAptPractitioners({
+              sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+              appointment_date: getDateFormate(getToday()),
             })
           )
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
                 dispatch(
-                  handleAptData({
-                    check: '1',
+                  AptInfo({
+                    date: getDateFormate(getToday()),
+                    day_count: aptFilters?.day_count,
+                    speciality_id: spList[0]?.id || '',
+                    sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                    staff_id: [],
                   })
-                );
-                getLoading(false);
+                )
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data?.success) {
+                      dispatch(
+                        handleAptData({
+                          check: '1',
+                        })
+                      );
+                      getLoading(false);
+                    }
+                  });
               }
             });
         }

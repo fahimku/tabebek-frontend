@@ -219,7 +219,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
                 InputLabelProps={{ shrink: true }}
                 {...params}
                 autoFocus
-                placeholder="Chose"
+                placeholder="Choose"
               />
             )}
           />
@@ -240,7 +240,13 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
               setSubSpList(newValue?.sub_specialities);
             }}
             renderInput={(params) => (
-              <TextField label={t('Speciality')} InputLabelProps={{ shrink: true }} {...params} placeholder="Chose" />
+              <TextField
+                label={t('Speciality')}
+                focused
+                InputLabelProps={{ shrink: true }}
+                {...params}
+                placeholder="Choose"
+              />
             )}
           />
         </Grid>
@@ -257,9 +263,10 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             renderInput={(params) => (
               <TextField
                 label={t('Sub Speciality')}
+                focused
                 InputLabelProps={{ shrink: true }}
                 {...params}
-                placeholder="Chose"
+                placeholder="Choose"
               />
             )}
           />
@@ -274,7 +281,13 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             disabled={!referralObject.sub_speciality_id}
             onChange={(_, newValue) => handleReferralObjectRdx({ type: 'staff_id', value: newValue })}
             renderInput={(params) => (
-              <TextField label={t('Practitioner')} InputLabelProps={{ shrink: true }} {...params} placeholder="Chose" />
+              <TextField
+                label={t('Practitioner')}
+                focused
+                InputLabelProps={{ shrink: true }}
+                {...params}
+                placeholder="Choose"
+              />
             )}
           />
         </Grid>
@@ -285,6 +298,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
             fullWidth
             label={t('Note')}
             rows={3.4}
+            focused
             value={referralObject.note}
             InputLabelProps={{
               shrink: true,

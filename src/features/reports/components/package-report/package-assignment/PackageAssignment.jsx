@@ -119,6 +119,8 @@ const PackageAssignment = () => {
   }, []);
 
   const handleFilters = () => {
+    body.start_point = 0;
+    body.limit = 10;
     fetchList();
   };
 
@@ -213,6 +215,7 @@ const PackageAssignment = () => {
             row?.practitioner_name,
             row?.speciality_name,
             row?.pkgCodeStr,
+            row?.pkgOtherCodeStr,
             row?.pkgDescStr,
             row?.srvCodeStr,
             row?.srvDescStr,
@@ -254,6 +257,7 @@ const PackageAssignment = () => {
             'Healthcare Practitioner',
             'Department',
             'Package Code',
+            'Other Code',
             'Description',
             'Service Code',
             'Description',

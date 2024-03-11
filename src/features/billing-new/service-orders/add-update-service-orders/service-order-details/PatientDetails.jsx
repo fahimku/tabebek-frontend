@@ -12,6 +12,7 @@ import { GetServiceOrderDoctors, GetServiceOrderSpeciality, ServiceOrderPatients
 import { useSelector } from 'react-redux';
 import moment from 'moment';
 import { handleAppointmentData } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 
 const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
   const dispatch = useDispatch();
@@ -23,6 +24,8 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
   );
 
   const [loading, setLoading] = useState(false);
+  const [show2, setShow2] = useState(false);
+  const [emptyPatientId, setEmptyPatientId] = useState('');
 
   useEffect(() => {
     if (fetchRef.current) return;
@@ -56,9 +59,19 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
   );
 
   const handlePatient = (newValue) => {
-    dispatch(handleServiceOrderStatus(true));
-    setValue('iqama_id_no', newValue?.iqama_id_no);
-    setValue('bill_type', newValue?.bill_type);
+    if (newValue?.iqama_id_no && newValue?.country_id && newValue?.phone) {
+      dispatch(handleServiceOrderStatus(true));
+      setValue('iqama_id_no', newValue?.iqama_id_no);
+      setValue('bill_type', newValue?.bill_type);
+    } else {
+      // toast.warn('Patient file is not complete.');
+      // setSearch('');
+      patientRef.current = '';
+      setValue('patient_id', '');
+      setEmptyPatientId(newValue?.id);
+      // toast.warn('Please complate patient file first.');
+      setShow2(true);
+    }
   };
 
   const handlePatientName = (option) =>
@@ -203,6 +216,7 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
           />
         </Grid>
       </Grid>
+      <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
     </>
   );
 };

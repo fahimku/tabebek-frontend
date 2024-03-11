@@ -48,6 +48,11 @@ const AppointmentsMain = () => {
           check: 'reset',
         })
       );
+      dispatch(
+        handleAptData({
+          check: '0',
+        })
+      );
       setLoading(true);
       dispatch(AptSpecialities(getDateFormate(getToday())))
         .unwrap()

@@ -348,7 +348,8 @@ const AddUpdateCalendar = ({ setFormShow, actionId, setActionId }) => {
             value={end_time}
             onChange={(e) => {
               const { value } = e.target;
-              if ((!special_timing && value >= start_time) || start_time === '') {
+              // if ((!special_timing && value >= start_time) || start_time === '') {
+              if (!special_timing) {
                 setEnd_time(value);
               } else if (special_timing) {
                 setEnd_time(value);

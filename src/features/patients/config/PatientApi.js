@@ -3,6 +3,18 @@ import apiInstance from '../../../config/AxiosInstance';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 export const GetPatients = createAsyncThunk('patient/GetPatients', async (body) => {
+  let result = await AsyncInstance.post(`get-patient`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ExportPatients = createAsyncThunk('patient/ExportPatients', async (body) => {
   let result = await apiInstance
     .post(`get-patient`, body)
     .then(function (response) {

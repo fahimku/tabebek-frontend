@@ -107,19 +107,21 @@ const DeliveryNoteSlice = createSlice({
     ['deliverynote/GetDeliveryFromAppt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleSOForDelivery = data?.data;
-        state.deliveryNoteServices = data?.data?.bill_services?.map((i) => {
-          var grossAmt = getGrossAmount(1, i?.price);
-          var discAmt = getDiscountAmount(Number(i?.discount || 0), 1, Number(i?.price || 0));
-          var netBeforeVat = grossAmt - discAmt;
-          var vatAmount = i?.vat / i?.actual_quantity;
-          var isExemption = i?.vat_exemption > 0 ? 0 : vatAmount;
-          var netAmt = netBeforeVat + isExemption;
-          return {
-            ...i,
-            quantity: 1,
-            net_amount: netAmt,
-          };
-        });
+        state.deliveryNoteServices = data?.data?.bill_services
+          ?.filter((f) => Number(f?.delivery_note_quantity) !== Number(f?.quantity))
+          ?.map((i) => {
+            var grossAmt = getGrossAmount(1, i?.price);
+            var discAmt = getDiscountAmount(Number(i?.discount || 0), 1, Number(i?.price || 0));
+            var netBeforeVat = grossAmt - discAmt;
+            var vatAmount = i?.vat / i?.actual_quantity;
+            var isExemption = i?.vat_exemption > 0 ? 0 : vatAmount;
+            var netAmt = netBeforeVat + isExemption;
+            return {
+              ...i,
+              quantity: 1,
+              net_amount: netAmt,
+            };
+          });
       }
     },
   },

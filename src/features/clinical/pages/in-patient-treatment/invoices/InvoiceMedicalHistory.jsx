@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index }) {
-  console.log('invoice ->', invoice, data);
+  // console.log('invoice ->', invoice, data);
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>

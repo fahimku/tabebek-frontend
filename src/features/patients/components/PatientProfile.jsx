@@ -390,7 +390,13 @@ const PatientProfile = () => {
 
   return (
     <>
-      <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleAddUpdateProfile)}>
+      <Grid
+        container
+        spacing={2}
+        component="form"
+        noValidate
+        onSubmit={handleSubmit((data) => handleAddUpdateProfile(data))}
+      >
         <Grid item xs={12}>
           <Box sx={pWrapper}>
             <Grid container spacing={2}>
@@ -709,6 +715,7 @@ const PatientProfile = () => {
                   isRequired={true}
                   type="number"
                   changehandler={(newValue) => {
+                    setValue('phone', newValue);
                     dispatch(
                       handlePatientActivityLogs({
                         check: 'addUpdate',
