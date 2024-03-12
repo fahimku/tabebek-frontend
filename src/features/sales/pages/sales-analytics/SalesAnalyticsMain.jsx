@@ -3,6 +3,7 @@ import { Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typograph
 import DropDown from '../../../../components/ui/DropDown';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -17,6 +18,9 @@ import CustomTablePagination from 'src/features/billing-new/invoices/invoice-tab
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiModal from 'src/components/ui/MuiModal';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const Menu1 = () => {
   const [menu1, setMenu1] = useState(null);
@@ -43,7 +47,7 @@ const Menu1 = () => {
   );
 };
 
-const TerritoryMain = () => {
+const SalesAnalyticsMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const cleanUp = useRef(true);
@@ -65,6 +69,19 @@ const TerritoryMain = () => {
     limit: rowsPerPage,
     search: search,
   };
+
+  const { handleSubmit, control, setValue, watch } = useForm({
+    defaultValues: {
+      series: '',
+      item_value: '',
+      year_filter: '',
+
+      group_by: '',
+      business_unit: '',
+      from_date:'',
+      to_date:''
+    },
+  });
 
   useEffect(() => {
     if (isConfirm) {
@@ -109,17 +126,17 @@ const TerritoryMain = () => {
 
   const tableColumns = [
     {
-      name: 'ID',
+      name: 'Customer',
       sortable: false,
       selector: (row) => row?.name || '-',
     },
     {
-      name: 'Territory Name',
+      name: 'Customer Name',
       sortable: false,
       selector: (row) => row?.vendor_name || '-',
     },
     {
-      name: 'Parent Territory',
+      name: 'Total',
       sortable: false,
       selector: (row) => row?.status || '-',
     },
@@ -171,27 +188,27 @@ const TerritoryMain = () => {
     setRowsPerPage(newPerPage);
     fetchList();
   }, []);
-
+  const handleFilter = () => {
+    console.log('testing');
+  };
   return (
     <>
       <TitleWrapper>
         <GoBack to="/sales" />
-        <HeadTitle>{t('Territory')}</HeadTitle>
+        <HeadTitle>{t('Sales Analytics')}</HeadTitle>
         <Wrapper>
-          <Button
-            onClick={() => handleNewBlanketOrder()}
-            size="small"
-            variant="outlined"
-            sx={{ textTransform: 'capitalize' }}
-            startIcon={<AddIcon />}
-          >
-            {t('New')}
-          </Button>
           <Menu1 />
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
-        <Grid container spacing={2} marginBottom>
+        <Grid
+          container
+          spacing={2}
+          marginBottom
+          component={'form'}
+          noValidate
+          onSubmit={handleSubmit((data) => handleFilter())}
+        >
           <Grid item xs={12}>
             <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
               <IconButton
@@ -213,15 +230,102 @@ const TerritoryMain = () => {
             </Box>
           </Grid>
           {isShowFilter && (
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="search"
-                label={t('Search')}
-                placeholder="Search here"
-                inputValue={search}
-                changehandler={(newValue) => handleSearch(newValue)}
-              />
-            </Grid>
+            <>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  name="year_filter"
+                  label={t('')}
+                  list={['Monthly', 'Quarterly', 'Half-Yearly', 'Yearly']}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  name="item_filter"
+                  label={t('')}
+                  list={['Item', 'Item Group', 'Customer', 'Customer Group', 'territory', 'Project']}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  name="item_value"
+                  label={t('')}
+                  list={['Value', 'Quantity']}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  name="sales_ac"
+                  label={t('')}
+                  list={[]}
+                  getOptionLabel={(option) => option.english_name || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  name="sales_ac"
+                  label={t('')}
+                  list={[]}
+                  getOptionLabel={(option) => option.english_name || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiDatePicker
+                  name="from_date"
+                  label={t('From Date')}
+                  inputFormat="dd-MM-yyyy"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={3}>
+                <MuiDatePicker
+                  name="to_date"
+                  label={t('To Date')}
+                  inputFormat="dd-MM-yyyy"
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={4}>
+                <MuiTextField
+                  name="search"
+                  label={t('Search')}
+                  placeholder="Search here"
+                  inputValue={search}
+                  changehandler={(newValue) => handleSearch(newValue)}
+                />
+              </Grid>
+              <Grid item xs={12} md={2}>
+                <MuiSubmitBtn text={t('filters')} />
+              </Grid>
+            </>
           )}
         </Grid>
 
@@ -265,4 +369,4 @@ const TerritoryMain = () => {
   );
 };
 
-export default TerritoryMain;
+export default SalesAnalyticsMain;
