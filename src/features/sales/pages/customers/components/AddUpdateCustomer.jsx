@@ -10,6 +10,10 @@ import { TabPanel } from 'src/components/ui/TabPanel';
 
 import UserDetails from './UserDetails';
 import UserAccountSettings from './UserAccountSettings';
+import ContactAndAddress from './ContactAndAddress';
+import Tax from './Tax';
+import SalesTeam from './SalesTeam';
+import Settings from './Settings';
 
 const AddUpdateCustomer = () => {
   const [value, setValue] = useState(0);
@@ -23,6 +27,24 @@ const AddUpdateCustomer = () => {
       Tab: <Tab label="Account Settings" value={1} />,
       TabPanel: <UserAccountSettings />,
     },
+    {
+      Tab: <Tab label="Contact And Address" value={2} />,
+      TabPanel: <ContactAndAddress />,
+    },
+    {
+      Tab: <Tab label="Tax" value={3} />,
+      TabPanel: <Tax />,
+    },
+    
+    {
+      Tab: <Tab label="Sales Team" value={4} />,
+      TabPanel: <SalesTeam />,
+    },
+    {
+      Tab: <Tab label="Settings" value={5} />,
+      TabPanel: <Settings />,
+    },
+    
   ];
 
   const handleChange = (_, newValue) => {

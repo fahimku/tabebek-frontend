@@ -31,11 +31,6 @@ const AccountsMain = () => {
           redirect: '/accounts/dimentions',
           hasPermission: services?.view,
         },
-        {
-          label: 'Journal Entry',
-          redirect: '/accounts/journal-entry',
-          hasPermission: services?.view,
-        },
       ],
     },
     reportsAndMasters: {
@@ -63,6 +58,60 @@ const AccountsMain = () => {
             {
               title: 'Journal Entry',
               redirect: '/accounts/journal-entry',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'General Lager',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Journal Entry',
+              redirect: '/accounts/journal-entry',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Customer Ledger Summary',
+              redirect: '/accounts/customer-ledger-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Supplier Ledger Summary',
+              redirect: '/accounts/supplier-ledger-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'General Ledger',
+              redirect: '/accounts/general-ledger',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Accounts Receivable',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Sales Invoice',
+              redirect: '/sales/sales-invoices',
+              hasPermission: services?.view,
+            },
+
+            {
+              title: 'Customer',
+              redirect: '/customers',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Payment Entry',
+              redirect: '/accounts/payment-entry',
+              hasPermission: services?.view,
+            },
+
+            {
+              title: 'Sales Order Analysis',
+              redirect: '/sales/sales-order-analytics',
               hasPermission: services?.view,
             },
           ],
@@ -143,7 +192,7 @@ const AccountsMain = () => {
                           display: 'flex',
                           justifyContent: 'flex-start',
                           alignItems: 'center',
-                          padding: '.5rem 0',
+                          padding: '.25rem 0',
                           color: '#7f7f7f',
                           fontSize: '14px !important',
                           '&:hover': { color: '#0e8fa9' },

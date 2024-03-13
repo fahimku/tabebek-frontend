@@ -260,6 +260,11 @@ import QuotationAnalyticsMain from 'src/features/sales/pages/quotation-analytics
 import InactiveCustomersMain from 'src/features/sales/pages/inactive-customers/InactiveCustomersMain';
 import SalesPersonWiseTransactionSummaryMain from 'src/features/sales/pages/sales-person-wise-transaction-summary/SalesPersonWiseTransactionSummaryMain';
 import ItemWiseSalesHistoryMain from 'src/features/sales/pages/item-wise-sales-history/ItemWiseSalesHistoryMain';
+import CustomerLedgerSummaryMain from 'src/features/accounts/pages/customer-ledger-summary/CustomerLedgerSummaryMain';
+import SupplierLedgerSummaryMain from 'src/features/accounts/pages/supplier-ledger-summary/SupplierLedgerSummaryMain';
+import GeneralLedgerMain from 'src/features/accounts/pages/general-ledger/GeneralLedgerMain';
+import PaymentEntryMain from 'src/features/accounts/pages/payment-entry/PaymentEntryMain';
+import AddUpdatePaymentEntry from 'src/features/accounts/pages/payment-entry/components/AddUpdatePaymentEntry';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -523,10 +528,7 @@ const MainRoutes = () => {
             path="sales/sales-person-wise-transaction-summary"
             element={<SalesPersonWiseTransactionSummaryMain />}
           />
-          <Route
-            path="sales/item-wise-sales-history"
-            element={<ItemWiseSalesHistoryMain />}
-          />
+          <Route path="sales/item-wise-sales-history" element={<ItemWiseSalesHistoryMain />} />
         </Route>
 
         {/* @insurance */}
@@ -804,6 +806,15 @@ const MainRoutes = () => {
             <Route path="modes-of-payment/" element={<PaymentModes />} />
             <Route path="modes-of-payment/add" element={<AddUpdatePaymentMode />} />
             <Route path="modes-of-payment/:id" element={<AddUpdatePaymentMode />} />
+
+            <Route path="customer-ledger-summary" element={<CustomerLedgerSummaryMain />} />
+            <Route path="supplier-ledger-summary" element={<SupplierLedgerSummaryMain />} />
+            <Route path="general-ledger" element={<GeneralLedgerMain />} />
+
+            <Route path="payment-entry" element={<PaymentEntryMain />} />
+            <Route path="payment-entry/add" element={<AddUpdatePaymentEntry />} />
+            <Route path="payment-entry/:id" element={<AddUpdatePaymentEntry />} />
+
             {/* <Route path="dashboard" element={<AccountDashboard />} /> */}
           </Route>
 
