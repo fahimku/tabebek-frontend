@@ -17,11 +17,13 @@ const DeliveryNoteAssignedItemTable = ({ tableData, viewOnly }) => {
   const [omittedColumns, setOmittedColumns] = useState([]);
 
   const handleQty = (newValue, row, index) => {
+    console.log(row);
+    var qtyRestict = Number(row?.actual_quantity) - Number(row?.delivery_note_quantity);
     dispatch(handleDeliveryNoteStatus(true));
     dispatch(
       handleDeliveryNoteServiceTable({
         check: 'changQty',
-        newValue: newValue > row?.actual_quantity ? row?.actual_quantity : newValue,
+        newValue: newValue > qtyRestict ? qtyRestict : newValue,
         index,
         item: row,
       })

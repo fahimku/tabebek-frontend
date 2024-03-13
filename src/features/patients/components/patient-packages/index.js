@@ -40,8 +40,8 @@ const PatientPackages = () => {
       order_number: '',
       staff_id: '',
       patient_id: '',
-      start_date: getToday(),
-      end_date: getToday(),
+      start_date: '',
+      end_date: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -102,8 +102,8 @@ const PatientPackages = () => {
             start_point: 0,
             limit: 10,
             patient_id: watch('patient_id') || '',
-            start_date: getDateFormate(getToday()),
-            end_date: getDateFormate(getToday()),
+            start_date: '',
+            end_date: '',
             order_number: watch('order_number'),
           };
 
