@@ -253,6 +253,13 @@ import CampaignMain from 'src/features/sales/pages/campaign/CampaignMain';
 import AddUpdateCampaign from 'src/features/sales/pages/campaign/components/AddUpdateCampaign';
 import LeadSourceMain from 'src/features/sales/pages/lead-source/LeadSourceMain';
 import AddUpdateLeadSource from 'src/features/sales/pages/lead-source/components/AddUpdateLeadSource';
+import SalesAnalyticsMain from 'src/features/sales/pages/sales-analytics/SalesAnalyticsMain';
+import SalesOrderAnalyticsMain from 'src/features/sales/pages/sales-order-analytics/SalesOrderAnalyticsMain';
+import SalesOrderTrendsMain from 'src/features/sales/pages/sales-order-trends/SalesOrderTrendsMain';
+import QuotationAnalyticsMain from 'src/features/sales/pages/quotation-analytics/QuotationAnalyticsMain';
+import InactiveCustomersMain from 'src/features/sales/pages/inactive-customers/InactiveCustomersMain';
+import SalesPersonWiseTransactionSummaryMain from 'src/features/sales/pages/sales-person-wise-transaction-summary/SalesPersonWiseTransactionSummaryMain';
+import ItemWiseSalesHistoryMain from 'src/features/sales/pages/item-wise-sales-history/ItemWiseSalesHistoryMain';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -492,7 +499,7 @@ const MainRoutes = () => {
           <Route path="sales/sales-taxes-and-charges-template" element={<SalesChargesAndTaxesTemplate />} />
           <Route path="sales/sales-taxes-and-charges-template/add" element={<AddUpdateSalesCharges />} />
           <Route path="sales/sales-taxes-and-charges-template/:id" element={<AddUpdateSalesPerson />} />
-          
+
           <Route path="sales/Territory" element={<TerritoryMain />} />
           <Route path="sales/Territory/add" element={<AddUpdateTerritory />} />
           <Route path="sales/Territory/:id" element={<AddUpdateTerritory />} />
@@ -506,6 +513,20 @@ const MainRoutes = () => {
           <Route path="sales/lead-source/:id" element={<AddUpdateLeadSource />} />
 
           <Route path="sales/selling-settings" element={<SellingSettingsMain />} />
+
+          <Route path="sales/sales-analytics" element={<SalesAnalyticsMain />} />
+          <Route path="sales/sales-order-analytics" element={<SalesOrderAnalyticsMain />} />
+          <Route path="sales/sales-order-trends" element={<SalesOrderTrendsMain />} />
+          <Route path="sales/quotation-trends" element={<QuotationAnalyticsMain />} />
+          <Route path="sales/inactive-customers" element={<InactiveCustomersMain />} />
+          <Route
+            path="sales/sales-person-wise-transaction-summary"
+            element={<SalesPersonWiseTransactionSummaryMain />}
+          />
+          <Route
+            path="sales/item-wise-sales-history"
+            element={<ItemWiseSalesHistoryMain />}
+          />
         </Route>
 
         {/* @insurance */}

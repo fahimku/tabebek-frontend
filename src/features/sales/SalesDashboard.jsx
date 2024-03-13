@@ -153,6 +153,36 @@ const SalesDashboard = () => {
               redirect: '/sales/sales-analytics',
               hasPermission: services?.view,
             },
+            {
+              title: 'Sales Order Analytics',
+              redirect: '/sales/sales-order-analytics',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Sales Order Trends',
+              redirect: '/sales/sales-order-trends',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Quotation Trends',
+              redirect: '/sales/quotation-trends',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Inactive Customers',
+              redirect: '/sales/inactive-customers',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Sales Person-wise Transaction Summary',
+              redirect: '/sales/sales-person-wise-transaction-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Item-wise Sales History',
+              redirect: '/sales/item-wise-sales-history',
+              hasPermission: services?.view,
+            },
             // {
             //   title: 'Discount Summary',
             //   redirect: '/reports/discount-summary',
@@ -245,7 +275,7 @@ const SalesDashboard = () => {
                           display: 'flex',
                           justifyContent: 'flex-start',
                           alignItems: 'center',
-                          padding: '.5rem 0',
+                          padding: '.25rem 0',
                           color: '#7f7f7f',
                           fontSize: '14px !important',
                           '&:hover': { color: '#0e8fa9' },
