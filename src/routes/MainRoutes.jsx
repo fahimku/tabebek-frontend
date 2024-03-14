@@ -265,6 +265,16 @@ import SupplierLedgerSummaryMain from 'src/features/accounts/pages/supplier-ledg
 import GeneralLedgerMain from 'src/features/accounts/pages/general-ledger/GeneralLedgerMain';
 import PaymentEntryMain from 'src/features/accounts/pages/payment-entry/PaymentEntryMain';
 import AddUpdatePaymentEntry from 'src/features/accounts/pages/payment-entry/components/AddUpdatePaymentEntry';
+import PaymentRequestMain from 'src/features/accounts/pages/payment-request/PaymentRequestMain';
+import PaymentReconciliationMain from 'src/features/accounts/pages/payment-reconciliation/PaymentReconciliationMain';
+import AccountsReceivableMain from 'src/features/accounts/pages/accounts-receivable/AccountsReceivableMain';
+import AccountsReceivableSummaryMain from 'src/features/accounts/pages/accounts-receivable-summary/AccountsReceivableSummaryMain';
+import SalesRegisterMain from 'src/features/accounts/pages/sales-register/SalesRegisterMain';
+import ItemWiseSalesRegisterMain from 'src/features/accounts/pages/item-wise-sales-register/ItemWiseSalesRegisterMain';
+import DeliveredItemsToBeBilledMain from 'src/features/accounts/pages/delivered-items-to-be-billed/DeliveredItemsToBeBilledMain';
+import AccountsPayableMain from 'src/features/accounts/pages/accounts-payable/AccountsPayableMain';
+import AccountsPayableSummaryMain from 'src/features/accounts/pages/accounts-payable-summary/AccountsPayableSummaryMain';
+import PurchaseRegisterMain from 'src/features/accounts/pages/purchase-register/PurchaseRegisterMain';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -814,6 +824,18 @@ const MainRoutes = () => {
             <Route path="payment-entry" element={<PaymentEntryMain />} />
             <Route path="payment-entry/add" element={<AddUpdatePaymentEntry />} />
             <Route path="payment-entry/:id" element={<AddUpdatePaymentEntry />} />
+
+            <Route path="payment-request" element={<PaymentRequestMain />} />
+            <Route path="payment-reconciliation" element={<PaymentReconciliationMain />} />
+            <Route path="accounts-receivable" element={<AccountsReceivableMain />} />
+            <Route path="accounts-receivable-summary" element={<AccountsReceivableSummaryMain />} />
+            <Route path="sales-register" element={<SalesRegisterMain />} />
+            <Route path="item-wise-sales-register" element={<ItemWiseSalesRegisterMain />} />
+            <Route path="delivered-item-to-be-billed" element={<DeliveredItemsToBeBilledMain />} />
+
+            <Route path="accounts-payable" element={<AccountsPayableMain />} />
+            <Route path="accounts-payable-summary" element={<AccountsPayableSummaryMain />} />
+            <Route path="purchase-register" element={<PurchaseRegisterMain />} />
 
             {/* <Route path="dashboard" element={<AccountDashboard />} /> */}
           </Route>

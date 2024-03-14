@@ -108,6 +108,41 @@ const AccountsMain = () => {
               redirect: '/accounts/payment-entry',
               hasPermission: services?.view,
             },
+            {
+              title: 'Payment Request',
+              redirect: '/accounts/payment-request',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Payment Reconciliation',
+              redirect: '/accounts/payment-reconciliation',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Accounts Receivable',
+              redirect: '/accounts/accounts-receivable',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Accounts Receivable Summary',
+              redirect: '/accounts/accounts-receivable-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Sales Register',
+              redirect: '/accounts/sales-register',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Item-wise Sales Register',
+              redirect: '/accounts/item-wise-sales-register',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Delivered Item to be Billed',
+              redirect: '/accounts/delivered-item-to-be-billed',
+              hasPermission: services?.view,
+            },
 
             {
               title: 'Sales Order Analysis',
@@ -123,6 +158,48 @@ const AccountsMain = () => {
             {
               title: 'Mode Of Payment',
               redirect: '/accounts/modes-of-payment',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Accounts Payable',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Purchase Invoice',
+              redirect: '/buying/purchase-invoices',
+              hasPermission: services?.view,
+            },
+
+            {
+              title: 'Vendor',
+              redirect: '/vendors',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Payment Entry',
+              redirect: '/accounts/payment-entry',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Payment Reconciliation',
+              redirect: '/accounts/payment-reconciliation',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Accounts Payable',
+              redirect: '/accounts/accounts-payable',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Accounts Payable Summary',
+              redirect: '/accounts/accounts-payable-summary',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Purchase Register',
+              redirect: '/accounts/purchase-register',
               hasPermission: services?.view,
             },
           ],
