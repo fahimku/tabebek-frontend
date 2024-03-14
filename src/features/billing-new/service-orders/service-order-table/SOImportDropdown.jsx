@@ -103,6 +103,8 @@ const SOImportDropdown = ({ fetchList }) => {
               ? 'Completed'
               : status === 'Paid' || status === 'Partial' || status === 'Submitted'
               ? 'To Deliver and Bill'
+              : status === 'Discontinued'
+              ? 'Closed'
               : '';
           return {
             from_date: from_date || '',

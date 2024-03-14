@@ -467,6 +467,8 @@ export const handleRefundArrs = (arr1, arr2, arr3) => {
       unallocated_amount: item?.unallocated_amount,
       allocated_amount: item?.paid_amout_information?.paid_amount || 0,
       entry_id: item?.paid_amout_information?.id || '',
+      servicesArr: item?.serviceorderitem_information,
+      delivery_note_qty: item?.deliverynoteitem_qty,
     });
   });
 

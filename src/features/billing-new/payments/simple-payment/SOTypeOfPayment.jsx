@@ -47,7 +47,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
             check: 'empty',
           })
         );
-      } else {
+      } else if (newValue === 'Pay') {
         dispatch(GetRefundPayments(watch('patient_id')?.id));
         dispatch(
           handlePaymentInv({

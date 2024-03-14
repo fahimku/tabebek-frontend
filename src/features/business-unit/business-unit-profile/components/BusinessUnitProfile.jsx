@@ -34,6 +34,7 @@ import {
 } from '../../../../services/shared/SharedObjects';
 import { LogoDiv } from '../../styles';
 import UploadLogo from 'src/components/ui/UploadLogo';
+import BusinessUnitMap from './business-unit-map';
 
 const MemoDoc = React.memo(GeneralDocuments);
 
@@ -105,7 +106,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
         // setStampShow(data?.stamp);
         // setSignatureShow(data?.signature);
         setValue('country_id', data?.country_id);
-        console.log(JSON.parse(data?.tax_applied));
+        // console.log(JSON.parse(data?.tax_applied));
       });
     }
   }, []);
@@ -605,6 +606,9 @@ const BusinessUnitProfile = ({ setvalue }) => {
                 />
               </Grid>
             </Grid>
+          </Grid>
+          <Grid item xs={12}>
+            <BusinessUnitMap />
           </Grid>
 
           <Grid item xs={12} textAlign="right">

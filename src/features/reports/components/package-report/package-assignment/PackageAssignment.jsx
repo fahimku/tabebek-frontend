@@ -286,7 +286,7 @@ const PackageAssignment = () => {
           ],
           ...(newArr || []),
         ],
-        'AppointmentSummaryList'
+        'PackageAssignmentReport'
       );
     } catch (error) {
       console.error('Error fetching data:', error);

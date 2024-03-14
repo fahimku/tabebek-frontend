@@ -11,6 +11,9 @@ import 'slick-carousel/slick/slick-theme.css';
 // progress circle css
 import 'react-circular-progressbar/dist/styles.css';
 
+// react phone number
+import 'react-international-phone/style.css';
+
 // highlight
 import './utils/highlight';
 import 'highlight.js/styles/atom-one-dark.css';
