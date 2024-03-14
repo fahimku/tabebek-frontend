@@ -9,7 +9,6 @@ import { fNumber } from 'src/utils/formatNumber';
 import { handleCheckedIdsArr, handlePaymentReceiveTable, handleSOPaymentStatus } from '../config/BillsPaymentSlice';
 import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
-import { getFixedAmount } from 'src/constants/helper';
 
 const RefundPaymentTable = ({ control, watch, setValue }) => {
   const dispatch = useDispatch();
@@ -117,7 +116,7 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
   };
 
   const handleRowSelected = useCallback((state) => {
-    console.log(state);
+    // console.log(state);
 
     dispatch(handleCheckedIdsArr(state?.selectedRows?.map((i) => i?.id)));
     dispatch(

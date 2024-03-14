@@ -22,6 +22,7 @@ const QuickSettings = () => {
       is_pos: false,
       inventory_request: false,
       is_medical_director: false,
+      is_hide_schedule_on_app: true,
     },
   });
   const { singleUserData } = useSelector((state) => state.UsersSlice);
@@ -94,6 +95,14 @@ const QuickSettings = () => {
             <MuiCheckBox
               label={t('Is Practitioner?')}
               name="is_practitioner"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              label={t('Hide schedule on application?')}
+              name="is_hide_schedule_on_app"
               control={control}
               rules={{
                 required: false,

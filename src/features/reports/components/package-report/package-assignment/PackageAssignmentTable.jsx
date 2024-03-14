@@ -16,7 +16,8 @@ export const PkgAssignmentStatus = (row) => {
   var statusString = row?.status;
   console.log(row);
   const balanceSess = Number(row?.quantity || 0) - row?.availed_sess;
-  if (
+  if (statusString === 'Closed') statusString = 'Closed';
+  else if (
     Number(row?.receiptPlusPaidTotal) === Number(row?.grossAmount) &&
     balanceSess > 0 &&
     Number(row?.availed_sess) > 0
@@ -169,21 +170,21 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '160px',
-      selector: (row) => row?.grossAmount,
+      selector: (row) => fNumber(row?.grossAmount),
     },
     {
       name: 'Discount Amount',
       sortable: false,
       omit: false,
       minWidth: '160px',
-      selector: (row) => row?.discountAmount,
+      selector: (row) => fNumber(row?.discountAmount),
     },
     {
       name: 'Package Price Without Tax',
       sortable: false,
       omit: false,
       minWidth: '200px',
-      selector: (row) => row?.pkgPriceWithoutTax,
+      selector: (row) => fNumber(row?.pkgPriceWithoutTax),
     },
     {
       name: 'Tax',
@@ -274,7 +275,7 @@ const PackageAssignmentTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       minWidth: '200px',
-      selector: (row) => row?.receiptTotal || '-',
+      selector: (row) => fNumber(row?.receiptTotal) || '-',
     },
     {
       name: 'OutStanding Amount',

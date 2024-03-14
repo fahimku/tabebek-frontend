@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
 import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -30,6 +30,7 @@ import { country_list } from '../../../../services/shared/SharedObjects';
 import { toast } from 'react-toastify';
 // import { logoDiv } from '../../../comapny-profile/profile.style';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
+import ReactCountryFlag from 'react-country-flag';
 
 const UserInfo = ({ newtStep }) => {
   const dataFetchedRef = useRef();
@@ -40,7 +41,7 @@ const UserInfo = ({ newtStep }) => {
       gender: '',
       password: '',
       contractual_hour: '',
-      country_id: '',
+      country_id: { code: 'SA', label: 'Saudi Arabia', phone: '966' },
       role_id: {
         id: '',
         role: '',
@@ -248,6 +249,17 @@ const UserInfo = ({ newtStep }) => {
                 list={country_list}
                 isOptionEqualToValue={(option, value) => option.label === value.label}
                 getOptionLabel={(option) => option.label || ''}
+                renderOption={(props, option) => (
+                  <li {...props}>
+                    <Box component="span" mr={2}>
+                      <ReactCountryFlag countryCode={option.code} svg />
+                    </Box>
+                    {option.label}
+                  </li>
+                )}
+                endIcon={
+                  watch('country_id').code && <ReactCountryFlag countryCode={watch('country_id').code || ''} svg />
+                }
                 control={control}
                 rules={{
                   required: true,

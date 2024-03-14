@@ -55,6 +55,7 @@ const MuiAutoComplete = ({
             getOptionLabel={getOptionLabel || ''}
             getOptionDisabled={getOptionDisabled}
             // inputValue={inputValue || ''}
+            renderOption={renderOption !== null && renderOption}
             onInputChange={(_, value) => {
               if (onInputChange) {
                 onInputChange(value);

@@ -27,6 +27,7 @@ import { useRef } from 'react';
 import hijriDate from 'hijri-date';
 import { pWrapper } from './AddUpdatePatient';
 import moment from 'moment';
+import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -709,7 +710,8 @@ const PatientProfile = () => {
                 />
               </Grid>
               <Grid item xs={12} md={3}>
-                <MuiTextField
+                <MuiPhoneNumberField value={watch('phone')} onChange={(newValue) => setValue('phone', newValue)} />
+                {/* <MuiTextField
                   label={t('Phone No.')}
                   name="phone"
                   isRequired={true}
@@ -730,7 +732,7 @@ const PatientProfile = () => {
                   rules={{
                     required: true,
                   }}
-                />
+                /> */}
               </Grid>
               <Grid item xs={12} md={3}>
                 <MuiSelect

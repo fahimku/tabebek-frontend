@@ -93,7 +93,7 @@ const PatientInfo = ({ watch, control, setValue }) => {
             patient_id: newValue?.id,
           })
         );
-      } else {
+      } else if (watch('payment_type') === 'Pay') {
         dispatch(GetRefundPayments(newValue?.id))
           .unwrap()
           .then(({ data }) => {

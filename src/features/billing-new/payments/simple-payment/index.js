@@ -266,7 +266,6 @@ const AddUpdateSimplePayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           const dObj = data?.data;
-          console.log(dObj);
           setValue('receipt_date', dObj?.create_date);
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('receipt_amount', dObj?.receipt_amount);
@@ -347,7 +346,6 @@ const AddUpdateSimplePayment = () => {
       setValue('payment_type', '');
     }
   }, []);
-  console.log(watch('patient_id'), singleSOPaymentObj);
 
   const handleSimplePayment = (type) => {
     var rAmt = parseFloat(watch('receipt_amount'));
@@ -483,26 +481,34 @@ const AddUpdateSimplePayment = () => {
     }
   };
 
+  console.log(refundPaymentsList, 'refundPaymentsList');
+
   const handleRefundPayment = (type) => {
     var rAmt = parseFloat(watch('receipt_amount'));
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
     // var isDuplicate = false;
-    var valueArr = splitPaymentJson?.map((i) => {
-      if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
-        isFilled.push(true);
-      } else {
-        modeArr.push({
-          payment_mode_id: i?.mode_of_payment?.id,
-          payment_method: i?.mode_of_payment?.type,
-          payment_transaction_id: i?.trans_id,
-          amount: parseFloat(i?.amount),
-        });
-      }
-      return i.mode_of_payment?.type;
-    });
+    // var valueArr = splitPaymentJson?.map((i) => {
+    //   if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
+    //     isFilled.push(true);
+    //   } else {
+    //     modeArr.push({
+    //       payment_mode_id: i?.mode_of_payment?.id,
+    //       payment_method: i?.mode_of_payment?.type,
+    //       payment_transaction_id: i?.trans_id,
+    //       amount: parseFloat(i?.amount),
+    //     });
+    //   }
+    //   return i.mode_of_payment?.type;
+    // });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
+
+    // if(delivery_note_qty)
+    // var discSum = 0;
+    // refundPaymentsList?.map(rItem=>{
+
+    // })
 
     if (rAmt <= 0) toast.warn('Pay amount should not be empty.');
     else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');

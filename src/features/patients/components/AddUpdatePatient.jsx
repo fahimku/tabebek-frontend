@@ -19,6 +19,7 @@ import PatientAppointments from './patient-appointments/PatientAppointments';
 import PatientDocuments from './PatientDocuments';
 import PatientSettings from './patient-settings';
 import PatientActivityLogs from './patient-activity-logs';
+import PatientDependents from './patient-dependents';
 
 function TabPanel(props) {
   const { children, value, index, ...other } = props;
@@ -107,6 +108,7 @@ const AddUpdatePatient = () => {
             /> */}
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Appointments')} {...a11yProps(6)} />
             <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Activity Logs')} {...a11yProps(7)} />
+            <Tab disabled={singlePatientView?.id || id ? false : true} label={t('Dependents')} {...a11yProps(8)} />
           </Tabs>
         </Box>
 
@@ -174,6 +176,11 @@ const AddUpdatePatient = () => {
             <TabPanel value={value} index={7}>
               <Box sx={pWrapper}>
                 <PatientActivityLogs />
+              </Box>
+            </TabPanel>
+            <TabPanel value={value} index={8}>
+              <Box sx={pWrapper}>
+                <PatientDependents />
               </Box>
             </TabPanel>
           </>

@@ -55,15 +55,22 @@ export const handlePkgRptData = (data) => {
         // availed amt calc
         // var singlePrice = parseFloat(i?.net_amount) / parseFloat(i?.quantity);
         availed_sess = parseFloat(i?.consume_quantity || 0) - parseFloat(i?.credit_note_qty || 0);
+        var oneQtydiscAmt = (parseFloat(i?.discount_amount) / parseFloat(i?.quantity)) * availed_sess;
         if (availed_sess > 0) {
-          availed_amt += availed_sess * i?.price - parseFloat(i?.discount_amount);
+          availed_amt += availed_sess * i?.price - oneQtydiscAmt;
+          availed_amt_without_tax += availed_amt;
+          var singleVat = ((i?.price * i?.tax) / 100) * availed_sess;
+          availed_amt = taxE > 0 ? availed_amt : availed_amt + singleVat;
         }
 
         // with tax calc
         // var price = parseFloat(i?.gross_amount) / parseFloat(i?.quantity) - parseFloat(i?.discount_amount);
         var discAmt = (i?.price * i?.discount) / 100;
         var calcPrice = i?.price - discAmt;
-        availed_with_inv_qty += (parseFloat(i?.invoice_qty || 0) - parseFloat(i?.credit_note_qty || 0)) * calcPrice;
+        var invQty = parseFloat(i?.invoice_qty || 0) - parseFloat(i?.credit_note_qty || 0);
+        availed_with_inv_qty += invQty * calcPrice;
+        var singleVat = ((i?.price * i?.tax) / 100) * invQty;
+        availed_with_inv_qty = taxE > 0 ? availed_with_inv_qty : availed_with_inv_qty + singleVat;
         invQtyTotal += parseFloat(i?.invoice_qty || 0);
         // total receipt amt
         i?.invoice_amount?.map((invItem) => {
@@ -84,17 +91,23 @@ export const handlePkgRptData = (data) => {
 
             // availed amt calc
             // var singlePrice = parseFloat(j?.net_amount) / parseFloat(j?.quantity);
+
             availed_sess = parseFloat(j?.consume_quantity || 0) - parseFloat(row?.credit_note_qty || 0);
+            var oneQtydiscAmt = (parseFloat(j?.discount_amount) / parseFloat(j?.quantity)) * availed_sess;
             if (availed_sess > 0) {
-              availed_amt += availed_sess * j?.price - parseFloat(j?.discount_amount);
+              availed_amt += availed_sess * j?.price - oneQtydiscAmt;
+              availed_amt_without_tax += availed_amt;
+              var singleVat = ((j?.price * j?.tax) / 100) * availed_sess;
+              availed_amt = taxE > 0 ? availed_amt : availed_amt + singleVat;
             }
 
             // with tax calc
-            // var price = parseFloat(j?.gross_amount) / parseFloat(j?.quantity) - parseFloat(j?.discount_amount);
-            // availed_with_inv_qty += (parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0)) * price;
             var discAmt = (j?.price * j?.discount) / 100;
             var calcPrice = j?.price - discAmt;
-            availed_with_inv_qty += (parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0)) * calcPrice;
+            var invQty = parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0);
+            availed_with_inv_qty += invQty * calcPrice;
+            var singleVat = ((j?.price * j?.tax) / 100) * invQty;
+            availed_with_inv_qty = taxE > 0 ? availed_with_inv_qty : availed_with_inv_qty + singleVat;
             invQtyTotal += parseFloat(j?.invoice_qty || 0);
 
             // total receipt amt
@@ -108,25 +121,19 @@ export const handlePkgRptData = (data) => {
 
     const { methodString, transIDString } = handlePayModesValues(row);
     pkgPriceWithoutTax = grossAmount - discountAmount;
-    availed_amt = taxE > 0 ? availed_amt : availed_amt + taxE;
-    availed_amt_without_tax = availed_amt;
     receiptPlusPaidTotal = receiptTotal + parseFloat(row?.paid_total);
     balance_amt = parseFloat(row?.grand_total) - availed_amt;
     balance_amt_without_tax = parseFloat(row?.grand_total) - availed_amt_without_tax;
 
-    console.log({
-      availed_amt,
-      balance_amt,
-      receiptPlusPaidTotal,
-      availed_with_inv_qty,
-      receiptTotal,
-    });
+    // console.log({ taxE, availed_amt, balance_amt, receiptPlusPaidTotal, availed_with_inv_qty, receiptTotal });
 
     // patient balance
     if (receiptPlusPaidTotal >= availed_with_inv_qty) {
+      // console.log(1);
       var pAmt = receiptPlusPaidTotal - availed_with_inv_qty;
       patient_balance = pAmt > 0 ? `(${fNumber(pAmt)})` : '-';
     } else {
+      // console.log(2);
       var pAmt = availed_with_inv_qty - receiptPlusPaidTotal;
       patient_balance = pAmt > 0 ? `${fNumber(pAmt)}` : '-';
     }
@@ -145,9 +152,10 @@ export const handlePkgRptData = (data) => {
       patient_mrn: row?.patient_mrn,
       patient_id: row?.patient_id,
       iqama_id_no: row?.iqama_id_no,
-      country_name: row?.country_name,
+      country_name: row?.country_id ? row?.country?.country_name : 'N/A',
       speciality_name: row?.speciality_name,
-      practitioner_name: row?.practitioner_name,
+      staff_id: row?.staff_id,
+      practitioner_name: row?.staff_id ? row?.pract?.practitioner_name : 'N/A',
       paid_status: row?.paid_status,
       status: row?.status,
       grand_total: row?.grand_total,
