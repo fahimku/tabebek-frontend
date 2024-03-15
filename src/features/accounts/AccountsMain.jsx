@@ -202,6 +202,52 @@ const AccountsMain = () => {
               redirect: '/accounts/purchase-register',
               hasPermission: services?.view,
             },
+            {
+              title: 'Item-wise Purchase Register',
+              redirect: '/accounts/item-wise-purchase-register',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Purchase Order Analysis',
+              redirect: '/buying/purchase-order-analysis',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Received Items To Be Billed',
+              redirect: '/account/received-items-to-be-billed',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Financial Statements',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Trial Balance',
+              redirect: '/accounts/trial-balance',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Profit and Loss Statement',
+              redirect: '/accounts/profit-and-loss-statement',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Balance Sheet',
+              redirect: '/accounts/balance-sheet',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Cash Flow',
+              redirect: '/accounts/cash-flow',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Consolidated Financial Statement',
+              redirect: '/accounts/consolidated-financial-statement',
+              hasPermission: services?.view,
+            },
           ],
         },
       ],
