@@ -275,6 +275,14 @@ import DeliveredItemsToBeBilledMain from 'src/features/accounts/pages/delivered-
 import AccountsPayableMain from 'src/features/accounts/pages/accounts-payable/AccountsPayableMain';
 import AccountsPayableSummaryMain from 'src/features/accounts/pages/accounts-payable-summary/AccountsPayableSummaryMain';
 import PurchaseRegisterMain from 'src/features/accounts/pages/purchase-register/PurchaseRegisterMain';
+import ItemWisePurchaseRegisterMain from 'src/features/accounts/pages/item-wise-purchase-register/ItemWisePurchaseRegisterMain';
+import ReceivedItemsToBeBilledMain from 'src/features/accounts/pages/received-items-to-be-billed/ReceivedItemsToBeBilledMain';
+import PurchaseOrderAnalysisMain from 'src/features/purchases/pages/purchase-order-analysis/PurchaseOrderAnalysisMain';
+import TrialBalanceMain from 'src/features/accounts/pages/trial-balance/TrialBalanceMain';
+import ProfitAndLossMain from 'src/features/accounts/pages/profit-and-loss/ProfitAndLossMain';
+import BalanceSheetMain from 'src/features/accounts/pages/balance-sheet/BalanceSheetMain';
+import CashFlowMain from 'src/features/accounts/pages/cash-flow/CashFlowMain';
+import ConsolidatedFinancialStatementMain from 'src/features/accounts/pages/consolidated-financial-statement/ConsolidatedFinancialStatementMain';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -749,6 +757,8 @@ const MainRoutes = () => {
           <Route path="buying/purchase-taxes-and-charges-template/add" element={<AddUpdatePurchaseCharges />} />
           <Route path="buying/purchase-taxes-and-charges-template/:id" element={<AddUpdatePurchaseCharges />} />
 
+          <Route path="buying/purchase-order-analysis" element={<PurchaseOrderAnalysisMain />} />
+
           <Route path="buying/terms-and-conditions" element={<TermsAndConditionsMain />} />
           <Route path="buying/terms-and-conditions/add" element={<AddUpdateTermsAndConditions />} />
           <Route path="buying/terms-and-conditions/:id" element={<AddUpdateTermsAndConditions />} />
@@ -836,6 +846,14 @@ const MainRoutes = () => {
             <Route path="accounts-payable" element={<AccountsPayableMain />} />
             <Route path="accounts-payable-summary" element={<AccountsPayableSummaryMain />} />
             <Route path="purchase-register" element={<PurchaseRegisterMain />} />
+            <Route path="item-wise-purchase-register" element={<ItemWisePurchaseRegisterMain />} />
+            <Route path="received-items-to-be-billed" element={<ReceivedItemsToBeBilledMain />} />
+
+            <Route path="trial-balance" element={<TrialBalanceMain />} />
+            <Route path="profit-and-loss" element={<ProfitAndLossMain />} />
+            <Route path="balance-sheet" element={<BalanceSheetMain />} />
+            <Route path="cash-flow" element={<CashFlowMain />} />
+            <Route path="consolidated-financial-statement" element={<ConsolidatedFinancialStatementMain />} />
 
             {/* <Route path="dashboard" element={<AccountDashboard />} /> */}
           </Route>

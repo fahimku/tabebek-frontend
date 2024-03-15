@@ -36,6 +36,11 @@ const BuyingDashboard = () => {
           redirect: '/buying/vendor-quotations',
           hasPermission: services?.view,
         },
+        {
+          label: 'Purchase Order Analysis',
+          redirect: '/buying/purchase-order-analysis',
+          hasPermission: services?.view,
+        },
       ],
     },
     reportsAndMasters: {
