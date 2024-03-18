@@ -283,6 +283,13 @@ import ProfitAndLossMain from 'src/features/accounts/pages/profit-and-loss/Profi
 import BalanceSheetMain from 'src/features/accounts/pages/balance-sheet/BalanceSheetMain';
 import CashFlowMain from 'src/features/accounts/pages/cash-flow/CashFlowMain';
 import ConsolidatedFinancialStatementMain from 'src/features/accounts/pages/consolidated-financial-statement/ConsolidatedFinancialStatementMain';
+import AssetsDashboard from 'src/features/accounts/assets/AssetsDashboard';
+import AssetsMain from 'src/features/accounts/assets/assets/AssetsMain';
+import AddUpdateAsset from 'src/features/accounts/assets/assets/components/AddUpdateAsset';
+import LocationMain from 'src/features/accounts/assets/locations/LocationMain';
+import AddUpdateLocation from 'src/features/accounts/assets/locations/components/AddUpdateLocation';
+import AssetsCategoryMain from 'src/features/accounts/assets/asset-category/AssetsCategoryMain';
+import AddUpdateAssetCategory from 'src/features/accounts/assets/asset-category/components/AddUpdateAssetCategory';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -858,12 +865,26 @@ const MainRoutes = () => {
             {/* <Route path="dashboard" element={<AccountDashboard />} /> */}
           </Route>
 
+          <Route path="assets" element={<AssetsDashboard />} />
+          <Route path="assets/assets" element={<AssetsMain />} />
+          <Route path="assets/assets/add" element={<AddUpdateAsset />} />
+          <Route path="assets/assets/:id" element={<AddUpdateAsset />} />
+
+          <Route path="assets/locations" element={<LocationMain />} />
+          <Route path="assets/locations/add" element={<AddUpdateLocation />} />
+          <Route path="assets/locations/:id" element={<AddUpdateLocation />} />
+
+          <Route path="assets/assets-category" element={<AssetsCategoryMain />} />
+          <Route path="assets/assets-category/add" element={<AddUpdateAssetCategory />} />
+          <Route path="assets/assets-category/:id" element={<AddUpdateAssetCategory />} />
+
           {/* tabebek setting */}
           <Route path="tabebek-settings" element={<TabebekSettings />} />
           <Route path="tabebek-settings" element={<TabebekSettingsOutlet />}>
             <Route path="/tabebek-settings/appointments" element={<AppointmentSettingsMain />} />
           </Route>
         </Route>
+
         {/* others */}
         {/* <Route path="*" element={<Navigate to="/dashboard" />} /> */}
         {/* <Route path="*" element={<PageNotFound />} /> */}

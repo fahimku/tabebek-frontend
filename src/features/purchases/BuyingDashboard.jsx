@@ -248,7 +248,7 @@ const BuyingDashboard = () => {
                           display: 'flex',
                           justifyContent: 'flex-start',
                           alignItems: 'center',
-                          padding: '.5rem 0',
+                          padding: '.25rem 0',
                           color: '#7f7f7f',
                           fontSize: '14px !important',
                           '&:hover': { color: '#0e8fa9' },
