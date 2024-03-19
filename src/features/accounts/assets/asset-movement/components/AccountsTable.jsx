@@ -89,13 +89,7 @@ const AccountsTable = ({ formik, setIsDraft }) => {
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
-        return (
-          !row.branch ||
-          !row.fixedAssetAccount ||
-          !row.accumulatedDepreciationAccount ||
-          !row.depreciationExpenseAccount ||
-          !row.capitalWorkInProgressAccount
-        );
+        return !row.asset || !row.sourceLocation || !row.fromEmployee || !row.targetLocation || !row.toEmployee;
       });
     if (hasEmptyColumn) {
       // show a message
@@ -105,11 +99,11 @@ const AccountsTable = ({ formik, setIsDraft }) => {
       formik.setFieldValue('rows', [
         ...rows,
         {
-          capitalWorkInProgressAccount: null,
-          depreciationExpenseAccount: null,
-          fixedAssetAccount: null,
-          accumulatedDepreciationAccount: null,
-          branch: null,
+          toEmployee: null,
+          targetLocation: null,
+          sourceLocation: null,
+          fromEmployee: null,
+          asset: null,
         },
       ]);
       setIsDraft(true);
@@ -117,21 +111,9 @@ const AccountsTable = ({ formik, setIsDraft }) => {
   };
 
   const handleRemoveRow = (index) => {
-    const {
-      capitalWorkInProgressAccount,
-      depreciationExpenseAccount,
-      fixedAssetAccount,
-      accumulatedDepreciationAccount,
-      branch,
-    } = formik.values.rows[index];
+    const { toEmployee, targetLocation, sourceLocation, fromEmployee, asset } = formik.values.rows[index];
 
-    if (
-      !depreciationExpenseAccount &&
-      !capitalWorkInProgressAccount &&
-      !accumulatedDepreciationAccount &&
-      !fixedAssetAccount &&
-      !branch
-    ) {
+    if (!targetLocation && !toEmployee && !fromEmployee && !sourceLocation && !asset) {
       const updatedRows = [...formik.values.rows];
 
       if (updatedRows.length === 1) {
@@ -161,26 +143,26 @@ const AccountsTable = ({ formik, setIsDraft }) => {
   };
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('assetCategoryAccountTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('assetMovementTableColumns'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('assetCategoryAccountTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('assetMovementTableColumns'));
     obj[val] = !obj[val];
-    localStorage.setItem('assetCategoryAccountTableColumns', JSON.stringify(obj));
+    localStorage.setItem('assetMovementTableColumns', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('assetCategoryAccountTableColumns')) {
+  if (!localStorage.getItem('assetMovementTableColumns')) {
     localStorage.setItem(
-      'assetCategoryAccountTableColumns',
+      'assetMovementTableColumns',
       JSON.stringify({
-        capitalWorkInProgressAccount: true,
-        depreciationExpenseAccount: true,
-        fixedAssetAccount: true,
-        accumulatedDepreciationAccount: true,
-        branch: true,
+        toEmployee: true,
+        targetLocation: true,
+        sourceLocation: true,
+        fromEmployee: true,
+        asset: true,
       })
     );
   }
@@ -195,18 +177,18 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                 <TableHead>
                   <TableRow>
                     <TableCell>No</TableCell>
-                    {isShowColumn('branch') && <TableCell style={{ width: '20rem', padding: '0' }}>Branch</TableCell>}
-                    {isShowColumn('fixedAssetAccount') && (
-                      <TableCell style={{ width: '20rem', padding: '0' }}>Fixed Asset Account</TableCell>
+                    {isShowColumn('asset') && <TableCell style={{ width: '20rem', padding: '0' }}>Asset</TableCell>}
+                    {isShowColumn('sourceLocation') && (
+                      <TableCell style={{ width: '20rem', padding: '0' }}>Source Location</TableCell>
                     )}
-                    {isShowColumn('accumulatedDepreciationAccount') && (
-                      <TableCell style={{ width: '20rem', padding: '0' }}>Accumulated Depreciation Account</TableCell>
+                    {isShowColumn('fromEmployee') && (
+                      <TableCell style={{ width: '20rem', padding: '0' }}>From Employee</TableCell>
                     )}
-                    {isShowColumn('depreciationExpenseAccount') && (
-                      <TableCell style={{ width: '20rem', padding: '0' }}>Depreciation Expense Account</TableCell>
+                    {isShowColumn('targetLocation') && (
+                      <TableCell style={{ width: '20rem', padding: '0' }}>Target Location</TableCell>
                     )}
-                    {isShowColumn('capitalWorkInProgressAccount') && (
-                      <TableCell style={{ width: '20rem', padding: '0' }}>Capital Work In Progress Account</TableCell>
+                    {isShowColumn('toEmployee') && (
+                      <TableCell style={{ width: '20rem', padding: '0' }}>To Employee</TableCell>
                     )}
 
                     <TableCell align="center" width={20}>
@@ -271,14 +253,14 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                       <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
                                     </Box>
                                   </TableCell>
-                                  {isShowColumn('branch') && (
+                                  {isShowColumn('asset') && (
                                     <TableCell
                                       style={{
                                         width: '20rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.branch &&
-                                          Boolean(formik.errors.rows?.[index]?.branch)
+                                          formik.touched.rows?.[index]?.asset &&
+                                          Boolean(formik.errors.rows?.[index]?.asset)
                                             ? `0.0625rem solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -293,10 +275,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                         }
-                                        value={formik.values.rows?.[index]?.branch}
+                                        value={formik.values.rows?.[index]?.asset}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].branch`, newValue);
+                                          formik.setFieldValue(`rows[${index}].asset`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -305,8 +287,8 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.branch &&
-                                              Boolean(formik.errors.rows?.[index]?.branch)
+                                              formik.touched.rows?.[index]?.asset &&
+                                              Boolean(formik.errors.rows?.[index]?.asset)
                                             }
                                           />
                                         )}
@@ -314,14 +296,14 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                     </TableCell>
                                   )}
 
-                                  {isShowColumn('fixedAssetAccount') && (
+                                  {isShowColumn('sourceLocation') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.fixedAssetAccount &&
-                                          Boolean(formik.errors.rows?.[index]?.fixedAssetAccount)
+                                          formik.touched.rows?.[index]?.sourceLocation &&
+                                          Boolean(formik.errors.rows?.[index]?.sourceLocation)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -336,10 +318,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                         }
-                                        value={formik.values.rows?.[index]?.fixedAssetAccount}
+                                        value={formik.values.rows?.[index]?.sourceLocation}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].fixedAssetAccount`, newValue);
+                                          formik.setFieldValue(`rows[${index}].sourceLocation`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -348,22 +330,22 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.fixedAssetAccount &&
-                                              Boolean(formik.errors.rows?.[index]?.fixedAssetAccount)
+                                              formik.touched.rows?.[index]?.sourceLocation &&
+                                              Boolean(formik.errors.rows?.[index]?.sourceLocation)
                                             }
                                           />
                                         )}
                                       />
                                     </TableCell>
                                   )}
-                                  {isShowColumn('accumulatedDepreciationAccount') && (
+                                  {isShowColumn('fromEmployee') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.accumulatedDepreciationAccount &&
-                                          Boolean(formik.errors.rows?.[index]?.accumulatedDepreciationAccount)
+                                          formik.touched.rows?.[index]?.fromEmployee &&
+                                          Boolean(formik.errors.rows?.[index]?.fromEmployee)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -378,13 +360,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                         }
-                                        value={formik.values.rows?.[index]?.accumulatedDepreciationAccount}
+                                        value={formik.values.rows?.[index]?.fromEmployee}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(
-                                            `rows[${index}].accumulatedDepreciationAccount`,
-                                            newValue
-                                          );
+                                          formik.setFieldValue(`rows[${index}].fromEmployee`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -393,22 +372,22 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.accumulatedDepreciationAccount &&
-                                              Boolean(formik.errors.rows?.[index]?.accumulatedDepreciationAccount)
+                                              formik.touched.rows?.[index]?.fromEmployee &&
+                                              Boolean(formik.errors.rows?.[index]?.fromEmployee)
                                             }
                                           />
                                         )}
                                       />
                                     </TableCell>
                                   )}
-                                  {isShowColumn('depreciationExpenseAccount') && (
+                                  {isShowColumn('targetLocation') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.depreciationExpenseAccount &&
-                                          Boolean(formik.errors.rows?.[index]?.depreciationExpenseAccount)
+                                          formik.touched.rows?.[index]?.targetLocation &&
+                                          Boolean(formik.errors.rows?.[index]?.targetLocation)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -423,10 +402,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                         }
-                                        value={formik.values.rows?.[index]?.depreciationExpenseAccount}
+                                        value={formik.values.rows?.[index]?.targetLocation}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].depreciationExpenseAccount`, newValue);
+                                          formik.setFieldValue(`rows[${index}].targetLocation`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -435,22 +414,22 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.depreciationExpenseAccount &&
-                                              Boolean(formik.errors.rows?.[index]?.depreciationExpenseAccount)
+                                              formik.touched.rows?.[index]?.targetLocation &&
+                                              Boolean(formik.errors.rows?.[index]?.targetLocation)
                                             }
                                           />
                                         )}
                                       />
                                     </TableCell>
                                   )}
-                                  {isShowColumn('capitalWorkInProgressAccount') && (
+                                  {isShowColumn('toEmployee') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.capitalWorkInProgressAccount &&
-                                          Boolean(formik.errors.rows?.[index]?.capitalWorkInProgressAccount)
+                                          formik.touched.rows?.[index]?.toEmployee &&
+                                          Boolean(formik.errors.rows?.[index]?.toEmployee)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -465,10 +444,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                         }
-                                        value={formik.values.rows?.[index]?.capitalWorkInProgressAccount}
+                                        value={formik.values.rows?.[index]?.toEmployee}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].capitalWorkInProgressAccount`, newValue);
+                                          formik.setFieldValue(`rows[${index}].toEmployee`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -477,8 +456,8 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.capitalWorkInProgressAccount &&
-                                              Boolean(formik.errors.rows?.[index]?.capitalWorkInProgressAccount)
+                                              formik.touched.rows?.[index]?.toEmployee &&
+                                              Boolean(formik.errors.rows?.[index]?.toEmployee)
                                             }
                                           />
                                         )}
@@ -532,49 +511,49 @@ const AccountsTable = ({ formik, setIsDraft }) => {
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Branch</Typography>
+          <Typography>Asset</Typography>
           <Checkbox
-            checked={isShowColumn('branch')}
+            checked={isShowColumn('asset')}
             disabled={true}
             onChange={() => {
-              hideShowTableColumns('branch');
+              hideShowTableColumns('asset');
             }}
           />
         </Box>
 
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Fixed Asset Account</Typography>{' '}
+          <Typography>Source Location</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('fixedAssetAccount')}
+            checked={isShowColumn('sourceLocation')}
             onChange={() => {
-              hideShowTableColumns('fixedAssetAccount');
+              hideShowTableColumns('sourceLocation');
             }}
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Accumulated Depreciation Account</Typography>{' '}
+          <Typography>From Employee</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('accumulatedDepreciationAccount')}
+            checked={isShowColumn('fromEmployee')}
             onChange={() => {
-              hideShowTableColumns('accumulatedDepreciationAccount');
+              hideShowTableColumns('fromEmployee');
             }}
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
           <Typography>Depreciation Expense Account</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('depreciationExpenseAccount')}
+            checked={isShowColumn('targetLocation')}
             onChange={() => {
-              hideShowTableColumns('depreciationExpenseAccount');
+              hideShowTableColumns('targetLocation');
             }}
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Capital Work In Progress Account</Typography>{' '}
+          <Typography>To Employee</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('capitalWorkInProgressAccount')}
+            checked={isShowColumn('toEmployee')}
             onChange={() => {
-              hideShowTableColumns('capitalWorkInProgressAccount');
+              hideShowTableColumns('toEmployee');
             }}
           />
         </Box>

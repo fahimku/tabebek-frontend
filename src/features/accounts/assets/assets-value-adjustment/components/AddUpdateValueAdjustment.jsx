@@ -18,9 +18,8 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import LogsComponent from './LogsComponent';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import AccountsTable from './AccountsTable';
 
-const AddUpdateAssetCategory = () => {
+const AddUpdateValueAdjustment = () => {
   const [isDraft, setIsDraft] = useState(false);
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [contentString, setContentString] = useState('');
@@ -31,35 +30,12 @@ const AddUpdateAssetCategory = () => {
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      category_name: '',
-      enable_capital: false,
+      business_unit: '',
+      date: '',
+      asset: '',
+      new_asset_value: '',
+      cost_center: '',
     },
-  });
-
-  const formik = useFormik({
-    initialValues: {
-      rows: [
-        {
-          businessUnit: null,
-          fixedAssetAccount: null,
-          accumulatedDepreciationAccount: null,
-          depreciationExpenseAccount: null,
-          capitalWorkInProgressAccount: null,
-        },
-      ],
-    },
-    validationSchema: Yup.object({
-      rows: Yup.array().of(
-        Yup.object().shape({
-          businessUnit: Yup.object().required('field is required'),
-          fixedAssetAccount: Yup.object().required('field is required'),
-          depreciationExpenseAccount: Yup.object().required('field is required'),
-          accumulatedDepreciationAccount: Yup.object().required('field is required'),
-          capitalWorkInProgressAccount: Yup.object().required('field is required'),
-        })
-      ),
-    }),
-    onSubmit: (values) => {},
   });
 
   useEffect(() => {
@@ -144,9 +120,9 @@ const AddUpdateAssetCategory = () => {
     <>
       <Box>
         <TitleWrapper>
-          <GoBack to={'/assets'} />
+          <GoBack to={'/assets/assets-value-adjustment'} />
           <HeadTitle>
-            {id ? t('Update Asset Category') : t('Add Asset Category')}
+            {id ? t('Update Asset Value Adjustment') : t('Add Asset Value Adjustment')}
             <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
@@ -161,26 +137,37 @@ const AddUpdateAssetCategory = () => {
           onSubmit={handleSubmit((data) => handleAddUpdate())}
           p={1}
         >
-          <Grid item xs={12} sm={6}>
-            <MuiTextField
-              name="category_name"
-              label={t('Asset Category Name')}
+          <Grid item xs={12} md={6}>
+            <MuiAutoComplete
+              name="business_unit"
+              label={t('Business Unit')}
+              list={[]}
+              changehandler={() => setIsDraft(true)}
+              getOptionLabel={(option) => option.label || ''}
               control={control}
-              disabled
               rules={{
                 required: false,
               }}
             />
           </Grid>
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>{t('Depreciation Options')}</HeadTitle>
-            </TitleWrapper>
+          <Grid item xs={12} sm={6}>
+            <MuiDatePicker
+              name="date"
+              label={t('Date')}
+              inputFormat="dd-MM-yyyy"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </Grid>
           <Grid item xs={12} md={6}>
-            <MuiCheckBox
-              name="enable_capital"
-              label={t('Enable Capital Work in Progress Accounting')}
+            <MuiAutoComplete
+              name="asset"
+              label={t('Asset')}
+              list={[]}
+              changehandler={() => setIsDraft(true)}
+              getOptionLabel={(option) => option.label || ''}
               control={control}
               rules={{
                 required: false,
@@ -190,11 +177,39 @@ const AddUpdateAssetCategory = () => {
 
           <Grid item xs={12}>
             <TitleWrapper>
-              <HeadTitle>{t('Accounts')}</HeadTitle>
+              <HeadTitle>{t('Value Details')}</HeadTitle>
             </TitleWrapper>
           </Grid>
+
+          <Grid item xs={12} md={6}>
+            <MuiTextField
+              name="new_asset_value"
+              label={t('New Asset Value')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+
           <Grid item xs={12}>
-            <AccountsTable formik={formik} setIsDraft={setIsDraft} />
+            <TitleWrapper>
+              <HeadTitle>{t('Accounting Dimensions')}</HeadTitle>
+            </TitleWrapper>
+          </Grid>
+
+          <Grid item xs={12} md={6}>
+            <MuiAutoComplete
+              name="cost_center"
+              label={t('Cost Center')}
+              list={[]}
+              changehandler={() => setIsDraft(true)}
+              getOptionLabel={(option) => option.label || ''}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </Grid>
 
           <Grid item xs={12} textAlign="right">
@@ -233,4 +248,4 @@ const AddUpdateAssetCategory = () => {
   );
 };
 
-export default AddUpdateAssetCategory;
+export default AddUpdateValueAdjustment;

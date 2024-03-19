@@ -188,12 +188,12 @@ const AssetsMomentMain = () => {
     setRowsPerPage(newPerPage);
     fetchList();
   }, []);
-
+  console.log('je;lpo');
   return (
     <>
       <TitleWrapper>
         <GoBack to="/assets" />
-        <HeadTitle>{t('Assets Category')}</HeadTitle>
+        <HeadTitle>{t('Assets Movement')}</HeadTitle>
         <Wrapper>
           <Button
             onClick={() => handleNewVendor()}
@@ -261,7 +261,7 @@ const AssetsMomentMain = () => {
 
           {isShowFilter && (
             <>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={6}>
                 <MuiTextField
                   name="id"
                   label={t('ID')}
@@ -271,7 +271,18 @@ const AssetsMomentMain = () => {
                   }}
                 />
               </Grid>
-
+              <Grid item xs={12} md={6}>
+                <MuiAutoComplete
+                  name="business_unit"
+                  label={t('Business Unit')}
+                  list={[]}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
               {/* <Grid item xs={12} md={4}>
                 <MuiTextField
                   name="search"

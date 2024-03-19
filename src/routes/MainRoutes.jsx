@@ -290,6 +290,17 @@ import LocationMain from 'src/features/accounts/assets/locations/LocationMain';
 import AddUpdateLocation from 'src/features/accounts/assets/locations/components/AddUpdateLocation';
 import AssetsCategoryMain from 'src/features/accounts/assets/asset-category/AssetsCategoryMain';
 import AddUpdateAssetCategory from 'src/features/accounts/assets/asset-category/components/AddUpdateAssetCategory';
+import AssetsMomentMain from 'src/features/accounts/assets/asset-movement/AssetsMomentMain';
+import AddUpdateAssetMovement from 'src/features/accounts/assets/asset-movement/components/AddUpdateAssetMovement';
+import AssetMaintenanceTeamMain from 'src/features/accounts/assets/asset-maintenance-team/AssetMaintenanceTeamMain';
+import AddUpdateAssetMaintenanceTeam from 'src/features/accounts/assets/asset-maintenance-team/components/AddUpdateAssetMaintenanceTeam';
+import AssetMaintenanceMain from 'src/features/accounts/assets/asset-maintenance/AssetMaintenanceMain';
+import AddUpdateAssetMaintenance from 'src/features/accounts/assets/asset-maintenance/components/AddUpdateAssetMaintenance';
+import AddUpdateAssetsMaintenanceLogs from 'src/features/accounts/assets/assets-maintenance-logs/components/AddUpdateAssetsMaintenanceLogs';
+import AssetsMaintenanceLogsMain from 'src/features/accounts/assets/assets-maintenance-logs/AssetsMaintenanceLogsMain';
+import ValueAdjustmentMain from 'src/features/accounts/assets/assets-value-adjustment/ValueAdjustmentMain';
+import AddUpdateValueAdjustment from 'src/features/accounts/assets/assets-value-adjustment/components/AddUpdateValueAdjustment';
+import AssetsRepairMain from 'src/features/accounts/assets/asset-repair/AssetsRepairMain';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -877,6 +888,30 @@ const MainRoutes = () => {
           <Route path="assets/assets-category" element={<AssetsCategoryMain />} />
           <Route path="assets/assets-category/add" element={<AddUpdateAssetCategory />} />
           <Route path="assets/assets-category/:id" element={<AddUpdateAssetCategory />} />
+
+          <Route path="assets/assets-movement" element={<AssetsMomentMain />} />
+          <Route path="assets/assets-movement/add" element={<AddUpdateAssetMovement />} />
+          <Route path="assets/assets-movement/:id" element={<AddUpdateAssetMovement />} />
+
+          <Route path="assets/assets-maintenance-team" element={<AssetMaintenanceTeamMain />} />
+          <Route path="assets/assets-maintenance-team/add" element={<AddUpdateAssetMaintenanceTeam />} />
+          <Route path="assets/assets-maintenance-team/:id" element={<AddUpdateAssetMaintenanceTeam />} />
+
+          <Route path="assets/assets-maintenance" element={<AssetMaintenanceMain />} />
+          <Route path="assets/assets-maintenance/add" element={<AddUpdateAssetMaintenance />} />
+          <Route path="assets/assets-maintenance/:id" element={<AddUpdateAssetMaintenance />} />
+
+          <Route path="assets/assets-maintenance-log" element={<AssetsMaintenanceLogsMain />} />
+          <Route path="assets/assets-maintenance-log/add" element={<AddUpdateAssetsMaintenanceLogs />} />
+          <Route path="assets/assets-maintenance-log/:id" element={<AddUpdateAssetsMaintenanceLogs />} />
+
+          <Route path="assets/assets-value-adjustment" element={<ValueAdjustmentMain />} />
+          <Route path="assets/assets-value-adjustment/add" element={<AddUpdateValueAdjustment/>} />
+          <Route path="assets/assets-value-adjustment/:id" element={<AddUpdateValueAdjustment />} />
+
+          <Route path="assets/assets-repair" element={<AssetsRepairMain />} />
+          <Route path="assets/assets-repair/add" element={<AddUpdateValueAdjustment/>} />
+          <Route path="assets/assets-repair/:id" element={<AddUpdateValueAdjustment />} />
 
           {/* tabebek setting */}
           <Route path="tabebek-settings" element={<TabebekSettings />} />

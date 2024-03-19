@@ -51,8 +51,44 @@ const AssetsDashboard = () => {
               hasPermission: services?.view,
             },
             {
-              title: 'Assets Moment',
-              redirect: '/assets/assets-moment',
+              title: 'Assets Movement',
+              redirect: '/assets/assets-movement',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Maintenance',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Asset Maintenance Team',
+              redirect: '/assets/assets-maintenance-team',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Asset Maintenance',
+              redirect: '/assets/assets-maintenance',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Asset Maintenance Log',
+              redirect: '/assets/assets-maintenance-log',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Assets Value Adjustment',
+              redirect: '/assets/assets-value-adjustment',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Assets Repair',
+              redirect: '/assets/assets-repair',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Assets Capitalization',
+              redirect: '/assets/assets-capitalization',
               hasPermission: services?.view,
             },
           ],
