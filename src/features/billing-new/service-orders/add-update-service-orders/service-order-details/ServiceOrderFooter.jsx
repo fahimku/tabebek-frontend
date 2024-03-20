@@ -4,8 +4,10 @@ import { fNumber } from 'src/utils/formatNumber';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import { useSelector } from 'react-redux';
 
-const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) => {
+const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
+  const { footerTotalObj } = useSelector((state) => state.ServiceOrderSlice);
   const footerCalc = () => {
     var availed_amt = 0;
     var balance_amt = 0;
@@ -80,26 +82,26 @@ const ServiceOrderFooter = ({ tableData, totalObj, singleObjData, viewOnly }) =>
     <>
       <Grid container spacing={2}>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Gross Amount" disabled={true} inputValue={fNumber(totalObj?.gross_amount)} />
+          <MuiTextField label="Gross Amount" disabled={true} inputValue={fNumber(footerTotalObj?.gross_amount)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Discount Amount" disabled={true} inputValue={fNumber(totalObj?.discount_amount)} />
+          <MuiTextField label="Discount Amount" disabled={true} inputValue={fNumber(footerTotalObj?.discount_amount)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Total Before VAT" disabled={true} inputValue={fNumber(totalObj?.before_vat)} />
+          <MuiTextField label="Total Before VAT" disabled={true} inputValue={fNumber(footerTotalObj?.before_vat)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(totalObj?.vat)} />
+          <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(footerTotalObj?.vat)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             label="Citizen VAT Exemption"
             disabled={true}
-            inputValue={fNumber(totalObj?.citizen_vat_exemption)}
+            inputValue={fNumber(footerTotalObj?.citizen_vat_exemption)}
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(totalObj?.net_amount)} />
+          <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(footerTotalObj?.net_amount)} />
         </Grid>
 
         {viewOnly && (

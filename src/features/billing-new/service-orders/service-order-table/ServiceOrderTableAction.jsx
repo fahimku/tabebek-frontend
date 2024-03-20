@@ -17,7 +17,7 @@ const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { singleServiceOrderObj, footerTotalObj, servicePkgList } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj, footerTotalObj, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     billing_service_order,
@@ -111,7 +111,7 @@ const ServiceOrderTableAction = () => {
           <ServiceOrderDraftPrint
             printObj={printableObj}
             footerTotalObj={footerTotalObj}
-            servicePkgList={servicePkgList}
+            servicePkgList={selectedItemsList}
           />
         ) : (
           isApprovePrint && <ServiceOrderApprovedPrint printObj={printableObj} />

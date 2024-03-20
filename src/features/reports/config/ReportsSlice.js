@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { fNumber } from 'src/utils/formatNumber';
 import { PkgAssignmentStatus } from '../components/package-report/package-assignment/PackageAssignmentTable';
+import { getFixedAmount } from 'src/constants/helper';
 
 // ---------------------------------------------------
 
@@ -59,7 +60,7 @@ export const handlePkgRptData = (data) => {
         if (availed_sess > 0) {
           availed_amt += availed_sess * i?.price - oneQtydiscAmt;
           availed_amt_without_tax += availed_amt;
-          var singleVat = ((i?.price * i?.tax) / 100) * availed_sess;
+          var singleVat = (parseFloat(i?.vat) / parseFloat(i?.quantity)) * availed_sess;
           availed_amt = taxE > 0 ? availed_amt : availed_amt + singleVat;
         }
 
@@ -69,7 +70,7 @@ export const handlePkgRptData = (data) => {
         var calcPrice = i?.price - discAmt;
         var invQty = parseFloat(i?.invoice_qty || 0) - parseFloat(i?.credit_note_qty || 0);
         availed_with_inv_qty += invQty * calcPrice;
-        var singleVat = ((i?.price * i?.tax) / 100) * invQty;
+        var singleVat = (parseFloat(i?.vat) / parseFloat(i?.quantity)) * invQty;
         availed_with_inv_qty = taxE > 0 ? availed_with_inv_qty : availed_with_inv_qty + singleVat;
         invQtyTotal += parseFloat(i?.invoice_qty || 0);
         // total receipt amt
@@ -97,8 +98,10 @@ export const handlePkgRptData = (data) => {
             if (availed_sess > 0) {
               availed_amt += availed_sess * j?.price - oneQtydiscAmt;
               availed_amt_without_tax += availed_amt;
-              var singleVat = ((j?.price * j?.tax) / 100) * availed_sess;
+              console.log('pkg1', availed_amt);
+              var singleVat = (parseFloat(j?.vat) / parseFloat(j?.quantity)) * availed_sess;
               availed_amt = taxE > 0 ? availed_amt : availed_amt + singleVat;
+              console.log('pkg2', availed_amt);
             }
 
             // with tax calc
@@ -106,7 +109,7 @@ export const handlePkgRptData = (data) => {
             var calcPrice = j?.price - discAmt;
             var invQty = parseFloat(j?.invoice_qty || 0) - parseFloat(j?.credit_note_qty || 0);
             availed_with_inv_qty += invQty * calcPrice;
-            var singleVat = ((j?.price * j?.tax) / 100) * invQty;
+            var singleVat = (parseFloat(j?.vat) / parseFloat(j?.quantity)) * invQty;
             availed_with_inv_qty = taxE > 0 ? availed_with_inv_qty : availed_with_inv_qty + singleVat;
             invQtyTotal += parseFloat(j?.invoice_qty || 0);
 
@@ -120,7 +123,7 @@ export const handlePkgRptData = (data) => {
     });
 
     const { methodString, transIDString } = handlePayModesValues(row);
-    pkgPriceWithoutTax = grossAmount - discountAmount;
+    pkgPriceWithoutTax = getFixedAmount(grossAmount) - getFixedAmount(discountAmount);
     receiptPlusPaidTotal = receiptTotal + parseFloat(row?.paid_total);
     balance_amt = parseFloat(row?.grand_total) - availed_amt;
     balance_amt_without_tax = parseFloat(row?.grand_total) - availed_amt_without_tax;

@@ -116,9 +116,18 @@ const DeliveryNoteSlice = createSlice({
             var vatAmount = i?.vat / i?.actual_quantity;
             var isExemption = i?.vat_exemption > 0 ? 0 : vatAmount;
             var netAmt = netBeforeVat + isExemption;
+            // console.log({
+            //   grossAmt,
+            //   discAmt,
+            //   netBeforeVat,
+            //   vatAmount,
+            //   isExemption,
+            //   netAmt,
+            // });
             return {
               ...i,
-              quantity: 1,
+              quantity: i?.quantity > 1 ? i?.quantity : 1,
+              qtyMain: i?.quantity,
               net_amount: netAmt,
             };
           });

@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
+import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
 
 const ServiceOrderSlice = createSlice({
   name: 'serviceorder',
@@ -16,14 +17,11 @@ const ServiceOrderSlice = createSlice({
     serviceOrderSpList: [],
     serviceOrderSubSpList: [],
     serviceOrderDoctorList: [],
+    fetchObj: null,
   },
   reducers: {
     handleServiceOrderStatus: (state, { payload }) => {
       state.serviceOrderStatus = payload;
-    },
-    handleServiceOrderCalcArr: (state, { payload }) => {
-      state.footerTotalObj = payload?.fObj;
-      state.servicePkgList = payload?.sArr;
     },
     handleSOSubSpList: (state, { payload }) => {
       if (payload) {
@@ -33,22 +31,90 @@ const ServiceOrderSlice = createSlice({
     handleSODocList: (state, { payload }) => {
       state.serviceOrderDoctorList = payload;
     },
+    handleFetchObj: (state, { payload }) => {
+      state.fetchObj = payload;
+    },
     handleSOSelectedItems: (state, { payload }) => {
-      const arrCopy = [...state.selectedItemsList];
-      if (payload.check === 'qty') {
-        arrCopy[payload.index].quantity = payload.newValue;
-      } else if (payload.check === 'disc') {
-        arrCopy[payload.index].discount = payload.newValue;
-      } else if (payload.check === 'discAmt') {
-        arrCopy[payload.index].discount_amount = payload.newValue;
-      } else if (payload.check === 'calc') {
-        state.selectedItemsList = payload?.newArr;
-        state.footerTotalObj = payload?.footerObj;
-      } else if (payload.check === 'list') {
-        state.selectedItemsList = payload?.newArr;
+      if (payload?.check === 'addService') {
+        var arr = [...state?.selectedItemsList];
+        const sIndex = arr.findIndex((item) => !item?.service_order_id && item?.code === payload?.item?.code);
+        //&& item?.type === 'Service'
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            actual_quantity: 1,
+            type: 'Service',
+          });
+        }
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.selectedItemsList];
+        const pIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+        );
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          var serviceArr = [];
+          payload?.packageServices?.map((si) => {
+            serviceArr.push({ ...si, actual_quantity: si?.quantity });
+          });
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            type: 'Package',
+            services: serviceArr,
+          });
+        }
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.selectedItemsList];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        arr[payload?.index].quantity = qtyValue;
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'discPercent') {
+        var arr = [...state?.selectedItemsList];
+        arr[payload?.index].discount = payload?.value;
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'discAmt') {
+        var arr = [...state?.selectedItemsList];
+        arr[payload?.index].discount_amount = payload?.value;
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'discInnerPercent') {
+        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
+
+        serviceArr[payload.index].discount = payload.value;
+
+        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
+      } else if (payload?.check === 'calc') {
+        const { newArr, footerObj } = cashItemsCalculation(state?.selectedItemsList, payload?.c_id);
+        // console.log(newArr, footerObj, 'rizwan');
+        state.footerTotalObj = footerObj;
+        state.selectedItemsList = newArr;
+      } else if (payload?.check === 'aproveCalc') {
+        const { newArr, footerObj } = cashApproveItemsCalc(state?.selectedItemsList, payload?.c_id);
+        // console.log(newArr, footerObj, 'rizwan');
+        state.footerTotalObj = footerObj;
+        state.selectedItemsList = newArr;
+      } else if (payload?.check === 'remove') {
+        var arr = [...state?.selectedItemsList];
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.selectedItemsList = newArr;
+      } else if (payload?.check === 'empty') {
+        state.footerTotalObj = null;
+        state.selectedItemsList = [];
+      } else if (payload?.check === 'list') {
+        state.selectedItemsList = payload?.newList;
+      } else {
+        console.log('something went wrong.');
       }
     },
   },
+
   extraReducers: {
     ['serviceorder/GetServiceOrders/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
@@ -73,13 +139,13 @@ const ServiceOrderSlice = createSlice({
     ['serviceorder/GetSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
-        state.servicePkgList = data?.data?.bill_services;
+        state.selectedItemsList = data?.data?.bill_services;
       }
     },
     ['serviceorder/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
-        state.servicePkgList = data?.data?.bill_services;
+        state.selectedItemsList = data?.data?.bill_services;
       }
     },
     ['serviceorder/UpdateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
@@ -135,12 +201,7 @@ const ServiceOrderSlice = createSlice({
   },
 });
 
-export const {
-  handleServiceOrderStatus,
-  handleServiceOrderCalcArr,
-  handleSOSubSpList,
-  handleSODocList,
-  handleSOSelectedItems,
-} = ServiceOrderSlice.actions;
+export const { handleServiceOrderStatus, handleSOSubSpList, handleSODocList, handleFetchObj, handleSOSelectedItems } =
+  ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;

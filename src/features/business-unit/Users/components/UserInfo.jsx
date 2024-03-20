@@ -138,6 +138,12 @@ const UserInfo = ({ newtStep }) => {
   const handleUser = (data) => {
     data.inactive_user = watch('inactive_user') ? 'InActive' : 'Active';
     data.consultation_charge_id = watch('consultation_charge')?.id || '';
+    data.country_id = {
+      value: data?.country_id?.code,
+      label: data?.country_id?.label,
+      phone: data?.country_id?.phone,
+    };
+
     const body = {
       id: id || singleUserData?.id,
       userObj: data,
@@ -258,7 +264,7 @@ const UserInfo = ({ newtStep }) => {
                   </li>
                 )}
                 endIcon={
-                  watch('country_id').code && <ReactCountryFlag countryCode={watch('country_id').code || ''} svg />
+                  watch('country_id')?.code && <ReactCountryFlag countryCode={watch('country_id')?.code || ''} svg />
                 }
                 control={control}
                 rules={{

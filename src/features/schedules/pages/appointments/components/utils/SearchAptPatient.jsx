@@ -46,6 +46,15 @@ const SearchAptPatient = ({ consultationService }) => {
     // console.log(newValue?.bill_type !== "Cash" && current_date < exp_date);
 
     setLoading(false);
+    if (!newValue) {
+      dispatch(
+        handleAppointmentData({
+          check: 'patient',
+          value: null,
+        })
+      );
+      return;
+    }
     if (newValue?.iqama_id_no && newValue?.country_id && newValue?.phone) {
       if (newValue?.bill_type !== 'Cash' && current_date > exp_date) {
         dispatch(

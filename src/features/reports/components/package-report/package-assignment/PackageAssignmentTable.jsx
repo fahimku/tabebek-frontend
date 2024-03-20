@@ -18,12 +18,12 @@ export const PkgAssignmentStatus = (row) => {
   const balanceSess = Number(row?.quantity || 0) - row?.availed_sess;
   if (statusString === 'Closed') statusString = 'Closed';
   else if (
-    Number(row?.receiptPlusPaidTotal) === Number(row?.grossAmount) &&
+    Number(row?.receiptPlusPaidTotal) === Number(row?.pkgPriceWithoutTax) &&
     balanceSess > 0 &&
     Number(row?.availed_sess) > 0
   ) {
     statusString = 'Paid & Partial';
-  } else if (Number(row?.receiptPlusPaidTotal) === Number(row?.grossAmount) && balanceSess === 0) {
+  } else if (Number(row?.receiptPlusPaidTotal) === Number(row?.pkgPriceWithoutTax) && balanceSess === 0) {
     statusString = 'Paid and Completed';
   } else if (Number(row?.receiptPlusPaidTotal) === 0 && balanceSess > 0 && Number(row?.availed_sess) > 0) {
     statusString = 'Unpaid and Partial';
@@ -33,22 +33,22 @@ export const PkgAssignmentStatus = (row) => {
     statusString = 'Unpaid and Delivered';
   } else if (
     Number(row?.receiptPlusPaidTotal) > 0 &&
-    Number(row?.receiptPlusPaidTotal) < Number(row?.grossAmount) &&
+    Number(row?.receiptPlusPaidTotal) < Number(row?.pkgPriceWithoutTax) &&
     balanceSess > 0 &&
     Number(row?.availed_sess) > 0
   ) {
     statusString = 'Partially paid & Partial';
   } else if (
     Number(row?.receiptPlusPaidTotal) > 0 &&
-    Number(row?.receiptPlusPaidTotal) < Number(row?.grossAmount) &&
+    Number(row?.receiptPlusPaidTotal) < Number(row?.pkgPriceWithoutTax) &&
     balanceSess === 0
   ) {
     statusString = 'Partially paid & Completed';
   } else if (Number(row?.receiptPlusPaidTotal) === 0) {
     statusString = 'Unpaid';
-  } else if (Number(row?.receiptPlusPaidTotal) > 0 && Number(row?.receiptPlusPaidTotal) < Number(row?.grossAmount)) {
+  } else if (Number(row?.receiptPlusPaidTotal) > 0 && Number(row?.receiptPlusPaidTotal) < Number(row?.pkgPriceWithoutTax)) {
     statusString = 'Partially paid';
-  } else if (Number(row?.receiptPlusPaidTotal) === Number(row?.grossAmount)) {
+  } else if (Number(row?.receiptPlusPaidTotal) === Number(row?.pkgPriceWithoutTax)) {
     statusString = 'Paid';
   } else {
     statusString = row?.status;

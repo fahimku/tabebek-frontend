@@ -481,7 +481,7 @@ const AddUpdateSimplePayment = () => {
     }
   };
 
-  console.log(refundPaymentsList, 'refundPaymentsList');
+  // console.log(refundPaymentsList, 'refundPaymentsList');
 
   const handleRefundPayment = (type) => {
     var rAmt = parseFloat(watch('receipt_amount'));

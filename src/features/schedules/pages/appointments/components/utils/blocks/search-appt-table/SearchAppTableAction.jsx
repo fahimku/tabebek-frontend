@@ -75,7 +75,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           .then(({ data }) => {
             const index = data?.data?.findIndex((i) => i.id === newData?.staff_id?.id);
             const docObj = data?.data[index];
-            console.log(docObj, data);
+            // console.log(newData?.start_time);
 
             dispatch(
               handleAppointmentData({
@@ -88,23 +88,23 @@ const SearchAppTableAction = ({ selectedItem }) => {
                 doctor: docObj,
               })
             );
+            dispatch(
+              handleAppointmentData({
+                check: 'startTime',
+                value: {
+                  start_time: newData?.start_time?.start_time?.slice(0, 5),
+                  status: newData?.start_time?.status || false,
+                },
+              })
+            );
+            dispatch(
+              handleAppointmentData({
+                check: 'duration',
+                value: newData?.start_time?.duration,
+              })
+            );
           });
 
-        dispatch(
-          handleAppointmentData({
-            check: 'startTime',
-            value: {
-              status: false,
-              start_time: newData?.start_time?.start_time?.slice(0, 5),
-            },
-          })
-        );
-        dispatch(
-          handleAppointmentData({
-            check: 'duration',
-            value: newData?.start_time?.duration,
-          })
-        );
         const billBody = {
           appointment_id: selectedItem?.id,
           business_unit_id: userData?.default_login_business_unit_id,
@@ -195,7 +195,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
           j?.paid_status === 'Partially Paid'
             ? 'Partially Paid'
             : j?.paid_status === 'Unpaid'
-            ? 'UnPaid'
+            ? 'Unpaid'
             : j?.paid_status === 'Paid'
             ? 'Paid'
             : paidStatus;
@@ -228,6 +228,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
       },
     },
   };
+  // console.log(paidStatus, paidStatusColor, 'color');
 
   // console.log({ selectedItem, isShowInvList, isShowCreateInv, invQtySum, deliveredQtySum });
   return (
