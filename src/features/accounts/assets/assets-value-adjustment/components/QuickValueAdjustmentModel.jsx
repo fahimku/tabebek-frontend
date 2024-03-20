@@ -71,7 +71,7 @@ const QuickValueAdjustmentModel = ({ open, setOpen }) => {
   return (
     <>
       <MuiDialog
-        title={'Add Vendor'}
+        title={'Add Asset Value Adjustment'}
         open={open}
         close={() => {
           setOpen(!open);

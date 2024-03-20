@@ -46,7 +46,7 @@ import MuiModal from 'src/components/ui/MuiModal';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 
-const AccountsTable = ({ formik, setIsDraft }) => {
+const StockItemsTable = ({ formik, setIsDraft }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
@@ -89,7 +89,7 @@ const AccountsTable = ({ formik, setIsDraft }) => {
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
-        return !row.asset || !row.sourceLocation || !row.fromEmployee || !row.targetLocation || !row.toEmployee;
+        return !row.itemCode || !row.warehouse || !row.qty || !row.stockUnitType || !row.valuationRate || !row.amount;
       });
     if (hasEmptyColumn) {
       // show a message
@@ -99,11 +99,12 @@ const AccountsTable = ({ formik, setIsDraft }) => {
       formik.setFieldValue('rows', [
         ...rows,
         {
-          toEmployee: null,
-          targetLocation: null,
-          sourceLocation: null,
-          fromEmployee: null,
-          asset: null,
+          itemCode: null,
+          warehouse: null,
+          qty: '',
+          stockUnitType: null,
+          valuationRate: '',
+          amount: null,
         },
       ]);
       setIsDraft(true);
@@ -111,9 +112,9 @@ const AccountsTable = ({ formik, setIsDraft }) => {
   };
 
   const handleRemoveRow = (index) => {
-    const { toEmployee, targetLocation, sourceLocation, fromEmployee, asset } = formik.values.rows[index];
+    const { itemCode, warehouse, qty, stockUnitType, valuationRate, amount } = formik.values.rows[index];
 
-    if (!targetLocation && !toEmployee && !fromEmployee && !sourceLocation && !asset) {
+    if (!itemCode && !warehouse && !qty && !stockUnitType && !valuationRate && !amount) {
       const updatedRows = [...formik.values.rows];
 
       if (updatedRows.length === 1) {
@@ -143,26 +144,27 @@ const AccountsTable = ({ formik, setIsDraft }) => {
   };
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('assetMovementTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('assetCapitalizationSKITMTableColumns'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('assetMovementTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('assetCapitalizationSKITMTableColumns'));
     obj[val] = !obj[val];
-    localStorage.setItem('assetMovementTableColumns', JSON.stringify(obj));
+    localStorage.setItem('assetCapitalizationSKITMTableColumns', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('assetMovementTableColumns')) {
+  if (!localStorage.getItem('assetCapitalizationSKITMTableColumns')) {
     localStorage.setItem(
-      'assetMovementTableColumns',
+      'assetCapitalizationSKITMTableColumns',
       JSON.stringify({
-        toEmployee: true,
-        targetLocation: true,
-        sourceLocation: true,
-        fromEmployee: true,
-        asset: true,
+        itemCode: true,
+        warehouse: true,
+        qty: true,
+        stockUnitType: true,
+        valuationRate: true,
+        amount: true,
       })
     );
   }
@@ -177,19 +179,20 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                 <TableHead>
                   <TableRow>
                     <TableCell>No</TableCell>
-                    {isShowColumn('asset') && <TableCell style={{ width: '20rem', padding: '0' }}>Asset</TableCell>}
-                    {isShowColumn('sourceLocation') && (
-                      <TableCell style={{ width: '20rem', padding: '0' }}>Source Location</TableCell>
+                    {isShowColumn('itemCode') && (
+                      <TableCell style={{ width: '20rem', padding: '0' }}>Item Code</TableCell>
                     )}
-                    {isShowColumn('fromEmployee') && (
-                      <TableCell style={{ width: '20rem', padding: '0' }}>From Employee</TableCell>
+                    {isShowColumn('warehouse') && (
+                      <TableCell style={{ width: '20rem', padding: '0' }}>warehouse</TableCell>
                     )}
-                    {isShowColumn('targetLocation') && (
-                      <TableCell style={{ width: '20rem', padding: '0' }}>Target Location</TableCell>
+                    {isShowColumn('qty') && <TableCell style={{ width: '20rem', padding: '0' }}>Qty</TableCell>}
+                    {isShowColumn('stockUnitType') && (
+                      <TableCell style={{ width: '20rem', padding: '0' }}>Stock Unit Type</TableCell>
                     )}
-                    {isShowColumn('toEmployee') && (
-                      <TableCell style={{ width: '20rem', padding: '0' }}>To Employee</TableCell>
+                    {isShowColumn('valuationRate') && (
+                      <TableCell style={{ width: '20rem', padding: '0' }}>Valuation Rate</TableCell>
                     )}
+                    {isShowColumn('amount') && <TableCell style={{ width: '20rem', padding: '0' }}>Amount</TableCell>}
 
                     <TableCell align="center" width={20}>
                       <IconButton
@@ -253,14 +256,14 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                       <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
                                     </Box>
                                   </TableCell>
-                                  {isShowColumn('asset') && (
+                                  {isShowColumn('itemCode') && (
                                     <TableCell
                                       style={{
                                         width: '20rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.asset &&
-                                          Boolean(formik.errors.rows?.[index]?.asset)
+                                          formik.touched.rows?.[index]?.itemCode &&
+                                          Boolean(formik.errors.rows?.[index]?.itemCode)
                                             ? `0.0625rem solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -275,10 +278,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                         }
-                                        value={formik.values.rows?.[index]?.asset}
+                                        value={formik.values.rows?.[index]?.itemCode}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].asset`, newValue);
+                                          formik.setFieldValue(`rows[${index}].itemCode`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -287,8 +290,8 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.asset &&
-                                              Boolean(formik.errors.rows?.[index]?.asset)
+                                              formik.touched.rows?.[index]?.itemCode &&
+                                              Boolean(formik.errors.rows?.[index]?.itemCode)
                                             }
                                           />
                                         )}
@@ -296,14 +299,14 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                     </TableCell>
                                   )}
 
-                                  {isShowColumn('sourceLocation') && (
+                                  {isShowColumn('warehouse') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.sourceLocation &&
-                                          Boolean(formik.errors.rows?.[index]?.sourceLocation)
+                                          formik.touched.rows?.[index]?.warehouse &&
+                                          Boolean(formik.errors.rows?.[index]?.warehouse)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -318,10 +321,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                         }
-                                        value={formik.values.rows?.[index]?.sourceLocation}
+                                        value={formik.values.rows?.[index]?.warehouse}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].sourceLocation`, newValue);
+                                          formik.setFieldValue(`rows[${index}].warehouse`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -330,22 +333,55 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.sourceLocation &&
-                                              Boolean(formik.errors.rows?.[index]?.sourceLocation)
+                                              formik.touched.rows?.[index]?.warehouse &&
+                                              Boolean(formik.errors.rows?.[index]?.warehouse)
                                             }
                                           />
                                         )}
                                       />
                                     </TableCell>
                                   )}
-                                  {isShowColumn('fromEmployee') && (
+                                  {isShowColumn('qty') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.fromEmployee &&
-                                          Boolean(formik.errors.rows?.[index]?.fromEmployee)
+                                          formik.touched.rows?.[index]?.qty && Boolean(formik.errors.rows?.[index]?.qty)
+                                            ? `1px solid #d32f2f`
+                                            : `0.0625rem solid rgb(231, 231, 231)`,
+                                      }}
+                                    >
+                                      <TextField
+                                        sx={{
+                                          fieldset: {
+                                            border: 'none',
+                                          },
+                                        }}
+                                        name="qty"
+                                        size="small"
+                                        value={formik.values.qty}
+                                        InputLabelProps={{ shrink: true }}
+                                        fullWidth
+                                        onChange={(e) => {
+                                          e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                                          formik.setFieldValue(`rows[${index}].qty`, e.target.value);
+                                          setIsDraft(true);
+                                        }}
+                                        error={
+                                          formik.touched.rows?.[index]?.qty && Boolean(formik.errors.rows?.[index]?.qty)
+                                        }
+                                      />
+                                    </TableCell>
+                                  )}
+                                  {isShowColumn('stockUnitType') && (
+                                    <TableCell
+                                      style={{
+                                        width: '8.5rem',
+                                        padding: '.25em',
+                                        outline:
+                                          formik.touched.rows?.[index]?.stockUnitType &&
+                                          Boolean(formik.errors.rows?.[index]?.stockUnitType)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
@@ -360,10 +396,10 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                         getOptionLabel={(option) =>
                                           `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
                                         }
-                                        value={formik.values.rows?.[index]?.fromEmployee}
+                                        value={formik.values.rows?.[index]?.stockUnitType}
                                         // getOptionDisabled={(option) => option.id === unitType.id}
                                         onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].fromEmployee`, newValue);
+                                          formik.setFieldValue(`rows[${index}].stockUnitType`, newValue);
                                           setIsDraft(true);
                                         }}
                                         renderInput={(params) => (
@@ -372,95 +408,81 @@ const AccountsTable = ({ formik, setIsDraft }) => {
                                             variant="outlined"
                                             size="small"
                                             error={
-                                              formik.touched.rows?.[index]?.fromEmployee &&
-                                              Boolean(formik.errors.rows?.[index]?.fromEmployee)
+                                              formik.touched.rows?.[index]?.stockUnitType &&
+                                              Boolean(formik.errors.rows?.[index]?.stockUnitType)
                                             }
                                           />
                                         )}
                                       />
                                     </TableCell>
                                   )}
-                                  {isShowColumn('targetLocation') && (
+                                  {isShowColumn('valuationRate') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.targetLocation &&
-                                          Boolean(formik.errors.rows?.[index]?.targetLocation)
+                                          formik.touched.rows?.[index]?.valuationRate &&
+                                          Boolean(formik.errors.rows?.[index]?.valuationRate)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
                                     >
-                                      <Autocomplete
-                                        options={[]}
+                                      <TextField
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
-                                        getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
-                                        }
-                                        value={formik.values.rows?.[index]?.targetLocation}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
-                                        onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].targetLocation`, newValue);
+                                        name="valuationRate"
+                                        size="small"
+                                        value={formik.values.valuationRate}
+                                        InputLabelProps={{ shrink: true }}
+                                        fullWidth
+                                        onChange={(e) => {
+                                          e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                                          formik.setFieldValue(`rows[${index}].valuationRate`, e.target.value);
                                           setIsDraft(true);
                                         }}
-                                        renderInput={(params) => (
-                                          <TextField
-                                            {...params}
-                                            variant="outlined"
-                                            size="small"
-                                            error={
-                                              formik.touched.rows?.[index]?.targetLocation &&
-                                              Boolean(formik.errors.rows?.[index]?.targetLocation)
-                                            }
-                                          />
-                                        )}
+                                        error={
+                                          formik.touched.rows?.[index]?.valuationRate &&
+                                          Boolean(formik.errors.rows?.[index]?.valuationRate)
+                                        }
                                       />
                                     </TableCell>
                                   )}
-                                  {isShowColumn('toEmployee') && (
+                                  {isShowColumn('amount') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.toEmployee &&
-                                          Boolean(formik.errors.rows?.[index]?.toEmployee)
+                                          formik.touched.rows?.[index]?.amount &&
+                                          Boolean(formik.errors.rows?.[index]?.amount)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
                                     >
-                                      <Autocomplete
-                                        options={[]}
+                                      <TextField
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
-                                        getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
-                                        }
-                                        value={formik.values.rows?.[index]?.toEmployee}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
-                                        onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].toEmployee`, newValue);
+                                        name="amount"
+                                        size="small"
+                                        value={formik.values.amount}
+                                        InputLabelProps={{ shrink: true }}
+                                        fullWidth
+                                        onChange={(e) => {
+                                          e.target.value = e.target.value.replace(/[^0-9.]/g, '');
+                                          formik.setFieldValue(`rows[${index}].amount`, e.target.value);
                                           setIsDraft(true);
                                         }}
-                                        renderInput={(params) => (
-                                          <TextField
-                                            {...params}
-                                            variant="outlined"
-                                            size="small"
-                                            error={
-                                              formik.touched.rows?.[index]?.toEmployee &&
-                                              Boolean(formik.errors.rows?.[index]?.toEmployee)
-                                            }
-                                          />
-                                        )}
+                                        error={
+                                          formik.touched.rows?.[index]?.amount &&
+                                          Boolean(formik.errors.rows?.[index]?.amount)
+                                        }
                                       />
                                     </TableCell>
                                   )}
@@ -500,6 +522,21 @@ const AccountsTable = ({ formik, setIsDraft }) => {
             Add Row
           </Button>
         </Box>
+        <Box pt={2} width={'30%'}>
+          <TextField
+            name="total"
+            size="small"
+            label="Consumed Stock Total Value"
+            value={0.0}
+            fullWidth
+            InputLabelProps={{ shrink: true }}
+            // onChange={(e) => {
+            //   // formik.setFieldValue(`rows[${index}].assetValue`, e.target.value);
+            //   // setIsDraft(true);
+            // }}
+            // error={formik.touched.rows?.[index]?.assetValue && Boolean(formik.errors.rows?.[index]?.assetValue)}
+          />
+        </Box>
       </form>
 
       <MuiDialog
@@ -511,49 +548,58 @@ const AccountsTable = ({ formik, setIsDraft }) => {
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Asset</Typography>
+          <Typography>Item Code</Typography>
           <Checkbox
-            checked={isShowColumn('asset')}
+            checked={isShowColumn('itemCode')}
             disabled={true}
             onChange={() => {
-              hideShowTableColumns('asset');
+              hideShowTableColumns('itemCode');
             }}
           />
         </Box>
 
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Source Location</Typography>{' '}
+          <Typography>Warehouse</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('sourceLocation')}
+            checked={isShowColumn('warehouse')}
             onChange={() => {
-              hideShowTableColumns('sourceLocation');
+              hideShowTableColumns('warehouse');
             }}
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>From Employee</Typography>{' '}
+          <Typography>Qty</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('fromEmployee')}
+            checked={isShowColumn('qty')}
             onChange={() => {
-              hideShowTableColumns('fromEmployee');
+              hideShowTableColumns('qty');
             }}
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Depreciation Expense Account</Typography>{' '}
+          <Typography>Stock Unit Type</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('targetLocation')}
+            checked={isShowColumn('stockUnitType')}
             onChange={() => {
-              hideShowTableColumns('targetLocation');
+              hideShowTableColumns('stockUnitType');
             }}
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>To Employee</Typography>{' '}
+          <Typography>Valuation Rate</Typography>{' '}
           <Checkbox
-            checked={isShowColumn('toEmployee')}
+            checked={isShowColumn('valuationRate')}
             onChange={() => {
-              hideShowTableColumns('toEmployee');
+              hideShowTableColumns('valuationRate');
+            }}
+          />
+        </Box>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <Typography>Amount</Typography>{' '}
+          <Checkbox
+            checked={isShowColumn('amount')}
+            onChange={() => {
+              hideShowTableColumns('amount');
             }}
           />
         </Box>
@@ -568,4 +614,4 @@ const AccountsTable = ({ formik, setIsDraft }) => {
   );
 };
 
-export default AccountsTable;
+export default StockItemsTable;

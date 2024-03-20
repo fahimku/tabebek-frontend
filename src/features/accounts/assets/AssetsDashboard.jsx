@@ -93,6 +93,27 @@ const AssetsDashboard = () => {
             },
           ],
         },
+        {
+          label: 'Reports',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Asset Depreciation Ledger',
+              redirect: '/assets/assets-depreciation-ledger',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Asset Depreciations and Balances',
+              redirect: '/assets/assets-depreciations-and-balances',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Asset Maintenance',
+              redirect: '/assets/assets-maintenance',
+              hasPermission: services?.view,
+            },
+          ],
+        },
       ],
     },
   };

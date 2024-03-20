@@ -62,6 +62,7 @@ const AccountsMain = () => {
             },
           ],
         },
+
         {
           label: 'General Lager',
           hasPermission: services?.view,
@@ -246,6 +247,37 @@ const AccountsMain = () => {
             {
               title: 'Consolidated Financial Statement',
               redirect: '/accounts/consolidated-financial-statement',
+              hasPermission: services?.view,
+            },
+          ],
+        },
+        {
+          label: 'Budget',
+          hasPermission: services?.view,
+          child: [
+            {
+              title: 'Budget',
+              redirect: '/accounts/chart-of-account',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Monthly Distribution',
+              redirect: '/accounts/cost-center',
+              hasPermission: packages?.view,
+            },
+            {
+              title: 'Dimensions',
+              redirect: '/accounts/dimentions',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Journal Entry',
+              redirect: '/accounts/journal-entry',
+              hasPermission: services?.view,
+            },
+            {
+              title: 'Budget',
+              redirect: '/accounts/budget',
               hasPermission: services?.view,
             },
           ],
