@@ -167,10 +167,10 @@ const BulkServicesModal = ({ open, close }) => {
       name: 'Action',
       cell: (row, index) => (
         <IconButton
-          disabled={
-            row?.service_information?.quantity <= 0 ||
-            row?.service_order_information?.specialty_id !== appointmentData?.specialty_id
-          }
+          // disabled={
+          //   row?.service_information?.quantity <= 0 ||
+          //   row?.service_order_information?.specialty_id !== appointmentData?.specialty_id
+          // }
           onClick={() => handleAdd(row)}
         >
           <AddBoxIcon />

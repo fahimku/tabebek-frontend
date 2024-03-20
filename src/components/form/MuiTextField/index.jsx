@@ -66,6 +66,7 @@ const MuiTextField = (props) => {
                     changehandler(e.target.value);
                   }
                 } else if (changehandler) {
+                  console.log('goo');
                   // changehandler(Number(getFixedAmount(e.target.value)).toString());
                   changehandler(parseFloat(e.target.value));
                 } else {
@@ -120,7 +121,7 @@ const MuiTextField = (props) => {
         onChange={(e) => {
           if (type !== 'number') {
             changehandler(e.target.value);
-          } else {
+          } else if (changehandler) {
             // changehandler(e.target.value);
             changehandler(Number(getFixedAmount(e.target.value)).toString());
           }

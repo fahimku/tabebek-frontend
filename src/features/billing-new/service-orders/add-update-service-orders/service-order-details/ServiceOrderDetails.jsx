@@ -1,5 +1,5 @@
 import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import {
@@ -16,24 +16,24 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import { t } from 'i18next';
-import {
-  handleAppointmentData,
-  handleBillPackageService,
-} from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import BillingServicesPackagesModal from 'src/features/schedules/pages/appointments/components/utils/blocks/billing-services-packages-modal/BillingServicesPackagesModal';
 import { useSelector } from 'react-redux';
 import ServiceOrderActivityLogs from './ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
-import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
-import { handleSOSubSpList, handleServiceOrderCalcArr, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import {
+  handleFetchObj,
+  handleSOSelectedItems,
+  handleSOSubSpList,
+  handleServiceOrderStatus,
+} from '../../config/ServiceOrderSlice';
 import ServiceOrderFooter from './ServiceOrderFooter';
 import CustomerDetails from './CustomerDetails';
 import PatientDetails from './PatientDetails';
 import { toast } from 'react-toastify';
+import ServiceOrderSideModal from '../service-order-side-modal';
 
 const ServiceOrderDetails = () => {
   const dispatch = useDispatch();
@@ -61,8 +61,7 @@ const ServiceOrderDetails = () => {
     },
   });
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
+  const { serviceOrderStatus, selectedItemsList, footerTotalObj } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     draft_service_order,
@@ -75,42 +74,35 @@ const ServiceOrderDetails = () => {
   const logedInBUObj = logedinBusinessunitList[0];
 
   const [singleObjData, setSingleObjData] = useState(null);
-  const [totalObj, setTotalObj] = useState(null);
-  const [servicePkgMainArr, setServicePkgMainArr] = useState([]);
   const [show, setShow] = useState(false);
-  console.log(singlePackageServicesList)
 
-  const calcFunc = (arr) => {
+  const calcFunc = () => {
     var c_id = singleObjData?.patient_information?.country_id || watch('patient_id')?.country_id;
     if (c_id) {
       if (!viewOnly) {
-        const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
-        setServicePkgMainArr(newArr);
-        setTotalObj(footerObj);
         dispatch(
-          handleServiceOrderCalcArr({
-            fObj: footerObj,
-            sArr: newArr,
+          handleSOSelectedItems({
+            check: 'calc',
+            c_id,
           })
         );
       } else {
-        const { newArr, footerObj } = cashApproveItemsCalc(arr, c_id);
         dispatch(
-          handleServiceOrderCalcArr({
-            fObj: footerObj,
-            sArr: newArr,
+          handleSOSelectedItems({
+            check: 'aproveCalc',
+            c_id,
           })
         );
-        setServicePkgMainArr(newArr);
-        setTotalObj(footerObj);
       }
     }
   };
-  // [singlePackageServicesList, singleObjData]
 
   useEffect(() => {
-    calcFunc(singlePackageServicesList);
-  }, [singlePackageServicesList, singleObjData]);
+    if (selectedItemsList.length > 0) {
+      console.log(123);
+      calcFunc(selectedItemsList);
+    }
+  }, [singleObjData]);
 
   const handleStateApi = (stId) => {
     dispatch(GetApprovedServiceOrderView(stId))
@@ -119,20 +111,17 @@ const ServiceOrderDetails = () => {
         if (data?.success) {
           const newObj = data?.data;
           dispatch(
-            handleBillPackageService({
+            handleSOSelectedItems({
               check: 'list',
               newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
             })
           );
           dispatch(
-            handleAppointmentData({
-              check: 'fill',
-              newObj: {
-                specialty_id: newObj?.specialty_id,
-                sub_specialty_id: newObj?.sub_specialty_id,
-                staff_id: newObj?.staff_information || '',
-                patient_id: newObj?.patient_information || '',
-              },
+            handleFetchObj({
+              specialty_id: newObj?.specialty_id,
+              sub_specialty_id: newObj?.sub_specialty_id,
+              staff_id: newObj?.staff_information || '',
+              patient_id: newObj?.patient_information || '',
             })
           );
 
@@ -163,20 +152,17 @@ const ServiceOrderDetails = () => {
         if (data?.success) {
           const newObj = data?.data;
           dispatch(
-            handleBillPackageService({
+            handleSOSelectedItems({
               check: 'list',
               newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
             })
           );
           dispatch(
-            handleAppointmentData({
-              check: 'fill',
-              newObj: {
-                specialty_id: newObj?.specialty_id,
-                sub_specialty_id: newObj?.sub_specialty_id,
-                staff_id: newObj?.staff_information || '',
-                patient_id: newObj?.patient_information || '',
-              },
+            handleFetchObj({
+              specialty_id: newObj?.specialty_id,
+              sub_specialty_id: newObj?.sub_specialty_id,
+              staff_id: newObj?.staff_information || '',
+              patient_id: newObj?.patient_information || '',
             })
           );
 
@@ -237,20 +223,17 @@ const ServiceOrderDetails = () => {
           var docId = newObj?.to_staff_information?.id;
           const mergedArr = [...newObj?.services, ...newObj?.packages];
           dispatch(
-            handleBillPackageService({
+            handleSOSelectedItems({
               check: 'list',
               newList: mergedArr,
             })
           );
           dispatch(
-            handleAppointmentData({
-              check: 'fill',
-              newObj: {
-                specialty_id: spId,
-                sub_specialty_id: subSpId,
-                staff_id: newObj?.to_staff_information || '',
-                patient_id: newObj?.patient_information || '',
-              },
+            handleFetchObj({
+              specialty_id: spId,
+              sub_specialty_id: subSpId,
+              staff_id: newObj?.to_staff_information || '',
+              patient_id: newObj?.patient_information || '',
             })
           );
 
@@ -334,6 +317,16 @@ const ServiceOrderDetails = () => {
   };
 
   const handleAddserviceBtn = () => {
+    dispatch(
+      handleFetchObj({
+        specialty_id: watch('sp')?.id,
+        sub_specialty_id: watch('sub_sp')?.id,
+        staff_id: {
+          id: watch('staff_id'),
+        },
+        patient_id: watch('patient_id') || '',
+      })
+    );
     if (!watch('patient_id')?.id) return toast.warn('Please select patient first.');
     else if (!watch('staff_id')?.id) return toast.warn('Please select doctor first.');
     else if (singleObjData?.bill_type !== 'Cash') fetchData();
@@ -341,11 +334,11 @@ const ServiceOrderDetails = () => {
   };
 
   const handleServiceOrder = (type) => {
-    if (servicePkgMainArr?.length <= 0) return toast.warn('Please select atleast one Item.');
+    if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
     var billArr = [];
     var Apptdate = new Date(singleObjData?.appt_class_information?.appointment_date) > new Date('2012-01-01');
 
-    servicePkgMainArr?.map((i) => {
+    selectedItemsList?.map((i) => {
       var servicePkgObj = {
         id: i?.id,
         code: i?.code,
@@ -460,8 +453,8 @@ const ServiceOrderDetails = () => {
       const body = {
         id: id,
         obj: {
-          grand_total: totalObj?.net_amount,
-          quantity: totalObj?.quantity,
+          grand_total: footerTotalObj?.net_amount,
+          quantity: footerTotalObj?.quantity,
           service_type: getUniqueOrderArr?.toString(),
           customer_id: singleObjData?.cash_customer?.id || watch('cash_customer')?.id,
           patient_id: singleObjData?.patient_id || watch('patient_id')?.id,
@@ -508,12 +501,7 @@ const ServiceOrderDetails = () => {
                 },
               });
               dispatch(
-                handleAppointmentData({
-                  check: 'reset',
-                })
-              );
-              dispatch(
-                handleBillPackageService({
+                handleSOSelectedItems({
                   check: 'empty',
                 })
               );
@@ -539,8 +527,8 @@ const ServiceOrderDetails = () => {
         // appt_class_id: singleObjData?.appt_class_id,
         // type: singleObjData?.type,
         billing: {
-          grand_total: totalObj?.net_amount,
-          quantity: totalObj?.quantity,
+          grand_total: footerTotalObj?.net_amount,
+          quantity: footerTotalObj?.quantity,
           service_type: getUniqueOrderArr?.toString(),
           bill_services: billArr,
         },
@@ -559,10 +547,6 @@ const ServiceOrderDetails = () => {
           }
         });
     }
-  };
-
-  const handleAdded = (value) => {
-    dispatch(handleServiceOrderStatus(value));
   };
 
   return (
@@ -595,8 +579,8 @@ const ServiceOrderDetails = () => {
         </Grid>
         <Grid item xs={12}>
           <ServiceOrderAssignedItemTable
-            tableData={servicePkgMainArr}
-            calcFunc={calcFunc}
+            tableData={selectedItemsList}
+            c_id={singleObjData?.patient_information?.country_id || watch('patient_id')?.country_id}
             billType={singleObjData?.bill_type}
             viewOnly={viewOnly}
           />
@@ -616,12 +600,7 @@ const ServiceOrderDetails = () => {
         </Grid>
         <Grid item xs={12} md={6} lg={8}></Grid>
         <Grid item xs={12} md={6} lg={4}>
-          <ServiceOrderFooter
-            totalObj={totalObj}
-            tableData={servicePkgMainArr}
-            singleObjData={singleObjData}
-            viewOnly={viewOnly}
-          />
+          <ServiceOrderFooter tableData={selectedItemsList} singleObjData={singleObjData} viewOnly={viewOnly} />
         </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">
@@ -629,6 +608,7 @@ const ServiceOrderDetails = () => {
               <MuiSubmitBtn
                 variant="contained"
                 width="9rem"
+                disabled={!singleObjData?.appt_class_id}
                 text="Save as approve"
                 onClick={() => handleServiceOrder('Approved')}
               />
@@ -681,11 +661,11 @@ const ServiceOrderDetails = () => {
         </Grid>
       </Grid>
       {show && (
-        <BillingServicesPackagesModal
+        <ServiceOrderSideModal
           open={show}
           close={() => setShow(false)}
+          c_id={singleObjData?.patient_information?.country_id || watch('patient_id')?.country_id}
           pType={singleObjData?.bill_type || watch('patient_id')?.bill_type}
-          isAdded={handleAdded}
         />
       )}
     </>

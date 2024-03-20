@@ -18,11 +18,9 @@ import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import SOImportDropdown from './service-order-table/SOImportDropdown';
 import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
-import {
-  handleAppointmentData,
-  handleBillPackageService,
-} from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import { handleAppointmentData } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import { handleSOSelectedItems } from './config/ServiceOrderSlice';
 
 const ServiceOrders = () => {
   const dispatch = useDispatch();
@@ -287,7 +285,7 @@ const ServiceOrders = () => {
 
   const handleCreateOrder = () => {
     dispatch(
-      handleBillPackageService({
+      handleSOSelectedItems({
         check: 'empty',
       })
     );

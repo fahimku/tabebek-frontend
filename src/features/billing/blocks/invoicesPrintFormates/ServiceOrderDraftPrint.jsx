@@ -213,7 +213,7 @@ const tablePrintCell = (item) => {
   );
 };
 
-export default function ServiceOrderDraftPrint({ printObj, footerTotalObj, servicePkgList }) {
+export default function ServiceOrderDraftPrint({ printObj, footerTotalObj }) {
   return (
     <Document>
       <Page style={styles.page}>

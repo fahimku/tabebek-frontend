@@ -102,6 +102,7 @@ const BodyCharts = ({}) => {
     });
     setShowModal(true);
   };
+  console.log(bodyCharts, 'vvvvvvvvvvvvvvvv');
 
   return (
     <>

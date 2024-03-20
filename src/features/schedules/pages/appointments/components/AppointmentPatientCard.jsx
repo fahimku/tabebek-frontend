@@ -105,7 +105,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
               check: 'startTime',
               value: {
                 start_time: data?.start_time?.start_time?.slice(0, 5),
-                status: false,
+                status: data?.start_time?.status || false,
               },
             })
           );
