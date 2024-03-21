@@ -18,9 +18,8 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import LogsComponent from './LogsComponent';
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import AccountsTable from './AccountsTable';
 
-const AddUpdateAssetMovement = () => {
+const AddUpdateAssetRepair = () => {
   const [isDraft, setIsDraft] = useState(false);
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [contentString, setContentString] = useState('');
@@ -32,37 +31,16 @@ const AddUpdateAssetMovement = () => {
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       business_unit: '',
-      transaction_date: '',
-      purpose: '',
-      reference_document_type: '',
-      reference_document_name: '',
+      asset: '',
+      series: '',
+      failure_date: '',
+      cost_center: '',
+      project: '',
+      repair_cost: '',
+      purchase_invoice: '',
+      error_description: '',
+      actions_performed: '',
     },
-  });
-
-  const formik = useFormik({
-    initialValues: {
-      rows: [
-        {
-          asset: null,
-          sourceLocation: null,
-          fromEmployee: null,
-          targetLocation: null,
-          toEmployee: null,
-        },
-      ],
-    },
-    validationSchema: Yup.object({
-      rows: Yup.array().of(
-        Yup.object().shape({
-          asset: Yup.object().required('field is required'),
-          sourceLocation: Yup.object().required('field is required'),
-          fromEmployee: Yup.object().required('field is required'),
-          targetLocation: Yup.object().required('field is required'),
-          toEmployee: Yup.object().required('field is required'),
-        })
-      ),
-    }),
-    onSubmit: (values) => {},
   });
 
   useEffect(() => {
@@ -147,9 +125,9 @@ const AddUpdateAssetMovement = () => {
     <>
       <Box>
         <TitleWrapper>
-          <GoBack to={'/assets'} />
+          <GoBack to={'/assets/assets-repair'} />
           <HeadTitle>
-            {id ? t('Update Asset Movement') : t('Add Asset Movement')}
+            {id ? t('Update Asset Repair') : t('Add Asset Repair')}
             <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
@@ -166,6 +144,32 @@ const AddUpdateAssetMovement = () => {
         >
           <Grid item xs={12} md={6}>
             <MuiAutoComplete
+              name="asset"
+              label={t('Asset')}
+              list={[]}
+              getOptionLabel={(option) => option || ''}
+              control={control}
+              isRequired={true}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <MuiAutoComplete
+              name="series"
+              label={t('Series')}
+              list={[]}
+              getOptionLabel={(option) => option || ''}
+              control={control}
+              isRequired={true}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <MuiAutoComplete
               name="business_unit"
               label={t('Business Unit')}
               list={[]}
@@ -177,10 +181,17 @@ const AddUpdateAssetMovement = () => {
               }}
             />
           </Grid>
+
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('Repair Details')}</HeadTitle>
+            </TitleWrapper>
+          </Grid>
+
           <Grid item xs={12} sm={6}>
             <MuiDatePicker
-              name="transaction_date"
-              label={t('Transaction Date')}
+              name="failure_date"
+              label={t('Failure Date')}
               inputFormat="dd-MM-yyyy"
               control={control}
               isRequired={true}
@@ -189,11 +200,27 @@ const AddUpdateAssetMovement = () => {
               }}
             />
           </Grid>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>{t('Accounting Details')}</HeadTitle>
+            </TitleWrapper>
+          </Grid>
+          <Grid item xs={12} md={6}>
+            <MuiTextField
+              name="repair_cost"
+              label={t('Repair Cost')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+
           <Grid item xs={12} md={6}>
             <MuiAutoComplete
-              name="purpose"
-              label={t('Purpose')}
-              list={['Issue', 'Receipt', 'Transfer']}
+              name="purchase_invoice"
+              label={t('Purchase Invoice')}
+              list={[]}
               getOptionLabel={(option) => option || ''}
               control={control}
               isRequired={true}
@@ -205,11 +232,34 @@ const AddUpdateAssetMovement = () => {
 
           <Grid item xs={12}>
             <TitleWrapper>
-              <HeadTitle>{t('Accounts')}</HeadTitle>
+              <HeadTitle>{t('Description')}</HeadTitle>
             </TitleWrapper>
           </Grid>
-          <Grid item xs={12}>
-            <AccountsTable formik={formik} setIsDraft={setIsDraft} />
+
+          <Grid item xs={12} md={6}>
+            <MuiTextField
+              name="error_description"
+              label={t('Error Description')}
+              rows={4}
+              multiline={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+
+          <Grid item xs={12} md={6}>
+            <MuiTextField
+              name="actions_performed"
+              label={t('Actions performed')}
+              rows={4}
+              multiline={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </Grid>
 
           <Grid item xs={12} textAlign="right">
@@ -248,4 +298,4 @@ const AddUpdateAssetMovement = () => {
   );
 };
 
-export default AddUpdateAssetMovement;
+export default AddUpdateAssetRepair;

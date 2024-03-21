@@ -301,6 +301,11 @@ import AssetsMaintenanceLogsMain from 'src/features/accounts/assets/assets-maint
 import ValueAdjustmentMain from 'src/features/accounts/assets/assets-value-adjustment/ValueAdjustmentMain';
 import AddUpdateValueAdjustment from 'src/features/accounts/assets/assets-value-adjustment/components/AddUpdateValueAdjustment';
 import AssetsRepairMain from 'src/features/accounts/assets/asset-repair/AssetsRepairMain';
+import AddUpdateAssetRepair from 'src/features/accounts/assets/asset-repair/components/AddUpdateAssetRepair';
+import AssetsCapitalizationMain from 'src/features/accounts/assets/asset-capitalize/AssetsCapitalizationMain';
+import AddUpdateAssetCapitalization from 'src/features/accounts/assets/asset-capitalize/components/AddUpdateAssetCapitalization';
+import AssetDepreciationLedgerMain from 'src/features/accounts/assets/asset-depreciation-ledger/AssetDepreciationLedgerMain';
+import AssetsDepreciationsAndBalancesMain from 'src/features/accounts/assets/assets-depreciations-and-balances/AssetsDepreciationsAndBalancesMain';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -906,12 +911,20 @@ const MainRoutes = () => {
           <Route path="assets/assets-maintenance-log/:id" element={<AddUpdateAssetsMaintenanceLogs />} />
 
           <Route path="assets/assets-value-adjustment" element={<ValueAdjustmentMain />} />
-          <Route path="assets/assets-value-adjustment/add" element={<AddUpdateValueAdjustment/>} />
+          <Route path="assets/assets-value-adjustment/add" element={<AddUpdateValueAdjustment />} />
           <Route path="assets/assets-value-adjustment/:id" element={<AddUpdateValueAdjustment />} />
 
           <Route path="assets/assets-repair" element={<AssetsRepairMain />} />
-          <Route path="assets/assets-repair/add" element={<AddUpdateValueAdjustment/>} />
-          <Route path="assets/assets-repair/:id" element={<AddUpdateValueAdjustment />} />
+          <Route path="assets/assets-repair/add" element={<AddUpdateAssetRepair />} />
+          <Route path="assets/assets-repair/:id" element={<AddUpdateAssetRepair />} />
+
+          <Route path="assets/assets-capitalization" element={<AssetsCapitalizationMain />} />
+          <Route path="assets/assets-capitalization/add" element={<AddUpdateAssetCapitalization />} />
+          <Route path="assets/assets-capitalization/:id" element={<AddUpdateAssetCapitalization />} />
+          
+          <Route path="assets/assets-depreciation-ledger" element={<AssetDepreciationLedgerMain />} />
+          <Route path="assets/assets-depreciations-and-balances" element={<AssetsDepreciationsAndBalancesMain />} />
+          
 
           {/* tabebek setting */}
           <Route path="tabebek-settings" element={<TabebekSettings />} />
