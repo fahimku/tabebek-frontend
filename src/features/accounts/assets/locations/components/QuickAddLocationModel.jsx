@@ -69,7 +69,7 @@ const QuickAddLocationModel = ({ open, setOpen }) => {
   return (
     <>
       <MuiDialog
-        title={'Add Vendor'}
+        title={'Add Location'}
         open={open}
         close={() => {
           setOpen(!open);

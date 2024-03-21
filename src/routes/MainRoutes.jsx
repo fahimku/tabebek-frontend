@@ -306,6 +306,9 @@ import AssetsCapitalizationMain from 'src/features/accounts/assets/asset-capital
 import AddUpdateAssetCapitalization from 'src/features/accounts/assets/asset-capitalize/components/AddUpdateAssetCapitalization';
 import AssetDepreciationLedgerMain from 'src/features/accounts/assets/asset-depreciation-ledger/AssetDepreciationLedgerMain';
 import AssetsDepreciationsAndBalancesMain from 'src/features/accounts/assets/assets-depreciations-and-balances/AssetsDepreciationsAndBalancesMain';
+import BudgetMain from 'src/features/accounts/pages/budget/BudgetMain';
+import AddUpdateBudget from 'src/features/accounts/pages/budget/components/AddUpdateBudget';
+import AddIntoBudget from 'src/features/accounts/pages/budget/components/AddIntoBudget';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -878,6 +881,11 @@ const MainRoutes = () => {
             <Route path="cash-flow" element={<CashFlowMain />} />
             <Route path="consolidated-financial-statement" element={<ConsolidatedFinancialStatementMain />} />
 
+            <Route path="budget" element={<BudgetMain />} />
+            <Route path="budget/add" element={<AddUpdateBudget />} />
+            <Route path="budget/:id" element={<AddUpdateBudget />} />
+            <Route path="budget/add-into/:id" element={<AddIntoBudget />} />
+
             {/* <Route path="dashboard" element={<AccountDashboard />} /> */}
           </Route>
 
@@ -921,10 +929,9 @@ const MainRoutes = () => {
           <Route path="assets/assets-capitalization" element={<AssetsCapitalizationMain />} />
           <Route path="assets/assets-capitalization/add" element={<AddUpdateAssetCapitalization />} />
           <Route path="assets/assets-capitalization/:id" element={<AddUpdateAssetCapitalization />} />
-          
+
           <Route path="assets/assets-depreciation-ledger" element={<AssetDepreciationLedgerMain />} />
           <Route path="assets/assets-depreciations-and-balances" element={<AssetsDepreciationsAndBalancesMain />} />
-          
 
           {/* tabebek setting */}
           <Route path="tabebek-settings" element={<TabebekSettings />} />
