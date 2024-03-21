@@ -1,4 +1,4 @@
-import { IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import moment from 'moment';
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
@@ -11,8 +11,10 @@ import {
 import { fTimeString } from 'src/utils/formatTime';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { useNavigate } from 'react-router-dom';
 
 const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
   //   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
@@ -21,30 +23,46 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
 
   const tableColums = [
     {
-      name: 'Date',
-      sortable: false,
-      omit: false,
-      selector: (row) =>
-        row?.appointment_create_date ? moment(row?.appointment_create_date).format('DD-MM-YYYY') : '-',
-    },
-    {
       name: 'Patient Name',
       sortable: false,
       omit: false,
       minWidth: '8rem',
-      cell: (row) => (
-        <CustomTableCell
-          value={`${row?.patient_mrn || ''} - ${row?.first_name} ${row?.middle_name} ${row?.family_name}`}
-        />
-      ),
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_id}`);
+            }}
+          >
+            {`${row?.first_name || ''} - ${row?.middle_name || ''} ${row?.family_name || ''} `}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
+      // cell: (row) => <CustomTableCell value={` ${row?.first_name} ${row?.middle_name} ${row?.family_name}`} />,
       selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.family_name || ''}`}
-        >
-          <span>{`${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.family_name || ''}`}</span>
+        <Tooltip placement="left" title={` ${row?.first_name || ''} ${row?.family_name || ''}`}>
+          <span>{` ${row?.first_name || ''} ${row?.family_name || ''}`}</span>
         </Tooltip>
       ),
+    },
+    {
+      name: 'Patient MRN',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_mrn || '-',
+    },
+    {
+      name: 'Created Date',
+      sortable: false,
+      omit: false,
+      selector: (row) =>
+        row?.appointment_create_date ? moment(row?.appointment_create_date).format('DD-MM-YYYY') : '-',
     },
     {
       name: 'Doctor',
@@ -137,6 +155,14 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       minWidth: '5rem',
       cell: (row) => <CustomTableCell value={row?.created_by_name} />,
       selector: (row) => row?.created_by_name || '-',
+    },
+    {
+      name: 'Invoiced',
+      sortable: false,
+      omit: false,
+      minWidth: '5rem',
+      cell: (row) => (row?.invoice_status ? 'YES' : 'NO'),
+      selector: (row) => (row?.invoice_status ? 'YES' : 'NO') || '-',
     },
     {
       name: 'Status',

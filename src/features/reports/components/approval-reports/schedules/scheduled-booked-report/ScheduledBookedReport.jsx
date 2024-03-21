@@ -317,7 +317,7 @@ const ScheduledBookedReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Scheduled vs Booked Summary
+            Clinic Accupancy Summary
           </HeadTitle>
           <Wrapper>
             <MoreIcon onClick={(event) => setShow(event.currentTarget)} />

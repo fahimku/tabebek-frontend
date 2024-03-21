@@ -25,7 +25,6 @@ import { t } from 'i18next';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import { HeadTitle, TitleWrapper } from '../../../../services/shared/sharedStyle';
 import { LogoDiv } from '../../styles';
-import GeneralDocuments from '../../../../components/ui/GeneralDocuments';
 import { country_list } from '../../../../services/shared/SharedObjects';
 import { toast } from 'react-toastify';
 // import { logoDiv } from '../../../comapny-profile/profile.style';
@@ -558,12 +557,12 @@ const UserInfo = ({ newtStep }) => {
           <MuiSubmitBtn text={t('save')} variant="contained" />
         </Grid>
       </Grid>
-      <Grid container>
+      {/* <Grid container>
         <Grid item xs={12} md={7}>
           <GeneralDocuments type="user_document" idFromCom={isClone || id || singleUserData?.id} />
         </Grid>
         <Grid item xs={12} md={5}></Grid>
-      </Grid>
+      </Grid> */}
     </>
   );
 };

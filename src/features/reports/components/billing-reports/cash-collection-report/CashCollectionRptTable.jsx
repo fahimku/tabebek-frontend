@@ -1,5 +1,7 @@
+import { Box, Tooltip } from '@mui/material';
 import React from 'react';
 import DataTable from 'react-data-table-component';
+import { useNavigate } from 'react-router-dom';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDateFormate } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -9,6 +11,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
 const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const navigate = useNavigate();
   //   const patientInfo = (row) => JSON.parse(row?.invoice_information?.patient_info);
   // const specialityInfo = (row) => JSON.parse(row?.invoice_information?.speciality_info);
   // const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
@@ -24,6 +27,45 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
   };
 
   const tableColums = [
+    {
+      name: 'Patient Name',
+      sortable: false,
+      omit: false,
+      cell: (row) => {
+        const iValue = (
+          <Box
+            className="styledLink"
+            onClick={() => {
+              navigate(`/patient/update/${row?.patient_id}`);
+            }}
+          >
+            {`${row?.first_name || ''} - ${row?.middle_name || ''} ${row?.family_name || ''} `}
+          </Box>
+        );
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={iValue} />
+          </Tooltip>
+        );
+      },
+      // cell: (row) => (
+      //   <CustomTableCell value={`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`} />
+      // ),
+      selector: (row) => `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+      // selector: (row) => row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
+    },
+    {
+      name: 'Patient MRN',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_mrn || '-',
+    },
+    {
+      name: 'Patient ID',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.iqama_id_no || '-',
+    },
     {
       name: 'Date',
       sortable: false,
@@ -57,28 +99,6 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       selector: (row) => row?.business_unit_name || '-',
     },
     {
-      name: 'Patient MRN',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.patient_mrn || '-',
-    },
-    {
-      name: 'Patient Name',
-      sortable: false,
-      omit: false,
-      cell: (row) => (
-        <CustomTableCell value={`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`} />
-      ),
-      selector: (row) => `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
-      // selector: (row) => row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
-    },
-    {
-      name: 'Patient ID',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.iqama_id_no || '-',
-    },
-    {
       name: 'Practitioner',
       sortable: false,
       omit: false,
@@ -108,7 +128,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
       sortable: false,
       omit: false,
       selector: (row) => {
-        const method = row?.payment_method.map((v) => v.payment_method).join(', ');
+        const method = row?.payment_method.map((v) => (v?.mode ? v?.mode : v?.payment_method)).join(', ');
         return method || '-';
       },
     },

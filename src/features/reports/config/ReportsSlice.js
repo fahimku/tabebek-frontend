@@ -316,10 +316,11 @@ const ReportsSlice = createSlice({
         var finalTotal = 0;
         data?.data?.forEach((item) => {
           item?.payment_method.forEach(function (d) {
-            if (modeObj.hasOwnProperty(d.payment_method)) {
-              modeObj[d.payment_method] = modeObj[d.payment_method] + d.amount;
+            var isVale = d.mode ? d?.mode : d?.payment_method;
+            if (modeObj.hasOwnProperty(isVale)) {
+              modeObj[isVale] = modeObj[isVale] + d?.amount;
             } else {
-              modeObj[d.payment_method] = d.amount;
+              modeObj[isVale] = d.amount;
             }
           });
         });

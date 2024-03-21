@@ -197,7 +197,7 @@ const ReportsMain = () => {
       reports: [
         {
           id: 1,
-          name: 'Scheduled Booked Summary',
+          name: 'Clinic Accupancy Summary',
           to: 'scheduled-booked-summary',
           isShow: scheduled_booked_summary_report?.view,
         },

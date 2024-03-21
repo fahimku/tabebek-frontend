@@ -228,6 +228,7 @@ const SelectedServicesTable = ({ tableData }) => {
     var value = parseFloat(newValue) || 0;
     if (watch('discountType') === '%') {
       if (value > 100) toast.warn('Discount Less than 100');
+      else if (value < 0) toast.warn('Discount greater than 0');
       else setValue('discountField', newValue);
     } else {
       setValue('discountField', newValue);

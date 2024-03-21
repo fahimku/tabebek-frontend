@@ -6,13 +6,12 @@ import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyl
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
-import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
 import {
   handleSelectedServicesAndPackages,
   removeSelectedServicesAndPackages,
   updateDeliverdQuantities,
 } from 'src/features/clinical/config/ClinicalSlice';
-import { MenuItem, Select } from '@mui/material';
 import { ChangeStatusAppointmentDeliveryNote } from 'src/features/clinical/config/ClinicalApi';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useLocation } from 'react-router-dom';
@@ -31,7 +30,7 @@ const handleServiceNetAmt = (row, nQty, c_id) => {
   var sVatAmt = (sNetBeforeVat / 100) * row?.vat_exemption ? row?.vat_exemption : row?.tax_information?.precentage;
   var sVatExmpt = taxCountryId ? sVatAmt : 0;
   var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-  return sNetAmt;
+  return getFixedAmount(sNetAmt);
 };
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
@@ -166,7 +165,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
         var nQty = row?.quantity * i?.quantity;
         newNetAmt += handleServiceNetAmt(i, nQty, SingleAptClinicObj?.country_id);
       });
-      return newNetAmt;
+      return getFixedAmount(newNetAmt);
     }
   };
   const IsDisableQty = (row) => billType === 'Insurance' && row?.approval_status === 'Completed';
