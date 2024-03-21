@@ -30,14 +30,14 @@ import Company from '../pages/Company';
 // businessUnit import
 import BusinessUnit from '../pages/BusinessUnit';
 import UpdateBusinessUnit from '../features/business-unit/business-unit-profile/UpdateBusinessUnit';
-import Users from '../features/business-unit/Users/Users';
+// import Users from '../features/business-unit/Users/Users';
+import Users from 'src/features/business-unit/Users/users-table';
 import Roles from '../features/business-unit/Roles/Roles';
 import AddUpdateNewUser from '../features/business-unit/Users/components/AddUpdateNewUser';
 import AddNewRole from '../features/business-unit/Roles/components/AddNewRole';
 import AddTax from '../features/comapny-profile/components/AddTax';
 import PaymentTerms from '../features/comapny-profile/components/PaymentTerms';
 import ReminderProfile from '../features/comapny-profile/components/ReminderProfile';
-// import Users from "../point-of-care/Users/Users";
 
 // inventory import
 import InventoryDashboard from '../pages/InventoryDashboard';

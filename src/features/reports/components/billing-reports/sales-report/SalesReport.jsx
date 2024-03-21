@@ -220,7 +220,6 @@ const SalesReport = () => {
             row?.invoice_information?.practitioner_info,
             isInvoiceType(row?.invoice_type),
             getCompName(row),
-            row?.net_before_vat,
             row?.invoice_number ? row?.invoice_number : row?.performa_number,
             row?.net_before_vat,
             row?.tax,

@@ -12,12 +12,13 @@ import GoBack from 'src/components/ui/GoBack';
 import { useParams } from 'react-router-dom';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { SetRoleShowForm, handleClinicalRole } from '../config/UsersSlice';
+import GeneralDocuments from 'src/components/ui/GeneralDocuments';
 
 const AddUpdateNewUser = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { singleUserData } = useSelector((state) => state.UsersSlice);
+  const { isClone, singleUserData } = useSelector((state) => state.UsersSlice);
   const { user_information, user_clinical_role, user_quick_settings, user_roster, user_incentives } =
     roleHasPermissionList;
 
@@ -70,6 +71,10 @@ const AddUpdateNewUser = () => {
           {(user_incentives?.add || user_incentives?.edit) && (
             <Tab disabled={!singleUserData?.id} label={t('incentives')} value={4} />
           )}
+
+          {(user_incentives?.add || user_incentives?.edit) && (
+            <Tab disabled={!singleUserData?.id} label={t('documents')} value={5} />
+          )}
         </Tabs>
       </Box>
       <TabPanel value={value} index={0}>
@@ -95,6 +100,11 @@ const AddUpdateNewUser = () => {
       <TabPanel value={value} index={4}>
         <Box sx={boxWrapper}>
           <UserIncentives />
+        </Box>
+      </TabPanel>
+      <TabPanel value={value} index={5}>
+        <Box sx={boxWrapper}>
+          <GeneralDocuments type="user_document" idFromCom={isClone || id || singleUserData?.id} />
         </Box>
       </TabPanel>
     </>

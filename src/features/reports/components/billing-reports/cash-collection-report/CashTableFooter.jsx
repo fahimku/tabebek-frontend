@@ -16,7 +16,7 @@ const CashTableFooter = () => {
               sx={{
                 textTransform: 'capitalize',
               }}
-            >{`${key} Total`}</Box>
+            >{`${key !== 'null' ? key : 'No Payment Method'} Total`}</Box>
             <Box className="calcvalue">{fNumber(dailyCashSummaryTotalObj[key]) || 0}</Box>
           </Box>
         ))}

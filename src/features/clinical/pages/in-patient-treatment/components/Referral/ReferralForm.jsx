@@ -78,6 +78,7 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
     const body = {
       sub_speciality_id: newValue?.id,
       appointment_date: getDateFormate(getToday()),
+      section: 'Referral',
     };
     dispatch(GetClassDocs(body))
       .unwrap()
