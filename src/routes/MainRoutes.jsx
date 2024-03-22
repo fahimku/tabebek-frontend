@@ -309,6 +309,8 @@ import AssetsDepreciationsAndBalancesMain from 'src/features/accounts/assets/ass
 import BudgetMain from 'src/features/accounts/pages/budget/BudgetMain';
 import AddUpdateBudget from 'src/features/accounts/pages/budget/components/AddUpdateBudget';
 import AddIntoBudget from 'src/features/accounts/pages/budget/components/AddIntoBudget';
+import MonthlyDistributionMain from 'src/features/accounts/pages/monthly-distribution/MonthlyDistributionMain';
+import AddUpdateMonthlyDistribution from 'src/features/accounts/pages/monthly-distribution/components/AddUpdateMonthlyDistribution';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -885,6 +887,10 @@ const MainRoutes = () => {
             <Route path="budget/add" element={<AddUpdateBudget />} />
             <Route path="budget/:id" element={<AddUpdateBudget />} />
             <Route path="budget/add-into/:id" element={<AddIntoBudget />} />
+
+            <Route path="monthly-distribution" element={<MonthlyDistributionMain />} />
+            <Route path="monthly-distribution/add" element={<AddUpdateMonthlyDistribution />} />
+            <Route path="monthly-distribution/:id" element={<AddUpdateMonthlyDistribution />} />
 
             {/* <Route path="dashboard" element={<AccountDashboard />} /> */}
           </Route>

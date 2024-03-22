@@ -262,7 +262,7 @@ const AccountsMain = () => {
             },
             {
               title: 'Monthly Distribution',
-              redirect: '/accounts/cost-center',
+              redirect: '/accounts/monthly-distribution',
               hasPermission: packages?.view,
             },
           ],

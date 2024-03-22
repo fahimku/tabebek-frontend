@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
-import { AccordionDetails, AccordionSummary, Box, Button, Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Button, Grid, Typography } from '@mui/material';
 import { AccordionStyle, HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -19,9 +19,9 @@ import LogsComponent from './LogsComponent';
 
 import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import DragableTaxesAndChargeTable from './DragableTaxesAndChargeTable';
+import PercentageTable from './PercentageTable';
 
-const AddUpdatePaymentEntry = () => {
+const AddUpdateMonthlyDistribution = () => {
   const [isDraft, setIsDraft] = useState(false);
   const [quillEmailContent, setQuillEmailContent] = useState('');
   const [contentString, setContentString] = useState('');
@@ -32,39 +32,34 @@ const AddUpdatePaymentEntry = () => {
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      series: '',
-      posting_date: '',
-      payment_type: '',
-      mode_of_payment: '',
-      party_type: '',
-      account_paid_to: '',
-      account_balance: '',
-      project: '',
-      cost_center: '',
-      sales_taxes_and_charges_template: '',
+      distribution_name: '',
+      fiscal_year: '',
+      comment: '',
     },
   });
 
-  const formikTaxAndChangesTable = useFormik({
+  const formik = useFormik({
     initialValues: {
       rows: [
-        {
-          type: null,
-          account: null,
-          rate: '0',
-          amount: '0',
-          total: '0',
-        },
+        { month: 'January', percentageAllocation: '' },
+        { month: 'February', percentageAllocation: '' },
+        { month: 'March', percentageAllocation: '' },
+        { month: 'April', percentageAllocation: '' },
+        { month: 'May', percentageAllocation: '' },
+        { month: 'June', percentageAllocation: '' },
+        { month: 'July', percentageAllocation: '' },
+        { month: 'August', percentageAllocation: '' },
+        { month: 'September', percentageAllocation: '' },
+        { month: 'October', percentageAllocation: '' },
+        { month: 'November', percentageAllocation: '' },
+        { month: 'December', percentageAllocation: '' },
       ],
     },
     validationSchema: Yup.object({
       rows: Yup.array().of(
         Yup.object().shape({
-          type: Yup.object().required('field is required'),
-          account: Yup.object().required('field is required'),
-          rate: Yup.string().required('field is required'),
-          amount: Yup.string().required('field is required'),
-          total: Yup.string().required('field is required'),
+          month: Yup.string().required('field is required'),
+          percentageAllocation: Yup.string().required('field is required'),
         })
       ),
     }),
@@ -153,9 +148,9 @@ const AddUpdatePaymentEntry = () => {
     <>
       <Box>
         <TitleWrapper>
-          <GoBack to={'/accounts/payment-entry'} />
+          <GoBack to={'/accounts/monthly-distribution'} />
           <HeadTitle>
-            {id ? t('Update Payment Entry') : t('Add Payment Entry')}
+            {id ? t('Update Monthly Distribution') : t('Add Monthly Distribution')}
             <Box sx={{ ml: 1 }}>{handleStatus('New')}</Box>
           </HeadTitle>
         </TitleWrapper>
@@ -170,10 +165,10 @@ const AddUpdatePaymentEntry = () => {
           onSubmit={handleSubmit((data) => handleAddUpdate())}
           p={1}
         >
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={6}>
             <MuiTextField
-              name="series"
-              label={t('Series')}
+              name="distribution_name"
+              label={t('Distribution Name')}
               isRequired={true}
               control={control}
               changehandler={() => setIsDraft(true)}
@@ -181,180 +176,27 @@ const AddUpdatePaymentEntry = () => {
                 required: true,
               }}
             />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiDatePicker
-              name="posting_date"
-              label={t('Posting Date')}
-              inputFormat="dd-MM-yyyy"
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="payment_type"
-              label={t('Payment Type')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="mode_of_payment"
-              label={t('Mode of Payment')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+            <Box>
+              <Typography variant="caption">Name of the Monthly Distribution</Typography>
+            </Box>
           </Grid>
 
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>Payment From / To</HeadTitle>
-            </TitleWrapper>
-          </Grid>
-
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={6}>
             <MuiAutoComplete
-              name="party_type"
-              label={t('Party Type')}
+              name="fiscal_year"
+              label={t('Fiscal Year')}
               list={[]}
               changehandler={() => setIsDraft(true)}
               getOptionLabel={(option) => option.label || ''}
               control={control}
               rules={{
                 required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="party"
-              label={t('Party')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="party_name"
-              label={t('Party Name')}
-              isRequired={true}
-              control={control}
-              changehandler={() => setIsDraft(true)}
-              rules={{
-                required: true,
               }}
             />
           </Grid>
           <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>Accounts</HeadTitle>
-            </TitleWrapper>
-          </Grid>
-
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="account_paid_to"
-              label={t('Account Paid To')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="account_balance"
-              label={t('Account Balance')}
-              isRequired={true}
-              control={control}
-              changehandler={() => setIsDraft(true)}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>Taxes and Charges </HeadTitle>
-            </TitleWrapper>
-          </Grid>
-
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="sales_taxes_and_charges_template"
-              label={t('Sales Taxes and Charges Template')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={12} mt={2}>
-            <HeadTitle>{t('Advance Taxes and Charges')}</HeadTitle>
-            <DragableTaxesAndChargeTable formik={formikTaxAndChangesTable} setIsDraft={setIsDraft} />
-          </Grid>
-
-          <Grid item xs={12}>
-            <TitleWrapper>
-              <HeadTitle>Accounting Dimensions</HeadTitle>
-            </TitleWrapper>
-          </Grid>
-
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="project"
-              label={t('Project')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={12} md={4}>
-            <MuiAutoComplete
-              name="cost_center"
-              label={t('Cost Center')}
-              list={[]}
-              changehandler={() => setIsDraft(true)}
-              getOptionLabel={(option) => option.label || ''}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+            <HeadTitle sx={{ fontSize: '.9rem' }}>{t('Monthly Distribution Percentages')}</HeadTitle>
+            <PercentageTable formik={formik} setIsDraft={setIsDraft} />
           </Grid>
 
           <Grid item xs={12} textAlign="right">
@@ -395,4 +237,4 @@ const AddUpdatePaymentEntry = () => {
   );
 };
 
-export default AddUpdatePaymentEntry;
+export default AddUpdateMonthlyDistribution;

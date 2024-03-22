@@ -1,7 +1,14 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
 import DropDown from '../../../../components/ui/DropDown';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import {
+  HeadTitle,
+  HtmlTooltip,
+  MoreIcon,
+  TitleWrapper,
+  Wrapper,
+  boxWrapper,
+} from '../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
@@ -17,6 +24,8 @@ import CustomTablePagination from 'src/features/billing-new/invoices/invoice-tab
 import DataTable from 'react-data-table-component';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import MuiModal from 'src/components/ui/MuiModal';
+import { useForm } from 'react-hook-form';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
 const Menu1 = () => {
   const [menu1, setMenu1] = useState(null);
@@ -65,6 +74,13 @@ const MonthlyDistributionMain = () => {
     limit: rowsPerPage,
     search: search,
   };
+
+  const { handleSubmit, control, setValue, watch } = useForm({
+    defaultValues: {
+      id: '',
+      fiscal_year: '',
+    },
+  });
 
   useEffect(() => {
     if (isConfirm) {
@@ -189,34 +205,71 @@ const MonthlyDistributionMain = () => {
         <Grid container spacing={2} marginBottom>
           <Grid item xs={12}>
             <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-              <IconButton
-                sx={{
-                  backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-                }}
-                onClick={() => setIsShowFilter((o) => !o)}
+              <HtmlTooltip
+                title={
+                  <Typography variant="caption" color="inherit">
+                    {' '}
+                    Filter{' '}
+                  </Typography>
+                }
               >
-                <FilterAltIcon />
-              </IconButton>
-              <IconButton
-                onClick={() => {
-                  handleSearch(' ');
-                }}
+                <IconButton
+                  sx={{
+                    backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                    color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+                  }}
+                  onClick={() => setIsShowFilter((o) => !o)}
+                >
+                  <FilterAltIcon />
+                </IconButton>
+              </HtmlTooltip>
+              <HtmlTooltip
+                title={
+                  <Typography color="inherit" variant="caption">
+                    {' '}
+                    Clear Filter{' '}
+                  </Typography>
+                }
               >
-                <FilterAltOffIcon />
-              </IconButton>
+                <IconButton
+                  onClick={() => {
+                    if (watch('search') === '') {
+                      return;
+                    }
+                    setValue('search', '');
+                    fetchList();
+                  }}
+                >
+                  <FilterAltOffIcon />
+                </IconButton>
+              </HtmlTooltip>
             </Box>
           </Grid>
           {isShowFilter && (
-            <Grid item xs={12} md={6}>
-              <MuiTextField
-                name="search"
-                label={t('Search')}
-                placeholder="Search here"
-                inputValue={search}
-                changehandler={(newValue) => handleSearch(newValue)}
-              />
-            </Grid>
+            <>
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="id"
+                  label={t('Id')}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+              <Grid item xs={12} md={6}>
+                <MuiAutoComplete
+                  name="fiscal_year"
+                  label={t('Fiscal Year')}
+                  list={[]}
+                  getOptionLabel={(option) => option || ''}
+                  control={control}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            </>
           )}
         </Grid>
 

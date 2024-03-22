@@ -42,7 +42,7 @@ import i18n from 'src/i18n/i18n';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiDialog from 'src/components/form/MuiDialog';
 
-const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
+const PercentageTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData, codeGenerate }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -83,7 +83,7 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
       rows &&
       rows.length > 0 &&
       rows.some((row) => {
-        return !row.type || !row.account || !row.rate || !row.amount || !row.total;
+        return !row.percentageAllocation || !row.month;
       });
     if (hasEmptyColumn) {
       // show a message
@@ -93,11 +93,8 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
       formik.setFieldValue('rows', [
         ...rows,
         {
-          type: null,
-          account: null,
-          rate: '0',
-          amount: '0',
-          total: '0',
+          month: '',
+          percentageAllocation: '',
         },
       ]);
       setIsDraft(true);
@@ -105,9 +102,9 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
   };
 
   const handleRemoveRow = (index) => {
-    const { type, account } = formik.values.rows[index];
+    const { month, percentageAllocation } = formik.values.rows[index];
 
-    if (!type && !account) {
+    if (!month && !percentageAllocation) {
       const updatedRows = [...formik.values.rows];
 
       if (updatedRows.length === 1) {
@@ -124,7 +121,6 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
     }
   };
 
-  console.log('formik', formik.values);
   const handleDragEnd = (result) => {
     if (!result.destination) {
       return;
@@ -138,26 +134,23 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
   };
 
   const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('advanceTaxesAndChargesTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('monthlyDistributionPercentagesTbl'));
     return obj[val];
   };
 
   const hideShowTableColumns = (val) => {
-    const obj = JSON.parse(localStorage.getItem('advanceTaxesAndChargesTableColumns'));
+    const obj = JSON.parse(localStorage.getItem('monthlyDistributionPercentagesTbl'));
     obj[val] = !obj[val];
-    localStorage.setItem('advanceTaxesAndChargesTableColumns', JSON.stringify(obj));
+    localStorage.setItem('monthlyDistributionPercentagesTbl', JSON.stringify(obj));
     setClmn(clmn + 1);
   };
 
-  if (!localStorage.getItem('advanceTaxesAndChargesTableColumns')) {
+  if (!localStorage.getItem('monthlyDistributionPercentagesTbl')) {
     localStorage.setItem(
-      'advanceTaxesAndChargesTableColumns',
+      'monthlyDistributionPercentagesTbl',
       JSON.stringify({
-        type: true,
-        account: true,
-        rate: true,
-        amount: true,
-        total: true,
+        month: true,
+        percentageAllocation: true,
       })
     );
   }
@@ -172,13 +165,10 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
                 <TableHead>
                   <TableRow>
                     <TableCell>No</TableCell>
-                    {isShowColumn('type') && <TableCell style={{ width: '20rem', padding: '0' }}>Type</TableCell>}
-                    {isShowColumn('account') && (
-                      <TableCell style={{ width: '6.25rem', padding: '0' }}>Account</TableCell>
+                    {isShowColumn('month') && <TableCell style={{ width: '20rem', padding: '0' }}>Month</TableCell>}
+                    {isShowColumn('percentageAllocation') && (
+                      <TableCell style={{ width: '6.25rem', padding: '0' }}>Percentage Allocation</TableCell>
                     )}
-                    {isShowColumn('rate') && <TableCell style={{ width: '8.75rem', padding: '0' }}>Rate</TableCell>}
-                    {isShowColumn('amount') && <TableCell style={{ width: '5rem', padding: '0' }}>Amount</TableCell>}
-                    {isShowColumn('total') && <TableCell style={{ width: '5rem', padding: '0' }}>Total</TableCell>}
 
                     <TableCell align="center" width={20}>
                       <IconButton
@@ -242,209 +232,90 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
                                       <Box sx={{ mr: '.25rem' }}>{index + 1}</Box>
                                     </Box>
                                   </TableCell>
-                                  {isShowColumn('type') && (
-                                    <TableCell
-                                      style={{
-                                        width: '20rem',
-                                        padding: '.25em',
-                                        outline:
-                                          formik.touched.rows?.[index]?.type &&
-                                          Boolean(formik.errors.rows?.[index]?.type)
-                                            ? `0.0625rem solid #d32f2f`
-                                            : `0.0625rem solid rgb(231, 231, 231)`,
-                                      }}
-                                    >
-                                      <Autocomplete
-                                        options={[
-                                          'Actual',
-                                          'on Net Total',
-                                          'On Previous Row Amount',
-                                          'On Previous Row Total',
-                                          'On Item Quantity',
-                                        ]}
-                                        sx={{
-                                          fieldset: {
-                                            border: 'none',
-                                          },
-                                        }}
-                                        getOptionLabel={(option) => option}
-                                        value={formik.values.rows?.[index]?.type}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
-                                        onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].type`, newValue);
-                                          setIsDraft(true);
-                                        }}
-                                        renderInput={(params) => (
-                                          <TextField
-                                            {...params}
-                                            variant="outlined"
-                                            size="small"
-                                            error={
-                                              formik.touched.rows?.[index]?.type &&
-                                              Boolean(formik.errors.rows?.[index]?.type)
-                                            }
-                                          />
-                                        )}
-                                      />
-                                    </TableCell>
-                                  )}
-                                  {isShowColumn('account') && (
-                                    <TableCell
-                                      style={{
-                                        width: '12.5rem',
-                                        padding: '.25em',
-                                        outline:
-                                          formik.touched.rows?.[index]?.account &&
-                                          Boolean(formik.errors.rows?.[index]?.account)
-                                            ? `1px solid #d32f2f`
-                                            : `0.0625rem solid rgb(231, 231, 231)`,
-                                      }}
-                                    >
-                                      <Autocomplete
-                                        options={[]}
-                                        sx={{
-                                          fieldset: {
-                                            border: 'none',
-                                          },
-                                        }}
-                                        getOptionLabel={(option) =>
-                                          `${i18n.dir() === 'ltr' ? option.unit_type : option.unit_type_arabic}`
-                                        }
-                                        value={formik.values.rows?.[index]?.account}
-                                        // getOptionDisabled={(option) => option.id === unitType.id}
-                                        onChange={(event, newValue) => {
-                                          formik.setFieldValue(`rows[${index}].account`, newValue);
-                                          setIsDraft(true);
-                                        }}
-                                        renderInput={(params) => (
-                                          <TextField
-                                            {...params}
-                                            variant="outlined"
-                                            size="small"
-                                            error={
-                                              formik.touched.rows?.[index]?.account &&
-                                              Boolean(formik.errors.rows?.[index]?.account)
-                                            }
-                                          />
-                                        )}
-                                      />
-                                    </TableCell>
-                                  )}
-                                  {isShowColumn('rate') && (
+
+                                  {isShowColumn('month') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.rate &&
-                                          Boolean(formik.errors.rows?.[index]?.rate)
+                                          formik.touched.rows?.[index]?.month &&
+                                          Boolean(formik.errors.rows?.[index]?.month)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
                                     >
                                       <TextField
                                         variant="outlined"
-                                        value={formik.values.rows?.[index]?.rate}
+                                        value={formik.values.rows?.[index]?.month}
                                         InputLabelProps={{
                                           shrink: true,
                                         }}
                                         size={'small'}
                                         fullWidth
-                                        id="rate"
+                                        id="month"
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
-                                        name="rate"
-                                        disabled
+                                        name="month"
                                         onChange={(e) => {
-                                          formik.setFieldValue(`rows[${index}].rate`, newValue);
+                                          formik.setFieldValue(`rows[${index}].month`, e.target.value);
                                           setIsDraft(true);
                                         }}
                                         error={
-                                          formik.touched.rows?.[index]?.rate &&
-                                          Boolean(formik.errors.rows?.[index]?.rate)
+                                          formik.touched.rows?.[index]?.month &&
+                                          Boolean(formik.errors.rows?.[index]?.month)
                                         }
                                       />
                                     </TableCell>
                                   )}
 
-                                  {isShowColumn('amount') && (
+                                  {isShowColumn('percentageAllocation') && (
                                     <TableCell
                                       style={{
                                         width: '8.5rem',
                                         padding: '.25em',
                                         outline:
-                                          formik.touched.rows?.[index]?.amount &&
-                                          Boolean(formik.errors.rows?.[index]?.amount)
+                                          formik.touched.rows?.[index]?.percentageAllocation &&
+                                          Boolean(formik.errors.rows?.[index]?.percentageAllocation)
                                             ? `1px solid #d32f2f`
                                             : `0.0625rem solid rgb(231, 231, 231)`,
                                       }}
                                     >
                                       <TextField
                                         variant="outlined"
-                                        value={formik.values.rows?.[index]?.amount}
+                                        value={formik.values.rows?.[index]?.percentageAllocation}
                                         InputLabelProps={{
                                           shrink: true,
                                         }}
                                         size={'small'}
                                         fullWidth
-                                        id="amount"
+                                        id="percentageAllocation"
                                         sx={{
                                           fieldset: {
                                             border: 'none',
                                           },
                                         }}
-                                        name="amount"
-                                        disabled
+                                        name="percentageAllocation"
                                         onChange={(e) => {
-                                          formik.setFieldValue(`rows[${index}].amount`, newValue);
-                                          setIsDraft(true);
-                                        }}
-                                        error={
-                                          formik.touched.rows?.[index]?.amount &&
-                                          Boolean(formik.errors.rows?.[index]?.amount)
-                                        }
-                                      />
-                                    </TableCell>
-                                  )}
+                                          const input = e.target.value;
+                                          // Regular expression to allow only numbers with an optional decimal point
+                                          const regex = /^[0-9]*(\.[0-9]*)?$/;
 
-                                  {isShowColumn('total') && (
-                                    <TableCell
-                                      style={{
-                                        width: '8.5rem',
-                                        padding: '.25em',
-                                        outline:
-                                          formik.touched.rows?.[index]?.total &&
-                                          Boolean(formik.errors.rows?.[index]?.total)
-                                            ? `1px solid #d32f2f`
-                                            : `0.0625rem solid rgb(231, 231, 231)`,
-                                      }}
-                                    >
-                                      <TextField
-                                        variant="outlined"
-                                        value={formik.values.rows?.[index]?.total}
-                                        InputLabelProps={{
-                                          shrink: true,
-                                        }}
-                                        size={'small'}
-                                        fullWidth
-                                        id="total"
-                                        sx={{
-                                          fieldset: {
-                                            border: 'none',
-                                          },
-                                        }}
-                                        name="total"
-                                        disabled
-                                        onChange={(e) => {
-                                          formik.setFieldValue(`rows[${index}].total`, newValue);
-                                          setIsDraft(true);
+                                          // Check if the input matches the regex pattern
+                                          if (regex.test(input) || input === '') {
+                                            // Check if the input already contains a decimal point
+                                            if (input.split('.').length <= 2) {
+                                              formik.setFieldValue(`rows[${index}].percentageAllocation`, input);
+                                              setIsDraft(true);
+                                            }
+                                          }
                                         }}
                                         error={
-                                          formik.touched.rows?.[index]?.total &&
-                                          Boolean(formik.errors.rows?.[index]?.total)
+                                          formik.touched.rows?.[index]?.percentageAllocation &&
+                                          Boolean(formik.errors.rows?.[index]?.percentageAllocation)
                                         }
                                       />
                                     </TableCell>
@@ -496,47 +367,20 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
         size="xs"
       >
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Type</Typography>
+          <Typography>Month</Typography>
           <Checkbox
-            checked={isShowColumn('type')}
+            checked={isShowColumn('month')}
             onChange={() => {
-              hideShowTableColumns('type');
+              hideShowTableColumns('month');
             }}
           />
         </Box>
         <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Account</Typography>
+          <Typography>Percentage Allocation</Typography>
           <Checkbox
-            checked={isShowColumn('account')}
+            checked={isShowColumn('percentageAllocation')}
             onChange={() => {
-              hideShowTableColumns('account');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Rate</Typography>
-          <Checkbox
-            checked={isShowColumn('rate')}
-            onChange={() => {
-              hideShowTableColumns('rate');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Amount</Typography>
-          <Checkbox
-            checked={isShowColumn('amount')}
-            onChange={() => {
-              hideShowTableColumns('amount');
-            }}
-          />
-        </Box>
-        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
-          <Typography>Total</Typography>
-          <Checkbox
-            checked={isShowColumn('total')}
-            onChange={() => {
-              hideShowTableColumns('total');
+              hideShowTableColumns('percentageAllocation');
             }}
           />
         </Box>
@@ -551,4 +395,4 @@ const DragableTaxesAndChargeTable = ({ formik, isAdd, isDraft, setIsDraft, editJ
   );
 };
 
-export default DragableTaxesAndChargeTable;
+export default PercentageTable;
