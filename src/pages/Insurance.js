@@ -17,7 +17,7 @@ const Insurance = () => {
       title: 'Quick Access',
       data: [
         {
-          label: 'Insurance',
+          label: 'Payers',
           redirect: '/insurance',
           hasPermission: services?.view,
         },
@@ -34,14 +34,14 @@ const Insurance = () => {
       ],
     },
     reportsAndMasters: {
-      title: 'Insurance & Policies',
+      title: 'Payers & Policies',
       data: [
         {
           label: 'Sellings',
           hasPermission: services?.view,
           child: [
             {
-              title: 'Insurance',
+              title: 'Payers',
               redirect: '/insurance',
               hasPermission: services?.view,
             },

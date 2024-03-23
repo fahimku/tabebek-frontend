@@ -4,8 +4,7 @@ import { baseUrl } from '../../../../../config/baseUrl';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 export const GetInsuranceCompanies = createAsyncThunk('insurance/GetInsuranceCompanies', async (body) => {
-  let result = await apiInstance
-    .post(`get-insuarnce-company`, body)
+  let result = await AsyncInstance.post(`get-insuarnce-company`, body)
     .then(function (response) {
       return response;
     })

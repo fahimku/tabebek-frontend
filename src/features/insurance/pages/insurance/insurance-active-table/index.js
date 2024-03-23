@@ -1,138 +1,179 @@
-import React, { useCallback, useState } from 'react';
-import DataTable from 'react-data-table-component';
-import { Box, IconButton, Tooltip } from '@mui/material';
-import { dataTableStyle } from 'src/services/shared/sharedStyle';
-import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { useNavigate } from 'react-router-dom';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import { useDispatch } from 'react-redux';
-import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import SettingsIcon from '@mui/icons-material/Settings';
-import InsuranceActiveTableAction from './InsuranceActiveTableAction';
+import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { useForm } from 'react-hook-form';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { t } from 'i18next';
+import InsuranceActiveTable from './InsuranceActiveTable';
+import { useSelector } from 'react-redux';
+import { GetInsuranceCompanies } from '../config/InsuranceApi';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
-const InsuranceActiveTable = ({ tableData }) => {
+const InsuranceActiveTab = () => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
-  //   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const fetchRef = useRef(false);
+  const { handleSubmit, control, reset } = useForm({
+    defaultValues: {
+      search: '',
+      corporate_type: '',
+    },
+  });
+  const { insuranceCompaniesList } = useSelector((state) => state.InsuranceSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { insurance_companies } = roleHasPermissionList;
 
-  const [omittedColumns, setOmittedColumns] = useState([]);
-  const [open, setOpen] = useState(false);
+  const [isShow, setIsShow] = useState(true);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalRows, setTotalRows] = useState(0);
+  const [loading, setLoading] = useState(0);
 
-  const tableColums = [
-    {
-      name: 'Code',
-      sortable: false,
-      omit: false,
-      cell: (row) => `INS - ${row?.code}` || '-',
-      selector: (row) => `INS - ${row?.code}` || '-',
-    },
-    {
-      name: 'Name',
-      sortable: false,
-      omit: false,
-      grow: 4,
-      cell: (row) => {
-        const iValue = (
-          <Box className="styledLink" onClick={() => navigate(`/insurance/update/${row?.id}`)}>
-            {row?.name}
-          </Box>
-        );
-        return <CustomTableCell value={iValue} />;
-      },
-      selector: (row) => row?.name || '-',
-    },
-    {
-      name: 'Provider Code',
-      sortable: false,
-      omit: false,
-      grow: 4,
-      cell: (row) => <CustomTableCell value={row?.provider_code} />,
-      selector: (row) => row?.email || '-',
-    },
-    {
-      name: 'Corporate type',
-      sortable: false,
-      omit: false,
-      grow: 3,
-      selector: (row) => row?.company_type || '-',
-    },
-    {
-      name: 'Policy count',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.policy_count || '-',
-    },
-    {
-      name: 'User count',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.user_count || '-',
-    },
-    {
-      name: 'Status',
-      sortable: false,
-      omit: false,
-      cell: (row) => row?.status || '',
-      style: {
-        minWidth: '0 !important',
-      },
-    },
-    {
-      name: (
-        <>
-          <IconButton
-            onClick={() => {
-              setOpen(!open);
-            }}
-          >
-            <SettingsIcon />
-          </IconButton>
-        </>
-      ),
-      cell: (row) => <InsuranceActiveTableAction selectedItem={row} />,
-      allowOverflow: true,
-      button: true,
-    },
-  ];
-
-  const handleCheckboxChange = (columnName) => {
-    // Toggle the visibility of the column
-    setOmittedColumns((prevColumns) =>
-      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
-    );
+  const body = {
+    start_point: 0,
+    limit: rowsPerPage,
+    type: 'Active',
+    search: '',
+    corporate_type: '',
   };
 
-  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const fetchList = () => {
+    setLoading(true);
+    dispatch(GetInsuranceCompanies(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+          setTotalRows(data?.data?.total_rows);
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    fetchList();
+  }, []);
+
+  const handleFilter = (data) => {
+    body.corporate_type = data.corporate_type === 'No Select' ? '' : data.corporate_type;
+    body.search = data.search;
+    fetchList();
+  };
+
+  const clearFilters = () => {
+    reset();
+    fetchList();
+  };
+
+  const filters = (
+    <>
+      <Grid item xs={6} md={3}>
+        <MuiTextField
+          name="search"
+          label={t('Search')}
+          required={false}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <MuiSelect
+          label={t('corporate_type')}
+          name="corporate_type"
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {corporateTypeList?.map((item, index) => (
+            <MenuItem value={item?.title} key={index + item?.id}>
+              {item.title}
+            </MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={2}>
+        <MuiSubmitBtn text={t('filter')} />
+      </Grid>
+    </>
+  );
+
+  const handlePageChange = useCallback((page) => {
+    // console.log(body);
+    body.start_point = page - 1;
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    // console.log(body);
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    fetchList();
+    setRowsPerPage(newPerPage);
+  }, []);
 
   return (
     <>
-      <DataTable
-        title=""
-        columns={visibleColumns}
-        data={tableData}
-        pagination
-        paginationComponent={DataTablePagination}
-        progressComponent={<LinearIndeterminate />}
-        direction="auto"
-        fixedHeaderScrollHeight="75vh"
-        responsive
-        subHeaderAlign="right"
-        subHeaderWrap
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        customStyles={dataTableStyle}
-      />
-      <DataTableSettingModal
-        open={open}
-        close={() => setOpen(false)}
-        tableColums={tableColums}
-        omittedColumns={omittedColumns}
-        preDisabled={['Code', 'Name', 'Provider Code']}
-        handleCheckboxChange={handleCheckboxChange}
-      />
+      <Box sx={boxWrapper}>
+        <PermissionsGate access={insurance_companies?.view}>
+          <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>Filter</HeadTitle>
+                <Wrapper>
+                  <IconButton
+                    sx={{
+                      backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                      color: (t) => (isShow ? t.palette.secondary.main : ''),
+                    }}
+                    onClick={() => setIsShow(!isShow)}
+                  >
+                    <FilterAltIcon />
+                  </IconButton>
+                  <IconButton onClick={() => clearFilters()}>
+                    <FilterAltOffIcon />
+                  </IconButton>
+                </Wrapper>
+              </TitleWrapper>
+            </Grid>
+            {isShow ? filters : ''}
+            <Grid item xs={12}>
+              <InsuranceActiveTable
+                loading={loading}
+                totalRows={totalRows}
+                tableData={insuranceCompaniesList?.data}
+                handlePageChange={handlePageChange}
+                handlePerRowsChange={handlePerRowsChange}
+              />
+            </Grid>
+          </Grid>
+        </PermissionsGate>
+      </Box>
     </>
   );
 };
 
-export default InsuranceActiveTable;
+export default InsuranceActiveTab;
+
+const corporateTypeList = [
+  {
+    id: 1,
+    title: 'Insurance',
+  },
+  {
+    id: 2,
+    title: 'TPA',
+  },
+  {
+    id: 3,
+    title: 'Creditor',
+  },
+];
