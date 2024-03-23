@@ -15,14 +15,13 @@ const InsuranceActiveTableAction = ({ selectedItem }) => {
   const { insurance_companies } = roleHasPermissionList;
 
   const [anchorEl, setAnchorEl] = React.useState(null);
-  const [actionId, setActionId] = React.useState('');
   const [openDelete, setOpenDelete] = React.useState(false);
   const [isConfirm, setIsConfirm] = React.useState(false);
 
   const body = {
     start_point: 0,
     limit: 10,
-    type: 'delete',
+    type: 'Active',
     search: '',
     corporate_type: '',
   };
@@ -31,7 +30,7 @@ const InsuranceActiveTableAction = ({ selectedItem }) => {
     if (isConfirm) {
       dispatch(
         DeleteInsuranceCompany({
-          id: actionId,
+          id: selectedItem?.id,
           type: 'delete',
         })
       ).then(() => {
@@ -51,7 +50,6 @@ const InsuranceActiveTableAction = ({ selectedItem }) => {
   };
 
   const handleDeleteInsurance = () => {
-    setActionId(selectedItem?.id);
     setOpenDelete(true);
   };
 
