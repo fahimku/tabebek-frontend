@@ -1,0 +1,282 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
+import DropDown from '../../../../components/ui/DropDown';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import { t } from 'i18next';
+import MuiTextField from '../../../../components/form/MuiTextField';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { DeleteSingleVendor, GetVendors } from './config/VendorApi';
+import AddIcon from '@mui/icons-material/Add';
+import GoBack from 'src/components/ui/GoBack';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import DataTable from 'react-data-table-component';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import MuiModal from 'src/components/ui/MuiModal';
+import SettingsIcon from '@mui/icons-material/Settings';
+import Action from './components/Action';
+
+const Menu1 = () => {
+  const [menu1, setMenu1] = useState(null);
+  return (
+    <>
+      <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
+        <MoreIcon />
+      </IconButton>
+      {menu1 && (
+        <DropDown ddlist={[]} control={menu1} setcontrol={setMenu1}>
+          <MenuItem
+          // onClick={() => setShow1(true)}
+          >
+            import
+          </MenuItem>
+          <MenuItem
+          // onClick={() => dispatch(ExportFile("customer"))}
+          >
+            export
+          </MenuItem>
+        </DropDown>
+      )}
+    </>
+  );
+};
+
+const BudgetMain = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const cleanUp = useRef(true);
+  const { vendorsList } = useSelector((state) => state.VendorSlice);
+
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(0);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [isShowFilter, setIsShowFilter] = useState(true);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(true);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [deleteID, setDeleteID] = useState('');
+
+  const body = {
+    start_point: page,
+    limit: rowsPerPage,
+    search: search,
+  };
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(DeleteSingleVendor(deleteID))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setIsConfirm(false);
+            setOpenDelete(false);
+            fetchList();
+          }
+        });
+    }
+  }, [isConfirm]);
+
+  const fetchList = () => {
+    setLoading(true);
+    dispatch(GetVendors(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setLoading(false);
+        }
+      });
+  };
+  useEffect(() => {
+    if (cleanUp.current) {
+      cleanUp.current = false;
+      fetchList();
+    }
+  }, []);
+
+  const handleNewBlanketOrder = () => {
+    navigate('add');
+  };
+
+  const handleSearch = (newValue) => {
+    setSearch(newValue);
+    body.search = newValue;
+    fetchList();
+  };
+
+  const tableColumns = [
+    {
+      name: 'Budget Name',
+      sortable: false,
+      selector: (row) => row?.name || '-',
+    },
+    {
+      name: 'Year',
+      sortable: false,
+      selector: (row) => row?.vendor_name || '-',
+    },
+    {
+      name: 'Type',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+    },
+    {
+      name: 'Budgeted',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+    },
+    {
+      name: 'Actual',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+    },
+    {
+      name: 'Business Units',
+      sortable: false,
+      selector: (row) => row?.status || '-',
+    },
+
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+
+      cell: (row, index) => <Action data={row} index={index} />,
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const visibleColumns = tableColumns.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    setRowsPerPage(newPerPage);
+    fetchList();
+  }, []);
+
+  return (
+    <>
+      <TitleWrapper>
+        <GoBack to="/accounts" />
+        <HeadTitle>{t('Budget')}</HeadTitle>
+        <Wrapper>
+          <Button
+            onClick={() => handleNewBlanketOrder()}
+            size="small"
+            variant="outlined"
+            sx={{ textTransform: 'capitalize' }}
+            startIcon={<AddIcon />}
+          >
+            {t('New')}
+          </Button>
+          <Menu1 />
+        </Wrapper>
+      </TitleWrapper>
+      <Box sx={boxWrapper}>
+        <Grid container spacing={2} marginBottom>
+          <Grid item xs={12}>
+            <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
+              <IconButton
+                sx={{
+                  backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                  color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+                }}
+                onClick={() => setIsShowFilter((o) => !o)}
+              >
+                <FilterAltIcon />
+              </IconButton>
+              <IconButton
+                onClick={() => {
+                  handleSearch(' ');
+                }}
+              >
+                <FilterAltOffIcon />
+              </IconButton>
+            </Box>
+          </Grid>
+          {isShowFilter && (
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                name="search"
+                label={t('Search')}
+                placeholder="Search here"
+                inputValue={search}
+                changehandler={(newValue) => handleSearch(newValue)}
+              />
+            </Grid>
+          )}
+        </Grid>
+
+        <DataTable
+          // title={' '}
+          columns={visibleColumns}
+          data={vendorsList?.data}
+          pagination
+          paginationServer
+          paginationTotalRows={vendorsList?.total_rows || 0}
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+
+        <DataTableSettingModal
+          open={open}
+          close={() => setOpen(false)}
+          tableColums={tableColumns}
+          omittedColumns={omittedColumns}
+          preDisabled={['Name']}
+          handleCheckboxChange={handleCheckboxChange}
+        />
+      </Box>
+      {openDelete && (
+        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
+    </>
+  );
+};
+
+export default BudgetMain;

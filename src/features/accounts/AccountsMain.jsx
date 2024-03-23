@@ -257,28 +257,13 @@ const AccountsMain = () => {
           child: [
             {
               title: 'Budget',
-              redirect: '/accounts/chart-of-account',
+              redirect: '/accounts/budget',
               hasPermission: services?.view,
             },
             {
               title: 'Monthly Distribution',
-              redirect: '/accounts/cost-center',
+              redirect: '/accounts/monthly-distribution',
               hasPermission: packages?.view,
-            },
-            {
-              title: 'Dimensions',
-              redirect: '/accounts/dimentions',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Journal Entry',
-              redirect: '/accounts/journal-entry',
-              hasPermission: services?.view,
-            },
-            {
-              title: 'Budget',
-              redirect: '/accounts/budget',
-              hasPermission: services?.view,
             },
           ],
         },
