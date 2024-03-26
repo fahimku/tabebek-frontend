@@ -1,23 +1,16 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Button, Grid, IconButton, MenuItem, TextField, Typography } from '@mui/material';
-import { t } from 'i18next';
-import MuiTextField from 'src/components/form/MuiTextField';
+import { Grid, IconButton } from '@mui/material';
+
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
-import { handleChangeDocument, handleClinicalReset, handleSoapNote } from 'src/features/clinical/config/ClinicalSlice';
-import {
-  DeleteClinicDocument,
-  GetClinicDocumentView,
-  UploadClinicDocument,
-} from 'src/features/clinical/config/ClinicalApi';
-import { Controller, useForm } from 'react-hook-form';
-import { toast } from 'react-toastify';
+
+import { GetClinicDocumentView } from 'src/features/clinical/config/ClinicalApi';
+import { useForm } from 'react-hook-form';
+
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
-import MuiModal from 'src/components/ui/MuiModal';
-import DropDown from 'src/components/ui/DropDown';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
+
 import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
 import VisibilityIcon from '@mui/icons-material/Visibility';
 import { DownloadImageLink } from 'src/constants/helper';

@@ -5,7 +5,6 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
 import { GetClinicalMedicalhistory } from 'src/features/clinical/config/ClinicalApi';
-import MedicalHistorySkeleton from '../../in-patient-treatment/skeletons/MedicalHistorySkeleton';
 
 const MedicalHistoryView = ({ apptId }) => {
   const dispatch = useDispatch();
@@ -77,7 +76,6 @@ const MedicalHistoryView = ({ apptId }) => {
   );
 
   return mainContent;
-  // loading ? <MedicalHistorySkeleton /> :
 };
 
 export default MedicalHistoryView;

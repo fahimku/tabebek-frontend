@@ -170,13 +170,12 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function InvoiceSoapNotes({ invoice, data, isPrintAll, index }) {
-  console.log('invoice ->', invoice, data);
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
-        {isPrintAll && `${index}-`} <Text style={styles.titleEng}>SOAP NOTE</Text>
+        {isPrintAll && `${index}-`} <Text style={styles.titleEng}>SOAP NOTES</Text>
       </View>
 
       <View style={[styles.mtb3]}>
@@ -243,7 +242,7 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll, index }) {
     <InvoiceCommonHeader
       invoice={invoice}
       titleArab={'مذكرة ذاتية وموضوعية وتقييم وخطة'}
-      titleEng={'SOAP NOTE'}
+      titleEng={'SOAP NOTES'}
       child={PrintView}
     />
   );

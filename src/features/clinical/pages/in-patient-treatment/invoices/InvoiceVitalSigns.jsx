@@ -174,7 +174,7 @@ export default function VitalSignsPrint({ invoice, tableData, isPrintAll, index 
     <>
       <View style={{ marginTop: 10 }}>
         <Text style={[styles.titleEng]}>
-          {isPrintAll && `${index}-`} Vital Signs/ <Text style={styles.titleArabic1}>تاريخ </Text>
+          {isPrintAll && `${index}-`} Vital Signs/ <Text style={styles.titleArabic1}>العلامات الحيوية </Text>
         </Text>
       </View>
 

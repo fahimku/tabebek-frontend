@@ -1,4 +1,5 @@
-import { TableCell, TableRow } from '@mui/material';
+import { TableCell, TableRow, Typography } from '@mui/material';
+import { Box } from '@mui/system';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation } from 'react-router-dom';
@@ -81,21 +82,26 @@ const InvestigationView = ({ apptId }) => {
 
   const mainContent = (
     <>
-      <MuiTable headlist={serviceTitles}>
-        {displayData.length > 0 &&
-          displayData?.map((item, index) => (
-            <TableRow key={item?.id}>
-              <TableCell>{item?.code}</TableCell>
-              <TableCell>{item?.quantity}</TableCell>
-              <TableCell>{item?.english_description}</TableCell>
-              <TableCell>{item?.net_amount}</TableCell>
+      {displayData.length > 0 ? (
+        <MuiTable headlist={serviceTitles}>
+          {displayData.map((item, index) => (
+            <TableRow key={item.id}>
+              <TableCell>{item.code}</TableCell>
+              <TableCell>{item.quantity}</TableCell>
+              <TableCell>{item.english_description}</TableCell>
+              <TableCell>{item.net_amount}</TableCell>
               <TableCell>
-                {SingleAptClinicObj?.patient_type === 'Insurance' &&
-                  (item?.checkbox_status ? item?.approval_status : item?.approval)}
+                {SingleAptClinicObj.patient_type === 'Insurance' &&
+                  (item.checkbox_status ? item.approval_status : item.approval)}
               </TableCell>
             </TableRow>
           ))}
-      </MuiTable>
+        </MuiTable>
+      ) : (
+        <Box sx={{ width: '100%', mt: 2 }}>
+          <Typography align="center">There are no records to display</Typography>
+        </Box>
+      )}
     </>
   );
   return mainContent;

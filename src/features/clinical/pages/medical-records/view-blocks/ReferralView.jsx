@@ -48,7 +48,7 @@ const ReferralView = ({ apptId }) => {
     },
     {
       name: 'Referred To Business Unit',
-      minWidth: '220px',
+      minWidth: '13.75rem',
       sortable: false,
       selector: (row) => row?.to_business_unit_information?.name || '-',
     },
