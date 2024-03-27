@@ -199,6 +199,9 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   };
 
   const handleConsumQty = (row) => {
+    if (!row?.credit_note_qty || !row?.delivery_note_quantity) {
+      return 0;
+    }
     return Number(row?.delivery_note_quantity) - Number(row?.credit_note_qty);
   };
 
