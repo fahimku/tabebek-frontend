@@ -59,7 +59,9 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
   const { appointment } = roleHasPermissionList;
   const { patient_id, first_name, middle_name, gender, family_name } = patient_information;
   const patientName = `${first_name || ''} ${middle_name || ''}  ${family_name || ''}`;
-  // console.log(patientAppointment);
+  // console.log(patient_information);
+  // ${patient_information?.patient_mrn || ''}
+
   const handlePatientCard = () => {
     if (appointment_status === 'Cancelled') toast.warn('Cancelled Appointment not Editable');
     else {

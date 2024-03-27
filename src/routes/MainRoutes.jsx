@@ -311,6 +311,7 @@ import AddUpdateBudget from 'src/features/accounts/pages/budget/components/AddUp
 import AddIntoBudget from 'src/features/accounts/pages/budget/components/AddIntoBudget';
 import MonthlyDistributionMain from 'src/features/accounts/pages/monthly-distribution/MonthlyDistributionMain';
 import AddUpdateMonthlyDistribution from 'src/features/accounts/pages/monthly-distribution/components/AddUpdateMonthlyDistribution';
+import ClinicalDoctorCalendar from 'src/features/clinical/clinical-doctor-calendar';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -706,6 +707,7 @@ const MainRoutes = () => {
           <Route path="clinical" element={<ClinicalOutlet />}>
             <Route path="patient-view/:id/:id" element={<ClinicalDashboard />} />
             <Route path="demo-body-chart" element={<BodyChart />} />
+            <Route path="doctor-calendar" element={<ClinicalDoctorCalendar />} />
           </Route>
 
           {/* <Route path="invoice/create-invoice" element={<UpdateCashInvoice />} /> */}
