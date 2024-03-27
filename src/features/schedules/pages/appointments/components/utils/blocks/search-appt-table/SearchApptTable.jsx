@@ -80,7 +80,11 @@ const TableApptStatus = ({ selectedItem, fetchList }) => {
       >
         {selectedItem?.appointment_status}
       </Button>
-      {/* <MuiCheckBox label={t('Confirmed')} /> */}
+      {/* <MuiCheckBox
+        label={t('Confirmed')}
+        checked={selectedItem?.appointment_status === 'Confirmed'}
+        changehandler={() => handleStatus('Confirmed')}
+      /> */}
       <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
         {statusArr?.map((item) => (
           <MenuItem
@@ -94,16 +98,6 @@ const TableApptStatus = ({ selectedItem, fetchList }) => {
                 color: selectedItem?.appointment_status === item?.title ? '#fff' : '#000',
               },
             }}
-            // sx={{
-            //   fontSize: '14px !important',
-            //   width: '6rem',
-            //   color: item?.appointment_status === item?.title ? '#fff' : '#000',
-            //   backgroundColor: item?.appointment_status === item?.title ? item?.bgColor : '',
-            //   '&:hover': {
-            //     backgroundColor: item?.appointment_status === item?.title ? item?.bgColor : '',
-            //     color: item?.appointment_status === item?.title ? '#fff' : '#000',
-            //   },
-            // }}
             onClick={() => handleStatus(item?.title)}
           >
             {item?.title}
@@ -203,10 +197,10 @@ const SearchApptTable = ({
               j?.paid_status === 'Partially Paid'
                 ? 'Partially Paid'
                 : j?.paid_status === 'Unpaid'
-                ? 'Unpaid'
-                : j?.paid_status === 'Paid'
-                ? 'Paid'
-                : paidStatus;
+                  ? 'Unpaid'
+                  : j?.paid_status === 'Paid'
+                    ? 'Paid'
+                    : paidStatus;
           });
           invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
         }
@@ -241,7 +235,7 @@ const SearchApptTable = ({
           className="styledLink"
           sx={{
             marginRight: '.2rem',
-            width: '4.5rem',
+            // width: '4.5rem',
             color:
               fi?.type === 'Service' || invQtyStatus().paidStatus !== 'Paid' ? 'orange !important' : 'green !important',
             display: row?.services?.length > 0 ? 'block' : 'none',
@@ -250,9 +244,10 @@ const SearchApptTable = ({
         >
           {`${qty1 - qty2} / ${qty1} `}
         </Box>
-        <CustomTableCell
+        {/* <CustomTableCell
           value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}
-        />
+        /> */}
+        <CustomTableCell value={`${row?.service_type || ''} ${row?.duration}m`} />
         {row?.comment && (
           <Tooltip arrow TransitionComponent={Fade} enterDelay={500} leaveDelay={200} title={row?.comment || ''}>
             <IconButton>
@@ -458,14 +453,14 @@ const SearchApptTable = ({
         title={filters}
         columns={visibleColumns}
         data={tableData}
-        pagination
-        paginationServer
-        paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
+        // pagination
+        // paginationServer
+        // paginationTotalRows={totalRows}
+        // paginationComponent={CustomTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
-        onChangeRowsPerPage={handlePerRowsChange}
-        onChangePage={handlePageChange}
+        // onChangeRowsPerPage={handlePerRowsChange}
+        // onChangePage={handlePageChange}
         direction="auto"
         responsive
         subHeaderAlign="right"

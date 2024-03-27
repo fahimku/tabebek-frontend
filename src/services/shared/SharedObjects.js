@@ -4007,969 +4007,970 @@ export const currency_list = [
     symbol: 'zł',
   },
 ];
-// export const country_list = [
-//   {
-//     value: 1,
-//     label: 'Afghanistan',
-//   },
-//   {
-//     value: 2,
-//     label: 'Albania',
-//   },
-//   {
-//     value: 3,
-//     label: 'Algeria',
-//   },
-//   {
-//     value: 4,
-//     label: 'American Samoa',
-//   },
-//   {
-//     value: 5,
-//     label: 'Andorra',
-//   },
-//   {
-//     value: 6,
-//     label: 'Angola',
-//   },
-//   {
-//     value: 7,
-//     label: 'Anguilla',
-//   },
-//   {
-//     value: 9,
-//     label: 'Antigua And Barbuda',
-//   },
-//   {
-//     value: 10,
-//     label: 'Argentina',
-//   },
-//   {
-//     value: 11,
-//     label: 'Armenia',
-//   },
-//   {
-//     value: 12,
-//     label: 'Aruba',
-//   },
-//   {
-//     value: 13,
-//     label: 'Australia',
-//   },
-//   {
-//     value: 14,
-//     label: 'Austria',
-//   },
-//   {
-//     value: 15,
-//     label: 'Azerbaijan',
-//   },
-//   {
-//     value: 16,
-//     label: 'Bahamas The',
-//   },
-//   {
-//     value: 17,
-//     label: 'Bahrain',
-//   },
-//   {
-//     value: 18,
-//     label: 'Bangladesh',
-//   },
-//   {
-//     value: 19,
-//     label: 'Barbados',
-//   },
-//   {
-//     value: 20,
-//     label: 'Belarus',
-//   },
-//   {
-//     value: 21,
-//     label: 'Belgium',
-//   },
-//   {
-//     value: 22,
-//     label: 'Belize',
-//   },
-//   {
-//     value: 23,
-//     label: 'Benin',
-//   },
-//   {
-//     value: 24,
-//     label: 'Bermuda',
-//   },
-//   {
-//     value: 25,
-//     label: 'Bhutan',
-//   },
-//   {
-//     value: 26,
-//     label: 'Bolivia',
-//   },
-//   {
-//     value: 27,
-//     label: 'Bosnia and Herzegovina',
-//   },
-//   {
-//     value: 28,
-//     label: 'Botswana',
-//   },
-//   {
-//     value: 30,
-//     label: 'Brazil',
-//   },
-//   {
-//     value: 31,
-//     label: 'British Indian Ocean Territory',
-//   },
-//   {
-//     value: 32,
-//     label: 'Brunei',
-//   },
-//   {
-//     value: 33,
-//     label: 'Bulgaria',
-//   },
-//   {
-//     value: 34,
-//     label: 'Burkina Faso',
-//   },
-//   {
-//     value: 35,
-//     label: 'Burundi',
-//   },
-//   {
-//     value: 36,
-//     label: 'Cambodia',
-//   },
-//   {
-//     value: 37,
-//     label: 'Cameroon',
-//   },
-//   {
-//     value: 38,
-//     label: 'Canada',
-//   },
-//   {
-//     value: 39,
-//     label: 'Cape Verde',
-//   },
-//   {
-//     value: 40,
-//     label: 'Cayman Islands',
-//   },
-//   {
-//     value: 41,
-//     label: 'Central African Republic',
-//   },
-//   {
-//     value: 42,
-//     label: 'Chad',
-//   },
-//   {
-//     value: 43,
-//     label: 'Chile',
-//   },
-//   {
-//     value: 44,
-//     label: 'China',
-//   },
-//   {
-//     value: 45,
-//     label: 'Christmas Island',
-//   },
-//   {
-//     value: 46,
-//     label: 'Cocos (Keeling) Islands',
-//   },
-//   {
-//     value: 47,
-//     label: 'Colombia',
-//   },
-//   {
-//     value: 48,
-//     label: 'Comoros',
-//   },
-//   {
-//     value: 49,
-//     label: 'Republic Of The Congo',
-//   },
-//   {
-//     value: 50,
-//     label: 'Democratic Republic Of The Congo',
-//   },
-//   {
-//     value: 51,
-//     label: 'Cook Islands',
-//   },
-//   {
-//     value: 52,
-//     label: 'Costa Rica',
-//   },
-//   {
-//     value: 53,
-//     label: "Cote D'Ivoire (Ivory Coast)",
-//   },
-//   {
-//     value: 54,
-//     label: 'Croatia (Hrvatska)',
-//   },
-//   {
-//     value: 55,
-//     label: 'Cuba',
-//   },
-//   {
-//     value: 56,
-//     label: 'Cyprus',
-//   },
-//   {
-//     value: 57,
-//     label: 'Czech Republic',
-//   },
-//   {
-//     value: 58,
-//     label: 'Denmark',
-//   },
-//   {
-//     value: 59,
-//     label: 'Djibouti',
-//   },
-//   {
-//     value: 60,
-//     label: 'Dominica',
-//   },
-//   {
-//     value: 61,
-//     label: 'Dominican Republic',
-//   },
-//   {
-//     value: 62,
-//     label: 'East Timor',
-//   },
-//   {
-//     value: 63,
-//     label: 'Ecuador',
-//   },
-//   {
-//     value: 64,
-//     label: 'Egypt',
-//   },
-//   {
-//     value: 65,
-//     label: 'El Salvador',
-//   },
-//   {
-//     value: 66,
-//     label: 'Equatorial Guinea',
-//   },
-//   {
-//     value: 67,
-//     label: 'Eritrea',
-//   },
-//   {
-//     value: 68,
-//     label: 'Estonia',
-//   },
-//   {
-//     value: 69,
-//     label: 'Ethiopia',
-//   },
-//   {
-//     value: 70,
-//     label: 'External Territories of Australia',
-//   },
-//   {
-//     value: 71,
-//     label: 'Falkland Islands',
-//   },
-//   {
-//     value: 72,
-//     label: 'Faroe Islands',
-//   },
-//   {
-//     value: 73,
-//     label: 'Fiji Islands',
-//   },
-//   {
-//     value: 74,
-//     label: 'Finland',
-//   },
-//   {
-//     value: 75,
-//     label: 'France',
-//   },
-//   {
-//     value: 76,
-//     label: 'French Guiana',
-//   },
-//   {
-//     value: 77,
-//     label: 'French Polynesia',
-//   },
-//   {
-//     value: 79,
-//     label: 'Gabon',
-//   },
-//   {
-//     value: 80,
-//     label: 'Gambia The',
-//   },
-//   {
-//     value: 81,
-//     label: 'Georgia',
-//   },
-//   {
-//     value: 82,
-//     label: 'Germany',
-//   },
-//   {
-//     value: 83,
-//     label: 'Ghana',
-//   },
-//   {
-//     value: 84,
-//     label: 'Gibraltar',
-//   },
-//   {
-//     value: 85,
-//     label: 'Greece',
-//   },
-//   {
-//     value: 86,
-//     label: 'Greenland',
-//   },
-//   {
-//     value: 87,
-//     label: 'Grenada',
-//   },
-//   {
-//     value: 88,
-//     label: 'Guadeloupe',
-//   },
-//   {
-//     value: 89,
-//     label: 'Guam',
-//   },
-//   {
-//     value: 90,
-//     label: 'Guatemala',
-//   },
-//   {
-//     value: 91,
-//     label: 'Guernsey and Alderney',
-//   },
-//   {
-//     value: 92,
-//     label: 'Guinea',
-//   },
-//   {
-//     value: 93,
-//     label: 'Guinea-Bissau',
-//   },
-//   {
-//     value: 94,
-//     label: 'Guyana',
-//   },
-//   {
-//     value: 95,
-//     label: 'Haiti',
-//   },
-//   {
-//     value: 97,
-//     label: 'Honduras',
-//   },
-//   {
-//     value: 98,
-//     label: 'Hong Kong S.A.R.',
-//   },
-//   {
-//     value: 99,
-//     label: 'Hungary',
-//   },
-//   {
-//     value: 100,
-//     label: 'Iceland',
-//   },
-//   {
-//     value: 101,
-//     label: 'India',
-//   },
-//   {
-//     value: 102,
-//     label: 'Indonesia',
-//   },
-//   {
-//     value: 103,
-//     label: 'Iran',
-//   },
-//   {
-//     value: 104,
-//     label: 'Iraq',
-//   },
-//   {
-//     value: 105,
-//     label: 'Ireland',
-//   },
-//   {
-//     value: 106,
-//     label: 'Israel',
-//   },
-//   {
-//     value: 107,
-//     label: 'Italy',
-//   },
-//   {
-//     value: 108,
-//     label: 'Jamaica',
-//   },
-//   {
-//     value: 109,
-//     label: 'Japan',
-//   },
-//   {
-//     value: 110,
-//     label: 'Jersey',
-//   },
-//   {
-//     value: 111,
-//     label: 'Jordan',
-//   },
-//   {
-//     value: 112,
-//     label: 'Kazakhstan',
-//   },
-//   {
-//     value: 113,
-//     label: 'Kenya',
-//   },
-//   {
-//     value: 114,
-//     label: 'Kiribati',
-//   },
-//   {
-//     value: 115,
-//     label: 'Korea North',
-//   },
-//   {
-//     value: 116,
-//     label: 'Korea South',
-//   },
-//   {
-//     value: 117,
-//     label: 'Kuwait',
-//   },
-//   {
-//     value: 118,
-//     label: 'Kyrgyzstan',
-//   },
-//   {
-//     value: 119,
-//     label: 'Laos',
-//   },
-//   {
-//     value: 120,
-//     label: 'Latvia',
-//   },
-//   {
-//     value: 121,
-//     label: 'Lebanon',
-//   },
-//   {
-//     value: 122,
-//     label: 'Lesotho',
-//   },
-//   {
-//     value: 123,
-//     label: 'Liberia',
-//   },
-//   {
-//     value: 124,
-//     label: 'Libya',
-//   },
-//   {
-//     value: 125,
-//     label: 'Liechtenstein',
-//   },
-//   {
-//     value: 126,
-//     label: 'Lithuania',
-//   },
-//   {
-//     value: 127,
-//     label: 'Luxembourg',
-//   },
-//   {
-//     value: 128,
-//     label: 'Macau S.A.R.',
-//   },
-//   {
-//     value: 129,
-//     label: 'Macedonia',
-//   },
-//   {
-//     value: 130,
-//     label: 'Madagascar',
-//   },
-//   {
-//     value: 131,
-//     label: 'Malawi',
-//   },
-//   {
-//     value: 132,
-//     label: 'Malaysia',
-//   },
-//   {
-//     value: 133,
-//     label: 'Maldives',
-//   },
-//   {
-//     value: 134,
-//     label: 'Mali',
-//   },
-//   {
-//     value: 135,
-//     label: 'Malta',
-//   },
-//   {
-//     value: 136,
-//     label: 'Man (Isle of)',
-//   },
-//   {
-//     value: 137,
-//     label: 'Marshall Islands',
-//   },
-//   {
-//     value: 138,
-//     label: 'Martinique',
-//   },
-//   {
-//     value: 139,
-//     label: 'Mauritania',
-//   },
-//   {
-//     value: 140,
-//     label: 'Mauritius',
-//   },
-//   {
-//     value: 141,
-//     label: 'Mayotte',
-//   },
-//   {
-//     value: 142,
-//     label: 'Mexico',
-//   },
-//   {
-//     value: 143,
-//     label: 'Micronesia',
-//   },
-//   {
-//     value: 144,
-//     label: 'Moldova',
-//   },
-//   {
-//     value: 145,
-//     label: 'Monaco',
-//   },
-//   {
-//     value: 146,
-//     label: 'Mongolia',
-//   },
-//   {
-//     value: 147,
-//     label: 'Montserrat',
-//   },
-//   {
-//     value: 148,
-//     label: 'Morocco',
-//   },
-//   {
-//     value: 149,
-//     label: 'Mozambique',
-//   },
-//   {
-//     value: 150,
-//     label: 'Myanmar',
-//   },
-//   {
-//     value: 151,
-//     label: 'Namibia',
-//   },
-//   {
-//     value: 152,
-//     label: 'Nauru',
-//   },
-//   {
-//     value: 153,
-//     label: 'Nepal',
-//   },
-//   {
-//     value: 154,
-//     label: 'Netherlands Antilles',
-//   },
-//   {
-//     value: 155,
-//     label: 'Netherlands The',
-//   },
-//   {
-//     value: 156,
-//     label: 'New Caledonia',
-//   },
-//   {
-//     value: 157,
-//     label: 'New Zealand',
-//   },
-//   {
-//     value: 158,
-//     label: 'Nicaragua',
-//   },
-//   {
-//     value: 159,
-//     label: 'Niger',
-//   },
-//   {
-//     value: 160,
-//     label: 'Nigeria',
-//   },
-//   {
-//     value: 161,
-//     label: 'Niue',
-//   },
-//   {
-//     value: 162,
-//     label: 'Norfolk Island',
-//   },
-//   {
-//     value: 163,
-//     label: 'Northern Mariana Islands',
-//   },
-//   {
-//     value: 164,
-//     label: 'Norway',
-//   },
-//   {
-//     value: 165,
-//     label: 'Oman',
-//   },
-//   {
-//     value: 166,
-//     label: 'Pakistan',
-//   },
-//   {
-//     value: 167,
-//     label: 'Palau',
-//   },
-//   {
-//     value: 168,
-//     label: 'Palestinian Territory Occupied',
-//   },
-//   {
-//     value: 169,
-//     label: 'Panama',
-//   },
-//   {
-//     value: 170,
-//     label: 'Papua new Guinea',
-//   },
-//   {
-//     value: 171,
-//     label: 'Paraguay',
-//   },
-//   {
-//     value: 172,
-//     label: 'Peru',
-//   },
-//   {
-//     value: 173,
-//     label: 'Philippines',
-//   },
-//   {
-//     value: 175,
-//     label: 'Poland',
-//   },
-//   {
-//     value: 176,
-//     label: 'Portugal',
-//   },
-//   {
-//     value: 177,
-//     label: 'Puerto Rico',
-//   },
-//   {
-//     value: 178,
-//     label: 'Qatar',
-//   },
-//   {
-//     value: 179,
-//     label: 'Reunion',
-//   },
-//   {
-//     value: 180,
-//     label: 'Romania',
-//   },
-//   {
-//     value: 181,
-//     label: 'Russia',
-//   },
-//   {
-//     value: 182,
-//     label: 'Rwanda',
-//   },
-//   {
-//     value: 183,
-//     label: 'Saint Helena',
-//   },
-//   {
-//     value: 184,
-//     label: 'Saint Kitts And Nevis',
-//   },
-//   {
-//     value: 185,
-//     label: 'Saint Lucia',
-//   },
-//   {
-//     value: 186,
-//     label: 'Saint Pierre and Miquelon',
-//   },
-//   {
-//     value: 187,
-//     label: 'Saint Vincent And The Grenadines',
-//   },
-//   {
-//     value: 188,
-//     label: 'Samoa',
-//   },
-//   {
-//     value: 189,
-//     label: 'San Marino',
-//   },
-//   {
-//     value: 190,
-//     label: 'Sao Tome and Principe',
-//   },
-//   {
-//     value: 191,
-//     label: 'Saudi Arabia',
-//   },
-//   {
-//     value: 192,
-//     label: 'Senegal',
-//   },
-//   {
-//     value: 193,
-//     label: 'Serbia',
-//   },
-//   {
-//     value: 194,
-//     label: 'Seychelles',
-//   },
-//   {
-//     value: 195,
-//     label: 'Sierra Leone',
-//   },
-//   {
-//     value: 196,
-//     label: 'Singapore',
-//   },
-//   {
-//     value: 197,
-//     label: 'Slovakia',
-//   },
-//   {
-//     value: 198,
-//     label: 'Slovenia',
-//   },
-//   {
-//     value: 199,
-//     label: 'Smaller Territories of the UK',
-//   },
-//   {
-//     value: 200,
-//     label: 'Solomon Islands',
-//   },
-//   {
-//     value: 201,
-//     label: 'Somalia',
-//   },
-//   {
-//     value: 202,
-//     label: 'South Africa',
-//   },
-//   {
-//     value: 204,
-//     label: 'South Sudan',
-//   },
-//   {
-//     value: 205,
-//     label: 'Spain',
-//   },
-//   {
-//     value: 206,
-//     label: 'Sri Lanka',
-//   },
-//   {
-//     value: 207,
-//     label: 'Sudan',
-//   },
-//   {
-//     value: 208,
-//     label: 'Suriname',
-//   },
-//   {
-//     value: 209,
-//     label: 'Svalbard And Jan Mayen Islands',
-//   },
-//   {
-//     value: 210,
-//     label: 'Swaziland',
-//   },
-//   {
-//     value: 211,
-//     label: 'Sweden',
-//   },
-//   {
-//     value: 212,
-//     label: 'Switzerland',
-//   },
-//   {
-//     value: 213,
-//     label: 'Syria',
-//   },
-//   {
-//     value: 214,
-//     label: 'Taiwan',
-//   },
-//   {
-//     value: 215,
-//     label: 'Tajikistan',
-//   },
-//   {
-//     value: 216,
-//     label: 'Tanzania',
-//   },
-//   {
-//     value: 217,
-//     label: 'Thailand',
-//   },
-//   {
-//     value: 218,
-//     label: 'Togo',
-//   },
-//   {
-//     value: 219,
-//     label: 'Tokelau',
-//   },
-//   {
-//     value: 220,
-//     label: 'Tonga',
-//   },
-//   {
-//     value: 221,
-//     label: 'Trinidad And Tobago',
-//   },
-//   {
-//     value: 222,
-//     label: 'Tunisia',
-//   },
-//   {
-//     value: 223,
-//     label: 'Turkey',
-//   },
-//   {
-//     value: 224,
-//     label: 'Turkmenistan',
-//   },
-//   {
-//     value: 225,
-//     label: 'Turks And Caicos Islands',
-//   },
-//   {
-//     value: 226,
-//     label: 'Tuvalu',
-//   },
-//   {
-//     value: 227,
-//     label: 'Uganda',
-//   },
-//   {
-//     value: 228,
-//     label: 'Ukraine',
-//   },
-//   {
-//     value: 229,
-//     label: 'United Arab Emirates',
-//   },
-//   {
-//     value: 230,
-//     label: 'United Kingdom',
-//   },
-//   {
-//     value: 231,
-//     label: 'United States',
-//   },
-//   {
-//     value: 232,
-//     label: 'United States Minor Outlying Islands',
-//   },
-//   {
-//     value: 233,
-//     label: 'Uruguay',
-//   },
-//   {
-//     value: 234,
-//     label: 'Uzbekistan',
-//   },
-//   {
-//     value: 235,
-//     label: 'Vanuatu',
-//   },
-//   {
-//     value: 236,
-//     label: 'Vatican City State (Holy See)',
-//   },
-//   {
-//     value: 237,
-//     label: 'Venezuela',
-//   },
-//   {
-//     value: 238,
-//     label: 'Vietnam',
-//   },
-//   {
-//     value: 239,
-//     label: 'Virgin Islands (British)',
-//   },
-//   {
-//     value: 240,
-//     label: 'Virgin Islands (US)',
-//   },
-//   {
-//     value: 241,
-//     label: 'Wallis And Futuna Islands',
-//   },
-//   {
-//     value: 242,
-//     label: 'Western Sahara',
-//   },
-//   {
-//     value: 243,
-//     label: 'Yemen',
-//   },
-//   {
-//     value: 244,
-//     label: 'Yugoslavia',
-//   },
-//   {
-//     value: 245,
-//     label: 'Zambia',
-//   },
-//   {
-//     value: 246,
-//     label: 'Zimbabwe',
-//   },
-//   {
-//     value: 419,
-//     label: 'Displaced Tribes',
-//   },
-// ];
+
+export const patient_country_list = [
+  {
+    value: 1,
+    label: 'Afghanistan',
+  },
+  {
+    value: 2,
+    label: 'Albania',
+  },
+  {
+    value: 3,
+    label: 'Algeria',
+  },
+  {
+    value: 4,
+    label: 'American Samoa',
+  },
+  {
+    value: 5,
+    label: 'Andorra',
+  },
+  {
+    value: 6,
+    label: 'Angola',
+  },
+  {
+    value: 7,
+    label: 'Anguilla',
+  },
+  {
+    value: 9,
+    label: 'Antigua And Barbuda',
+  },
+  {
+    value: 10,
+    label: 'Argentina',
+  },
+  {
+    value: 11,
+    label: 'Armenia',
+  },
+  {
+    value: 12,
+    label: 'Aruba',
+  },
+  {
+    value: 13,
+    label: 'Australia',
+  },
+  {
+    value: 14,
+    label: 'Austria',
+  },
+  {
+    value: 15,
+    label: 'Azerbaijan',
+  },
+  {
+    value: 16,
+    label: 'Bahamas The',
+  },
+  {
+    value: 17,
+    label: 'Bahrain',
+  },
+  {
+    value: 18,
+    label: 'Bangladesh',
+  },
+  {
+    value: 19,
+    label: 'Barbados',
+  },
+  {
+    value: 20,
+    label: 'Belarus',
+  },
+  {
+    value: 21,
+    label: 'Belgium',
+  },
+  {
+    value: 22,
+    label: 'Belize',
+  },
+  {
+    value: 23,
+    label: 'Benin',
+  },
+  {
+    value: 24,
+    label: 'Bermuda',
+  },
+  {
+    value: 25,
+    label: 'Bhutan',
+  },
+  {
+    value: 26,
+    label: 'Bolivia',
+  },
+  {
+    value: 27,
+    label: 'Bosnia and Herzegovina',
+  },
+  {
+    value: 28,
+    label: 'Botswana',
+  },
+  {
+    value: 30,
+    label: 'Brazil',
+  },
+  {
+    value: 31,
+    label: 'British Indian Ocean Territory',
+  },
+  {
+    value: 32,
+    label: 'Brunei',
+  },
+  {
+    value: 33,
+    label: 'Bulgaria',
+  },
+  {
+    value: 34,
+    label: 'Burkina Faso',
+  },
+  {
+    value: 35,
+    label: 'Burundi',
+  },
+  {
+    value: 36,
+    label: 'Cambodia',
+  },
+  {
+    value: 37,
+    label: 'Cameroon',
+  },
+  {
+    value: 38,
+    label: 'Canada',
+  },
+  {
+    value: 39,
+    label: 'Cape Verde',
+  },
+  {
+    value: 40,
+    label: 'Cayman Islands',
+  },
+  {
+    value: 41,
+    label: 'Central African Republic',
+  },
+  {
+    value: 42,
+    label: 'Chad',
+  },
+  {
+    value: 43,
+    label: 'Chile',
+  },
+  {
+    value: 44,
+    label: 'China',
+  },
+  {
+    value: 45,
+    label: 'Christmas Island',
+  },
+  {
+    value: 46,
+    label: 'Cocos (Keeling) Islands',
+  },
+  {
+    value: 47,
+    label: 'Colombia',
+  },
+  {
+    value: 48,
+    label: 'Comoros',
+  },
+  {
+    value: 49,
+    label: 'Republic Of The Congo',
+  },
+  {
+    value: 50,
+    label: 'Democratic Republic Of The Congo',
+  },
+  {
+    value: 51,
+    label: 'Cook Islands',
+  },
+  {
+    value: 52,
+    label: 'Costa Rica',
+  },
+  {
+    value: 53,
+    label: "Cote D'Ivoire (Ivory Coast)",
+  },
+  {
+    value: 54,
+    label: 'Croatia (Hrvatska)',
+  },
+  {
+    value: 55,
+    label: 'Cuba',
+  },
+  {
+    value: 56,
+    label: 'Cyprus',
+  },
+  {
+    value: 57,
+    label: 'Czech Republic',
+  },
+  {
+    value: 58,
+    label: 'Denmark',
+  },
+  {
+    value: 59,
+    label: 'Djibouti',
+  },
+  {
+    value: 60,
+    label: 'Dominica',
+  },
+  {
+    value: 61,
+    label: 'Dominican Republic',
+  },
+  {
+    value: 62,
+    label: 'East Timor',
+  },
+  {
+    value: 63,
+    label: 'Ecuador',
+  },
+  {
+    value: 64,
+    label: 'Egypt',
+  },
+  {
+    value: 65,
+    label: 'El Salvador',
+  },
+  {
+    value: 66,
+    label: 'Equatorial Guinea',
+  },
+  {
+    value: 67,
+    label: 'Eritrea',
+  },
+  {
+    value: 68,
+    label: 'Estonia',
+  },
+  {
+    value: 69,
+    label: 'Ethiopia',
+  },
+  {
+    value: 70,
+    label: 'External Territories of Australia',
+  },
+  {
+    value: 71,
+    label: 'Falkland Islands',
+  },
+  {
+    value: 72,
+    label: 'Faroe Islands',
+  },
+  {
+    value: 73,
+    label: 'Fiji Islands',
+  },
+  {
+    value: 74,
+    label: 'Finland',
+  },
+  {
+    value: 75,
+    label: 'France',
+  },
+  {
+    value: 76,
+    label: 'French Guiana',
+  },
+  {
+    value: 77,
+    label: 'French Polynesia',
+  },
+  {
+    value: 79,
+    label: 'Gabon',
+  },
+  {
+    value: 80,
+    label: 'Gambia The',
+  },
+  {
+    value: 81,
+    label: 'Georgia',
+  },
+  {
+    value: 82,
+    label: 'Germany',
+  },
+  {
+    value: 83,
+    label: 'Ghana',
+  },
+  {
+    value: 84,
+    label: 'Gibraltar',
+  },
+  {
+    value: 85,
+    label: 'Greece',
+  },
+  {
+    value: 86,
+    label: 'Greenland',
+  },
+  {
+    value: 87,
+    label: 'Grenada',
+  },
+  {
+    value: 88,
+    label: 'Guadeloupe',
+  },
+  {
+    value: 89,
+    label: 'Guam',
+  },
+  {
+    value: 90,
+    label: 'Guatemala',
+  },
+  {
+    value: 91,
+    label: 'Guernsey and Alderney',
+  },
+  {
+    value: 92,
+    label: 'Guinea',
+  },
+  {
+    value: 93,
+    label: 'Guinea-Bissau',
+  },
+  {
+    value: 94,
+    label: 'Guyana',
+  },
+  {
+    value: 95,
+    label: 'Haiti',
+  },
+  {
+    value: 97,
+    label: 'Honduras',
+  },
+  {
+    value: 98,
+    label: 'Hong Kong S.A.R.',
+  },
+  {
+    value: 99,
+    label: 'Hungary',
+  },
+  {
+    value: 100,
+    label: 'Iceland',
+  },
+  {
+    value: 101,
+    label: 'India',
+  },
+  {
+    value: 102,
+    label: 'Indonesia',
+  },
+  {
+    value: 103,
+    label: 'Iran',
+  },
+  {
+    value: 104,
+    label: 'Iraq',
+  },
+  {
+    value: 105,
+    label: 'Ireland',
+  },
+  {
+    value: 106,
+    label: 'Israel',
+  },
+  {
+    value: 107,
+    label: 'Italy',
+  },
+  {
+    value: 108,
+    label: 'Jamaica',
+  },
+  {
+    value: 109,
+    label: 'Japan',
+  },
+  {
+    value: 110,
+    label: 'Jersey',
+  },
+  {
+    value: 111,
+    label: 'Jordan',
+  },
+  {
+    value: 112,
+    label: 'Kazakhstan',
+  },
+  {
+    value: 113,
+    label: 'Kenya',
+  },
+  {
+    value: 114,
+    label: 'Kiribati',
+  },
+  {
+    value: 115,
+    label: 'Korea North',
+  },
+  {
+    value: 116,
+    label: 'Korea South',
+  },
+  {
+    value: 117,
+    label: 'Kuwait',
+  },
+  {
+    value: 118,
+    label: 'Kyrgyzstan',
+  },
+  {
+    value: 119,
+    label: 'Laos',
+  },
+  {
+    value: 120,
+    label: 'Latvia',
+  },
+  {
+    value: 121,
+    label: 'Lebanon',
+  },
+  {
+    value: 122,
+    label: 'Lesotho',
+  },
+  {
+    value: 123,
+    label: 'Liberia',
+  },
+  {
+    value: 124,
+    label: 'Libya',
+  },
+  {
+    value: 125,
+    label: 'Liechtenstein',
+  },
+  {
+    value: 126,
+    label: 'Lithuania',
+  },
+  {
+    value: 127,
+    label: 'Luxembourg',
+  },
+  {
+    value: 128,
+    label: 'Macau S.A.R.',
+  },
+  {
+    value: 129,
+    label: 'Macedonia',
+  },
+  {
+    value: 130,
+    label: 'Madagascar',
+  },
+  {
+    value: 131,
+    label: 'Malawi',
+  },
+  {
+    value: 132,
+    label: 'Malaysia',
+  },
+  {
+    value: 133,
+    label: 'Maldives',
+  },
+  {
+    value: 134,
+    label: 'Mali',
+  },
+  {
+    value: 135,
+    label: 'Malta',
+  },
+  {
+    value: 136,
+    label: 'Man (Isle of)',
+  },
+  {
+    value: 137,
+    label: 'Marshall Islands',
+  },
+  {
+    value: 138,
+    label: 'Martinique',
+  },
+  {
+    value: 139,
+    label: 'Mauritania',
+  },
+  {
+    value: 140,
+    label: 'Mauritius',
+  },
+  {
+    value: 141,
+    label: 'Mayotte',
+  },
+  {
+    value: 142,
+    label: 'Mexico',
+  },
+  {
+    value: 143,
+    label: 'Micronesia',
+  },
+  {
+    value: 144,
+    label: 'Moldova',
+  },
+  {
+    value: 145,
+    label: 'Monaco',
+  },
+  {
+    value: 146,
+    label: 'Mongolia',
+  },
+  {
+    value: 147,
+    label: 'Montserrat',
+  },
+  {
+    value: 148,
+    label: 'Morocco',
+  },
+  {
+    value: 149,
+    label: 'Mozambique',
+  },
+  {
+    value: 150,
+    label: 'Myanmar',
+  },
+  {
+    value: 151,
+    label: 'Namibia',
+  },
+  {
+    value: 152,
+    label: 'Nauru',
+  },
+  {
+    value: 153,
+    label: 'Nepal',
+  },
+  {
+    value: 154,
+    label: 'Netherlands Antilles',
+  },
+  {
+    value: 155,
+    label: 'Netherlands The',
+  },
+  {
+    value: 156,
+    label: 'New Caledonia',
+  },
+  {
+    value: 157,
+    label: 'New Zealand',
+  },
+  {
+    value: 158,
+    label: 'Nicaragua',
+  },
+  {
+    value: 159,
+    label: 'Niger',
+  },
+  {
+    value: 160,
+    label: 'Nigeria',
+  },
+  {
+    value: 161,
+    label: 'Niue',
+  },
+  {
+    value: 162,
+    label: 'Norfolk Island',
+  },
+  {
+    value: 163,
+    label: 'Northern Mariana Islands',
+  },
+  {
+    value: 164,
+    label: 'Norway',
+  },
+  {
+    value: 165,
+    label: 'Oman',
+  },
+  {
+    value: 166,
+    label: 'Pakistan',
+  },
+  {
+    value: 167,
+    label: 'Palau',
+  },
+  {
+    value: 168,
+    label: 'Palestinian Territory Occupied',
+  },
+  {
+    value: 169,
+    label: 'Panama',
+  },
+  {
+    value: 170,
+    label: 'Papua new Guinea',
+  },
+  {
+    value: 171,
+    label: 'Paraguay',
+  },
+  {
+    value: 172,
+    label: 'Peru',
+  },
+  {
+    value: 173,
+    label: 'Philippines',
+  },
+  {
+    value: 175,
+    label: 'Poland',
+  },
+  {
+    value: 176,
+    label: 'Portugal',
+  },
+  {
+    value: 177,
+    label: 'Puerto Rico',
+  },
+  {
+    value: 178,
+    label: 'Qatar',
+  },
+  {
+    value: 179,
+    label: 'Reunion',
+  },
+  {
+    value: 180,
+    label: 'Romania',
+  },
+  {
+    value: 181,
+    label: 'Russia',
+  },
+  {
+    value: 182,
+    label: 'Rwanda',
+  },
+  {
+    value: 183,
+    label: 'Saint Helena',
+  },
+  {
+    value: 184,
+    label: 'Saint Kitts And Nevis',
+  },
+  {
+    value: 185,
+    label: 'Saint Lucia',
+  },
+  {
+    value: 186,
+    label: 'Saint Pierre and Miquelon',
+  },
+  {
+    value: 187,
+    label: 'Saint Vincent And The Grenadines',
+  },
+  {
+    value: 188,
+    label: 'Samoa',
+  },
+  {
+    value: 189,
+    label: 'San Marino',
+  },
+  {
+    value: 190,
+    label: 'Sao Tome and Principe',
+  },
+  {
+    value: 191,
+    label: 'Saudi Arabia',
+  },
+  {
+    value: 192,
+    label: 'Senegal',
+  },
+  {
+    value: 193,
+    label: 'Serbia',
+  },
+  {
+    value: 194,
+    label: 'Seychelles',
+  },
+  {
+    value: 195,
+    label: 'Sierra Leone',
+  },
+  {
+    value: 196,
+    label: 'Singapore',
+  },
+  {
+    value: 197,
+    label: 'Slovakia',
+  },
+  {
+    value: 198,
+    label: 'Slovenia',
+  },
+  {
+    value: 199,
+    label: 'Smaller Territories of the UK',
+  },
+  {
+    value: 200,
+    label: 'Solomon Islands',
+  },
+  {
+    value: 201,
+    label: 'Somalia',
+  },
+  {
+    value: 202,
+    label: 'South Africa',
+  },
+  {
+    value: 204,
+    label: 'South Sudan',
+  },
+  {
+    value: 205,
+    label: 'Spain',
+  },
+  {
+    value: 206,
+    label: 'Sri Lanka',
+  },
+  {
+    value: 207,
+    label: 'Sudan',
+  },
+  {
+    value: 208,
+    label: 'Suriname',
+  },
+  {
+    value: 209,
+    label: 'Svalbard And Jan Mayen Islands',
+  },
+  {
+    value: 210,
+    label: 'Swaziland',
+  },
+  {
+    value: 211,
+    label: 'Sweden',
+  },
+  {
+    value: 212,
+    label: 'Switzerland',
+  },
+  {
+    value: 213,
+    label: 'Syria',
+  },
+  {
+    value: 214,
+    label: 'Taiwan',
+  },
+  {
+    value: 215,
+    label: 'Tajikistan',
+  },
+  {
+    value: 216,
+    label: 'Tanzania',
+  },
+  {
+    value: 217,
+    label: 'Thailand',
+  },
+  {
+    value: 218,
+    label: 'Togo',
+  },
+  {
+    value: 219,
+    label: 'Tokelau',
+  },
+  {
+    value: 220,
+    label: 'Tonga',
+  },
+  {
+    value: 221,
+    label: 'Trinidad And Tobago',
+  },
+  {
+    value: 222,
+    label: 'Tunisia',
+  },
+  {
+    value: 223,
+    label: 'Turkey',
+  },
+  {
+    value: 224,
+    label: 'Turkmenistan',
+  },
+  {
+    value: 225,
+    label: 'Turks And Caicos Islands',
+  },
+  {
+    value: 226,
+    label: 'Tuvalu',
+  },
+  {
+    value: 227,
+    label: 'Uganda',
+  },
+  {
+    value: 228,
+    label: 'Ukraine',
+  },
+  {
+    value: 229,
+    label: 'United Arab Emirates',
+  },
+  {
+    value: 230,
+    label: 'United Kingdom',
+  },
+  {
+    value: 231,
+    label: 'United States',
+  },
+  {
+    value: 232,
+    label: 'United States Minor Outlying Islands',
+  },
+  {
+    value: 233,
+    label: 'Uruguay',
+  },
+  {
+    value: 234,
+    label: 'Uzbekistan',
+  },
+  {
+    value: 235,
+    label: 'Vanuatu',
+  },
+  {
+    value: 236,
+    label: 'Vatican City State (Holy See)',
+  },
+  {
+    value: 237,
+    label: 'Venezuela',
+  },
+  {
+    value: 238,
+    label: 'Vietnam',
+  },
+  {
+    value: 239,
+    label: 'Virgin Islands (British)',
+  },
+  {
+    value: 240,
+    label: 'Virgin Islands (US)',
+  },
+  {
+    value: 241,
+    label: 'Wallis And Futuna Islands',
+  },
+  {
+    value: 242,
+    label: 'Western Sahara',
+  },
+  {
+    value: 243,
+    label: 'Yemen',
+  },
+  {
+    value: 244,
+    label: 'Yugoslavia',
+  },
+  {
+    value: 245,
+    label: 'Zambia',
+  },
+  {
+    value: 246,
+    label: 'Zimbabwe',
+  },
+  {
+    value: 419,
+    label: 'Displaced Tribes',
+  },
+];

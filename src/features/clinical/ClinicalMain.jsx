@@ -53,10 +53,10 @@ export const statusArr = [
     title: 'Scheduled',
     bgColor: '#17a2b8',
   },
-  {
-    title: 'Confirmed',
-    bgColor: '#483D8B',
-  },
+  // {
+  //   title: 'Confirmed',
+  //   bgColor: '#483D8B',
+  // },
   {
     title: 'No Show',
     bgColor: '#483D8B',
@@ -296,7 +296,7 @@ const ClinicalMain = () => {
                             navigate(`patient-view/${item?.id}/${item?.patient_id}#invest-proced`);
                         }}
                       >
-                        {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${
+                        {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
                           item?.patient_information?.family_name || ''
                         } ` || '-'}
                       </TableCell>
