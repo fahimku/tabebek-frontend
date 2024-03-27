@@ -366,6 +366,7 @@ const AppointmentFilters = ({ getLoading }) => {
       <Grid
         container
         spacing={1}
+        className="apptFilters"
         sx={{
           display: 'flex',
           alignItems: 'center',
@@ -413,7 +414,7 @@ const AppointmentFilters = ({ getLoading }) => {
           </MuiSubmitBtn>
         </DateGrid>
         {/* <Grid item xs={12} md={1}></Grid> */}
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={3} marginBottom>
           <FormControl focused fullWidth sx={spClasStyle}>
             <InputLabel>Speciality</InputLabel>
             <Select
@@ -428,7 +429,7 @@ const AppointmentFilters = ({ getLoading }) => {
             </Select>
           </FormControl>
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={3} marginBottom>
           <FormControl focused fullWidth sx={spClasStyle}>
             <InputLabel>{t('Sub Speciality')}</InputLabel>
             <Select
@@ -443,7 +444,7 @@ const AppointmentFilters = ({ getLoading }) => {
             </Select>
           </FormControl>
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={3} marginBottom>
           <Autocomplete
             multiple
             sx={doctorList}

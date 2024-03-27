@@ -39,6 +39,10 @@ export const Main = styled('main', {
     justifyContent: 'center',
     alignItems: 'center',
     margin: '1rem 0 5px 0',
+    [theme.breakpoints.down('md')]: {
+      justifyContent: 'space-between',
+      flexWrap: 'wrap-reverse',
+    },
   },
 }));
 
@@ -196,6 +200,10 @@ export const DateGrid = styled(Grid)(({ theme }) => ({
   display: 'flex',
   justifyContent: 'flex-start',
   alignItems: 'center',
+  [theme.breakpoints.down('md')]: {
+    justifyContent: 'space-between',
+    margin: '10px 0',
+  },
   '& .arrowWrapper': {
     display: 'flex',
     justifyContent: 'center',

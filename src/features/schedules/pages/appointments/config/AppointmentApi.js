@@ -52,7 +52,8 @@ export const GetAptPractitioners = createAsyncThunk('appointment/GetAptPractitio
 });
 
 export const GetCreateAptStaff = createAsyncThunk('appointment/GetCreateAptStaff', async (body) => {
-  let result = await AsyncInstance.post(`appointment-practitioner-filter`, body)
+  let result = await apiInstance
+    .post(`appointment-practitioner-filter`, body)
     .then(function (response) {
       return response;
     })

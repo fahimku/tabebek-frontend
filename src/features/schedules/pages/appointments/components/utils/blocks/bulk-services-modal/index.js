@@ -145,6 +145,7 @@ const BulkServicesModal = ({ open, close }) => {
       name: 'Practitioner',
       sortable: false,
       grow: '3',
+      cell: (row) => <CustomTableCell value={row?.service_information?.staff_name} />,
       selector: (row) => row?.service_information?.staff_name || 0,
     },
     {
@@ -155,6 +156,8 @@ const BulkServicesModal = ({ open, close }) => {
     {
       name: 'Status',
       sortable: false,
+      grow: '3',
+      cell: (row) => <CustomTableCell value={handleMyPkgStatus(row?.service_order_information?.paid_status)} />,
       selector: (row) => handleMyPkgStatus(row?.service_order_information?.paid_status),
       // selector: (row) => (row?.service_information?.quantity <= 0 ? 'Completed' : 'Pending'),
     },

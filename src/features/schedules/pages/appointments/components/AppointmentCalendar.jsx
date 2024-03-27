@@ -44,6 +44,7 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
     setIsTempPatient(false);
 
     if (oldDate >= currentDate && statusCheck) {
+      dispatch(openCreateAppointment(true));
       dispatch(
         handleAppointmentData({
           check: 'date',
@@ -109,7 +110,6 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
               })
             );
 
-            dispatch(openCreateAppointment(true));
             dispatch(handleAptUniqueId(generateUniqueId()));
             dispatch(RandomGeneratedCode('appointment'));
           }

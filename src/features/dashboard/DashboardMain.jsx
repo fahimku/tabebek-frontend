@@ -54,6 +54,7 @@ const DashboardMain = () => {
           sx={{
             display: 'flex',
             alignItems: 'center',
+            flexWrap: 'wrap',
             paddingBottom: '1rem',
             fontWeight: '600',
             '.text1': {
