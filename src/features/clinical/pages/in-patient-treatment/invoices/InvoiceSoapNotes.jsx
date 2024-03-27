@@ -165,6 +165,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 500,
   },
+  bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, marginBottom: 10, paddingLeft: 5 },
 });
 
 // ----------------------------------------------------------------------
@@ -175,7 +176,7 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll, index }) {
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
-        {isPrintAll && `${index}-`} <Text style={styles.titleEng}>SOAP NOTES</Text>
+        <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} SOAP NOTES</Text>
       </View>
 
       <View style={[styles.mtb3]}>

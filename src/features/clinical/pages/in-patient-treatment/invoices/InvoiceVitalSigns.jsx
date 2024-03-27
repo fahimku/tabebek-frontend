@@ -165,6 +165,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 500,
   },
+  bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 },
 });
 
 // ----------------------------------------------------------------------
@@ -173,13 +174,13 @@ export default function VitalSignsPrint({ invoice, tableData, isPrintAll, index 
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng]}>
+        <Text style={[styles.titleEng, styles.bgTitle]}>
           {isPrintAll && `${index}-`} Vital Signs/ <Text style={styles.titleArabic1}>العلامات الحيوية </Text>
         </Text>
       </View>
 
       {tableData && tableData.length === 0 ? (
-        <View style={{ marginLeft: 10 }}>
+        <View style={{ marginLeft: 10, marginTop: 10 }}>
           <Text style={[styles.titleNA]}>N/A</Text>
         </View>
       ) : (

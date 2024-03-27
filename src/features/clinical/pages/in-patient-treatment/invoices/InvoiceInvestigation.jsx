@@ -167,6 +167,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 500,
   },
+  bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 },
 });
 
 // ----------------------------------------------------------------------
@@ -233,13 +234,13 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
-        <Text style={styles.titleEng}>
+        <Text style={[styles.titleEng, styles.bgTitle]}>
           {isPrintAll && `${index}-`} Investigations / <Text style={styles.titleArabic1}>تاريخ </Text>
         </Text>
       </View>
 
       {displayData && displayData.length === 0 ? (
-        <View style={{ marginLeft: 10 }}>
+        <View style={{ marginLeft: 10, marginTop: 10 }}>
           <Text style={[styles.titleNA]}>N/A</Text>
         </View>
       ) : (

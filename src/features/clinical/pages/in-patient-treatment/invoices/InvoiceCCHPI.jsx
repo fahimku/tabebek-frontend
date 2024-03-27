@@ -190,6 +190,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 500,
   },
+  bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 },
 });
 
 // ----------------------------------------------------------------------
@@ -208,8 +209,8 @@ export default function InvoiceCCHPI({
   // console.log('invoice ->', body_sites, hpi_remarks, present_illness, provisional_diagnosis, chief_complaints);
   const PrintView = (
     <View style={{ paddingTop: 10 }}>
-      <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng]}>
+      <View style={{ marginBottom: 10 }}>
+        <Text style={[styles.titleEng, styles.bgTitle]}>
           {isPrintAll && `${index}-`} CCHPI/ <Text style={styles.titleArabic1}>تاريخ </Text>
         </Text>
       </View>
