@@ -1,13 +1,12 @@
 import React, { useEffect, useRef } from 'react';
-import { Box, CircularProgress, Grid, IconButton, MenuItem } from '@mui/material';
+import { CircularProgress, Grid, IconButton, MenuItem } from '@mui/material';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
+import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { AptDoctors, AptPatients, SearchAppointment } from '../../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useCallback } from 'react';
@@ -15,20 +14,23 @@ import SearchApptTable from '../search-appt-table/SearchApptTable';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { handleSearchApptFilters } from '../../../../config/AppointmentSlice';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { handleSubmit, control, watch, reset } = useForm({
+  const { aptDoctorsList, aptPatientsList, searchAppointmentList, searchApptFilterObj } = useSelector(
+    (state) => state.AppointmentSlice
+  );
+  const { control, watch, reset } = useForm({
     defaultValues: {
-      start_date: getToday(),
-      end_date: getToday(),
-      appointment_status: '',
-      patient_id: '',
-      staff_id: '',
+      start_date: searchApptFilterObj?.start_date,
+      end_date: searchApptFilterObj?.end_date,
+      appointment_status: searchApptFilterObj?.appointment_status,
+      patient_id: searchApptFilterObj?.patient_id,
+      staff_id: searchApptFilterObj?.staff_id,
     },
   });
-  const { aptDoctorsList, aptPatientsList, searchAppointmentList } = useSelector((state) => state.AppointmentSlice);
 
   const [isPatient, setIsPatient] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
@@ -43,7 +45,7 @@ const ApptListView = () => {
     patient_id: watch('patient_id'),
     staff_id: watch('staff_id'),
     start_point: 0,
-    limit: 10,
+    limit: 1000000,
     specialty_id: '',
     sub_specialty_id: '',
   };
@@ -52,6 +54,11 @@ const ApptListView = () => {
     setLoading(true);
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
+    body.appointment_status = watch('appointment_status');
+    body.patient_id = watch('patient_id');
+    body.staff_id = watch('staff_id');
+    body.specialty_id = watch('specialty_id') || '';
+    body.sub_specialty_id = watch('sub_specialty_id') || '';
     dispatch(SearchAppointment(body))
       .unwrap()
       .then(({ data }) => {
@@ -74,6 +81,16 @@ const ApptListView = () => {
     }
   };
 
+  const handleDoctor = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'staff_id',
+        value: newValue,
+      })
+    );
+    fetchList();
+  };
+
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
     debounceFunc((value) => {
@@ -93,21 +110,43 @@ const ApptListView = () => {
     []
   );
 
-  const handleFilter = (data) => {
-    // console.log(data);
-    setLoading(true);
-    data.start_point = 0;
-    data.limit = rowsPerPage;
-    data.start_date = getDateFormate(data.start_date);
-    data.end_date = getDateFormate(data.end_date);
-    dispatch(SearchAppointment(data))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setTotalRows(data?.total_rows);
-          setLoading(false);
-        }
-      });
+  const handlePatient = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'patient_id',
+        value: newValue,
+      })
+    );
+    fetchList();
+  };
+
+  const handleApptStatus = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'appt_status',
+        value: newValue,
+      })
+    );
+    fetchList();
+  };
+
+  const handleStartDate = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'start_date',
+        value: newValue,
+      })
+    );
+    fetchList();
+  };
+  const handleEndDate = (newValue) => {
+    dispatch(
+      handleSearchApptFilters({
+        check: 'end_date',
+        value: newValue,
+      })
+    );
+    fetchList();
   };
 
   const filters = (
@@ -117,8 +156,8 @@ const ApptListView = () => {
       marginTop
       marginBottom
       component="form"
-      noValidate
-      onSubmit={handleSubmit((data) => handleFilter(data))}
+      // noValidate
+      // onSubmit={handleSubmit((data) => handleFilter(data))}
     >
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiAutoComplete
@@ -127,6 +166,7 @@ const ApptListView = () => {
           list={aptDoctorsList}
           onOpen={() => handleDocList()}
           getOptionLabel={(option) => option?.name || ''}
+          changehandler={(newValue) => handleDoctor(newValue)}
           control={control}
           rules={{
             required: false,
@@ -141,7 +181,7 @@ const ApptListView = () => {
           list={aptPatientsList}
           getOptionLabel={(option) => option?.name || ''}
           onInputChange={(newValue) => handlePatientSearch(newValue)}
-          //   changehandler={(newValue) => handlePatient(newValue)}
+          changehandler={(newValue) => handlePatient(newValue)}
           //   handleKeyDown={(e) => handleSearchKeyDown(e)}
           endIcon={isPatient && <CircularProgress color="inherit" size={20} />}
           control={control}
@@ -154,6 +194,7 @@ const ApptListView = () => {
         <MuiSelect
           name="appointment_status"
           label={t('Appointment Status')}
+          changeHandler={(newValue) => handleApptStatus(newValue)}
           control={control}
           rules={{
             required: false,
@@ -173,6 +214,7 @@ const ApptListView = () => {
           label={t('start_date')}
           inputFormat="dd-MM-yyyy"
           maxDate={watch('end_date')}
+          handleChange={(newValue) => handleStartDate(newValue)}
           control={control}
           rules={{
             required: false,
@@ -185,14 +227,12 @@ const ApptListView = () => {
           label={t('End Date')}
           inputFormat="dd-MM-yyyy"
           minDate={watch('start_date')}
+          handleChange={(newValue) => handleEndDate(newValue)}
           control={control}
           rules={{
             required: false,
           }}
         />
-      </Grid>
-      <Grid item xs={12} md={6} lg={2}>
-        <MuiSubmitBtn text="Filter" marginLeft="0px" />
       </Grid>
     </Grid>
   );

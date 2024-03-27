@@ -62,8 +62,13 @@ const PatientFilesTable = ({
         }}
         onClick={() => handlePatientNavigate()}
       >
-        <Tooltip placement="left" title={`${row?.patient_mrn} - ${row?.name || ''}`}>
-          <span>{`${row?.patient_mrn} - ${row?.name || ''}`}</span>
+        <Tooltip
+          placement="left"
+          title={`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`}
+        >
+          <span>{`${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${
+            row?.family_name || ''
+          }`}</span>
         </Tooltip>
       </Typography>
     );
@@ -78,7 +83,7 @@ const PatientFilesTable = ({
       minWidth: '20rem',
       cell: (row) => <PatientName row={row} />,
       selector: (row) => {
-        `${row?.patient_mrn} - ${row?.name || ''}`;
+        `${row?.patient_mrn} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`;
       },
     },
     {

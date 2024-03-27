@@ -110,8 +110,9 @@ const DeliveryNoteSlice = createSlice({
         state.deliveryNoteServices = data?.data?.bill_services
           ?.filter((f) => Number(f?.delivery_note_quantity) !== Number(f?.quantity))
           ?.map((i) => {
-            var grossAmt = getGrossAmount(1, i?.price);
-            var discAmt = getDiscountAmount(Number(i?.discount || 0), 1, Number(i?.price || 0));
+            var qtyValue = i?.quantity > 1 ? i?.quantity : 1;
+            var grossAmt = getGrossAmount(qtyValue, i?.price);
+            var discAmt = getDiscountAmount(Number(i?.discount || 0), qtyValue, Number(i?.price || 0));
             var netBeforeVat = grossAmt - discAmt;
             var vatAmount = i?.vat / i?.actual_quantity;
             var isExemption = i?.vat_exemption > 0 ? 0 : vatAmount;
@@ -126,7 +127,7 @@ const DeliveryNoteSlice = createSlice({
             // });
             return {
               ...i,
-              quantity: i?.quantity > 1 ? i?.quantity : 1,
+              quantity: qtyValue,
               qtyMain: i?.quantity,
               net_amount: netAmt,
             };

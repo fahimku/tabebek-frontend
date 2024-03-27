@@ -351,7 +351,7 @@ const MainRoutes = () => {
         <Route path="/" element={<LandingPage />} />
       </Route> */}
 
-        <Route path="/auth/login" element={<Login />} />
+        {/* <Route path="/auth/login" element={<Login />} /> */}
         <Route path="/" element={<Authentication />} />
 
         {/* pdf */}

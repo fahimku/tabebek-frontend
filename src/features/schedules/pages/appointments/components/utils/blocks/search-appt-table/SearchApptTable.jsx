@@ -28,6 +28,8 @@ import { useSelector } from 'react-redux';
 import MessageIcon from '@mui/icons-material/Message';
 import Fade from '@mui/material/Fade';
 import { fTimeString } from 'src/utils/formatTime';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import { t } from 'i18next';
 
 const TableApptStatus = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
@@ -78,6 +80,7 @@ const TableApptStatus = ({ selectedItem, fetchList }) => {
       >
         {selectedItem?.appointment_status}
       </Button>
+      {/* <MuiCheckBox label={t('Confirmed')} /> */}
       <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
         {statusArr?.map((item) => (
           <MenuItem
@@ -184,20 +187,38 @@ const SearchApptTable = ({
   const ShowSvrc = ({ row }) => {
     var fi = row?.services[0];
     var qty1 = fi?.actual_quantity;
-    // var qty2 = fi?.actual_quantity - parseFloat(row?.consumed_qty) + parseFloat(fi?.credit_note_qty);
-    // var qty2 = fi?.actual_quantity - parseFloat(row?.consumed_qty) + parseFloat(fi?.credit_note_qty);
 
     const qty2 = row?.services?.reduce((a, object) => {
       return a + (parseFloat(object?.delivery_qty || 0) - parseFloat(object?.credit_note_qty));
     }, 0);
 
-    const handleNavigate = (row) => {
-      // var invStatus =
-      //   row?.status === 'To Deliver and Bill' ||
-      //   row?.status === 'To Deliver' ||
-      //   row?.status === 'To Bill' ||
-      //   row?.status === 'Completed';
+    const invQtyStatus = () => {
+      var invQtySum = 0;
+      var paidStatus = '';
+      row?.services?.map((i) => {
+        if (i?.invoice_qty?.length > 0) {
+          i?.invoice_qty?.map((j) => {
+            invQtySum += j?.quantity;
+            paidStatus =
+              j?.paid_status === 'Partially Paid'
+                ? 'Partially Paid'
+                : j?.paid_status === 'Unpaid'
+                ? 'Unpaid'
+                : j?.paid_status === 'Paid'
+                ? 'Paid'
+                : paidStatus;
+          });
+          invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
+        }
+        if (invQtySum <= 0) paidStatus = '';
+      });
 
+      return {
+        paidStatus,
+      };
+    };
+
+    const handleNavigate = () => {
       if (fi?.status === 'Draft') {
         navigate(`/update-service-order/${fi?.service_order_id}`);
         // window.open(`/update-service-order/${fi?.service_order_id}`, '_blank');
@@ -213,6 +234,7 @@ const SearchApptTable = ({
         }
       }
     };
+
     return (
       <>
         <Box
@@ -220,7 +242,8 @@ const SearchApptTable = ({
           sx={{
             marginRight: '.2rem',
             width: '4.5rem',
-            color: fi?.type === 'Service' ? 'orange !important' : 'green !important',
+            color:
+              fi?.type === 'Service' || invQtyStatus().paidStatus !== 'Paid' ? 'orange !important' : 'green !important',
             display: row?.services?.length > 0 ? 'block' : 'none',
           }}
           onClick={() => handleNavigate(row)}
@@ -283,6 +306,7 @@ const SearchApptTable = ({
       name: 'Patient',
       sortable: false,
       omit: false,
+      grow: 4,
       cell: (row) => {
         const iValue = (
           <Box
@@ -292,8 +316,8 @@ const SearchApptTable = ({
             }}
           >
             {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.family_name || ''
-            } `}
+              row?.patient_information?.middle_name || ''
+            } ${row?.patient_information?.family_name || ''}`}
             <br />
             <Typography
               component="span"
@@ -315,14 +339,14 @@ const SearchApptTable = ({
       },
       selector: (row) =>
         `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-          row?.patient_information?.family_name || ''
-        }`,
+          row?.patient_information?.middle_name || ''
+        } ${row?.patient_information?.family_name || ''}`,
     },
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      grow: 1,
+      grow: 3,
       cell: (row) => <CustomTableCell value={row?.staff_information?.name} />,
       selector: (row) => row?.staff_information?.name || '-',
     },
@@ -330,7 +354,7 @@ const SearchApptTable = ({
       name: 'Speciality',
       sortable: false,
       omit: false,
-      grow: 1,
+      grow: 2,
       cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality} />,
       selector: (row) => row?.speciality_information?.speciality || '-',
     },
@@ -338,7 +362,7 @@ const SearchApptTable = ({
       name: 'Time',
       sortable: false,
       omit: false,
-      grow: 1,
+      grow: 3,
       cell: (row) => (
         <CustomTableCell value={`${fTimeString(row?.start_time) || ''} - ${fTimeString(row?.end_time) || ''}`} />
       ),

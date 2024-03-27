@@ -151,8 +151,30 @@ const AppointmentSlice = createSlice({
     selectedBulkServices: [],
     isCalendarView: 'Calendar',
     selectedStaffPrice: 0,
+    searchApptFilterObj: {
+      appointment_status: '',
+      patient_id: '',
+      staff_id: '',
+      specialty_id: '',
+      sub_specialty_id: '',
+      start_date: getToday(),
+      end_date: getToday(),
+    },
   },
   reducers: {
+    handleSearchApptFilters: (state, { payload }) => {
+      if (payload?.check === 'staff_id') {
+        state.searchApptFilterObj.staff_id = payload.value;
+      } else if (payload?.check === 'patient_id') {
+        state.searchApptFilterObj.patient_id = payload.value;
+      } else if (payload?.check === 'appt_status') {
+        state.searchApptFilterObj.appointment_status = payload.value;
+      } else if (payload?.check === 'start_date') {
+        state.searchApptFilterObj.start_date = payload.value;
+      } else if (payload?.check === 'end_date') {
+        state.searchApptFilterObj.end_date = payload.value;
+      }
+    },
     handleCalendarView: (state, { payload }) => {
       state.isCalendarView = payload;
     },
@@ -869,6 +891,7 @@ const AppointmentSlice = createSlice({
 });
 
 export const {
+  handleSearchApptFilters,
   handleCalendarView,
   handleAptLoading,
   handleStaffDurationList,
