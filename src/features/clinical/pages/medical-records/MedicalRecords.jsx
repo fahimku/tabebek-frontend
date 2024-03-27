@@ -1,4 +1,4 @@
-import { Box, Collapse, TableCell, TableRow } from '@mui/material';
+import { Box, Collapse, IconButton, TableCell, TableRow } from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useRef } from 'react';
@@ -10,9 +10,11 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import MuiPagination from 'src/components/form/MuiPagination';
 import NoData from 'src/components/ui/NoData';
 import MuiTable from 'src/components/ui/MuiTable';
-import { GetCaseSummary } from '../../config/ClinicalApi';
+import { GetCaseSummary, GetRecordSingleServiceOrderAppointment } from '../../config/ClinicalApi';
 import SummaryView from '../in-patient-treatment/components/blocks/SummaryView';
 import MedicalRecordSkeleton from '../in-patient-treatment/skeletons/MedicalRecordSkeleton';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 const MedicalRecords = () => {
   const dispatch = useDispatch();
@@ -22,6 +24,8 @@ const MedicalRecords = () => {
   const patientId = pathname?.split('/')[4];
   const dataFetchedRef = useRef();
   const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
   // console.log(caseSummaryList);
 
   const [page1, setPage1] = useState(0);
@@ -29,6 +33,7 @@ const MedicalRecords = () => {
   const [open, setOpen] = useState(null);
   const [toggle, setToggle] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [printData, setPrintData] = useState(null);
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -73,7 +78,7 @@ const MedicalRecords = () => {
                         display: 'flex',
                         justifyContent: 'left',
                         alignItems: 'center',
-                        height:'3rem',
+                        height: '3rem',
                       }}
                     >
                       {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
@@ -85,6 +90,53 @@ const MedicalRecords = () => {
                     <TableCell>{item?.bp_sys_dia}</TableCell>
                     <TableCell>{item?.diagnosis}</TableCell>
                     <TableCell>{item?.medicine}</TableCell>
+                    <TableCell>
+                      <IconButton
+                        onClick={() => {
+                          setShow(null);
+                          dispatch(getPrintClinicalNote(aptId))
+                            .unwrap()
+                            .then(({ data }) => {
+                              if (data.success) {
+                                setPrintData(data?.data);
+                                dispatch(
+                                  GetRecordSingleServiceOrderAppointment({
+                                    appointment_id: aptId,
+                                    business_unit_id: userData?.default_login_business_unit_id,
+                                    bill_type: item?.patient_type,
+                                    practitioner_id: item?.staff_id,
+                                    patient_id: item?.id,
+                                    gender: item?.gender,
+                                    type: item?.class_relation_id ? 'Service Order' : 'Appointment',
+                                  })
+                                )
+                                  .unwrap()
+                                  .then(({ data }) => {
+                                    if (data.success) {
+                                      setServicesData(data?.data);
+                                    }
+                                  });
+                              }
+                            });
+                        }}
+                      >
+                        <LocalPrintshopTwoToneIcon />
+                      </IconButton>
+                      {printData && (
+                        <PrintComponent
+                          text={'Visit summary'}
+                          onPrintOpen={() => setPrintData(null)}
+                          child={
+                            <InvoiceVisitSummary
+                              roleHasPermissionList={roleHasPermissionList}
+                              invoice={item}
+                              printData={printData}
+                              servicesData={servicesData}
+                            />
+                          }
+                        />
+                      )}
+                    </TableCell>
                     {/* <TableCell
                       align="center"
                       sx={{
@@ -132,4 +184,13 @@ const MedicalRecords = () => {
 };
 
 export default MedicalRecords;
-const tableHead = ['Date', 'Doctor Name', 'Chief Complaint', 'Temperature', 'BP sys/Dia', 'Diagnosis', 'Medicine'];
+const tableHead = [
+  'Date',
+  'Doctor Name',
+  'Chief Complaint',
+  'Temperature',
+  'BP sys/Dia',
+  'Diagnosis',
+  'Medicine',
+  'Print',
+];

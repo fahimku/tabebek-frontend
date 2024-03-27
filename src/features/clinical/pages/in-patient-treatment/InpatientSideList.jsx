@@ -127,13 +127,13 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       // ),
     },
     {
-      title: 'Treatment Forms',
+      title: 'Assessment Forms',
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
       // print: <></>,
     },
     {
-      title: 'Soap Notes',
+      title: 'SOAP Notes',
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
       // print: (
@@ -152,15 +152,16 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       //   </InvoiceToolbar>
       // ),
     },
+
     {
-      title: 'Documents',
-      to: 'documents',
+      title: 'Referral',
+      to: 'referral',
       role: clinical_treatment_forms_module?.view, // change the permission
       // print: <></>,
     },
     {
-      title: 'Referral',
-      to: 'referral',
+      title: 'Documents',
+      to: 'documents',
       role: clinical_treatment_forms_module?.view, // change the permission
       // print: <></>,
     },

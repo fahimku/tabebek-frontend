@@ -129,10 +129,7 @@ const SummaryView = ({ apptId }) => {
         </InvoiceToolbar>
       ),
     },
-    // {
-    //   title: "Current Medication",
-    //   to: "medication",
-    // },(presenting complaint)
+
     {
       title: 'CCHPI',
       to: 'complaint',
@@ -269,12 +266,12 @@ const SummaryView = ({ apptId }) => {
     //   to: "referal-feedback",
     // },
     {
-      title: 'Treatment Forms',
+      title: 'Assessment Forms',
       to: 'treatment-forms',
       hasAccess: clinical_treatment_forms_module?.view,
     },
     {
-      title: 'Soap Notes',
+      title: 'SOAP Notes',
       to: 'soap-notes',
       hasAccess: clinical_treatment_forms_module?.view,
       print: (
@@ -302,15 +299,15 @@ const SummaryView = ({ apptId }) => {
       ),
     },
     {
-      title: 'Documents',
-      to: 'documents',
-      hasAccess: clinical_treatment_forms_module?.view,
-    },
-    {
       title: 'Referral',
       to: 'referral',
       hasAccess: clinical_treatment_forms_module?.view,
       print: <></>,
+    },
+    {
+      title: 'Documents',
+      to: 'documents',
+      hasAccess: clinical_treatment_forms_module?.view,
     },
   ];
 

@@ -542,13 +542,13 @@ const InPatientTreatment = () => {
       ),
     },
     {
-      title: 'Treatment Forms',
+      title: 'Assessment Forms',
       to: 'treatment-forms',
       role: clinical_treatment_forms_module?.view,
       print: <></>,
     },
     {
-      title: 'Soap Notes',
+      title: 'SOAP Notes',
       to: 'soap-notes',
       role: clinical_treatment_forms_module?.view,
       print: (
@@ -568,14 +568,14 @@ const InPatientTreatment = () => {
       ),
     },
     {
-      title: 'Documents',
-      to: 'documents',
+      title: 'Referral',
+      to: 'referral',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: <></>,
     },
     {
-      title: 'Referral',
-      to: 'referral',
+      title: 'Documents',
+      to: 'documents',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: <></>,
     },
@@ -774,7 +774,7 @@ const InPatientTreatment = () => {
 
       <MuiDialog
         open={open}
-        title={t('By Clicking on this all your clinical notes shall finalized. Are you sure?')}
+        title={t('By clicking on this all your clinical notes shall finalized and can not be edited. Are you sure?')}
         size="xs"
       >
         <Grid container>

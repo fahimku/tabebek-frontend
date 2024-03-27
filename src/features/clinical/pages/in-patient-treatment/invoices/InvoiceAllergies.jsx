@@ -173,12 +173,12 @@ export default function InvoiceAllergies({ invoice, tableData, isPrintAll, index
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng]}>
+        <Text style={[styles.titleEng, { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 }]}>
           {isPrintAll && `${index}-`} Allergies/ <Text style={styles.titleArabic1}>تاريخ </Text>
         </Text>
       </View>
-      {tableData && tableData.length === 0 ? (
-        <View style={{ marginLeft: 10 }}>
+      {tableData && tableData?.length === 0 ? (
+        <View style={{ marginLeft: 10, marginTop: 10 }}>
           <Text style={[styles.titleNA]}>N/A</Text>
         </View>
       ) : (

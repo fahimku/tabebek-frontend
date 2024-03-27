@@ -170,6 +170,7 @@ const styles = StyleSheet.create({
     textAlign: 'left',
     color: '#354058',
   },
+  bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10 },
 });
 
 // ----------------------------------------------------------------------

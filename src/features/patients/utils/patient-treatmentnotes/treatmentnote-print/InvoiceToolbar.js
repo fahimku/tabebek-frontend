@@ -7,6 +7,7 @@ import PreviewIcon from '@mui/icons-material/Preview';
 import { Box, Tooltip, IconButton, DialogActions, Stack } from '@material-ui/core';
 import DialogAnimate from 'src/components/ui/DialogAnimate';
 import PrintIcon from '@mui/icons-material/Print';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 
 // ----------------------------------------------------------------------
 
@@ -34,7 +35,7 @@ export default function InvoiceToolbar({ handleOpen, children }) {
             },
           }}
         >
-          <PrintIcon />
+          <LocalPrintshopTwoToneIcon />
         </IconButton>
       </Stack>
 

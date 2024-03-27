@@ -41,7 +41,7 @@ const ClinicalDashboard = () => {
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
         <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
           {clinical_medical_records_module?.view && <Tab label="Clinical Notes" value={1} />}
-          {clinical_medical_history_module?.view && <Tab label="medical records" value={0} />}
+          {clinical_medical_history_module?.view && <Tab label="Previous Visits" value={0} />}
           {/* {clinical_medical_history_module?.view && <Tab label="Current Services" value={2} />} */}
         </Tabs>
       </Box>

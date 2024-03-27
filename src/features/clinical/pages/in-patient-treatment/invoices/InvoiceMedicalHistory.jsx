@@ -165,6 +165,7 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: 500,
   },
+  bgTitle: { backgroundColor: '#d9d9d9', paddingTop: 10, paddingLeft: 5 },
 });
 
 // ----------------------------------------------------------------------
@@ -173,8 +174,8 @@ export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index
   // console.log('invoice ->', invoice, data);
   const PrintView = (
     <>
-      <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng]}>
+      <View style={{ marginTop: 10, marginBottom: 10 }}>
+        <Text style={[styles.titleEng, styles.bgTitle]}>
           {isPrintAll && `${index}-`} Medical History/ <Text style={styles.titleArabic1}>تاريخ </Text>
         </Text>
       </View>
