@@ -25,6 +25,7 @@ import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
+import ClinicalDoctorCalendar from './clinical-doctor-calendar';
 // import ClinicalListingTable from './clinical-listing-table';
 
 export const checkAptColor = (status) => {
@@ -99,7 +100,7 @@ const ClinicalMain = () => {
       end_date: getToday(),
       search: '',
       start_point: 0,
-      limit: 10,
+      limit: 20,
     },
   });
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -107,7 +108,7 @@ const ClinicalMain = () => {
   // console.log(aptClinicList);
 
   const [page1, setPage1] = useState(0);
-  const [rowsPerPage1, setRowsPerPage1] = useState(10);
+  const [rowsPerPage1, setRowsPerPage1] = useState(20);
   const [show1, setShow1] = useState(null);
   const [open, setOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -220,6 +221,13 @@ const ClinicalMain = () => {
   return (
     <>
       <Box sx={boxWrapper}>
+        <Button
+          onClick={() => {
+            navigate('doctor-calendar');
+          }}
+        >
+          Coming soon Doctor Calendar ...
+        </Button>
         <Grid container spacing={2}>
           {dashboardList?.map((item) => (
             <Grid item xs={12} md={3}>
@@ -273,8 +281,8 @@ const ClinicalMain = () => {
             />
           </Grid>
           {/* <Grid item xs={12}>
-          <ClinicalListingTable tableData ={aptClinicList?.data} />
-        </Grid> */}
+            <ClinicalDoctorCalendar />
+          </Grid> */}
           <Grid item xs={12} md={12}>
             {aptClinicList?.total_rows !== 0 ? (
               <>

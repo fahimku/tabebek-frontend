@@ -737,7 +737,25 @@ const ClinicalSlice = createSlice({
     },
     ['clinical/GetAptClinic/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        state.aptClinicList = data;
+        var newArr = data?.data?.map((i) => {
+          var dateArr = i?.appointment_date?.split('-')?.map(Number);
+          const [hourString, minute] = i?.appointment_time.split(':');
+          const hour = +hourString % 24;
+          const newTimeStr = (hour % 12 || 12) + ':' + minute;
+          var timeArr = newTimeStr?.split(':')?.map(Number);
+          var dateTimeArr = dateArr.concat(timeArr);
+          var lll = new Date(dateTimeArr[0], dateTimeArr[1] - 1, dateTimeArr[2], dateTimeArr[3], dateTimeArr[4]);
+          return {
+            ...i,
+            title: `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`,
+            start: lll,
+            end: lll,
+          };
+        });
+        state.aptClinicList = {
+          ...data,
+          data: newArr,
+        };
       }
     },
     ['clinical/GetBUStaff/fulfilled']: (state, { payload: { status, data } }) => {

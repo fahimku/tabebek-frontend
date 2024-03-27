@@ -22,6 +22,9 @@ import 'highlight.js/styles/atom-one-dark.css';
 import 'react-quill/dist/quill.snow.css';
 // import 'react-draft-wysiwyg/dist/react-draft-wysiwyg.css';
 
+// react-big-calendar
+import 'react-big-calendar/lib/css/react-big-calendar.css';
+
 import { BrowserRouter } from 'react-router-dom';
 
 // serviceworker

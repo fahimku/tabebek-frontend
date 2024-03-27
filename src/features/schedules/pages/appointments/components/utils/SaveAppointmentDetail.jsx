@@ -575,12 +575,13 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         item?.section === 'Service Order' || item?.section === 'Service Order Item'
           ? 'Service Order Item'
           : item?.section === 'Invoice' || item?.section === 'Branch Invioce Item'
-          ? 'Branch Invioce Item'
-          : '';
+            ? 'Branch Invioce Item'
+            : '';
+
       bArr.push({
-        service_order_id: item?.service_order_information?.id,
-        appt_class_id: item?.service_order_information?.appt_class_id,
-        net_qty: item?.service_information?.net_qty,
+        service_order_id: item?.service_order_information?.id || item?.service_order_id,
+        appt_class_id: item?.service_order_information?.appt_class_id || item?.appt_class_id,
+        net_qty: item?.service_information?.net_qty || item?.net_qty,
         reference_id: item?.reference_id,
         reference_section: rs,
         quantity: item?.quantity,
@@ -588,6 +589,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     });
     return selectedBulkServices?.length > 0 ? bArr : null;
   };
+
+  // console.log(selectedBulkServices, '123');
 
   const handleAppointment = () => {
     if (!appointmentData?.sub_specialty_id) return toast.warn('Please select sub speciality.');
@@ -632,6 +635,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       };
       var apptDate = moment(new Date(appointmentData?.appointment_date)).format('YYYY-MM-DD');
       var filterDate = moment(aptFilters?.date).format('YYYY-MM-DD');
+
+      // console.log({ body });
       if (singleAppointment?.id) {
         dispatch(UpdateAppointment(body))
           .unwrap()
@@ -643,7 +648,6 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
                 else if (!consultArr) setShow2(true);
                 else if (consultArr?.bill_services?.length > 0) {
                   setconsultShow(true);
-                  // reset();
                 } else reset();
               } else {
                 reset();
@@ -676,7 +680,6 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
                 else if (!consultArr) setShow2(true);
                 else if (consultArr?.bill_services?.length > 0) {
                   setconsultShow(true);
-                  // reset();
                 } else reset();
               } else {
                 reset();
@@ -871,8 +874,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
                 !appointmentData?.patient_id?.pat_balamount?.debit
                   ? 'value1'
                   : !appointmentData?.patient_id?.pat_balamount?.credit
-                  ? 'value2'
-                  : ''
+                    ? 'value2'
+                    : ''
               }
             >
               {appointmentData?.patient_id?.pat_balamount?.balance || 0}

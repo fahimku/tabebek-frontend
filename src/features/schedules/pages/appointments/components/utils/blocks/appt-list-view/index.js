@@ -45,7 +45,7 @@ const ApptListView = () => {
     patient_id: watch('patient_id'),
     staff_id: watch('staff_id'),
     start_point: 0,
-    limit: 1000000,
+    limit: 1000,
     specialty_id: '',
     sub_specialty_id: '',
   };
@@ -59,6 +59,7 @@ const ApptListView = () => {
     body.staff_id = watch('staff_id');
     body.specialty_id = watch('specialty_id') || '';
     body.sub_specialty_id = watch('sub_specialty_id') || '';
+    // body.limit += 10;
     dispatch(SearchAppointment(body))
       .unwrap()
       .then(({ data }) => {
@@ -74,6 +75,14 @@ const ApptListView = () => {
     fetchRef.current = true;
     fetchList();
   }, []);
+
+  // const handleScroll = (event) => {
+  //   const target = event.target;
+  //   console.log(target.scrollHeight - target.scrollTop, target.clientHeight);
+  //   if (target.scrollHeight - target.scrollTop === target.clientHeight) {
+  //     fetchList();
+  //   }
+  // };
 
   const handleDocList = () => {
     if (aptDoctorsList?.length === 0) {
@@ -276,7 +285,9 @@ const ApptListView = () => {
             </Wrapper>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12}>
+        <Grid item xs={12}
+        //  sx={{ maxHeight: '100vh', overflowY: 'auto' }} onScroll={handleScroll}
+         >
           <SearchApptTable
             tableData={searchAppointmentList?.data}
             filters={isShowFilter ? filters : ''}
