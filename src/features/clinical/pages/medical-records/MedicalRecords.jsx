@@ -10,11 +10,12 @@ import KeyboardArrowUpIcon from '@mui/icons-material/KeyboardArrowUp';
 import MuiPagination from 'src/components/form/MuiPagination';
 import NoData from 'src/components/ui/NoData';
 import MuiTable from 'src/components/ui/MuiTable';
-import { GetCaseSummary, GetRecordSingleServiceOrderAppointment } from '../../config/ClinicalApi';
+import { GetCaseSummary, GetRecordSingleServiceOrderAppointment, getPrintClinicalNote } from '../../config/ClinicalApi';
 import SummaryView from '../in-patient-treatment/components/blocks/SummaryView';
 import MedicalRecordSkeleton from '../in-patient-treatment/skeletons/MedicalRecordSkeleton';
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import InvoiceVisitSummary from '../in-patient-treatment/invoices/InvoiceVisitSummary';
 
 const MedicalRecords = () => {
   const dispatch = useDispatch();
@@ -24,7 +25,7 @@ const MedicalRecords = () => {
   const patientId = pathname?.split('/')[4];
   const dataFetchedRef = useRef();
   const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
 
   // console.log(caseSummaryList);
 
@@ -32,8 +33,10 @@ const MedicalRecords = () => {
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [open, setOpen] = useState(null);
   const [toggle, setToggle] = useState(false);
+  const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
   const [printData, setPrintData] = useState(null);
+  const [servicesData, setServicesData] = useState(null);
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
@@ -99,6 +102,7 @@ const MedicalRecords = () => {
                             .then(({ data }) => {
                               if (data.success) {
                                 setPrintData(data?.data);
+                                console.log('item',item)
                                 dispatch(
                                   GetRecordSingleServiceOrderAppointment({
                                     appointment_id: aptId,

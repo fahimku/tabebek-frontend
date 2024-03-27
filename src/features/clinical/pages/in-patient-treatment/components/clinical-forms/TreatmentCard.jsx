@@ -27,7 +27,7 @@ import {
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
 
-const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit }) => {
+const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit, disabledStatus }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
@@ -84,6 +84,31 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
       )}
     </Box>
   );
+
+  const tnotecard = {
+    // maxWidth: '420px',
+    width: disabledStatus ? '320px' : 'auto',
+    m: '1rem',
+    '.tnoteCardheader': {
+      paddingTop: '10px',
+
+      paddingLeft: '10px',
+      paddingBottom: '5px',
+      background: '#FCF0C7',
+      color: '#5B5951',
+      '& .MuiCardHeader-title': {
+        fontSize: '1.1rem',
+      },
+      '& .MuiCardHeader-subheader': {
+        fontSize: '.8rem',
+      },
+    },
+    '.btnWrapper': {
+      display: 'flex',
+      justifyContent: 'center',
+      alignItems: 'center',
+    },
+  };
 
   return (
     <>
@@ -158,26 +183,3 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
   );
 };
 export default TreatmentCard;
-
-const tnotecard = {
-  maxWidth: '420px',
-  m: '1rem auto',
-  '.tnoteCardheader': {
-    paddingTop: '10px',
-    paddingLeft: '10px',
-    paddingBottom: '5px',
-    background: '#FCF0C7',
-    color: '#5B5951',
-    '& .MuiCardHeader-title': {
-      fontSize: '1.1rem',
-    },
-    '& .MuiCardHeader-subheader': {
-      fontSize: '.8rem',
-    },
-  },
-  '.btnWrapper': {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-  },
-};

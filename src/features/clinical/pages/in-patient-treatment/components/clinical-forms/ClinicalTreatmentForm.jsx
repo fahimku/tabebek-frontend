@@ -456,6 +456,7 @@ const ClinicalTreatmentForm = ({
             height: '75vh',
             overflow: 'scroll',
             marginBottom: '1rem',
+            ...(disabledStatus && { display: 'flex', justifyContent: 'space-around', flexWrap: 'wrap' }),
           }}
         >
           {treatmentNotesList && treatmentNotesList.length === 0 && (
@@ -469,6 +470,7 @@ const ClinicalTreatmentForm = ({
                 setSelectedTemplate={setSelectedTemplate}
                 setLoading={setLoading}
                 handleEdit={handleEdit}
+                disabledStatus={disabledStatus}
               />
             );
           })}

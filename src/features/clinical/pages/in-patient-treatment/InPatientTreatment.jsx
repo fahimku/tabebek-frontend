@@ -1,6 +1,6 @@
 import React from 'react';
 import { useState } from 'react';
-import { Box, Button, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Button, Grid, IconButton, MenuItem, Typography } from '@mui/material';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useEffect } from 'react';
 import VitalSigns from './components/VitalSigns';
@@ -772,30 +772,26 @@ const InPatientTreatment = () => {
         </Grid>
       </Grid>
 
-      <MuiDialog
-        open={open}
-        title={t('By clicking on this all your clinical notes shall finalized and can not be edited. Are you sure?')}
-        size="xs"
-      >
+      <MuiDialog open={open} title={''} size="xs">
         <Grid container>
-          <Grid
-            item
-            xs={12}
-            sx={{
-              display: 'flex',
-              justifyContent: 'flex-end',
-            }}
-          >
-            <Button variant="outlined" size="small" color={'error'} onClick={() => setOpen(false)}>
-              cancel
-            </Button>
-            <MuiSubmitBtn
-              variant="contained"
-              text="okay"
-              height="30px"
-              width=""
-              onClick={() => handleSave('Finalize')}
-            />
+          <Grid item xs={12}>
+            <Box>
+              <Typography color={'primary'} fontWeight={'600'}>
+                By clicking on this all your clinical notes shall finalized and can not be edited. Are you sure?
+              </Typography>
+            </Box>
+            <Box sx={{ ml: 'auto', mt: 4, display: 'flex', justifyContent: 'flex-end' }}>
+              <Button variant="outlined" size="small" color={'error'} onClick={() => setOpen(false)}>
+                cancel
+              </Button>
+              <MuiSubmitBtn
+                variant="contained"
+                text="okay"
+                height="30px"
+                width=""
+                onClick={() => handleSave('Finalize')}
+              />
+            </Box>
           </Grid>
         </Grid>
       </MuiDialog>
