@@ -311,6 +311,10 @@ import AddUpdateBudget from 'src/features/accounts/pages/budget/components/AddUp
 import AddIntoBudget from 'src/features/accounts/pages/budget/components/AddIntoBudget';
 import MonthlyDistributionMain from 'src/features/accounts/pages/monthly-distribution/MonthlyDistributionMain';
 import AddUpdateMonthlyDistribution from 'src/features/accounts/pages/monthly-distribution/components/AddUpdateMonthlyDistribution';
+import SalesReturnMain from 'src/features/sales/pages/sales-return';
+import AddUpdateSalesReturn from 'src/features/sales/pages/sales-return/components/AddUpdateSalesReturn';
+import PricingReturn from 'src/features/purchases/pages/purchase-orders/purchase-return';
+import AddUpdatePurchaseReturn from 'src/features/purchases/pages/purchase-orders/purchase-return/components/AddUpdatePurchaseReturn';
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -534,6 +538,10 @@ const MainRoutes = () => {
           <Route path="sales/sales-invoices" element={<SalesInvoiceMain />} />
           <Route path="sales/sales-invoices/add" element={<AddUpdateSalesInvoice />} />
           <Route path="sales/sales-invoices/:id" element={<AddUpdateSalesInvoice />} />
+
+          <Route path="sales/sales-return" element={<SalesReturnMain />} />
+          <Route path="sales/sales-return/add" element={<AddUpdateSalesReturn />} />
+          <Route path="sales/sales-return/:id" element={<AddUpdateSalesReturn />} />
 
           <Route path="sales/blanket-order" element={<BlanketOrderMain />} />
           <Route path="sales/blanket-order/add" element={<AddUpdateBlanketOrder />} />
@@ -774,11 +782,15 @@ const MainRoutes = () => {
 
           <Route path="buying/purchase-orders" element={<PricingOrder />} />
           <Route path="buying/purchase-orders/add" element={<AddUpdatePurchaseOrder />} />
-          <Route path="buying/purchase-orders/:id" element={<AddUpdateVendorQuotation />} />
+          <Route path="buying/purchase-orders/:id" element={<AddUpdatePurchaseOrder />} />
+
+          <Route path="buying/purchase-return" element={<PricingReturn />} />
+          <Route path="buying/purchase-return/add" element={<AddUpdatePurchaseReturn />} />
+          <Route path="buying/purchase-return/:id" element={<AddUpdatePurchaseReturn />} />
 
           <Route path="buying/purchase-invoices" element={<PricingInvoice />} />
-          <Route path="buying/purchase-invoices/add" element={<AddUpdatePurchaseOrder />} />
-          <Route path="buying/purchase-invoices/:id" element={<AddUpdateVendorQuotation />} />
+          <Route path="buying/purchase-invoices/add" element={<AddUpdatePurchaseInvoice />} />
+          <Route path="buying/purchase-invoices/:id" element={<AddUpdatePurchaseInvoice />} />
 
           <Route path="buying/settings" element={<BuyingSettings />} />
           <Route path="buying/purchase-taxes-and-charges-template" element={<PurchasesChargesAndTaxesTemplate />} />
