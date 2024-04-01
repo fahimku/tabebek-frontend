@@ -158,6 +158,9 @@ const Payments = () => {
                   />
                 </Grid>
                 <Grid item xs={12}>
+                  <Button variant="outlined">Get Advanced payment</Button>
+                </Grid>
+                <Grid item xs={12}>
                   <MuiCheckBox
                     name="only_include_allocated_payments"
                     label={t('Only Include Allocated Payments')}

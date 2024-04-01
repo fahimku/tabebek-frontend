@@ -282,7 +282,7 @@ const JournalEntryTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData
 
   return (
     <>
-      <form style={{ marginTop: '1rem' }}>
+      <form>
         <Paper sx={accountTableStyle}>
           {clmn && (
             <TableContainer sx={{ maxHeight: 440, py: 1 }} size="small">
@@ -848,45 +848,6 @@ const JournalEntryTable = ({ formik, isAdd, isDraft, setIsDraft, editJournalData
           >
             Add Row
           </Button>
-          <Box display={'flex'} flexDirection={'column'} mt={1}>
-            <Box display={'flex'}>
-              <Typography variant="body1" fontWeight={'bold'}>
-                Total Debit :
-                <Chip
-                  sx={{
-                    color: 'rgb(17, 141, 87)',
-                    bgColor: 'rgba(34, 197, 94, 0.16)',
-                    borderRadius: '0.3rem',
-                  }}
-                  label={formatNumber(formik.values.totalDebit)}
-                />
-              </Typography>
-              <Typography variant="body1" fontWeight={'bold'} ml={3}>
-                Total Credit :
-                <Chip
-                  sx={{
-                    color: 'rgb(17, 141, 87)',
-                    bgColor: 'rgba(34, 197, 94, 0.16)',
-                    borderRadius: '0.3rem',
-                  }}
-                  label={formatNumber(formik.values.totalCredit)}
-                />
-              </Typography>
-            </Box>
-            <Box>
-              <Typography variant="body1" fontWeight={'bold'} mt={1}>
-                Difference :
-                <Chip
-                  sx={{
-                    color: 'rgb(203 0 0 / 87%)',
-                    bgColor: 'rgba(34, 197, 94, 0.16)',
-                    borderRadius: '0.3rem',
-                  }}
-                  label={formatNumber(Math.abs(formik.values.totalCredit - formik.values.totalDebit))}
-                />
-              </Typography>
-            </Box>
-          </Box>
         </Box>
       </form>
 

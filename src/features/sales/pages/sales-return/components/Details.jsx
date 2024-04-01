@@ -167,9 +167,6 @@ const Details = () => {
           }),
       })
     ),
-    totalCredit: Yup.number(),
-    totalDebit: Yup.number(),
-    comment: Yup.string(),
   });
 
   const formik = useFormik({
@@ -200,9 +197,6 @@ const Details = () => {
             },
           ]
         : [],
-      totalCredit: 0,
-      totalDebit: 0,
-      comment: '',
     },
     validationSchema: validationSchema,
     onSubmit: (values) => {
@@ -276,7 +270,7 @@ const Details = () => {
       date: '',
       customer_id: '',
       company_tax_id: '',
-      referring_practitioner: '',
+
       customer: '',
       posting_time: '',
       edit_posting_date_and_time: '',
@@ -479,22 +473,7 @@ const Details = () => {
             }}
           />
         </Grid>
-        <Grid item xs={6} md={3}>
-          <MuiAutoComplete
-            name="referring_Practitioner"
-            label={t('Referring Practitioner')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('referring_Practitioner') || ''}
-            changehandler={(newValue) => setValue('referring_Practitioner', newValue)}
-            control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
+
         <Grid item xs={6} md={3}>
           <MuiDatePicker
             name="payment_due_date"
@@ -726,17 +705,23 @@ const Details = () => {
         </Grid>
 
         <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>{t('Journal Entry')}</HeadTitle>
-          </TitleWrapper>
-          <JournalEntryTable
-            isAdd={IdleDeadline}
-            formik={formik}
-            isDraft={isDraft}
-            codeGenerate={codeGenerate}
-            setIsDraft={setIsDraft}
-            editJournalData={editJournalData}
-          />
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Journal Entry </HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <JournalEntryTable
+                  isAdd={IdleDeadline}
+                  formik={formik}
+                  isDraft={isDraft}
+                  codeGenerate={codeGenerate}
+                  setIsDraft={setIsDraft}
+                  editJournalData={editJournalData}
+                />
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
         </Grid>
 
         <Grid item xs={12}>
