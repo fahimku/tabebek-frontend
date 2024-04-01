@@ -98,8 +98,14 @@ const UsersSlice = createSlice({
         state.userSubSpecialitiesList = arr1;
         state.selectedUserSubSpecialities = arr1;
         state.userClassificationList = arr2;
-        state.selectedRoleServices = [];
-        state.selectedRolePackages = [];
+        
+        state.selectedRolePackages = state.selectedRolePackages.filter((pkg) => {
+          return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(pkg?.classification_id));
+        });
+
+        state.selectedRoleServices = state.selectedRoleServices.filter((service) => {
+          return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(service?.classification_id));
+        });
       } else if (payload.check === 'usersubsp') {
         state.selectedUserSubSpecialities = payload.value;
       } else if (payload.check === 'userclassification') {

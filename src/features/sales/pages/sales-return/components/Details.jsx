@@ -270,7 +270,6 @@ const Details = () => {
       date: '',
       customer_id: '',
       company_tax_id: '',
-
       customer: '',
       posting_time: '',
       edit_posting_date_and_time: '',
@@ -279,7 +278,6 @@ const Details = () => {
       include_payment: '',
       is_return: '',
       is_rate_adjustment_entry: '',
-
       business_unit_id: '',
       delivery_date: '',
       customers_purchase_order: '',
@@ -291,18 +289,15 @@ const Details = () => {
       project: '',
       set_source_warehouse: '',
       update_stock: false,
-
       total_taxes_and_charges: '0.00',
       is_ignore_pricing_rule: true,
       sales_taxes_and_charges_template_id: '',
       tax_category_id: '',
       incoterm_id: '',
-
       shipping_rule_id: '',
       apply_additional_discount_on: '',
       additional_discount_percentage: '',
       additional_discount_amount: '',
-
       rounded_total: '0.00',
       grand_total: '0.00',
       rounding_adjustment: '0.00',

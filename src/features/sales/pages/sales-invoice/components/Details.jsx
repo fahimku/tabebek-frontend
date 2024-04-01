@@ -270,7 +270,7 @@ const Details = () => {
       date: '',
       customer_id: '',
       company_tax_id: '',
-      referring_practitioner: '',
+      
       customer: '',
       posting_time: '',
       edit_posting_date_and_time: '',

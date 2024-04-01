@@ -149,15 +149,15 @@ const Settings = () => {
                           display: 'flex',
                           justifyContent: 'flex-start',
                           alignItems: 'center',
-                          padding: '.5rem 0',
+                          padding: '.25rem 0',
                           color: '#7f7f7f',
                           fontSize: '14px !important',
                           '&:hover': { color: '#0e8fa9' },
                           '.MuiSvgIcon-root': {
                             marginRight: '10px',
                             backgroundColor: '#f6f6f6',
-                            padding: '5px',
-                            borderRadius: '5px',
+                            padding: '0.3125rem',
+                            borderRadius: '0.3125rem',
                           },
                         }}
                       >
