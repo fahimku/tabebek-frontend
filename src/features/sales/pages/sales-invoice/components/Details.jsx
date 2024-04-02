@@ -16,11 +16,14 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LogsComponent from './LogsComponent';
 import TimeSheets from './TimeSheets';
+import JournalEntryTable from './JournalEntryTable';
+import { codeGenerate } from 'src/features/accounts/pages/journal-entry/config/JournalApi';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
 const Details = () => {
   const [isDraft, setIsDraft] = useState(false);
+  const [editJournalData, setEditJournalData] = useState(null);
 
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -107,13 +110,167 @@ const Details = () => {
     onSubmit: (values) => {},
   });
 
+  const validationSchema = Yup.object({
+    rows: Yup.array().of(
+      Yup.object().shape({
+        account: Yup.object().required('Account is required'),
+        credit: Yup.number()
+          .typeError('Credit must be a number')
+          .positive('Credit must be positive')
+          .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
+            const debit = this.parent.debit;
+
+            if (debit === undefined || debit === '') {
+              return value !== undefined && value !== '';
+            }
+
+            return true;
+          }),
+        debit: Yup.number()
+          .typeError('Debit must be a number')
+          .positive('Debit must be positive')
+          .test('eitherRequired', 'Either Debit or Credit is required', function (value) {
+            const credit = this.parent.credit;
+
+            if (credit === undefined || credit === '') {
+              return value !== undefined && value !== '';
+            }
+
+            return true;
+          }),
+        description: Yup.string(),
+        partyType: Yup.string(),
+        party: Yup.object()
+          .nullable()
+          .test('partyRequired', 'Party is required when Party Type is selected', function (value) {
+            const partyType = this.parent.partyType;
+
+            if (partyType !== 'none' && !value) {
+              return false; // Fail validation if partyType is selected and party is not provided
+            }
+
+            return true;
+          }),
+        costCenter: Yup.object().nullable(),
+        comment: Yup.string(),
+        dimensionType: Yup.string(),
+        dimensions: Yup.object()
+          .nullable()
+          .test('dimensionsRequired', 'dimensions is required when dimension Type is selected', function (value) {
+            const dimensionType = this.parent.dimensionType;
+
+            if (dimensionType !== 'none' && !value) {
+              return false; // Fail validation if dimensionType is selected and dimensions is not provided
+            }
+
+            return true;
+          }),
+      })
+    ),
+  });
+
+  const formik = useFormik({
+    initialValues: {
+      rows: id
+        ? [
+            {
+              account: null,
+              credit: '',
+              debit: '',
+              description: '',
+              partyType: 'none',
+              party: null,
+              costCenter: null,
+              dimensionType: 'none',
+              dimensions: null,
+            },
+            {
+              account: null,
+              credit: '',
+              debit: '',
+              description: '',
+              partyType: 'none',
+              party: null,
+              costCenter: null,
+              dimensionType: 'none',
+              dimensions: null,
+            },
+          ]
+        : [],
+    },
+    validationSchema: validationSchema,
+    onSubmit: (values) => {
+      if (Number(values.totalCredit) !== Number(values.totalDebit)) {
+        return toast.warning("Credit and Debit aren't equal!");
+      }
+      if (formikMain.isValid) {
+        const obj = {
+          ...(!id && { id }),
+          business_unit_id: formikMain.values.business_unit_id.id || '',
+          posting_date: formikMain.values.create_date || '',
+          posting_time: formikMain.values.create_time || '',
+          reference_number: formikMain.values.reference_number || '',
+          remark: formikMain.values.remark || '',
+          debit: values.totalDebit || 0,
+          credit: values.totalDebit || 0,
+          difference: 0,
+          comment: values.comment || '',
+          activity_log: '',
+          items: values.rows.map((itm) => {
+            return {
+              account_id: itm?.account.id || '',
+              debit: itm?.debit || 0,
+              credit: itm?.credit || 0,
+              description: itm?.description || '',
+              party_type: !itm?.partyType || itm?.partyType === 'none' ? '' : itm?.partyType,
+              party_id: itm?.party?.id || '',
+              cost_center_id: itm?.costCenter?.id || '',
+              dimension_type: !itm?.dimensionType || itm?.dimensionType === 'none' ? '' : itm?.dimensionType,
+              dimension_id: itm?.dimensions?.id || '',
+            };
+          }),
+        };
+
+        dispatch(
+          id
+            ? addJournal(obj)
+            : isDraft
+            ? updateJournal(obj)
+            : approveJournal({
+                journal_entry_id: [id],
+              })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              if (isClosePage) {
+                navigate('/accounts/journal-entry/');
+              }
+              formik.resetForm();
+              formikMain.resetForm();
+              dispatch(codeGenerate()).then((data) => {
+                if (data.payload.data.success) {
+                  formikMain.setFieldValue('journal_number', data.payload.data.data.code);
+                }
+
+                formikMain.setFieldValue(
+                  'business_unit_id',
+                  (logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]) || null
+                );
+              });
+            }
+          });
+      }
+    },
+  });
+
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       series: '',
       date: '',
       customer_id: '',
       company_tax_id: '',
-      referring_practitioner: '',
+      
       customer: '',
       posting_time: '',
       edit_posting_date_and_time: '',
@@ -316,22 +473,7 @@ const Details = () => {
             }}
           />
         </Grid>
-        <Grid item xs={6} md={3}>
-          <MuiAutoComplete
-            name="referring_Practitioner"
-            label={t('Referring Practitioner')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('referring_Practitioner') || ''}
-            changehandler={(newValue) => setValue('referring_Practitioner', newValue)}
-            control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
+        
         <Grid item xs={6} md={3}>
           <MuiDatePicker
             name="payment_due_date"
@@ -560,6 +702,28 @@ const Details = () => {
             <HeadTitle>{t('Items')}</HeadTitle>
           </TitleWrapper>
           <DragableTable formik={formikTable} setIsDraft={setIsDraft} />
+        </Grid>
+
+        <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle sx={{ fontSize: '.9rem' }}>Journal Entry </HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <Grid container spacing={2}>
+                <Grid item xs={12}>
+                  <JournalEntryTable
+                    isAdd={IdleDeadline}
+                    formik={formik}
+                    isDraft={isDraft}
+                    codeGenerate={codeGenerate}
+                    setIsDraft={setIsDraft}
+                    editJournalData={editJournalData}
+                  />
+                </Grid>
+              </Grid>
+            </AccordionDetails>
+          </AccordionStyle>
         </Grid>
 
         <Grid item xs={12}>

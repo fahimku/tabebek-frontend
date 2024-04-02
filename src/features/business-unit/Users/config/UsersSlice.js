@@ -100,6 +100,17 @@ const UsersSlice = createSlice({
         state.userSubSpecialitiesList = arr1;
         state.selectedUserSubSpecialities = arr1;
         state.userClassificationList = arr2;
+
+        
+        state.selectedRolePackages = state.selectedRolePackages.filter((pkg) => {
+          return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(pkg?.classification_id));
+        });
+
+        state.selectedRoleServices = state.selectedRoleServices.filter((service) => {
+          return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(service?.classification_id));
+        });
+        
+
         // payload.value?.map((i) => {
         //   // console.log(i, 'iii');
         //   var findSp = rServicesArr?.find((j) => Number(j?.classification_id) === Number(i?.classification_id));
@@ -110,6 +121,7 @@ const UsersSlice = createSlice({
         // });
         // state.selectedRoleServices = arr3;
         // state.selectedRolePackages = [];
+
       } else if (payload.check === 'usersubsp') {
         state.selectedUserSubSpecialities = payload.value;
       } else if (payload.check === 'userclassification') {

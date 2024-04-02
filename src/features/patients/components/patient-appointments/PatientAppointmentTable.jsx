@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -7,10 +7,22 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientTreatmentNoteAction from './PatientAppointmentAction';
-import { Chip, Stack, Tooltip } from '@mui/material';
+import { Box, Button, Chip, MenuItem, Stack, Tooltip } from '@mui/material';
 import PatientApptInfo from './PatientApptInfo';
+import MuiSelect from 'src/components/form/MuiSelect';
+import { statusArr } from 'src/features/clinical/ClinicalMain';
+import { MultiApptStatus } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
+import { useDispatch } from 'react-redux';
 
 const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
+  const dispatch = useDispatch();
+
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [toggleCleared, setToggleCleared] = useState(false);
+  const [status, setStatus] = useState('');
+
+
   const tableColums = [
     {
       name: 'Date',
@@ -85,10 +97,55 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
 
   const ExpandedComponent = ({ data }) => <PatientApptInfo selectedItem={data} />;
 
+  const handleStatus = (newValue) => {
+    setStatus(newValue);
+    const body = {
+      appointment_status: newValue,
+      appointments: selectedRows?.map((i) => i?.id),
+    };
+    dispatch(MultiApptStatus(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setSelectedRows([]);
+          fetchList();
+        }
+      });
+  };
+
+  const contextActions = useMemo(
+    () => (
+      <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
+        <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
+          <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
+            <MenuItem value="">Choose</MenuItem>
+            {statusArr.map((option, index) => (
+              <MenuItem key={`${option.title}_${index}`} value={option.title}>
+                {option.title}
+              </MenuItem>
+            ))}
+          </MuiSelect>
+        </Box>
+        <Button sx={{ mr: 1, width: '3.75rem' }} variant="outlined" onClick={() => {}}>
+          Cancel
+        </Button>
+        <Button variant="outlined" onClick={() => {}}>
+          Delete All
+        </Button>
+      </Box>
+    ),
+    [selectedRows, selectedOption]
+  );
+
+  const handleRowSelected = useCallback((state) => {
+    setSelectedRows(state.selectedRows);
+  }, []);
+
   return (
     <>
+      {filters}
       <DataTable
-        title={filters}
+        title={' '}
         columns={tableColums}
         data={tableData}
         pagination
@@ -99,7 +156,6 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
         paginationTotalRows={totalRows}
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
-        //  defaultSortFieldId={1}
         direction="auto"
         fixedHeaderScrollHeight="75vh"
         responsive
@@ -110,7 +166,11 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
         expandableRows
         expandableRowsComponent={ExpandedComponent}
         pointerOnHover
+        onSelectedRowsChange={handleRowSelected}
+        selectableRows
         customStyles={customStyles}
+        contextActions={contextActions} // Pass contextActions here
+        clearSelectedRows={toggleCleared}
       />
     </>
   );

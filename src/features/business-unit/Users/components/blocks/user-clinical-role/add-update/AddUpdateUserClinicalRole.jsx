@@ -145,7 +145,6 @@ const AddUpdateUserClinicalRole = () => {
   };
 
   const handleUserSpeciality = (newValue) => {
-    // console.log('spppp', selectedRoleServices, newValue);
     dispatch(
       handleClinicalRole({
         check: 'usersp',

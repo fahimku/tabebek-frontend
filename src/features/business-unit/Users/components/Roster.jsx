@@ -45,16 +45,18 @@ import MuiCheckBox from '../../../../components/form/MuiCheckBox';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
-import { HeadTitle } from '../../../../services/shared/sharedStyle';
 import MuiTable from '../../../../components/ui/MuiTable';
 import MuiDatePicker from '../../../../components/form/MuiDatePicker';
 import { getToday } from '../../../../constants/helper';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
-import MuiButton from 'src/components/form/MuiButton';
 import SpecialCaseDialog from './SpecialCaseDialog';
 import RosterRow from './RosterRow';
 import AddIcon from '@mui/icons-material/Add';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import ActiveTableAction from './RosterActionTable';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import i18n from 'src/i18n/i18n';
+import { backIconStyle } from 'src/services/shared/sharedStyle';
 
 const Roster = () => {
   const { id } = useParams();
@@ -71,12 +73,8 @@ const Roster = () => {
     userRoomList,
     singleRoster,
   } = useSelector((state) => state.UsersSlice);
-  // console.log(userBusinessUnitList);
 
   const [rosterMode, setRosterMode] = useState(null);
-  const [actionId, setActionId] = useState('');
-  const [isConfirmDelete, setIsConfirmDelete] = useState(false);
-  const [openDelete, setOpenDelete] = useState(false);
   const [addBtn, setAddBtn] = useState(true);
 
   const [start_date, setStart_date] = useState(getToday());
@@ -104,17 +102,6 @@ const Roster = () => {
       // dispatch(GetUserClinicalRole(body));
     }
   }, []);
-
-  useEffect(() => {
-    if (isConfirmDelete) {
-      dispatch(DeleteRoster(actionId)).then(() => {
-        dispatch(GetRosters(singleUserData?.id || id));
-        setIsConfirmDelete(false);
-        setOpenDelete(false);
-        handleReset();
-      });
-    }
-  }, [isConfirmDelete]);
 
   const handleStartEndDate = ({ value, name }, item) => {
     dispatch(
@@ -302,7 +289,7 @@ const Roster = () => {
 
   return (
     <>
-      <Grid container spacing={addBtn ? 0 : 2} marginBottom marginTop>
+      <Grid container spacing={addBtn ? 0 : 2} marginBottom>
         {addBtn ? (
           <Grid item xs={12} display={'flex'} justifyContent={'end'} mb={2}>
             <Button
@@ -315,6 +302,11 @@ const Roster = () => {
           </Grid>
         ) : (
           <>
+            <Grid item xs={12}>
+              <Typography component="span" sx={backIconStyle} onClick={() => setAddBtn(true)}>
+                {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
+              </Typography>
+            </Grid>
             <Grid item xs={12} lg={4}>
               <MuiMultiSelect
                 list={userBusinessUnitList}
@@ -530,44 +522,36 @@ const Roster = () => {
           </>
         )}
 
-        <Grid item xs={12}>
-          {rosterList?.length !== 0 ? (
-            <MuiTable headlist={rosterTitles}>
-              {rosterList?.map((item) => (
-                <TableRow key={item?.id}>
-                  <TableCell>{item?.name}</TableCell>
-                  <TableCell>{item?.description}</TableCell>
-                  <TableCell>{moment(item.start_date).format('DD-MM-yyyy')}</TableCell>
-                  <TableCell>{moment(item.end_date).format('DD-MM-yyyy')}</TableCell>
-                  <TableCell>
-                    <BorderColorIcon
-                      sx={iconStyle}
-                      onClick={() => {
-                        handleUpdateRosterView(item?.id);
-                        setAddBtn(false);
-                      }}
-                    />
-                    <DeleteIcon
-                      sx={iconStyle}
-                      onClick={() => {
-                        setActionId(item?.id);
-                        setOpenDelete(true);
-                      }}
-                    />
-                  </TableCell>
-                </TableRow>
-              ))}
-            </MuiTable>
-          ) : (
-            <NoData value={t('rosters')} />
-          )}
-        </Grid>
+        {addBtn && (
+          <Grid item xs={12}>
+            {rosterList?.length !== 0 ? (
+              <MuiTable headlist={rosterTitles}>
+                {rosterList?.map((item) => (
+                  <TableRow key={item?.id}>
+                    <TableCell>{item?.name}</TableCell>
+                    <TableCell>{item?.description}</TableCell>
+                    <TableCell>{moment(item.start_date).format('DD-MM-yyyy')}</TableCell>
+                    <TableCell>{moment(item.end_date).format('DD-MM-yyyy')}</TableCell>
+                    <TableCell>
+                      <ActiveTableAction
+                        selectedItem={item}
+                        singleUserData={singleUserData}
+                        id={id}
+                        updateRosterFun={() => {
+                          handleUpdateRosterView(item?.id);
+                          setAddBtn(false);
+                        }}
+                      />
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </MuiTable>
+            ) : (
+              <NoData value={t('rosters')} />
+            )}
+          </Grid>
+        )}
       </Grid>
-      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirmDelete}>
-        <Typography align="center" fontSize={18}>
-          {t('delete_confirmation_msg')}
-        </Typography>
-      </MuiModal>
 
       {openSpecialTimingsDialog && (
         <SpecialCaseDialog
