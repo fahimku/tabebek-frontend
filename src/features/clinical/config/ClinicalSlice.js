@@ -133,6 +133,9 @@ const ClinicalSlice = createSlice({
     handleCalendarViewType: (state, { payload }) => {
       state.viewType = payload;
     },
+    handleCalendarEvent: (state, { payload }) => {
+      state.aptClinicList.data = payload;
+    },
     handleClinicalReset: (state, { payload }) => {
       state.appointmentID = '';
       state.vital_sign = {
@@ -1129,6 +1132,7 @@ const ClinicalSlice = createSlice({
 
 export const {
   handleCalendarViewType,
+  handleCalendarEvent,
   handleClinicalReset,
   handleBodyCharts,
   resetReferral,

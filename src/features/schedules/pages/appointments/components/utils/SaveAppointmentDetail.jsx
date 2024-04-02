@@ -568,6 +568,15 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     );
   };
 
+  const handlePatientConfirm = (newValue) => {
+    dispatch(
+      handleAppointmentData({
+        check: 'patientConfirm',
+        value: newValue,
+      })
+    );
+  };
+
   const handleBulkSToSend = () => {
     var bArr = [];
     selectedBulkServices?.map((item) => {
@@ -628,6 +637,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       data1.consent_form_service = aptconsentsList;
       data1.consultation_billing = consultArr;
       data1.allow_sms = appointmentData?.allow_sms ? 1 : 0;
+      data1.patient_confirmed = appointmentData?.patient_confirmed;
 
       const body = {
         id: singleAppointment?.id,
@@ -1116,13 +1126,21 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             }
           />
         </Grid> */}
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={2}>
           <MuiCheckBox
             name="allow_sms"
             label={t('Allow SMS')}
             disabled={!Number(appointmentData?.patient_id?.allow_sms)}
             value={appointmentData?.allow_sms}
             changehandler={(newValue) => handleAllowSMS(newValue)}
+          />
+        </Grid>
+        <Grid item xs={12} md={2}>
+          <MuiCheckBox
+            name="patient_confirmed"
+            label={t('Patient Confirmed')}
+            value={appointmentData?.patient_confirmed}
+            changehandler={(newValue) => handlePatientConfirm(newValue)}
           />
         </Grid>
         <Grid item xs={12} align="right">
