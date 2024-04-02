@@ -181,7 +181,13 @@ const PatientMain = () => {
 
         <PermissionsGate access={patient?.view}>
           <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-            <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
+            <Tabs
+              value={value}
+              onChange={handleChange}
+              variant="scrollable"
+              scrollButtons="auto"
+              aria-label="scrollable auto tabs example"
+            >
               <Tab label={`${t('patient_file')}(${patientsList?.total_patient_file || 0})`} value={0} />
               <Tab label={`${t('temporary_file')}(${patientsList?.total_temporary_file || 0})`} value={1} />
               <Tab label={`${t('deletion_request')}(${patientsList?.total_deletion_request || 0})`} value={2} />

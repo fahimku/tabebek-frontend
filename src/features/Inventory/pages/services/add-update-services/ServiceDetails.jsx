@@ -21,7 +21,7 @@ import MuiSelect from '../../../../../components/form/MuiSelect';
 import { toast } from 'react-toastify';
 import { getFixedAmount, toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
-import { urlPattern } from 'src/utils/urlValidation';
+// import { urlPattern } from 'src/utils/urlValidation';
 // import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 
@@ -522,7 +522,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
           <Grid item xs={12} md={3}>
             <MuiTextField name="special_code" label={t('Special Code')} control={control} />
           </Grid>
-          <Grid item xs={12} md={6}>
+          {/* <Grid item xs={12} md={6}>
             <MuiTextField
               name="special_url"
               type="url"
@@ -536,7 +536,7 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
                 },
               }}
             />
-          </Grid>
+          </Grid> */}
           <Grid item xs={12} textAlign="right">
             <MuiSubmitBtn type="button" text={t('Cancel')} color="btnColor" onClick={() => handleReset()} />
             <MuiSubmitBtn variant="contained" text={t('Save')} />

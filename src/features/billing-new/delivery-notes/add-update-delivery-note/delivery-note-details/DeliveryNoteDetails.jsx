@@ -233,17 +233,13 @@ const DeliveryNoteDetails = () => {
     }
   }, []);
 
-
   const handleCreateDeliveryNote = (type) => {
     var billArr = [];
     deliveryNoteServices?.map((i) => {
-      var itemTax = i?.tax_information?.precentage || i?.tax || 0;
-      var taxAmt = (itemTax / 100) * parseFloat(i?.price);
-      var grandAmt = parseFloat(i?.quantity) * parseFloat(i?.price) + taxAmt;
       var servicePkgObj = {
         id: i?.id,
         quantity: i?.quantity,
-        amount: grandAmt,
+        amount: i?.net_amount,
       };
       billArr.push(servicePkgObj);
     });
@@ -284,16 +280,8 @@ const DeliveryNoteDetails = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              // handleStateApi(id);
               dispatch(handleDeliveryNoteStatus(false));
               navigate('/billings/1');
-              // navigate(`/view-service-order`, {
-              //   state: {
-              //     isView: true,
-              //     id: id,
-              //     status: 'To Deliver and Bill',
-              //   },
-              // });
             }
           });
       }

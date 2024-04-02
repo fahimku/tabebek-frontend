@@ -145,7 +145,6 @@ const AddUpdateUserClinicalRole = () => {
   };
 
   const handleUserSpeciality = (newValue) => {
-   
     dispatch(
       handleClinicalRole({
         check: 'usersp',

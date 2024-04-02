@@ -455,12 +455,12 @@ const CashInvoiceDetails = () => {
       } else {
         modeArr.push({
           payment_mode_id: i?.mode_of_payment?.id,
-          payment_method: i?.mode_of_payment?.type,
+          payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
           amount: parseFloat(i?.amount),
         });
       }
-      return i.mode_of_payment?.type;
+      return i.mode_of_payment?.mode;
     });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
     // console.log(diffAmt , advanceAmt)

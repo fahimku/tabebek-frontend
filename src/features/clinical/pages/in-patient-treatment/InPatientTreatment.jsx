@@ -513,7 +513,7 @@ const InPatientTreatment = () => {
       ),
     },
     {
-      title: 'Investigation',
+      title: 'Bill Items',
       to: 'invest-proced',
       role: clinical_investigation_module?.view,
       print: (

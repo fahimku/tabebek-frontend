@@ -31,7 +31,7 @@ export const FormRightImage = styled(Grid)(({ theme, bgimg }) => ({
     theme.palette.mode === "light"
       ? theme.palette.grey[50]
       : theme.palette.grey[900],
-  backgroundSize: "cover",
+  // backgroundSize: "cover",
   backgroundPosition: "center",
 }));
 

@@ -57,9 +57,11 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
   const { createAptStaffList, aptFilters } = useSelector((state) => state.AppointmentSlice);
   const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment } = roleHasPermissionList;
-  const { patient_id, first_name, gender, family_name } = patient_information;
-  const patientName = `${first_name === null ? '' : first_name}  ${family_name === null ? '' : family_name}`;
-  // console.log(patientAppointment);
+  const { patient_id, first_name, middle_name, gender, family_name } = patient_information;
+  const patientName = `${first_name || ''} ${middle_name || ''}  ${family_name || ''}`;
+  // console.log(patient_information);
+  // ${patient_information?.patient_mrn || ''}
+
   const handlePatientCard = () => {
     if (appointment_status === 'Cancelled') toast.warn('Cancelled Appointment not Editable');
     else {

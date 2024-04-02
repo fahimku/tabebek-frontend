@@ -89,6 +89,8 @@ const UsersSlice = createSlice({
         state.selectedUserSpecialities = payload.value;
         var arr1 = [];
         var arr2 = [];
+        var arr3 = [];
+        var rServicesArr = [...state.selectedRoleServices];
         payload.value?.map((item) => {
           item?.sub_specialities?.map((subItem) => {
             arr1.push(subItem);
@@ -98,6 +100,7 @@ const UsersSlice = createSlice({
         state.userSubSpecialitiesList = arr1;
         state.selectedUserSubSpecialities = arr1;
         state.userClassificationList = arr2;
+
         
         state.selectedRolePackages = state.selectedRolePackages.filter((pkg) => {
           return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(pkg?.classification_id));
@@ -107,6 +110,18 @@ const UsersSlice = createSlice({
           return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(service?.classification_id));
         });
         
+
+        // payload.value?.map((i) => {
+        //   // console.log(i, 'iii');
+        //   var findSp = rServicesArr?.find((j) => Number(j?.classification_id) === Number(i?.classification_id));
+        //   if (findSp) {
+        //     console.log('123', findSp);
+        //     arr3.push(findSp);
+        //   }
+        // });
+        // state.selectedRoleServices = arr3;
+        // state.selectedRolePackages = [];
+
       } else if (payload.check === 'usersubsp') {
         state.selectedUserSubSpecialities = payload.value;
       } else if (payload.check === 'userclassification') {
@@ -279,6 +294,12 @@ const UsersSlice = createSlice({
         serviceArr[payload.index].net_amount = payload.quantity * payload.price - (newDiscountAmt || 0);
         // console.log(payload.price, newDiscountAmt);
 
+        let pakNetAmt = 0;
+        serviceArr.forEach(({ net_amount }) => {
+          pakNetAmt += Number(net_amount);
+        });
+
+        state.selectedRolePackages[pkgIndex].price = pakNetAmt;
         state.selectedRolePackages[pkgIndex].services = serviceArr;
       } else if (payload?.check === 'discAmt') {
         var serviceArr = [...state.selectedRolePackages[pkgIndex].services];

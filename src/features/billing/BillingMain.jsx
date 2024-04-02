@@ -30,16 +30,14 @@ const BillingMain = () => {
 
   return (
     <>
-      <Box
-        sx={{
-          borderBottom: 1,
-          borderColor: 'divider',
-          '& .MuiTab-root': {
-            textTransform: 'capitalize',
-          },
-        }}
-      >
-        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
+      <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+        <Tabs
+          value={value}
+          onChange={handleChange}
+          variant="scrollable"
+          scrollButtons="auto"
+          aria-label="scrollable auto tabs example"
+        >
           {billing_service_orders?.view && <Tab label="Service Orders" value={0} />}
           {billing_invoices?.view && <Tab label="Invoices" value={1} />}
           {billing_payment?.view && <Tab label="Payments" value={3} />}

@@ -8,7 +8,7 @@ import DataTable from 'react-data-table-component';
 import { LinearIndeterminate, customStyles } from '../invoice-blocks/invoice-table/InvoiceTable';
 
 const ServiceOrderView = ({ selectedItem, fetchList }) => {
-  const dispatch = useDispatch();
+  const dispatch = useDispatch();   
   const fetchRef = useRef();
   const { userData } = useSelector((state) => state.AuthSlice);
 

@@ -173,8 +173,8 @@ const ServiceOrderTable = ({
             }}
           >
             {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.family_name || ''
-            } `}
+              row?.patient_information?.middle_name || ''
+            } ${row?.patient_information?.family_name || ''} `}
           </Box>
         );
         return (

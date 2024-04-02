@@ -88,12 +88,22 @@ const AddUpdateServiceOrder = () => {
       isShow: true,
     },
   ];
+
+  console.log(singleServiceOrderObj);
   return (
     <>
       <TitleWrapper>
         <GoBack to="/billings/0" />
         <HeadTitle>
-          <Box marginRight={1}>{t(id ? 'Update Service Order' : viewOnly ? 'Service Order' : 'New Service Order')}</Box>
+          <Box marginRight={1}>
+            {t(
+              id
+                ? `Update Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+                : viewOnly
+                ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+                : 'New Service Order'
+            )}
+          </Box>
           {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}
         </HeadTitle>
         <Wrapper>{singleServiceOrderObj?.id && <ServiceOrderTableAction />}</Wrapper>

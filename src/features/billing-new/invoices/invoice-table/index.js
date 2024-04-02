@@ -37,7 +37,7 @@ export const checkInvoiceType = (row) => {
   }
 };
 
- const LinearIndeterminxate = () => {
+const LinearIndeterminxate = () => {
   return (
     <Box
       sx={{
@@ -208,7 +208,7 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${
               row?.patient_information?.family_name || ''
             } `}
           </Box>

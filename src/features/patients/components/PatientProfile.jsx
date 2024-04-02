@@ -22,7 +22,7 @@ import PatientInsuranceModal from './PatientInsuranceModal';
 import { toast } from 'react-toastify';
 import { SearchPatient } from '../../schedules/pages/appointments/config/AppointmentApi';
 import { handleAppointmentData } from '../../schedules/pages/appointments/config/AppointmentSlice';
-import { country_list } from '../../../services/shared/SharedObjects';
+import { patient_country_list } from '../../../services/shared/SharedObjects';
 import { useRef } from 'react';
 import hijriDate from 'hijri-date';
 import { pWrapper } from './AddUpdatePatient';
@@ -589,8 +589,8 @@ const PatientProfile = () => {
                   label={t('country')}
                   isRequired={true}
                   placeholder="select..."
-                  defaultValue={country_list[0]}
-                  list={country_list}
+                  defaultValue={patient_country_list[0]}
+                  list={patient_country_list}
                   getOptionLabel={(option) => option?.label || ''}
                   changehandler={(newValue) => {
                     dispatch(
