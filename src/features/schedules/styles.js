@@ -99,7 +99,7 @@ export const AppointmentCalendarWrapper = styled(TableContainer)(({ theme }) => 
     border: `1px dotted ${theme.palette.gray.light}`,
     // backgroundColor: `${theme.palette.common.white} !important`,
   },
-  maxHeight: '86vh !important',
+  maxHeight: '75vh !important',
   [theme.breakpoints.up('md')]: {
     // height: "30em",
   },
@@ -288,7 +288,7 @@ export const SideBarDrawer = styled(Drawer)(({ theme }) => ({
   '& .upperWrapper': {
     padding: '5px',
     width: '100%',
-    height: '83.5vh',
+    height: '75vh',
     overflowY: 'auto',
     '& .MuiToggleButtonGroup-root': {
       border: `2px solid ${theme.palette.common.white} !important`,

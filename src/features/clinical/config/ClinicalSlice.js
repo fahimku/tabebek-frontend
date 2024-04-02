@@ -1,6 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { getDiscountAmount, getDiscountPercent } from '../../../constants/helper';
+import { getDiscountAmount, getDiscountPercent, toHoursAndMinutes, toSeconds } from '../../../constants/helper';
 
 const ClinicalSlice = createSlice({
   name: 'clinical',
@@ -127,8 +127,12 @@ const ClinicalSlice = createSlice({
       referralList: [],
     },
     bodyCharts: [],
+    viewType: 'day',
   },
   reducers: {
+    handleCalendarViewType: (state, { payload }) => {
+      state.viewType = payload;
+    },
     handleClinicalReset: (state, { payload }) => {
       state.appointmentID = '';
       state.vital_sign = {
@@ -744,12 +748,22 @@ const ClinicalSlice = createSlice({
           const newTimeStr = (hour % 12 || 12) + ':' + minute;
           var timeArr = newTimeStr?.split(':')?.map(Number);
           var dateTimeArr = dateArr.concat(timeArr);
-          var lll = new Date(dateTimeArr[0], dateTimeArr[1] - 1, dateTimeArr[2], dateTimeArr[3], dateTimeArr[4]);
+          var sDate = new Date(dateTimeArr[0], dateTimeArr[1] - 1, dateTimeArr[2], dateTimeArr[3], dateTimeArr[4]);
+
+          const newTime = toHoursAndMinutes(toSeconds(i?.appointment_time) + i?.duration * 60);
+          const [hString, min] = newTime.split(':');
+          const newhour = +hString % 24;
+          const newTStr = (newhour % 12 || 12) + ':' + min;
+          var timeArr = newTStr?.split(':')?.map(Number);
+          var newDateTArr = dateArr.concat(timeArr);
+          var endDate = new Date(newDateTArr[0], newDateTArr[1] - 1, newDateTArr[2], newDateTArr[3], newDateTArr[4]);
+          // console.log(hString, min, newTime, newTime.split(':'));
+
           return {
             ...i,
             title: `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`,
-            start: lll,
-            end: lll,
+            start: sDate,
+            end: endDate,
           };
         });
         state.aptClinicList = {
@@ -1114,6 +1128,7 @@ const ClinicalSlice = createSlice({
 });
 
 export const {
+  handleCalendarViewType,
   handleClinicalReset,
   handleBodyCharts,
   resetReferral,

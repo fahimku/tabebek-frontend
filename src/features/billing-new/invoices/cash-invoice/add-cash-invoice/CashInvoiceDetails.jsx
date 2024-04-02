@@ -656,6 +656,7 @@ const CashInvoiceDetails = () => {
               }
             });
         } else if (singleObjData?.cash_invoice_information?.id) {
+          body.obj.appointment_id = singleObjData?.appointment_information?.id;
           dispatch(ApproveDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {

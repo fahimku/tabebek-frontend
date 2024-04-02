@@ -67,7 +67,7 @@ const AddUpdateAppt = ({ open, close }) => {
 
   return (
     <>
-      <MuiDialog open={open} close={() => handleClose()} title="Add Appointment" size="lg" height="37rem">
+      <MuiDialog open={open} close={() => handleClose()} title="Add Appointment" size="md" height="37rem">
         <Box sx={tabBox}>
           <Tabs value={value} onChange={handleChange} aria-label="simple appt">
             {tabs?.map((v, i) => (

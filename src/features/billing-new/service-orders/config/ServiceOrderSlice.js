@@ -1,5 +1,6 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
+import { getDiscountPercent } from 'src/constants/helper';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
 
 const ServiceOrderSlice = createSlice({
@@ -87,6 +88,17 @@ const ServiceOrderSlice = createSlice({
         var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
 
         serviceArr[payload.index].discount = payload.value;
+
+        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
+      } else if (payload?.check === 'discInnerAmt') {
+        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
+        serviceArr[payload.index].discount_amount = payload.value;
+
+        serviceArr[payload.index].discount = getDiscountPercent(
+          payload.value,
+          serviceArr[payload.index]?.quantity,
+          serviceArr[payload.index]?.price
+        );
 
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {

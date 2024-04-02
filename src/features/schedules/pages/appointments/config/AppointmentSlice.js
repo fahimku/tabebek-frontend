@@ -164,16 +164,24 @@ const AppointmentSlice = createSlice({
   reducers: {
     handleSearchApptFilters: (state, { payload }) => {
       if (payload?.check === 'staff_id') {
+        state.searchAppointmentList = [];
         state.searchApptFilterObj.staff_id = payload.value;
       } else if (payload?.check === 'patient_id') {
+        state.searchAppointmentList = [];
         state.searchApptFilterObj.patient_id = payload.value;
       } else if (payload?.check === 'appt_status') {
+        state.searchAppointmentList = [];
         state.searchApptFilterObj.appointment_status = payload.value;
       } else if (payload?.check === 'start_date') {
+        state.searchAppointmentList = [];
         state.searchApptFilterObj.start_date = payload.value;
       } else if (payload?.check === 'end_date') {
+        state.searchAppointmentList = [];
         state.searchApptFilterObj.end_date = payload.value;
       }
+    },
+    handleApptList: (state, { payload }) => {
+      state.searchAppointmentList = payload;
     },
     handleCalendarView: (state, { payload }) => {
       state.isCalendarView = payload;
@@ -853,7 +861,7 @@ const AppointmentSlice = createSlice({
     },
     ['appointment/SearchAppointment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.searchAppointmentList = data;
+        state.searchAppointmentList = [...state.searchAppointmentList, ...data?.data];
       }
     },
     ['appointment/AptDoctors/fulfilled']: (state, { payload: { status, data } }) => {
@@ -892,6 +900,7 @@ const AppointmentSlice = createSlice({
 
 export const {
   handleSearchApptFilters,
+  handleApptList,
   handleCalendarView,
   handleAptLoading,
   handleStaffDurationList,

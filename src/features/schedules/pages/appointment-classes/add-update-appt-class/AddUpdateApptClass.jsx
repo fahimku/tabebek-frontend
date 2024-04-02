@@ -313,10 +313,10 @@ const AddUpdateApptClass = () => {
             <MuiTextField
               name="other_name"
               label={t('other_name')}
-              isRequired={true}
+              isRequired={false}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>
@@ -407,7 +407,7 @@ const AddUpdateApptClass = () => {
               getOptionLabel={(option) => option?.time || ''}
               onOpen={() => handleStartTimeOpen()}
               control={control}
-              rules={{ 
+              rules={{
                 required: true,
               }}
             />
@@ -419,7 +419,7 @@ const AddUpdateApptClass = () => {
               isRequired={true}
               disableClearable={true}
               getOptionDisabled={(value) => {
-                // return false;   
+                // return false;
                 if (watch('start_time')) {
                   return value?.status || toSeconds(`${value?.time}`) <= toSeconds(`${watch('start_time')?.time}`);
                 } else {

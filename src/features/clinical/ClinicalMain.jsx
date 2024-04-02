@@ -26,6 +26,7 @@ import MuiPagination from 'src/components/form/MuiPagination';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
 import ClinicalDoctorCalendar from './clinical-doctor-calendar';
+import { handleClinicalReset } from './config/ClinicalSlice';
 // import ClinicalListingTable from './clinical-listing-table';
 
 export const checkAptColor = (status) => {
@@ -300,8 +301,10 @@ const ClinicalMain = () => {
                           },
                         }}
                         onClick={() => {
-                          if (clinical_section_module?.view && item?.appointment_status !== 'Cancelled')
+                          if (clinical_section_module?.view && item?.appointment_status !== 'Cancelled') {
+                            dispatch(handleClinicalReset());
                             navigate(`patient-view/${item?.id}/${item?.patient_id}#invest-proced`);
+                          }
                         }}
                       >
                         {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${

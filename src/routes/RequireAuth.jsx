@@ -61,7 +61,7 @@ const RequireAuth = ({ allowedPermissions }) => {
                 width: `calc(100% - ${240}px)`,
                 flexGrow: 1,
                 pt: 10,
-                pb: 10,
+                pb: 5,
                 backgroundColor: '#fcfcff !important',
               }}
             >

@@ -29,7 +29,7 @@ const UsersTable = ({ tableData, setSearch }) => {
     //   selector: (_, index) => index + 1,
     // },
     {
-      name: 'First Name',
+      name: 'Name',
       sortable: false,
       omit: false,
       grow: 4,

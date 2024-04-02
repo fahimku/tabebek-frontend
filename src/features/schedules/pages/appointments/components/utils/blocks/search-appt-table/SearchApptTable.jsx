@@ -1,12 +1,8 @@
-import React, { useCallback, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch } from 'react-redux';
-import {
-  LinearIndeterminate,
-  customStyles,
-} from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
+import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
 import SearchAppTableAction from './SearchAppTableAction';
-import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { Box, Button, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
@@ -157,15 +153,7 @@ const TableApptType = ({ row }) => {
   );
 };
 
-const SearchApptTable = ({
-  tableData,
-  filters,
-  loading,
-  totalRows,
-  handlePerRowsChange,
-  handlePageChange,
-  fetchList,
-}) => {
+const SearchApptTable = ({ tableData, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -229,6 +217,9 @@ const SearchApptTable = ({
       }
     };
 
+    const upperQty = qty1 - qty2;
+    // console.log(fi?.type, invQtyStatus().paidStatus, upperQty);
+    // fi?.type === 'Service' ||
     return (
       <>
         <Box
@@ -236,13 +227,12 @@ const SearchApptTable = ({
           sx={{
             marginRight: '.2rem',
             // width: '4.5rem',
-            color:
-              fi?.type === 'Service' || invQtyStatus().paidStatus !== 'Paid' ? 'orange !important' : 'green !important',
+            color: invQtyStatus().paidStatus === 'Paid' && upperQty === 0 ? 'green !important' : 'orange !important',
             display: row?.services?.length > 0 ? 'block' : 'none',
           }}
           onClick={() => handleNavigate(row)}
         >
-          {`${qty1 - qty2} / ${qty1} `}
+          {`${upperQty} / ${qty1} `}
         </Box>
         {/* <CustomTableCell
           value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}
@@ -406,10 +396,6 @@ const SearchApptTable = ({
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
-  const handleRowSelected = React.useCallback((state) => {
-    setSelectedRows(state.selectedRows);
-  }, []);
-
   const ExpandedComponent = React.useCallback(({ data }) => <ServicesDetailsTable selectedItem={data} />, [tableData]);
 
   const contextActions = React.useMemo(() => {
@@ -450,29 +436,12 @@ const SearchApptTable = ({
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={visibleColumns}
         data={tableData}
-        // pagination
-        // paginationServer
-        // paginationTotalRows={totalRows}
-        // paginationComponent={CustomTablePagination}
-        progressPending={loading}
-        progressComponent={<LinearIndeterminate />}
-        // onChangeRowsPerPage={handlePerRowsChange}
-        // onChangePage={handlePageChange}
         direction="auto"
         responsive
-        subHeaderAlign="right"
-        subHeaderWrap
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        // onSelectedRowsChange={handleRowSelected}
-        // selectableRows
         contextActions={contextActions}
-        // selectableRowsNoSelectAll={true}
-        // selectableRowSelected={isSelectedRows}
         customStyles={customStyles}
         expandableRows
         expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}

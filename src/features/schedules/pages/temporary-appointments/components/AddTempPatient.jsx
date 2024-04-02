@@ -496,10 +496,11 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
             name="start_time"
             label={t('Start Time')}
             isRequired={true}
+            disableClearable={true}
             list={staffTimeSlotList}
-            getOptionLabel={(option) => option?.start_time || appointmentData?.start_time?.start_time || ''}
+            getOptionLabel={(option) => option?.start_time || appointmentData?.start_time || ''}
             changehandler={(newValue) => handleStartTime(newValue)}
-            getOptionDisabled={(option) => !option?.status}
+            getOptionDisabled={(option) => option?.status}
             control={control}
             rules={{
               required: true,
@@ -512,7 +513,8 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
             label={t('Duration')}
             isRequired={true}
             list={staffdurationList || []}
-            getOptionLabel={(option) => option?.duration || appointmentData?.duration?.duration || ''}
+            isOptionEqualToValue={(option, value) => option === value}
+            getOptionLabel={(option) => option || appointmentData?.duration || ''}
             changehandler={(newValue) => {
               dispatch(
                 handleAppointmentData({
