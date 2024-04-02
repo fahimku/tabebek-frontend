@@ -22,7 +22,6 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
   const [toggleCleared, setToggleCleared] = useState(false);
   const [status, setStatus] = useState('');
 
-
   const tableColums = [
     {
       name: 'Date',
@@ -101,14 +100,20 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
     setStatus(newValue);
     const body = {
       appointment_status: newValue,
-      appointments: selectedRows?.map((i) => i?.id),
+      appointments: selectedRows?.map((data) => {
+        return {
+          id: data.id,
+          appointment_id: data.appointment_id,
+          // patient_name: data.patient_name,
+        };
+      }),
     };
     dispatch(MultiApptStatus(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           setSelectedRows([]);
-          fetchList();
+          // fetchList();
         }
       });
   };
