@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback, useMemo, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
@@ -7,10 +7,14 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import PatientTreatmentNoteAction from './PatientAppointmentAction';
-import { Chip, Stack, Tooltip } from '@mui/material';
+import { Box, Button, Chip, Stack, Tooltip } from '@mui/material';
 import PatientApptInfo from './PatientApptInfo';
 
 const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [selectedOption, setSelectedOption] = useState(null);
+  const [toggleCleared, setToggleCleared] = useState(false);
+
   const tableColums = [
     {
       name: 'Date',
@@ -85,10 +89,29 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
 
   const ExpandedComponent = ({ data }) => <PatientApptInfo selectedItem={data} />;
 
+  const contextActions = useMemo(
+    () => (
+      <Box sx={{ width:'30rem', display: 'flex', justifyContent: 'space-between' }}>
+        <Button variant="outlined" onClick={() => {}}>
+          Cancel
+        </Button>
+        <Button variant="outlined" onClick={() => {}}>
+          Delete All
+        </Button>
+      </Box>
+    ),
+    [selectedRows, selectedOption]
+  );
+
+  const handleRowSelected = useCallback((state) => {
+    setSelectedRows(state.selectedRows);
+  }, []);
+
   return (
     <>
+      {filters}
       <DataTable
-        title={filters}
+        title={' '}
         columns={tableColums}
         data={tableData}
         pagination
@@ -99,7 +122,6 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
         paginationTotalRows={totalRows}
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
-        //  defaultSortFieldId={1}
         direction="auto"
         fixedHeaderScrollHeight="75vh"
         responsive
@@ -110,7 +132,11 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
         expandableRows
         expandableRowsComponent={ExpandedComponent}
         pointerOnHover
+        onSelectedRowsChange={handleRowSelected}
+        selectableRows
         customStyles={customStyles}
+        contextActions={contextActions} // Pass contextActions here
+        clearSelectedRows={toggleCleared}
       />
     </>
   );

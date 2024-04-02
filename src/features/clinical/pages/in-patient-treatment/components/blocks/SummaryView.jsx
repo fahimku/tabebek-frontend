@@ -346,57 +346,57 @@ const SummaryView = ({ apptId }) => {
           </Box>
         </Grid>
         <Grid item xs={12} md={9} xl={10}>
-          {active === 'vital-signs' && (
+          {clinical_vital_signs_module?.view && active === 'vital-signs' && (
             <Box sx={ListDisplay}>
               <VitalSignView apptId={apptId} />
             </Box>
           )}
-          {active === 'allergies' && (
+          {clinical_allergies_module?.view && active === 'allergies' && (
             <Box sx={ListDisplay}>
               <AllergyView apptId={apptId} />
             </Box>
           )}
-          {active === 'history-and-examination' && (
+          {clinical_medical_history_module?.view && active === 'history-and-examination' && (
             <Box sx={ListDisplay}>
               <MedicalHistoryView apptId={apptId} />
             </Box>
           )}
-          {active === 'complaint' && (
+          {clinical_cchpi_module?.view && active === 'complaint' && (
             <Box sx={ListDisplay}>
               <CheifComplaintView apptId={apptId} />
             </Box>
           )}
-          {active === 'invest-proced' && (
+          {clinical_investigation_module?.view && active === 'invest-proced' && (
             <Box sx={ListDisplay}>
               <InvestigationView apptId={apptId} />
             </Box>
           )}
-          {active === 'diagnosis' && (
+          {clinical_final_diagnosis_module?.view && active === 'diagnosis' && (
             <Box sx={ListDisplay}>
               <FinalDiagnososView apptId={apptId} />
             </Box>
           )}
-          {active === 'treatment-forms' && (
+          {clinical_treatment_forms_module?.view && active === 'treatment-forms' && (
             <Box sx={ListDisplay}>
               <TreatmentForms apptId={apptId} />
             </Box>
           )}
-          {active === 'soap-notes' && (
+          {clinical_treatment_forms_module?.view && active === 'soap-notes' && (
             <Box sx={ListDisplay}>
               <SoapFormsView apptId={apptId} />
             </Box>
           )}
-          {active === 'notes' && (
+          {clinical_treatment_forms_module?.view && active === 'notes' && (
             <Box sx={ListDisplay}>
               <NoteFormView apptId={apptId} />
             </Box>
           )}
-          {active === 'documents' && (
+          {clinical_treatment_forms_module?.view && active === 'documents' && (
             <Box sx={ListDisplay}>
               <DocumentView apptId={apptId} />
             </Box>
           )}
-          {active === 'referral' && (
+          {clinical_treatment_forms_module?.view && active === 'referral' && (
             <Box sx={ListDisplay}>
               <ReferralView apptId={apptId} />
             </Box>

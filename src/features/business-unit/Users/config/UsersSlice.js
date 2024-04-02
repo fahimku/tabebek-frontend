@@ -106,6 +106,7 @@ const UsersSlice = createSlice({
         state.selectedRoleServices = state.selectedRoleServices.filter((service) => {
           return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(service?.classification_id));
         });
+        
       } else if (payload.check === 'usersubsp') {
         state.selectedUserSubSpecialities = payload.value;
       } else if (payload.check === 'userclassification') {
