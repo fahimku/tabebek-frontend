@@ -16,6 +16,7 @@ import CustomeDayView from './custom-day-view';
 import { checkAptColor } from '../ClinicalMain';
 import './CustomCalendar.scss';
 import AddUpdateAppt from 'src/features/schedules/pages/appointments/add-update-appt';
+import { handleCalendarEvent } from '../config/ClinicalSlice';
 
 // ------------------------------------------------------
 
@@ -95,13 +96,11 @@ const ClinicalDoctorCalendar = () => {
         event.allDay = true;
       }
 
-      setEvents((prev) => {
-        const existing = prev.find((ev) => ev.id === event.id) ?? {};
-        const filtered = prev.filter((ev) => ev.id !== event.id);
-        return [...filtered, { ...existing, start, end, allDay }];
-      });
+      const existing = aptClinicList?.data.find((ev) => ev.id === event.id) ?? {};
+      const filtered = aptClinicList?.data.filter((ev) => ev.id !== event.id);
+      dispatch(handleCalendarEvent([...filtered, { ...existing, start, end, allDay }]));
     },
-    [setEvents]
+    [aptClinicList?.data]
   );
 
   const resizeEvent = useCallback(

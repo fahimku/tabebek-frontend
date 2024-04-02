@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, IconButton, MenuItem, Tooltip } from '@mui/material';
+import { Box, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import {
@@ -25,12 +25,14 @@ import AllInboxIcon from '@mui/icons-material/AllInbox';
 import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
-// import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 // import PrintApt from '../print-appt';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
-import { toast } from 'react-toastify';
+// import { toast } from 'react-toastify';
 import moment from 'moment';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import CheckIcon from '@mui/icons-material/Check';
+// import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -39,6 +41,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
+  const [invoiceData, setInvoiceData] = useState(null);
 
   const [openClassAppt, setOpenClassAppt] = useState(false);
 
@@ -195,10 +198,10 @@ const SearchAppTableAction = ({ selectedItem }) => {
           j?.paid_status === 'Partially Paid'
             ? 'Partially Paid'
             : j?.paid_status === 'Unpaid'
-            ? 'Unpaid'
-            : j?.paid_status === 'Paid'
-            ? 'Paid'
-            : paidStatus;
+              ? 'Unpaid'
+              : j?.paid_status === 'Paid'
+                ? 'Paid'
+                : paidStatus;
       });
       invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
     }
@@ -213,10 +216,10 @@ const SearchAppTableAction = ({ selectedItem }) => {
     paidStatus === 'Paid'
       ? '#49d364'
       : paidStatus === 'Unpaid'
-      ? '#FF706F'
-      : paidStatus === 'Partially Paid'
-      ? '#f8a103'
-      : '';
+        ? '#FF706F'
+        : paidStatus === 'Partially Paid'
+          ? '#f8a103'
+          : '';
   const paidStatusStyle = {
     '.MuiSvgIcon-root': {
       fill: `${paidStatusColor} !important`,
@@ -228,13 +231,66 @@ const SearchAppTableAction = ({ selectedItem }) => {
       },
     },
   };
+  const confirmIconStyle = {
+    fontWeigth: 'bold',
+    '.MuiSvgIcon-root': {
+      fill: `#49d364 !important`,
+    },
+    '&:hover': {
+      backgroundColor: '#49d364',
+      '.MuiSvgIcon-root': {
+        fill: `#fff !important`,
+      },
+    },
+  };
   // console.log(paidStatus, paidStatusColor, 'color');
 
   // console.log({ selectedItem, isShowInvList, isShowCreateInv, invQtySum, deliveredQtySum });
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
+        {/* <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(ViewSingleAppointmentPrint(selectedItem.id))
+              .unwrap()
+              .then(({ data }) => {
+                if (data.success) {
+                  setInvoiceData(data?.data);
+                  // dispatch(
+                  //   AppointmentServiceOrder({
+                  //     appointment_id: data?.data?.id,
+                  //     business_unit_id: data?.data?.business_unit_id,
+                  //     bill_type: data?.data?.patient_type,
+                  //     practitioner_id: data?.data?.staff_id?.id,
+                  //     patient_id: data?.data?.patient_id?.id,
+                  //     gender: data?.data?.patient_id?.gender,
+                  //   })
+                  // )
+                  //   .unwrap()
+                  //   .then(({ data: servicesData }) => {
+                  //     setInvoiceData({ ...data?.data, ...servicesData?.data });
+                  //   });
+                }
+              });
+          }}
+        >
+          <PrintApt invoice={invoiceData} />
+        </InvoiceToolbar> */}
         {/* invoice icon */}
+
+        {selectedItem?.appointment_information?.patient_confirmed && (
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                Patient Confirmed
+              </Typography>
+            }
+          >
+            <IconButton sx={confirmIconStyle}>
+              <CheckIcon />
+            </IconButton>
+          </HtmlTooltip>
+        )}
         <Tooltip title={isShowCreateInv ? 'Create Invoice' : paidStatus}>
           <IconButton
             disabled={selectedItem?.services?.length <= 0 || (!isShowCreateInv && !isShowInvList)}

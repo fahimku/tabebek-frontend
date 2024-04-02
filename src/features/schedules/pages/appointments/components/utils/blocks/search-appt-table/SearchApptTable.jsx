@@ -26,8 +26,10 @@ import Fade from '@mui/material/Fade';
 import { fTimeString } from 'src/utils/formatTime';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { t } from 'i18next';
+import { handleApptList } from '../../../../config/AppointmentSlice';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
-const TableApptStatus = ({ selectedItem, fetchList }) => {
+const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
   const [show1, setShow1] = useState(null);
 
@@ -41,7 +43,7 @@ const TableApptStatus = ({ selectedItem, fetchList }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          fetchList();
+          dispatch(handleApptList({ check: 'apptFilter', index, type }));
         }
       });
   };
@@ -76,11 +78,6 @@ const TableApptStatus = ({ selectedItem, fetchList }) => {
       >
         {selectedItem?.appointment_status}
       </Button>
-      {/* <MuiCheckBox
-        label={t('Confirmed')}
-        checked={selectedItem?.appointment_status === 'Confirmed'}
-        changehandler={() => handleStatus('Confirmed')}
-      /> */}
       <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
         {statusArr?.map((item) => (
           <MenuItem
@@ -114,46 +111,30 @@ const TableApptType = ({ row }) => {
       }}
     >
       {row?.appointment_id}
-      {row?.class_relation_id ? (
-        row?.patient_information?.gender === 'Male' ? (
-          <GroupsIcon
-            sx={{
-              marginLeft: '1rem',
-              fontSize: '1.3rem',
-              color: '#49d364 !important',
-            }}
-          />
+      <HtmlTooltip
+        title={
+          <Typography variant="caption" color="inherit">
+            {row?.patient_information?.gender}
+          </Typography>
+        }
+      >
+        {row?.class_relation_id ? (
+          row?.patient_information?.gender === 'Male' ? (
+            <GroupsIcon sx={{ ...genderIconStyle, color: '#49d364 !important' }} />
+          ) : (
+            <Groups2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important' }} />
+          )
+        ) : row?.patient_information?.gender === 'Male' ? (
+          <PersonIcon sx={{ ...genderIconStyle, color: '#49d364 !important' }} />
         ) : (
-          <Groups2Icon
-            sx={{
-              marginLeft: '1rem',
-              fontSize: '1.3rem',
-              color: '#f33cc7 !important',
-            }}
-          />
-        )
-      ) : row?.patient_information?.gender === 'Male' ? (
-        <PersonIcon
-          sx={{
-            marginLeft: '1rem',
-            fontSize: '1.3rem',
-            color: '#49d364 !important',
-          }}
-        />
-      ) : (
-        <Person2Icon
-          sx={{
-            marginLeft: '1rem',
-            fontSize: '1.3rem',
-            color: '#f33cc7 !important',
-          }}
-        />
-      )}
+          <Person2Icon sx={{ ...genderIconStyle, color: '#f33cc7 !important' }} />
+        )}
+      </HtmlTooltip>
     </Box>
   );
 };
 
-const SearchApptTable = ({ tableData, fetchList }) => {
+const SearchApptTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -300,7 +281,7 @@ const SearchApptTable = ({ tableData, fetchList }) => {
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+            {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
               row?.patient_information?.middle_name || ''
             } ${row?.patient_information?.family_name || ''}`}
             <br />
@@ -365,7 +346,7 @@ const SearchApptTable = ({ tableData, fetchList }) => {
       sortable: false,
       omit: false,
       width: '8.5rem',
-      cell: (row) => <TableApptStatus selectedItem={row} fetchList={fetchList} />,
+      cell: (row, index) => <TableApptStatus selectedItem={row} index={index} />,
       selector: (row) => row?.appointment_status || '-',
     },
     {
@@ -410,7 +391,6 @@ const SearchApptTable = ({ tableData, fetchList }) => {
         .then(({ data }) => {
           if (data?.success) {
             setSelectedRows([]);
-            fetchList();
           }
         });
     };
@@ -466,3 +446,45 @@ const SearchApptTable = ({ tableData, fetchList }) => {
 };
 
 export default SearchApptTable;
+
+const genderIconStyle = {
+  marginLeft: '1rem',
+  fontSize: '1.3rem',
+  // color: '#49d364 !important',
+};
+
+// {row?.class_relation_id ? (
+//   row?.patient_information?.gender === 'Male' ? (
+//     <GroupsIcon
+//       sx={{
+//         marginLeft: '1rem',
+//         fontSize: '1.3rem',
+//         color: '#49d364 !important',
+//       }}
+//     />
+//   ) : (
+//     <Groups2Icon
+//       sx={{
+//         marginLeft: '1rem',
+//         fontSize: '1.3rem',
+//         color: '#f33cc7 !important',
+//       }}
+//     />
+//   )
+// ) : row?.patient_information?.gender === 'Male' ? (
+//   <PersonIcon
+//     sx={{
+//       marginLeft: '1rem',
+//       fontSize: '1.3rem',
+//       color: '#49d364 !important',
+//     }}
+//   />
+// ) : (
+//   <Person2Icon
+//     sx={{
+//       marginLeft: '1rem',
+//       fontSize: '1.3rem',
+//       color: '#f33cc7 !important',
+//     }}
+//   />
+// )}

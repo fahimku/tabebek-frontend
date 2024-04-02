@@ -163,25 +163,28 @@ const AppointmentSlice = createSlice({
   },
   reducers: {
     handleSearchApptFilters: (state, { payload }) => {
+      // state.searchAppointmentList = [];
       if (payload?.check === 'staff_id') {
-        state.searchAppointmentList = [];
         state.searchApptFilterObj.staff_id = payload.value;
       } else if (payload?.check === 'patient_id') {
-        state.searchAppointmentList = [];
         state.searchApptFilterObj.patient_id = payload.value;
       } else if (payload?.check === 'appt_status') {
-        state.searchAppointmentList = [];
         state.searchApptFilterObj.appointment_status = payload.value;
       } else if (payload?.check === 'start_date') {
-        state.searchAppointmentList = [];
         state.searchApptFilterObj.start_date = payload.value;
       } else if (payload?.check === 'end_date') {
-        state.searchAppointmentList = [];
         state.searchApptFilterObj.end_date = payload.value;
       }
     },
     handleApptList: (state, { payload }) => {
-      state.searchAppointmentList = payload;
+      if (payload?.check === 'apptFilter') {
+        var newArr = [...state.searchAppointmentList];
+        newArr[payload.index].appointment_status = payload?.type;
+        console.log(newArr);
+        state.searchAppointmentList = newArr;
+      } else {
+        state.searchAppointmentList = payload;
+      }
     },
     handleCalendarView: (state, { payload }) => {
       state.isCalendarView = payload;
@@ -406,6 +409,8 @@ const AppointmentSlice = createSlice({
         state.appointmentData.charge_consultation = payload?.value;
       } else if (payload?.check === 'allowSms') {
         state.appointmentData.allow_sms = payload?.value;
+      } else if (payload?.check === 'patientConfirm') {
+        state.appointmentData.patient_confirmed = payload?.value;
       } else if (payload?.check === 'comment') {
         state.appointmentData.comment = payload?.value;
       } else if (payload?.check === 'fill') {
@@ -436,6 +441,7 @@ const AppointmentSlice = createSlice({
           charge_consultation: false,
           comment: '',
           allow_sms: 0,
+          patient_confirmed: false,
         };
         state.singleAppointment = [];
         state.cheifComplaintList = [];
@@ -445,6 +451,7 @@ const AppointmentSlice = createSlice({
         state.isConsentApiCall = false;
         state.selectedBulkServices = [];
         state.selectedStaffPrice = 0;
+        state.patient_confirmed = false;
       }
     },
     openCreateAppointment: (state, action) => {
@@ -737,6 +744,7 @@ const AppointmentSlice = createSlice({
           charge_consultation: data?.charge_consultation,
           comment: data?.comment,
           // allow_sms: Number(data?.patient_id?.allow_sms) || 0,
+          patient_confirmed: data?.appointment_information?.patient_confirmed,
         };
       }
     },

@@ -14,9 +14,10 @@ import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyl
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { handleApptList, handleSearchApptFilters } from '../../../../config/AppointmentSlice';
-import RefreshIcon from '@mui/icons-material/Refresh';
-import SaveIcon from '@mui/icons-material/Save';
+// import RefreshIcon from '@mui/icons-material/Refresh';
+// import SaveIcon from '@mui/icons-material/Save';
 import { LoadingButton } from '@mui/lab';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -109,7 +110,7 @@ const ApptListView = () => {
         value: newValue,
       })
     );
-    fetchList();
+    // fetchList();
   };
 
   //  call debounce callback for search
@@ -139,7 +140,7 @@ const ApptListView = () => {
         value: newValue,
       })
     );
-    fetchList();
+    // fetchList();
   };
 
   const handleApptStatus = (newValue) => {
@@ -150,7 +151,7 @@ const ApptListView = () => {
         value: newValue,
       })
     );
-    fetchList();
+    // fetchList();
   };
 
   const handleStartDate = (newValue) => {
@@ -161,7 +162,7 @@ const ApptListView = () => {
         value: newValue,
       })
     );
-    fetchList();
+    // fetchList();
   };
 
   const handleEndDate = (newValue) => {
@@ -172,8 +173,11 @@ const ApptListView = () => {
         value: newValue,
       })
     );
-    fetchList();
   };
+
+  // const handleFilter = () => {
+  //   fetchList();
+  // };
 
   const filters = (
     <Grid
@@ -260,9 +264,16 @@ const ApptListView = () => {
           }}
         />
       </Grid>
-      {/* <Grid item xs={12} md={6} lg={3} xl={2}>
-
-      </Grid> */}
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiSubmitBtn
+          type="button"
+          marginLeft="0px"
+          // width="5rem"
+          // height="2rem"
+          text="Filter"
+          onClick={() => handleFilter()}
+        />
+      </Grid>
     </Grid>
   );
 
@@ -273,9 +284,8 @@ const ApptListView = () => {
     fetchList();
   };
 
-  const handleRefresh = () => {
+  const handleFilter = () => {
     dispatch(handleApptList([]));
-    reset();
     setStartPoint(0);
     fetchList();
   };
@@ -311,7 +321,7 @@ const ApptListView = () => {
           {isShowFilter ? filters : ''}
         </Grid>
         <Grid item xs={12} sx={{ maxHeight: '70vh', overflowY: 'auto' }} onScroll={handleScroll}>
-          <SearchApptTable tableData={searchAppointmentList} fetchList={fetchList} />
+          <SearchApptTable tableData={searchAppointmentList} />
         </Grid>
         <Grid
           item

@@ -345,7 +345,7 @@ const AddUpdateApptClass = () => {
         classificationId: newValue?.classification?.id,
       })
     );
-    handleSubSpChange(newValue?.sub_specialities[0])
+    handleSubSpChange(newValue?.sub_specialities[0]);
     setValue('sub_speciality_id', newValue?.sub_specialities[0]);
     // setValue('staff_id', '');
     dispatch(handleSubSpList(newValue?.sub_specialities));
@@ -572,10 +572,10 @@ const AddUpdateApptClass = () => {
               label={t('other_name')}
               disabled={viewOnly}
               // changehandler={() => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}
-              isRequired={true}
+              isRequired={false}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             />
           </Grid>
