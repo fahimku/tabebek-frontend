@@ -114,9 +114,10 @@ const InPatientTreatment = () => {
   const [servicesData, setServicesData] = useState(null);
   // console.log({ singleTreatmentNoteObj, selectedTemplate });
 
-  useEffect(() => {
-    dispatch(handleClinicalReset());
-  }, []);
+  // useEffect(() => {
+  //   dispatch(handleClinicalReset());
+  // }, []);
+
   useEffect(() => {
     setActive(hash?.split('#')[1] || 'vital-signs');
     navigate(`/clinical/patient-view/${aptId}/${patientId}#${hash?.split('#')[1] || 'vital-signs'}`);

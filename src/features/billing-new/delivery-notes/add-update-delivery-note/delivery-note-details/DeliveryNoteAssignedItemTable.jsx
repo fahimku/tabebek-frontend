@@ -18,12 +18,10 @@ const DeliveryNoteAssignedItemTable = ({ tableData, viewOnly }) => {
 
   const handleQty = (newValue, row, index) => {
     // console.log(row);
-    var qtyRemain = Number(row?.actual_quantity) - Number(row?.delivery_note_quantity);
-    var qtyRestict = Number(row?.qtyMain) <= qtyRemain ? Number(row?.qtyMain) : 0;
-    // console.log({
-    //   qtyRemain,
-    //   qtyRestict,
-    // });
+    var qtyRemain = Number(row?.actual_quantity || 0) - Number(row?.delivery_note_quantity || 0);
+    var qtyRestict = qtyRemain;
+    // var qtyRestict = qtyRemain >= Number(row?.qtyMain) ? Number(row?.qtyMain) : 0;
+    // console.log({ row, qtyRemain, qtyRestict });
     dispatch(handleDeliveryNoteStatus(true));
     dispatch(
       handleDeliveryNoteServiceTable({

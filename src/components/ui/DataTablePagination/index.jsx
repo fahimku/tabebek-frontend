@@ -77,7 +77,7 @@ export const CustomTableCell = ({ value }) => {
   return (
     <Box
       data-tag="allowRowEvents"
-      sx={{ color: 'grey', overflow: 'hidden', whiteSpace: 'wrap', textOverflow: 'ellipses' }}
+      sx={{ color: 'grey', overflow: 'hidden', whiteSpace: 'wrap', textOverflow: 'ellipsis' }}
     >
       {value}
     </Box>

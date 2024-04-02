@@ -70,6 +70,13 @@ const ApptClassTable = ({
       selector: (row) => row?.session_count || '-',
     },
     {
+      name: 'Practitioner',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.staff_information?.name} />,
+      selector: (row) => row?.staff_information?.name || '-',
+    },
+    {
       name: 'Date',
       sortable: false,
       omit: false,

@@ -10,6 +10,8 @@ import { t } from 'i18next';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { handleUpdateDocBreakTime } from '../config/DocBreakTimeSlice';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import DataTablePagination from 'src/components/ui/DataTablePagination';
 
 const DocBreakTimeTable = ({ selectedItem }) => {
   const tableColums = [
@@ -112,7 +114,15 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
   );
 };
 
-const BreakTimeTable = ({ tableData, fetchList, setIsEdit }) => {
+const BreakTimeTable = ({
+  tableData,
+  fetchList,
+  setIsEdit,
+  loading,
+  totalRows,
+  handlePerRowsChange,
+  handlePageChange,
+}) => {
   const tableColums = [
     {
       name: 'Date',
@@ -160,6 +170,14 @@ const BreakTimeTable = ({ tableData, fetchList, setIsEdit }) => {
         title=""
         columns={tableColums}
         data={tableData}
+        pagination
+        progressPending={loading}
+        paginationComponent={DataTablePagination}
+        progressComponent={<LinearIndeterminate />}
+        paginationServer
+        paginationTotalRows={totalRows}
+        onChangeRowsPerPage={handlePerRowsChange}
+        onChangePage={handlePageChange}
         direction="auto"
         responsive
         subHeaderAlign="right"

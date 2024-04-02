@@ -2,6 +2,10 @@ import React, { Suspense } from 'react';
 import ReactDom from 'react-dom/client';
 import App from './App';
 
+
+// index scss
+import './index.scss';
+
 // toastify css
 import 'react-toastify/dist/ReactToastify.css';
 // slick slider

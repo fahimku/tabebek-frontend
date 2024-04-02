@@ -50,6 +50,34 @@ const InnerPackageServices = ({ selectedItem, billType, isEdit, c_id }) => {
     }
   }, []);
 
+  const handleInnerDiscountAmt = useCallback((newValue, row, index) => {
+    var itemMaxDiscAmt = parseFloat(row?.max_discount_amount) || 0;
+    var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
+
+    if (parseFloat(newValue) > totalDiscAmt)
+      toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    else {
+      var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
+      dispatch(handleServiceOrderStatus(true));
+      dispatch(
+        handleSOSelectedItems({
+          check: 'discInnerAmt',
+          value: parseFloat(newValue),
+          index,
+          pkgIndex: findone,
+        })
+      );
+
+      dispatch(
+        handleSOSelectedItems({
+          check: 'calc',
+          c_id,
+        })
+      );
+    }
+  }, []);
+
   const tableColums = [
     {
       name: 'Code',
@@ -121,6 +149,34 @@ const InnerPackageServices = ({ selectedItem, billType, isEdit, c_id }) => {
     {
       name: 'Disc. Amt.',
       sortable: false,
+      // cell: (row, index) => (
+      //   <Box
+      //     sx={{
+      //       ':hover': {
+      //         display: 'flex',
+      //         justifyContent: 'center',
+      //         alignItems: 'center',
+      //         border: isEdit ? '' : '.3px solid #c5c5c5',
+      //         height: '100%',
+      //       },
+      //     }}
+      //   >
+      //     <MuiTextField
+      //       inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+      //       type="number"
+      //       disabled={isEdit}
+      //       changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
+      //     />
+      //   </Box>
+      // ),
+      // conditionalCellStyles: [
+      //   {
+      //     when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+      //     style: {
+      //       padding: '0',
+      //     },
+      //   },
+      // ],
       selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {

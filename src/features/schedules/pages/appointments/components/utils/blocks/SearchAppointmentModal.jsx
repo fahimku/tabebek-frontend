@@ -226,7 +226,7 @@ const SearchAppointmentModal = ({ close }) => {
         title="Appointments List View"
       >
         <SearchApptTable
-          tableData={searchAppointmentList?.data}
+          tableData={searchAppointmentList}
           filters={filters}
           loading={loading}
           totalRows={totalRows}

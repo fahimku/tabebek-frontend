@@ -59,12 +59,40 @@ const DeliveryNoteSlice = createSlice({
     ['deliverynote/GetSingleDeliveryNote/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleDeliveryNoteObj = data?.data;
-        state.deliveryNoteServices = data?.data?.bill_services?.map((i) => {
-          return {
-            ...i,
-            quantity: i?.delivery_item?.quantity,
-          };
-        });
+        // state.deliveryNoteServices = data?.data?.bill_services?.map((i) => {
+        //   return {
+        //     ...i,
+        //     quantity: i?.delivery_item?.quantity,
+        //   };
+        // });
+
+        state.singleSOForDelivery = data?.data;
+        state.deliveryNoteServices = data?.data?.bill_services
+          ?.filter((f) => Number(f?.delivery_note_quantity) || 0 !== Number(f?.quantity))
+          ?.map((i) => {
+            var qtyValue = i?.delivery_item?.quantity;
+            // > 1 ? i?.delivery_item?.quantity - Number(i?.delivery_note_quantity) || 0 : 1;
+            var grossAmt = getGrossAmount(qtyValue, i?.price);
+            var discAmt = getDiscountAmount(Number(i?.discount || 0), qtyValue, Number(i?.price || 0));
+            var netBeforeVat = grossAmt - discAmt;
+            var vatAmount = i?.vat / i?.actual_quantity;
+            var isExemption = i?.vat_exemption > 0 ? 0 : vatAmount;
+            var netAmt = netBeforeVat + isExemption;
+            console.log({
+              grossAmt,
+              discAmt,
+              netBeforeVat,
+              vatAmount,
+              isExemption,
+              netAmt,
+            });
+            return {
+              ...i,
+              quantity: qtyValue,
+              qtyMain: i?.quantity,
+              net_amount: netAmt,
+            };
+          });
       }
     },
     ['deliverynote/CreateDeliveryNote/fulfilled']: (_, { payload: { data, status } }) => {
@@ -110,7 +138,8 @@ const DeliveryNoteSlice = createSlice({
         state.deliveryNoteServices = data?.data?.bill_services
           ?.filter((f) => Number(f?.delivery_note_quantity) !== Number(f?.quantity))
           ?.map((i) => {
-            var qtyValue = i?.quantity > 1 ? i?.quantity - Number(i?.delivery_note_quantity) : 1;
+            // var qtyValue = i?.quantity > 1 ? i?.quantity - Number(i?.delivery_note_quantity) : 1;
+            var qtyValue = 1;
             var grossAmt = getGrossAmount(qtyValue, i?.price);
             var discAmt = getDiscountAmount(Number(i?.discount || 0), qtyValue, Number(i?.price || 0));
             var netBeforeVat = grossAmt - discAmt;

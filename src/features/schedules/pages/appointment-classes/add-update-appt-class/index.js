@@ -345,8 +345,9 @@ const AddUpdateApptClass = () => {
         classificationId: newValue?.classification?.id,
       })
     );
-    setValue('sub_speciality_id', null);
-    setValue('staff_id', '');
+    handleSubSpChange(newValue?.sub_specialities[0])
+    setValue('sub_speciality_id', newValue?.sub_specialities[0]);
+    // setValue('staff_id', '');
     dispatch(handleSubSpList(newValue?.sub_specialities));
   };
 
@@ -407,6 +408,7 @@ const AddUpdateApptClass = () => {
         staff_id: data?.staff_id?.id,
         sub_specialty_id: data?.sub_speciality_id?.id,
       };
+      console.log(body);
       dispatch(CheckAvailability(body))
         .unwrap()
         .then((response) => {

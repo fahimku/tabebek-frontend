@@ -9,12 +9,14 @@ import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { AptDoctors, AptPatients, SearchAppointment } from '../../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { useCallback } from 'react';
 import SearchApptTable from '../search-appt-table/SearchApptTable';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { handleSearchApptFilters } from '../../../../config/AppointmentSlice';
+import { handleApptList, handleSearchApptFilters } from '../../../../config/AppointmentSlice';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import SaveIcon from '@mui/icons-material/Save';
+import { LoadingButton } from '@mui/lab';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -31,11 +33,12 @@ const ApptListView = () => {
       staff_id: searchApptFilterObj?.staff_id,
     },
   });
+  // console.log(searchAppointmentList);
 
   const [isPatient, setIsPatient] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(false);
-  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [startPoint, setStartPoint] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
 
   const body = {
@@ -44,8 +47,8 @@ const ApptListView = () => {
     appointment_status: watch('appointment_status'),
     patient_id: watch('patient_id'),
     staff_id: watch('staff_id'),
-    start_point: 0,
-    limit: 1000,
+    start_point: startPoint,
+    limit: 20,
     specialty_id: '',
     sub_specialty_id: '',
   };
@@ -59,15 +62,18 @@ const ApptListView = () => {
     body.staff_id = watch('staff_id');
     body.specialty_id = watch('specialty_id') || '';
     body.sub_specialty_id = watch('sub_specialty_id') || '';
-    // body.limit += 10;
-    dispatch(SearchAppointment(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setTotalRows(data?.total_rows);
-          setLoading(false);
-        }
-      });
+    if (searchAppointmentList?.length <= totalRows) {
+      dispatch(SearchAppointment(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setTotalRows(data?.total_rows);
+            setLoading(false);
+          }
+        });
+    } else {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -76,13 +82,18 @@ const ApptListView = () => {
     fetchList();
   }, []);
 
-  // const handleScroll = (event) => {
-  //   const target = event.target;
-  //   console.log(target.scrollHeight - target.scrollTop, target.clientHeight);
-  //   if (target.scrollHeight - target.scrollTop === target.clientHeight) {
-  //     fetchList();
-  //   }
-  // };
+  const handleScroll = (event) => {
+    const target = event.target;
+    // console.log(Math.round(target.scrollHeight - target.scrollTop), target.clientHeight);
+    if (
+      Math.round(target.scrollHeight - target.scrollTop) === target.clientHeight ||
+      Math.round(target.scrollHeight - target.scrollTop) - 1 === target.clientHeight ||
+      Math.round(target.scrollHeight - target.scrollTop) + 1 === target.clientHeight
+    ) {
+      setStartPoint(startPoint + 10);
+      fetchList();
+    }
+  };
 
   const handleDocList = () => {
     if (aptDoctorsList?.length === 0) {
@@ -91,6 +102,7 @@ const ApptListView = () => {
   };
 
   const handleDoctor = (newValue) => {
+    setStartPoint(0);
     dispatch(
       handleSearchApptFilters({
         check: 'staff_id',
@@ -120,6 +132,7 @@ const ApptListView = () => {
   );
 
   const handlePatient = (newValue) => {
+    setStartPoint(0);
     dispatch(
       handleSearchApptFilters({
         check: 'patient_id',
@@ -130,6 +143,7 @@ const ApptListView = () => {
   };
 
   const handleApptStatus = (newValue) => {
+    setStartPoint(0);
     dispatch(
       handleSearchApptFilters({
         check: 'appt_status',
@@ -140,6 +154,7 @@ const ApptListView = () => {
   };
 
   const handleStartDate = (newValue) => {
+    setStartPoint(0);
     dispatch(
       handleSearchApptFilters({
         check: 'start_date',
@@ -148,7 +163,9 @@ const ApptListView = () => {
     );
     fetchList();
   };
+
   const handleEndDate = (newValue) => {
+    setStartPoint(0);
     dispatch(
       handleSearchApptFilters({
         check: 'end_date',
@@ -222,7 +239,7 @@ const ApptListView = () => {
           name="start_date"
           label={t('start_date')}
           inputFormat="dd-MM-yyyy"
-          maxDate={watch('end_date')}
+          maxDate={watch('start_date') && watch('end_date')}
           handleChange={(newValue) => handleStartDate(newValue)}
           control={control}
           rules={{
@@ -235,7 +252,7 @@ const ApptListView = () => {
           name="end_date"
           label={t('End Date')}
           inputFormat="dd-MM-yyyy"
-          minDate={watch('start_date')}
+          minDate={watch('end_date') && watch('start_date')}
           handleChange={(newValue) => handleEndDate(newValue)}
           control={control}
           rules={{
@@ -243,24 +260,24 @@ const ApptListView = () => {
           }}
         />
       </Grid>
+      {/* <Grid item xs={12} md={6} lg={3} xl={2}>
+
+      </Grid> */}
     </Grid>
   );
 
-  const handlePageChange = useCallback((page) => {
-    body.start_point = page - 1;
-    fetchList();
-  }, []);
-
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
-    page = 0;
-    body.start_point = 0;
-    body.limit = newPerPage;
-    fetchList();
-    setRowsPerPage(newPerPage);
-  }, []);
-
   const clearFilters = () => {
+    dispatch(handleApptList([]));
     reset();
+    setStartPoint(0);
+    fetchList();
+  };
+
+  const handleRefresh = () => {
+    dispatch(handleApptList([]));
+    reset();
+    setStartPoint(0);
+    fetchList();
   };
 
   return (
@@ -268,7 +285,12 @@ const ApptListView = () => {
       <Grid container>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>Appointments</HeadTitle>
+            <HeadTitle>
+              Appointments
+              {/* <IconButton onClick={() => handleRefresh()}>
+                <RefreshIcon />
+              </IconButton> */}
+            </HeadTitle>
             <Wrapper>
               <IconButton
                 sx={{
@@ -285,21 +307,25 @@ const ApptListView = () => {
             </Wrapper>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12}
-        //  sx={{ maxHeight: '100vh', overflowY: 'auto' }} onScroll={handleScroll}
-         >
-          <SearchApptTable
-            tableData={searchAppointmentList?.data}
-            filters={isShowFilter ? filters : ''}
-            loading={loading}
-            totalRows={totalRows}
-            handlePerRowsChange={handlePerRowsChange}
-            handlePageChange={handlePageChange}
-            fetchList={fetchList}
-            expandableRows
-            expandableRowDisabled={true}
-            // expandableRowsComponent={ExpandedComponent}
-          />
+        <Grid item xs={12}>
+          {isShowFilter ? filters : ''}
+        </Grid>
+        <Grid item xs={12} sx={{ maxHeight: '70vh', overflowY: 'auto' }} onScroll={handleScroll}>
+          <SearchApptTable tableData={searchAppointmentList} fetchList={fetchList} />
+        </Grid>
+        <Grid
+          item
+          xs={12}
+          sx={{
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            '.MuiLoadingButton-root.Mui-disabled': {
+              border: 'none',
+            },
+          }}
+        >
+          {loading && <LoadingButton loading variant="outlined" />}
         </Grid>
       </Grid>
     </>
