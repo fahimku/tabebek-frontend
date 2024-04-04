@@ -17,7 +17,7 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
 
   useEffect(() => {
     const newAdvance = ciAdvancePaymentsList.reduce((a, item) => a + parseFloat(item?.allocate_amount), 0);
-    if (ciAdvancePaymentsList?.length > 0) {
+    if (ciAdvancePaymentsList?.length > 0 && !viewOnly) {
       setValue('advance_amount', newAdvance || 0);
     }
     if (state?.section_type === 'Calendar' || state?.section_type === 'CalendarScreen') {
@@ -73,6 +73,7 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
           <MuiTextField label="Net Amount" disabled={true} inputValue={getFixedAmount(totalObj?.net_amount)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
+          {console.log(watch('advance_amount'), "watch('advance_amount')")}
           <MuiTextField
             name="advance_amount"
             label="Advance Amount"

@@ -41,7 +41,7 @@ const AgendaTable = ({ tableData }) => {
 
               const tText = (
                 <>
-                  {`${row?.appointment_status}: ${pName}, `}
+                  {`${row?.appointment_status}: ${pName}, ${row?.service_type}, `}
                   <span
                     style={{
                       color: row?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',

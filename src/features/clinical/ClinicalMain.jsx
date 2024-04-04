@@ -1,4 +1,4 @@
-import { Avatar, Box, Button, Grid, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
+import { Avatar, Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useEffect } from 'react';
@@ -28,6 +28,7 @@ import BodyChart from '../body-chart';
 import ClinicalDoctorCalendar from './clinical-doctor-calendar';
 import { handleClinicalReset } from './config/ClinicalSlice';
 // import ClinicalListingTable from './clinical-listing-table';
+import RefreshIcon from '@mui/icons-material/Refresh';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -55,10 +56,10 @@ export const statusArr = [
     title: 'Scheduled',
     bgColor: '#17a2b8',
   },
-  // {
-  //   title: 'Confirmed',
-  //   bgColor: '#483D8B',
-  // },
+  {
+    title: 'Confirmed',
+    bgColor: '#483D8B',
+  },
   {
     title: 'No Show',
     bgColor: '#483D8B',
@@ -94,7 +95,7 @@ const ClinicalMain = () => {
     // BUStaffList,
     aptClinicList,
   } = useSelector((state) => state.ClinicalSlice);
-  const { control, watch } = useForm({
+  const { control, watch, reset } = useForm({
     defaultValues: {
       staff_id: userData?.id,
       start_date: getToday(),
@@ -115,12 +116,12 @@ const ClinicalMain = () => {
   const [selectedItem, setSelectedItem] = useState(null);
 
   const body = {
-    staff_id: userData?.id,
+    staff_id: watch('staff_id')?.id || '',
     // userData?.id,
     //  watch('staff_id')?.id || BUStaffList[2]?.id,
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
-    search: watch('search'),
+    search: watch('search') || '',
     start_point: 0,
     limit: rowsPerPage1,
   };
@@ -219,6 +220,19 @@ const ClinicalMain = () => {
       });
   };
 
+  const handleReferesh = () => {
+    reset();
+    const body1 = {
+      staff_id: userData?.id,
+      start_date: getDateFormate(getToday()),
+      end_date: getDateFormate(getToday()),
+      search: '',
+      start_point: 0,
+      limit: 10,
+    };
+    dispatch(GetAptClinic(body1));
+  };
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -281,6 +295,21 @@ const ClinicalMain = () => {
               }}
             />
           </Grid>
+          <Grid
+            item
+            xs={12}
+            md={4}
+            lg={3}
+            xl={2}
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+            }}
+          >
+            <IconButton onClick={() => handleReferesh()}>
+              <RefreshIcon />
+            </IconButton>
+          </Grid>
           {/* <Grid item xs={12}>
             <ClinicalDoctorCalendar />
           </Grid> */}
@@ -307,13 +336,17 @@ const ClinicalMain = () => {
                           }
                         }}
                       >
-                        {`${item?.patient_information?.patient_mrn} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
+                        {`${item?.patient_information?.patient_mrn > 0 ? item?.patient_information?.patient_mrn : item?.patient_information?.patient_temp_mrn} - ${item?.patient_information?.first_name || ''} ${item?.patient_information?.middle_name || ''} ${
                           item?.patient_information?.family_name || ''
                         } ` || '-'}
                       </TableCell>
                       <TableCell>{item?.patient_information?.gender}</TableCell>
                       <TableCell>{ageCalculator(item?.patient_information?.date_of_birth)?.age?.years}</TableCell>
                       <TableCell>{isInvoiceType(item?.patient_type)}</TableCell>
+                      <TableCell>{item?.service_type}</TableCell>
+
+                      <TableCell>{item?.appointment_time}</TableCell>
+                      <TableCell>{item?.duration}</TableCell>
                       <TableCell>
                         <Button
                           variant="outlined"
@@ -347,8 +380,6 @@ const ClinicalMain = () => {
                           {item?.appointment_status}
                         </Button>
                       </TableCell>
-                      <TableCell>{item?.appointment_time}</TableCell>
-                      <TableCell>{item?.duration}</TableCell>
                       <TableCell>{item?.visit_type}</TableCell>
                     </TableRow>
                   ))}
@@ -401,11 +432,12 @@ const tableHead = [
   'Gender',
   'Age',
   'Patient Type',
-  'Status',
+  'Service Type',
   // 'visit Id',
   // 'Visit Time',
   'Appointment Time',
   'Duration',
+  'Status',
   'Visit Type',
   // 'Action',
 ];

@@ -303,8 +303,8 @@ const AddUpdateApptClass = () => {
               name="name"
               label={t('Name')}
               isRequired={true}
-              control={control}
-              rules={{
+              control={control}  
+              rules={{ 
                 required: true,
               }}
             />

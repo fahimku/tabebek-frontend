@@ -7,7 +7,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { country_list } from 'src/services/shared/SharedObjects';
+import { country_list, patient_country_list } from 'src/services/shared/SharedObjects';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { toast } from 'react-toastify';
 import { appointmentStatusList, appointmentTypeList } from '../../appointments/components/utils/SaveAppointmentDetail';
@@ -44,7 +44,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
       consent_form: '',
       country_id: null,
       date_of_birth: '',
-      duration: appointmentData?.duration?.duration || '',
+      duration: appointmentData?.duration || '',
       end_time: appointmentData?.end_time,
       first_name: tempAptData?.name || '',
       last_name: '',
@@ -70,6 +70,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
 
   useEffect(() => {
     setValue('sub_specialty_id', aptSpecialitiesList[0]?.sub_specialities[0]?.id);
+    setValue('duration', appointmentData?.duration);
     const nString = tempAptData?.national_id.toString();
     if (nString?.charAt(0) === '1') {
       setValue('iqama_id_no', tempAptData?.national_id);
@@ -223,7 +224,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
       resource: data?.resource || '',
       appointment_date: getDateFormate(new Date(data?.appointment_date || appointmentData?.appointment_date)),
       start_time: data?.start_time?.start_time || appointmentData?.start_time?.start_time,
-      duration: data?.duration?.duration || appointmentData?.duration?.duration,
+      duration: data?.duration || appointmentData?.duration,
       end_time: appointmentData?.end_time,
       service_type: data?.service_type,
       appointment_type: data?.appointment_type || appointmentTypeList[0],
@@ -253,17 +254,16 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(
-            handleOnlineRequestList({
-              id: tempAptData?.id,
-              aptId: data?.data?.id,
-              status: 'Approved',
-              type: 'update',
-            })
-          );
+          // dispatch(
+          //   handleOnlineRequestList({
+          //     id: tempAptData?.id,
+          //     aptId: data?.data?.id,
+          //     status: 'Approved',
+          //     type: 'update',
+          //   })
+          // );
           dispatch(handleAptList({ type: 'addUpdate', newList: data?.data }));
           reset();
-          setLoading(false);
           dispatch(
             handleAppointmentData({
               check: 'reset',
@@ -272,6 +272,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
           setIsTempPatient(false);
           dispatch(openCreateAppointment(false));
         }
+        setLoading(false);
       });
   };
 
@@ -328,7 +329,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
             name="country_id"
             label={t('Nationality')}
             isRequired={true}
-            list={country_list}
+            list={patient_country_list}
             getOptionLabel={(option) => option.label || ''}
             control={control}
             rules={{
@@ -498,7 +499,7 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
             isRequired={true}
             disableClearable={true}
             list={staffTimeSlotList}
-            getOptionLabel={(option) => option?.start_time || appointmentData?.start_time || ''}
+            getOptionLabel={(option) => option?.start_time?.start_time || appointmentData?.start_time?.start_time || ''}
             changehandler={(newValue) => handleStartTime(newValue)}
             getOptionDisabled={(option) => option?.status}
             control={control}

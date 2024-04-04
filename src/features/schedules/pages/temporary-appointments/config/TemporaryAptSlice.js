@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const TemporaryAptSlice = createSlice({
@@ -10,8 +10,9 @@ const TemporaryAptSlice = createSlice({
   reducers: {
     handleOnlineRequestList: (state, { payload }) => {
       const prevArr = [...state.webAptRequestsList?.data];
+      console.log(prevArr);
       if (payload?.type === 'update') {
-        console.log(payload?.aptId)
+        // console.log(payload?.aptId);
         const indexCheck = prevArr.findIndex((item) => item?.id === payload?.id);
         prevArr[indexCheck].status = payload?.status;
         prevArr[indexCheck].appointment_id = payload?.aptId;
@@ -41,8 +42,9 @@ const TemporaryAptSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['tempappt/CreateAptForTempPatient/fulfilled']: (_, { payload: { data, status } }) => {
+    ['tempappt/CreateAptForTempPatient/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        state.webAptRequestsList = data;
         toast.success(data?.message);
       }
     },

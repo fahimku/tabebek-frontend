@@ -156,6 +156,7 @@ const CashInvoiceDetails = () => {
           setValue('staff_id', newObj?.staff_information?.name);
           setValue('business_unit_id', newObj?.business_unit_information?.name);
           setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied);
+          console.log(newObj, 'newObj');
 
           var pArr = [];
           newObj?.payment_method?.map((i) => {
