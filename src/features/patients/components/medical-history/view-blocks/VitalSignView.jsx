@@ -10,10 +10,7 @@ import moment from 'moment';
 
 const VitalSignView = ({ apptId }) => {
   const dispatch = useDispatch();
-  const { pathname } = useLocation();
-  // const aptId = pathname?.split('/')[3];
   const { vitalSignsList } = useSelector((state) => state.ClinicalSlice);
-
   useEffect(() => {
     dispatch(SingleAptClinicVitalSigns(apptId));
   }, []);

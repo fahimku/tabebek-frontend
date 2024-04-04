@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { useLocation } from 'react-router-dom';
-import { useDispatch} from 'react-redux';
+import { useDispatch } from 'react-redux';
 import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
@@ -8,10 +8,9 @@ import { getRecordSingleAppointmentTemplateNote } from 'src/features/clinical/co
 import TreatmentNoteInvoicePDF from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 
-const TreatmentForms = () => {
+const TreatmentFormsView = ({ aptId }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
 
   const [list, setList] = useState([]);
 
@@ -76,4 +75,4 @@ const TreatmentForms = () => {
   );
 };
 
-export default TreatmentForms;
+export default TreatmentFormsView;

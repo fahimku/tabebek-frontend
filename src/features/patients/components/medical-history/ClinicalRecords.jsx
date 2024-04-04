@@ -28,17 +28,42 @@ import MuiModal from 'src/components/ui/MuiModal';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import ViewSidebar from './ViewSidebar';
 import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
+import VitalSignView from './view-blocks/VitalSignView';
+import MedicalHistoryView from './view-blocks/MedicalHistoryView';
+import AllergyView from './view-blocks/AllergyView';
+import DocumentView from './view-blocks/DocumentView';
+import ReferralView from './view-blocks/ReferralView';
+import NoteFormView from './view-blocks/NoteFormView';
+import SoapFormsView from './view-blocks/SoapFormsView';
+import PresentingComplaint from './view-blocks/CheifComplaintView';
+import FinalDiagnosis from './view-blocks/FinalDiagnososView';
+import TreatmentFormsView from './view-blocks/TreatmentForms';
+import { backIconStyle } from 'src/services/shared/sharedStyle';
+import i18n from 'src/i18n/i18n';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 
-const MedicalRecords = () => {
+const ClinicalRecords = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { pathname } = useLocation();
-  const aptId = pathname?.split('/')[3];
+
   const patientId = pathname?.split('/')[3];
   // const patientId = pathname?.split('/')[4];
   const dataFetchedRef = useRef();
   const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { singlePatientView } = useSelector((state) => state.PatientSlice);
+  const {
+    clinical_vital_signs_module,
+    clinical_allergies_module,
+    clinical_medical_history_module,
+    clinical_cchpi_module,
+    clinical_investigation_module,
+    clinical_prescription_medicine_module,
+    clinical_final_diagnosis_module,
+    clinical_treatment_forms_module,
+  } = roleHasPermissionList;
 
   // console.log(caseSummaryList);
 
@@ -50,9 +75,10 @@ const MedicalRecords = () => {
   const [loading, setLoading] = useState(false);
   const [printData, setPrintData] = useState(null);
   const [servicesData, setServicesData] = useState(null);
-
   const [actionId, setActionId] = useState('');
+  const [appointmentData, setAppointmentData] = useState('');
   const [active, setActive] = useState('');
+  const [isShowDetails, setIsShowDetails] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
@@ -73,7 +99,7 @@ const MedicalRecords = () => {
   // }, []);
 
   const body = {
-    appointment_id: aptId,
+    appointment_id: '',
     patient_id: patientId,
     start_point: page1,
     limit: rowsPerPage1,
@@ -95,6 +121,7 @@ const MedicalRecords = () => {
   useEffect(() => {
     setLoading(true);
     fetchList();
+    setActive('vital-signs');
   }, [page1, rowsPerPage1]);
 
   useEffect(() => {
@@ -116,7 +143,17 @@ const MedicalRecords = () => {
     {
       name: 'Date',
       sortable: false,
-      selector: (row) => row?.appointment_date || '-',
+      selector: (row) => (
+        <Typography
+          className={'styledLink'}
+          onClick={() => {
+            setAppointmentData(row);
+            setIsShowDetails(true);
+          }}
+        >
+          {row?.appointment_date || '-'}
+        </Typography>
+      ),
     },
     {
       name: 'Doctor Name',
@@ -163,23 +200,23 @@ const MedicalRecords = () => {
       ),
       cell: (row, index) => (
         <>
-          <IconButton
+          {/* <IconButton
             onClick={() => {
               setShow(null);
-              dispatch(getPrintClinicalNote(aptId))
+              dispatch(getPrintClinicalNote(appointmentData.id))
                 .unwrap()
                 .then(({ data }) => {
                   if (data.success) {
                     setPrintData(data?.data);
                     dispatch(
                       GetRecordSingleServiceOrderAppointment({
-                        appointment_id: aptId,
+                        appointment_id: appointmentData.id || '',
+                        patient_id: patientId,
                         business_unit_id: userData?.default_login_business_unit_id,
-                        bill_type: item?.patient_type,
-                        practitioner_id: item?.staff_id,
-                        patient_id: item?.id,
-                        gender: item?.gender,
+                        gender: singlePatientView.gender,
+                        bill_type: singlePatientView.bill_type,
                         type: item?.class_relation_id ? 'Service Order' : 'Appointment',
+                        practitioner_id: appointmentData?.staff_id,
                       })
                     )
                       .unwrap()
@@ -207,7 +244,7 @@ const MedicalRecords = () => {
                 />
               }
             />
-          )}
+          )} */}
         </>
       ),
       allowOverflow: true,
@@ -238,27 +275,70 @@ const MedicalRecords = () => {
 
   return (
     <>
-      <DataTable
-        title={''}
-        columns={visibleColumns}
-        data={caseSummaryList?.data}
-        pagination
-        paginationServer
-        paginationTotalRows={caseSummaryList?.data?.length}
-        paginationComponent={CustomTablePagination}
-        progressPending={loading}
-        progressComponent={<LinearIndeterminate />}
-        onChangeRowsPerPage={handlePerRowsChange}
-        onChangePage={handlePageChange}
-        direction="auto"
-        responsive
-        subHeaderAlign="right"
-        subHeaderWrap
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        customStyles={customStyles}
-      />
+      {!isShowDetails ? (
+        <DataTable
+          title={''}
+          columns={visibleColumns}
+          data={caseSummaryList?.data}
+          pagination
+          paginationServer
+          paginationTotalRows={caseSummaryList?.data?.length}
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      ) : (
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <Typography component="span" sx={backIconStyle} onClick={() => setIsShowDetails(false)}>
+              {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
+            </Typography>
+          </Grid>
+          <Grid
+            item
+            xs={12}
+            md={3}
+            sx={{
+              display: { xs: 'none', lg: 'block' },
+            }}
+          >
+            <Box sx={reportTableWrapper}>
+              <ViewSidebar
+                active={active}
+                isSideBar={true}
+                handleClick={(to) => setActive(to)}
+                SingleAptClinicObj={appointmentData}
+              />
+            </Box>
+          </Grid>
+          <Grid item xs={12} lg={9}>
+            <Box sx={reportTableWrapper}>
+              {active === 'vital-signs' && <VitalSignView apptId={appointmentData.id} />}
+              {active === 'allergies' && <AllergyView apptId={appointmentData.id} />}
+              {active === 'history-and-examination' && <MedicalHistoryView apptId={appointmentData.id} />}
+              {active === 'complaint' && <PresentingComplaint apptId={appointmentData.id} />}
+              {active === 'invest-proced' && <AddUpdateInventigation apptId={appointmentData.id} />}
+              {active === 'presc-medic' && <PrescriptionMedicine apptId={appointmentData.id} />}
+              {active === 'diagnosis' && <FinalDiagnosis apptId={appointmentData.id} />}
+              {active === 'treatment-forms' && <TreatmentFormsView apptId={appointmentData.id} />}
+              {active === 'soap-notes' && <SoapFormsView apptId={appointmentData.id} />}
+              {active === 'notes' && <NoteFormView apptId={appointmentData.id} />}
+              {active === 'documents' && <DocumentView apptId={appointmentData.id} />}
+              {active === 'referral' && <ReferralView apptId={appointmentData.id} />}
+            </Box>
+          </Grid>
+        </Grid>
+      )}
 
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center">{t('delete_confirmation_msg')}</Typography>
@@ -273,51 +353,6 @@ const MedicalRecords = () => {
         handleCheckboxChange={handleCheckboxChange}
       />
       {/* ================================== */}
-
-      <Grid container spacing={2}>
-        <Grid
-          item
-          xs={12}
-          md={3}
-          sx={{
-            display: { xs: 'none', lg: 'block' },
-          }}
-        >
-          <Box sx={reportTableWrapper}>
-            <ViewSidebar active={active} isSideBar={true} />
-          </Box>
-        </Grid>
-        <Grid item xs={12} lg={9}>
-          <Box sx={reportTableWrapper}>
-            coming soon
-            {/* {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
-          {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
-          {active === 'history-and-examination' && <HistoryAndExamination setIsDraft={setIsDraft} />}
-          {active === 'complaint' && <PresentingComplaint setIsDraft={setIsDraft} />}
-          {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
-          {active === 'presc-medic' && <PrescriptionMedicine setIsDraft={setIsDraft} />}
-          {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} />}
-          {active === 'treatment-forms' && (
-            <ClinicalTreatmentForm
-              watch={watch}
-              control={control}
-              reset={reset}
-              selectedTemplate={selectedTemplate}
-              setSelectedTemplate={setSelectedTemplate}
-              prevNote={prevNote}
-              setPrevNote={setPrevNote}
-              tempObj={tempObj}
-              setTempObj={setTempObj}
-              setIsDraft={setIsDraft}
-            />
-          )}
-          {active === 'soap-notes' && <SoapForms setIsDraft={setIsDraft} />}
-          {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
-          {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
-          {active === 'referral' && <Referral setIsDraft={setIsDraft} />} */}
-          </Box>
-        </Grid>
-      </Grid>
 
       <Box mt={3} sx={{ display: 'none' }}>
         {loading ? (
@@ -451,7 +486,7 @@ const MedicalRecords = () => {
   );
 };
 
-export default MedicalRecords;
+export default ClinicalRecords;
 const tableHead = [
   'Date',
   'Doctor Name',
