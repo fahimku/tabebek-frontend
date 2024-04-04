@@ -4,7 +4,7 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDialog from '../../../../../components/form/MuiDialog';
 // import MuiToggle from '../../../../../components/ui/MuiToggle';
-import { handleAppointmentData, handleBillPackageService, openCreateAppointment } from '../config/AppointmentSlice';
+import { handleAppointmentData, handleBillPackageService, handlePatientApptAvailability, openCreateAppointment } from '../config/AppointmentSlice';
 import SaveAppointmentDetail from './utils/SaveAppointmentDetail';
 import SaveBilling from './utils/SaveBilling';
 // import SaveEligibility from './utils/SaveEligibility';
@@ -162,7 +162,7 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
         check: 'empty',
       })
     );
-
+    dispatch(handlePatientApptAvailability());
     dispatch(
       handleAppointmentData({
         check: 'reset',

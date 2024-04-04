@@ -1,4 +1,5 @@
 import { format, getTime, formatDistanceToNow } from 'date-fns';
+import moment from 'moment';
 
 // ----------------------------------------------------------------------
 
@@ -25,7 +26,7 @@ export function fToNow(date) {
 }
 
 export function fTimeString(timeString) {
-  const [hourString, minute] = timeString.split(':');
+  const [hourString, minute] = timeString?.split(':');
   const hour = +hourString % 24;
   return (hour % 12 || 12) + ':' + minute + (hour < 12 ? 'AM' : 'PM');
 }

@@ -132,14 +132,16 @@ const DeliveryNoteSlice = createSlice({
         state.deliveryNoteServices = data?.data?.bill_services;
       }
     },
-    ['deliverynote/GetDeliveryFromAppt/fulfilled']: (state, { payload: { data, status } }) => {
+    ['deliverynote/GetDeliveryFromAppt/fulfilled']: (state, { payload }) => {
+      const { data, status } = payload?.result;
       if (status === 200) {
         state.singleSOForDelivery = data?.data;
         state.deliveryNoteServices = data?.data?.bill_services
           ?.filter((f) => Number(f?.delivery_note_quantity) !== Number(f?.quantity))
           ?.map((i) => {
             // var qtyValue = i?.quantity > 1 ? i?.quantity - Number(i?.delivery_note_quantity) : 1;
-            var qtyValue = 1;
+            // console.log(payload?.section, i?.quantity, payload?.section === 'My Package' ? i?.quantity : 1);
+            var qtyValue = payload?.section === 'My Package' ? i?.quantity : 1;
             var grossAmt = getGrossAmount(qtyValue, i?.price);
             var discAmt = getDiscountAmount(Number(i?.discount || 0), qtyValue, Number(i?.price || 0));
             var netBeforeVat = grossAmt - discAmt;

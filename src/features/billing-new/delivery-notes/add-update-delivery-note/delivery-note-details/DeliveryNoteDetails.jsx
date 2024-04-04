@@ -120,6 +120,7 @@ const DeliveryNoteDetails = () => {
     const body = {
       serviceOrderId: state?.serviceOrderId,
       apptId: state?.apptId,
+      section: state?.section,
     };
     dispatch(GetDeliveryFromAppt(body))
       .unwrap()

@@ -148,11 +148,24 @@ const SearchApptTable = ({ tableData }) => {
   const [tempAptData, setTempAptData] = useState(null);
 
   const ShowSvrc = ({ row }) => {
-    var fi = row?.services[0];
-    var qty1 = fi?.actual_quantity;
+    const fi = row?.services[0];
+    const grandAmt = fi?.grand_total;
+    const paidAmt = fi?.paid_total;
 
-    const qty2 = row?.services?.reduce((a, object) => {
-      return a + (parseFloat(object?.delivery_qty || 0) - parseFloat(object?.credit_note_qty));
+    var receiptAmt = row?.services?.reduce((a, o) => {
+      return a + Number(o?.receipt_amount);
+    }, 0);
+    var sumTotal = paidAmt + receiptAmt;
+
+    var newStatus =
+      sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
+
+    const qty1 = row?.services?.reduce((a, o) => {
+      return a + Number(o?.actual_quantity);
+    }, 0);
+
+    const qty2 = row?.services?.reduce((a, o) => {
+      return a + (parseFloat(o?.delivery_qty || 0) - parseFloat(o?.credit_note_qty));
     }, 0);
 
     const invQtyStatus = () => {
@@ -199,8 +212,6 @@ const SearchApptTable = ({ tableData }) => {
     };
 
     const upperQty = qty1 - qty2;
-    // console.log(fi?.type, invQtyStatus().paidStatus, upperQty);
-    // fi?.type === 'Service' ||
     return (
       <>
         <Box
@@ -208,7 +219,7 @@ const SearchApptTable = ({ tableData }) => {
           sx={{
             marginRight: '.2rem',
             // width: '4.5rem',
-            color: invQtyStatus().paidStatus === 'Paid' && upperQty === 0 ? 'green !important' : 'orange !important',
+            color: newStatus === 'Paid' ? 'green !important' : 'orange !important',
             display: row?.services?.length > 0 ? 'block' : 'none',
           }}
           onClick={() => handleNavigate(row)}

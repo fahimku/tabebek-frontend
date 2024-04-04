@@ -115,5 +115,5 @@ export const GetDeliveryFromAppt = createAsyncThunk('deliverynote/GetDeliveryFro
       return error.response;
     });
 
-  return result;
+  return { result, section: body?.section };
 });
