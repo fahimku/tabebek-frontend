@@ -4,9 +4,10 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import {
   GetAptPractitioners,
-  // AppointmentServiceOrder,
+  AppointmentServiceOrder,
   GetCodeAndComplaints,
   ViewSingleAppointment,
+  ViewSingleAppointmentPrint,
   // ViewSingleAppointmentPrint,
 } from '../../../../config/AppointmentApi';
 import {
@@ -32,6 +33,8 @@ import LowPriorityIcon from '@mui/icons-material/LowPriority';
 import moment from 'moment';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import CheckIcon from '@mui/icons-material/Check';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import PrintApt from '../print-appt';
 // import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 
 const SearchAppTableAction = ({ selectedItem }) => {
@@ -249,33 +252,33 @@ const SearchAppTableAction = ({ selectedItem }) => {
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
-        {/* <InvoiceToolbar
+        <InvoiceToolbar
           handleOpen={() => {
             dispatch(ViewSingleAppointmentPrint(selectedItem.id))
               .unwrap()
               .then(({ data }) => {
                 if (data.success) {
                   setInvoiceData(data?.data);
-                  // dispatch(
-                  //   AppointmentServiceOrder({
-                  //     appointment_id: data?.data?.id,
-                  //     business_unit_id: data?.data?.business_unit_id,
-                  //     bill_type: data?.data?.patient_type,
-                  //     practitioner_id: data?.data?.staff_id?.id,
-                  //     patient_id: data?.data?.patient_id?.id,
-                  //     gender: data?.data?.patient_id?.gender,
-                  //   })
-                  // )
-                  //   .unwrap()
-                  //   .then(({ data: servicesData }) => {
-                  //     setInvoiceData({ ...data?.data, ...servicesData?.data });
-                  //   });
+                  dispatch(
+                    AppointmentServiceOrder({
+                      appointment_id: data?.data?.id,
+                      business_unit_id: data?.data?.business_unit_id,
+                      bill_type: data?.data?.patient_type,
+                      practitioner_id: data?.data?.staff_id?.id,
+                      patient_id: data?.data?.patient_id?.id,
+                      gender: data?.data?.patient_id?.gender,
+                    })
+                  )
+                    .unwrap()
+                    .then(({ data: servicesData }) => {
+                      setInvoiceData({ ...data?.data, ...servicesData?.data });
+                    });
                 }
               });
           }}
         >
           <PrintApt invoice={invoiceData} />
-        </InvoiceToolbar> */}
+        </InvoiceToolbar>
         {/* invoice icon */}
 
         {selectedItem?.appointment_information?.patient_confirmed && (

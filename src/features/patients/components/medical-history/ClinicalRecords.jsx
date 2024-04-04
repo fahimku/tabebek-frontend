@@ -1,0 +1,499 @@
+import { Box, Collapse, Grid, IconButton, TableCell, TableRow, Typography } from '@mui/material';
+import { t } from 'i18next';
+import React, { useCallback, useState } from 'react';
+import { useRef } from 'react';
+import { useEffect } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import { useLocation, useNavigate } from 'react-router-dom';
+import MuiPagination from 'src/components/form/MuiPagination';
+import NoData from 'src/components/ui/NoData';
+import MuiTable from 'src/components/ui/MuiTable';
+import {
+  GetCaseSummary,
+  GetRecordSingleServiceOrderAppointment,
+  getPrintClinicalNote,
+} from 'src/features/clinical/config/ClinicalApi';
+import SummaryView from 'src/features/clinical/pages/in-patient-treatment/components/blocks/SummaryView';
+import MedicalRecordSkeleton from 'src/features/clinical/pages/in-patient-treatment/skeletons/MedicalRecordSkeleton';
+import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import InvoiceVisitSummary from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceVisitSummary';
+import DataTable from 'react-data-table-component';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import SettingsIcon from '@mui/icons-material/Settings';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import { DeleteCustomer } from 'src/features/sales/pages/customers/config/CustomerApi';
+import MuiModal from 'src/components/ui/MuiModal';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import ViewSidebar from './ViewSidebar';
+import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
+import VitalSignView from './view-blocks/VitalSignView';
+import MedicalHistoryView from './view-blocks/MedicalHistoryView';
+import AllergyView from './view-blocks/AllergyView';
+import DocumentView from './view-blocks/DocumentView';
+import ReferralView from './view-blocks/ReferralView';
+import NoteFormView from './view-blocks/NoteFormView';
+import SoapFormsView from './view-blocks/SoapFormsView';
+import PresentingComplaint from './view-blocks/CheifComplaintView';
+import FinalDiagnosis from './view-blocks/FinalDiagnososView';
+import TreatmentFormsView from './view-blocks/TreatmentForms';
+import { backIconStyle } from 'src/services/shared/sharedStyle';
+import i18n from 'src/i18n/i18n';
+import ArrowBackIcon from '@mui/icons-material/ArrowBack';
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+
+const ClinicalRecords = () => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { pathname } = useLocation();
+
+  const patientId = pathname?.split('/')[3];
+  // const patientId = pathname?.split('/')[4];
+  const dataFetchedRef = useRef();
+  const { caseSummaryList } = useSelector((state) => state.ClinicalSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { singlePatientView } = useSelector((state) => state.PatientSlice);
+  const {
+    clinical_vital_signs_module,
+    clinical_allergies_module,
+    clinical_medical_history_module,
+    clinical_cchpi_module,
+    clinical_investigation_module,
+    clinical_prescription_medicine_module,
+    clinical_final_diagnosis_module,
+    clinical_treatment_forms_module,
+  } = roleHasPermissionList;
+
+  // console.log(caseSummaryList);
+
+  const [page1, setPage1] = useState(0);
+  const [rowsPerPage1, setRowsPerPage1] = useState(10);
+  const [open, setOpen] = useState(null);
+  const [toggle, setToggle] = useState(false);
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [printData, setPrintData] = useState(null);
+  const [servicesData, setServicesData] = useState(null);
+  const [actionId, setActionId] = useState('');
+  const [appointmentData, setAppointmentData] = useState('');
+  const [active, setActive] = useState('');
+  const [isShowDetails, setIsShowDetails] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+
+  // useEffect(() => {
+  //   if (dataFetchedRef.current) return;
+  //   dataFetchedRef.current = true;
+  //   const body = {
+  //     appointment_id: aptId,
+  //     patient_id: patientId,
+  //     start_point: 0,
+  //     limit: 10,
+  //   };
+  //   setLoading(true);
+  //   dispatch(GetCaseSummary(body)).then(() => {
+  //     setLoading(false);
+  //   });
+  // }, []);
+
+  const body = {
+    appointment_id: '',
+    patient_id: patientId,
+    start_point: page1,
+    limit: rowsPerPage1,
+  };
+
+  const fetchList = () => {
+    dispatch(GetCaseSummary(body)).then(() => {
+      setLoading(false);
+    });
+    // dispatch(GetCustomers(body))
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data.success) {
+    //       setLoading(false);
+    //     }
+    //   });
+  };
+
+  useEffect(() => {
+    setLoading(true);
+    fetchList();
+    setActive('vital-signs');
+  }, [page1, rowsPerPage1]);
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(DeleteCustomer(actionId)).then(() => {
+        fetchList();
+        setIsConfirm(false);
+        setOpenDelete(false);
+      });
+    }
+  }, [isConfirm]);
+
+  const handleFilter = (data) => {
+    body.search = data.search || '';
+    fetchList();
+  };
+
+  const tableColums = [
+    {
+      name: 'Date',
+      sortable: false,
+      selector: (row) => (
+        <Typography
+          className={'styledLink'}
+          onClick={() => {
+            setAppointmentData(row);
+            setIsShowDetails(true);
+          }}
+        >
+          {row?.appointment_date || '-'}
+        </Typography>
+      ),
+    },
+    {
+      name: 'Doctor Name',
+      sortable: false,
+      selector: (row) => row?.doctor_name || '-',
+    },
+    {
+      name: 'Chief Complaint',
+      sortable: false,
+      selector: (row) => row?.chief_complaint || '-',
+    },
+    {
+      name: 'Temperature',
+      sortable: false,
+      selector: (row) => row?.temperature || '-',
+    },
+    {
+      name: 'BP sys/Dia',
+      sortable: false,
+      selector: (row) => row?.bp_sys_dia || '-',
+    },
+    {
+      name: 'Diagnosis',
+      sortable: false,
+      selector: (row) => row?.diagnosis || '-',
+    },
+    {
+      name: 'Medicine',
+      sortable: false,
+      selector: (row) => row?.medicine || '-',
+    },
+
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      cell: (row, index) => (
+        <>
+          {/* <IconButton
+            onClick={() => {
+              setShow(null);
+              dispatch(getPrintClinicalNote(appointmentData.id))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data.success) {
+                    setPrintData(data?.data);
+                    dispatch(
+                      GetRecordSingleServiceOrderAppointment({
+                        appointment_id: appointmentData.id || '',
+                        patient_id: patientId,
+                        business_unit_id: userData?.default_login_business_unit_id,
+                        gender: singlePatientView.gender,
+                        bill_type: singlePatientView.bill_type,
+                        type: item?.class_relation_id ? 'Service Order' : 'Appointment',
+                        practitioner_id: appointmentData?.staff_id,
+                      })
+                    )
+                      .unwrap()
+                      .then(({ data }) => {
+                        if (data.success) {
+                          setServicesData(data?.data);
+                        }
+                      });
+                  }
+                });
+            }}
+          >
+            <LocalPrintshopTwoToneIcon />
+          </IconButton>
+          {printData && (
+            <PrintComponent
+              text={'Visit summary'}
+              onPrintOpen={() => setPrintData(null)}
+              child={
+                <InvoiceVisitSummary
+                  roleHasPermissionList={roleHasPermissionList}
+                  invoice={item}
+                  printData={printData}
+                  servicesData={servicesData}
+                />
+              }
+            />
+          )} */}
+        </>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    setRowsPerPage1(newPerPage);
+    fetchList();
+  }, []);
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+
+  return (
+    <>
+      {!isShowDetails ? (
+        <DataTable
+          title={''}
+          columns={visibleColumns}
+          data={caseSummaryList?.data}
+          pagination
+          paginationServer
+          paginationTotalRows={caseSummaryList?.data?.length}
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      ) : (
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <Typography component="span" sx={backIconStyle} onClick={() => setIsShowDetails(false)}>
+              {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
+            </Typography>
+          </Grid>
+          <Grid
+            item
+            xs={12}
+            md={3}
+            sx={{
+              display: { xs: 'none', lg: 'block' },
+            }}
+          >
+            <Box sx={reportTableWrapper}>
+              <ViewSidebar
+                active={active}
+                isSideBar={true}
+                handleClick={(to) => setActive(to)}
+                SingleAptClinicObj={appointmentData}
+              />
+            </Box>
+          </Grid>
+          <Grid item xs={12} lg={9}>
+            <Box sx={reportTableWrapper}>
+              {active === 'vital-signs' && <VitalSignView apptId={appointmentData.id} />}
+              {active === 'allergies' && <AllergyView apptId={appointmentData.id} />}
+              {active === 'history-and-examination' && <MedicalHistoryView apptId={appointmentData.id} />}
+              {active === 'complaint' && <PresentingComplaint apptId={appointmentData.id} />}
+              {active === 'invest-proced' && <AddUpdateInventigation apptId={appointmentData.id} />}
+              {active === 'presc-medic' && <PrescriptionMedicine apptId={appointmentData.id} />}
+              {active === 'diagnosis' && <FinalDiagnosis apptId={appointmentData.id} />}
+              {active === 'treatment-forms' && <TreatmentFormsView apptId={appointmentData.id} />}
+              {active === 'soap-notes' && <SoapFormsView apptId={appointmentData.id} />}
+              {active === 'notes' && <NoteFormView apptId={appointmentData.id} />}
+              {active === 'documents' && <DocumentView apptId={appointmentData.id} />}
+              {active === 'referral' && <ReferralView apptId={appointmentData.id} />}
+            </Box>
+          </Grid>
+        </Grid>
+      )}
+
+      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+      </MuiModal>
+
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['']}
+        handleCheckboxChange={handleCheckboxChange}
+      />
+      {/* ================================== */}
+
+      <Box mt={3} sx={{ display: 'none' }}>
+        {loading ? (
+          <MedicalRecordSkeleton />
+        ) : caseSummaryList?.data?.length !== 0 ? (
+          <>
+            <MuiTable headlist={tableHead}>
+              {caseSummaryList?.data?.map((item) => (
+                <>
+                  <TableRow
+                    key={item?.id}
+                    sx={{
+                      cursor: 'pointer',
+                      ':hover': {
+                        background: '#EBFFEB',
+                      },
+                    }}
+                    onClick={() => {
+                      setOpen(item?.id);
+                      setToggle(!toggle);
+                    }}
+                  >
+                    <TableCell
+                      sx={{
+                        display: 'flex',
+                        justifyContent: 'left',
+                        alignItems: 'center',
+                        height: '3rem',
+                      }}
+                    >
+                      {/* {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />} */}
+                      {item?.appointment_date}
+                    </TableCell>
+                    <TableCell>{item?.doctor_name}</TableCell>
+                    <TableCell>{item?.chief_complaint}</TableCell>
+                    <TableCell>{item?.temperature}</TableCell>
+                    <TableCell>{item?.bp_sys_dia}</TableCell>
+                    <TableCell>{item?.diagnosis}</TableCell>
+                    <TableCell>{item?.medicine}</TableCell>
+                    <TableCell>
+                      <IconButton
+                        onClick={() => {
+                          setShow(null);
+                          dispatch(getPrintClinicalNote(aptId))
+                            .unwrap()
+                            .then(({ data }) => {
+                              if (data.success) {
+                                setPrintData(data?.data);
+                                console.log('item', item);
+                                dispatch(
+                                  GetRecordSingleServiceOrderAppointment({
+                                    appointment_id: aptId,
+                                    business_unit_id: userData?.default_login_business_unit_id,
+                                    bill_type: item?.patient_type,
+                                    practitioner_id: item?.staff_id,
+                                    patient_id: item?.id,
+                                    gender: item?.gender,
+                                    type: item?.class_relation_id ? 'Service Order' : 'Appointment',
+                                  })
+                                )
+                                  .unwrap()
+                                  .then(({ data }) => {
+                                    if (data.success) {
+                                      setServicesData(data?.data);
+                                    }
+                                  });
+                              }
+                            });
+                        }}
+                      >
+                        <LocalPrintshopTwoToneIcon />
+                      </IconButton>
+                      {printData && (
+                        <PrintComponent
+                          text={'Visit summary'}
+                          onPrintOpen={() => setPrintData(null)}
+                          child={
+                            <InvoiceVisitSummary
+                              roleHasPermissionList={roleHasPermissionList}
+                              invoice={item}
+                              printData={printData}
+                              servicesData={servicesData}
+                            />
+                          }
+                        />
+                      )}
+                    </TableCell>
+                    {/* <TableCell
+                      align="center"
+                      sx={{
+                        cursor: 'pointer',
+                      }}
+                      onClick={() => {
+                        navigate(`patient-view/${item}`);
+                      }}
+                    >
+                      view
+                    </TableCell> */}
+                  </TableRow>
+                  {open === item?.id && toggle && (
+                    <TableRow sx={{ backgroundColor: '#fff !important' }}>
+                      <TableCell
+                        colSpan={8}
+                        sx={{
+                          padding: '0 !important',
+                        }}
+                      >
+                        <Collapse in={open} timeout="auto" unmountOnExit sx={{ padding: '0' }}>
+                          <SummaryView apptId={item?.id} />
+                        </Collapse>
+                      </TableCell>
+                    </TableRow>
+                  )}
+                </>
+              ))}
+            </MuiTable>
+            <MuiPagination
+              page={page1}
+              rowsPerPage={rowsPerPage1}
+              setPage={setPage1}
+              setRowsPerPage={setRowsPerPage1}
+              label={t('Medical Records Per Page')}
+              count={caseSummaryList?.data?.length}
+            />
+          </>
+        ) : (
+          <NoData value={t('case summary')} />
+        )}
+      </Box>
+    </>
+  );
+};
+
+export default ClinicalRecords;
+const tableHead = [
+  'Date',
+  'Doctor Name',
+  'Chief Complaint',
+  'Temperature',
+  'BP sys/Dia',
+  'Diagnosis',
+  'Medicine',
+  'Print',
+];
