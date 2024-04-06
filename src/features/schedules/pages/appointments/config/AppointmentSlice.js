@@ -162,8 +162,15 @@ const AppointmentSlice = createSlice({
     },
     isPatientApptAvailable: false,
     patientApptAvailableObj: null,
+    singlebillAppointmentList: [],
+    singlebillApptLockList: [],
+    singlebillApptUsedList: [],
   },
   reducers: {
+    handleLockServices: (state, { payload }) => {
+      state.singlebillApptLockList = [];
+      state.singlebillApptUsedList = [];
+    },
     handlePatientApptAvailability: (state, { payload }) => {
       if (payload?.check === 'okay') {
         state.isPatientApptAvailable = payload.newValue;
@@ -681,7 +688,55 @@ const AppointmentSlice = createSlice({
         bulkArr[payload?.index].quantity = qtyValue;
         state.selectedBulkServices = bulkArr;
       } else if (payload?.check === 'list') {
-        state.selectedBulkServices = payload?.newList;
+        var lsArr = [];
+        var usArr = [];
+        payload?.newList?.map((i) => {
+          if (i?.type === 'Service') {
+            var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
+            if (Number(i?.quantity) - remQty > 0) {
+              lsArr.push({
+                ...i,
+                quantity: Number(i?.quantity) - remQty,
+              });
+            }
+            if (remQty > 0) {
+              usArr.push({
+                ...i,
+                quantity: remQty,
+              });
+            }
+          } else {
+            var arr1 = [];
+            var arr2 = [];
+            i?.services?.map((j) => {
+              var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
+              if (Number(j?.quantity) - remQty > 0) {
+                arr1.push({
+                  ...i,
+                  quantity: Number(j?.quantity) - remQty,
+                });
+              }
+              if (remQty > 0) {
+                arr2.push({
+                  ...i,
+                  quantity: remQty,
+                });
+              }
+            });
+            lsArr.push({
+              ...i,
+              services: arr1,
+            });
+            if (arr2.length > 0) {
+              usArr.push({
+                ...i,
+                services: arr2,
+              });
+            }
+          }
+        });
+        state.selectedBulkServices = lsArr;
+        state.singlebillApptUsedList = usArr;
       }
     },
   },
@@ -936,10 +991,77 @@ const AppointmentSlice = createSlice({
         state.patientApptAvailableObj = data?.data;
       }
     },
+    ['appointment/GetBillingAppt/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        var newArr = [];
+        var lsArr = [];
+        var usArr = [];
+        data?.data?.lock_services?.map((i) => {
+          if (i?.type === 'Service') {
+            var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
+            if (Number(i?.quantity) - remQty > 0) {
+              lsArr.push({
+                ...i,
+                quantity: Number(i?.quantity) - remQty,
+              });
+            }
+            if (remQty > 0) {
+              usArr.push({
+                ...i,
+                quantity: remQty,
+              });
+            }
+          } else {
+            var arr1 = [];
+            var arr2 = [];
+            i?.services?.map((j) => {
+              var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
+              if (Number(j?.quantity) - remQty > 0) {
+                arr1.push({
+                  ...i,
+                  quantity: Number(j?.quantity) - remQty,
+                });
+              }
+              if (remQty > 0) {
+                arr2.push({
+                  ...i,
+                  quantity: remQty,
+                });
+              }
+            });
+            lsArr.push({
+              ...i,
+              services: arr1,
+            });
+            if (arr2.length > 0) {
+              usArr.push({
+                ...i,
+                services: arr2,
+              });
+            }
+          }
+        });
+        state.singlebillApptLockList = lsArr;
+        state.singlebillApptUsedList = usArr;
+        if (data?.data?.draft_services?.length > 0) {
+          data?.data?.draft_services?.map((item) => {
+            newArr.push({
+              ...item,
+              dummyDisc: item?.discount,
+              dummyDiscAmt: item?.discount_amount,
+            });
+          });
+          state.singlebillAppointmentList = newArr;
+        } else {
+          state.singlebillAppointmentList = data?.data;
+        }
+      }
+    },
   },
 });
 
 export const {
+  handleLockServices,
   handlePatientApptAvailability,
   handleSearchApptFilters,
   handleApptList,

@@ -8,6 +8,7 @@ import { Main } from '../../styles';
 import { RandomGeneratedCode } from '../../../../services/shared/SharedApi';
 import {
   handleAppointmentData,
+  handleApptBulkServices,
   handleAptData,
   handleAptFilters,
   handleAptTimeList,
@@ -19,13 +20,13 @@ import {
   AptInfo,
   AptSpecialities,
   GetAptPractitioners,
+  GetBillingAppt,
   GetCodeAndComplaints,
   GetCreateAptStaff,
   ViewSingleAppointment,
 } from './config/AppointmentApi';
 import { getDateFormate, getToday } from '../../../../constants/helper';
 import { useLocation } from 'react-router-dom';
-import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
 import ApptLinksDropdown from './components/ApptLinksDropdown';
 import ApptNewButton from './components/ApptNewButton';
 
@@ -246,9 +247,15 @@ const AppointmentsMain = () => {
           gender: data?.patient_id?.gender,
         };
 
-        dispatch(GetSingleBillingAppointment(billBody))
+        dispatch(GetBillingAppt(billBody))
           .unwrap()
           .then(({ data }) => {
+            dispatch(
+              handleApptBulkServices({
+                check: 'list',
+                newList: data?.data?.bulk_service,
+              })
+            );
             dispatch(
               handleBillPackageService({
                 check: 'list',

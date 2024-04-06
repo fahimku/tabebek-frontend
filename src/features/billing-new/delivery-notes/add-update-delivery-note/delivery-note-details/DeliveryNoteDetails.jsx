@@ -124,10 +124,9 @@ const DeliveryNoteDetails = () => {
     };
     dispatch(GetDeliveryFromAppt(body))
       .unwrap()
-      .then(({ data }) => {
+      .then(({ result: { data } }) => {
         if (data?.success) {
           const newObj = data?.data;
-          // setSingleObjData(newObj);
           const fName = `${newObj?.patient_information?.patient_mrn} - ${
             newObj?.patient_information?.first_name || ''
           } ${newObj?.patient_information?.family_name || ''}`;
@@ -147,8 +146,6 @@ const DeliveryNoteDetails = () => {
           setValue('bill_type', newObj?.bill_type);
           setValue('staff_id', newObj?.staff_information?.name);
           setValue('business_unit_id', newObj?.business_unit_information);
-          // setValue('sp', findSp);
-          // setValue('sub_sp', findSubSp);
         }
       });
   };

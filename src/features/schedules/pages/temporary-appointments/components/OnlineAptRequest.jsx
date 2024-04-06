@@ -25,15 +25,16 @@ import {
   GetCodeAndComplaints,
   SearchPatient,
   ViewSingleAppointment,
+  GetBillingAppt,
 } from '../../appointments/config/AppointmentApi';
 import {
   handleAppointmentData,
+  handleApptBulkServices,
   handleAptTimeList,
   handleBillPackageService,
   handleSubSpecList,
   openCreateAppointment,
 } from '../../appointments/config/AppointmentSlice';
-import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
 
 const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
   const dispatch = useDispatch();
@@ -241,9 +242,15 @@ const OnlineAptRequest = ({ setIsTempPatient, setTempAptData }) => {
           patient_id: selectedValue?.patient_id?.id,
           gender: selectedValue?.patient_id?.gender,
         };
-        dispatch(GetSingleBillingAppointment(billBody))
+        dispatch(GetBillingAppt(billBody))
           .unwrap()
           .then(({ data }) => {
+            dispatch(
+              handleApptBulkServices({
+                check: 'list',
+                newList: data?.data?.bulk_service,
+              })
+            );
             dispatch(
               handleBillPackageService({
                 check: 'list',

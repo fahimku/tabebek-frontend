@@ -14,9 +14,8 @@ import {
 import { useDispatch, useSelector } from 'react-redux';
 import { cancelStamp, greenMale, insuranceIcon, volitWomen } from '../../../../../constants/images';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
-import { GetCodeAndComplaints, ViewSingleAppointment } from '../config/AppointmentApi';
+import { GetBillingAppt, GetCodeAndComplaints, ViewSingleAppointment } from '../config/AppointmentApi';
 import { CircularProgressbar } from 'react-circular-progressbar';
-import { GetSingleBillingAppointment } from 'src/features/billing/config/BillingApi';
 import { toast } from 'react-toastify';
 import { generateUniqueId } from 'src/utils/uniqueIds';
 import Person2Icon from '@mui/icons-material/Person2';
@@ -126,7 +125,7 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
             gender: data?.patient_id?.gender,
           };
 
-          dispatch(GetSingleBillingAppointment(billBody))
+          dispatch(GetBillingAppt(billBody))
             .unwrap()
             .then(({ data }) => {
               dispatch(

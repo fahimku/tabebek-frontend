@@ -59,10 +59,9 @@ const InnerPackageServices = ({ selectedItem }) => {
 };
 
 const ApptBillingUsedServicesPackages = () => {
-  const { appointmentData } = useSelector((state) => state.AppointmentSlice);
-  const { singlebillAppointmentList } = useSelector((state) => state.BillingSlice);
+  const { singlebillApptUsedList, appointmentData } = useSelector((state) => state.AppointmentSlice);
 
-  console.log(singlebillAppointmentList);
+  // console.log(singlebillApptUsedList);
 
   const tableColums = [
     {
@@ -72,8 +71,8 @@ const ApptBillingUsedServicesPackages = () => {
         row?.invoice_number
           ? row?.invoice_number
           : row?.performa_number
-          ? row?.performa_number
-          : row?.draft_number || '-',
+            ? row?.performa_number
+            : row?.draft_number || '-',
     },
     {
       name: 'Code',
@@ -114,7 +113,7 @@ const ApptBillingUsedServicesPackages = () => {
         <StyledDataTable
           title=""
           columns={tableColums}
-          data={singlebillAppointmentList?.lock_services}
+          data={singlebillApptUsedList}
           direction="auto"
           responsive
           subHeaderAlign="right"

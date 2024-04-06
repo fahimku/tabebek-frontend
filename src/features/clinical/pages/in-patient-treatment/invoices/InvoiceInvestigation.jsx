@@ -327,7 +327,7 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Bill Items'} child={PrintView} />
+    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Investigation'} child={PrintView} />
   );
 }
 

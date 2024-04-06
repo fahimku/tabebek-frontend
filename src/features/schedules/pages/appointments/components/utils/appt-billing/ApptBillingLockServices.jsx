@@ -59,10 +59,9 @@ const InnerPackageServices = ({ selectedItem }) => {
 };
 
 const ApptBillingLockServices = () => {
-  const { appointmentData } = useSelector((state) => state.AppointmentSlice);
-  const { singlebillApptLockList } = useSelector((state) => state.BillingSlice);
+  const { singlebillApptLockList, appointmentData } = useSelector((state) => state.AppointmentSlice);
 
-  console.log(singlebillApptLockList);
+  console.log(singlebillApptLockList, 'singlebillApptLockList');
 
   const tableColums = [
     {
@@ -114,7 +113,7 @@ const ApptBillingLockServices = () => {
         <StyledDataTable
           title=""
           columns={tableColums}
-          data={singlebillApptLockList?.lock_services}
+          data={singlebillApptLockList}
           direction="auto"
           responsive
           subHeaderAlign="right"

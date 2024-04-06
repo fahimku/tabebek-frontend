@@ -56,7 +56,7 @@ import ActiveTableAction from './RosterActionTable';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
-import { HeadTitle, TitleWrapper, backIconStyle } from 'src/services/shared/sharedStyle';
+import { backIconStyle } from 'src/services/shared/sharedStyle';
 
 const Roster = () => {
   const { id } = useParams();
@@ -204,7 +204,7 @@ const Roster = () => {
     if (rosterMode !== null) {
       return dispatch(UpdateRoster(body)).then(() => {
         handleReset();
-        setAddBtn(true);
+        // setAddBtn(true);
       });
     }
     return dispatch(AddAssistance(body)).then(() => {
@@ -291,10 +291,7 @@ const Roster = () => {
     <>
       <Grid container spacing={addBtn ? 0 : 2} marginBottom>
         {addBtn ? (
-          <Grid item xs={12} display={'flex'} justifyContent={'space-between'} mb={2}>
-            <TitleWrapper>
-              <HeadTitle>{t('Manage Rosters')}</HeadTitle>
-            </TitleWrapper>
+          <Grid item xs={12} display={'flex'} justifyContent={'end'} mb={2}>
             <Button
               variant="outlined"
               onClick={() => setAddBtn(false)}
@@ -306,21 +303,9 @@ const Roster = () => {
         ) : (
           <>
             <Grid item xs={12}>
-              <Box sx={{ display: 'flex' }}>
-                <Typography
-                  component="span"
-                  sx={backIconStyle}
-                  onClick={() => {
-                    setAddBtn(true);
-                    handleReset();
-                  }}
-                >
-                  {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-                </Typography>
-                <TitleWrapper>
-                  <HeadTitle>{!rosterMode ? t('Add Rosters') : t('Edit Rosters')}</HeadTitle>
-                </TitleWrapper>
-              </Box>
+              <Typography component="span" sx={backIconStyle} onClick={() => setAddBtn(true)}>
+                {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
+              </Typography>
             </Grid>
             <Grid item xs={12} lg={4}>
               <MuiMultiSelect
@@ -548,22 +533,15 @@ const Roster = () => {
                     <TableCell>{moment(item.start_date).format('DD-MM-yyyy')}</TableCell>
                     <TableCell>{moment(item.end_date).format('DD-MM-yyyy')}</TableCell>
                     <TableCell>
-                      <Box
-                        sx={{
-                          display: 'flex',
-                          justifyContent: 'center',
+                      <ActiveTableAction
+                        selectedItem={item}
+                        singleUserData={singleUserData}
+                        id={id}
+                        updateRosterFun={() => {
+                          handleUpdateRosterView(item?.id);
+                          setAddBtn(false);
                         }}
-                      >
-                        <ActiveTableAction
-                          selectedItem={item}
-                          singleUserData={singleUserData}
-                          id={id}
-                          updateRosterFun={() => {
-                            handleUpdateRosterView(item?.id);
-                            setAddBtn(false);
-                          }}
-                        />
-                      </Box>
+                      />
                     </TableCell>
                   </TableRow>
                 ))}

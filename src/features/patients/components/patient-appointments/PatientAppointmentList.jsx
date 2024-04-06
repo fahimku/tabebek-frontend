@@ -380,7 +380,6 @@ const PatientAppointmentList = () => {
         tableData={patientAppointmentsList}
         filters={isShow ? filters : ''}
         loading={loading}
-        fetchList={fetchList}
         totalRows={totalRows}
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}

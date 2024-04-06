@@ -72,7 +72,9 @@ const BulkServicesModal = ({ open, close }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setList(data?.data);
+          const filterList = data?.data?.filter((i) => i?.service_information?.quantity > 0);
+          console.log({ filterList });
+          setList(filterList);
           setValue('search', '');
         }
       });

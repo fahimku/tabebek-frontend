@@ -19,7 +19,6 @@ const BillingSlice = createSlice({
   initialState: {
     serviceOrderList: [],
     singlebillAppointmentList: [],
-    singlebillApptLockList: [],
     singlePkgServiceList: [],
     invoicePatientList: [],
     invoiceList: [],
@@ -107,9 +106,6 @@ const BillingSlice = createSlice({
     findPatientList: [],
   },
   reducers: {
-    handleLockServices: (state, { payload }) => {
-      state.singlebillApptLockList = [];
-    },
     handlePerformaInvoice: (state, { payload }) => {
       if (payload.check === 'idsArr') {
         state.PerformaInvIdsArr = payload.idArr;
@@ -779,7 +775,6 @@ const BillingSlice = createSlice({
     ['billing/GetSingleBillingAppointment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         var newArr = [];
-        state.singlebillApptLockList = data?.data?.lock_services;
         if (data?.data?.draft_services?.length > 0) {
           data?.data?.draft_services?.map((item) => {
             newArr.push({

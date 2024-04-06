@@ -26,6 +26,8 @@ const SaveBilling = () => {
     icdCodeList,
     singleAppointment,
     selectedBulkServices,
+    singlebillApptLockList,
+    singlebillApptUsedList,
   } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_services, appointment_chief_complaints, appointment_diagnosis_code } = roleHasPermissionList;
@@ -149,23 +151,33 @@ const SaveBilling = () => {
           {appointment_services?.view && (
             <>
               <TabPanel value={value} index={0}>
-                <Typography component="h4" sx={{ mt: 3 }}>
-                  My Packages
-                </Typography>
-                <ApptBillingBulkServices />
-                <Typography component="h4" sx={{ mt: 3 }}>
-                  Services
-                </Typography>
-                {/* {singlePackageServicesList?.length > 0 && ( */}
-                <ApptBillingNewServicesPackages billType={appointmentData?.patient_type} />
-                {/* )} */}
-                <Typography component="h4" sx={{ mt: 3 }}>
-                  Lock Services
-                </Typography>
-                <ApptBillingLockServices billType={appointmentData?.patient_type} />
+                {selectedBulkServices?.length > 0 && (
+                  <>
+                    <Typography component="h4" sx={{ mt: 3 }}>
+                      My Packages
+                    </Typography>
+                    <ApptBillingBulkServices />
+                  </>
+                )}
+                {singlePackageServicesList?.length > 0 && (
+                  <>
+                    <Typography component="h4" sx={{ mt: 3 }}>
+                      Services
+                    </Typography>
+                    <ApptBillingNewServicesPackages billType={appointmentData?.patient_type} />
+                  </>
+                )}
+                {singlebillApptLockList?.length > 0 && (
+                  <>
+                    <Typography component="h4" sx={{ mt: 3 }}>
+                      Lock Services
+                    </Typography>
+                    <ApptBillingLockServices billType={appointmentData?.patient_type} />
+                  </>
+                )}
               </TabPanel>
               <TabPanel value={value} index={1}>
-                <ApptBillingUsedServicesPackages />
+                {singlebillApptUsedList?.length > 0 && <ApptBillingUsedServicesPackages />}
               </TabPanel>
             </>
           )}

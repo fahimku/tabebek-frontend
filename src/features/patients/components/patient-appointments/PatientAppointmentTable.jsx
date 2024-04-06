@@ -14,15 +14,7 @@ import { statusArr } from 'src/features/clinical/ClinicalMain';
 import { MultiApptStatus } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { useDispatch } from 'react-redux';
 
-const PatientAppointmentTable = ({
-  tableData,
-  filters,
-  loading,
-  totalRows,
-  handlePageChange,
-  handlePerRowsChange,
-  fetchList,
-}) => {
+const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
 
   const [selectedRows, setSelectedRows] = useState([]);
@@ -121,9 +113,7 @@ const PatientAppointmentTable = ({
       .then(({ data }) => {
         if (data?.success) {
           setSelectedRows([]);
-          setToggleCleared(true);
-          setStatus('');
-          fetchList();
+          // fetchList();
         }
       });
   };
@@ -132,7 +122,7 @@ const PatientAppointmentTable = ({
     () => (
       <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
         <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
-          <MuiSelect label="Status" value={status} changeHandler={handleStatus}>
+          <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
             <MenuItem value="">Choose</MenuItem>
             {statusArr.map((option, index) => (
               <MenuItem key={`${option.title}_${index}`} value={option.title}>
@@ -141,33 +131,19 @@ const PatientAppointmentTable = ({
             ))}
           </MuiSelect>
         </Box>
-        <Button
-          sx={{ mr: 1, width: '3.75rem' }}
-          variant="outlined"
-          onClick={() => {
-            setSelectedRows([]);
-            setToggleCleared(true);
-          }}
-        >
+        <Button sx={{ mr: 1, width: '3.75rem' }} variant="outlined" onClick={() => {}}>
           Cancel
         </Button>
-        <Button
-          variant="outlined"
-          onClick={() => {
-            setSelectedRows([]);
-            setToggleCleared(true);
-          }}
-        >
+        <Button variant="outlined" onClick={() => {}}>
           Delete All
         </Button>
       </Box>
     ),
-    [selectedRows, selectedOption, status]
+    [selectedRows, selectedOption]
   );
 
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
-    setToggleCleared(false);
   }, []);
 
   return (

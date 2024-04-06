@@ -323,7 +323,7 @@ const SpecialCaseDialog = ({
                       />
                     </TableCell>
 
-                    <TableCell>{moment(breakItem.roster_date, 'YYYY-MM-DD').format('DD-MM-YYYY')}</TableCell>
+                    <TableCell>{moment(breakItem.roster_date, 'MM/DD/YYYY').format('DD-MM-YYYY')}</TableCell>
                     <TableCell> {moment(breakItem.start_time, 'HH:mm:ss').format('HH:mm')}</TableCell>
                     <TableCell>{moment(breakItem.end_time, 'HH:mm:ss').format('HH:mm')}</TableCell>
                     <TableCell>
