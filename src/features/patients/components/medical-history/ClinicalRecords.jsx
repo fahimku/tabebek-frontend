@@ -42,6 +42,8 @@ import { backIconStyle } from 'src/services/shared/sharedStyle';
 import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import InPatientDrawer from 'src/features/clinical/pages/in-patient-treatment/InPatientDrawer';
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();
@@ -159,11 +161,13 @@ const ClinicalRecords = () => {
       name: 'Doctor Name',
       sortable: false,
       selector: (row) => row?.doctor_name || '-',
+      cell: (row) => <CustomTableCell value={row?.doctor_name} />,
     },
     {
       name: 'Chief Complaint',
       sortable: false,
       selector: (row) => row?.chief_complaint || '-',
+      cell: (row) => <CustomTableCell value={row?.chief_complaint} />,
     },
     {
       name: 'Temperature',
@@ -303,6 +307,14 @@ const ClinicalRecords = () => {
             <Typography component="span" sx={backIconStyle} onClick={() => setIsShowDetails(false)}>
               {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
             </Typography>
+            <InPatientDrawer patientTreatmentList={[]}>
+              <ViewSidebar
+                active={active}
+                isSideBar={true}
+                handleClick={(to) => setActive(to)}
+                SingleAptClinicObj={appointmentData}
+              />
+            </InPatientDrawer>
           </Grid>
           <Grid
             item
