@@ -73,7 +73,7 @@ const ServiceOrderTableAction = () => {
       if (isStatus === 'Draft') {
         setPrintableObj(singleServiceOrderObj);
       } else {
-        dispatch(SOApprovedPrint(selectedId))
+        dispatch(GetApprovedServiceOrderView(selectedId))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
