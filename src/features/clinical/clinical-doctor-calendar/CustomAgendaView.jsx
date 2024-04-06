@@ -10,7 +10,6 @@ import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { handleClinicalReset } from '../config/ClinicalSlice';
 import { useDispatch } from 'react-redux';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const AgendaTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -19,14 +18,10 @@ const AgendaTable = ({ tableData }) => {
   const { clinical_section_module } = roleHasPermissionList;
   return (
     <>
-      <TableContainer>
-        <Table sx={{ border: '1px solid #d9d9d9' }} aria-labelledby="tableTitle" size="small">
+      <TableContainer sx={agendaStyle}>
+        <Table aria-labelledby="tableTitle" size="small">
           <TableBody>
-            <TableRow
-              sx={{
-                backgroundColor: '#eee',
-              }}
-            >
+            <TableRow className="row1">
               <TableCell colSpan={3}>
                 <h4>{moment(tableData[0]?.start).format('MMMM DD, YYYY')}</h4>
               </TableCell>
@@ -53,32 +48,18 @@ const AgendaTable = ({ tableData }) => {
               );
               return (
                 <TableRow key={row.name} hover>
-                  <TableCell
-                    sx={{
-                      width: '150px',
-                    }}
-                  >
+                  <TableCell className="timeCell">
                     {`${fTimeString(row?.appointment_time)} - ${fTimeString(toHoursAndMinutes(t2))}`}
                   </TableCell>
-                  <TableCell
-                    sx={{
-                      width: '30px',
-                    }}
-                  >
+                  <TableCell className="statusDot">
                     <span
                       style={{
-                        display: 'inline-block',
-                        width: '10px',
-                        height: '10px',
-                        borderRadius: '5px',
                         backgroundColor: checkAptColor(row?.appointment_status),
                       }}
                     ></span>
                   </TableCell>
                   <TableCell
-                    sx={{
-                      cursor: 'pointer',
-                    }}
+                    className="textStyle"
                     onClick={() => {
                       if (clinical_section_module?.view && row?.appointment_status !== 'Cancelled') {
                         dispatch(handleClinicalReset());
@@ -86,7 +67,7 @@ const AgendaTable = ({ tableData }) => {
                       }
                     }}
                   >
-                    <CustomTableCell value={tText} />
+                    {tText}
                   </TableCell>
                 </TableRow>
               );
@@ -154,4 +135,32 @@ CustomAgendaView.navigate = (date, action, { localizer }) => {
 CustomAgendaView.title = (date, { localizer }) => {
   const [start, ...rest] = CustomAgendaView.range(date, { localizer });
   return localizer.format({ start, end: rest.pop() }, 'dayRangeHeaderFormat');
+};
+
+const agendaStyle = {
+  '.MuiTable-root': {
+    border: '1px solid #d9d9d9',
+    '.row1': {
+      backgroundColor: '#eee',
+    },
+    '.timeCell': {
+      width: '150px',
+    },
+    '.statusDot': {
+      width: '30px',
+      span: {
+        display: 'inline-block',
+        width: '10px',
+        height: '10px',
+        borderRadius: '5px',
+      },
+    },
+    '.textStyle': {
+      cursor: 'pointer',
+    },
+    '.MuiTableCell-root': {
+      fontSize: '14px !important',
+      fontWeight: '600 !important',
+    },
+  },
 };

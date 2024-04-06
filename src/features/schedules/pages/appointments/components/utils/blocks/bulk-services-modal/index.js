@@ -122,6 +122,16 @@ const BulkServicesModal = ({ open, close }) => {
     }
   };
 
+  const MyPkgStatus = ({ row }) => {
+    var grandAmt = Number(row?.service_order_information?.grand_total);
+    var paidAmt = Number(row?.service_order_information?.paid_total);
+    var receiptAmt = Number(row?.service_order_information?.receipt_amount);
+    var sumTotal = paidAmt + receiptAmt;
+    var newStatus =
+      sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
+    return <CustomTableCell value={handleMyPkgStatus(newStatus)} />;
+  };
+
   const tableColums = [
     {
       name: 'Code',
@@ -157,7 +167,7 @@ const BulkServicesModal = ({ open, close }) => {
       name: 'Status',
       sortable: false,
       grow: '3',
-      cell: (row) => <CustomTableCell value={handleMyPkgStatus(row?.service_order_information?.paid_status)} />,
+      cell: (row) => <MyPkgStatus row={row} />,
       selector: (row) => handleMyPkgStatus(row?.service_order_information?.paid_status),
       // selector: (row) => (row?.service_information?.quantity <= 0 ? 'Completed' : 'Pending'),
     },

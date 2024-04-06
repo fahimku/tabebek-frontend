@@ -160,8 +160,18 @@ const AppointmentSlice = createSlice({
       start_date: getToday(),
       end_date: getToday(),
     },
+    isPatientApptAvailable: false,
+    patientApptAvailableObj: null,
   },
   reducers: {
+    handlePatientApptAvailability: (state, { payload }) => {
+      if (payload?.check === 'okay') {
+        state.isPatientApptAvailable = payload.newValue;
+      } else {
+        state.isPatientApptAvailable = false;
+        state.patientApptAvailableObj = null;
+      }
+    },
     handleSearchApptFilters: (state, { payload }) => {
       // state.searchAppointmentList = [];
       if (payload?.check === 'staff_id') {
@@ -174,6 +184,16 @@ const AppointmentSlice = createSlice({
         state.searchApptFilterObj.start_date = payload.value;
       } else if (payload?.check === 'end_date') {
         state.searchApptFilterObj.end_date = payload.value;
+      } else if (payload?.check === 'reset') {
+        state.searchApptFilterObj = {
+          appointment_status: '',
+          patient_id: '',
+          staff_id: '',
+          specialty_id: '',
+          sub_specialty_id: '',
+          start_date: getToday(),
+          end_date: getToday(),
+        };
       }
     },
     handleApptList: (state, { payload }) => {
@@ -869,6 +889,11 @@ const AppointmentSlice = createSlice({
     },
     ['appointment/SearchAppointment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        state.searchAppointmentList = data?.data;
+      }
+    },
+    ['appointment/loadingAppts/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
         state.searchAppointmentList = [...state.searchAppointmentList, ...data?.data];
       }
     },
@@ -895,6 +920,9 @@ const AppointmentSlice = createSlice({
     },
     ['appointment/GetBulkAptsServices/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
+        // data?.data?.filter(i=>{
+
+        // })
         state.bulkAptsServicesList = data?.data;
       }
     },
@@ -903,10 +931,16 @@ const AppointmentSlice = createSlice({
         state.selectedStaffPrice = data?.data;
       }
     },
+    ['appointment/PatientApptCheck/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.patientApptAvailableObj = data?.data;
+      }
+    },
   },
 });
 
 export const {
+  handlePatientApptAvailability,
   handleSearchApptFilters,
   handleApptList,
   handleCalendarView,

@@ -14,6 +14,7 @@ import {
   AptInfo,
   CreateAppointment,
   GetCreateAptStaff,
+  PatientApptCheck,
   UpdateAppointment,
 } from '../../config/AppointmentApi';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -23,6 +24,7 @@ import {
   handleAptList,
   handleAptTimeList,
   handleBillPackageService,
+  handlePatientApptAvailability,
   handleStaffDurationList,
   openCreateAppointment,
 } from '../../config/AppointmentSlice';
@@ -39,6 +41,8 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import CancelApptModal from './blocks/CancelApptModal';
 import WantToCreateServiceOrderModal from './blocks/WantToCreateServiceOrderModal';
 import moment from 'moment';
+import IsPatientAvailabilityModal from './blocks/IsPatientAvailabilityModal';
+import { handleLockServices } from 'src/features/billing/config/BillingSlice';
 
 const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const dispatch = useDispatch();
@@ -58,6 +62,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     aptUniqueId,
     aptconsentsList,
     selectedBulkServices,
+    patientApptAvailableObj,
   } = useSelector((state) => state.AppointmentSlice);
   const { randomCode } = useSelector((state) => state.SharedSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -69,6 +74,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const [show1, setShow1] = useState();
   const [show2, setShow2] = useState(false);
   const [show3, setShow3] = useState(false);
+  const [show4, setShow4] = useState(false);
   const [consultShow, setconsultShow] = useState(false);
   const [newApt, setNewApt] = useState(null);
   const [consultationService, setConsultationService] = useState();
@@ -107,6 +113,23 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       );
     }
   }, [selectedBulkServices]);
+
+  // useEffect(() => {
+  //   const isPatientavailed = () => {
+  //     const body = {
+  //       start_time: appointmentData?.start_time?.start_time
+  //         ? appointmentData?.start_time?.start_time
+  //         : appointmentData?.start_time,
+  //       end_time: appointmentData?.end_time,
+  //       appointment_id: appointmentData?.id || '',
+  //       appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
+  //       patient_id: appointmentData?.patient_id?.id,
+  //     };
+  //     dispatch(PatientApptCheck(body));
+  //   };
+  //   if (appointmentData?.appointment_date && appointmentData?.start_time && appointmentData?.patient_id?.id)
+  //     isPatientavailed();
+  // }, [appointmentData?.appointment_date, appointmentData?.start_time, appointmentData?.patient_id]);
 
   const handleDate = (newValue) => {
     dispatch(
@@ -601,11 +624,12 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
 
   // console.log(selectedBulkServices, '123');
 
-  const handleAppointment = () => {
+  const handleAppointment = async () => {
     if (!appointmentData?.sub_specialty_id) return toast.warn('Please select sub speciality.');
     else if (!appointmentData?.patient_id?.id) return toast.warn('Please select patient.');
     else if (!appointmentData?.start_time?.start_time || !appointmentData?.duration)
       return toast.warn('Please select time and duration.');
+    else if (patientApptAvailableObj) return setShow4(true);
     else if (!appointmentData.service_type) return toast.warn('Please select service type.');
     else {
       const data1 = { ...appointmentData };
@@ -724,11 +748,13 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         check: 'empty',
       })
     );
+    dispatch(handlePatientApptAvailability());
     dispatch(
       handleAppointmentData({
         check: 'reset',
       })
     );
+    dispatch(handleLockServices());
     dispatch(openCreateAppointment(false));
   };
 
@@ -1223,6 +1249,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           reset={reset}
         />
       )}
+      {show4 && <IsPatientAvailabilityModal open={show4} close={() => setShow4(false)} />}
     </>
   );
 };

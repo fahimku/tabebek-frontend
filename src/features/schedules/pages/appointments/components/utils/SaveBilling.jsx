@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Box, Grid, Tab, Tabs } from '@mui/material';
+import { Box, Grid, Tab, Tabs, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
 // import BillingCheifComplaints from './blocks/BillingCheifComplaints';
@@ -14,6 +14,7 @@ import ApptBillingNewServicesPackages from './appt-billing/ApptBillingNewService
 import ApptBillingUsedServicesPackages from './appt-billing/ApptBillingUsedServicesPackages';
 import BulkServicesModal from './blocks/bulk-services-modal';
 import ApptBillingBulkServices from './appt-billing/ApptBillingBulkServices';
+import ApptBillingLockServices from './appt-billing/ApptBillingLockServices';
 
 const SaveBilling = () => {
   const dispatch = useDispatch();
@@ -148,10 +149,20 @@ const SaveBilling = () => {
           {appointment_services?.view && (
             <>
               <TabPanel value={value} index={0}>
+                <Typography component="h4" sx={{ mt: 3 }}>
+                  My Packages
+                </Typography>
                 <ApptBillingBulkServices />
-                {singlePackageServicesList?.length > 0 && (
-                  <ApptBillingNewServicesPackages billType={appointmentData?.patient_type} />
-                )}
+                <Typography component="h4" sx={{ mt: 3 }}>
+                  Services
+                </Typography>
+                {/* {singlePackageServicesList?.length > 0 && ( */}
+                <ApptBillingNewServicesPackages billType={appointmentData?.patient_type} />
+                {/* )} */}
+                <Typography component="h4" sx={{ mt: 3 }}>
+                  Lock Services
+                </Typography>
+                <ApptBillingLockServices billType={appointmentData?.patient_type} />
               </TabPanel>
               <TabPanel value={value} index={1}>
                 <ApptBillingUsedServicesPackages />

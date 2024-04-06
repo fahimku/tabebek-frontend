@@ -6,7 +6,6 @@ import { Box, styled } from '@mui/material';
 import { boxWrapper } from 'src/services/shared/sharedStyle';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { events } from 'src/utils/mock';
 import CalendarToolBar from './calendar-tool-bar';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import { GetAptClinic } from '../config/ClinicalApi';
@@ -17,6 +16,7 @@ import { checkAptColor } from '../ClinicalMain';
 import './CustomCalendar.scss';
 import AddUpdateAppt from 'src/features/schedules/pages/appointments/add-update-appt';
 import { handleCalendarEvent } from '../config/ClinicalSlice';
+import { CreateAptClinicCalendar } from './config/ClinicalCalendarApi';
 
 // ------------------------------------------------------
 
@@ -38,12 +38,12 @@ const ClinicalDoctorCalendar = () => {
   const dataFetchedRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { aptClinicList, viewType } = useSelector((state) => state.ClinicalSlice);
+  const { calendarInfoObj, calendarSpData } = useSelector((state) => state.ClinicalCalendarSlice);
   //   var evnt = schedules.reduce((acc, user) => acc.concat(user.events), []);
-  const [myEvents, setEvents] = useState(events);
   const [selectedDay, setSelectedDay] = useState(new Date());
   const [openSimpleAppt, setOpenSimpleAppt] = useState(false);
   const [singleEvent, setSingleEvent] = useState(null);
-  // console.log(myEvents);
+  console.log({ calendarInfoObj, calendarSpData });
 
   const doctorList = [
     {
@@ -56,31 +56,17 @@ const ClinicalDoctorCalendar = () => {
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    const body = {
-      staff_id: userData?.id,
-      start_date: getDateFormate(getToday()),
-      // start_date: '08-03-2024',
-      end_date: getDateFormate(getToday()),
-      search: '',
-      start_point: 0,
-      limit: 10,
-    };
-    dispatch(GetAptClinic(body));
+    // const body = {
+    //   user_id: userData?.id,
+    //   start_date: moment(new Date()).format('DD-MM-YYYY'),
+    //   end_date: moment(new Date()).format('DD-MM-YYYY'),
+    // };
+    dispatch(CreateAptClinicCalendar(moment(new Date()).format('DD-MM-YYYY')));
   }, []);
 
-  const handleSelectSlot = useCallback(
-    (selected) => {
-      setOpenSimpleAppt(true);
-      // const title = window.prompt('New Event name');
-      //   if (title) {
-      //     setEvents((prev) => [
-      //       ...prev,
-      //       { id: prev?.id + 1, start: selected?.start, end: selected?.end, title, resourceId: selected?.resourceId },
-      //     ]);
-      //   }
-    },
-    [setEvents]
-  );
+  const handleSelectSlot = useCallback((selected) => {
+    setOpenSimpleAppt(true);
+  }, []);
 
   const handleSelectEvent = useCallback((event) => {
     // console.log(event);
@@ -103,16 +89,7 @@ const ClinicalDoctorCalendar = () => {
     [aptClinicList?.data]
   );
 
-  const resizeEvent = useCallback(
-    ({ event, start, end }) => {
-      setEvents((prev) => {
-        const existing = prev.find((ev) => ev.id === event.id) ?? {};
-        const filtered = prev.filter((ev) => ev.id !== event.id);
-        return [...filtered, { ...existing, start, end }];
-      });
-    },
-    [setEvents]
-  );
+  const resizeEvent = useCallback(({ event, start, end }) => {}, []);
 
   const { defaultDate, scrollToTime } = useMemo(
     () => ({
@@ -165,6 +142,18 @@ const ClinicalDoctorCalendar = () => {
     );
   };
 
+  // Custom formats for start and end times
+  const customFormats = {
+    timeGutterFormat: (date, culture, localizer) => localizer.format(date, 'hh:mm A', culture),
+    eventTimeRangeFormat: ({ start, end }, culture, localizer) => {
+      const startTime = localizer.format(start, 'hh:mm A', culture);
+      const endTime = localizer.format(end, 'hh:mm A', culture);
+      return `${startTime} - ${endTime}`;
+    },
+  };
+  // const adjustedStartDate = new Date();
+  // adjustedStartDate.setHours(dateTimeArr[0], dateTimeArr[1] - 1, dateTimeArr[2], dateTimeArr[3], dateTimeArr[4]);
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -178,6 +167,9 @@ const ClinicalDoctorCalendar = () => {
             resourceTitleAccessor="title"
             startAccessor="start"
             endAccessor="end"
+            // formats={customFormats}
+            min={calendarInfoObj?.sDate}
+            // max={calendarInfoObj?.eDate}
             onSelectEvent={handleSelectEvent}
             onSelectSlot={handleSelectSlot}
             selectable
@@ -189,14 +181,14 @@ const ClinicalDoctorCalendar = () => {
             onEventDrop={moveEvent}
             onEventResize={resizeEvent}
             popup
-            resizable={true}
-            showMultiDayTimes
+            resizable
+            showMultiDayTimes={true}
             defaultView={viewType}
             dayLayoutAlgorithm="no-overlap"
             step={5}
-            timeslots={3}
+            timeslots={calendarInfoObj?.slotTime}
             className="custom-time-column"
-            draggableAccessor={(event) => true}
+            // draggableAccessor={(event) => true}
             style={{
               flexGrow: 1,
             }}

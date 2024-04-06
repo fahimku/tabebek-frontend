@@ -215,6 +215,7 @@ const AddUpdateCalendar = ({ setFormShow, actionId, setActionId }) => {
           <MuiTextField
             name="minutes_per_row"
             isRequired={true}
+            type="number"
             placeholder="Enter Multiples of 5"
             label={t('Minutes Per Row')}
             handleBlur={(value) => {

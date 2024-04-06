@@ -9,10 +9,10 @@ body {
   overflow-x: hidden;
 }
 
-input::-webkit-outer-spin-button,
+/* input::-webkit-outer-spin-button,
 input::-webkit-inner-spin-button {
   display: none;
-}
+} */
 ::-webkit-scrollbar {
   visibility: hidden;
   width: 7px;

@@ -59,7 +59,7 @@ const AddUpdateAppt = ({ open, close }) => {
       isShow: false,
     },
     {
-      label: 'Billings',
+      label: 'Billing',
       TabPanel: <>Billing</>,
       isShow: !appointment?.view,
     },

@@ -82,13 +82,13 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
       : '';
 
   const handleSpChange = (newValue) => {
-    setValue('sub_sp', null);
-    setValue('staff_id', null);
+    handleSubSpChange(newValue?.sub_specialities[0]);
     dispatch(handleSOSubSpList(newValue?.sub_specialities));
   };
 
   const handleSubSpChange = (newValue) => {
     setValue('staff_id', null);
+    setValue('sub_sp', newValue);
     const body = {
       sub_speciality_id: newValue?.id,
       appointment_date: moment(new Date()).format('DD-MM-YYYY'),

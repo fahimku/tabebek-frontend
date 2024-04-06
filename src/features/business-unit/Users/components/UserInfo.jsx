@@ -89,7 +89,7 @@ const UserInfo = ({ newtStep }) => {
           setValue('license_no', data?.license_no);
           setValue('emergency_contact_person', data?.emergency_contact_person);
           setValue('emergency_mobile_no', data?.emergency_mobile_no);
-          setValue('inactive_user', data?.inactive_user === 'Active' ? false : true);
+          // setValue('inactive_user', data?.inactive_user === 'Active' ? false : true);
           setValue('address', data?.address);
           setValue('country_id', data?.country_id);
           setValue('role_id', data?.role_id);
@@ -135,7 +135,7 @@ const UserInfo = ({ newtStep }) => {
   };
 
   const handleUser = (data) => {
-    data.inactive_user = watch('inactive_user') ? 'InActive' : 'Active';
+    // data.inactive_user = watch('inactive_user') ? 'InActive' : 'Active';
     data.consultation_charge_id = watch('consultation_charge')?.id || '';
     data.country_id = {
       value: data?.country_id?.code,
@@ -528,7 +528,7 @@ const UserInfo = ({ newtStep }) => {
                 }}
               />
             </Grid>
-            <Grid item xs={12} md={6}>
+            {/* <Grid item xs={12} md={6}>
               <MuiCheckBox
                 name="inactive_user"
                 label={t('Inactive User')}
@@ -537,7 +537,7 @@ const UserInfo = ({ newtStep }) => {
                   required: false,
                 }}
               />
-            </Grid>
+            </Grid> */}
             <Grid item xs={12}>
               <MuiTextField
                 name="address"

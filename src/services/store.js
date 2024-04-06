@@ -56,6 +56,7 @@ import CCItemsSlice from 'src/features/clinical/pages/current-Items/config/CCIte
 import ClassApptSlice from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import DeliveryNoteSlice from 'src/features/billing-new/delivery-notes/config/DeliveryNoteSlice';
 import InventoryWhereHouseSlice from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseSlice';
+import ClinicalCalendarSlice from 'src/features/clinical/clinical-doctor-calendar/config/ClinicalCalendarSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -110,6 +111,7 @@ const reducers = combineReducers({
   ClassApptSlice,
   DeliveryNoteSlice,
   InventoryWhereHouseSlice,
+  ClinicalCalendarSlice,
 });
 
 const persistConfig = {

@@ -140,19 +140,19 @@ const ApptBillingBulkServices = ({ billType }) => {
           },
         ]}
       >
-        {selectedBulkServices?.length > 0 && (
-          <StyledDataTable
-            title=""
-            columns={tableColums}
-            data={selectedBulkServices || []}
-            direction="auto"
-            responsive
-            subHeaderAlign="right"
-            fixedHeader
-            highlightOnHover
-            pointerOnHover
-          />
-        )}
+        {/* {selectedBulkServices?.length > 0 && ( */}
+        <StyledDataTable
+          title=""
+          columns={tableColums}
+          data={selectedBulkServices || []}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+        />
+        {/* )} */}
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
         <Typography align="center" fontSize={18}>

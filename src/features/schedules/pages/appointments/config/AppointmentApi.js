@@ -434,6 +434,18 @@ export const SearchAppointment = createAsyncThunk('appointment/SearchAppointment
   return result;
 });
 
+export const loadingAppts = createAsyncThunk('appointment/loadingAppts', async (body) => {
+  let result = await AsyncInstance.post(`appointments`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const AptDoctors = createAsyncThunk(
   'appointment/AptDoctors',
   async () =>
@@ -514,6 +526,19 @@ export const AppointmentReferral = createAsyncThunk('appointment/AppointmentRefe
 // appt staff price
 export const ApptStaffPrice = createAsyncThunk('appointment/ApptStaffPrice', async (body) => {
   let result = await AsyncInstance.post(`appointment-staff-price`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientApptCheck = createAsyncThunk('appointment/PatientApptCheck', async (body) => {
+  let result = await apiInstance
+    .post(`patient-appt-availability`, body)
     .then((response) => {
       return response;
     })

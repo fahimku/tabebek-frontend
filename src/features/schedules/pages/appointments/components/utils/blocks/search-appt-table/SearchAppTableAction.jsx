@@ -26,10 +26,10 @@ import AllInboxIcon from '@mui/icons-material/AllInbox';
 import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
-// import PrintApt from '../print-appt';
+import PrintApt from '../print-appt';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
-// import { toast } from 'react-toastify';
+import { toast } from 'react-toastify';
 import moment from 'moment';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import CheckIcon from '@mui/icons-material/Check';
@@ -180,6 +180,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         serviceOrderId: selectedItem?.services[0]?.service_order_id,
         apptId: selectedItem?.id,
         type: 'ApptList',
+        section: selectedItem?.services[0]?.section,
       },
     });
   };
@@ -341,13 +342,14 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
-        {selectedItem?.class_relation_id ? (
+        <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
+        {/* {selectedItem?.class_relation_id ? (
           <MenuItem onClick={() => handleViewClassAppt()}>View Appointment</MenuItem>
         ) : (
           selectedItem?.appointment_status !== 'Cancelled' && (
             <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
           )
-        )}
+        )} */}
         {selectedItem?.services?.length > 0 && isShowDNote?.id && (
           <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>
         )}

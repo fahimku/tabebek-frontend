@@ -116,7 +116,7 @@ const ClinicalMain = () => {
   const [selectedItem, setSelectedItem] = useState(null);
 
   const body = {
-    staff_id: watch('staff_id')?.id || '',
+    staff_id: userData?.id,
     // userData?.id,
     //  watch('staff_id')?.id || BUStaffList[2]?.id,
     start_date: getDateFormate(watch('start_date')),
@@ -222,13 +222,15 @@ const ClinicalMain = () => {
 
   const handleReferesh = () => {
     reset();
+    setPage1(0);
+    setRowsPerPage1(20);
     const body1 = {
       staff_id: userData?.id,
       start_date: getDateFormate(getToday()),
       end_date: getDateFormate(getToday()),
       search: '',
       start_point: 0,
-      limit: 10,
+      limit: 20,
     };
     dispatch(GetAptClinic(body1));
   };
