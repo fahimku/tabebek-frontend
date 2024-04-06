@@ -213,7 +213,6 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
   return (
     <Document>
       <Page style={styles.page}>
-        
         <View style={styles.tableBorder}>
           <View style={[styles.gridContainer, { marginBottom: 30 }]}>
             <View style={{ alignItems: 'right', flexDirection: 'column' }}>

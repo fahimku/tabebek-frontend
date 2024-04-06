@@ -8,6 +8,7 @@ import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
 import { useDispatch, useSelector } from 'react-redux';
 import {
   handleAppointmentData,
+  handleApptBulkServices,
   handleAptData,
   handleAptList,
   handleAptTimeList,
@@ -17,9 +18,13 @@ import {
 import MuiIcon from '../../../../../components/ui/MuiIcon';
 import MonetizationOnIcon from '@mui/icons-material/MonetizationOn';
 import CreditCardIcon from '@mui/icons-material/CreditCard';
-import { AppointmentStatus, GetCodeAndComplaints, ViewSingleAppointment } from '../config/AppointmentApi';
+import {
+  AppointmentStatus,
+  GetBillingAppt,
+  GetCodeAndComplaints,
+  ViewSingleAppointment,
+} from '../config/AppointmentApi';
 import { Link } from 'react-router-dom';
-import { GetSingleBillingAppointment } from '../../../../billing/config/BillingApi';
 import { currencyFormate } from '../../../../../constants/helper';
 import { checkAptColor } from './AppointmentPatientCard';
 import { statusArr } from 'src/features/clinical/ClinicalMain';
@@ -198,9 +203,15 @@ const PatientCard = ({ patientData }) => {
           patient_id: patientData?.patient_id,
           gender: patientData?.patient_information?.gender,
         };
-        dispatch(GetSingleBillingAppointment(billBody))
+        dispatch(GetBillingAppt(billBody))
           .unwrap()
           .then(({ data }) => {
+            dispatch(
+              handleApptBulkServices({
+                check: 'list',
+                newList: data?.data?.bulk_service,
+              })
+            );
             dispatch(
               handleBillPackageService({
                 check: 'list',

@@ -24,6 +24,7 @@ import {
   handleAptList,
   handleAptTimeList,
   handleBillPackageService,
+  handleLockServices,
   handlePatientApptAvailability,
   handleStaffDurationList,
   openCreateAppointment,
@@ -42,7 +43,6 @@ import CancelApptModal from './blocks/CancelApptModal';
 import WantToCreateServiceOrderModal from './blocks/WantToCreateServiceOrderModal';
 import moment from 'moment';
 import IsPatientAvailabilityModal from './blocks/IsPatientAvailabilityModal';
-import { handleLockServices } from 'src/features/billing/config/BillingSlice';
 
 const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
   const dispatch = useDispatch();
@@ -63,6 +63,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     aptconsentsList,
     selectedBulkServices,
     patientApptAvailableObj,
+    singlebillApptUsedList,
   } = useSelector((state) => state.AppointmentSlice);
   const { randomCode } = useSelector((state) => state.SharedSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -600,6 +601,10 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     );
   };
 
+  function findRem() {
+    return singlebillApptUsedList.filter((obj1) => !selectedBulkServices.some((obj2) => obj1.id === obj2.id));
+  }
+
   const handleBulkSToSend = () => {
     var bArr = [];
     selectedBulkServices?.map((item) => {
@@ -616,10 +621,13 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         net_qty: item?.service_information?.net_qty || item?.net_qty,
         reference_id: item?.reference_id,
         reference_section: rs,
-        quantity: item?.quantity,
+        quantity: item?.quantity + Number(item?.consume_quantity || 0),
       });
     });
-    return selectedBulkServices?.length > 0 ? bArr : null;
+    var deletedArr = findRem();
+    var concatArr = bArr.concat(deletedArr);
+
+    return selectedBulkServices?.length > 0 || deletedArr?.length > 0 ? concatArr : null;
   };
 
   // console.log(selectedBulkServices, '123');
@@ -638,7 +646,6 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       //   const isDur = staffdurationList?.find((i) => i?.toString() === appointmentData?.duration?.toString());
       //   if (!isDur) return alert(`Your duration '${appointmentData?.duration}' is not available in list.`);
       // }
-
       const consultArr = handleBillingConsultArr();
 
       data1.duration = appointmentData?.duration;

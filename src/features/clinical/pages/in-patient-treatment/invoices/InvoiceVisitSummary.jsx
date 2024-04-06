@@ -277,7 +277,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
     <InvoiceCommonHeader
       invoice={invoice}
       titleArab={''}
-      titleEng={'Clinical Notes'}
+      titleEng={'Clinical Note'}
       child={
         <>
           {arrCmpnt.map(({ component, hasAccess }, index) =>

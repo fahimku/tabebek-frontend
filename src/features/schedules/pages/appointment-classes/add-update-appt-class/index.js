@@ -314,6 +314,19 @@ const AddUpdateApptClass = () => {
     }
   };
 
+  const handleStartDate = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+    setValue('staff_id', null);
+    const body = {
+      sub_speciality_id: watch('sub_speciality_id')?.id,
+      appointment_date: moment(newValue).format('DD-MM-YYYY'),
+      // practitioner_id: newValue?.id,
+    };
+    if (newValue) {
+      dispatch(GetClassDocs(body));
+    }
+  };
+
   const handleSTChange = (newValue) => {
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     if (!watch('staff_id')) {
@@ -365,7 +378,6 @@ const AddUpdateApptClass = () => {
   };
 
   const handleStaffChange = (newValue) => {
-    console.log(newValue);
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     clearErrors('staff_id');
     dispatch(
@@ -408,7 +420,7 @@ const AddUpdateApptClass = () => {
         staff_id: data?.staff_id?.id,
         sub_specialty_id: data?.sub_speciality_id?.id,
       };
-      console.log(body);
+      // console.log(body);
       dispatch(CheckAvailability(body))
         .unwrap()
         .then((response) => {
@@ -667,9 +679,9 @@ const AddUpdateApptClass = () => {
             <MuiDatePicker
               name="start_date"
               label={t('Start Date')}
-              maxDate={watch('end_date')}
+              // maxDate={watch('end_date')}
               readOnly={viewOnly}
-              handleChange={(newValue) => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}
+              handleChange={(newValue) => handleStartDate(newValue)}
               inputFormat="dd-MM-yyyy"
               isRequired={true}
               control={control}
@@ -682,7 +694,7 @@ const AddUpdateApptClass = () => {
             <MuiDatePicker
               name="end_date"
               label={t('End Date')}
-              minDate={watch('start_date')}
+              // minDate={watch('start_date')}
               readOnly={viewOnly}
               handleChange={(newValue) => handleEndDate(newValue)}
               inputFormat="dd-MM-yyyy"
