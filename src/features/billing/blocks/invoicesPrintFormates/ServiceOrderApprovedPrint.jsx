@@ -6,7 +6,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import { useEffect, useState } from 'react';
 // utils
-
+console.log('helo');
 const styles = StyleSheet.create({
   page: {
     paddingTop: 20,
