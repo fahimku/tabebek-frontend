@@ -116,22 +116,20 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     }
   }, [selectedBulkServices]);
 
-  // useEffect(() => {
-  //   const isPatientavailed = () => {
-  //     const body = {
-  //       start_time: appointmentData?.start_time?.start_time
-  //         ? appointmentData?.start_time?.start_time
-  //         : appointmentData?.start_time,
-  //       end_time: appointmentData?.end_time,
-  //       appointment_id: appointmentData?.id || '',
-  //       appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
-  //       patient_id: appointmentData?.patient_id?.id,
-  //     };
-  //     dispatch(PatientApptCheck(body));
-  //   };
-  //   if (appointmentData?.appointment_date && appointmentData?.start_time && appointmentData?.patient_id?.id)
-  //     isPatientavailed();
-  // }, [appointmentData?.appointment_date, appointmentData?.start_time, appointmentData?.patient_id]);
+  useEffect(() => {
+    const isPatientavailed = () => {
+      const body = {
+        start_time: appointmentData?.start_time?.start_time || appointmentData?.start_time,
+        end_time: appointmentData?.end_time,
+        appointment_id: appointmentData?.id || '',
+        appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
+        patient_id: appointmentData?.patient_id?.id,
+      };
+      dispatch(PatientApptCheck(body));
+    };
+    if (appointmentData?.appointment_date && appointmentData?.start_time && appointmentData?.patient_id?.id)
+      isPatientavailed();
+  }, [appointmentData?.appointment_date, appointmentData?.start_time, appointmentData?.patient_id]);
 
   const handleDate = (newValue) => {
     dispatch(

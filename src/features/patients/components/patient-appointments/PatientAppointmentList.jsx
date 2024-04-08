@@ -16,7 +16,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import { getDateFormate } from 'src/constants/helper';
 import { useRef } from 'react';
-import PatientTreatmentNoteTable from './PatientAppointmentTable';
+import PatientAppointmentTable from './PatientAppointmentTable';
 import { GetTreatmentNoteBUApi } from 'src/features/forms/pages/treatment-notes-templates/config/TreatmentNotesTemplatesApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -24,7 +24,6 @@ import { GetPatientAppointments } from '../../config/PatientApi';
 import { useNavigate, useParams } from 'react-router-dom';
 import { HeadTitle, TitleWrapper, Wrapper, insuranceStyle } from 'src/services/shared/sharedStyle';
 import AddIcon from '@mui/icons-material/Add';
-import { handlePatientTreatmentForm } from '../../config/PatientSlice';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetBuSpSubSpAndStaff } from 'src/features/reports/config/ReportsApi';
 import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
@@ -38,7 +37,7 @@ const PatientAppointmentList = () => {
   const fetchData = useRef(false);
   const apptNoRef = useRef();
   const navigate = useNavigate();
-  const { control, watch, setValue } = useForm({
+  const { control, watch, setValue, reset } = useForm({
     defaultValues: {
       start_date: null,
       end_date: null,
@@ -60,7 +59,7 @@ const PatientAppointmentList = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [isShow, setIsShow] = useState(false);
+  const [isShow, setIsShow] = useState(true);
 
   const body = {
     start_point: 0,
@@ -148,6 +147,31 @@ const PatientAppointmentList = () => {
     setRowsPerPage(newPerPage);
   };
 
+  const handleSp = (newValue) => {
+    setValue('sub_speciality_id', newValue?.sub_specialities[0]);
+    dispatch(
+      handleSpSubSpStaff({
+        check: 'sp',
+        newData: newValue,
+      })
+    );
+    dispatch(
+      handleSpSubSpStaff({
+        check: 'doc',
+        newData: [],
+      })
+    );
+  };
+
+  const handleSubSp = (newValue) => {
+    dispatch(
+      handleSpSubSpStaff({
+        check: 'sub',
+        newData: newValue,
+      })
+    );
+  };
+
   const filters = (
     <Grid container spacing={2} marginTop>
       <Grid item xs={12} md={6} lg={3} xl={2}>
@@ -189,21 +213,7 @@ const PatientAppointmentList = () => {
           list={reportSpecialityList}
           getOptionLabel={(option) => option?.speciality_name || ''}
           // || reportSpecialityList[0]?.speciality_name
-          changehandler={(newValue) => {
-            setValue('sub_speciality_id', '');
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'sp',
-                newData: newValue,
-              })
-            );
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'doc',
-                newData: [],
-              })
-            );
-          }}
+          changehandler={(newValue) => handleSp(newValue)}
           control={control}
           rules={{
             required: false,
@@ -219,14 +229,7 @@ const PatientAppointmentList = () => {
           list={reportSubSpecialityList || []}
           getOptionLabel={(option) => option?.name || ''}
           // || reportSubSpecialityList[0]?.name
-          changehandler={(newValue) => {
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'sub',
-                newData: newValue,
-              })
-            );
-          }}
+          changehandler={(newValue) => handleSubSp()}
           control={control}
           rules={{
             required: false,
@@ -270,6 +273,7 @@ const PatientAppointmentList = () => {
           innerRef={apptNoRef}
           name="appointment_id"
           label={t('Appointment Id')}
+          placeholder="12345"
           required={false}
           changehandler={(newValue) => handleApptIdChange(newValue)}
           control={control}
@@ -340,7 +344,17 @@ const PatientAppointmentList = () => {
       </Grid>
     </Grid>
   );
-  const clearFilters = () => {};
+
+  const clearFilters = () => {
+    reset();
+    dispatch(
+      handleSpSubSpStaff({
+        check: 'doc',
+        newData: [],
+      })
+    );
+    fetchList();
+  };
 
   return (
     <>
@@ -376,10 +390,11 @@ const PatientAppointmentList = () => {
           </IconButton>
         </Wrapper>
       </TitleWrapper>
-      <PatientTreatmentNoteTable
+      <PatientAppointmentTable
         tableData={patientAppointmentsList}
         filters={isShow ? filters : ''}
         loading={loading}
+        fetchList={fetchList}
         totalRows={totalRows}
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}

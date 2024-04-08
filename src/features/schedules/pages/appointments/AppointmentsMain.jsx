@@ -34,7 +34,7 @@ import moment from 'moment';
 const AppointmentsMain = () => {
   const dispatch = useDispatch();
   const { state } = useLocation();
-  const dataFetchedRef = useRef();
+  const dataFetchedRef = useRef(false);
   const { aptFilters, staffdurationList, staffTimeSlotList } = useSelector((state) => state.AppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -44,7 +44,7 @@ const AppointmentsMain = () => {
   const [tempAptData, setTempAptData] = useState(null);
 
   const handleRefresh = () => {
-    if (!aptFilters?.speciality_id) {
+    if (!aptFilters?.speciality_id ) {
       dispatch(
         handleAppointmentData({
           check: 'reset',
