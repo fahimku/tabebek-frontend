@@ -416,14 +416,16 @@ const Roster = () => {
                     maxDate={clinic_timing_id?.end_date}
                     inputFormat="dd-MM-yyyy"
                     value={new Date(clinic_timing_id?.start_date)}
-                    handleChange={(newValue) => setStart_date(newValue)}
-                    disabled
-                    readOnly={true}
+                    handleChange={(newValue) => {
+                      setStart_date(newValue); 
+                    }}
+                    // disabled
+                    // readOnly={true}
                   />
                 </Grid>
                 <Grid item xs={12} lg={4}>
                   <MuiDatePicker
-                    readOnly={true}
+                    // readOnly={true}
                     name="account_closure_date"
                     label={t('end_date')}
                     minDate={clinic_timing_id?.start_date}
