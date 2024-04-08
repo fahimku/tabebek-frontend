@@ -11,6 +11,8 @@ import { useDispatch } from 'react-redux';
 import { handleCleanData } from '../config/ApptClassSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { fTimeString } from 'src/utils/formatTime';
+import moment from 'moment';
+import MuiChip from 'src/components/form/MuiChip';
 
 const ApptClassTable = ({
   tableData,
@@ -27,6 +29,36 @@ const ApptClassTable = ({
   const handleEdit = (row) => {
     // dispatch(handleCleanData());
     navigate(`update/${row?.id}`);
+  };
+
+  const ClassStatusComp = ({ row }) => {
+    var statusValue = '';
+    var color = '';
+    var bgColor = '';
+    const today = moment().startOf('day').toDate();
+    const isPending = moment(row?.start_date).isAfter(today, 'day');
+    const isClosed = moment(row?.end_date).isBefore(today, 'day');
+    const isBetween = moment(today).isBetween(row?.start_date, row?.end_date, 'day');
+
+    if (isPending) {
+      statusValue = 'In-progress';
+      color = 'rgb(183, 110, 0)';
+      bgColor = 'rgba(255, 171, 0, 0.16)';
+    } else if (isClosed) {
+      statusValue = 'Closed';
+      color = 'rgb(17, 141, 87)';
+      bgColor = 'rgba(34, 197, 94, 0.16)';
+    } else if (isBetween) {
+      statusValue = 'Open';
+      color = 'rgb(99, 115, 129)';
+      bgColor = 'rgba(145, 158, 171, 0.16)';
+    } else {
+      statusValue = '';
+      color = 'rgb(99, 115, 129)';
+      bgColor = 'rgba(145, 158, 171, 0.16)';
+    }
+
+    return <MuiChip color={color} bgColor={bgColor} label={statusValue} />;
   };
 
   const tableColums = [
@@ -101,7 +133,7 @@ const ApptClassTable = ({
       name: 'Status',
       sortable: false,
       omit: false,
-      selector: (row) => 'Pending', // will change it in future
+      selector: (row) => <ClassStatusComp row={row} />,
     },
     {
       name: 'Action',

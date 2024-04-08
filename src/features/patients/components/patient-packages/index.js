@@ -1,7 +1,5 @@
-import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import GoBack from 'src/components/ui/GoBack';
-import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -9,30 +7,22 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import DropDown from 'src/components/ui/DropDown';
-// import PackageRptTableFooter from './PackageRptTableFooter';
-import PackageAssignmentTable, {
-  getPaymentMethods,
-  getPkgCode,
-  getServiceCode,
-  getText,
-  withOutTaxCalc,
-  withTaxCalc,
-} from './PackageAssignmentTable';
-import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import MuiTextField from 'src/components/form/MuiTextField';
 import {
   GetReportBUApi,
   GetDoctorsBUApi,
   GetPackageAssignment,
   ExportPackageAssignment,
-} from '../../../config/ReportsApi';
-import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
+} from 'src/features/reports/config/ReportsApi';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import moment from 'moment';
+import { handlePkgRptData } from 'src/features/reports/config/ReportsSlice';
+import PatientPackagesTable from './PatientPackagesTable';
+import { useParams } from 'react-router-dom';
 
 const PatientPackages = () => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       search: '',
@@ -40,8 +30,8 @@ const PatientPackages = () => {
       order_number: '',
       staff_id: '',
       patient_id: '',
-      start_date: '',
-      end_date: '',
+      start_date: getToday(),
+      end_date: getToday(),
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -60,7 +50,7 @@ const PatientPackages = () => {
     staff_id: watch('staff_id')?.id || '',
     start_point: 0,
     limit: rowsPerPage,
-    patient_id: watch('patient_id') || '',
+    patient_id: id,
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
   };
@@ -69,7 +59,7 @@ const PatientPackages = () => {
     setLoading(true);
 
     body.business_unit_id = watch('business_unit_id').id || '';
-    body.patient_id = watch('patient_id') || '';
+    body.patient_id = id;
     body.staff_id = watch('staff_id').id || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
@@ -101,9 +91,9 @@ const PatientPackages = () => {
             staff_id: watch('staff_id').id || '',
             start_point: 0,
             limit: 10,
-            patient_id: watch('patient_id') || '',
-            start_date: '',
-            end_date: '',
+            patient_id: id,
+            start_date: getDateFormate(getToday()),
+            end_date: getDateFormate(getToday()),
             order_number: watch('order_number'),
           };
 
@@ -118,6 +108,8 @@ const PatientPackages = () => {
   }, []);
 
   const handleFilters = () => {
+    body.start_point = 0;
+    body.limit = 10;
     fetchList();
   };
 
@@ -133,10 +125,6 @@ const PatientPackages = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const handlePatientName = (newValue) => {
-    setValue('patient_id', newValue || '');
-    body.patient_id = newValue || '';
-  };
   const handleBusinessUnitId = (newValue) => {
     setValue('business_unit_id', newValue || '');
     body.business_unit_id = newValue || '';
@@ -150,30 +138,21 @@ const PatientPackages = () => {
     // set limit logic
     const totalRecords = totalRows;
     const batchSize = 500;
-
     const recordsArray = [];
     let currentBatch = [];
-
     for (let i = 1; i <= totalRecords; i++) {
-      // Push the current record to the current batch
       currentBatch.push(i);
-
-      // If the current batch size reaches 1000 or it's the last record
       if (currentBatch.length === batchSize || i === totalRecords) {
-        // Push the current batch to the records array
         recordsArray.push(currentBatch);
-
-        // Reset the current batch
         currentBatch = [];
       }
     }
-
     const fetchPromises = recordsArray.map((batch, index) => {
       const body = {
         search: watch('search'),
         business_unit_id: watch('business_unit_id').id || '',
         staff_id: watch('staff_id').id || '',
-        patient_id: watch('patient_id') || '',
+        patient_id: id,
         start_date: getDateFormate(watch('start_date')),
         end_date: getDateFormate(watch('end_date')),
         order_number: watch('order_number'),
@@ -183,7 +162,10 @@ const PatientPackages = () => {
 
       return dispatch(ExportPackageAssignment(body))
         .unwrap()
-        .then(({ data }) => data?.data);
+        .then(({ data }) => {
+          const newArr = handlePkgRptData(data?.data);
+          return newArr;
+        });
     });
     try {
       const fetchArr = await Promise.all(fetchPromises);
@@ -199,7 +181,6 @@ const PatientPackages = () => {
         flattenedArray &&
         flattenedArray?.length > 0 &&
         flattenedArray?.reduce((result, row) => {
-          // Add speciality to the result array
           result.push([
             moment(row?.create_date).format('DD-MM-YYYY'),
             `${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
@@ -208,33 +189,33 @@ const PatientPackages = () => {
             row?.country_name,
             row?.practitioner_name,
             row?.speciality_name,
-            getPkgCode(row)?.codeString,
-            getPkgCode(row)?.descString,
-            row?.status,
-            row?.grand_total,
-            getText(row).tax,
-            getText(row).taxE,
-            getText(row).pkgPriceWithoutTax,
-            row?.paid_total,
-            row?.pending_total,
-            withOutTaxCalc(row).availed_amt,
-            withTaxCalc(row).availed_amt,
-            withOutTaxCalc(row).balance_amt,
-            withTaxCalc(row).balance_amt,
-            row?.pending_total,
+            row?.pkgCodeStr,
+            row?.pkgOtherCodeStr,
+            row?.pkgDescStr,
+            row?.srvCodeStr,
+            row?.srvDescStr,
             row?.quantity,
-            getText(row).grossAmount,
-            getText(row).discountAmount,
-            getText(row).availed_amt,
-            row?.consumed_qty,
-            withTaxCalc(row).balance_amt,
-            parseFloat(row?.quantity) - parseFloat(row?.consumed_qty),
-            row?.pending_total,
-            getServiceCode(row)?.codeString,
-            getServiceCode(row)?.descString,
+            row?.grossAmount,
+            row?.discountAmount,
+            row?.pkgPriceWithoutTax,
+            row?.tax,
+            row?.taxE,
+            row?.grand_total,
+            parseFloat(row?.consumed_qty) - parseFloat(row?.credit_note_qty) || 0,
+            row?.availed_amt,
+            row?.availed_amt_without_tax,
+            row?.availed_amt,
+            parseFloat(row?.quantity || 0) - row?.availed_sess,
+            row?.balance_amt,
+            row?.balance_amt,
+            row?.balance_amt_without_tax,
             row?.paid_total,
-            getPaymentMethods(row)?.methodString,
-            getPaymentMethods(row)?.transIDString,
+            row?.receiptTotal,
+            row?.pending_total,
+            row?.patient_balance,
+            row?.methodString,
+            row?.transIDString,
+            row?.status,
           ]);
 
           return result;
@@ -251,36 +232,36 @@ const PatientPackages = () => {
             'Healthcare Practitioner',
             'Department',
             'Package Code',
+            'Other Code',
             'Description',
-            'Status',
-            'Package price with Tax',
-            'Tax',
-            'Tax Exemption',
-            'Package Price without Tax',
-            'Paid Amount',
-            'OutStanding Amount',
-            'Availed Amount without Tax',
-            'Availed Amount with Tax',
-            'Package Balance Amount without tax',
-            'Package Balance Amount with tax',
-            'Patient Balance',
+            'Service Code',
+            'Description',
             'Sessions',
             'Session Amount',
             'Discount Amount',
-            'Availed Amount',
+            'Package Price Without Tax',
+            'Tax',
+            'Tax Exemption',
+            'Package Price With Tax',
             'Availed Sessions',
-            'Balance Amount',
+            'Availed Amount',
+            'Availed Amount Without Tax',
+            'Availed Amount With Tax',
             'Balance Sessions',
-            'Healthcare Package Assignment: Balance Amount',
-            'Service Code',
-            'Description',
-            'Healthcare Package Assignment: Paid Amount',
+            'Balance Amount',
+            'Package Balance Amount Without Tax',
+            'Package Balance Amount With Tax',
+            'Paid Amount',
+            'Patient Receipt Amount',
+            'OutStanding Amount',
+            'Patient Balance',
             'Mode Of Payment',
             'Cheque/Reference No',
+            'Status',
           ],
           ...(newArr || []),
         ],
-        'AppointmentSummaryList'
+        'PackageAssignmentReport'
       );
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -315,9 +296,6 @@ const PatientPackages = () => {
           getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="Choose" />}
         />
-      </Grid>
-      <Grid item xs={12} md={3}>
-        <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
 
       <Grid item xs={12} md={3}>
@@ -365,29 +343,14 @@ const PatientPackages = () => {
 
   return (
     <>
-      <Box sx={reportTableWrapper}>
-        <TitleWrapper>
-          <HeadTitle>
-            <GoBack to="/reports" />
-            Package Assignment
-          </HeadTitle>
-          <Wrapper>
-            <IconButton onClick={(event) => setShow(event.currentTarget)}>
-              <MoreVertIcon />
-            </IconButton>
-          </Wrapper>
-        </TitleWrapper>
-        <PackageAssignmentTable
-          tableData={packageAssignmentList?.data}
-          filters={filters}
-          loading={loading}
-          totalRows={totalRows}
-          handlePerRowsChange={handlePerRowsChange}
-          handlePageChange={handlePageChange}
-        />
-        {/* <PackageRptTableFooter calcInfo={packageSummaryList?.calculation_Info} /> */}
-      </Box>
-      {/* menu */}
+      <PatientPackagesTable
+        tableData={packageAssignmentList?.data}
+        filters={filters}
+        loading={loading}
+        totalRows={totalRows}
+        handlePerRowsChange={handlePerRowsChange}
+        handlePageChange={handlePageChange}
+      />
       {show && (
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
           <MenuItem>Export as pdf</MenuItem>

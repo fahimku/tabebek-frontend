@@ -39,6 +39,18 @@ export const AptSpecialities = createAsyncThunk('appointment/AptSpecialities', a
   return result;
 });
 
+export const AptSpFromFilter = createAsyncThunk('appointment/AptSpFromFilter', async (date) => {
+  let result = await AsyncInstance.get(`appointment-common-api/${date}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetAptPractitioners = createAsyncThunk('appointment/GetAptPractitioners', async (body) => {
   let result = await AsyncInstance.post(`appointment-practitioner-filter`, body)
     .then(function (response) {

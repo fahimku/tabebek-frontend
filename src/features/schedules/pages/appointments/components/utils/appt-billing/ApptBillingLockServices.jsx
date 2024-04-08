@@ -64,16 +64,16 @@ const ApptBillingLockServices = () => {
   console.log(singlebillApptLockList, 'singlebillApptLockList');
 
   const tableColums = [
-    {
-      name: 'Invoice',
-      sortable: false,
-      selector: (row) =>
-        row?.invoice_number
-          ? row?.invoice_number
-          : row?.performa_number
-            ? row?.performa_number
-            : row?.draft_number || '-',
-    },
+    // {
+    //   name: 'Invoice',
+    //   sortable: false,
+    //   selector: (row) =>
+    //     row?.invoice_number
+    //       ? row?.invoice_number
+    //       : row?.performa_number
+    //         ? row?.performa_number
+    //         : row?.draft_number || '-',
+    // },
     {
       name: 'Code',
       sortable: false,

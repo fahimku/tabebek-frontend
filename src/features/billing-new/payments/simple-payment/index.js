@@ -447,7 +447,8 @@ const AddUpdateSimplePayment = () => {
               }
             });
         } else {
-          body.obj.patient_id = watch('patient_id')?.patient_id;
+          // console.log(watch('patient_id'));
+          // body.obj.patient_id = watch('patient_id')?.patient_id;
           dispatch(ApproveSimpleDraftPayment(body))
             .unwrap()
             .then(({ data }) => {

@@ -156,7 +156,6 @@ const CashInvoiceDetails = () => {
           setValue('staff_id', newObj?.staff_information?.name);
           setValue('business_unit_id', newObj?.business_unit_information?.name);
           setValue('advance_amount', newObj?.cash_invoice_information?.credit_applied);
-          console.log(newObj, 'newObj');
 
           var pArr = [];
           newObj?.payment_method?.map((i) => {
@@ -784,7 +783,7 @@ const CashInvoiceDetails = () => {
               <MuiSubmitBtn
                 variant="contained"
                 width="9rem"
-                disabled={!singleObjData?.cash_invoice_information?.id}
+                disabled={!singleObjData?.cash_invoice_information?.id || !singleObjData?.id}
                 text="Save as approve"
                 onClick={() => handleCreateCashInvoice('Approved')}
               />
@@ -793,6 +792,7 @@ const CashInvoiceDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
+                  disabled={!singleObjData?.id}
                   text="save as draft"
                   onClick={() => handleCreateCashInvoice('Draft')}
                 />

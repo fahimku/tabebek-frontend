@@ -27,8 +27,6 @@ const AgendaTable = ({ tableData }) => {
               </TableCell>
             </TableRow>
             {tableData?.map((row) => {
-              const t1 = toSeconds(row?.appointment_time);
-              const t2 = t1 + Number(row?.duration) * 60;
               const fName = row?.patient_information?.first_name || '';
               const mName = row?.patient_information?.middle_name || '';
               const lName = row?.patient_information?.family_name || '';
@@ -49,7 +47,7 @@ const AgendaTable = ({ tableData }) => {
               return (
                 <TableRow key={row.name} hover>
                   <TableCell className="timeCell">
-                    {`${fTimeString(row?.appointment_time)} - ${fTimeString(toHoursAndMinutes(t2))}`}
+                    {`${fTimeString(row?.start_time)} - ${fTimeString(row?.end_time)}`}
                   </TableCell>
                   <TableCell className="statusDot">
                     <span
@@ -88,12 +86,13 @@ export default function CustomAgendaView({
   events,
   ...props
 }) {
-  const { aptClinicList } = useSelector((state) => state.ClinicalSlice);
-  console.log(events);
-  const today = moment().startOf('day').toDate();
-  const dayEvents = aptClinicList?.data?.filter((event) => moment(event.start).isSame(today, 'day'));
+  const { aptClinicList } = useSelector((state) => state.ClinicalCalendarSlice);
+  // console.log(events);
+  // const today = moment().startOf('day').toDate();
+  // const dayEvents = aptClinicList?.filter((event) => moment(event.start).isSame(today, 'day'));
+  // console.log(aptClinicList);
 
-  return <AgendaTable tableData={dayEvents} />;
+  return <AgendaTable tableData={aptClinicList} />;
 }
 
 CustomAgendaView.propTypes = {
@@ -134,7 +133,7 @@ CustomAgendaView.navigate = (date, action, { localizer }) => {
 
 CustomAgendaView.title = (date, { localizer }) => {
   const [start, ...rest] = CustomAgendaView.range(date, { localizer });
-  return localizer.format({ start, end: rest.pop() }, 'dayRangeHeaderFormat');
+  return localizer.format({ start }, 'dayRangeHeaderFormat');
 };
 
 const agendaStyle = {

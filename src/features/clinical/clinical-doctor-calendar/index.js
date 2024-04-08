@@ -7,28 +7,15 @@ import { boxWrapper } from 'src/services/shared/sharedStyle';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import CalendarToolBar from './calendar-tool-bar';
-import { getDateFormate, getToday } from 'src/constants/helper';
-import { GetAptClinic } from '../config/ClinicalApi';
 import CustomWeekView from './CustomWeekView';
 import CustomAgendaView from './CustomAgendaView';
 import CustomeDayView from './custom-day-view';
 import { checkAptColor } from '../ClinicalMain';
 import './CustomCalendar.scss';
 import AddUpdateAppt from 'src/features/schedules/pages/appointments/add-update-appt';
-import { handleCalendarEvent } from '../config/ClinicalSlice';
-import { CreateAptClinicCalendar } from './config/ClinicalCalendarApi';
-
-// ------------------------------------------------------
-
-// export const CalendarWrapper = styled('div')(({ theme, bgColor }) => ({
-//   '.rbc-event, .rbc-day-slot .rbc-background-event': {
-//     border: '1px solid red !important',
-//     color: '#000 !important',
-//     backgroundColor: `${bgColor} !important`,
-//   },
-// }));
-
-// ------------------------------------------------------
+import { ClinicAppts, ClinicCalendarCreation } from './config/ClinicalCalendarApi';
+import { handleCalDate, handleCalendarEvent } from './config/ClinicalCalendarSlice';
+import CustomEvent from './custom-event/CustomEvent';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -37,13 +24,13 @@ const ClinicalDoctorCalendar = () => {
   const dispatch = useDispatch();
   const dataFetchedRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { aptClinicList, viewType } = useSelector((state) => state.ClinicalSlice);
-  const { calendarInfoObj, calendarSpData } = useSelector((state) => state.ClinicalCalendarSlice);
-  //   var evnt = schedules.reduce((acc, user) => acc.concat(user.events), []);
-  const [selectedDay, setSelectedDay] = useState(new Date());
+  const { calendarInfoObj, calendarSpData, aptClinicList, selectedDay, viewType } = useSelector(
+    (state) => state.ClinicalCalendarSlice
+  );
+
   const [openSimpleAppt, setOpenSimpleAppt] = useState(false);
   const [singleEvent, setSingleEvent] = useState(null);
-  console.log({ calendarInfoObj, calendarSpData });
+  // console.log('aptClinicList', aptClinicList);
 
   const doctorList = [
     {
@@ -51,17 +38,22 @@ const ClinicalDoctorCalendar = () => {
       title: userData?.name,
     },
   ];
-  // console.log(aptClinicList?.data, doctorList);
 
   useEffect(() => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
-    // const body = {
-    //   user_id: userData?.id,
-    //   start_date: moment(new Date()).format('DD-MM-YYYY'),
-    //   end_date: moment(new Date()).format('DD-MM-YYYY'),
-    // };
-    dispatch(CreateAptClinicCalendar(moment(new Date()).format('DD-MM-YYYY')));
+    dispatch(ClinicCalendarCreation(moment(selectedDay).format('DD-MM-YYYY')))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const body = {
+            user_id: userData?.id,
+            start_date: moment(selectedDay).format('DD-MM-YYYY'),
+            end_date: moment(selectedDay).format('DD-MM-YYYY'),
+          };
+          dispatch(ClinicAppts(body));
+        }
+      });
   }, []);
 
   const handleSelectSlot = useCallback((selected) => {
@@ -82,11 +74,11 @@ const ClinicalDoctorCalendar = () => {
         event.allDay = true;
       }
 
-      const existing = aptClinicList?.data.find((ev) => ev.id === event.id) ?? {};
-      const filtered = aptClinicList?.data.filter((ev) => ev.id !== event.id);
+      const existing = aptClinicList.find((ev) => ev.id === event.id) ?? {};
+      const filtered = aptClinicList.filter((ev) => ev.id !== event.id);
       dispatch(handleCalendarEvent([...filtered, { ...existing, start, end, allDay }]));
     },
-    [aptClinicList?.data]
+    [aptClinicList]
   );
 
   const resizeEvent = useCallback(({ event, start, end }) => {}, []);
@@ -109,50 +101,12 @@ const ClinicalDoctorCalendar = () => {
       },
       // ... other props
     }),
-    [aptClinicList?.data]
+    [aptClinicList]
   );
 
-  // const CustomEventWrapper = ({ event, children, ...props }) => {
-  //   console.log({ props });
-  //   return (
-  //     <CalendarWrapper {...props} onClick={() => props?.onClick()} bgColor={checkAptColor(event?.appointment_status)}>
-  //       {children}
-  //     </CalendarWrapper>
-  //   );
-  // };
-
-  const CustomEvent = ({ event }) => {
-    // console.log(event, 'ASF');
-    const fName = event?.patient_information?.first_name || '';
-    const mName = event?.patient_information?.middle_name || '';
-    const lName = event?.patient_information?.family_name || '';
-    const pName = `${fName} ${mName} ${lName}`;
-
-    return (
-      <div>
-        {`${event?.appointment_status}: ${pName}, `}
-        <span
-          style={{
-            color: event?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
-          }}
-        >
-          {event?.patient_information?.gender || ''}
-        </span>
-      </div>
-    );
+  const handleNavigate = (date) => {
+    dispatch(handleCalDate(date));
   };
-
-  // Custom formats for start and end times
-  const customFormats = {
-    timeGutterFormat: (date, culture, localizer) => localizer.format(date, 'hh:mm A', culture),
-    eventTimeRangeFormat: ({ start, end }, culture, localizer) => {
-      const startTime = localizer.format(start, 'hh:mm A', culture);
-      const endTime = localizer.format(end, 'hh:mm A', culture);
-      return `${startTime} - ${endTime}`;
-    },
-  };
-  // const adjustedStartDate = new Date();
-  // adjustedStartDate.setHours(dateTimeArr[0], dateTimeArr[1] - 1, dateTimeArr[2], dateTimeArr[3], dateTimeArr[4]);
 
   return (
     <>
@@ -161,7 +115,7 @@ const ClinicalDoctorCalendar = () => {
           <DnDCalendar
             localizer={localizer}
             defaultDate={defaultDate}
-            events={aptClinicList?.data}
+            events={aptClinicList}
             resources={doctorList}
             resourceIdAccessor="resourceId"
             resourceTitleAccessor="title"
@@ -169,14 +123,12 @@ const ClinicalDoctorCalendar = () => {
             endAccessor="end"
             // formats={customFormats}
             min={calendarInfoObj?.sDate}
-            // max={calendarInfoObj?.eDate}
+            max={calendarInfoObj?.eDate}
             onSelectEvent={handleSelectEvent}
             onSelectSlot={handleSelectSlot}
             selectable
             date={selectedDay}
-            onNavigate={(date) => {
-              setSelectedDay(date);
-            }}
+            onNavigate={(date) => handleNavigate(date)}
             scrollToTime={scrollToTime}
             onEventDrop={moveEvent}
             onEventResize={resizeEvent}
@@ -194,9 +146,7 @@ const ClinicalDoctorCalendar = () => {
             }}
             views={views}
             components={{
-              toolbar: (props) => (
-                <CalendarToolBar {...props} selectedDay={selectedDay} setSelectedDay={setSelectedDay} />
-              ),
+              toolbar: (props) => <CalendarToolBar {...props} />,
               event: CustomEvent,
               // eventWrapper: (props) => <CustomEventWrapper {...props} />,
             }}
@@ -210,39 +160,3 @@ const ClinicalDoctorCalendar = () => {
 };
 
 export default ClinicalDoctorCalendar;
-
-// const CustomEventWrapper = ({ children }) => (
-//   <div
-//     style={{
-//       display: 'flex',
-//       flexDirection: 'column',
-//       alignItems: 'flex-start',
-//       padding: '1px',
-//       borderRadius: '5px',
-//       margin: '2px',
-//       position: 'relative',
-//       // backgroundColor: checkAptColor(event?.appointment_status),
-//       height: '50px',
-//     }}
-//   >
-//     <div style={{ fontWeight: 'bold', marginBottom: '5px' }}>
-//       {React.Children.toArray(children)[0]}
-//     </div>
-//     <div style={{ marginLeft: '10px' }}>{React.Children.toArray(children).slice(1)}</div>
-//   </div>
-// );
-
-// const CustomEventWrapper = ({ children }) => {
-//   return (
-//     <Box
-//       sx={{
-//         padding: '1px',
-//         borderRadius: '5px',
-//         margin: '2px',
-//         backgroundColor: 'yellow',
-//       }}
-//     >
-//       {children}
-//     </Box>
-//   );
-// };

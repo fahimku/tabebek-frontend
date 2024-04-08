@@ -98,13 +98,15 @@ const PatientAppointmentTable = ({ tableData, filters, loading, totalRows, handl
 
   const handleStatus = (newValue) => {
     setStatus(newValue);
+
     const body = {
       appointment_status: newValue,
-      appointments: selectedRows?.map((data) => {
+      appointments: selectedRows?.map((i) => {
+        var pName = `${i?.patient_information?.first_name} ${i?.patient_information?.middle_name} ${i?.patient_information?.family_name}`;
         return {
-          id: data.id,
-          appointment_id: data.appointment_id,
-          // patient_name: data.patient_name,
+          id: i?.id,
+          appointment_id: i?.appointment_id,
+          patient_name: pName,
         };
       }),
     };

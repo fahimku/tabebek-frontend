@@ -99,7 +99,6 @@ const ServiceOrderDetails = () => {
 
   useEffect(() => {
     if (selectedItemsList.length > 0) {
-      console.log(123);
       calcFunc(selectedItemsList);
     }
   }, [singleObjData]);

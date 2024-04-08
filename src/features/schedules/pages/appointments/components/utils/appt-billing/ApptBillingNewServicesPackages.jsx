@@ -8,7 +8,7 @@ import { handleBillPackageService, handleConsentApiCall } from '../../../config/
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
-import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+import { getDiscountAmount, getFixedAmount, getGrossAmount } from 'src/constants/helper';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
@@ -194,7 +194,7 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => handleNetAmount(row),
+      selector: (row) => getFixedAmount(handleNetAmount(row)),
     },
     {
       name: 'Approval Status',

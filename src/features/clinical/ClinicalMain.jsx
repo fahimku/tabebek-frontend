@@ -182,7 +182,7 @@ const ClinicalMain = () => {
     {
       name: 'Patients',
       number: aptClinicList?.new_patient || 0,
-      bgcolor: '#FFF1F1',
+      bgcolor: '#c6f1ff',
       image: dPatient,
     },
     {
@@ -201,6 +201,12 @@ const ClinicalMain = () => {
       name: 'Completed',
       number: aptClinicList?.visit_complete || 0,
       bgcolor: '#F9FFDF',
+      image: dCompleteinvoice,
+    },
+    {
+      name: 'Cancelled',
+      number: aptClinicList?.cancel_appt || 0,
+      bgcolor: '#ffd9d9',
       image: dCompleteinvoice,
     },
   ];
@@ -247,7 +253,7 @@ const ClinicalMain = () => {
         </Button>
         <Grid container spacing={2}>
           {dashboardList?.map((item) => (
-            <Grid item xs={12} md={3}>
+            <Grid item xs={12} md={2.4}>
               <DoctorPatientCard bgcolor={item?.bgcolor}>
                 <Box>
                   <Typography className="title">{item?.name}</Typography>

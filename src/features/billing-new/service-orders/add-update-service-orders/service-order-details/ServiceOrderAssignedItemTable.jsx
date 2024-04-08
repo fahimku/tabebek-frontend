@@ -317,7 +317,6 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
 
   useEffect(() => {
     if (isConfirm && service_order_add_item?.delete) {
-      console.log(actionId);
       var itemType = actionId?.row?.type;
       const body = {
         id: itemType === 'Service' ? actionId?.row?.order_item_id : actionId?.row?.order_package_id,
@@ -368,7 +367,11 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
       name: 'Code',
       sortable: false,
       omit: false,
-      grow: 0,
+      cell: (row) => (
+        <CustomTableCell
+          value={row?.type === 'Service' ? `SER - ${row?.code || ''}` : `PKG - ${row?.code || ''}` || ''}
+        />
+      ),
       selector: (row) => (row?.type === 'Service' ? `SER - ${row?.code}` : `PKG - ${row?.code}` || ''),
     },
     {
