@@ -64,6 +64,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     selectedBulkServices,
     patientApptAvailableObj,
     singlebillApptUsedList,
+    deletedBulkItems,
   } = useSelector((state) => state.AppointmentSlice);
   const { randomCode } = useSelector((state) => state.SharedSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -601,10 +602,6 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
     );
   };
 
-  function findRem() {
-    return singlebillApptUsedList.filter((obj1) => !selectedBulkServices.some((obj2) => obj1.id === obj2.id));
-  }
-
   const handleBulkSToSend = () => {
     var bArr = [];
     selectedBulkServices?.map((item) => {
@@ -624,10 +621,13 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         quantity: item?.quantity + Number(item?.consume_quantity || 0),
       });
     });
-    var deletedArr = findRem();
-    var concatArr = bArr.concat(deletedArr);
-
-    return selectedBulkServices?.length > 0 || deletedArr?.length > 0 ? concatArr : null;
+    // var deletedArr = findRem();
+    if (singleAppointment?.id) {
+      var concatArr = bArr.concat(deletedBulkItems);
+      return concatArr?.length > 0 ? concatArr : null;
+    } else {
+      return bArr?.length > 0 ? bArr : null;
+    }
   };
 
   // console.log(selectedBulkServices, '123');

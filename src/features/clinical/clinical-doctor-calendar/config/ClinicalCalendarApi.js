@@ -1,8 +1,8 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import apiInstance from 'src/config/AxiosInstance';
 
-export const CreateAptClinicCalendar = createAsyncThunk(
-  'clinicCalendar/CreateAptClinicCalendar',
+export const ClinicCalendarCreation = createAsyncThunk(
+  'clinicCalendar/ClinicCalendarCreation',
   async (date) =>
     await apiInstance
       .get(`appointment-common-api/${date}`)

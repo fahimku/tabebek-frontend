@@ -24,7 +24,7 @@ import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
 import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import { handleAppointmentData, handleAptData, handleAptFilters } from '../config/AppointmentSlice';
 import { getDateFormate, getToday } from '../../../../../constants/helper';
-import { AptInfo, AptSpecialities, GetAptPractitioners } from '../config/AppointmentApi';
+import { AptInfo, AptSpFromFilter, GetAptPractitioners } from '../config/AppointmentApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const Tags = (tagValue, getTagProps) =>
@@ -77,7 +77,7 @@ const AppointmentFilters = ({ getLoading }) => {
     );
     getLoading(true);
 
-    dispatch(AptSpecialities(getDateFormate(new Date(newValue))))
+    dispatch(AptSpFromFilter(getDateFormate(new Date(newValue))))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -101,8 +101,8 @@ const AppointmentFilters = ({ getLoading }) => {
                   AptInfo({
                     date: getDateFormate(new Date(newValue)),
                     day_count: aptFilters?.day_count,
-                    speciality_id: spList[0]?.id || '',
-                    sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                    speciality_id: aptFilters.speciality_id || '',
+                    sub_speciality_id: aptFilters.sub_speciality_id || '',
                     staff_id: [],
                   })
                 )
@@ -147,7 +147,7 @@ const AppointmentFilters = ({ getLoading }) => {
       type === 'next' ? new Date(existingDate).getDate() + 1 : new Date(existingDate).getDate() - 1
     );
 
-    dispatch(AptSpecialities(getDateFormate(new Date(newDay))))
+    dispatch(AptSpFromFilter(getDateFormate(new Date(newDay))))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -171,8 +171,8 @@ const AppointmentFilters = ({ getLoading }) => {
                   AptInfo({
                     date: getDateFormate(newDay),
                     day_count: aptFilters?.day_count,
-                    speciality_id: spList[0]?.id || '',
-                    sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                    speciality_id: aptFilters.speciality_id || '',
+                    sub_speciality_id: aptFilters.sub_speciality_id || '',
                     staff_id: [],
                   })
                 )
@@ -203,7 +203,7 @@ const AppointmentFilters = ({ getLoading }) => {
     );
     getLoading(true);
 
-    dispatch(AptSpecialities(getDateFormate(getToday())))
+    dispatch(AptSpFromFilter(getDateFormate(getToday())))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -228,8 +228,8 @@ const AppointmentFilters = ({ getLoading }) => {
                   AptInfo({
                     date: getDateFormate(getToday()),
                     day_count: aptFilters?.day_count,
-                    speciality_id: spList[0]?.id || '',
-                    sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+                    speciality_id: aptFilters.speciality_id || '',
+                    sub_speciality_id: aptFilters.sub_speciality_id || '',
                     staff_id: [],
                   })
                 )

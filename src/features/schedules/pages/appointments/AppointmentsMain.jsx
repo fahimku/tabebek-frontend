@@ -29,6 +29,7 @@ import { getDateFormate, getToday } from '../../../../constants/helper';
 import { useLocation } from 'react-router-dom';
 import ApptLinksDropdown from './components/ApptLinksDropdown';
 import ApptNewButton from './components/ApptNewButton';
+import moment from 'moment';
 
 const AppointmentsMain = () => {
   const dispatch = useDispatch();
@@ -107,7 +108,7 @@ const AppointmentsMain = () => {
         });
     } else {
       const filterObj = {
-        date: getDateFormate(getToday()),
+        date: moment(aptFilters?.date).format('DD-MM-YYYY'),
         day_count: aptFilters?.day_count,
         speciality_id: aptFilters?.speciality_id || '',
         sub_speciality_id: aptFilters?.sub_speciality_id || '',

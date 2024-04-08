@@ -24,10 +24,10 @@ import { useSelector } from 'react-redux';
 import MessageIcon from '@mui/icons-material/Message';
 import Fade from '@mui/material/Fade';
 import { fTimeString } from 'src/utils/formatTime';
-import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import { t } from 'i18next';
 import { handleApptList } from '../../../../config/AppointmentSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import NotSubmittedDataModel from './NotSubmittedDataModel';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
@@ -134,7 +134,7 @@ const TableApptType = ({ row }) => {
   );
 };
 
-const SearchApptTable = ({ tableData }) => {
+const SearchApptTable = ({ tableData, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -145,7 +145,11 @@ const SearchApptTable = ({ tableData }) => {
   const [open, setOpen] = useState('');
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [isTempPatient, setIsTempPatient] = useState(false);
+  const [isShow, setIsShow] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
+  const [returnedData, setReturnedData] = useState([]);
+
+  const [toggledClearRows, setToggleClearRows] = React.useState(false);
 
   const ShowSvrc = ({ row }) => {
     const fi = row?.services[0];
@@ -393,46 +397,77 @@ const SearchApptTable = ({ tableData }) => {
   const contextActions = React.useMemo(() => {
     const handleStatus = (newValue) => {
       setStatus(newValue);
+
       const body = {
         appointment_status: newValue,
-        appointments: selectedRows?.map((i) => i?.id),
+        appointments: selectedRows?.map((i) => {
+          var pName = `${i?.patient_information?.first_name || ''} ${i?.patient_information?.middle_name || ''} ${i?.patient_information?.family_name || ''}`;
+          return {
+            id: i?.id,
+            appointment_id: i?.appointment_id,
+            patient_name: pName,
+          };
+        }),
       };
       dispatch(MultiApptStatus(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            if (data?.data?.length > 0) {
+              setIsShow(true);
+              setReturnedData(data?.data);
+            }
+            fetchList();
             setSelectedRows([]);
+            handleClearRows();
           }
         });
     };
 
+    const handleClearRows = () => {
+      setToggleClearRows(!toggledClearRows);
+    };
+
     return (
-      <Box
-        sx={{
-          width: '10rem',
-        }}
-      >
-        <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
-          <MenuItem value="">Choose</MenuItem>
-          {statusArr.map((option, index) => (
-            <MenuItem key={`${option.title}_${index}`} value={option.title}>
-              {option.title}
-            </MenuItem>
-          ))}
-        </MuiSelect>
-      </Box>
+      <>
+        <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
+          <Box sx={{ width: '10rem', ml: 'auto', mr: 1 }}>
+            <MuiSelect label="Status" value={status} changeHandler={(newValue) => handleStatus(newValue)}>
+              <MenuItem value="">Choose</MenuItem>
+              {statusArr.map((option, index) => (
+                <MenuItem key={`${option.title}_${index}`} value={option.title}>
+                  {option.title}
+                </MenuItem>
+              ))}
+            </MuiSelect>
+          </Box>
+          <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
+            Cancel
+          </MuiSubmitBtn>
+        </Box>
+      </>
     );
   }, [status, tableData, selectedRows]);
+
+  const handleRowSelected = React.useCallback(
+    (state) => {
+      setSelectedRows(state.selectedRows);
+    },
+    [selectedRows]
+  );
 
   return (
     <>
       <DataTable
-        title=""
+        title=" "
         columns={visibleColumns}
         data={tableData}
         direction="auto"
         responsive
         contextActions={contextActions}
+        selectableRows
+        onSelectedRowsChange={handleRowSelected}
+        clearSelectedRows={toggledClearRows}
         customStyles={customStyles}
         expandableRows
         expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
@@ -452,6 +487,7 @@ const SearchApptTable = ({ tableData }) => {
         tempAptData={tempAptData}
         setTempAptData={setTempAptData}
       />
+      {isShow && <NotSubmittedDataModel open={isShow} close={() => setIsShow(false)} returnedData={returnedData} />}
     </>
   );
 };

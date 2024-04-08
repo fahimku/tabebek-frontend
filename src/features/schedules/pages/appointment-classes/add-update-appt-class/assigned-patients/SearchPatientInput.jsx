@@ -57,6 +57,7 @@ const SearchPatientInput = ({ row, index, viewOnly }) => {
     }, 1000),
     []
   );
+  console.log(row?.patientData, 'row?.patientData');
 
   return (
     <>
@@ -74,9 +75,9 @@ const SearchPatientInput = ({ row, index, viewOnly }) => {
         getOptionLabel={(option) =>
           `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
             option?.family_name || ''
-          }` || ''
+          } - ${option?.phone || ''} ` || ''
         }
-        isOptionEqualToValue={(option, value) => option.id === value.id}
+        isOptionEqualToValue={(option, value) => option?.id === value?.id}
         loading={loading}
         inputValue={search || ''}
         onInputChange={(_, value) => {

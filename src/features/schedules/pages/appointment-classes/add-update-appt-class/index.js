@@ -741,7 +741,7 @@ const AddUpdateApptClass = () => {
               readOnly={true}
               control={control}
               rules={{
-                required: true,
+                required: true,    
               }}
             >
               <ShowInfoIcon title="According to service duration." />

@@ -47,7 +47,7 @@ const ApptListView = () => {
     end_date: moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY'),
     appointment_status: searchApptFilterObj?.appointment_status || '',
     patient_id: searchApptFilterObj?.patient_id?.id || '',
-    staff_id: searchApptFilterObj?.staff_id || '',
+    staff_id: searchApptFilterObj?.staff_id?.id || '',
     specialty_id: searchApptFilterObj?.specialty_id || '',
     sub_specialty_id: searchApptFilterObj?.sub_specialty_id || '',
     start_point: 0,
@@ -195,8 +195,9 @@ const ApptListView = () => {
       setLoading(true);
 
       body.start_point = startPoint + 10;
+      console.log(searchAppointmentList?.length, totalRows);
 
-      if (searchAppointmentList?.length <= totalRows) {
+      if (searchAppointmentList?.length < totalRows) {
         dispatch(loadingAppts(body))
           .unwrap()
           .then(({ data }) => {
@@ -340,7 +341,7 @@ const ApptListView = () => {
           sx={{ maxHeight: '70vh', overflowY: 'auto' }}
           onScroll={handleScroll}
         >
-          <SearchApptTable tableData={searchAppointmentList} />
+          <SearchApptTable tableData={searchAppointmentList} fetchList={fetchList} />
         </Grid>
         <Grid
           item

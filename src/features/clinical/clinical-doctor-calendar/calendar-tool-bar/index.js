@@ -11,15 +11,15 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DateGrid } from 'src/features/schedules/styles';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
-import { handleCalendarViewType } from '../../config/ClinicalSlice';
 import moment from 'moment';
-import { GetAptClinic } from '../../config/ClinicalApi';
+import { handleCalDate, handleCalendarViewType } from '../config/ClinicalCalendarSlice';
+import { ClinicAppts } from '../config/ClinicalCalendarApi';
 
-const CalendarToolBar = ({ selectedDay, setSelectedDay, ...props }) => {
+const CalendarToolBar = ({ selectedDay, ...props }) => {
   const dispatch = useDispatch();
-  const { viewType } = useSelector((state) => state.ClinicalSlice);
+  const { viewType } = useSelector((state) => state.ClinicalCalendarSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  // console.log(props, 'props');
+  // console.log(userData, 'props');
 
   const handleView = (i) => {
     props?.onView(i);
@@ -32,43 +32,31 @@ const CalendarToolBar = ({ selectedDay, setSelectedDay, ...props }) => {
     );
 
     const body = {
-      staff_id: userData?.id,
+      user_id: userData?.id,
       start_date: moment(newDay).format('DD-MM-YYYY'),
-      // start_date: '08-03-2024',
       end_date: moment(newDay).format('DD-MM-YYYY'),
-      search: '',
-      start_point: 0,
-      limit: 10,
     };
-    dispatch(GetAptClinic(body));
-    setSelectedDay(new Date(newDay));
+    dispatch(ClinicAppts(body));
+    dispatch(handleCalDate(new Date(newDay)));
   };
 
   const handleToday = () => {
-    setSelectedDay(new Date());
+    dispatch(handleCalDate(new Date()));
     const body = {
-      staff_id: userData?.id,
+      user_id: userData?.id,
       start_date: moment().format('DD-MM-YYYY'),
-      // start_date: '08-03-2024',
       end_date: moment().format('DD-MM-YYYY'),
-      search: '',
-      start_point: 0,
-      limit: 10,
     };
-    dispatch(GetAptClinic(body));
+    dispatch(ClinicAppts(body));
   };
   const handleCalendarDate = (newValue) => {
-    setSelectedDay(new Date(newValue));
+    dispatch(handleCalDate(new Date(newValue)));
     const body = {
-      staff_id: userData?.id,
+      user_id: userData?.id,
       start_date: moment(newValue).format('DD-MM-YYYY'),
-      // start_date: '08-03-2024',
       end_date: moment(newValue).format('DD-MM-YYYY'),
-      search: '',
-      start_point: 0,
-      limit: 10,
     };
-    dispatch(GetAptClinic(body));
+    dispatch(ClinicAppts(body));
   };
 
   return (
@@ -155,5 +143,4 @@ export default CalendarToolBar;
 
 CalendarToolBar.propTypes = {
   selectedDay: PropTypes.any,
-  setSelectedDay: PropTypes.any,
 };

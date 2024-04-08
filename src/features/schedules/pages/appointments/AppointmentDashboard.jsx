@@ -1,5 +1,5 @@
 import { Box, IconButton } from '@mui/material';
-import React, { useState } from 'react';
+import React from 'react';
 import ListIcon from '@mui/icons-material/List';
 import CalendarViewMonthIcon from '@mui/icons-material/CalendarViewMonth';
 import AppointmentsMain from './AppointmentsMain';

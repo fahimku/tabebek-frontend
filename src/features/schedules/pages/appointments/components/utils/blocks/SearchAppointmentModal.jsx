@@ -225,15 +225,7 @@ const SearchAppointmentModal = ({ close }) => {
         }}
         title="Appointments List View"
       >
-        <SearchApptTable
-          tableData={searchAppointmentList}
-          filters={filters}
-          loading={loading}
-          totalRows={totalRows}
-          handlePerRowsChange={handlePerRowsChange}
-          handlePageChange={handlePageChange}
-          fetchList={fetchList}
-        />
+        <SearchApptTable tableData={searchAppointmentList} fetchList={fetchList} />
       </MuiSideModal>
     </>
   );

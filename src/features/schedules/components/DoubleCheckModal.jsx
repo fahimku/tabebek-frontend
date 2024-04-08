@@ -1,33 +1,24 @@
-import { Grid } from "@mui/material";
-import { t } from "i18next";
-import React from "react";
-import MuiDialog from "../../../components/form/MuiDialog";
-import MuiSubmitBtn from "../../../components/form/MuiSubmitBtn";
+import { Grid } from '@mui/material';
+import { t } from 'i18next';
+import React from 'react';
+import MuiDialog from '../../../components/form/MuiDialog';
+import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 
-const DoubleCheckModal = ({ children, open, close }) => {
+const DoubleCheckModal = ({ children, open, close, title }) => {
   return (
     <>
-      <MuiDialog
-        open={open}
-        title={t("Please Make sure Below Information is correct?")}
-        size="xs"
-      >
+      <MuiDialog open={open} title={title ? title : t('Please Make sure Below Information is correct?')} size="xs">
         <Grid container>
           {children}
           <Grid
             item
             xs={12}
             sx={{
-              display: "flex",
-              justifyContent: "flex-end",
+              display: 'flex',
+              justifyContent: 'flex-end',
             }}
           >
-            <MuiSubmitBtn
-              text="okay"
-              height="30px"
-              width=""
-              onClick={() => close()}
-            />
+            <MuiSubmitBtn text="okay" height="30px" width="" onClick={() => close()} />
           </Grid>
         </Grid>
       </MuiDialog>

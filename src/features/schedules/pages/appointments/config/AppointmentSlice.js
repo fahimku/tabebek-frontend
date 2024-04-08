@@ -165,11 +165,13 @@ const AppointmentSlice = createSlice({
     singlebillAppointmentList: [],
     singlebillApptLockList: [],
     singlebillApptUsedList: [],
+    deletedBulkItems: [],
   },
   reducers: {
     handleLockServices: (state, { payload }) => {
       state.singlebillApptLockList = [];
       state.singlebillApptUsedList = [];
+      state.deletedBulkItems = [];
     },
     handlePatientApptAvailability: (state, { payload }) => {
       if (payload?.check === 'okay') {
@@ -479,6 +481,7 @@ const AppointmentSlice = createSlice({
         state.selectedBulkServices = [];
         state.selectedStaffPrice = 0;
         state.patient_confirmed = false;
+        state.deletedBulkItems = [];
       }
     },
     openCreateAppointment: (state, action) => {
@@ -600,8 +603,8 @@ const AppointmentSlice = createSlice({
         const findOne = apptArr?.findIndex((i) => i?.id === payload?.newAptObj?.id);
         const filterArr = apptArr?.filter((i) => i?.id !== payload?.newAptObj?.id);
         if (findOne > -1) {
-          const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_information?.id);
-          const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_information?.id);
+          const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_id?.id);
+          const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_id?.id);
 
           if (fintStaff) {
             var newBreak = [];
@@ -681,6 +684,11 @@ const AppointmentSlice = createSlice({
         state.selectedBulkServices = bulkArr;
       } else if (payload?.check === 'bulkRemove') {
         var newArr = bulkArr?.filter((_, index) => index !== payload?.index);
+        var obj1 = bulkArr?.find((_, index) => index === payload?.index);
+        if (obj1?.consume_quantity > 0) {
+          const newObj = { ...obj1, quantity: obj1?.consume_quantity };
+          state.deletedBulkItems = [...state.deletedBulkItems, newObj];
+        }
         state.selectedBulkServices = newArr;
       } else if (payload?.check === 'bulkQty') {
         var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
@@ -690,6 +698,7 @@ const AppointmentSlice = createSlice({
       } else if (payload?.check === 'list') {
         var lsArr = [];
         var usArr = [];
+        var deleteArr = [];
         payload?.newList?.map((i) => {
           if (i?.type === 'Service') {
             var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
@@ -697,6 +706,11 @@ const AppointmentSlice = createSlice({
               lsArr.push({
                 ...i,
                 quantity: Number(i?.quantity) - remQty,
+              });
+            } else if (remQty > 0) {
+              deleteArr.push({
+                ...i,
+                quantity: remQty,
               });
             }
             if (remQty > 0) {
@@ -708,12 +722,18 @@ const AppointmentSlice = createSlice({
           } else {
             var arr1 = [];
             var arr2 = [];
+            var arr3 = [];
             i?.services?.map((j) => {
               var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
               if (Number(j?.quantity) - remQty > 0) {
                 arr1.push({
                   ...i,
                   quantity: Number(j?.quantity) - remQty,
+                });
+              } else if (remQty > 0) {
+                arr3.push({
+                  ...i,
+                  quantity: remQty,
                 });
               }
               if (remQty > 0) {
@@ -727,6 +747,12 @@ const AppointmentSlice = createSlice({
               ...i,
               services: arr1,
             });
+            if (arr3.length > 0) {
+              deleteArr.push({
+                ...i,
+                services: arr3,
+              });
+            }
             if (arr2.length > 0) {
               usArr.push({
                 ...i,
@@ -736,7 +762,8 @@ const AppointmentSlice = createSlice({
           }
         });
         state.selectedBulkServices = lsArr;
-        state.singlebillApptUsedList = usArr;
+        state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
+        state.deletedBulkItems = deleteArr;
       }
     },
   },
@@ -887,6 +914,22 @@ const AppointmentSlice = createSlice({
         // for create apt
         state.appointmentData.specialty_id = arrList[0]?.id;
         state.appointmentData.sub_specialty_id = arrList[0]?.sub_specialities[0]?.id;
+      }
+    },
+    ['appointment/AptSpFromFilter/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        var arrList = data?.data;
+        state.slotObj = data?.slot_info;
+        state.staffdurationList = data?.slot_info?.duration?.split(',');
+        // state.aptSpecialitiesList = arrList;
+        // state.subspecialitiesWithIdList = arrList[0]?.sub_specialities;
+        // state.subspecialitiesList = arrList[0]?.sub_specialities;
+        // state.aptFilters.speciality_id = arrList[0]?.id;
+        // state.aptFilters.sub_speciality_id = arrList[0]?.sub_specialities[0]?.id;
+
+        // for create apt
+        // state.appointmentData.specialty_id = arrList[0]?.id;
+        // state.appointmentData.sub_specialty_id = arrList[0]?.sub_specialities[0]?.id;
       }
     },
     ['appointment/GetAptPractitioners/fulfilled']: (state, { payload: { data, status } }) => {
@@ -1042,7 +1085,7 @@ const AppointmentSlice = createSlice({
           }
         });
         state.singlebillApptLockList = lsArr;
-        state.singlebillApptUsedList = usArr;
+        state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
         if (data?.data?.draft_services?.length > 0) {
           data?.data?.draft_services?.map((item) => {
             newArr.push({
