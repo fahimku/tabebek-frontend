@@ -156,7 +156,7 @@ export const handlePkgRptData = (data) => {
       patient_id: row?.patient_id,
       iqama_id_no: row?.iqama_id_no,
       country_name: row?.country_id ? row?.country?.country_name : 'N/A',
-      speciality_name: row?.speciality_name,
+      speciality_name: row?.speciality_name || '',
       staff_id: row?.staff_id,
       practitioner_name: row?.staff_id ? row?.pract?.practitioner_name : 'N/A',
       paid_status: row?.paid_status,

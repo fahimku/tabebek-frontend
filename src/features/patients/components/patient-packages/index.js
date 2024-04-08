@@ -1,5 +1,5 @@
-import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
-import React, { useEffect, useState } from 'react';
+import { Autocomplete, Grid, IconButton, MenuItem, TextField } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -19,10 +19,13 @@ import moment from 'moment';
 import { handlePkgRptData } from 'src/features/reports/config/ReportsSlice';
 import PatientPackagesTable from './PatientPackagesTable';
 import { useParams } from 'react-router-dom';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 
 const PatientPackages = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const fetchRef = useRef(false);
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       search: '',
@@ -74,6 +77,8 @@ const PatientPackages = () => {
   };
 
   useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
     dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
       .unwrap()
       .then(({ data }) => {
@@ -81,29 +86,9 @@ const PatientPackages = () => {
       });
 
     if (userData?.id) {
-      setLoading(true);
-      dispatch(GetReportBUApi(userData?.id))
-        .unwrap()
-        .then(({ data: { data } }) => {
-          const body = {
-            search: watch('search'),
-            business_unit_id: watch('business_unit_id').id || '',
-            staff_id: watch('staff_id').id || '',
-            start_point: 0,
-            limit: 10,
-            patient_id: id,
-            start_date: getDateFormate(getToday()),
-            end_date: getDateFormate(getToday()),
-            order_number: watch('order_number'),
-          };
-
-          dispatch(GetPackageAssignment(body))
-            .unwrap()
-            .then(({ data }) => {
-              setTotalRows(data?.total_rows);
-              setLoading(false);
-            });
-        });
+      dispatch(GetReportBUApi(userData?.id)).then(() => {
+        fetchList();
+      });
     }
   }, []);
 
@@ -343,6 +328,14 @@ const PatientPackages = () => {
 
   return (
     <>
+      <TitleWrapper>
+        <HeadTitle></HeadTitle>
+        <Wrapper>
+          <IconButton onClick={(event) => setShow(event.currentTarget)}>
+            <MoreVertIcon />
+          </IconButton>
+        </Wrapper>
+      </TitleWrapper>
       <PatientPackagesTable
         tableData={packageAssignmentList?.data}
         filters={filters}
@@ -353,7 +346,7 @@ const PatientPackages = () => {
       />
       {show && (
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-          <MenuItem>Export as pdf</MenuItem>
+          <MenuItem disabled>Export as pdf</MenuItem>
           <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
         </DropDown>
       )}
