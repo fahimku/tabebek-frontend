@@ -56,7 +56,8 @@ export const GetPackageAssignment = createAsyncThunk(
 export const ExportPackageAssignment = createAsyncThunk(
   'reports/ExportPackageAssignment',
   async (body) =>
-    await apiInstance.post(`package-assignment`, body)
+    await apiInstance
+      .post(`package-assignment`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -87,6 +88,17 @@ export const GetAppointmentSummary = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const AppointmentCancellationData = createAsyncThunk('reports/AppointmentCancellationData', async (body) => {
+  let resp;
+  await AsyncInstance.post(`daily-appointment-report`, body)
+
+    .then((response) => {
+      resp = response;
+    })
+    .catch((error) => error.response);
+
+  return resp;
+});
 
 // patients analysis sumamry report
 export const GetPatientAnalysisSummary = createAsyncThunk(

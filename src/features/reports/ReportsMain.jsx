@@ -215,6 +215,24 @@ const ReportsMain = () => {
           to: 'appointment-summary',
           isShow: appointment_summary_report?.view,
         },
+        {
+          id: 7,
+          name: 'Appointment Cancellation',
+          to: 'appointment-cancellation',
+          isShow: appointment_summary_report?.view,
+        },
+        {
+          id: 8,
+          name: 'Appointment Daily Report',
+          to: 'appointment-daily-report',
+          isShow: appointment_summary_report?.view,
+        },
+        {
+          id: 9,
+          name: 'Appointments MYO Report',
+          to: 'appointment-MYO-report',
+          isShow: appointment_summary_report?.view,
+        },
       ],
     },
     // {
