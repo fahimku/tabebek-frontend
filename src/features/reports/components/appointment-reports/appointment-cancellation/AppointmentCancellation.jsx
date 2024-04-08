@@ -10,44 +10,60 @@ import {
   TextField,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import GoBack from '../../../../components/ui/GoBack';
-import { HeadTitle, TitleWrapper, Wrapper } from '../../../../services/shared/sharedStyle';
+import GoBack from '../../../../../components/ui/GoBack';
+import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import {
   ExportAppointmentSummary,
-  GetAppointmentSummary,
+  AppointmentCancellationData,
   GetBuSpSubSpAndStaff,
   GetReportBUApi,
-} from '../../config/ReportsApi';
-import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
-import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
-import MuiDatePicker from '../../../../components/form/MuiDatePicker';
-import { getToday, getDateFormate } from '../../../../constants/helper';
+} from '../../../config/ReportsApi';
+import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
+import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { useParams } from 'react-router-dom';
-import { handleSpSubSpStaff } from '../../config/ReportsSlice';
-import MuiSelect from '../../../../components/form/MuiSelect';
-import DropDown from '../../../../components/ui/DropDown';
-import { reportTableWrapper } from '../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
-import AppointmentReportTable from './AppointmentReportTable';
+import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
+import MuiSelect from '../../../../../components/form/MuiSelect';
+import DropDown from '../../../../../components/ui/DropDown';
+import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import AppointmentCancellationTable from './AppointmenCancellationTable';
+import SearchPatients from '../../SearchPatients';
+import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 
-const AppointmentReport = () => {
+const AppointmentCancellation = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch } = useForm({
-    defaultValues: {
-      business_unit_id: null,
-      start_point: 0,
-      limit: 10,
-      type: '',
-      status: '',
-      service_type: '',
-      start_date: getToday(),
-      end_date: getToday(),
-    },
+    defaultValues:
+      // {
+      //   business_unit_id: null,
+      //   start_point: 0,
+      //   limit: 10,
+      //   type: '',
+      //   status: '',
+      //   service_type: '',
+      //   start_date: getToday(),
+      //   end_date: getToday(),
+      // }
+
+      {
+        patient_ids: '',
+        speciality_ids: [],
+        sub_speciality_ids: [],
+        staff_ids: [],
+        branch_id: 77,
+        start_date: getToday(),
+        end_date: getToday(),
+        start_point: 0,
+        limit: 10,
+        appointment_status: 'Cancelled',
+      },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const {
@@ -55,7 +71,7 @@ const AppointmentReport = () => {
     reportSpecialityList,
     reportSubSpecialityList,
     reportDoctorList,
-    selectedStaff,
+    // selectedStaff,
     appointmentSummaryList,
   } = useSelector((state) => state.ReportsSlice);
   //   console.log(appointmentSummaryList);
@@ -64,51 +80,47 @@ const AppointmentReport = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
+  const [selectedStaff, setSelectedStaff] = useState([]);
+  const [speciality, setSpeciality] = useState([]);
+  const [subSpeciality, setSubSpeciality] = useState([]);
+  const [tableData, setTableData] = useState([]);
+  const [isClear, setIsClear] = useState(false);
 
   const body = {
-    business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-    speciality_id: watch('speciality_id')?.id || reportSpecialityList[0]?.id,
-    sub_speciality_id: watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id,
-    starff_ids: [],
-    type: watch('type') || '',
-    status: watch('status') || '',
-    service_type: watch('service_type') || '',
+    branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
+    speciality_ids: watch('speciality_id') || [],
+    sub_speciality_ids: watch('sub_speciality_id') || [],
+    staff_ids: [],
+    patient_ids: [],
+    appointment_status: 'Cancelled',
     start_point: 0,
     limit: rowsPerPage,
     start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
     end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
   };
-
+  const handlePatientName = (newValue) => {
+    setIsClear(false);
+    setValue('patient_ids', newValue?.id || '');
+    body.patient_ids = [newValue?.id] || [];
+  };
   const fetchList = () => {
     setLoading(true);
-    var arr = [];
-    selectedStaff?.map((item) => {
-      arr.push(item?.id);
-    });
 
-    body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.speciality_id = watch('speciality_id')?.id || reportSpecialityList[0]?.id || '';
-    body.sub_speciality_id = watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id || '';
-    body.starff_ids = arr;
-    body.type = watch('type') || '';
-    body.status = watch('status') || '';
-    body.service_type = watch('service_type') || '';
+    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
+    body.speciality_ids = speciality?.map((item) => item?.id) || [];
+    body.sub_speciality_ids = subSpeciality?.map((item) => item?.id) || [];
+    body.staff_ids = selectedStaff?.map((item) => item?.id);
+    body.patient_ids = watch('patient_ids') ? [watch('patient_ids')] : [];
     body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
     body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
 
-    dispatch(GetAppointmentSummary(body))
+    dispatch(AppointmentCancellationData(body))
       .unwrap()
       .then(({ data }) => {
+        setTableData(data.data);
         setTotalRows(data?.total_rows);
         setLoading(false);
       });
-
-    dispatch(
-      handleSpSubSpStaff({
-        check: 'sp',
-        newData: reportSpecialityList[0],
-      })
-    );
   };
 
   useEffect(() => {
@@ -128,21 +140,22 @@ const AppointmentReport = () => {
                 })
               );
               const body = {
-                business_unit_id: buId,
-                speciality_id: data[0]?.id,
-                sub_speciality_id: data[0]?.sub_specialities[0]?.id,
-                starff_ids: [],
-                type: watch('type'),
-                status: watch('status'),
+                speciality_ids: speciality?.map((item) => item?.id) || [],
+                sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
+                staff_ids: selectedStaff?.map((item) => item?.id) || [],
+                branch_id: buId,
+                patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
+                appointment_status: 'Cancelled',
                 start_point: 0,
                 limit: 10,
                 start_date: getDateFormate(getToday()),
                 end_date: getDateFormate(getToday()),
               };
 
-              dispatch(GetAppointmentSummary(body))
+              dispatch(AppointmentCancellationData(body))
                 .unwrap()
                 .then(({ data }) => {
+                  setTableData(data.data);
                   setTotalRows(data?.total_rows);
                   setLoading(false);
                 });
@@ -170,18 +183,11 @@ const AppointmentReport = () => {
   };
 
   const downloadExcel = async () => {
-    var arr = [];
-    selectedStaff?.map((item) => {
-      arr.push(item?.id);
-    });
+    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
+    body.sub_speciality_ids = speciality?.map((item) => item?.id) || [];
+    body.sub_speciality_idS = subSpeciality?.map((item) => item?.id) || [];
+    body.staff_ids = selectedStaff?.map((item) => item?.id);
 
-    body.business_unit_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.speciality_id = watch('speciality_id')?.id || reportSpecialityList[0]?.id || '';
-    body.sub_speciality_id = watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id || '';
-    body.starff_ids = arr;
-    body.type = watch('type') || '';
-    body.status = watch('status') || '';
-    body.service_type = watch('service_type') || '';
     body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
     body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
 
@@ -224,8 +230,8 @@ const AppointmentReport = () => {
     //       'Appt Date',
     //       'Appt Time',
     //       'Status Time',
-    //       'Canceled Time',
-    //       'Canceled Reason',
+    //       'Cancelled Time',
+    //       'Cancelled Reason',
     //       'Delete Date',
     //       'Delete Comment',
     //       'Create By',
@@ -271,7 +277,36 @@ const AppointmentReport = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Autocomplete
+          multiple
+          sx={insuranceStyle}
+          limitTags={2}
+          size="small"
+          fullWidth
+          options={reportSpecialityList}
+          disableCloseOnSelect={true}
+          getOptionLabel={(option) => option?.speciality_name}
+          value={speciality}
+          onChange={(_, newValue) => {
+            setSpeciality(newValue);
+          }}
+          renderTags={(tagValue, getTagProps) =>
+            tagValue
+              ?.slice(0, 2)
+              ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.speciality_name} />)
+          }
+          renderOption={(props, option, { selected }) => (
+            <li {...props}>
+              <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+            </li>
+          )}
+          renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
+        />
+
+        {/* <MuiAutoComplete
           name="speciality_id"
           label={t('Speciality')}
           disableClearable={true}
@@ -295,29 +330,36 @@ const AppointmentReport = () => {
           rules={{
             required: false,
           }}
-        />
+        /> */}
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          name="sub_speciality_id"
-          label={t('Sub Speciality')}
-          disableClearable={true}
-          list={reportSubSpecialityList}
-          getOptionLabel={(option) => option?.name || reportSubSpecialityList[0]?.name}
-          changehandler={(newValue) => {
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'sub',
-                newData: newValue,
-              })
-            );
+        <Autocomplete
+          multiple
+          sx={insuranceStyle}
+          limitTags={2}
+          size="small"
+          fullWidth
+          options={reportSubSpecialityList}
+          disableCloseOnSelect={true}
+          getOptionLabel={(option) => option?.name}
+          value={subSpeciality}
+          onChange={(_, newValue) => {
+            setSubSpeciality(newValue);
           }}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          renderTags={(tagValue, getTagProps) =>
+            tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
+          }
+          renderOption={(props, option, { selected }) => (
+            <li {...props}>
+              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+            </li>
+          )}
+          renderInput={(params) => (
+            <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
+          )}
         />
       </Grid>
+
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
@@ -329,12 +371,9 @@ const AppointmentReport = () => {
           getOptionLabel={(option) => option?.name}
           value={selectedStaff}
           onChange={(_, newValue) => {
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'doc',
-                newData: newValue,
-              })
-            );
+            setSelectedStaff((o) => {
+              return newValue;
+            });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
@@ -348,55 +387,6 @@ const AppointmentReport = () => {
             <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
           )}
         />
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiSelect
-          name="type"
-          label={t('Patient Type')}
-          // defaultValue={visitTypeList[0]}
-          // value={appointmentData.visit_type}
-          // changeHandler={(newValue) => handleVisitType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          {typeList.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiSelect
-          label={t('Service Type')}
-          name="service_type"
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">Choose</MenuItem>
-          {serviceTypeList.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
-          ))}
-        </MuiSelect>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiSelect
-          name="status"
-          label={t('Appointment Status')}
-          // value={appointmentData.visit_type}
-          // changeHandler={(newValue) => handleVisitType(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        >
-          <MenuItem value="">Choose</MenuItem>
-          {statusList.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
-          ))}
-        </MuiSelect>
       </Grid>
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -435,7 +425,7 @@ const AppointmentReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Appointment Summary
+            Appointment Cancellation
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
@@ -443,13 +433,13 @@ const AppointmentReport = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>Export as pdf</MenuItem>
+              {/* <MenuItem>Export as pdf</MenuItem> */}
               <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>
-        <AppointmentReportTable
-          tableData={appointmentSummaryList?.data}
+        <AppointmentCancellationTable
+          tableData={tableData || []}
           filters={filters}
           loading={loading}
           totalRows={totalRows}
@@ -461,7 +451,7 @@ const AppointmentReport = () => {
   );
 };
 
-export default AppointmentReport;
+export default AppointmentCancellation;
 
 const typeList = ['Cash', 'Credit', 'Insurance'];
 

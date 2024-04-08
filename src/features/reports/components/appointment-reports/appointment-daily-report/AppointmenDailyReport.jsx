@@ -10,8 +10,8 @@ import {
   TextField,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import GoBack from '../../../../components/ui/GoBack';
-import { HeadTitle, TitleWrapper, Wrapper } from '../../../../services/shared/sharedStyle';
+import GoBack from '../../../../../components/ui/GoBack';
+import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -21,49 +21,37 @@ import {
   AppointmentCancellationData,
   GetBuSpSubSpAndStaff,
   GetReportBUApi,
-} from '../../config/ReportsApi';
-import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
-import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
-import MuiDatePicker from '../../../../components/form/MuiDatePicker';
-import { getToday, getDateFormate } from '../../../../constants/helper';
+} from '../../../config/ReportsApi';
+import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
+import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { useParams } from 'react-router-dom';
-import { handleSpSubSpStaff } from '../../config/ReportsSlice';
-import MuiSelect from '../../../../components/form/MuiSelect';
-import DropDown from '../../../../components/ui/DropDown';
-import { reportTableWrapper } from '../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
+import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
+import MuiSelect from '../../../../../components/form/MuiSelect';
+import DropDown from '../../../../../components/ui/DropDown';
+import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-import AppointmentCancellationTable from './AppointmenCancellationTable';
-import SearchPatients from '../SearchPatients';
+import AppointmentCancellationTable from './AppointmenDailyReportTable';
+import SearchPatients from '../../SearchPatients';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 
-const AppointmentCancellation = () => {
+const AppointmenDailyReport = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { handleSubmit, control, setValue, watch } = useForm({
-    defaultValues:
-      // {
-      //   business_unit_id: null,
-      //   start_point: 0,
-      //   limit: 10,
-      //   type: '',
-      //   status: '',
-      //   service_type: '',
-      //   start_date: getToday(),
-      //   end_date: getToday(),
-      // }
-
-      {
-        patient_ids: '',
-        speciality_ids: [],
-        sub_speciality_ids: [],
-        staff_ids: [],
-        branch_id: 77,
-        start_date: getToday(),
-        end_date: getToday(),
-        start_point: 0,
-        limit: 10,
-        appointment_status: 'Cancelled',
-      },
+    defaultValues: {
+      patient_ids: '',
+      speciality_ids: [],
+      sub_speciality_ids: [],
+      staff_ids: [],
+      branch_id: 77,
+      start_date: getToday(),
+      end_date: getToday(),
+      start_point: 0,
+      limit: 10,
+      appointment_status: 'Cancelled',
+    },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const {
@@ -451,7 +439,7 @@ const AppointmentCancellation = () => {
   );
 };
 
-export default AppointmentCancellation;
+export default AppointmenDailyReport;
 
 const typeList = ['Cash', 'Credit', 'Insurance'];
 
@@ -478,45 +466,3 @@ const insuranceStyle = {
     },
   },
 };
-
-{
-  /* <Grid item xs={12}>
-  {appointmentSummaryList?.total_rows !== 0 ? (
-    <>
-      <MuiTable headlist={Titles}>
-        {appointmentSummaryList?.data?.map((item, index) => (
-          <TableRow key={item?.id}>
-            <TableCell>{item?.appointment_create_date}</TableCell>
-            <TableCell>{item?.patient_mrn}</TableCell>
-            <TableCell>{item?.patient_name}</TableCell>
-            <TableCell>{item?.doctor_name}</TableCell>
-            <TableCell>{item?.speciality}</TableCell>
-            <TableCell>{item?.sub_speciality}</TableCell>
-            <TableCell>{item?.appointment_date}</TableCell>
-            <TableCell>{item?.start_time}</TableCell>
-            <TableCell>{item?.appointment_status}</TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell>{item?.cancelled_time}</TableCell>
-            <TableCell>{item?.cancel_reason}</TableCell>
-            <TableCell>{item?.deleted_date}</TableCell>
-            <TableCell>{item?.delete_reason}</TableCell>
-            <TableCell>{item?.delete_comments}</TableCell>
-            <TableCell>{item?.created_by_name}</TableCell>
-          </TableRow>
-        ))}
-      </MuiTable>
-      <MuiPagination
-        page={page1}
-        rowsPerPage={rowsPerPage1}
-        setPage={setPage1}
-        setRowsPerPage={setRowsPerPage1}
-        label={t('appointment reports per page')}
-        count={appointmentSummaryList?.total_rows}
-      />
-    </>
-  ) : (
-    <NoData value={t('summary')} />
-  )}
-</Grid>; */
-}
