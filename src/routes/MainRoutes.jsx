@@ -149,7 +149,7 @@ import SalesReport from 'src/features/reports/components/billing-reports/sales-r
 import PatientAnalysisSummary from 'src/features/reports/components/patient-reports/PatientAnalysisSummary';
 import ApprovalSaleReport from 'src/features/reports/components/approval-reports/approval-sale-report/ApprovalSaleReport';
 import ScheduledBookedReport from 'src/features/reports/components/approval-reports/schedules/scheduled-booked-report/ScheduledBookedReport';
-import AppointmentReport from 'src/features/reports/components/appointment-reports/AppointmentReport';
+import AppointmentReport from 'src/features/reports/components/appointment-reports/appt-report/AppointmentReport';
 import AgingReport from 'src/features/reports/components/billing-reports/aging-report/AgingReport';
 import MonthlySalesReport from 'src/features/reports/components/billing-reports/monthly-sale-report/MonthlySalesReport';
 import IncentiveReport from 'src/features/reports/components/users-reports/incentive-report/IncentiveReport';
@@ -317,7 +317,9 @@ import AddUpdateSalesReturn from 'src/features/sales/pages/sales-return/componen
 import PricingReturn from 'src/features/purchases/pages/purchase-orders/purchase-return';
 import AddUpdatePurchaseReturn from 'src/features/purchases/pages/purchase-orders/purchase-return/components/AddUpdatePurchaseReturn';
 import ClinicalDoctorCalendar from 'src/features/clinical/clinical-doctor-calendar';
-import AppointmentCancellation from 'src/features/reports/components/appointment-cancellation/AppointmentCancellation';
+import AppointmentCancellation from 'src/features/reports/components/appointment-reports/appointment-cancellation/AppointmentCancellation';
+import AppointmenDailyReport from 'src/features/reports/components/appointment-reports/appointment-daily-report/AppointmenDailyReport';
+import AllAppointmenReport from 'src/features/reports/components/appointment-reports/all-appointment-report/AllAppointmenReport';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -736,6 +738,8 @@ const MainRoutes = () => {
             <Route path="scheduled-booked-summary" element={<ScheduledBookedReport />} />
             <Route path="appointment-summary" element={<AppointmentReport />} />
             <Route path="appointment-cancellation" element={<AppointmentCancellation />} />
+            <Route path="appointment-daily-summary" element={<AppointmenDailyReport />} />
+            <Route path="all-appointment-summary" element={<AllAppointmenReport />} />
             <Route path="patient-analysis-summary" element={<PatientAnalysisSummary />} />
             <Route path="tawniya-insurance-summary" element={<TawuniyaReport />} />
             <Route path="bupa-insurance-summary" element={<BupaReport />} />

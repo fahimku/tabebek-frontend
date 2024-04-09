@@ -10,8 +10,8 @@ import {
   TextField,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
-import GoBack from '../../../../components/ui/GoBack';
-import { HeadTitle, TitleWrapper, Wrapper } from '../../../../services/shared/sharedStyle';
+import GoBack from '../../../../../components/ui/GoBack';
+import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -21,16 +21,16 @@ import {
   GetAppointmentSummary,
   GetBuSpSubSpAndStaff,
   GetReportBUApi,
-} from '../../config/ReportsApi';
-import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
-import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
-import MuiDatePicker from '../../../../components/form/MuiDatePicker';
-import { getToday, getDateFormate } from '../../../../constants/helper';
+} from '../../../config/ReportsApi';
+import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
+import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { useParams } from 'react-router-dom';
-import { handleSpSubSpStaff } from '../../config/ReportsSlice';
-import MuiSelect from '../../../../components/form/MuiSelect';
-import DropDown from '../../../../components/ui/DropDown';
-import { reportTableWrapper } from '../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
+import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
+import MuiSelect from '../../../../../components/form/MuiSelect';
+import DropDown from '../../../../../components/ui/DropDown';
+import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import AppointmentReportTable from './AppointmentReportTable';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 

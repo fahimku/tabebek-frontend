@@ -44,7 +44,7 @@ const AppointmentsMain = () => {
   const [tempAptData, setTempAptData] = useState(null);
 
   const handleRefresh = () => {
-    if (!aptFilters?.speciality_id ) {
+    if (!aptFilters?.speciality_id) {
       dispatch(
         handleAppointmentData({
           check: 'reset',

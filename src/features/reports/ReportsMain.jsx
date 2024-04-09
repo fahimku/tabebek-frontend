@@ -224,13 +224,13 @@ const ReportsMain = () => {
         {
           id: 8,
           name: 'Appointment Daily Report',
-          to: 'appointment-daily-report',
+          to: 'appointment-daily-summary',
           isShow: appointment_summary_report?.view,
         },
         {
           id: 9,
-          name: 'Appointments MYO Report',
-          to: 'appointment-MYO-report',
+          name: 'Appointments Myo Report',
+          to: 'all-appointment-summary',
           isShow: appointment_summary_report?.view,
         },
       ],

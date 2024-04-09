@@ -88,17 +88,24 @@ export const GetAppointmentSummary = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
-export const AppointmentCancellationData = createAsyncThunk('reports/AppointmentCancellationData', async (body) => {
-  let resp;
-  await AsyncInstance.post(`daily-appointment-report`, body)
 
-    .then((response) => {
-      resp = response;
-    })
-    .catch((error) => error.response);
+// daily-appointment report
+export const AppointmentCancellationData = createAsyncThunk(
+  'reports/AppointmentCancellationData',
+  async (body) =>
+    await AsyncInstance.post(`daily-appointment-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
-  return resp;
-});
+// myo-appointment report
+export const AllAppointmentsData = createAsyncThunk(
+  'reports/AllAppointmentsData',
+  async (body) =>
+    await AsyncInstance.post(`all-appointment-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 // patients analysis sumamry report
 export const GetPatientAnalysisSummary = createAsyncThunk(
