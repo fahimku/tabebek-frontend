@@ -1,5 +1,4 @@
 import { Box, IconButton, Tooltip } from '@mui/material';
-import moment from 'moment';
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -12,6 +11,7 @@ import { fTimeString } from 'src/utils/formatTime';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
+import moment from 'moment';
 
 const AppointmenDailyReportTable = ({
   tableData,
@@ -24,9 +24,6 @@ const AppointmenDailyReportTable = ({
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
-  //   const buInfo = (row) => JSON.parse(row?.invoice_information?.business_unit_info);
-  //   const insuranceInfo = (row) => JSON.parse(row?.invoice_information?.insurance_info);
-  //   const creditInfo = (row) => JSON.parse(row?.invoice_information?.credit_info);
 
   const tableColums = [
     {
@@ -57,7 +54,6 @@ const AppointmenDailyReportTable = ({
           </Tooltip>
         );
       },
-      // cell: (row) => <CustomTableCell value={` ${row?.first_name} ${row?.middle_name} ${row?.family_name}`} />,
       selector: (row) => (
         <Tooltip placement="left" title={` ${row?.first_name || ''} ${row?.family_name || ''}`}>
           <span>{` ${row?.first_name || ''} ${row?.family_name || ''}`}</span>
@@ -65,20 +61,7 @@ const AppointmenDailyReportTable = ({
       ),
     },
     {
-      name: 'Appointment Type',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appointment_type || '-',
-    },
-    {
-      name: 'Duration',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.duration || '-',
-    },
-
-    {
-      name: 'Doctor',
+      name: 'Practitioner',
       sortable: false,
       omit: false,
       minWidth: '4rem',
@@ -90,97 +73,39 @@ const AppointmenDailyReportTable = ({
       ),
     },
     {
-      name: 'Speciality',
+      name: 'Department',
       sortable: false,
       omit: false,
       minWidth: '9rem',
-      selector: (row) => row?.speciality_information?.speciality,
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality_name} />,
+      selector: (row) => row?.speciality_information?.speciality_name || '-',
     },
     {
-      name: 'Sub Speciality',
+      name: 'Date',
       sortable: false,
       omit: false,
       minWidth: '9rem',
-      selector: (row) => row?.speciality_information?.sub_speciality,
+      selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Appointment Date',
-      sortable: false,
-      omit: false,
-      minWidth: '9rem',
-      selector: (row) => row?.appointment_date || '-',
-    },
-    {
-      name: 'Appointment Time',
+      name: 'Time',
       sortable: false,
       omit: false,
       minWidth: '10rem',
       selector: (row) => fTimeString(row?.start_time) || '-',
     },
-
-    {
-      name: 'Cancelled By',
-      sortable: false,
-      omit: false,
-      minWidth: '8rem',
-      selector: (row) => row?.cancellation_information?.cancelled_by,
-    },
-
-    {
-      name: 'Cancelled Date',
-      sortable: false,
-      omit: false,
-      minWidth: '8rem',
-      selector: (row) => {
-        return row?.cancellation_information?.cancel_date.split(' ')[0];
-      },
-    },
-    {
-      name: 'Cancelled Reason',
-      sortable: false,
-      omit: false,
-      minWidth: '8rem',
-      cell: (row) => <CustomTableCell value={row?.cancellation_information?.reason || '-'} />,
-      selector: (row) => row?.cancellation_information?.reason || '-',
-    },
-    {
-      name: 'Cancelled Comment',
-      sortable: false,
-      omit: false,
-      minWidth: '10rem',
-      cell: (row) => <CustomTableCell value={row?.cancellation_information?.comment || '-'} />,
-      selector: (row) => row?.cancellation_information?.comment || '-',
-    },
-    // {
-    //   name: 'Cancelled By',
-    //   sortable: false,
-    //   omit: false,
-    //   minWidth: '5rem',
-    //   cell: (row) => <CustomTableCell value={row?.cancel_information?.name} />,
-    //   selector: (row) => row?.cancel_information?.name || '-',
-    // },
-    // {
-    //   name: 'Created By',
-    //   sortable: false,
-    //   omit: false,
-    //   minWidth: '5rem',
-    //   cell: (row) => <CustomTableCell value={row?.created_by_name} />,
-    //   selector: (row) => row?.created_by_name || '-',
-    // },
-    // {
-    //   name: 'Invoiced',
-    //   sortable: false,
-    //   omit: false,
-    //   minWidth: '5rem',
-    //   cell: (row) => (row?.invoice_status ? 'YES' : 'NO'),
-    //   selector: (row) => (row?.invoice_status ? 'YES' : 'NO') || '-',
-    // },
     {
       name: 'Status',
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_status || '-',
     },
+    // {
+    //   name: 'Invoiced',
+    //   sortable: false,
+    //   omit: false,
+    //   selector: (row) => row?.appointment_status || '-',
+    // },
     {
       name: (
         <>
@@ -235,16 +160,7 @@ const AppointmenDailyReportTable = ({
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={[
-          'Date',
-          'Patient Name',
-          'Doctor',
-          'Speciality',
-          'Sub Speciality',
-          'Appointment Date',
-          'Status',
-          'Created By',
-        ]}
+        preDisabled={['Date', 'Patient Name', 'Doctor', 'Speciality', 'Date', 'Status']}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

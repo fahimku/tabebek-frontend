@@ -28,12 +28,10 @@ import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { useParams } from 'react-router-dom';
 import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
-import MuiSelect from '../../../../../components/form/MuiSelect';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import AppointmentCancellationTable from './AppointmenCancellationTable';
-import SearchPatients from '../../SearchPatients';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 
 const AppointmentCancellation = () => {

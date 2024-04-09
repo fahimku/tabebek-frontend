@@ -94,6 +94,7 @@ const AppointmentCancellationTable = ({
       sortable: false,
       omit: false,
       minWidth: '9rem',
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality_name} />,
       selector: (row) => row?.speciality_information?.speciality,
     },
     {
@@ -101,6 +102,7 @@ const AppointmentCancellationTable = ({
       sortable: false,
       omit: false,
       minWidth: '9rem',
+      cell: (row) => <CustomTableCell value={row?.speciality_information?.sub_speciality} />,
       selector: (row) => row?.speciality_information?.sub_speciality,
     },
     {
@@ -108,7 +110,7 @@ const AppointmentCancellationTable = ({
       sortable: false,
       omit: false,
       minWidth: '9rem',
-      selector: (row) => row?.appointment_date || '-',
+      selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
       name: 'Appointment Time',

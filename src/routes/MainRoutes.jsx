@@ -319,6 +319,7 @@ import AddUpdatePurchaseReturn from 'src/features/purchases/pages/purchase-order
 import ClinicalDoctorCalendar from 'src/features/clinical/clinical-doctor-calendar';
 import AppointmentCancellation from 'src/features/reports/components/appointment-reports/appointment-cancellation/AppointmentCancellation';
 import AppointmenDailyReport from 'src/features/reports/components/appointment-reports/appointment-daily-report/AppointmenDailyReport';
+import AllAppointmenReport from 'src/features/reports/components/appointment-reports/all-appointment-report/AllAppointmenReport';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -738,7 +739,7 @@ const MainRoutes = () => {
             <Route path="appointment-summary" element={<AppointmentReport />} />
             <Route path="appointment-cancellation" element={<AppointmentCancellation />} />
             <Route path="appointment-daily-summary" element={<AppointmenDailyReport />} />
-            <Route path="appointment-myo-summary" element={<AppointmenDailyReport />} />
+            <Route path="all-appointment-summary" element={<AllAppointmenReport />} />
             <Route path="patient-analysis-summary" element={<PatientAnalysisSummary />} />
             <Route path="tawniya-insurance-summary" element={<TawuniyaReport />} />
             <Route path="bupa-insurance-summary" element={<BupaReport />} />

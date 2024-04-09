@@ -1,0 +1,443 @@
+import {
+  Autocomplete,
+  Box,
+  Checkbox,
+  Chip,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  MenuItem,
+  TextField,
+} from '@mui/material';
+import React, { useEffect, useState } from 'react';
+import GoBack from '../../../../../components/ui/GoBack';
+import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
+import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import {
+  ExportAppointmentSummary,
+  GetBuSpSubSpAndStaff,
+  GetReportBUApi,
+  AllAppointmentsData,
+} from '../../../config/ReportsApi';
+import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
+import { getToday, getDateFormate } from '../../../../../constants/helper';
+import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
+import MuiSelect from '../../../../../components/form/MuiSelect';
+import DropDown from '../../../../../components/ui/DropDown';
+import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import AllAppointmenReportTable from './AllAppointmenReportTable';
+import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
+
+const AllAppointmenReport = () => {
+  const dispatch = useDispatch();
+  const { handleSubmit, control, setValue, watch } = useForm({
+    defaultValues: {
+      patient_ids: '',
+      speciality_ids: [],
+      sub_speciality_ids: [],
+      staff_ids: [],
+      branch_id: '',
+      start_date: getToday(),
+      end_date: getToday(),
+      start_point: 0,
+      limit: 10,
+      appointment_status: '',
+    },
+  });
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { reportBUList, reportSpecialityList, reportSubSpecialityList, reportDoctorList } = useSelector(
+    (state) => state.ReportsSlice
+  );
+
+  const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [rowsPerPage, setRowsPerPage] = useState(10);
+  const [totalRows, setTotalRows] = useState(0);
+  const [selectedStaff, setSelectedStaff] = useState([]);
+  const [speciality, setSpeciality] = useState([]);
+  const [subSpeciality, setSubSpeciality] = useState([]);
+  const [tableData, setTableData] = useState([]);
+  const [isClear, setIsClear] = useState(false);
+
+  const body = {
+    branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id || '',
+    speciality_ids: watch('speciality_id') || [],
+    sub_speciality_ids: watch('sub_speciality_id') || [],
+    staff_ids: [],
+    patient_ids: [],
+    appointment_status: watch('appointment_status') || '',
+    start_point: 0,
+    limit: rowsPerPage,
+    start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
+    end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+  };
+
+  const handlePatientName = (newValue) => {
+    setIsClear(false);
+    setValue('patient_ids', newValue?.id || '');
+    body.patient_ids = [newValue?.id] || [];
+  };
+
+  const fetchList = () => {
+    setLoading(true);
+    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id || '';
+    body.speciality_ids = speciality?.map((item) => item?.id) || [];
+    body.sub_speciality_ids = subSpeciality?.map((item) => item?.id) || [];
+    body.staff_ids = selectedStaff?.map((item) => item?.id);
+    body.patient_ids = watch('patient_ids') ? [watch('patient_ids')] : [];
+    body.appointment_status = watch('appointment_status');
+    body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
+    body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
+
+    dispatch(AllAppointmentsData(body))
+      .unwrap()
+      .then(({ data }) => {
+        setTableData(data?.data);
+        setTotalRows(data?.total_rows);
+        setLoading(false);
+      });
+  };
+
+  useEffect(() => {
+    if (userData?.id) {
+      setLoading(true);
+      dispatch(GetReportBUApi(userData?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            var buId = data?.data[0]?.id;
+            dispatch(GetBuSpSubSpAndStaff(buId))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  var newObj = data?.data;
+                  dispatch(
+                    handleSpSubSpStaff({
+                      check: 'sp',
+                      newData: newObj[0],
+                    })
+                  );
+                  const body = {
+                    speciality_ids: speciality?.map((item) => item?.id) || [],
+                    sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
+                    staff_ids: selectedStaff?.map((item) => item?.id) || [],
+                    branch_id: buId,
+                    patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
+                    appointment_status: watch('appointment_status') || '',
+                    start_point: 0,
+                    limit: 10,
+                    start_date: getDateFormate(getToday()),
+                    end_date: getDateFormate(getToday()),
+                  };
+
+                  dispatch(AllAppointmentsData(body))
+                    .unwrap()
+                    .then(({ data }) => {
+                      setTableData(data?.data);
+                      setTotalRows(data?.total_rows);
+                      setLoading(false);
+                    });
+                }
+              });
+          }
+        });
+    } else {
+    }
+  }, []);
+
+  const handleFilters = () => {
+    setRowsPerPage(10);
+    fetchList();
+  };
+
+  const handlePageChange = (page) => {
+    body.start_point = page - 1;
+    fetchList();
+  };
+
+  const handlePerRowsChange = (newPerPage, page) => {
+    body.start_point = 0;
+    body.limit = newPerPage;
+    fetchList();
+    setRowsPerPage(newPerPage);
+  };
+
+  const downloadExcel = async () => {
+    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
+    body.sub_speciality_ids = speciality?.map((item) => item?.id) || [];
+    // body.sub_speciality_idS = subSpeciality?.map((item) => item?.id) || [];
+    body.staff_ids = selectedStaff?.map((item) => item?.id);
+
+    body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
+    body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
+
+    dispatch(ExportAppointmentSummary(body));
+
+    // Flatten the array
+
+    // const flattenedArray =
+    //   appointmentSummaryList?.data &&
+    //   appointmentSummaryList?.data?.length > 0 &&
+    //   appointmentSummaryList?.data?.reduce((result, row) => {
+    //     // Add speciality to the result array
+    //     result.push([
+    //       row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
+    //       row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
+    //       row?.doctor || '-',
+    //       row?.receipt_number || '-',
+    //       row?.business_unit_name || '-',
+    //       row?.patient_mrn || '-',
+    //       row?.patient_information?.iqama_id_no || '-',
+    //       row?.receipt_type || '-',
+    //       getSection(row) || '-',
+    //       getRcptAmount(row) || '-',
+    //       getPmntMethod(row) || '-',
+    //       getPmntRefNo(row) || '-',
+    //       row?.created_by,
+    //     ]);
+
+    //     return result;
+    //   }, []);
+
+    // await handleDownloadXLSX(
+    //   [
+    //     [
+    //       'Date',
+    //       'Patient Name',
+    //       'Doctor',
+    //       'Speciality',
+    //       'Sub Speciality',
+    //       'Appt Date',
+    //       'Appt Time',
+    //       'Status Time',
+    //       'Cancelled Time',
+    //       'Cancelled Reason',
+    //       'Delete Date',
+    //       'Delete Comment',
+    //       'Create By',
+    //     ],
+    //     ...(flattenedArray || []),
+    //   ],
+    //   'AppointmentSummaryList'
+    // );
+  };
+
+  const filters = (
+    <Grid
+      container
+      spacing={2}
+      component="form"
+      marginTop
+      noValidate
+      onSubmit={handleSubmit((data) => handleFilters(data))}
+    >
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiAutoComplete
+          name="business_unit_id"
+          label={t('Branch')}
+          disableClearable={true}
+          list={reportBUList}
+          getOptionLabel={(option) => option?.name || ''}
+          // reportBUList[0]?.name
+          changehandler={(newValue) => {
+            dispatch(GetBuSpSubSpAndStaff(newValue?.id))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  dispatch(
+                    handleSpSubSpStaff({
+                      check: 'sp',
+                      newData: data?.data[0],
+                    })
+                  );
+                }
+              });
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Autocomplete
+          multiple
+          sx={insuranceStyle}
+          limitTags={2}
+          size="small"
+          fullWidth
+          options={reportSpecialityList}
+          disableCloseOnSelect={true}
+          getOptionLabel={(option) => option?.speciality_name}
+          value={speciality}
+          onChange={(_, newValue) => {
+            setSpeciality(newValue);
+          }}
+          renderTags={(tagValue, getTagProps) =>
+            tagValue
+              ?.slice(0, 2)
+              ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.speciality_name} />)
+          }
+          renderOption={(props, option, { selected }) => (
+            <li {...props}>
+              <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+            </li>
+          )}
+          renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Autocomplete
+          multiple
+          sx={insuranceStyle}
+          limitTags={2}
+          size="small"
+          fullWidth
+          options={reportSubSpecialityList}
+          disableCloseOnSelect={true}
+          getOptionLabel={(option) => option?.name}
+          value={subSpeciality}
+          onChange={(_, newValue) => {
+            setSubSpeciality(newValue);
+          }}
+          renderTags={(tagValue, getTagProps) =>
+            tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
+          }
+          renderOption={(props, option, { selected }) => (
+            <li {...props}>
+              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+            </li>
+          )}
+          renderInput={(params) => (
+            <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Autocomplete
+          multiple
+          sx={insuranceStyle}
+          limitTags={1}
+          size="small"
+          options={reportDoctorList}
+          disableCloseOnSelect={true}
+          getOptionLabel={(option) => option?.name}
+          value={selectedStaff}
+          onChange={(_, newValue) => {
+            setSelectedStaff((o) => {
+              return newValue;
+            });
+          }}
+          renderTags={(tagValue, getTagProps) =>
+            tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
+          }
+          renderOption={(props, option, { selected }) => (
+            <li {...props}>
+              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+            </li>
+          )}
+          renderInput={(params) => (
+            <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiSelect
+          name="appointment_status"
+          label={t('Appointment Status')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {statusList.map((item) => (
+            <MenuItem value={item}>{item}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiDatePicker
+          name="start_date"
+          label={t('Date')}
+          // maxDate={watch('end_date')}
+          inputFormat="dd-MM-yyyy"
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      {/* <Grid item xs={12} sm={6} md={3} xl={2}>
+        <MuiDatePicker
+          name="end_date"
+          label={t('End Date')}
+          minDate={watch('start_date')}
+          inputFormat="dd-MM-yyyy"
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid> */}
+      <Grid item xs={12} md={2}>
+        <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
+      </Grid>
+    </Grid>
+  );
+
+  return (
+    <>
+      <Box sx={reportTableWrapper}>
+        <TitleWrapper>
+          <HeadTitle>
+            <GoBack to="/reports" />
+            MYO Appointments Report
+          </HeadTitle>
+          <Wrapper>
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
+            {/* menu */}
+            <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+              <MenuItem disabled>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
+            </DropDown>
+          </Wrapper>
+        </TitleWrapper>
+        <AllAppointmenReportTable
+          tableData={tableData || []}
+          filters={filters}
+          loading={loading}
+          totalRows={totalRows}
+          handlePerRowsChange={handlePerRowsChange}
+          handlePageChange={handlePageChange}
+        />
+      </Box>
+    </>
+  );
+};
+
+export default AllAppointmenReport;
+
+const statusList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show', 'Walk In'];
+
+const insuranceStyle = {
+  '& .MuiAutocomplete-tag': {
+    height: '1.4rem',
+    fontSize: '12px !important',
+    maxWidth: '70px !important',
+    '& .MuiChip-deleteIcon': {
+      fontSize: '15px !important',
+    },
+  },
+};
