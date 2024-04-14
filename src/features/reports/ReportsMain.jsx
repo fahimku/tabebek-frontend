@@ -233,6 +233,12 @@ const ReportsMain = () => {
           to: 'all-appointment-summary',
           isShow: appointment_summary_report?.view,
         },
+        {
+          id: 10,
+          name: 'Appointments Analytics',
+          to: 'appointments-analytics',
+          isShow: appointment_summary_report?.view,
+        },
       ],
     },
     // {
