@@ -75,8 +75,7 @@ const AppointmentCancellationTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.duration || '-',
-    },
-
+    },  
     {
       name: 'Doctor',
       sortable: false,

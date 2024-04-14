@@ -107,6 +107,14 @@ export const AllAppointmentsData = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const AppointmentAnalyticsReportData = createAsyncThunk(
+  'reports/AppointmentAnalyticsReport',
+  async (body) =>
+    await AsyncInstance.post(`appointment-analytics-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 // patients analysis sumamry report
 export const GetPatientAnalysisSummary = createAsyncThunk(
   'reports/GetPatientAnalysisSummary',

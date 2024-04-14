@@ -204,7 +204,7 @@ const Roster = () => {
     if (rosterMode !== null) {
       return dispatch(UpdateRoster(body)).then(() => {
         handleReset();
-        // setAddBtn(true);
+        setAddBtn(true);
       });
     }
     return dispatch(AddAssistance(body)).then(() => {
@@ -417,7 +417,7 @@ const Roster = () => {
                     inputFormat="dd-MM-yyyy"
                     value={new Date(clinic_timing_id?.start_date)}
                     handleChange={(newValue) => {
-                      setStart_date(newValue); 
+                      setStart_date(newValue);
                     }}
                     // disabled
                     // readOnly={true}
