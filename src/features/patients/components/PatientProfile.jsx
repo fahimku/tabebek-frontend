@@ -71,7 +71,7 @@ const PatientProfile = () => {
       emergency_contact_no: '',
       emergency_relationship: '',
       consulting_doctor_id: null,
-      speciality_id: null,
+      speciality_id: '',
       country_id: null,
       paid_credit_id: '',
     },
@@ -168,10 +168,10 @@ const PatientProfile = () => {
   useEffect(() => {
     if (!id) {
       if (watch('id_type') === 'ID') {
-        setValue('country_id', {
-          value: 191,
-          label: 'Saudi Arabia',
-        });
+        // setValue('country_id', {
+        //   value: 191,
+        //   label: 'Saudi Arabia',
+        // });
       } else {
         setValue('country_id', null);
       }
@@ -1059,9 +1059,9 @@ const PatientProfile = () => {
                 <MuiAutoComplete
                   label={t('speciality_id')}
                   name="speciality_id"
-                  defaultValue={updatePatientData?.speciality_id || ''}
                   list={buSpecialitiesList}
-                  getOptionLabel={(option) => option.speciality_name || ''}
+                  isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                  getOptionLabel={(option) => option?.speciality_name || ''}
                   changehandler={(newValue) => {
                     dispatch(
                       handlePatientActivityLogs({
@@ -1084,6 +1084,7 @@ const PatientProfile = () => {
                   label={t('password')}
                   name="password"
                   type="password"
+                  placeholder="********"
                   changehandler={(newValue) => {
                     dispatch(
                       handlePatientActivityLogs({
@@ -1331,7 +1332,7 @@ const idTypeList = ['ID', 'Iqama', 'PassPort', 'Other Id'];
 
 const patientSourceList = ['Website', 'Instagram', 'Snapchat', 'Facebook', 'Twitter', 'Google', 'Linkedin'];
 
-const patientCategoriesList = ['vip', 'vvip'];
+const patientCategoriesList = ['VIP', 'VVIP'];
 
 const languagesList = ['Arabic', 'English', 'Urdu', 'Hindi', 'Malyalm'];
 

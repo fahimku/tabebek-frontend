@@ -211,7 +211,6 @@ import PricingOrder from 'src/features/purchases/pages/purchase-orders/purchase-
 import AddUpdatePurchaseOrder from 'src/features/purchases/pages/purchase-orders/purchase-order/components/AddUpdatePurchaseOrder';
 
 import Settings from 'src/pages/Settings';
-import Login from 'src/pages/authentication/Login';
 import { TestingPdf } from 'src/features/schedules/pages/appointments/components/utils/blocks/search-appt-table/TestingPdf';
 import ServiceOrders from 'src/features/billing-new/service-orders';
 import DeliveryNotes from 'src/features/billing-new/delivery-notes';
@@ -361,7 +360,6 @@ const MainRoutes = () => {
         <Route path="/" element={<LandingPage />} />
       </Route> */}
 
-        {/* <Route path="/auth/login" element={<Login />} /> */}
         <Route path="/" element={<Authentication />} />
 
         {/* pdf */}

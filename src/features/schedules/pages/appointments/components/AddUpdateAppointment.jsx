@@ -161,6 +161,7 @@ const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, se
       });
     }
     setTempAptData(null);
+    setIsTempPatient(false);
     dispatch(handleTempMrnCode());
     dispatch(openCreateAppointment(false));
     dispatch(

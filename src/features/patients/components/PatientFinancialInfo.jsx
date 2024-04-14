@@ -17,6 +17,7 @@ import AddIcon from '@mui/icons-material/Add';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import TransferBalanceModal from './transfer-balance-modal/TransferBalanceModal';
+import { fNumber } from 'src/utils/formatNumber';
 
 const PatientFinancialInfo = () => {
   const dispatch = useDispatch();
@@ -174,8 +175,20 @@ const PatientFinancialInfo = () => {
                         <TableCell>{item?.business_unit || '-'}</TableCell>
                         <TableCell>{item?.date || '-'}</TableCell>
                         <TableCell>{item?.transaction || '-'}</TableCell>
-                        <TableCell>{item?.debit || 0}</TableCell>
-                        <TableCell>{item?.credit || 0}</TableCell>
+                        <TableCell
+                          sx={{
+                            color: '#008000',
+                          }}
+                        >
+                          {fNumber(item?.debit)}
+                        </TableCell>
+                        <TableCell
+                          sx={{
+                            color: 'red',
+                          }}
+                        >
+                          {fNumber(item?.credit)}
+                        </TableCell>
                         <TableCell>{item?.balance || 0}</TableCell>
                         {/* <TableCell align="center">
                       <IconButton

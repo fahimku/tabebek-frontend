@@ -4,6 +4,20 @@ import { useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
+
+const handleNetAmt = (row) => {
+  var sGrossAmt = getGrossAmount(row?.quantity, row?.price);
+  var sDiscAmt = getDiscountAmount(row?.discount, row?.quantity, row?.price);
+  var sNetBeforeVat = sGrossAmt - sDiscAmt;
+  var sVatAmt = (sNetBeforeVat / 100) * row?.tax;
+
+  var sVatExmpt = row?.vat_exemption > 0 ? sVatAmt : 0;
+  var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+  console.log(sNetAmt, sVatExmpt, sNetBeforeVat, row?.vat_exemption, sVatAmt);
+
+  return sNetAmt;
+};
 
 const InnerPackageServices = ({ selectedItem }) => {
   const { appointmentData } = useSelector((state) => state.AppointmentSlice);
@@ -95,7 +109,7 @@ const ApptBillingUsedServicesPackages = () => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => row?.net_amount || 0,
+      selector: (row) => handleNetAmt(row) || 0,
     },
     {
       name: 'Status',

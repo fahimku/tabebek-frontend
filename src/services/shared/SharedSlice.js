@@ -58,6 +58,7 @@ const SharedSlice = createSlice({
     },
     ['shared/GetBUSpecialities/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        console.log({ data: data?.data });
         state.buSpecialitiesList = data?.data;
       }
     },

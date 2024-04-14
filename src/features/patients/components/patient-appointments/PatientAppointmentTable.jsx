@@ -10,10 +10,61 @@ import PatientTreatmentNoteAction from './PatientAppointmentAction';
 import { Box, Chip, MenuItem, Stack, Tooltip } from '@mui/material';
 import PatientApptInfo from './PatientApptInfo';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { statusArr } from 'src/features/clinical/ClinicalMain';
+import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import { MultiApptStatus } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiChip from 'src/components/form/MuiChip';
+
+const patientAptClr = (status) => {
+  switch (status) {
+    case 'Scheduled':
+      return {
+        color: '#17a2b8',
+        bgColor: '#b3f5ff57',
+      };
+    case 'Visited':
+      return {
+        color: '#BC8F8F',
+        bgColor: '#b3f5ff57',
+      };
+    case 'Cancelled':
+      return {
+        color: '#CD0202',
+        bgColor: '#f1b3b36b',
+      };
+    case 'Completed':
+      return {
+        color: '#12ac3e',
+        bgColor: '#c6ffd659',
+      };
+    case 'In Progress':
+      return {
+        color: '#008080',
+        bgColor: '#afe9e95e',
+      };
+    case 'No Show':
+      return {
+        color: '#483D8B',
+        bgColor: '#ccc3ff42',
+      };
+    case 'Confirmed':
+      return {
+        color: '#483D8B',
+        bgColor: '#b8adfb52',
+      };
+    case 'Arrived':
+      return {
+        color: '#FFC0CB',
+        bgColor: '#ffe0e570',
+      };
+    default:
+      return {
+        color: '#FFC0CB',
+        bgColor: '#8888881f',
+      };
+  }
+};
 
 const PatientAppointmentTable = ({
   tableData,
@@ -30,6 +81,22 @@ const PatientAppointmentTable = ({
   const [selectedOption, setSelectedOption] = useState(null);
   const [toggleCleared, setToggleCleared] = useState(false);
   const [status, setStatus] = useState('');
+
+  const PatientApptStatus = ({ row }) => {
+    return (
+      <>
+        {row?.appointment_status ? (
+          <MuiChip
+            color={patientAptClr(row?.appointment_status)?.color}
+            bgColor={patientAptClr(row?.appointment_status)?.bgColor}
+            label={row?.appointment_status}
+          />
+        ) : (
+          ''
+        )}
+      </>
+    );
+  };
 
   const tableColums = [
     {
@@ -74,31 +141,13 @@ const PatientAppointmentTable = ({
       name: 'Appt. Status',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{
-            '.MuiChip-root': {
-              color: (t) => (row?.clinic_note_status === 'Scheduled' ? t.palette.primary.main : '#000'),
-              backgroundColor: (t) => (row?.clinic_note_status === 'Finalize' ? '#c8f6ff57' : '#d3d3d347'),
-              fontWeight: 600,
-              borderRadius: '5px',
-              height: '25px',
-              '.MuiChip-label': {
-                paddingLeft: '7px',
-                paddingRight: '7px',
-              },
-            },
-          }}
-        >
-          <Chip label={row?.appointment_status} />
-        </Stack>
-      ),
+      cell: (row) => <PatientApptStatus row={row} />,
+      // cell: (row) => row?.appointment_status,
+      selector: (row) => row?.appointment_status,
     },
     {
       name: 'Action',
-      cell: (row) => <PatientTreatmentNoteAction size="small" row={row} />,
+      cell: (row) => <PatientTreatmentNoteAction row={row} />,
       allowOverflow: true,
     },
   ];

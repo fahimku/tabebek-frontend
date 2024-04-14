@@ -121,7 +121,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
           </ProfileBody>
           <Box sx={{ width: '90%', margin: '1rem auto .5rem auto' }}>
             <MuiAutoComplete
-              label={t('select business unit')}
+              label={t('Select Business Unit')}
               disableClearable={true}
               defaultValue={logedinBusinessunitList[0] || []}
               inputValue={buSearch}

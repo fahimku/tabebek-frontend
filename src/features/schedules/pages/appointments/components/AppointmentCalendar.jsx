@@ -20,6 +20,7 @@ import NoData from 'src/components/ui/NoData';
 import { generateUniqueId } from 'src/utils/uniqueIds';
 import ApptSkeleton from '../skeletons/ApptSkeleton';
 import AppointmentClassCard from './AppointmentClassCard';
+import moment from 'moment';
 // import HolidayCard from './utils/blocks/HolidayCard';
 
 const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
@@ -34,16 +35,35 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
     subspecialitiesWithIdList,
     practitionerList,
   } = useSelector((state) => state.AppointmentSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment } = roleHasPermissionList;
   // console.log({ slotObj, dataSet, aptList, practitionerList });
+  const ptAppt =
+    logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.setting?.past_time_appointments?.split(' ');
+  const ptValue = Number(ptAppt[0] || 0);
+  const ptType = ptAppt[1]?.toLowerCase() || '';
 
   const handleAppointFromCalendar = (docItem, statusCheck, timeItem) => {
-    const oldDate = new Date(aptFilters?.date).toLocaleDateString('en-CA');
-    const currentDate = new Date().toLocaleDateString('en-CA');
+    const oldDate = moment(new Date(aptFilters?.date), 'YYYY-MM-DDTHH:mm:ss');
+    const currentDate = moment(new Date(), 'YYYY-MM-DD');
+    const newDateValue = currentDate.clone().subtract(ptValue, `${ptType}`);
+    const newToday = moment(newDateValue).format('YYYY-MM-DDTHH:mm:ss');
+    // console.log('fDate:', currentDate);
+    // console.log('newToday:', newToday);
+    // console.log('aptFilters?.date:', moment(aptFilters?.date).format('YYYY-MM-DD HH:mm'));
+    // console.log('currentDate', currentDate);
     setIsTempPatient(false);
 
-    if (oldDate >= currentDate && statusCheck) {
+    if (oldDate.isBefore(newToday)) {
+      console.log(oldDate, newToday, 'oldDate is before newToday');
+    } else if (oldDate.isSame(newToday)) {
+      console.log(oldDate, newToday, 'oldDate is the same as newToday');
+    } else {
+      console.log(oldDate, newToday, 'oldDate is after newToday');
+    }
+
+    if (oldDate.isAfter(newToday) && statusCheck) {
       dispatch(openCreateAppointment(true));
       dispatch(
         handleAppointmentData({

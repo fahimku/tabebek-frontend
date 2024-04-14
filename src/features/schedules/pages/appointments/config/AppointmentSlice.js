@@ -670,7 +670,17 @@ const AppointmentSlice = createSlice({
     handleApptBulkServices: (state, { payload }) => {
       const bulkArr = [...state.selectedBulkServices];
       if (payload?.check === 'addBulkService') {
-        if (bulkArr?.length <= 1) {
+        const findOne = bulkArr?.find((i) => i?.id === payload?.item?.id);
+        // if (bulkArr?.length <= 1) {
+        if (findOne?.id) {
+          if (findOne.quantity < findOne.actual_quantity) {
+            const index = bulkArr?.findIndex((i) => i?.id === payload?.item?.id);
+            findOne.quantity = findOne?.quantity + 1;
+            bulkArr[index] = findOne;
+          } else {
+            toast.warn('Reached to max. qty limit.');
+          }
+        } else {
           bulkArr.push({
             ...payload?.item,
             code: payload?.item?.service_information?.code,
@@ -678,9 +688,10 @@ const AppointmentSlice = createSlice({
             quantity: 1,
             actual_quantity: payload?.item?.service_information?.quantity,
           });
-        } else {
-          toast.warn('Only one service allowed.');
         }
+        // } else {
+        //   toast.warn('Only one service allowed.');
+        // }
         state.selectedBulkServices = bulkArr;
       } else if (payload?.check === 'bulkRemove') {
         var newArr = bulkArr?.filter((_, index) => index !== payload?.index);
