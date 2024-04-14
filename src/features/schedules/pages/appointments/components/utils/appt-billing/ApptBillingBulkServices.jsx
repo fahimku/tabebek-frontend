@@ -9,17 +9,6 @@ import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 
-const handleServiceNetAmt = (row, nQty, c_id) => {
-  var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-  var sGrossAmt = getGrossAmount(nQty, row?.price);
-  var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
-  var sNetBeforeVat = sGrossAmt - sDiscAmt;
-  var sVatAmt = (sNetBeforeVat / 100) * row?.tax_information?.precentage;
-  var sVatExmpt = taxCountryId ? sVatAmt : 0;
-  var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-  return sNetAmt;
-};
-
 const ApptBillingBulkServices = ({ billType }) => {
   const dispatch = useDispatch();
   const { selectedBulkServices, appointmentData } = useSelector((state) => state.AppointmentSlice);
@@ -51,11 +40,6 @@ const ApptBillingBulkServices = ({ billType }) => {
       setOpenDelete(false);
     }
   }, [isConfirm]);
-
-  const handleNetAmount = (row) => {
-    var nQty = row?.quantity;
-    return handleServiceNetAmt(row, nQty, appointmentData?.patient_id?.country_id);
-  };
 
   const tableColums = [
     {

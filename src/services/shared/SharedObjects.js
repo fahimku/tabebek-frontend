@@ -4010,6 +4010,10 @@ export const currency_list = [
 
 export const patient_country_list = [
   {
+    value: 191,
+    label: 'Saudi Arabia',
+  },
+  {
     value: 1,
     label: 'Afghanistan',
   },
@@ -4748,10 +4752,6 @@ export const patient_country_list = [
   {
     value: 190,
     label: 'Sao Tome and Principe',
-  },
-  {
-    value: 191,
-    label: 'Saudi Arabia',
   },
   {
     value: 192,

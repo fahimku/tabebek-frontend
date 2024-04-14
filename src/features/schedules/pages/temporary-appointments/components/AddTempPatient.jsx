@@ -456,7 +456,11 @@ const AddTempPatient = ({ tempAptData, setIsTempPatient }) => {
             label={t('Practitioner')}
             isRequired={true}
             list={staffList}
-            getOptionLabel={(option) => option?.name || staffList[0]?.name || ''}
+            getOptionLabel={(option) =>
+              option?.name ||
+              // || staffList[0]?.name
+              ''
+            }
             changehandler={(newValue) => handleTempPractioner(newValue)}
             control={control}
             rules={{

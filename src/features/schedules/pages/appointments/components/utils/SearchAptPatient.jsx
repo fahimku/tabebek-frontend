@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { handleAppointmentData, handleBillPackageService } from '../../config/AppointmentSlice';
-import { SearchPatient } from '../../config/AppointmentApi';
+import { PatientApptCheck, SearchPatient } from '../../config/AppointmentApi';
 import { t } from 'i18next';
-import { debounceFunc } from 'src/constants/helper';
+import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import { CircularProgress } from '@mui/material';
 import { toast } from 'react-toastify';
 import PatientFileCheckModal from './blocks/PatientFileCheckModal';
@@ -40,10 +40,25 @@ const SearchAptPatient = ({ consultationService }) => {
     }
   }, []);
 
+  const isPatientavailed = (pId) => {
+    const body = {
+      start_time: appointmentData?.start_time?.start_time || appointmentData?.start_time,
+      end_time: appointmentData?.end_time,
+      appointment_id: singleAppointment?.id || '',
+      appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
+      patient_id: pId,
+    };
+    if (appointmentData?.appointment_date && appointmentData?.start_time && pId) {
+      dispatch(PatientApptCheck(body));
+    }
+  };
+
   const handlePatient = (newValue) => {
     var current_date = new Date(appointmentData?.appointment_date).getTime();
     var exp_date = new Date(newValue?.expiry_date).getTime();
     // console.log(newValue?.bill_type !== "Cash" && current_date < exp_date);
+
+    isPatientavailed(newValue?.id);
 
     setLoading(false);
     if (!newValue) {

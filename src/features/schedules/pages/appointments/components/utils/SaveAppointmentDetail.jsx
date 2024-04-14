@@ -31,7 +31,14 @@ import {
 } from '../../config/AppointmentSlice';
 import AppointmentDeleteModal from './blocks/AppointmentDeleteModal';
 import { toast } from 'react-toastify';
-import { getDateFormate, getDiscountAmount, getFixedAmount, getGrossAmount, toSeconds } from 'src/constants/helper';
+import {
+  getDateFormate,
+  getDiscountAmount,
+  getFixedAmount,
+  getGrossAmount,
+  toHoursAndMinutes,
+  toSeconds,
+} from 'src/constants/helper';
 import SearchAptPatient from './SearchAptPatient';
 import { TempRandomMrn } from '../../../temporary-appointments/config/TemporaryAptApi';
 import { handleOnlineRequestList } from '../../../temporary-appointments/config/TemporaryAptSlice';
@@ -115,21 +122,20 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       );
     }
   }, [selectedBulkServices]);
+  // console.log(appointmentData);
 
-  useEffect(() => {
-    const isPatientavailed = () => {
-      const body = {
-        start_time: appointmentData?.start_time?.start_time || appointmentData?.start_time,
-        end_time: appointmentData?.end_time,
-        appointment_id: appointmentData?.id || '',
-        appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
-        patient_id: appointmentData?.patient_id?.id,
-      };
-      dispatch(PatientApptCheck(body));
-    };
-    if (appointmentData?.appointment_date && appointmentData?.start_time && appointmentData?.patient_id?.id)
-      isPatientavailed();
-  }, [appointmentData?.appointment_date, appointmentData?.start_time, appointmentData?.patient_id]);
+  var availableBody = {
+    start_time: appointmentData?.start_time?.start_time || appointmentData?.start_time,
+    end_time: appointmentData?.end_time,
+    appointment_id: singleAppointment?.id || '',
+    appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
+    patient_id: appointmentData?.patient_id?.id,
+  };
+  const isPatientavailed = () => {
+    if (appointmentData?.appointment_date && appointmentData?.start_time && appointmentData?.patient_id?.id) {
+      dispatch(PatientApptCheck(availableBody));
+    }
+  };
 
   const handleDate = (newValue) => {
     dispatch(
@@ -138,6 +144,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         value: newValue,
       })
     );
+    availableBody.appointment_date = moment(newValue).format('DD-MM-YYYY');
+    isPatientavailed();
 
     dispatch(
       GetCreateAptStaff({
@@ -314,6 +322,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
         value: newValue,
       })
     );
+    availableBody.start_time = newValue?.start_time;
+    isPatientavailed();
     dispatch(
       handleAppointmentData({
         check: 'duration',
@@ -1065,6 +1075,10 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
                   value: newValue,
                 })
               );
+              var t1 = toSeconds(appointmentData.start_time?.start_time);
+              var d1 = Number(newValue || 0) * 60;
+              availableBody.end_time = toHoursAndMinutes(t1 + d1);
+              isPatientavailed();
             }}
           />
         </Grid>
@@ -1095,7 +1109,7 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
           <MuiSelect
             label={t('Service Type')}
             name="service_type"
-            value={appointmentData.service_type}
+            value={appointmentData?.service_type || ''}
             changeHandler={(newValue) =>
               dispatch(
                 handleAppointmentData({
@@ -1126,7 +1140,16 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             }
           />
         </Grid> */}
-        <Grid item xs={12} md={4}>
+        <Grid
+          item
+          xs={12}
+          md={4}
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           {appointmentData?.visit_type === 'Followup' ? null : (
             <MuiCheckBox
               label={t('charge_consultation')}
@@ -1141,6 +1164,14 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               <CreateInvoiceChip label={t('create invoice')} onClick={() => handleQuickCreateInvoice()} />
             </sub>
           ) : null} */}
+
+          <MuiCheckBox
+            name="allow_sms"
+            label={t('Allow SMS')}
+            disabled={!Number(appointmentData?.patient_id?.allow_sms)}
+            value={appointmentData?.allow_sms}
+            changehandler={(newValue) => handleAllowSMS(newValue)}
+          />
         </Grid>
         {/* <Grid item xs={12} md={4}>
           <MuiTextField
@@ -1157,16 +1188,16 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             }
           />
         </Grid> */}
-        <Grid item xs={12} md={2}>
-          <MuiCheckBox
-            name="allow_sms"
-            label={t('Allow SMS')}
-            disabled={!Number(appointmentData?.patient_id?.allow_sms)}
-            value={appointmentData?.allow_sms}
-            changehandler={(newValue) => handleAllowSMS(newValue)}
-          />
-        </Grid>
-        <Grid item xs={12} md={2}>
+        <Grid
+          item
+          xs={12}
+          md={4}
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
           <MuiCheckBox
             name="patient_confirmed"
             label={t('Patient Confirmed')}
@@ -1174,6 +1205,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
             changehandler={(newValue) => handlePatientConfirm(newValue)}
           />
         </Grid>
+        {/* <Grid item xs={12} md={2}>
+        </Grid> */}
         <Grid item xs={12} align="right">
           <MuiTextField
             label={t('Notes')}

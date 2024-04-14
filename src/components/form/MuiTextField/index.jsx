@@ -76,12 +76,12 @@ const MuiTextField = (props) => {
               onBlur={(e) => {
                 handleBlur && handleBlur(e.target.value);
               }}
-              // inputProps={{
-              //   autocomplete: "new-password",
-              //   form: {
-              //     autocomplete: "off",
-              //   },
-              // }}
+              inputProps={{
+                autocomplete: 'new-password',
+                form: {
+                  autocomplete: 'off',
+                },
+              }}
               sx={{
                 paddingRight: disabled ? 0 : '14px',
                 '& .MuiInputAdornment-root': {
@@ -128,6 +128,12 @@ const MuiTextField = (props) => {
         }}
         onBlur={(e) => {
           handleBlur && handleBlur(e.target.value);
+        }}
+        inputProps={{
+          autocomplete: 'new-password',
+          form: {
+            autocomplete: 'off',
+          },
         }}
         sx={{
           // paddingRight: disabled ? 0 : '14px',

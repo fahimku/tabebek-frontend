@@ -15,9 +15,9 @@ import moment from 'moment';
 import { handleCalDate, handleCalendarViewType } from '../config/ClinicalCalendarSlice';
 import { ClinicAppts } from '../config/ClinicalCalendarApi';
 
-const CalendarToolBar = ({ selectedDay, ...props }) => {
+const CalendarToolBar = ({ ...props }) => {
   const dispatch = useDispatch();
-  const { viewType } = useSelector((state) => state.ClinicalCalendarSlice);
+  const { viewType, selectedDay } = useSelector((state) => state.ClinicalCalendarSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log(userData, 'props');
 
@@ -30,14 +30,19 @@ const CalendarToolBar = ({ selectedDay, ...props }) => {
     const newDay = new Date(selectedDay).setDate(
       type === 'next' ? new Date(selectedDay).getDate() + 1 : new Date(selectedDay).getDate() - 1
     );
-
+    // const currentDate = moment(new Date(selectedDay), 'YYYY-MM-DD');
+    // const newDateValue =
+    //   type === 'next' ? currentDate.clone().add(24, `hours`) : currentDate.clone().subtract(24, `hours`);
+    // console.log(newDay, selectedDay);
     const body = {
       user_id: userData?.id,
       start_date: moment(newDay).format('DD-MM-YYYY'),
       end_date: moment(newDay).format('DD-MM-YYYY'),
     };
     dispatch(ClinicAppts(body));
-    dispatch(handleCalDate(new Date(newDay)));
+    if (newDay) {
+      dispatch(handleCalDate(moment(newDay).format('YYYY-MM-DD')));
+    }
   };
 
   const handleToday = () => {
