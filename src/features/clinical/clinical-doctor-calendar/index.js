@@ -12,10 +12,10 @@ import CustomAgendaView from './CustomAgendaView';
 import CustomeDayView from './custom-day-view';
 import { checkAptColor } from '../ClinicalMain';
 import './CustomCalendar.scss';
-import AddUpdateAppt from 'src/features/schedules/pages/appointments/add-update-appt';
 import { ClinicAppts, ClinicCalendarCreation } from './config/ClinicalCalendarApi';
 import { handleCalDate, handleCalendarEvent } from './config/ClinicalCalendarSlice';
 import CustomEvent from './custom-event/CustomEvent';
+import AddUpdateAppt from 'src/features/schedules/add-update-appt';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
