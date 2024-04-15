@@ -1,7 +1,286 @@
-import React from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  Autocomplete,
+  Box,
+  CircularProgress,
+  FormControl,
+  Grid,
+  IconButton,
+  InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from '@mui/material';
+import { t } from 'i18next';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { useDispatch } from 'react-redux';
+import { useNavigate } from 'react-router-dom';
+import { handleAptFilterBody } from './config/ApptCalendarSlice';
+import { useSelector } from 'react-redux';
+import { CalendarPatient, CalendarSpStaff, CalendarStaff } from './config/ApptCalendarApi';
+import { doctorList, spClasStyle } from '../styles';
+import moment from 'moment';
+import { debounceFunc } from 'src/constants/helper';
+
+const staffInput = (params) => {
+  // params.InputProps.endAdornment = (
+  //   <>
+  //     <InputAdornment position="end">{endIcon}</InputAdornment>
+  //     {params.InputProps.endAdornment}
+  //   </>
+  // );
+  return <TextField {...params} id="staff_id" label="Practitioner" placeholder="Choose" focused variant="outlined" />;
+};
 
 const ApptCalendarFilters = () => {
-  return <div>ApptCalendarFilters</div>;
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const fetchRef = useRef(false);
+  const patientRef = useRef('');
+  const { apptFilterObj, calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
+
+  const [isShow, setIsShow] = useState(true);
+  const [staff, setStaff] = useState('');
+  const [patientName, setPatientName] = useState('');
+  const [loading, setLoading] = useState(false);
+
+  console.log(apptFilterObj);
+
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    dispatch(CalendarStaff());
+  }, []);
+
+  const handleDoctorChange = (newValue) => {
+    dispatch(
+      handleAptFilterBody({
+        check: 'staff',
+        newValue,
+      })
+    );
+    dispatch(
+      CalendarSpStaff({
+        date: moment().format('DD-MM-YYYY'),
+        practitioner_id: newValue?.id,
+        allow_multiple_appointments: newValue?.allow_multiple_appointments,
+      })
+    );
+  };
+
+  const handleSp = (newValue) => {
+    dispatch(
+      handleAptFilterBody({
+        check: 'sp',
+        newValue,
+      })
+    );
+  };
+
+  const handleSubSp = (newValue) => {
+    dispatch(
+      handleAptFilterBody({
+        check: 'subSp',
+        newValue,
+      })
+    );
+  };
+
+  //  call debounce callback for search
+  const handlePatientSearch = useCallback(
+    debounceFunc(() => {
+      if (patientRef.current) {
+        setLoading(true);
+        return dispatch(
+          CalendarPatient({
+            text: patientRef.current,
+          })
+        ).then(() => {
+          setLoading(false);
+        });
+      }
+    }, 1000),
+    []
+  );
+
+  const handlePatientChange = (newValue) => {
+    dispatch(
+      handleAptFilterBody({
+        check: 'patient',
+        newValue,
+      })
+    );
+  };
+
+  const handleApptStatus = (newValue) => {
+    dispatch(
+      handleAptFilterBody({
+        check: 'apptStatus',
+        newValue,
+      })
+    );
+  };
+
+  const handleReset = () => {};
+
+  const pName = (option) =>
+    `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+      option?.family_name || ''
+    } - ${option?.phone || ''} ` || '';
+
+  const filters = (
+    <>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Autocomplete
+          size="small"
+          id="staff_id"
+          // sx={doctorList}
+          options={calendarStaffList}
+          getOptionLabel={(option) => option.name || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={apptFilterObj?.staff_id || ''}
+          onChange={(_, data) => handleDoctorChange(data)}
+          inputValue={staff}
+          onInputChange={(_, value) => setStaff(value)}
+          renderInput={(params) => (
+            <TextField {...params} id="staff_id" label="Practitioner" placeholder="Choose" focused variant="outlined" />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <FormControl
+          focused
+          fullWidth
+          //  sx={spClasStyle}
+        >
+          <InputLabel>Speciality</InputLabel>
+          <Select
+            label="speciality"
+            size="small"
+            value={apptFilterObj?.sp_id}
+            onChange={(e) => handleSp(e.target.value)}
+          >
+            <MenuItem value="">All</MenuItem>
+            {calendarSpList?.map((item) => (
+              <MenuItem value={item?.id}>{item?.speciality_name}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <FormControl
+          focused
+          fullWidth
+          // sx={spClasStyle}
+        >
+          <InputLabel>{t('Sub Speciality')}</InputLabel>
+          <Select
+            label={t('Sub Speciality')}
+            size="small"
+            value={apptFilterObj?.sub_sp_id}
+            onChange={(e) => handleSubSp(e.target.value)}
+          >
+            {calendarSubSpList?.map((item) => (
+              <MenuItem value={item?.id}>{item?.name}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Autocomplete
+          size="small"
+          ref={patientRef}
+          id="patient_id"
+          // sx={doctorList}
+          options={calendarPatientList}
+          getOptionLabel={(option) => pName(option) || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={apptFilterObj?.patient_id || ''}
+          onChange={(_, data) => handlePatientChange(data)}
+          inputValue={patientName}
+          onInputChange={(_, value) => {
+            patientRef.current = value;
+            setPatientName(value);
+          }}
+          renderInput={(params) => {
+            params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
+            params.InputProps.endAdornment = (
+              <>
+                <InputAdornment position="end">
+                  {loading && <CircularProgress color="inherit" size={20} />}
+                </InputAdornment>
+                {params.InputProps.endAdornment}
+              </>
+            );
+            return (
+              <TextField
+                {...params}
+                variant="outlined"
+                size="small"
+                focused
+                label="Patient"
+                placeholder="Search patient by name/ MRN/ Phone/ ID"
+              />
+            );
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <FormControl
+          focused
+          fullWidth
+          // sx={spClasStyle}
+        >
+          <InputLabel>{t('Appointment Status')}</InputLabel>
+          <Select
+            label={t('Appointment Status')}
+            size="small"
+            value={apptFilterObj?.appt_status}
+            onChange={(e) => handleApptStatus(e.target.value)}
+          >
+            <MenuItem value="">All</MenuItem>
+            {apptStatusList?.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </Select>
+        </FormControl>
+      </Grid>
+    </>
+  );
+
+  return (
+    <>
+      <Grid container marginTop={0} spacing={2}>
+        {/* <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle>{t('Filters')}</HeadTitle>
+            <Wrapper>
+              <IconButton
+                sx={{
+                  backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+                  color: (t) => (isShow ? t.palette.secondary.main : ''),
+                }}
+                onClick={() => setIsShow(!isShow)}
+              >
+                <FilterAltIcon />
+              </IconButton>
+              <IconButton onClick={() => handleReset()}>
+                <FilterAltOffIcon />
+              </IconButton>
+            </Wrapper>
+          </TitleWrapper>
+        </Grid> */}
+        {isShow ? filters : ''}
+      </Grid>
+    </>
+  );
 };
 
 export default ApptCalendarFilters;
+
+const apptStatusList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];

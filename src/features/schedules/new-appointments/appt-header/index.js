@@ -4,6 +4,7 @@ import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyl
 import NewApptDropdown from './NewApptDropdown';
 import ApptViewIcon from './ApptViewIcon';
 import ApptMoreDropDown from './ApptMoreDropDown';
+import ApptFilterIcons from './ApptFilterIcons';
 
 const ApptHeader = () => {
   return (
@@ -11,6 +12,7 @@ const ApptHeader = () => {
       <TitleWrapper>
         <HeadTitle>{t('Schedules')}</HeadTitle>
         <Wrapper>
+          <ApptFilterIcons />
           <ApptViewIcon />
           <NewApptDropdown />
           <ApptMoreDropDown />
