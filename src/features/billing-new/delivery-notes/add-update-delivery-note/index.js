@@ -10,6 +10,9 @@ import { t } from 'i18next';
 import GoBack from 'src/components/ui/GoBack';
 import { useSelector } from 'react-redux';
 import DeliveryNoteDetails from './delivery-note-details/DeliveryNoteDetails';
+import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import DeliveryNotePrint from './delivery-note-details/DeliveryNotePrint';
+import { PrintDeliveryNote } from '../config/DeliveryNoteApi';
 
 const AddUpdateDeliveryNote = () => {
   const dispatch = useDispatch();
@@ -17,10 +20,13 @@ const AddUpdateDeliveryNote = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+
+  const { singleSOForDelivery, deliveryNoteServices } = useSelector((state) => state.DeliveryNoteSlice);
+
   //   const { singleProduct } = useSelector((s) => s.InventoryProductsSlice);
 
   const [value, setValue] = useState(0);
+  const [printObj, setPrintObj] = useState(null);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -75,6 +81,20 @@ const AddUpdateDeliveryNote = () => {
         <GoBack to="/billings/1" />
         <HeadTitle>
           <Box marginRight={1}>{t(id ? 'Update Delivery Note' : viewOnly ? 'Delivery Note' : 'New Delivery Note')}</Box>
+
+          <Box ml={'auto'}>
+            <InvoiceToolbar
+              handleOpen={() => {
+                dispatch(PrintDeliveryNote(state?.deliverNoteId))
+                  .unwrap()
+                  .then(({ data }) => {
+                    setPrintObj(data.data);
+                  });
+              }}
+            >
+              <DeliveryNotePrint printObj={printObj}  />
+            </InvoiceToolbar>
+          </Box>
           {/* {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')} */}
         </HeadTitle>
         {/* <Wrapper>{singleServiceOrderObj?.id && <ServiceOrderTableAction />}</Wrapper> */}
