@@ -57,7 +57,6 @@ const SearchPatientInput = ({ row, index, viewOnly }) => {
     }, 1000),
     []
   );
-  console.log(row?.patientData, 'row?.patientData');
 
   return (
     <>

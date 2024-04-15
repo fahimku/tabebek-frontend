@@ -7,6 +7,7 @@ const ApptCalendar = () => {
     <>
       <Box sx={apptWrapper}>
         <ApptCalendarFilters />
+        Calendar
       </Box>
     </>
   );

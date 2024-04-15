@@ -1,10 +1,11 @@
-import { IconButton } from '@mui/material';
+import { IconButton, Typography } from '@mui/material';
 import React from 'react';
 import ListIcon from '@mui/icons-material/List';
 import CalendarViewMonthIcon from '@mui/icons-material/CalendarViewMonth';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handleApptView } from '../config/ApptSlice';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const ApptViewIcon = () => {
   const dispatch = useDispatch();
@@ -16,20 +17,36 @@ const ApptViewIcon = () => {
 
   const iconStyle = {
     backgroundColor: (t) => t.palette.gray.lighter,
-    '.MuiSvgIcon-root': {
-      color: (t) => t.palette.secondary.main,
-    },
+    // '.MuiSvgIcon-root': {
+    //   color: (t) => t.palette.secondary.main,
+    // },
   };
   return (
     <>
       {isCalendarView ? (
-        <IconButton sx={iconStyle} onClick={() => handleView(true)}>
-          <CalendarViewMonthIcon />
-        </IconButton>
+        <HtmlTooltip
+          title={
+            <Typography color="inherit" variant="caption">
+              View Clendar
+            </Typography>
+          }
+        >
+          <IconButton sx={iconStyle} onClick={() => handleView(true)}>
+            <CalendarViewMonthIcon />
+          </IconButton>
+        </HtmlTooltip>
       ) : (
-        <IconButton sx={iconStyle} onClick={() => handleView(false)}>
-          <ListIcon />
-        </IconButton>
+        <HtmlTooltip
+          title={
+            <Typography color="inherit" variant="caption">
+              View List
+            </Typography>
+          }
+        >
+          <IconButton sx={iconStyle} onClick={() => handleView(false)}>
+            <ListIcon />
+          </IconButton>
+        </HtmlTooltip>
       )}
     </>
   );

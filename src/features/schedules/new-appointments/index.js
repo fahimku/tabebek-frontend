@@ -12,7 +12,7 @@ const NewApptDashboard = () => {
       <ApptHeader />
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          {isCalendarView ? <ApptCalendar /> : <Box sx={apptWrapper}>List</Box>}
+          {isCalendarView ? <Box sx={apptWrapper}>List</Box> : <ApptCalendar />}
           {/* calender view */}
           {/* list view */}
         </Grid>

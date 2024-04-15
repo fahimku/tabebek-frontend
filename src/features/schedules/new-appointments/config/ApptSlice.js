@@ -3,7 +3,7 @@ import { createSlice, current } from '@reduxjs/toolkit';
 const ApptSlice = createSlice({
   name: 'appt',
   initialState: {
-    isCalendarView: true,
+    isCalendarView: false,
     aptSpecialitiesList: [],
   },
   reducers: {
