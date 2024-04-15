@@ -2,13 +2,12 @@ import { Box, Grid, List, ListItem, Tab, Tabs } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import DoubleCheckModal from '../../../components/DoubleCheckModal';
-import AddTempPatient from '../../temporary-appointments/components/AddTempPatient';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MuiDialog from 'src/components/form/MuiDialog';
 import { tabBox } from 'src/services/shared/sharedStyle';
-import ApptDetails from './simple-appt-details/ApptDetails';
+import ApptDetails from './appt-details/ApptDetails';
+import DoubleCheckModal from '../components/DoubleCheckModal';
 
 const AddUpdateAppt = ({ open, close }) => {
   const dispatch = useDispatch();

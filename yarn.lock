@@ -11663,10 +11663,10 @@ react-data-table-component@^7.5.3:
   dependencies:
     deepmerge "^4.2.2"
 
-react-datepicker@^6.7.0:
-  version "6.7.0"
-  resolved "https://registry.yarnpkg.com/react-datepicker/-/react-datepicker-6.7.0.tgz#6d09be572591551e6760317e37e5fc4fecc8da8f"
-  integrity sha512-ysdHvNWyAiDidJmseAPteygwXrCrdE3kK7tVraL3Dqln50ltT8f8V6rSTJuscpeVns3zeFovXMku2YqEzs4QvA==
+react-datepicker@^6.7.1:
+  version "6.7.1"
+  resolved "https://registry.yarnpkg.com/react-datepicker/-/react-datepicker-6.7.1.tgz#3eaf14b5734b90473a70175697c3eda7673aa7c4"
+  integrity sha512-W6mBZR+3aLTblFs5AFQ5Yp+OltipEtmLnNl0bnsPTuTDanufyz+5ndN7jwhD7EXEQGX4PUnEztWu0CpY+jyNwQ==
   dependencies:
     "@floating-ui/react" "^0.26.2"
     clsx "^2.1.0"

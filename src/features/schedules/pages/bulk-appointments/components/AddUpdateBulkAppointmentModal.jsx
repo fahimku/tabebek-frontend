@@ -35,9 +35,9 @@ import {
 } from '../config/BulkAppointmentSlice';
 import { toast } from 'react-toastify';
 import { getDateFormate, getToday, toHoursAndMinutes, toSeconds } from '../../../../../constants/helper';
-import DoubleCheckModal from '../../../components/DoubleCheckModal';
 import { TableTextField } from '../../../../Inventory/styles';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
+import DoubleCheckModal from 'src/features/schedules/components/DoubleCheckModal';
 
 // const checkAptColor = (status) => {
 //   switch (status) {
