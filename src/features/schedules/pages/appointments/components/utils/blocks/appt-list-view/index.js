@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { CircularProgress, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, CircularProgress, Grid, IconButton, MenuItem } from '@mui/material';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
@@ -17,6 +17,8 @@ import { handleSearchApptFilters } from '../../../../config/AppointmentSlice';
 import { LoadingButton } from '@mui/lab';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -125,6 +127,7 @@ const ApptListView = () => {
   };
 
   const handleStartDate = (newValue) => {
+    console.log('newValue', newValue);
     dispatch(
       handleSearchApptFilters({
         check: 'start_date',
@@ -272,7 +275,7 @@ const ApptListView = () => {
         </MuiSelect>
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="start_date"
           label={t('start_date')}
           inputFormat="dd-MM-yyyy"
@@ -281,10 +284,18 @@ const ApptListView = () => {
           rules={{
             required: false,
           }}
+        /> */}
+        <DatePicker
+          selected={searchApptFilterObj?.start_date}
+          maxDate={searchApptFilterObj?.end_date}
+          onChange={(date) => {
+            handleStartDate(date);
+          }}
         />
       </Grid>
+
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="end_date"
           label={t('End Date')}
           inputFormat="dd-MM-yyyy"
@@ -293,7 +304,17 @@ const ApptListView = () => {
           rules={{
             required: false,
           }}
-        />
+        /> */}
+        <Box component="fieldset">
+          <legend>Start Date</legend>
+          <DatePicker
+            selected={searchApptFilterObj?.end_date}
+            minDate={searchApptFilterObj?.start_date}
+            onChange={(date) => {
+              handleEndDate(date);
+            }}
+          />
+        </Box>
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSubmitBtn

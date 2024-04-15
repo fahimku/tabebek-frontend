@@ -29,16 +29,15 @@ import AddUpdateClassAppointment from 'src/features/schedules/class-appointments
 import PrintApt from '../print-appt';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
-import { toast } from 'react-toastify';
 import moment from 'moment';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import CheckIcon from '@mui/icons-material/Check';
-import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
+import PrintComponent from 'src/components/ui/PrintComponent';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { createAptStaffList } = useSelector((state) => state.AppointmentSlice);
+
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
@@ -257,33 +256,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
-        <InvoiceToolbar
-          handleOpen={() => {
-            dispatch(ViewSingleAppointmentPrint(selectedItem.id))
-              .unwrap()
-              .then(({ data }) => {
-                if (data.success) {
-                  setInvoiceData(data?.data);
-                  // dispatch(
-                  //   AppointmentServiceOrder({
-                  //     appointment_id: data?.data?.id,
-                  //     business_unit_id: data?.data?.business_unit_id,
-                  //     bill_type: data?.data?.patient_type,
-                  //     practitioner_id: data?.data?.staff_id?.id,
-                  //     patient_id: data?.data?.patient_id?.id,
-                  //     gender: data?.data?.patient_id?.gender,
-                  //   })
-                  // )
-                  //   .unwrap()
-                  //   .then(({ data: servicesData }) => {
-                  //     setInvoiceData({ ...data?.data, ...servicesData?.data });
-                  //   });
-                }
-              });
-          }}
-        >
-          <PrintApt invoice={invoiceData} />
-        </InvoiceToolbar>
         {/* invoice icon */}
 
         {selectedItem?.appointment_information?.patient_confirmed && (
@@ -347,6 +319,43 @@ const SearchAppTableAction = ({ selectedItem }) => {
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
         <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
+        <MenuItem
+          onClick={() => {
+            setMenu(null);
+
+            dispatch(ViewSingleAppointmentPrint(selectedItem.id))
+              .unwrap()
+              .then(({ data }) => {
+                if (data.success) {
+                  setInvoiceData(data?.data);
+                  // dispatch(
+                  //   AppointmentServiceOrder({
+                  //     appointment_id: data?.data?.id,
+                  //     business_unit_id: data?.data?.business_unit_id,
+                  //     bill_type: data?.data?.patient_type,
+                  //     practitioner_id: data?.data?.staff_id?.id,
+                  //     patient_id: data?.data?.patient_id?.id,
+                  //     gender: data?.data?.patient_id?.gender,
+                  //   })
+                  // )
+                  //   .unwrap()
+                  //   .then(({ data: servicesData }) => {
+                  //     setInvoiceData({ ...data?.data, ...servicesData?.data });
+                  //   });
+                }
+              });
+          }}
+        >
+          Print Appointment
+          {invoiceData && (
+            <PrintComponent
+              text={'Print Appointment'}
+              onPrintOpen={() => setInvoiceData(null)}
+              child={<PrintApt invoice={invoiceData} />}
+            />
+          )}
+        </MenuItem>
+
         {/* {selectedItem?.class_relation_id ? (
           <MenuItem onClick={() => handleViewClassAppt()}>View Appointment</MenuItem>
         ) : (
