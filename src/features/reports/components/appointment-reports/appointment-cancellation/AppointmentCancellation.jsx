@@ -33,6 +33,8 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import AppointmentCancellationTable from './AppointmenCancellationTable';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
+import moment from 'moment';
+import { fTimeString } from 'src/utils/formatTime';
 
 const AppointmentCancellation = () => {
   const dispatch = useDispatch();
@@ -181,63 +183,81 @@ const AppointmentCancellation = () => {
   };
 
   const downloadExcel = async () => {
-    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.sub_speciality_ids = speciality?.map((item) => item?.id) || [];
-    body.sub_speciality_idS = subSpeciality?.map((item) => item?.id) || [];
-    body.staff_ids = selectedStaff?.map((item) => item?.id);
+    const body = {
+      speciality_ids: speciality?.map((item) => item?.id) || [],
+      sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
+      staff_ids: selectedStaff?.map((item) => item?.id) || [],
+      branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id || '',
+      patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
+      appointment_status: 'Cancelled',
+      start_point: 0,
+      limit: 10000,
+      start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
+      end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+    };
 
-    body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
-    body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
+    dispatch(AppointmentCancellationData(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
 
-    dispatch(ExportAppointmentSummary(body));
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            // Add speciality to the result array
+            result.push([
+              row?.appointment_id || '-',
 
-    // Flatten the array
+              ` ${row?.first_name || ''} ${row?.family_name || ''}`,
+              row?.appointment_type || '-',
 
-    // const flattenedArray =
-    //   appointmentSummaryList?.data &&
-    //   appointmentSummaryList?.data?.length > 0 &&
-    //   appointmentSummaryList?.data?.reduce((result, row) => {
-    //     // Add speciality to the result array
-    //     result.push([
-    //       row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
-    //       row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
-    //       row?.doctor || '-',
-    //       row?.receipt_number || '-',
-    //       row?.business_unit_name || '-',
-    //       row?.patient_mrn || '-',
-    //       row?.patient_information?.iqama_id_no || '-',
-    //       row?.receipt_type || '-',
-    //       getSection(row) || '-',
-    //       getRcptAmount(row) || '-',
-    //       getPmntMethod(row) || '-',
-    //       getPmntRefNo(row) || '-',
-    //       row?.created_by,
-    //     ]);
+              row?.duration || '-',
 
-    //     return result;
-    //   }, []);
+              row?.doctor_name,
+              row?.speciality_information?.speciality,
 
-    // await handleDownloadXLSX(
-    //   [
-    //     [
-    //       'Date',
-    //       'Patient Name',
-    //       'Doctor',
-    //       'Speciality',
-    //       'Sub Speciality',
-    //       'Appt Date',
-    //       'Appt Time',
-    //       'Status Time',
-    //       'Cancelled Time',
-    //       'Cancelled Reason',
-    //       'Delete Date',
-    //       'Delete Comment',
-    //       'Create By',
-    //     ],
-    //     ...(flattenedArray || []),
-    //   ],
-    //   'AppointmentSummaryList'
-    // );
+              row?.speciality_information?.sub_speciality,
+
+              moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
+
+              fTimeString(row?.start_time) || '-',
+
+              row?.cancellation_information?.cancelled_by,
+
+              row?.cancellation_information?.cancel_date.split(' ')[0],
+              row?.cancellation_information?.reason || '-',
+
+              row?.cancellation_information?.comment || '-',
+              row?.appointment_status || '-',
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            [
+              'Appointment ID',
+              'Patient Name',
+              'Appointment Type',
+              'Duration',
+              'Doctor',
+              'Speciality',
+              'Sub Speciality',
+              'Appointment Date',
+              'Appointment Time',
+              'Cancelled By',
+              'Cancelled Date',
+              'Cancelled Reason',
+              'Cancelled Comment',
+              'Status',
+            ],
+            ...(flattenedArray || []),
+          ],
+          'AppointmentCancellationReport'
+        );
+      });
   };
 
   const filters = (
