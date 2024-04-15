@@ -420,7 +420,7 @@ const AllAppointmenReport = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            MYO Appointments Report
+            All Appointments Report
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
