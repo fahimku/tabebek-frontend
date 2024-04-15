@@ -9,7 +9,6 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
-import AddUpdateAppt from '../add-update-appt';
 
 const ApptNewButton = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAptData, handleCreateAppointment }) => {
   const dispatch = useDispatch();

@@ -19,18 +19,17 @@ import SaveInsurance from './utils/SaveInsurance';
 // import SaveFinancial from './utils/SaveFinancial';
 // import SaveVitals from './utils/SaveVitals';
 // import SaveOthers from './utils/SaveOthers';
-import DoubleCheckModal from '../../../components/DoubleCheckModal';
 import InvoicesList from './utils/InvoicesList';
 import BillsList from './utils/BillsList';
 import { getToday } from '../../../../../constants/helper';
 import { AptconsentForms, GetAptBills, GetAptInvoices } from '../config/AppointmentApi';
-import AddTempPatient from '../../temporary-appointments/components/AddTempPatient';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import { handleTempMrnCode } from '../../temporary-appointments/config/TemporaryAptSlice';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { useLocation, useNavigate } from 'react-router-dom';
 import SaveConsentForms from './utils/SaveConsentForms';
-import { generateUniqueId } from 'src/utils/uniqueIds';
+import AddTempPatient from '../../temporary-appointments/components/AddTempPatient';
+import DoubleCheckModal from 'src/features/schedules/components/DoubleCheckModal';
 
 const AddUpdateAppointment = ({ isTempPatient, setIsTempPatient, tempAptData, setTempAptData }) => {
   const dispatch = useDispatch();

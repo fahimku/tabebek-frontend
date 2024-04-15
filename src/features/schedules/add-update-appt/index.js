@@ -2,7 +2,6 @@ import { Box, Grid, List, ListItem, Tab, Tabs } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
-import AddTempPatient from '../../temporary-appointments/components/AddTempPatient';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { useLocation, useNavigate } from 'react-router-dom';
 import MuiDialog from 'src/components/form/MuiDialog';
