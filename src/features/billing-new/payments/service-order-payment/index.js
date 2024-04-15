@@ -21,7 +21,7 @@ import {
 import SOTypeOfPayment from './SOTypeOfPayment';
 import SOPaymentMode from './SOPaymentMode';
 import SOPaymentFromTo from './SOPaymentFromTo';
-import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
+import { currentTime, getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import SOPaymentActivityLogs from './SOPaymentActivityLogs';
@@ -108,7 +108,7 @@ const AddUpdateServiceOrderPayment = () => {
           setValue('payment_transaction_id', dObj?.payment_transaction_id);
           setValue('receipt_date', dObj?.create_date);
           // setValue('receipt_time', dObj?.payment_transaction_id);
-          setValue('receipt_amount', dObj?.receipt_amount);
+          setValue('receipt_amount', Number(getFixedAmount(dObj?.receipt_amount)).toString());
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('patient_id', dObj?.patient_information);
           setValue('staff_id', dObj?.staff_information);
@@ -124,7 +124,7 @@ const AddUpdateServiceOrderPayment = () => {
           dObj?.payment_method?.map((i) => {
             pArr.push({
               mode_of_payment: i?.mode_information,
-              amount: i?.amount,
+              amount: Number(getFixedAmount(i?.amount)).toString(),
               trans_id: i?.payment_transaction_id,
             });
           });
@@ -207,7 +207,7 @@ const AddUpdateServiceOrderPayment = () => {
           setValue('payment_transaction_id', dObj?.payment_transaction_id);
           setValue('receipt_date', dObj?.create_date);
           // setValue('receipt_time', dObj?.payment_transaction_id);
-          setValue('receipt_amount', dObj?.receipt_amount);
+          setValue('receipt_amount', Number(getFixedAmount(dObj?.receipt_amount)).toString());
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('patient_id', dObj?.patient_information);
           setValue('staff_id', dObj?.staff_information);
@@ -224,7 +224,7 @@ const AddUpdateServiceOrderPayment = () => {
           dObj?.payment_method?.map((i) => {
             pArr.push({
               mode_of_payment: i?.mode_information,
-              amount: i?.amount,
+              amount: Number(getFixedAmount(i?.amount)).toString(),
               trans_id: i?.payment_transaction_id,
             });
           });
@@ -304,7 +304,7 @@ const AddUpdateServiceOrderPayment = () => {
                 allocated: dObj?.pending_total,
               },
             ]);
-            setValue('receipt_amount', dObj?.pending_total);
+            setValue('receipt_amount', Number(getFixedAmount(dObj?.pending_total)).toString());
             dispatch(
               handleSplitPaymentMode({
                 check: 'update',

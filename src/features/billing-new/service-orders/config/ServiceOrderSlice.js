@@ -83,6 +83,13 @@ const ServiceOrderSlice = createSlice({
       } else if (payload?.check === 'discAmt') {
         var arr = [...state?.selectedItemsList];
         arr[payload?.index].discount_amount = payload?.value;
+
+        arr[payload.index].discount = getDiscountPercent(
+          payload.value,
+          arr[payload.index]?.quantity,
+          arr[payload.index]?.price
+        );
+
         state.selectedItemsList = arr;
       } else if (payload?.check === 'discInnerPercent') {
         var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
@@ -103,12 +110,10 @@ const ServiceOrderSlice = createSlice({
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
         const { newArr, footerObj } = cashItemsCalculation(state?.selectedItemsList, payload?.c_id);
-        // console.log(newArr, footerObj, 'rizwan');
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'aproveCalc') {
         const { newArr, footerObj } = cashApproveItemsCalc(state?.selectedItemsList, payload?.c_id);
-        // console.log(newArr, footerObj, 'rizwan');
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'remove') {

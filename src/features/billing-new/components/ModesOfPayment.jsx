@@ -112,14 +112,14 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
       sortable: false,
       omit: false,
       cell: (row, index) => {
-        setValue(`amount${index}`, row?.amount);
+        setValue(`amount${index}`, Number(getFixedAmount(row?.amount)).toString());
         return (
           <Box sx={tableCellBoxStyle}>
             <MuiTextField
               name={`amount${index}`}
               type="number"
               disabled={viewOnly}
-              inputValue={row?.amount}
+              inputValue={Number(getFixedAmount(row?.amount)).toString()}
               changehandler={(newValue) => handleUpdate('amount', newValue, index)}
               control={control}
               rules={{
