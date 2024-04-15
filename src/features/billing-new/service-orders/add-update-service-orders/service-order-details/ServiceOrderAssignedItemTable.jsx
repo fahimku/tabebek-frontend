@@ -237,8 +237,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
   const dispatch = useDispatch();
   const { id } = useParams();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { service_order_qty, service_order_discount, service_order_discount_amount, service_order_add_item } =
-    roleHasPermissionList;
+  const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
   const [actionId, setActionId] = useState(null);
@@ -298,6 +297,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
     if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
     else {
       dispatch(handleServiceOrderStatus(true));
+      console.log(`1`);
       dispatch(
         handleSOSelectedItems({
           check: 'discAmt',
@@ -360,7 +360,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
   const IsDisableQty = (row) =>
     (billType === 'Insurance' && row?.approval_status === 'Completed') || viewOnly || !service_order_qty?.add;
   const IsDisableDisc = viewOnly || !service_order_discount?.add;
-  const IsDisableDiscAmt = viewOnly || !service_order_discount_amount?.add;
+  const IsDisableDiscAmt = viewOnly || !service_order_discount?.add;
 
   const tableColums = [
     {
@@ -484,7 +484,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-              border: viewOnly || !service_order_discount_amount?.add ? '' : '.3px solid #c5c5c5',
+              border: viewOnly || !service_order_discount?.add ? '' : '.3px solid #c5c5c5',
               height: '100%',
             },
           }}

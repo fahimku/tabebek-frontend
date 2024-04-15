@@ -1,0 +1,31 @@
+import React, { useEffect, useState } from 'react';
+import { Box, Grid } from '@mui/material';
+import ApptHeader from './appt-header';
+import { useSelector } from 'react-redux';
+
+const NewApptDashboard = () => {
+  const { isCalendarView } = useSelector((state) => state.ApptSlice);
+  return (
+    <>
+      {/* main header */}
+      <ApptHeader />
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          {isCalendarView ? <Box sx={apptWrapper}>Calendar</Box> : <Box sx={apptWrapper}>List</Box>}
+          {/* calender view */}
+          {/* list view */}
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default NewApptDashboard;
+
+const apptWrapper = {
+  boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',
+  borderRadius: '10px',
+  padding: '13px',
+  backgroundColor: '#fff',
+  marginTop: '5px',
+};

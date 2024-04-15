@@ -55,14 +55,6 @@ const AppointmentCalendar = ({ loading, setIsTempPatient }) => {
     // console.log('currentDate', currentDate);
     setIsTempPatient(false);
 
-    if (oldDate.isBefore(newToday)) {
-      console.log(oldDate, newToday, 'oldDate is before newToday');
-    } else if (oldDate.isSame(newToday)) {
-      console.log(oldDate, newToday, 'oldDate is the same as newToday');
-    } else {
-      console.log(oldDate, newToday, 'oldDate is after newToday');
-    }
-
     if (oldDate.isAfter(newToday) && statusCheck) {
       dispatch(openCreateAppointment(true));
       dispatch(

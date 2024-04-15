@@ -81,7 +81,6 @@ const AppointmentFilters = ({ getLoading }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          const spList = data?.data;
           dispatch(
             handleAptFilters({
               check: 'calDate',
@@ -90,7 +89,7 @@ const AppointmentFilters = ({ getLoading }) => {
           );
           dispatch(
             GetAptPractitioners({
-              sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+              sub_speciality_id: aptFilters.sub_speciality_id || '',
               appointment_date: getDateFormate(new Date(newValue)),
             })
           )
@@ -151,7 +150,6 @@ const AppointmentFilters = ({ getLoading }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          const spList = data?.data;
           dispatch(
             handleAptFilters({
               check: 'date',
@@ -160,7 +158,7 @@ const AppointmentFilters = ({ getLoading }) => {
           );
           dispatch(
             GetAptPractitioners({
-              sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+              sub_speciality_id: aptFilters.sub_speciality_id || '',
               appointment_date: getDateFormate(newDay),
             })
           )
@@ -207,8 +205,6 @@ const AppointmentFilters = ({ getLoading }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          const spList = data?.data;
-
           dispatch(
             handleAptFilters({
               check: 'calDate',
@@ -217,7 +213,7 @@ const AppointmentFilters = ({ getLoading }) => {
           );
           dispatch(
             GetAptPractitioners({
-              sub_speciality_id: spList[0]?.sub_specialities[0]?.id || '',
+              sub_speciality_id: aptFilters.sub_speciality_id || '',
               appointment_date: getDateFormate(getToday()),
             })
           )
