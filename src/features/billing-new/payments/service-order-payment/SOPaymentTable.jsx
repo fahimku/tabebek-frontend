@@ -83,13 +83,13 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       name: 'Grand Total',
       sortable: false,
       omit: false,
-      selector: (row) => row?.grand_total || 0,
+      selector: (row) => getFixedAmount(row?.grand_total) || 0,
     },
     {
       name: 'Outstanding',
       sortable: false,
       omit: false,
-      selector: (row) => row?.pending_amount || 0,
+      selector: (row) => getFixedAmount(row?.pending_amount) || 0,
     },
     {
       name: 'Allocated',
@@ -102,7 +102,7 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
               label=""
               type="number"
               disabled={viewOnly || true}
-              inputValue={row?.allocated}
+              inputValue={Number(getFixedAmount(row?.allocated)).toString()}
               changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
             />
           </>
