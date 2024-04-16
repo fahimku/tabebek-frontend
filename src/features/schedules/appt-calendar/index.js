@@ -1,19 +1,22 @@
 import { Box } from '@mui/material';
 import React from 'react';
 import ApptCalendarFilters from './ApptCalendarFilters';
+import { useSelector } from 'react-redux';
+import ApptDndCalendar from './ApptDndCalendar';
 
-const ApptCalendar = () => {
+const ApptCalendarLayout = () => {
+  const { isShowApptFilter } = useSelector((state) => state.ApptCalendarSlice);
   return (
     <>
       <Box sx={apptWrapper}>
-        <ApptCalendarFilters />
-        Calendar
+        {isShowApptFilter && <ApptCalendarFilters />}
+        <ApptDndCalendar />
       </Box>
     </>
   );
 };
 
-export default ApptCalendar;
+export default ApptCalendarLayout;
 
 const apptWrapper = {
   boxShadow: '0px 1px 2px rgba(25, 39, 52, .05), 0px 0px 4px rgba(25, 39, 52, .1)',

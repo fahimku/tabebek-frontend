@@ -157,7 +157,8 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       .then(({ data }) => {
         if (data?.success) {
           setIsHoliday(false);
-          handlePractitioner(data?.data[0]);
+          const findOne = data?.data?.find((i) => i?.id === appointmentData.staff_id?.id);
+          handlePractitioner(findOne || null);
         } else {
           setIsHoliday(true);
         }
@@ -685,6 +686,9 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
       var apptDate = moment(new Date(appointmentData?.appointment_date)).format('YYYY-MM-DD');
       var filterDate = moment(aptFilters?.date).format('YYYY-MM-DD');
 
+      const date1 = moment(apptDate);
+      const date2 = moment(filterDate);
+
       // console.log({ body });
       if (singleAppointment?.id) {
         dispatch(UpdateAppointment(body))
@@ -701,11 +705,29 @@ const SaveAppointmentDetail = ({ setIsTempPatient, tempAptData }) => {
               } else {
                 reset();
               }
-              if (filterDate === apptDate) {
+              if (date1.isSame(date2, 'day')) {
                 dispatch(
                   handleAptList({
                     type: 'addUpdate',
                     newAptObj: data?.data,
+                    prevStartTime: singleAppointment?.start_time?.start_time,
+                  })
+                );
+                dispatch(
+                  handleAptData({
+                    check: '1',
+                  })
+                );
+              } else {
+                dispatch(
+                  handleAptList({
+                    type: 'aptDelete',
+                    newAptObj: {
+                      ...data?.data,
+                      staff_id: {
+                        id: data?.data?.staff_id,
+                      },
+                    },
                     prevStartTime: singleAppointment?.start_time?.start_time,
                   })
                 );
@@ -1302,7 +1324,7 @@ const serviceTypeList = [
   'Treatment',
   'Free Treatment',
   'Functional',
-  'Home care ',
+  'Home care',
   'Yoga',
   'Pilates',
   'Splint',

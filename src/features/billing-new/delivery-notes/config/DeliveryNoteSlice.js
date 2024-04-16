@@ -70,7 +70,7 @@ const DeliveryNoteSlice = createSlice({
         state.deliveryNoteServices = data?.data?.bill_services
           ?.filter((f) => Number(f?.delivery_note_quantity) !== Number(f?.quantity) && Number(f?.quantity) !== 0)
           ?.map((i) => {
-            var qtyValue = i?.quantity;
+            var qtyValue = i?.delivery_item?.quantity;
             var grossAmt = getGrossAmount(qtyValue, i?.price);
             var discAmt = getDiscountAmount(Number(i?.discount || 0), qtyValue, Number(i?.price || 0));
             var netBeforeVat = grossAmt - discAmt;

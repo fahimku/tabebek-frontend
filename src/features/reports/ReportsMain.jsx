@@ -229,7 +229,7 @@ const ReportsMain = () => {
         },
         {
           id: 9,
-          name: 'Appointments All Report',
+          name: 'All Appointments Report',
           to: 'all-appointment-summary',
           isShow: appointment_summary_report?.view,
         },

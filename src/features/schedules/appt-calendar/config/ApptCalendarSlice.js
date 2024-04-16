@@ -1,6 +1,15 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 
+const fObj = {
+  staff_id: null,
+  sp_id: '',
+  sub_sp_id: '',
+  appt_date: null,
+  patient_id: null,
+  appt_status: '',
+};
+
 const ApptCalendarSlice = createSlice({
   name: 'apptCalendar',
   initialState: {
@@ -9,14 +18,8 @@ const ApptCalendarSlice = createSlice({
     calendarSpList: [],
     calendarSubSpList: [],
     calendarPatientList: [],
-    apptFilterObj: {
-      staff_id: null,
-      sp_id: '',
-      sub_sp_id: '',
-      appt_date: null,
-      patient_id: null,
-      appt_status: '',
-    },
+    apptFilterObj: fObj,
+    isShowApptFilter: true,
   },
   reducers: {
     handleAptFilterBody: (state, { payload }) => {
@@ -30,6 +33,13 @@ const ApptCalendarSlice = createSlice({
         state.apptFilterObj.patient_id = payload?.newValue;
       } else if (payload.check === 'apptStatus') {
         state.apptFilterObj.appt_status = payload?.newValue;
+      }
+    },
+    handleApptFilterIcons: (state, { payload }) => {
+      if (payload.check === 'calendarRefresh') {
+        state.apptFilterObj = fObj;
+      } else if (payload.check === 'hideShow') {
+        state.isShowApptFilter = payload?.value;
       }
     },
   },
@@ -56,6 +66,6 @@ const ApptCalendarSlice = createSlice({
   },
 });
 
-export const { handleAptFilterBody } = ApptCalendarSlice.actions;
+export const { handleAptFilterBody, handleApptFilterIcons } = ApptCalendarSlice.actions;
 
 export default ApptCalendarSlice.reducer;

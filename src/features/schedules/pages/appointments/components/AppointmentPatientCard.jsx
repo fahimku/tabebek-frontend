@@ -76,6 +76,12 @@ const AppointmentPatientCard = ({ patientAppointment, top, left, width }) => {
             : generateUniqueId();
           // console.log(data);
           dispatch(handleAptUniqueId(isAptUniqueId));
+          dispatch(
+            handleAppointmentData({
+              check: 'serviceType',
+              value: data?.service_type,
+            })
+          );
 
           dispatch(
             handleAppointmentData({

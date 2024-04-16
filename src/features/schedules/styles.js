@@ -214,9 +214,6 @@ export const DateGrid = styled(Grid)(({ theme }) => ({
     height: '2rem',
     fontSize: '14px',
     width: '2.5rem',
-    // ':hover': {
-    //   background: '#e4f7ff',
-    // },
     '& .MuiSvgIcon-root': {
       width: '12px',
     },
@@ -234,8 +231,43 @@ export const DateGrid = styled(Grid)(({ theme }) => ({
       width: '4.35rem',
       outline: 'none',
     },
-    '& .MuiIconButton-root': {
-      // padding: "0 !important",
+  },
+}));
+
+export const ApptCalendarToolBarView = styled(Box)(({ theme }) => ({
+  display: 'flex',
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  [theme.breakpoints.down('md')]: {
+    justifyContent: 'space-between',
+    margin: '10px 0',
+  },
+  '& .arrowWrapper': {
+    display: 'flex',
+    justifyContent: 'center',
+    alignItems: 'center',
+    border: `1px solid ${theme.palette.gray.light}`,
+    borderRadius: '3px',
+    cursor: 'pointer',
+    height: '2rem',
+    fontSize: '14px',
+    width: '2.5rem',
+    '& .MuiSvgIcon-root': {
+      width: '12px',
+    },
+  },
+  '& .today': {
+    width: '4rem',
+  },
+  '& .dateBox': {
+    display: 'flex',
+    alignItems: 'center',
+    justifyContent: 'space-evenly',
+    margin: '0 3px',
+    input: {
+      border: 'none',
+      width: '4.35rem',
+      outline: 'none',
     },
   },
 }));
