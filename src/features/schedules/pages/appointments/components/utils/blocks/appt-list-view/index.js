@@ -18,7 +18,7 @@ import { LoadingButton } from '@mui/lab';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
-import 'react-datepicker/dist/react-datepicker.css';
+import 'src/assets/ReactDatePicker.css';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -285,12 +285,14 @@ const ApptListView = () => {
             required: false,
           }}
         /> */}
+
         <DatePicker
           selected={searchApptFilterObj?.start_date}
           maxDate={searchApptFilterObj?.end_date}
           onChange={(date) => {
             handleStartDate(date);
           }}
+          className="my-datepicker"
         />
       </Grid>
 
@@ -305,16 +307,13 @@ const ApptListView = () => {
             required: false,
           }}
         /> */}
-        <Box component="fieldset">
-          <legend>Start Date</legend>
-          <DatePicker
-            selected={searchApptFilterObj?.end_date}
-            minDate={searchApptFilterObj?.start_date}
-            onChange={(date) => {
-              handleEndDate(date);
-            }}
-          />
-        </Box>
+        <DatePicker
+          selected={searchApptFilterObj?.end_date}
+          minDate={searchApptFilterObj?.start_date}
+          onChange={(date) => {
+            handleEndDate(date);
+          }}
+        />
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSubmitBtn
