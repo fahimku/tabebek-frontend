@@ -73,7 +73,6 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
           <MuiTextField label="Net Amount" disabled={true} inputValue={getFixedAmount(totalObj?.net_amount)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          {console.log(watch('advance_amount'), "watch('advance_amount')")}
           <MuiTextField
             name="advance_amount"
             label="Advance Amount"

@@ -75,7 +75,7 @@ const AppointmentCancellationTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.duration || '-',
-    },  
+    },
     {
       name: 'Doctor',
       sortable: false,
@@ -118,7 +118,13 @@ const AppointmentCancellationTable = ({
       minWidth: '10rem',
       selector: (row) => fTimeString(row?.start_time) || '-',
     },
-
+    {
+      name: 'Service Type',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) => row?.service_type || '-',
+    },
     {
       name: 'Cancelled By',
       sortable: false,

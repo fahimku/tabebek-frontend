@@ -79,7 +79,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
         // persistStore.flush();
         sessionStorage.clear();
         localStorage.clear();
-        // window.location.reload();
+        window.location.reload();
         navigate('/auth/sign-in');
         dispatch(SignOut());
       });

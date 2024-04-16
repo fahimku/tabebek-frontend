@@ -387,7 +387,7 @@ const AllAppointmenReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
           name="start_date"
-          label={t('Date')}
+          label={t('Start Date')}
           // maxDate={watch('end_date')}
           inputFormat="dd-MM-yyyy"
           control={control}
@@ -396,18 +396,18 @@ const AllAppointmenReport = () => {
           }}
         />
       </Grid>
-      {/* <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
-          minDate={watch('start_date')}
+          // minDate={watch('start_date')}
           inputFormat="dd-MM-yyyy"
           control={control}
           rules={{
             required: false,
           }}
         />
-      </Grid> */}
+      </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>

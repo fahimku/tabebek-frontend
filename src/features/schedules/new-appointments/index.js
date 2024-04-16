@@ -2,7 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { Box, Grid } from '@mui/material';
 import ApptHeader from './appt-header';
 import { useSelector } from 'react-redux';
-import ApptCalendar from '../appt-calendar';
+import ApptCalendarLayout from '../appt-calendar';
+import ApptListView from '../pages/appointments/components/utils/blocks/appt-list-view';
 
 const NewApptDashboard = () => {
   const { isCalendarView } = useSelector((state) => state.ApptSlice);
@@ -12,9 +13,15 @@ const NewApptDashboard = () => {
       <ApptHeader />
       <Grid container spacing={2}>
         <Grid item xs={12}>
-          {isCalendarView ? <Box sx={apptWrapper}>List</Box> : <ApptCalendar />}
-          {/* calender view */}
-          {/* list view */}
+          {isCalendarView ? (
+            // list view
+            <Box sx={apptWrapper}>
+              <ApptListView />
+            </Box>
+          ) : (
+            // calender view
+            <ApptCalendarLayout />
+          )}
         </Grid>
       </Grid>
     </>

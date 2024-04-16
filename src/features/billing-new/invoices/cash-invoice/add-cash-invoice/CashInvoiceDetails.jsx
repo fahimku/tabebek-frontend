@@ -131,6 +131,7 @@ const CashInvoiceDetails = () => {
   }, [singlePackageServicesList, singleObjData]);
 
   const GetSingleDrftInv = (id) => {
+    console.log(1);
     dispatch(
       handleSplitPaymentMode({
         check: 'empty',
@@ -145,9 +146,11 @@ const CashInvoiceDetails = () => {
           var pName = `${newObj?.patient_information?.patient_mrn || ''} ${
             newObj?.patient_information?.first_name || ''
           } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
+          var cdate = newObj?.create_date?.split(' ')[0];
+          var ctime = newObj?.create_date?.split(' ')[1];
+          setValue('invoice_date', new Date(cdate) || getToday());
+          setValue('invoice_time', ctime || currentTime());
           setValue('customer_id', newObj?.cash_customer?.name);
-          setValue('invoice_date', newObj?.invoice_date || getToday());
-          setValue('invoice_time', newObj?.invoice_time || currentTime());
           setValue('patient_id', pName);
           setValue('patient_gender', newObj?.patient_information?.gender);
           setValue('patient_country', newObj?.patient_information?.name);
@@ -294,7 +297,6 @@ const CashInvoiceDetails = () => {
               newObj?.patient_information?.first_name || ''
             } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
             setValue('customer_id', newObj?.cash_customer?.name);
-            setValue('invoice_date', newObj?.create_date ? getDateFormate(new Date(newObj?.create_date)) : '');
             setValue('patient_id', pName);
             setValue('patient_gender', newObj?.patient_information?.gender);
             setValue('patient_country', newObj?.patient_information?.name);
@@ -362,7 +364,6 @@ const CashInvoiceDetails = () => {
               newObj?.patient_information?.first_name || ''
             } ${newObj?.patient_information?.middle_name || ''} ${newObj?.patient_information?.family_name || ''}`;
             setValue('customer_id', newObj?.cash_customer?.name);
-            setValue('invoice_date', newObj?.create_date ? getDateFormate(new Date(newObj?.create_date)) : '');
             setValue('patient_id', pName);
             setValue('patient_gender', newObj?.patient_information?.gender);
             setValue('patient_country', newObj?.patient_information?.name);

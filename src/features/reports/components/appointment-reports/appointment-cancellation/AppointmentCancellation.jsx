@@ -136,7 +136,7 @@ const AppointmentCancellation = () => {
               dispatch(
                 handleSpSubSpStaff({
                   check: 'sp',
-                  newData: data[0],
+                  newData: data?.length > 0 ? data[0] : null,
                 })
               );
               const body = {
