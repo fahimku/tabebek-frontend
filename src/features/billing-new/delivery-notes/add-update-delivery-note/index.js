@@ -11,8 +11,8 @@ import GoBack from 'src/components/ui/GoBack';
 import { useSelector } from 'react-redux';
 import DeliveryNoteDetails from './delivery-note-details/DeliveryNoteDetails';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import DeliveryNotePrint from './delivery-note-details/DeliveryNotePrint';
-import { PrintDeliveryNote } from '../config/DeliveryNoteApi';
+import DeliveryNotePrintComplete from './delivery-note-details/DeliveryNotePrintComplete';
+import { GetSingleDeliveryNote, PrintDeliveryNote } from '../config/DeliveryNoteApi';
 
 const AddUpdateDeliveryNote = () => {
   const dispatch = useDispatch();
@@ -75,6 +75,9 @@ const AddUpdateDeliveryNote = () => {
       isShow: true,
     },
   ];
+
+  console.log('state', state);
+
   return (
     <>
       <TitleWrapper>
@@ -83,17 +86,35 @@ const AddUpdateDeliveryNote = () => {
           <Box marginRight={1}>{t(id ? 'Update Delivery Note' : viewOnly ? 'Delivery Note' : 'New Delivery Note')}</Box>
 
           <Box ml={'auto'}>
-            <InvoiceToolbar
-              handleOpen={() => {
-                dispatch(PrintDeliveryNote(state?.deliverNoteId))
-                  .unwrap()
-                  .then(({ data }) => {
-                    setPrintObj(data.data);
-                  });
-              }}
-            >
-              <DeliveryNotePrint printObj={printObj}  />
-            </InvoiceToolbar>
+            {state.isView ? (
+              <InvoiceToolbar
+                handleOpen={() => {
+                  dispatch(PrintDeliveryNote(state?.deliverNoteId))
+                    .unwrap()
+                    .then(({ data }) => {
+                      setPrintObj(data.data);
+                    });
+                }}
+              >
+                <DeliveryNotePrintComplete printObj={printObj} />
+              </InvoiceToolbar>
+            ) : (
+              <InvoiceToolbar
+                handleOpen={() => {
+                  const body = { id, apptId: state?.apptId };
+                  dispatch(GetSingleDeliveryNote(body))
+                    .unwrap()
+                    .then(({ data }) => {
+                      if (data?.success) {
+                        console.log('data', data);
+                        setPrintObj(data?.data);
+                      }
+                    });
+                }}
+              >
+                <DeliveryNotePrintComplete printObj={printObj} />
+              </InvoiceToolbar>
+            )}
           </Box>
           {/* {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')} */}
         </HeadTitle>

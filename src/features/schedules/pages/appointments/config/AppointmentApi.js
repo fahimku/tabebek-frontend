@@ -13,6 +13,17 @@ export const GetBusinessUnitStaff = createAsyncThunk('appointment/GetBusinessUni
 
   return result;
 });
+export const printPatientAppointment = createAsyncThunk('appointment/printPatientAppointment', async (body) => {
+  let result = await AsyncInstance.post(`print-patient-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const GetPractitioner = createAsyncThunk('appointment/GetPractitioner', async (body) => {
   let result = await apiInstance
