@@ -210,6 +210,7 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, child }) {
+  console.log('invoice?.business_unit_information', invoice);
   return (
     <Document>
       <Page style={styles.page}>
@@ -228,9 +229,9 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
                 <Text style={styles.titleEng1}>
                   Name / <Text style={styles.titleArabic1}>اسم </Text>
                 </Text>
-                <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.first_name || ''} ${
-                  invoice?.name || ''
-                }`}</Text>
+                <Text style={styles.titleArabic1}>
+                  {`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${invoice?.patient_information?._name || ''} ${invoice?.name || ''}`}
+                </Text>
               </View>
 
               <View style={styles.mtb3}>
@@ -306,15 +307,15 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
                 />
               </Text>
             )}
-              {invoice?.staff_basic_information && invoice?.staff_basic_information?.signature && (
-                <Text>
-                  <Image
-                    source={invoice?.staff_basic_information?.signature}
-                    style={{ height: 70, width: 80 }}
-                    alt="stamp"
-                  />
-                </Text>
-              )}
+            {invoice?.staff_basic_information && invoice?.staff_basic_information?.signature && (
+              <Text>
+                <Image
+                  source={invoice?.staff_basic_information?.signature}
+                  style={{ height: 70, width: 80 }}
+                  alt="stamp"
+                />
+              </Text>
+            )}
             {invoice?.staff_basic_information && invoice?.staff_basic_information?.stamp && (
               <Text>
                 <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />

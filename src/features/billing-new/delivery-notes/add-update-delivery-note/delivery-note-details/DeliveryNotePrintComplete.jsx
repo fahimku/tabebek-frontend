@@ -201,7 +201,7 @@ const tablePrintCell = (item) => {
   );
 };
 
-export default function DeliveryNotePrint({ printObj, footerTotalObj }) {
+export default function DeliveryNotePrintComplete({ printObj, footerTotalObj }) {
   console.log('helo is4r', printObj);
   return (
     <Document>
@@ -341,7 +341,7 @@ export default function DeliveryNotePrint({ printObj, footerTotalObj }) {
   );
 }
 
-DeliveryNotePrint.propTypes = {
+DeliveryNotePrintComplete.propTypes = {
   printObj: PropTypes.object.isRequired,
 };
 

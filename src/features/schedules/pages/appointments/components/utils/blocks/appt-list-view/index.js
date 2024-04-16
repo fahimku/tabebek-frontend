@@ -361,7 +361,7 @@ const ApptListView = () => {
           sx={{ maxHeight: '70vh', overflowY: 'auto' }}
           onScroll={handleScroll}
         >
-          <SearchApptTable tableData={searchAppointmentList} fetchList={fetchList} />
+          <SearchApptTable tableData={searchAppointmentList} watch={watch} fetchList={fetchList} />
         </Grid>
         <Grid
           item

@@ -1,7 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { fNumber } from 'src/utils/formatNumber';
 import { PkgAssignmentStatus } from '../components/package-report/package-assignment/PackageAssignmentTable';
-import { getFixedAmount } from 'src/constants/helper';
+import { getFixedAmount, getToday } from 'src/constants/helper';
 
 // ---------------------------------------------------
 
@@ -245,10 +245,37 @@ const ReportsSlice = createSlice({
     practionerSaleReportList: [],
     patientClinicReportList: [],
     approvalSaleReportList: [],
+    filtersAppointmentDailyReport: {
+      patient_ids: '',
+      speciality_ids: [],
+      sub_speciality_ids: [],
+      staff_ids: [],
+      branch_id: '',
+      start_date: getToday(),
+      end_date: getToday(),
+      start_point: 0,
+      limit: 10,
+      appointment_status: '',
+    },
+    filtersAppointmentDailyReport: {
+      patient_ids: '',
+      speciality_ids: [],
+      sub_speciality_ids: [],
+      staff_ids: [],
+      branch_id: '',
+      start_date: getToday(),
+      end_date: getToday(),
+      start_point: 0,
+      limit: 10,
+      appointment_status: '',
+    },
   },
   reducers: {
     handleSelectedInsurance: (state, { payload }) => {
       state.selectedInsurance = payload;
+    },
+    handleFiltersAppointmentDailyReport: (state, { payload }) => {
+      state.filtersAppointmentDailyReport[payload.check] = payload.value;
     },
     handleCashReportTotal: (state, { payload }) => {
       if (payload.check === 'total') {
@@ -504,6 +531,7 @@ export const {
   handleCashReportTotal,
   handleSelectedPolicy,
   handleSelectedReceptionist,
+  handleFiltersAppointmentDailyReport,
   handleSpSubSpStaff,
 } = ReportsSlice.actions;
 

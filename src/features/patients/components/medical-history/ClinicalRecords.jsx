@@ -44,6 +44,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import InPatientDrawer from 'src/features/clinical/pages/in-patient-treatment/InPatientDrawer';
+import { InvoiceToolbar } from '../../utils/patient-treatmentnotes/treatmentnote-print';
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();
@@ -202,55 +203,64 @@ const ClinicalRecords = () => {
           </IconButton>
         </>
       ),
-      cell: (row, index) => (
-        <>
-          {/* <IconButton
-            onClick={() => {
-              setShow(null);
-              dispatch(getPrintClinicalNote(appointmentData.id))
-                .unwrap()
-                .then(({ data }) => {
-                  if (data.success) {
-                    setPrintData(data?.data);
-                    dispatch(
-                      GetRecordSingleServiceOrderAppointment({
-                        appointment_id: appointmentData.id || '',
-                        patient_id: patientId,
-                        business_unit_id: userData?.default_login_business_unit_id,
-                        gender: singlePatientView.gender,
-                        bill_type: singlePatientView.bill_type,
-                        type: item?.class_relation_id ? 'Service Order' : 'Appointment',
-                        practitioner_id: appointmentData?.staff_id,
-                      })
-                    )
-                      .unwrap()
-                      .then(({ data }) => {
-                        if (data.success) {
-                          setServicesData(data?.data);
-                        }
-                      });
-                  }
-                });
-            }}
-          >
-            <LocalPrintshopTwoToneIcon />
-          </IconButton>
-          {printData && (
-            <PrintComponent
-              text={'Visit summary'}
-              onPrintOpen={() => setPrintData(null)}
-              child={
+      cell: (row, index) => {
+        return (
+          <>
+            {/* {printData && (
+              <PrintComponent
+                text={'Visit summary'}
+                onPrintOpen={() => setPrintData(null)}
+                child={
+                  <InvoiceVisitSummary
+                    roleHasPermissionList={roleHasPermissionList}
+                    invoice={row}
+                    printData={printData}
+                    servicesData={servicesData}
+                  />
+                }
+              />
+            )} */}
+            <InvoiceToolbar
+              handleOpen={() => {
+                setShow(null);
+                dispatch(getPrintClinicalNote(row.id))
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data.success) {
+                      setPrintData(data?.data);
+                      dispatch(
+                        GetRecordSingleServiceOrderAppointment({
+                          appointment_id: row.id || '',
+                          patient_id: patientId,
+                          business_unit_id: userData?.default_login_business_unit_id,
+                          gender: singlePatientView.gender,
+                          bill_type: singlePatientView.bill_type,
+                          type: row?.class_relation_id ? 'Class' : 'Appointment',
+                          practitioner_id: row?.staff_id,
+                        })
+                      )
+                        .unwrap()
+                        .then(({ data }) => {
+                          if (data.success) {
+                            setServicesData(data?.data);
+                          }
+                        });
+                    }
+                  });
+              }}
+            >
+              {printData && (
                 <InvoiceVisitSummary
                   roleHasPermissionList={roleHasPermissionList}
-                  invoice={item}
+                  invoice={printData}
                   printData={printData}
                   servicesData={servicesData}
                 />
-              }
-            />
-          )} */}
-        </>
-      ),
+              )}
+            </InvoiceToolbar>
+          </>
+        );
+      },
       allowOverflow: true,
       button: true,
     },
@@ -437,7 +447,7 @@ const ClinicalRecords = () => {
                       >
                         <LocalPrintshopTwoToneIcon />
                       </IconButton>
-                      {printData && (
+                      {/* {printData && (
                         <PrintComponent
                           text={'Visit summary'}
                           onPrintOpen={() => setPrintData(null)}
@@ -450,7 +460,7 @@ const ClinicalRecords = () => {
                             />
                           }
                         />
-                      )}
+                      )} */}
                     </TableCell>
                     {/* <TableCell
                       align="center"

@@ -27,7 +27,7 @@ import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { useParams } from 'react-router-dom';
-import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
+import { handleFiltersAppointmentDailyReport, handleSpSubSpStaff } from '../../../config/ReportsSlice';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
@@ -36,6 +36,7 @@ import AppointmenDailyReportTable from './AppointmenDailyReportTable';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
+import { check } from 'prettier';
 
 const AppointmenDailyReport = () => {
   const dispatch = useDispatch();
@@ -54,9 +55,13 @@ const AppointmenDailyReport = () => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { reportBUList, reportSpecialityList, reportSubSpecialityList, reportDoctorList } = useSelector(
-    (state) => state.ReportsSlice
-  );
+  const {
+    reportBUList,
+    reportSpecialityList,
+    reportSubSpecialityList,
+    reportDoctorList,
+    filtersAppointmentDailyReport,
+  } = useSelector((state) => state.ReportsSlice);
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -69,34 +74,39 @@ const AppointmenDailyReport = () => {
   const [isClear, setIsClear] = useState(false);
 
   const body = {
-    branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id || '',
-    speciality_ids: watch('speciality_id') || [],
-    sub_speciality_ids: watch('sub_speciality_id') || [],
-    staff_ids: [],
-    patient_ids: [],
-    appointment_status: watch('appointment_status') || '',
+    branch_id: filtersAppointmentDailyReport.branch_id || reportBUList[0]?.id || '',
+    speciality_ids: filtersAppointmentDailyReport.speciality_ids || [],
+    sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_id || [],
+    staff_ids: filtersAppointmentDailyReport.staff_ids || [],
+    patient_ids: [filtersAppointmentDailyReport.patient_ids] || [],
+    appointment_status: filtersAppointmentDailyReport.appointment_status || '',
     start_point: 0,
     limit: rowsPerPage,
-    start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-    end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+    start_date: getDateFormate(filtersAppointmentDailyReport.start_date) || getDateFormate(getToday()),
+    end_date: getDateFormate(filtersAppointmentDailyReport.end_date) || getDateFormate(getToday()),
+  };
+
+  const handleFilter = (args) => {
+    dispatch(handleFiltersAppointmentDailyReport(args));
   };
 
   const handlePatientName = (newValue) => {
     setIsClear(false);
-    setValue('patient_ids', newValue?.id || '');
+    // setValue('patient_ids', newValue?.id || '');
+    handleFilter({ check: 'patient_ids', value: newValue?.id });
     body.patient_ids = [newValue?.id] || [];
   };
 
   const fetchList = () => {
     setLoading(true);
-    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id || '';
-    body.speciality_ids = speciality?.map((item) => item?.id) || [];
-    body.sub_speciality_ids = subSpeciality?.map((item) => item?.id) || [];
-    body.staff_ids = selectedStaff?.map((item) => item?.id);
-    body.patient_ids = watch('patient_ids') ? [watch('patient_ids')] : [];
-    body.appointment_status = watch('appointment_status');
-    body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
-    body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
+    body.branch_id = filtersAppointmentDailyReport || reportBUList[0]?.id || '';
+    body.speciality_ids = filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [];
+    body.sub_speciality_ids = filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [];
+    body.staff_ids = filtersAppointmentDailyReport.staff_ids?.map((item) => item?.id);
+    body.patient_ids = filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids] : [];
+    body.appointment_status = filtersAppointmentDailyReport.appointment_status;
+    body.start_date = getDateFormate(filtersAppointmentDailyReport.start_date) || getDateFormate(getToday());
+    body.end_date = getDateFormate(filtersAppointmentDailyReport.end_date) || getDateFormate(getToday());
 
     dispatch(AppointmentCancellationData(body))
       .unwrap()
@@ -127,16 +137,16 @@ const AppointmenDailyReport = () => {
                     })
                   );
                   const body = {
-                    speciality_ids: speciality?.map((item) => item?.id) || [],
-                    sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
-                    staff_ids: selectedStaff?.map((item) => item?.id) || [],
+                    speciality_ids: filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [],
+                    sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
+                    staff_ids: filtersAppointmentDailyReport?.staff_ids?.map((item) => item?.id) || [],
                     branch_id: buId,
-                    patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
-                    appointment_status: watch('appointment_status') || '',
-                    start_point: 0,
-                    limit: 10,
-                    start_date: getDateFormate(getToday()),
-                    end_date: getDateFormate(getToday()),
+                    patient_ids: filtersAppointmentDailyReport.patient ? [filtersAppointmentDailyReport.patient] : [],
+                    appointment_status: filtersAppointmentDailyReport.appointment_status || '',
+                    start_point: filtersAppointmentDailyReport.start_point,
+                    limit: filtersAppointmentDailyReport.limit,
+                    start_date: getDateFormate(filtersAppointmentDailyReport.start_date),
+                    end_date: getDateFormate(filtersAppointmentDailyReport.end_date),
                   };
 
                   dispatch(AppointmentCancellationData(body))
@@ -173,23 +183,21 @@ const AppointmenDailyReport = () => {
 
   const downloadExcel = async () => {
     const body = {
-      speciality_ids: speciality?.map((item) => item?.id) || [],
-      sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
-      staff_ids: selectedStaff?.map((item) => item?.id) || [],
-      branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id || '',
-      patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
-      appointment_status: watch('appointment_status') || '',
-      start_point: 0,
-      limit: 100000,
-      start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-      end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+      speciality_ids: filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [],
+      sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
+      staff_ids: filtersAppointmentDailyReport?.staff_ids?.map((item) => item?.id) || [],
+      branch_id: buId,
+      patient_ids: filtersAppointmentDailyReport.patient ? [filtersAppointmentDailyReport.patient] : [],
+      appointment_status: filtersAppointmentDailyReport.appointment_status || '',
+      start_point: filtersAppointmentDailyReport.start_point,
+      limit: filtersAppointmentDailyReport.limit,
+      start_date: getDateFormate(filtersAppointmentDailyReport.start_date),
+      end_date: getDateFormate(filtersAppointmentDailyReport.end_date),
     };
 
     dispatch(AppointmentCancellationData(body))
       .unwrap()
       .then(async ({ data }) => {
-        console.log('heo ', data);
-
         // Flatten the array
 
         const flattenedArray =
@@ -232,13 +240,15 @@ const AppointmenDailyReport = () => {
     >
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiAutoComplete
-          name="business_unit_id"
           label={t('Branch')}
           disableClearable={true}
           list={reportBUList}
+          value={filtersAppointmentDailyReport.branch_id}
           getOptionLabel={(option) => option?.name || ''}
           // reportBUList[0]?.name
           changehandler={(newValue) => {
+            handleFilter({ check: 'branch_id', value: newValue });
+
             dispatch(GetBuSpSubSpAndStaff(newValue?.id))
               .unwrap()
               .then(({ data }) => {
@@ -251,10 +261,6 @@ const AppointmenDailyReport = () => {
                   );
                 }
               });
-          }}
-          control={control}
-          rules={{
-            required: false,
           }}
         />
       </Grid>
@@ -271,20 +277,22 @@ const AppointmenDailyReport = () => {
           options={reportSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.speciality_name}
-          value={speciality}
+          value={filtersAppointmentDailyReport.speciality_ids}
           onChange={(_, newValue) => {
-            setSpeciality(newValue);
+            handleFilter({ check: 'speciality_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue
               ?.slice(0, 2)
               ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.speciality_name} />)
           }
-          renderOption={(props, option, { selected }) => (
-            <li {...props}>
-              <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
-            </li>
-          )}
+          renderOption={(props, option, { selected }) => {
+            return (
+              <li {...props}>
+                <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+              </li>
+            );
+          }}
           renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
         />
       </Grid>
@@ -298,9 +306,9 @@ const AppointmenDailyReport = () => {
           options={reportSubSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={subSpeciality}
+          value={filtersAppointmentDailyReport.sub_speciality_ids}
           onChange={(_, newValue) => {
-            setSubSpeciality(newValue);
+            handleFilter({ check: 'sub_speciality_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
@@ -324,11 +332,9 @@ const AppointmenDailyReport = () => {
           options={reportDoctorList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={selectedStaff}
+          value={filtersAppointmentDailyReport.staff_ids}
           onChange={(_, newValue) => {
-            setSelectedStaff((o) => {
-              return newValue;
-            });
+            handleFilter({ check: 'staff_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
@@ -345,11 +351,10 @@ const AppointmenDailyReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
-          name="appointment_status"
           label={t('Appointment Status')}
-          control={control}
-          rules={{
-            required: false,
+          value={filtersAppointmentDailyReport.appointment_status}
+          changeHandler={(newValue) => {
+            handleFilter({ check: 'appointment_status', value: newValue });
           }}
         >
           <MenuItem value="">Choose</MenuItem>
@@ -360,25 +365,23 @@ const AppointmenDailyReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
-          name="start_date"
           label={t('start_date')}
-          maxDate={watch('end_date')}
+          maxDate={filtersAppointmentDailyReport.end_date}
           inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
+          value={filtersAppointmentDailyReport.start_date}
+          handleChange={(v) => {
+            handleFilter({ check: 'start_date', value: v });
           }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
-          name="end_date"
           label={t('End Date')}
-          minDate={watch('start_date')}
+          minDate={filtersAppointmentDailyReport.start_date}
+          value={filtersAppointmentDailyReport.end_date}
           inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
+          handleChange={(v) => {
+            handleFilter({ check: 'end_date', value: v });
           }}
         />
       </Grid>

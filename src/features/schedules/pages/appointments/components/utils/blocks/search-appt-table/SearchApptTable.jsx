@@ -7,7 +7,7 @@ import { Box, Button, IconButton, MenuItem, Tooltip, Typography } from '@mui/mat
 import SettingsIcon from '@mui/icons-material/Settings';
 import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { AppointmentStatus, MultiApptStatus } from '../../../../config/AppointmentApi';
+import { AppointmentStatus, MultiApptStatus, printPatientAppointment } from '../../../../config/AppointmentApi';
 import ServicesDetailsTable from '../appt-list-view/ServicesDetailsTable';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
@@ -28,6 +28,9 @@ import { handleApptList } from '../../../../config/AppointmentSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import NotSubmittedDataModel from './NotSubmittedDataModel';
+import MultipleApptPrint from '../print-appt/MultipleApptPrint';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import { getDateFormate } from 'src/constants/helper';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
@@ -134,11 +137,12 @@ const TableApptType = ({ row }) => {
   );
 };
 
-const SearchApptTable = ({ tableData, fetchList }) => {
+const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_service_order } = roleHasPermissionList;
+  const { searchApptFilterObj } = useSelector((state) => state.AppointmentSlice);
 
   const [selectedRows, setSelectedRows] = useState([]);
   const [status, setStatus] = useState('');
@@ -148,6 +152,7 @@ const SearchApptTable = ({ tableData, fetchList }) => {
   const [isShow, setIsShow] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
   const [returnedData, setReturnedData] = useState([]);
+  const [invoiceData, setInvoiceData] = useState(null);
 
   const [toggledClearRows, setToggleClearRows] = React.useState(false);
 
@@ -428,6 +433,30 @@ const SearchApptTable = ({ tableData, fetchList }) => {
       setToggleClearRows(!toggledClearRows);
     };
 
+    const handlePrintAppt = () => {
+      setToggleClearRows(!toggledClearRows);
+      dispatch(
+        printPatientAppointment({
+          start_point: 0,
+          limit: selectedRows.length !== 0 && selectedRows.length,
+          staff_id: [watch('staff_id')?.id || ''],
+          start_date: getDateFormate(searchApptFilterObj.start_date) || null,
+          end_date: getDateFormate(searchApptFilterObj.end_date) || null,
+          patient_id: watch('patient_id')?.id || '',
+          appointment_status: watch('appointment_status') || '',
+          sub_speciality_id: [],
+          bill_type: '',
+          appointment_id: '',
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            setInvoiceData(data?.data);
+          }
+        });
+    };
+
     return (
       <>
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
@@ -441,13 +470,16 @@ const SearchApptTable = ({ tableData, fetchList }) => {
               ))}
             </MuiSelect>
           </Box>
+          <MuiSubmitBtn type="button" text="Print All" variant="outlined" onClick={() => handlePrintAppt()}>
+            Print All
+          </MuiSubmitBtn>
           <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
             Cancel
           </MuiSubmitBtn>
         </Box>
       </>
     );
-  }, [status, tableData, selectedRows]);
+  }, [status, tableData, selectedRows, invoiceData, setInvoiceData]);
 
   const handleRowSelected = React.useCallback(
     (state) => {
@@ -458,6 +490,13 @@ const SearchApptTable = ({ tableData, fetchList }) => {
 
   return (
     <>
+      {invoiceData && (
+        <PrintComponent
+          text={'Print Appointment'}
+          onPrintOpen={() => setInvoiceData(null)}
+          child={<MultipleApptPrint invoice={invoiceData} />}
+        />
+      )}
       <DataTable
         title=" "
         columns={visibleColumns}
