@@ -6,6 +6,9 @@ import App from './App';
 // index scss
 import './index.scss';
 
+// react date picker
+import 'react-datepicker/dist/react-datepicker.css';
+
 // toastify css
 import 'react-toastify/dist/ReactToastify.css';
 // slick slider
