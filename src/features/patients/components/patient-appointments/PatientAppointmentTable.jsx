@@ -11,10 +11,15 @@ import { Box, Chip, MenuItem, Stack, Tooltip } from '@mui/material';
 import PatientApptInfo from './PatientApptInfo';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
-import { MultiApptStatus } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
+import {
+  MultiApptStatus,
+  printPatientAppointment,
+} from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiChip from 'src/components/form/MuiChip';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import MultipleApptPrint from 'src/features/schedules/pages/appointments/components/utils/blocks/print-appt/MultipleApptPrint';
 
 const patientAptClr = (status) => {
   switch (status) {
@@ -74,6 +79,8 @@ const PatientAppointmentTable = ({
   handlePageChange,
   handlePerRowsChange,
   fetchList,
+  docIds,
+  watch,
 }) => {
   const dispatch = useDispatch();
 
@@ -81,6 +88,7 @@ const PatientAppointmentTable = ({
   const [selectedOption, setSelectedOption] = useState(null);
   const [toggleCleared, setToggleCleared] = useState(false);
   const [status, setStatus] = useState('');
+  const [invoiceData, setInvoiceData] = useState(null);
 
   const PatientApptStatus = ({ row }) => {
     return (
@@ -188,6 +196,30 @@ const PatientAppointmentTable = ({
       setToggleCleared(!toggleCleared);
     };
 
+    const handlePrintAppt = () => {
+      setToggleCleared(!toggleCleared);
+      dispatch(
+        printPatientAppointment({
+          start_point: 0,
+          limit: totalRows,
+          staff_id: docIds || [],
+          start_date: watch('start_date') ? getDateFormate(watch('start_date')) : null,
+          end_date: watch('end_date') ? getDateFormate(watch('end_date')) : null,
+          patient_id: watch('patient_id')?.id || '',
+          appointment_status: watch('appointment_status') || '',
+          sub_speciality_id: watch('sub_speciality_id')?.id ? [watch('sub_speciality_id')?.id] : [],
+          bill_type: watch('bill_type') || '',
+          appointment_id: watch('appointment_id') || '',
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            setInvoiceData(data?.data);
+          }
+        });
+    };
+
     return (
       <>
         <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'space-between' }}>
@@ -201,13 +233,16 @@ const PatientAppointmentTable = ({
               ))}
             </MuiSelect>
           </Box>
+          <MuiSubmitBtn type="button" text="Print All" variant="outlined" onClick={() => handlePrintAppt()}>
+            Print All
+          </MuiSubmitBtn>
           <MuiSubmitBtn type="button" text="Cancel" variant="outlined" onClick={() => handleStatus('Cancelled')}>
             Cancel
           </MuiSubmitBtn>
         </Box>
       </>
     );
-  }, [status, tableData, selectedRows]);
+  }, [status, tableData, selectedRows, setInvoiceData, invoiceData]);
 
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
@@ -215,6 +250,13 @@ const PatientAppointmentTable = ({
 
   return (
     <>
+      {invoiceData && (
+        <PrintComponent
+          text={'Print Appointment'}
+          onPrintOpen={() => setInvoiceData(null)}
+          child={<MultipleApptPrint invoice={invoiceData} />}
+        />
+      )}
       {filters}
       <DataTable
         title={' '}

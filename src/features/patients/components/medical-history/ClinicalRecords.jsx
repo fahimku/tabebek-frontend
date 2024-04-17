@@ -45,6 +45,14 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import InPatientDrawer from 'src/features/clinical/pages/in-patient-treatment/InPatientDrawer';
 import { InvoiceToolbar } from '../../utils/patient-treatmentnotes/treatmentnote-print';
+import VitalSignsPrint from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceVitalSigns';
+import InvoiceAllergies from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceAllergies';
+import InvoiceMedicalHistory from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceMedicalHistory';
+import InvoiceCCHPI from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceCCHPI';
+import InvoiceDiagnosis from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceDiagnosis';
+import InvoiceSoapNotes from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceSoapNotes';
+import InvoiceNotes from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceNotes';
+import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();
@@ -85,6 +93,28 @@ const ClinicalRecords = () => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+
+  const {
+    vital_sign,
+    vitalSignsList,
+    allergies,
+    medicalHistory,
+    soapNoteObj,
+    chief_complaints,
+    body_sites,
+    hpi_remarks,
+    present_illness,
+    provisional_diagnosis,
+    final_diagnosis,
+    selectedServicesPackages,
+    // SingleAptClinicObj,
+    singleTreatmentNoteObj,
+    treatmentNotesList,
+    clinic_comment,
+    singleNoteId,
+    selectedServicesAndPackages,
+    treatmentSelectedServicesAndPackages,
+  } = useSelector((state) => state.ClinicalSlice);
 
   // useEffect(() => {
   //   if (dataFetchedRef.current) return;
@@ -286,7 +316,109 @@ const ClinicalRecords = () => {
       prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
     );
   };
+  const patientTreatmentList = [
+    {
+      title: 'Vital Signs',
+      to: 'vital-signs',
+      role: clinical_vital_signs_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <VitalSignsPrint invoice={appointmentData} tableData={vitalSignsList} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'Allergies',
+      to: 'allergies',
+      role: clinical_allergies_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceAllergies invoice={appointmentData} tableData={allergies} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'Medical History',
+      to: 'history-and-examination',
+      role: clinical_medical_history_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceMedicalHistory invoice={appointmentData} data={medicalHistory} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'CCHPI',
+      to: 'complaint',
+      role: clinical_cchpi_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceCCHPI
+            invoice={appointmentData}
+            {...{
+              body_sites,
+              hpi_remarks,
+              present_illness,
+              provisional_diagnosis,
+              chief_complaints,
+            }}
+          />
+        </InvoiceToolbar>
+      ),
+    },
 
+    {
+      title: 'Final Diagnosis',
+      to: 'diagnosis',
+      role: clinical_final_diagnosis_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceDiagnosis invoice={appointmentData} tableData={final_diagnosis} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'Assessment Forms',
+      to: 'treatment-forms',
+      role: clinical_treatment_forms_module?.view,
+      print: <></>,
+    },
+    {
+      title: 'SOAP Notes',
+      to: 'soap-notes',
+      role: clinical_treatment_forms_module?.view,
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceSoapNotes invoice={appointmentData} data={soapNoteObj} />
+        </InvoiceToolbar>
+      ),
+    },
+    {
+      title: 'Notes',
+      to: 'notes',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceNotes invoice={appointmentData} data={clinic_comment} />
+        </InvoiceToolbar>
+      ),
+    },
+
+    {
+      title: 'Referral',
+      to: 'referral',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: <></>,
+    },
+    {
+      title: 'Documents',
+      to: 'documents',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: <></>,
+    },
+  ];
+
+  console.log('appointmentData', appointmentData);
   return (
     <>
       {!isShowDetails ? (
@@ -314,15 +446,28 @@ const ClinicalRecords = () => {
       ) : (
         <Grid container spacing={2}>
           <Grid item xs={12}>
-            <Typography component="span" sx={backIconStyle} onClick={() => setIsShowDetails(false)}>
-              {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-            </Typography>
+            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+              <Typography component="span" sx={backIconStyle} onClick={() => setIsShowDetails(false)}>
+                {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
+              </Typography>
+              <Box>
+                {patientTreatmentList?.map(({ title, to, role, print }, index) =>
+                  to === active ? (
+                    <span key={index + to}>
+                      <PermissionsGate access={role}>{print}</PermissionsGate>
+                    </span>
+                  ) : (
+                    <></>
+                  )
+                )}
+              </Box>
+            </Box>
             <InPatientDrawer patientTreatmentList={[]}>
               <ViewSidebar
                 active={active}
                 isSideBar={true}
                 handleClick={(to) => setActive(to)}
-                SingleAptClinicObj={appointmentData}
+                appointmentData={appointmentData}
               />
             </InPatientDrawer>
           </Grid>
@@ -339,7 +484,7 @@ const ClinicalRecords = () => {
                 active={active}
                 isSideBar={true}
                 handleClick={(to) => setActive(to)}
-                SingleAptClinicObj={appointmentData}
+                appointmentData={appointmentData}
               />
             </Box>
           </Grid>

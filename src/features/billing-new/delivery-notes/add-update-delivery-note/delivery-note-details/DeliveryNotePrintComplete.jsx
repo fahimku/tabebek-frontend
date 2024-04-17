@@ -4,6 +4,7 @@ import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper'
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import { cancelStamp, logoname } from 'src/constants/images';
+import moment from 'moment';
 // utils
 
 const styles = StyleSheet.create({
@@ -201,8 +202,7 @@ const tablePrintCell = (item) => {
   );
 };
 
-export default function DeliveryNotePrintComplete({ printObj, footerTotalObj }) {
-  console.log('helo is4r', printObj);
+export default function DeliveryNotePrintComplete({ printObj }) {
   return (
     <Document>
       <Page style={styles.page}>
@@ -251,9 +251,24 @@ export default function DeliveryNotePrintComplete({ printObj, footerTotalObj }) 
           <View style={[styles.col3, { marginTop: 20 }]}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Customer Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${printObj?.staff_information?.name || '-'}`}</Text>
+              <Text style={styles.titleArabic1}>{`Cash`}</Text>
+            </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Date / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+              </Text>
+              <Text
+                style={styles.titleArabic1}
+              >{`${moment(printObj?.create_date.split(' ')[0]).format('DD-MM-YYYY') || '-'}`}</Text>
+            </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Time / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+              </Text>
+
+              <Text style={styles.titleArabic1}>{`${printObj?.create_date.split(' ')[1] || '-'}`}</Text>
             </View>
             {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>

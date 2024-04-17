@@ -36,9 +36,10 @@ const ApptClassTable = ({
     var color = '';
     var bgColor = '';
     const today = moment();
+    console.log('row::::', row)
     const isPending = moment(row?.start_date).isAfter(today);
     const isClosed = moment(row?.end_date).isBefore(today);
-    const isBetween = moment(today).isBetween(row?.start_date, row?.end_date);
+    const isBetween = moment(today).isBetween(row?.start_date + ' ' + row.end_time, row?.end_date);
 
     if (isPending) {
       statusValue = 'In-progress';
@@ -128,6 +129,9 @@ const ApptClassTable = ({
       sortable: false,
       omit: false,
       selector: (row) => `${fTimeString(row?.start_time) || ''} - ${fTimeString(row?.end_time) || ''}` || '-',
+      cell: (row) => (
+        <CustomTableCell value={`${fTimeString(row?.start_time) || ''} - ${fTimeString(row?.end_time) || ''}`} />
+      ),
     },
     {
       name: 'Status',

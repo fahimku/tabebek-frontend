@@ -13,6 +13,7 @@ import DeliveryNoteDetails from './delivery-note-details/DeliveryNoteDetails';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import DeliveryNotePrintComplete from './delivery-note-details/DeliveryNotePrintComplete';
 import { GetSingleDeliveryNote, PrintDeliveryNote } from '../config/DeliveryNoteApi';
+import DeliveryNotePrintDraft from './delivery-note-details/DeliveryNotePrintDraft';
 
 const AddUpdateDeliveryNote = () => {
   const dispatch = useDispatch();
@@ -112,7 +113,7 @@ const AddUpdateDeliveryNote = () => {
                     });
                 }}
               >
-                <DeliveryNotePrintComplete printObj={printObj} />
+                <DeliveryNotePrintDraft printObj={printObj} />
               </InvoiceToolbar>
             )}
           </Box>

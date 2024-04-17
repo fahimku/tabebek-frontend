@@ -177,19 +177,25 @@ const PatientFinancialInfo = () => {
                         <TableCell>{item?.transaction || '-'}</TableCell>
                         <TableCell
                           sx={{
-                            color: '#008000',
+                            color: 'red',
                           }}
                         >
                           {fNumber(item?.debit)}
                         </TableCell>
                         <TableCell
                           sx={{
-                            color: 'red',
+                            color: '#008000',
                           }}
                         >
                           {fNumber(item?.credit)}
                         </TableCell>
-                        <TableCell>{item?.balance || 0}</TableCell>
+                        <TableCell
+                          sx={{
+                            color: item?.balance.includes('(') || item?.balance.includes(')') ? '#008000' : 'red',
+                          }}
+                        >
+                          {item?.balance || 0}
+                        </TableCell>
                         {/* <TableCell align="center">
                       <IconButton
                       onClick={(event) => setShowDropDown(event.currentTarget)}
