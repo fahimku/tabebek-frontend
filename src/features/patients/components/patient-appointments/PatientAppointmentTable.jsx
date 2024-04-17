@@ -20,6 +20,8 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiChip from 'src/components/form/MuiChip';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import MultipleApptPrint from 'src/features/schedules/pages/appointments/components/utils/blocks/print-appt/MultipleApptPrint';
+import { useParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 const patientAptClr = (status) => {
   switch (status) {
@@ -89,6 +91,8 @@ const PatientAppointmentTable = ({
   const [toggleCleared, setToggleCleared] = useState(false);
   const [status, setStatus] = useState('');
   const [invoiceData, setInvoiceData] = useState(null);
+  const { id: pId } = useParams();
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const PatientApptStatus = ({ row }) => {
     return (
@@ -205,7 +209,7 @@ const PatientAppointmentTable = ({
           staff_id: docIds || [],
           start_date: watch('start_date') ? getDateFormate(watch('start_date')) : null,
           end_date: watch('end_date') ? getDateFormate(watch('end_date')) : null,
-          patient_id: watch('patient_id')?.id || '',
+          patient_id: pId || '',
           appointment_status: watch('appointment_status') || '',
           sub_speciality_id: watch('sub_speciality_id')?.id ? [watch('sub_speciality_id')?.id] : [],
           bill_type: watch('bill_type') || '',
@@ -254,7 +258,7 @@ const PatientAppointmentTable = ({
         <PrintComponent
           text={'Print Appointment'}
           onPrintOpen={() => setInvoiceData(null)}
-          child={<MultipleApptPrint invoice={invoiceData} />}
+          child={<MultipleApptPrint invoice={{ ...invoiceData, created_by: userData.name }} />}
         />
       )}
       {filters}

@@ -390,6 +390,15 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
               </View>
             );
           })}
+          {/* page numbering */}
+          <Text style={styles.createdBy} fixed>
+            {`Created by: ${invoice?.created_by}`}
+          </Text>
+          <Text
+            style={styles.pageNumber}
+            render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
+            fixed
+          />
         </Page>
       </Document>
     </>

@@ -140,7 +140,8 @@ const TableApptType = ({ row }) => {
 const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+
   const { billing_service_order } = roleHasPermissionList;
   const { searchApptFilterObj } = useSelector((state) => state.AppointmentSlice);
 
@@ -494,7 +495,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         <PrintComponent
           text={'Print Appointment'}
           onPrintOpen={() => setInvoiceData(null)}
-          child={<MultipleApptPrint invoice={invoiceData} />}
+          child={<MultipleApptPrint invoice={{ ...invoiceData, created_by: userData.name }} />}
         />
       )}
       <DataTable
