@@ -201,8 +201,7 @@ const tablePrintCell = (item) => {
   );
 };
 
-export default function DeliveryNotePrintComplete({ printObj, footerTotalObj }) {
-  console.log('helo is4r', printObj);
+export default function DeliveryNotePrintComplete({ printObj }) {
   return (
     <Document>
       <Page style={styles.page}>

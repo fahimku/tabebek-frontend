@@ -439,7 +439,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         printPatientAppointment({
           start_point: 0,
           limit: selectedRows.length !== 0 && selectedRows.length,
-          staff_id: [watch('staff_id')?.id || ''],
+          staff_id: watch('staff_id')?.id ? [watch('staff_id')?.id] : [],
           start_date: getDateFormate(searchApptFilterObj.start_date) || null,
           end_date: getDateFormate(searchApptFilterObj.end_date) || null,
           patient_id: watch('patient_id')?.id || '',

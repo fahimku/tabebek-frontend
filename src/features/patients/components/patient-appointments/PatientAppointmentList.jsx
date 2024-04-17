@@ -392,10 +392,12 @@ const PatientAppointmentList = () => {
       </TitleWrapper>
       <PatientAppointmentTable
         tableData={patientAppointmentsList}
+        watch={watch}
         filters={isShow ? filters : ''}
         loading={loading}
         fetchList={fetchList}
         totalRows={totalRows}
+        docIds={selectedStaff.map((v) => v.id)}
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}
       />
