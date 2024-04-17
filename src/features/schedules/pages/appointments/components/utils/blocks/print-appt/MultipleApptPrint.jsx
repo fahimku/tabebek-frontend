@@ -282,7 +282,7 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
       </>
     );
   };
-  
+
   return (
     <>
       <Document>
@@ -294,6 +294,9 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                 <View style={{ paddingTop: 2 }}>
                   <Text style={[styles.titleEng1, { paddingTop: 5 }]}>
                     {`${invoice?.business_unit_info?.name}` || '-'}
+                  </Text>
+                  <Text style={[styles.titleEng1, { paddingTop: 4 }]}>
+                    {`${invoice?.business_unit_info?.address}` || '-'}
                   </Text>
                 </View>
               </View>
@@ -315,7 +318,7 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                 <Text style={styles.titleArabic1}> وصف الخدمات</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
-                <Text style={styles.subtitle2}> Mobile </Text>
+                <Text style={styles.subtitle2}> Mobile</Text>
                 <Text style={styles.titleArabic1}> وصف الخدمات</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
@@ -331,12 +334,16 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                 <Text style={styles.titleArabic1}> الوقت</Text>
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Speciality</Text>
+                <Text style={styles.titleArabic1}> الوقت</Text>
+              </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Date </Text>
                 <Text style={styles.titleArabic1}> الوقت</Text>
               </View>
 
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Date</Text>
+                <Text style={styles.subtitle2}>Time</Text>
                 <Text style={styles.titleArabic1}> الوقت</Text>
               </View>
               {/* <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
@@ -356,13 +363,13 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text
                       style={styles.titleArabic1}
-                    >{`${item?.patient_information.first_name || '-'} ${item?.patient_information.middle_name || '-'} ${item?.patient_information.family_name || '-'} `}</Text>
+                    >{`${item?.patient_information.patient_mrn + '-' || '-'} ${item?.patient_information.first_name || '-'} ${item?.patient_information.middle_name || '-'} ${item?.patient_information.family_name || '-'} `}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.patient_information.phone || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.appointment_status || ''}</Text>
+                    <Text style={styles.titleArabic1}>{item?.service_type || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.appointment_status || ''}</Text>
@@ -371,10 +378,13 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                     <Text style={styles.titleArabic1}>{item?.staff_information?.name || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
+                    <Text style={styles.titleArabic1}>{item?.speciality_information?.speciality || ''}</Text>
+                  </View>
+                  <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{moment(item?.appointment_date).format('DD-MM-YYYY')}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{moment(item?.start_time, 'HH:mm:ss').format('hh:mm:ss A')}</Text>
+                    <Text style={styles.titleArabic1}>{moment(item?.start_time, 'HH:mm:ss').format('hh:mm A')}</Text>
                   </View>
                 </View>
               </View>

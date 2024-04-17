@@ -1,9 +1,10 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
+import { currencyFormate, getDateFormate, getDiscountAmount, getGrossAmount, getToday } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import { cancelStamp, logoname } from 'src/constants/images';
+import moment from 'moment';
 // utils
 
 const styles = StyleSheet.create({
@@ -202,7 +203,26 @@ const tablePrintCell = (item) => {
 };
 
 export default function DeliveryNotePrintDraft({ printObj, footerTotalObj }) {
-  console.log('helo israil');
+  const calcFunc = () => {
+    var grandValue = 0;
+    var totalQty = 0;
+    printObj &&
+      printObj.bill_services.length > 0 &&
+      printObj.bill_services?.map((i) => {
+        var grossAmt = getGrossAmount(i?.quantity, i?.price);
+        var discAmt = getDiscountAmount(Number(i?.discount || 0), Number(i?.quantity), Number(i?.price || 0));
+        var netBeforeVat = grossAmt - discAmt;
+        var vatAmount = i?.vat / i?.actual_quantity;
+        var isExemption = i?.vat_exemption > 0 ? 0 : vatAmount;
+        var netAmt = netBeforeVat + isExemption;
+        totalQty += parseFloat(i?.quantity);
+        grandValue += parseFloat(netAmt);
+      });
+    return {
+      grand_total: grandValue,
+      grand_qty: totalQty,
+    };
+  };
   return (
     <Document>
       <Page style={styles.page}>
@@ -251,9 +271,24 @@ export default function DeliveryNotePrintDraft({ printObj, footerTotalObj }) {
           <View style={[styles.col3, { marginTop: 20 }]}>
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
-                Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                Customer Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${printObj?.staff_information?.name || '-'}`}</Text>
+              <Text style={styles.titleArabic1}>{`Cash`}</Text>
+            </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Date / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+              </Text>
+              <Text
+                style={styles.titleArabic1}
+              >{`${moment(printObj?.create_date.split(' ')[0]).format('DD-MM-YYYY') || '-'}`}</Text>
+            </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Time / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+              </Text>
+
+              <Text style={styles.titleArabic1}>{`${printObj?.create_date.split(' ')[1] || '-'}`}</Text>
             </View>
             {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>
@@ -318,7 +353,7 @@ export default function DeliveryNotePrintDraft({ printObj, footerTotalObj }) {
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
-                <Text style={styles.titleArabic1}>{currencyFormate(printObj?.grand_total) || 0}</Text>
+                <Text style={styles.titleArabic1}>{currencyFormate(calcFunc().grand_total) || 0}</Text>
               </View>
             </View>
           </View>
