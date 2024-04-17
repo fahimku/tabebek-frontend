@@ -86,7 +86,7 @@ const AddUpdateDeliveryNote = () => {
           <Box marginRight={1}>{t(id ? 'Update Delivery Note' : viewOnly ? 'Delivery Note' : 'New Delivery Note')}</Box>
 
           <Box ml={'auto'}>
-            {state.isView ? (
+            {state?.isView ? (
               <InvoiceToolbar
                 handleOpen={() => {
                   dispatch(PrintDeliveryNote(state?.deliverNoteId))

@@ -1,13 +1,23 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 
+const spAllObj = {
+  id: -1,
+  speciality_name: 'All',
+};
+
+const subSpAllObj = {
+  id: -1,
+  name: 'All',
+};
+
 const fObj = {
   staff_id: null,
-  sp_id: '',
-  sub_sp_id: '',
+  sp_id: null,
+  sub_sp_id: null,
   appt_date: null,
   patient_id: null,
-  appt_status: '',
+  appt_status: 'All',
 };
 
 const ApptCalendarSlice = createSlice({
@@ -51,11 +61,11 @@ const ApptCalendarSlice = createSlice({
     },
     ['apptCalendar/CalendarSpStaff/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.calendarSpList = data?.data;
-        state.calendarSubSpList = data?.data[0]?.sub_specialities;
+        state.calendarSpList = [spAllObj, ...data?.data];
+        state.calendarSubSpList = [subSpAllObj, ...data?.data[0]?.sub_specialities];
 
-        state.apptFilterObj.sp_id = data?.data[0];
-        state.apptFilterObj.sub_sp_id = data?.data[0]?.sub_specialities[0];
+        state.apptFilterObj.sp_id = spAllObj?.id;
+        state.apptFilterObj.sub_sp_id = subSpAllObj?.id;
       }
     },
     ['apptCalendar/CalendarPatient/fulfilled']: (state, { payload: { data, status } }) => {
