@@ -24,16 +24,7 @@ import { CalendarPatient, CalendarSpStaff, CalendarStaff } from './config/ApptCa
 import { doctorList, spClasStyle } from '../styles';
 import moment from 'moment';
 import { debounceFunc } from 'src/constants/helper';
-
-const staffInput = (params) => {
-  // params.InputProps.endAdornment = (
-  //   <>
-  //     <InputAdornment position="end">{endIcon}</InputAdornment>
-  //     {params.InputProps.endAdornment}
-  //   </>
-  // );
-  return <TextField {...params} id="staff_id" label="Practitioner" placeholder="Choose" focused variant="outlined" />;
-};
+import MyDatePicker from './components/ApptDatePicker';
 
 const ApptCalendarFilters = () => {
   const dispatch = useDispatch();
@@ -49,8 +40,6 @@ const ApptCalendarFilters = () => {
   const [patientName, setPatientName] = useState('');
   const [loading, setLoading] = useState(false);
 
-  console.log(apptFilterObj);
-
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -64,13 +53,18 @@ const ApptCalendarFilters = () => {
         newValue,
       })
     );
-    dispatch(
-      CalendarSpStaff({
-        date: moment().format('DD-MM-YYYY'),
-        practitioner_id: newValue?.id,
-        allow_multiple_appointments: newValue?.allow_multiple_appointments,
-      })
-    );
+    if (newValue) {
+      dispatch(
+        CalendarSpStaff({
+          date: moment().format('DD-MM-YYYY'),
+          practitioner_id: newValue?.id,
+          allow_multiple_appointments: newValue?.allow_multiple_appointments,
+        })
+      );
+    } else {
+      handleSp(null);
+      handleSubSp(null);
+    }
   };
 
   const handleSp = (newValue) => {
@@ -167,7 +161,6 @@ const ApptCalendarFilters = () => {
             value={apptFilterObj?.sp_id}
             onChange={(e) => handleSp(e.target.value)}
           >
-            <MenuItem value="">All</MenuItem>
             {calendarSpList?.map((item) => (
               <MenuItem value={item?.id}>{item?.speciality_name}</MenuItem>
             ))}
@@ -245,12 +238,14 @@ const ApptCalendarFilters = () => {
             value={apptFilterObj?.appt_status}
             onChange={(e) => handleApptStatus(e.target.value)}
           >
-            <MenuItem value="">All</MenuItem>
             {apptStatusList?.map((item) => (
               <MenuItem value={item}>{item}</MenuItem>
             ))}
           </Select>
         </FormControl>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MyDatePicker />
       </Grid>
     </>
   );
@@ -258,7 +253,18 @@ const ApptCalendarFilters = () => {
   return (
     <>
       <Grid container marginTop={0} spacing={2}>
-        {/* <Grid item xs={12}>
+        {isShow ? filters : ''}
+      </Grid>
+    </>
+  );
+};
+
+export default ApptCalendarFilters;
+
+const apptStatusList = ['All', 'Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];
+
+{
+  /* <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Filters')}</HeadTitle>
             <Wrapper>
@@ -276,13 +282,5 @@ const ApptCalendarFilters = () => {
               </IconButton>
             </Wrapper>
           </TitleWrapper>
-        </Grid> */}
-        {isShow ? filters : ''}
-      </Grid>
-    </>
-  );
-};
-
-export default ApptCalendarFilters;
-
-const apptStatusList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show'];
+        </Grid> */
+}
