@@ -36,10 +36,13 @@ const ApptClassTable = ({
     var color = '';
     var bgColor = '';
     const today = moment();
-    console.log('row::::', row)
-    const isPending = moment(row?.start_date).isAfter(today);
-    const isClosed = moment(row?.end_date).isBefore(today);
-    const isBetween = moment(today).isBetween(row?.start_date + ' ' + row.end_time, row?.end_date);
+
+    const startTime = moment(row?.start_date + ' ' + row?.start_time);
+    const endTime = moment(row?.end_date + ' ' + row?.end_time);
+
+    const isPending = startTime.isAfter(today);
+    const isClosed = endTime.isBefore(today);
+    const isBetween = today.isBetween(startTime, endTime);
 
     if (isPending) {
       statusValue = 'In-progress';

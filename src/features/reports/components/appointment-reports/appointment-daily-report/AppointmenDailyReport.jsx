@@ -118,6 +118,7 @@ const AppointmenDailyReport = () => {
   };
 
   useEffect(() => {
+    
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -229,6 +230,8 @@ const AppointmenDailyReport = () => {
       });
   };
 
+  const spSelectAllOption = { speciality_name: 'Select All', id: -1 };
+
   const filters = (
     <Grid
       container
@@ -270,7 +273,6 @@ const AppointmenDailyReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
-          sx={insuranceStyle}
           limitTags={2}
           size="small"
           fullWidth
@@ -278,21 +280,35 @@ const AppointmenDailyReport = () => {
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.speciality_name}
           value={filtersAppointmentDailyReport.speciality_ids}
-          onChange={(_, newValue) => {
-            handleFilter({ check: 'speciality_ids', value: newValue });
+          onChange={(e, newValue) => {
+            handleFilter({
+              check: 'speciality_ids',
+              value: newValue,
+            });
+            return;
+            if (newValue.some((option) => option === spSelectAllOption)) {
+              // if (e.target.checked) {
+              //   handleFilter({ check: 'speciality_ids', value: reportSpecialityList });
+              // } else {
+              //   handleFilter({ check: 'speciality_ids', value: [] });
+              // }
+            } else {
+              handleFilter({
+                check: 'speciality_ids',
+                value: newValue.filter((option) => option !== spSelectAllOption),
+              });
+            }
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue
               ?.slice(0, 2)
               ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.speciality_name} />)
           }
-          renderOption={(props, option, { selected }) => {
-            return (
-              <li {...props}>
-                <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
-              </li>
-            );
-          }}
+          renderOption={(props, option, { selected }) => (
+            <li {...props}>
+              <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+            </li>
+          )}
           renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
         />
       </Grid>
@@ -306,7 +322,7 @@ const AppointmenDailyReport = () => {
           options={reportSubSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={filtersAppointmentDailyReport.sub_speciality_ids}
+          value={filtersAppointmentDailyReport.speciality_ids}
           onChange={(_, newValue) => {
             handleFilter({ check: 'sub_speciality_ids', value: newValue });
           }}
