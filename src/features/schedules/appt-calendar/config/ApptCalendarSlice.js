@@ -34,7 +34,13 @@ const ApptCalendarSlice = createSlice({
   reducers: {
     handleAptFilterBody: (state, { payload }) => {
       if (payload.check === 'staff') {
-        state.apptFilterObj.staff_id = payload?.newValue;
+        if (payload?.newValue) {
+          state.apptFilterObj.staff_id = payload?.newValue;
+        } else {
+          state.apptFilterObj.staff_id = payload?.newValue;
+          state.calendarSpList = [];
+          state.calendarSubSpList = [];
+        }
       } else if (payload.check === 'sp') {
         state.apptFilterObj.sp_id = payload?.newValue;
       } else if (payload.check === 'subSp') {
@@ -43,6 +49,8 @@ const ApptCalendarSlice = createSlice({
         state.apptFilterObj.patient_id = payload?.newValue;
       } else if (payload.check === 'apptStatus') {
         state.apptFilterObj.appt_status = payload?.newValue;
+      } else if (payload.check === 'apptDate') {
+        state.apptFilterObj.appt_date = payload?.newValue;
       }
     },
     handleApptFilterIcons: (state, { payload }) => {

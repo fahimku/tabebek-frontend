@@ -157,7 +157,7 @@ const AppointmentClassesMain = () => {
           onOpen={() => handleSpOpen()}
           control={control}
           rules={{
-            required: true,
+            required: false,
           }}
         />
       </Grid>
@@ -172,7 +172,7 @@ const AppointmentClassesMain = () => {
           changehandler={(newValue) => handleSubSpChange(newValue)}
           control={control}
           rules={{
-            required: true,
+            required: false,
           }}
         />
       </Grid>
@@ -187,7 +187,7 @@ const AppointmentClassesMain = () => {
           changehandler={(newValue) => handleStaffChange(newValue)}
           control={control}
           rules={{
-            required: true,
+            required: false,
           }}
         />
       </Grid>

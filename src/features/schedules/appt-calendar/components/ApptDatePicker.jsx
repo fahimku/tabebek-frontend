@@ -1,44 +1,87 @@
-import React, { useState } from 'react';
-import { TextField } from '@mui/material';
-import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
-import { AdapterDateFns } from '@mui/x-date-pickers/AdapterDateFns';
+import React, { useRef, useState } from 'react';
+import DatePicker from 'react-datepicker';
+import 'react-datepicker/dist/react-datepicker.css';
+import 'src/assets/ReactDatePicker.css';
+import EventIcon from '@mui/icons-material/Event';
+import { IconButton } from '@mui/material';
 
-function MyDatePicker() {
-  const [selectedDate, setSelectedDate] = useState(null);
-  const [openDatePicker, setOpenDatePicker] = useState(false);
+function CustomDatePicker() {
+  const inputRef = useRef(null);
+  const [startDate, setStartDate] = useState(new Date());
+  // const [focusedInput, setFocusedInput] = useState(null);
+  // console.log({ focusedInput, inputRef });
 
   const handleDateChange = (date) => {
-    setSelectedDate(date);
+    setStartDate(date);
   };
 
-  const handleInputClick = () => {
-    setOpenDatePicker(true);
-  };
+  const handleInputBlur = () => {};
 
   return (
-    <>
-      <LocalizationProvider dateAdapter={AdapterDateFns}>
-        <DatePicker
-          label="Date"
-          inputFormat={'dd-MM-yyyy'}
-          open={openDatePicker}
-          onClose={() => setOpenDatePicker(false)}
-          value={selectedDate}
-          onChange={(newValue) => {
-            handleDateChange(newValue);
+    <div className="custom-date-picker-container">
+      <label className="custom-date-picker-label focused">Date</label>
+      <IconButton className="date-picker-icon">
+        <EventIcon
+          onClick={() => {
+            inputRef?.current?.setFocus(true);
           }}
-          sx={{
-            '& .css-7w1q46-MuiSvgIcon-root': {
-              transform: 'scaleX(-1) !important',
-            },
-          }}
-          renderInput={(params) => (
-            <TextField fullWidth size="small" onClick={(e) => handleInputClick(e.target.value)} focused {...params} />
-          )}
         />
-      </LocalizationProvider>
-    </>
+      </IconButton>
+      <DatePicker
+        selected={startDate}
+        onChange={(date) => handleDateChange(date)}
+        className="custom-date-picker"
+        customInput={<CustomInput onFocus={() => inputRef?.current?.focus()} onBlur={handleInputBlur} />}
+        ref={inputRef}
+      />
+    </div>
   );
 }
+const CustomInput = React.forwardRef((props, ref) => <input ref={ref} {...props} />);
 
-export default MyDatePicker;
+export default CustomDatePicker;
+
+// const handleInputBlur = () => {
+//   if (focusedInput === 'day') {
+//     const dayValue = parseInt(inputRef?.current?.value, 10);
+//     if (isNaN(dayValue) || dayValue < 1 || dayValue > 31) {
+//       inputRef.current.value = '';
+//     }
+//   } else if (focusedInput === 'month') {
+//     const monthValue = parseInt(inputRef?.current?.value, 10);
+//     if (isNaN(monthValue) || monthValue < 1 || monthValue > 12) {
+//       inputRef.current.value = '';
+//     }
+//   } else if (focusedInput === 'year') {
+//     const yearValue = parseInt(inputRef?.current?.value, 10);
+//     if (isNaN(yearValue)) {
+//       inputRef.current.value = '';
+//     }
+//   }
+// };
+
+// const focusNextInput = () => {
+//   if (focusedInput === 'day') {
+//     const dateArr = inputRef?.current?.state?.inputValue?.split('/');
+//     console.log(dateArr, 'inputRef?.current');
+//     if (dateArr[0]?.length === 2) {
+//       setFocusedInput('month');
+//     }
+//   } else if (focusedInput === 'month') {
+//     const dateArr = inputRef?.current?.state?.inputValue?.split('/');
+//     if (dateArr[1]?.length === 2) {
+//       setFocusedInput('year');
+//     }
+//   }
+// };
+
+// const handleKeyDown = (e) => {
+//   const { key, target } = e;
+//   const dateArr = target?.value?.split('/');
+//   console.log(target?.value, 'target?.value', dateArr, dateArr[0]?.length);
+
+//   const newValue =
+//     dateArr[0]?.length === 2 ? 'day' : dateArr[1]?.length === 2 ? 'month' : dateArr[0]?.length === 4 ? 'year' : '';
+
+//   handleInputBlur(newValue);
+// };

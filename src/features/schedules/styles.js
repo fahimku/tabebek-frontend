@@ -242,32 +242,10 @@ export const ApptCalendarToolBarView = styled(Box)(({ theme }) => ({
     justifyContent: 'space-between',
     margin: '10px 0',
   },
-  '& .arrowWrapper': {
-    display: 'flex',
-    justifyContent: 'center',
-    alignItems: 'center',
-    border: `1px solid ${theme.palette.gray.light}`,
-    borderRadius: '3px',
-    cursor: 'pointer',
-    height: '2rem',
-    fontSize: '14px',
-    width: '2.5rem',
+  '& .MuiIconButton-root': {
+    padding: '5px',
     '& .MuiSvgIcon-root': {
-      width: '12px',
-    },
-  },
-  '& .today': {
-    width: '4rem',
-  },
-  '& .dateBox': {
-    display: 'flex',
-    alignItems: 'center',
-    justifyContent: 'space-evenly',
-    margin: '0 3px',
-    input: {
-      border: 'none',
-      width: '4.35rem',
-      outline: 'none',
+      fontSize: '1rem',
     },
   },
 }));
