@@ -24,7 +24,7 @@ import { CalendarPatient, CalendarSpStaff, CalendarStaff } from './config/ApptCa
 import { doctorList, spClasStyle } from '../styles';
 import moment from 'moment';
 import { debounceFunc } from 'src/constants/helper';
-import CustomDatePicker from './components/ApptDatePicker';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const ApptCalendarFilters = () => {
   const dispatch = useDispatch();
@@ -120,7 +120,20 @@ const ApptCalendarFilters = () => {
     );
   };
 
+  const handleDateChange = (newValue) => {
+    console.log(newValue);
+    dispatch(
+      handleAptFilterBody({
+        check: 'apptDate',
+        newValue,
+      })
+    );
+  };
+
+  const handleDateBlur = () => {};
+
   const handleReset = () => {};
+  console.log(apptFilterObj.appt_date);
 
   const pName = (option) =>
     option?.patient_mrn
@@ -245,7 +258,7 @@ const ApptCalendarFilters = () => {
         </FormControl>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker />
+        <CustomDatePicker sDate={apptFilterObj.appt_date} onChange={handleDateChange} onBlur={handleDateBlur} />
       </Grid>
     </>
   );

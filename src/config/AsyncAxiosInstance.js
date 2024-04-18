@@ -38,7 +38,7 @@ const responseErrorHandler = (error) => {
 
 AsyncInstance.interceptors.request.use(
   (config) => {
-    // const bearerToken = sessionStorage.getItem('bearerToken');
+    // const bearerToken = localStorage.getItem('bearerToken');
     const bearerToken = store?.getState()?.AuthSlice?.userData?.accessToken;
     if (bearerToken) {
       config.headers.Authorization = `Bearer ${bearerToken}`;

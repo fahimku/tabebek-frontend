@@ -25,6 +25,7 @@
   border-radius: 4px;
   padding: 10px;
   transition: border-color 0.2s ease-out;
+  padding-right: 30px;
 }
 
 .custom-date-picker:focus {
@@ -130,8 +131,4 @@
 }
 .date-picker-icon .MuiSvgIcon-root {
   font-size: 1.2rem;
-}
-
-.custom-date-picker {
-  padding-right: 30px; /* Adjust to accommodate the icon */
 }

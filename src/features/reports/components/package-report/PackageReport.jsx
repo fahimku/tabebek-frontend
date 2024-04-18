@@ -1,4 +1,14 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField } from '@mui/material';
+import {
+  Autocomplete,
+  Box,
+  Checkbox,
+  Chip,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  MenuItem,
+  TextField,
+} from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
@@ -16,6 +26,7 @@ import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/inv
 import MuiTextField from 'src/components/form/MuiTextField';
 import { GetReportBUApi, ExportPackageSummary, GetPackageSummary } from '../../config/ReportsApi';
 import { reportTableWrapper } from '../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const PackageReport = () => {
   const dispatch = useDispatch();
@@ -207,8 +218,8 @@ const PackageReport = () => {
       <Grid item xs={12} md={3}>
         <MuiTextField
           name="search"
-          label={t('search by')}
-          placeholder="code/name (package,service)"
+          label={t('Search by')}
+          placeholder="Code/Name (package,service)"
           changehandler={(newValue) => handleSearch(newValue)}
           control={control}
           rules={{
@@ -255,11 +266,13 @@ const PackageReport = () => {
             Package Summary
           </HeadTitle>
           <Wrapper>
-            <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem disabled>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

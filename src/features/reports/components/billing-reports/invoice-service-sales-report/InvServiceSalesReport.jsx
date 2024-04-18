@@ -6,14 +6,16 @@ import {
   CircularProgress,
   FormControlLabel,
   Grid,
+  IconButton,
   InputAdornment,
   MenuItem,
   TextField,
 } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import { t } from 'i18next';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
@@ -30,14 +32,16 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import { useRef } from 'react';
 import InvServiceSalesRptTable from './InvServiceSalesRptTable';
 import InvServiceSalesRptTableFooter from './InvServiceSalesRptTableFooter';
+import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 
 const InvServiceSalesReport = () => {
   const dispatch = useDispatch();
   const searchRef = useRef();
-  const { handleSubmit, control, watch } = useForm({
+  const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       start_point: 0,
       limit: 10,
+      patient_id: '',
       start_date: getToday(),
       end_date: getToday(),
     },
@@ -63,6 +67,7 @@ const InvServiceSalesReport = () => {
     search: [],
     start_point: 0,
     limit: rowsPerPage,
+    patient_id: '',
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
   };
@@ -79,6 +84,7 @@ const InvServiceSalesReport = () => {
     });
     body.business_unit_id = arr2 || [];
     body.search = arr1;
+    body.patient_id = watch('patient_id') || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
 
@@ -104,6 +110,7 @@ const InvServiceSalesReport = () => {
             search: [],
             start_point: 0,
             limit: 10,
+            patient_id: watch('patient_id') || '',
             start_date: getDateFormate(getToday()),
             end_date: getDateFormate(getToday()),
           };
@@ -133,7 +140,7 @@ const InvServiceSalesReport = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const handleSearchPatient = React.useCallback(
+  const handleSearchService = React.useCallback(
     debounceFunc(() => {
       var arr2 = [];
       selectedBranches?.map((item) => {
@@ -156,6 +163,10 @@ const InvServiceSalesReport = () => {
     []
   );
 
+  const handlePatientName = (newValue) => {
+    setValue('patient_id', newValue || '');
+  };
+
   const downloadExcel = () => {
     var arr1 = [];
     var arr2 = [];
@@ -168,6 +179,7 @@ const InvServiceSalesReport = () => {
     const body = {
       business_unit_id: arr2 || [],
       search: arr1,
+      patient_id: watch('patient_id') || '',
       start_date: getDateFormate(watch('start_date')),
       end_date: getDateFormate(watch('end_date')),
     };
@@ -202,10 +214,11 @@ const InvServiceSalesReport = () => {
               <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
             </li>
           )}
-          renderInput={(params) => (
-            <TextField focused {...params} label={t('Branch')} placeholder="Select multiple.." />
-          )}
+          renderInput={(params) => <TextField focused {...params} label={t('Branch')} placeholder="Search.." />}
         />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
       <Grid item xs={12} md={3}>
         <Autocomplete
@@ -244,7 +257,7 @@ const InvServiceSalesReport = () => {
             </li>
           )}
           renderInput={(params) => {
-            params.inputProps.onKeyDown = handleSearchPatient || null;
+            params.inputProps.onKeyDown = handleSearchService || null;
             params.InputProps.endAdornment = (
               <>
                 <InputAdornment position="end">
@@ -257,7 +270,7 @@ const InvServiceSalesReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={12} md={3}>
         <MuiDatePicker
           name="start_date"
           label={t('Start date')}
@@ -269,7 +282,7 @@ const InvServiceSalesReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={12} md={3}>
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
@@ -282,7 +295,7 @@ const InvServiceSalesReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={2}>
-        <MuiSubmitBtn text={t('filter')} />
+        <MuiSubmitBtn marginLeft="0" text={t('filter')} />
       </Grid>
     </Grid>
   );
@@ -296,11 +309,13 @@ const InvServiceSalesReport = () => {
             Invoice Service Sale Summary
           </HeadTitle>
           <Wrapper>
-            <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem disabled>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

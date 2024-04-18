@@ -1,4 +1,14 @@
-import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField } from '@mui/material';
+import {
+  Autocomplete,
+  Box,
+  Checkbox,
+  Chip,
+  FormControlLabel,
+  Grid,
+  IconButton,
+  MenuItem,
+  TextField,
+} from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import GoBack from 'src/components/ui/GoBack';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
@@ -19,6 +29,7 @@ import DropDown from 'src/components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import MonthlySalesRptTable from './MonthlySalesRptTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const MonthlySalesReport = () => {
   const dispatch = useDispatch();
@@ -36,7 +47,7 @@ const MonthlySalesReport = () => {
 
   const [show, setShow] = useState(false);
 
-//   const [selectedBranches, setSelectedBranches] = useState([]);
+  //   const [selectedBranches, setSelectedBranches] = useState([]);
   const [selectedSaleType, setSelectedSaleType] = useState([]);
   const [selectedInsCompanies, setSelectedInsCompanies] = useState([]);
   const [selectedCreditCompanies, setSelectedCreditCompanies] = useState([]);
@@ -300,11 +311,13 @@ const MonthlySalesReport = () => {
             Monthly Sales Summary
           </HeadTitle>
           <Wrapper>
-            <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem disabled>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

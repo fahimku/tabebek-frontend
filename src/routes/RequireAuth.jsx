@@ -10,7 +10,7 @@ import { useSelector } from 'react-redux';
 const RequireAuth = ({ allowedPermissions }) => {
   // const { auth } = useAuth();
   const { userData } = useSelector((state) => state.AuthSlice);
-  // const token = sessionStorage.getItem('bearerToken');
+  // const token = localStorage.getItem('bearerToken');
   const location = useLocation();
   // console.log(location);
 

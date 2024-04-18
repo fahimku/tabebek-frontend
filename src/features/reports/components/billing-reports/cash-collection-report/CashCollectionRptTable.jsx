@@ -10,7 +10,7 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
-const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+const CashCollectionRptTable = ({ tableData, filters, loading }) => {
   const navigate = useNavigate();
   //   const patientInfo = (row) => JSON.parse(row?.invoice_information?.patient_info);
   // const specialityInfo = (row) => JSON.parse(row?.invoice_information?.speciality_info);
@@ -160,10 +160,6 @@ const CashCollectionRptTable = ({ tableData, filters, loading, totalRows, handle
         paginationComponent={CustomTablePagination}
         progressPending={loading}
         progressComponent={<LinearIndeterminate />}
-        // paginationServer
-        // paginationTotalRows={totalRows}
-        // onChangeRowsPerPage={handlePerRowsChange}
-        // onChangePage={handlePageChange}
         direction="auto"
         fixedHeaderScrollHeight="75vh"
         responsive

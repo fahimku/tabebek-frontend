@@ -16,7 +16,7 @@ const downloadFile = (blob) => {
 const config = {
   Accept: 'application/json, text/plain, */*',
   'Content-Type': 'application/json',
-  Authorization: 'Bearer ' + sessionStorage.getItem('bearerToken'),
+  Authorization: 'Bearer ' + localStorage.getItem('bearerToken'),
 };
 
 // approval summary

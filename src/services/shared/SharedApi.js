@@ -215,7 +215,7 @@ export const ExportFile = createAsyncThunk('shared/ExportFile', async (type) => 
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + sessionStorage.getItem('bearerToken'),
+      Authorization: 'Bearer ' + localStorage.getItem('bearerToken'),
     },
   })
     .then((response) => response.blob())
@@ -254,7 +254,7 @@ export const ExcelFormat = createAsyncThunk('shared/ExcelFormat', async (body) =
     method: 'GET',
     headers: {
       'Content-Type': 'application/json',
-      Authorization: 'Bearer ' + sessionStorage.getItem('bearerToken'),
+      Authorization: 'Bearer ' + localStorage.getItem('bearerToken'),
     },
   })
     .then((response) => response.blob())

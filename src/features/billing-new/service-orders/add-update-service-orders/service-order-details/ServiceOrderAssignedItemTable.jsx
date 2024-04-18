@@ -297,7 +297,6 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
     if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
     else {
       dispatch(handleServiceOrderStatus(true));
-      console.log(`1`);
       dispatch(
         handleSOSelectedItems({
           check: 'discAmt',
