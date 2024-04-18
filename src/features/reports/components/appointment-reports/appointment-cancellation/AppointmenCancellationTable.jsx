@@ -12,6 +12,7 @@ import { fTimeString } from 'src/utils/formatTime';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
+import { PatientApptStatus } from '../appointment-daily-report/AppointmenDailyReportTable';
 
 const AppointmentCancellationTable = ({
   tableData,
@@ -187,6 +188,7 @@ const AppointmentCancellationTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_status || '-',
+      cell: (row) => <PatientApptStatus row={row} />,
     },
     {
       name: (

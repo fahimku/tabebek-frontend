@@ -144,7 +144,7 @@ const AppointmenDailyReport = () => {
                     speciality_ids: filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [],
                     sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
                     staff_ids: filtersAppointmentDailyReport?.staff_ids?.map((item) => item?.id) || [],
-                    branch_id: filtersAppointmentDailyReport?.branch_id || buId,
+                    branch_id: filtersAppointmentDailyReport?.branch_id?.id || buId,
                     patient_ids: filtersAppointmentDailyReport.patient ? [filtersAppointmentDailyReport.patient] : [],
                     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
                     start_point: filtersAppointmentDailyReport.start_point,
@@ -213,8 +213,8 @@ const AppointmenDailyReport = () => {
             // Add speciality to the result array
             result.push([
               row?.appointment_id,
-              `${row?.first_name || ''} - ${row?.middle_name || ''} ${row?.family_name || ''} `,
-              `${row?.first_name || ''} ${row?.family_name || ''}`,
+              `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
+
               row?.doctor_name,
               row?.speciality_information?.speciality_name,
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',

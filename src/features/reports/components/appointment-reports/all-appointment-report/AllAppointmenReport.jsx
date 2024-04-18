@@ -134,7 +134,7 @@ const AllAppointmenReport = () => {
                     speciality_ids: filtersAllAppointmentReport.speciality_ids?.map((item) => item?.id) || [],
                     sub_speciality_ids: filtersAllAppointmentReport.sub_speciality_ids?.map((item) => item?.id) || [],
                     staff_ids: filtersAllAppointmentReport?.staff_ids?.map((item) => item?.id) || [],
-                    branch_id: filtersAllAppointmentReport?.branch_id || buId,
+                    branch_id: filtersAllAppointmentReport?.branch_id?.id || buId,
                     patient_ids: filtersAllAppointmentReport.patient ? [filtersAllAppointmentReport.patient] : [],
                     appointment_status: filtersAllAppointmentReport.appointment_status || '',
                     start_point: filtersAllAppointmentReport.start_point,
@@ -215,7 +215,7 @@ const AllAppointmenReport = () => {
             // Add speciality to the result array
             result.push([
               row?.appointment_id || '-',
-              `${row?.first_name || ''} - ${row?.middle_name || ''} ${row?.family_name || ''} `,
+              `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `,
               row?.iqama_id_no,
               row?.doctor_name,
               row?.speciality_information?.speciality_name || '-',
