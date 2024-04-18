@@ -135,7 +135,8 @@ const UserInfo = ({ newtStep }) => {
   };
 
   const handleUser = (data) => {
-    // data.inactive_user = watch('inactive_user') ? 'InActive' : 'Active';
+    data.inactive_user = 'Active';
+    // watch('inactive_user') ? 'InActive' : 'Active';
     data.consultation_charge_id = watch('consultation_charge')?.id || '';
     data.country_id = {
       value: data?.country_id?.code,

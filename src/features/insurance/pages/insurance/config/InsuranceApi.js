@@ -232,7 +232,7 @@ export const ExportInsuranceCreditorServices = createAsyncThunk(
       method: 'GET',
       headers: {
         'Content-Type': 'application/json',
-        Authorization: 'Bearer ' + sessionStorage.getItem('bearerToken'),
+        Authorization: 'Bearer ' + localStorage.getItem('bearerToken'),
       },
     })
       .then((response) => response.blob())

@@ -35,6 +35,7 @@ import MuiPagination from 'src/components/form/MuiPagination';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import DiscountRptTable from './DiscountRptTable';
 import DiscountRptTableFooter from './DiscountRptTableFooter';
+import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 
 const DiscountReport = () => {
   const dispatch = useDispatch();
@@ -43,6 +44,7 @@ const DiscountReport = () => {
       business_unit_id: null,
       speciality_id: '',
       sub_speciality_id: '',
+      patient_id: '',
       start_date: getToday(),
       end_date: getToday(),
     },
@@ -69,6 +71,7 @@ const DiscountReport = () => {
     sub_speciality_id: watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id || null,
     starff_ids: [],
     start_point: 0,
+    patient_id: '',
     limit: rowsPerPage,
     start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
     end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
@@ -85,6 +88,7 @@ const DiscountReport = () => {
     body.speciality_id = watch('speciality_id')?.id || reportSpecialityList[0]?.id || null;
     body.sub_speciality_id = watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id || null;
     body.starff_ids = arr;
+    body.patient_id = watch('patient_id') || '';
     body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
     body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
 
@@ -125,6 +129,7 @@ const DiscountReport = () => {
                 starff_ids: [],
                 start_point: 0,
                 limit: 10,
+                patient_id: watch('patient_id') || '',
                 start_date: getDateFormate(getToday()),
                 end_date: getDateFormate(getToday()),
               };
@@ -154,6 +159,10 @@ const DiscountReport = () => {
     setRowsPerPage(newPerPage);
   };
 
+  const handlePatientName = (newValue) => {
+    setValue('patient_id', newValue || '');
+  };
+
   const downloadExcel = () => {
     var arr = [];
     selectedStaff?.map((item) => {
@@ -167,6 +176,7 @@ const DiscountReport = () => {
       starff_ids: arr,
       start_point: 0,
       limit: 10,
+      patient_id: watch('patient_id') || '',
       start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
       end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
     };
@@ -287,6 +297,9 @@ const DiscountReport = () => {
           )}
         />
       </Grid>
+      <Grid item xs={12} md={3}>
+        <SearchInvoicePatient fetchData={handlePatientName} />
+      </Grid>
       <Grid item xs={6} md={3}>
         <MuiDatePicker
           name="start_date"
@@ -332,8 +345,8 @@ const DiscountReport = () => {
 
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem disabled>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

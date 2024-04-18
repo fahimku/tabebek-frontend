@@ -320,6 +320,7 @@ import AppointmentCancellation from 'src/features/reports/components/appointment
 import AppointmenDailyReport from 'src/features/reports/components/appointment-reports/appointment-daily-report/AppointmenDailyReport';
 import AllAppointmenReport from 'src/features/reports/components/appointment-reports/all-appointment-report/AllAppointmenReport';
 import AppointmentAnalytics from 'src/features/reports/components/appointment-reports/appointment-analytics/AppointmentAnalytics.jsx';
+import NewApptDashboard from 'src/features/schedules/new-appointments';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -328,7 +329,7 @@ const MainRoutes = () => {
   const navigate = useNavigate();
   const dataFetchedRef = useRef(false);
   const pathRef = useRef();
-  // const token = sessionStorage.getItem('bearerToken');
+  // const token = localStorage.getItem('bearerToken');
   const token = localStorage.getItem('bearerToken');
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -623,6 +624,7 @@ const MainRoutes = () => {
         {/* @Appointments */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           <Route path="appointment" element={<Appointments />} />
+          <Route path="new-appointment" element={<NewApptDashboard />} />
           <Route path="appointment-referrals" element={<AptReferrals />} />
 
           <Route path="appointment" element={<AppointmentsOutlet />}>

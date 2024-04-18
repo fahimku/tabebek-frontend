@@ -38,7 +38,7 @@ const responseErrorHandler = (error) => {
 apiInstance.interceptors.request.use(
   (config) => {
     document.getElementById('overlay').style.display = 'flex';
-    // const bearerToken = sessionStorage.getItem('bearerToken');
+    // const bearerToken = localStorage.getItem('bearerToken');
     const bearerToken = store?.getState()?.AuthSlice?.userData?.accessToken;
     if (bearerToken) {
       config.headers.Authorization = `Bearer ${bearerToken}`;

@@ -6,7 +6,8 @@ import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { getToday } from 'src/constants/helper';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 import GoBack from 'src/components/ui/GoBack';
 import DropDown from 'src/components/ui/DropDown';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -16,6 +17,7 @@ import AgingTable from './AgingTable';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { toast } from 'react-toastify';
 import AgingRptFooter from './AgingRptFooter';
+import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 
 const AgingReport = () => {
   const dispatch = useDispatch();
@@ -23,6 +25,7 @@ const AgingReport = () => {
     defaultValues: {
       business_unit_id: null,
       date: getToday(),
+      patient_id: '',
       intervalDay: 30,
       throughPastDue: 90,
     },
@@ -39,6 +42,7 @@ const AgingReport = () => {
     business_unit_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
     start_point: 0,
     limit: 10,
+    patient_id: '',
     date_filter: null,
   };
 
@@ -84,17 +88,20 @@ const AgingReport = () => {
       .unwrap()
       .then(({ data: { data } }) => {
         const arr = agingCalc();
+        body.patient_id = watch('patient_id') || '';
         body.business_unit_id = data[0]?.id;
         body.date_filter = arr;
         dispatch(GetAgingSummary(body))
           .unwrap()
           .then(({ data }) => {
-            if (data?.success) {
-              setLoading(false);
-            }
+            setLoading(false);
           });
       });
   }, []);
+
+  const handlePatientName = (newValue) => {
+    setValue('patient_id', newValue || '');
+  };
 
   const handleFilters = () => {
     body.start_point = 0;
@@ -107,12 +114,11 @@ const AgingReport = () => {
       const arr = agingCalc();
 
       body.date_filter = arr;
+      body.patient_id = watch('patient_id') || '';
       dispatch(GetAgingSummary(body))
         .unwrap()
         .then(({ data }) => {
-          if (data?.success) {
-            setLoading(false);
-          }
+          setLoading(false);
         });
     } else {
       toast.warn('Interval should be Less than past due days');
@@ -130,7 +136,7 @@ const AgingReport = () => {
       <Grid item xs={12} md={3}>
         <MuiAutoComplete
           name="business_unit_id"
-          label={t('branch')}
+          label={t('Branch')}
           disableClearable={true}
           list={reportBUList}
           getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
@@ -140,7 +146,10 @@ const AgingReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={12} md={3}>
+        <SearchInvoicePatient fetchData={handlePatientName} />
+      </Grid>
+      <Grid item xs={12} md={3}>
         <MuiDatePicker
           name="date"
           label={t('date')}
@@ -151,10 +160,10 @@ const AgingReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={12} md={3}>
         <MuiTextField
           name="intervalDay"
-          label={t('interval(days)')}
+          label={t('Interval(days)')}
           type="number"
           required={false}
           control={control}
@@ -163,7 +172,7 @@ const AgingReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={12} md={3}>
         <MuiTextField
           name="throughPastDue"
           label={t('Through(days past due)')}
@@ -176,7 +185,7 @@ const AgingReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={2}>
-        <MuiSubmitBtn text={t('filter')} type="button" onClick={() => handleFilters()} />
+        <MuiSubmitBtn text={t('filter')} marginLeft="0" type="button" onClick={() => handleFilters()} />
       </Grid>
     </Grid>
   );
@@ -192,11 +201,11 @@ const AgingReport = () => {
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>
-              <MoreIcon />
+              <MoreVertIcon />
             </IconButton>
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>export as pdf</MenuItem>
-              <MenuItem onClick={() => downloadExcel()}>export as excel</MenuItem>
+              <MenuItem disabled>Export as pdf</MenuItem>
+              <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
         </TitleWrapper>

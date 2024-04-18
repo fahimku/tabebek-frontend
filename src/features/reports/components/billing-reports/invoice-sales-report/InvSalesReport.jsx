@@ -166,7 +166,7 @@ const InvSalesReport = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} sm={6} md={4} lg={2}>
+      <Grid item xs={12} md={3}>
         <MuiAutoComplete
           name="business_unit_id"
           label={t('Branch')}
@@ -186,10 +186,10 @@ const InvSalesReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={2}>
+      <Grid item xs={12} md={3}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={2}>
+      <Grid item xs={12} md={3}>
         <MuiSelect
           name="bill_type"
           label="Bill Type"
@@ -208,7 +208,7 @@ const InvSalesReport = () => {
         </MuiSelect>
       </Grid>
       {(watch('bill_type') === 'Insurance' || watch('bill_type') === '') && (
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} md={3}>
           <MuiAutoComplete
             name="insurnaceIds"
             label={t('Insurance Company')}
@@ -225,7 +225,7 @@ const InvSalesReport = () => {
         </Grid>
       )}
       {(watch('bill_type') === 'Credit' || watch('bill_type') === '') && (
-        <Grid item xs={12} sm={6} md={4} lg={2}>
+        <Grid item xs={12} md={3}>
           <MuiAutoComplete
             name="creditorIds"
             label={t('Credit Company')}
@@ -241,7 +241,7 @@ const InvSalesReport = () => {
           />
         </Grid>
       )}
-      <Grid item xs={12} sm={6} md={4} lg={2}>
+      <Grid item xs={12} md={3}>
         <MuiDatePicker
           name="start_date"
           label={t('Start date')}
@@ -253,7 +253,7 @@ const InvSalesReport = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={4} lg={2}>
+      <Grid item xs={12} md={3}>
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}
@@ -285,7 +285,7 @@ const InvSalesReport = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              <MenuItem>Export as pdf</MenuItem>
+              <MenuItem disabled>Export as pdf</MenuItem>
               <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
