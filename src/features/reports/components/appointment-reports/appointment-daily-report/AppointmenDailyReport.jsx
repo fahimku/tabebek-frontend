@@ -28,7 +28,7 @@ import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { useParams } from 'react-router-dom';
 import { handleFiltersAppointmentDailyReport, handleSpSubSpStaff } from '../../../config/ReportsSlice';
-import MuiSelect from '../../../../../components/form/MuiSelect';
+import MuiSelect from 'src/components/form/MuiSelect';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
@@ -74,7 +74,7 @@ const AppointmenDailyReport = () => {
   const [isClear, setIsClear] = useState(false);
 
   const body = {
-    branch_id: filtersAppointmentDailyReport.branch_id || reportBUList[0]?.id || '',
+    branch_id: filtersAppointmentDailyReport.branch_id.id || reportBUList[0]?.id || '',
     speciality_ids: filtersAppointmentDailyReport.speciality_ids || [],
     sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_id || [],
     staff_ids: filtersAppointmentDailyReport.staff_ids || [],
@@ -99,7 +99,7 @@ const AppointmenDailyReport = () => {
 
   const fetchList = () => {
     setLoading(true);
-    body.branch_id = filtersAppointmentDailyReport || reportBUList[0]?.id || '';
+    body.branch_id = filtersAppointmentDailyReport.branch_id.id || reportBUList[0]?.id || '';
     body.speciality_ids = filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [];
     body.sub_speciality_ids = filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [];
     body.staff_ids = filtersAppointmentDailyReport.staff_ids?.map((item) => item?.id);
@@ -118,7 +118,6 @@ const AppointmenDailyReport = () => {
   };
 
   useEffect(() => {
-    
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -126,6 +125,10 @@ const AppointmenDailyReport = () => {
         .then(({ data }) => {
           if (data?.success) {
             var buId = data?.data[0]?.id;
+
+            if (!filtersAppointmentDailyReport?.branch_id) {
+              handleFilter({ check: 'branch_id', value: data?.data[0] });
+            }
             dispatch(GetBuSpSubSpAndStaff(buId))
               .unwrap()
               .then(({ data }) => {
@@ -141,7 +144,7 @@ const AppointmenDailyReport = () => {
                     speciality_ids: filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [],
                     sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
                     staff_ids: filtersAppointmentDailyReport?.staff_ids?.map((item) => item?.id) || [],
-                    branch_id: buId,
+                    branch_id: filtersAppointmentDailyReport?.branch_id || buId,
                     patient_ids: filtersAppointmentDailyReport.patient ? [filtersAppointmentDailyReport.patient] : [],
                     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
                     start_point: filtersAppointmentDailyReport.start_point,
@@ -187,11 +190,13 @@ const AppointmenDailyReport = () => {
       speciality_ids: filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [],
       sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
       staff_ids: filtersAppointmentDailyReport?.staff_ids?.map((item) => item?.id) || [],
-      branch_id: buId,
-      patient_ids: filtersAppointmentDailyReport.patient ? [filtersAppointmentDailyReport.patient] : [],
+      branch_id: filtersAppointmentDailyReport?.branch_id.id || '',
+      patient_ids: filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids] : [],
       appointment_status: filtersAppointmentDailyReport.appointment_status || '',
-      start_point: filtersAppointmentDailyReport.start_point,
-      limit: filtersAppointmentDailyReport.limit,
+      // start_point: filtersAppointmentDailyReport.start_point,
+      start_point: 0,
+      // limit: filtersAppointmentDailyReport.limit,
+      limit: 100000,
       start_date: getDateFormate(filtersAppointmentDailyReport.start_date),
       end_date: getDateFormate(filtersAppointmentDailyReport.end_date),
     };
@@ -230,8 +235,6 @@ const AppointmenDailyReport = () => {
       });
   };
 
-  const spSelectAllOption = { speciality_name: 'Select All', id: -1 };
-
   const filters = (
     <Grid
       container
@@ -242,14 +245,16 @@ const AppointmenDailyReport = () => {
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          label={t('Branch')}
+        <Autocomplete
           disableClearable={true}
-          list={reportBUList}
-          value={filtersAppointmentDailyReport.branch_id}
+          size="small"
+          options={reportBUList}
           getOptionLabel={(option) => option?.name || ''}
-          // reportBUList[0]?.name
-          changehandler={(newValue) => {
+          value={filtersAppointmentDailyReport.branch_id}
+          InputLabelProps={{
+            shrink: true,
+          }}
+          onChange={(event, newValue) => {
             handleFilter({ check: 'branch_id', value: newValue });
 
             dispatch(GetBuSpSubSpAndStaff(newValue?.id))
@@ -265,6 +270,7 @@ const AppointmenDailyReport = () => {
                 }
               });
           }}
+          renderInput={(params) => <TextField {...params} label={t('Branch')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -276,6 +282,7 @@ const AppointmenDailyReport = () => {
           limitTags={2}
           size="small"
           fullWidth
+          sx={insuranceStyle}
           options={reportSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.speciality_name}
@@ -285,19 +292,6 @@ const AppointmenDailyReport = () => {
               check: 'speciality_ids',
               value: newValue,
             });
-            return;
-            if (newValue.some((option) => option === spSelectAllOption)) {
-              // if (e.target.checked) {
-              //   handleFilter({ check: 'speciality_ids', value: reportSpecialityList });
-              // } else {
-              //   handleFilter({ check: 'speciality_ids', value: [] });
-              // }
-            } else {
-              handleFilter({
-                check: 'speciality_ids',
-                value: newValue.filter((option) => option !== spSelectAllOption),
-              });
-            }
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue
@@ -306,7 +300,20 @@ const AppointmenDailyReport = () => {
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.speciality_name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAppointmentDailyReport.speciality_ids.some(
+                        (item) => option.speciality_name === item.speciality_name
+                      )
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
@@ -322,7 +329,7 @@ const AppointmenDailyReport = () => {
           options={reportSubSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={filtersAppointmentDailyReport.speciality_ids}
+          value={filtersAppointmentDailyReport.sub_speciality_ids}
           onChange={(_, newValue) => {
             handleFilter({ check: 'sub_speciality_ids', value: newValue });
           }}
@@ -331,7 +338,18 @@ const AppointmenDailyReport = () => {
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAppointmentDailyReport.sub_speciality_ids.some((item) => option.name === item.name)
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => (
@@ -357,7 +375,17 @@ const AppointmenDailyReport = () => {
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected || filtersAppointmentDailyReport.staff_ids.some((item) => option.name === item.name)
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => (

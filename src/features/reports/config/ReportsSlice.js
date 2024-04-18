@@ -245,7 +245,7 @@ const ReportsSlice = createSlice({
     practionerSaleReportList: [],
     patientClinicReportList: [],
     approvalSaleReportList: [],
-    filtersAppointmentDailyReport: {
+    filtersAppointmentCancelationReport: {
       patient_ids: '',
       speciality_ids: [],
       sub_speciality_ids: [],
@@ -258,6 +258,18 @@ const ReportsSlice = createSlice({
       appointment_status: '',
     },
     filtersAppointmentDailyReport: {
+      patient_ids: '',
+      speciality_ids: [],
+      sub_speciality_ids: [],
+      staff_ids: [],
+      branch_id: '',
+      start_date: getToday(),
+      end_date: getToday(),
+      start_point: 0,
+      limit: 10,
+      appointment_status: '',
+    },
+    filtersAllAppointmentReport: {
       patient_ids: '',
       speciality_ids: [],
       sub_speciality_ids: [],
@@ -276,6 +288,12 @@ const ReportsSlice = createSlice({
     },
     handleFiltersAppointmentDailyReport: (state, { payload }) => {
       state.filtersAppointmentDailyReport[payload.check] = payload.value;
+    },
+    handleFiltersAppointmentCancelationReport: (state, { payload }) => {
+      state.filtersAppointmentCancelationReport[payload.check] = payload.value;
+    },
+    handleFiltersAllAppointmentReport: (state, { payload }) => {
+      state.filtersAllAppointmentReport[payload.check] = payload.value;
     },
     handleCashReportTotal: (state, { payload }) => {
       if (payload.check === 'total') {
@@ -532,6 +550,8 @@ export const {
   handleSelectedPolicy,
   handleSelectedReceptionist,
   handleFiltersAppointmentDailyReport,
+  handleFiltersAppointmentCancelationReport,
+  handleFiltersAllAppointmentReport,
   handleSpSubSpStaff,
 } = ReportsSlice.actions;
 

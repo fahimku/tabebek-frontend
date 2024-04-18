@@ -26,7 +26,7 @@ import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import { getToday, getDateFormate } from '../../../../../constants/helper';
-import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
+import { handleFiltersAllAppointmentReport, handleSpSubSpStaff } from '../../../config/ReportsSlice';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
@@ -53,9 +53,8 @@ const AllAppointmenReport = () => {
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { reportBUList, reportSpecialityList, reportSubSpecialityList, reportDoctorList } = useSelector(
-    (state) => state.ReportsSlice
-  );
+  const { reportBUList, reportSpecialityList, reportSubSpecialityList, reportDoctorList, filtersAllAppointmentReport } =
+    useSelector((state) => state.ReportsSlice);
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
@@ -68,34 +67,36 @@ const AllAppointmenReport = () => {
   const [isClear, setIsClear] = useState(false);
 
   const body = {
-    branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id || '',
-    speciality_ids: watch('speciality_id') || [],
-    sub_speciality_ids: watch('sub_speciality_id') || [],
-    staff_ids: [],
-    patient_ids: [],
-    appointment_status: watch('appointment_status') || '',
+    branch_id: filtersAllAppointmentReport.branch_id.id || reportBUList[0]?.id || '',
+    speciality_ids: filtersAllAppointmentReport.speciality_ids || [],
+    sub_speciality_ids: filtersAllAppointmentReport.sub_speciality_id || [],
+    staff_ids: filtersAllAppointmentReport.staff_ids || [],
+    patient_ids: [filtersAllAppointmentReport.patient_ids] || [],
+    appointment_status: filtersAllAppointmentReport.appointment_status || '',
     start_point: 0,
     limit: rowsPerPage,
-    start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-    end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+    start_date: getDateFormate(filtersAllAppointmentReport.start_date) || getDateFormate(getToday()),
+    end_date: getDateFormate(filtersAllAppointmentReport.end_date) || getDateFormate(getToday()),
   };
 
   const handlePatientName = (newValue) => {
     setIsClear(false);
-    setValue('patient_ids', newValue?.id || '');
+    // setValue('patient_ids', newValue?.id || '');
+    handleFilter({ check: 'patient_ids', value: newValue?.id });
     body.patient_ids = [newValue?.id] || [];
   };
 
   const fetchList = () => {
     setLoading(true);
-    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id || '';
-    body.speciality_ids = speciality?.map((item) => item?.id) || [];
-    body.sub_speciality_ids = subSpeciality?.map((item) => item?.id) || [];
-    body.staff_ids = selectedStaff?.map((item) => item?.id);
-    body.patient_ids = watch('patient_ids') ? [watch('patient_ids')] : [];
-    body.appointment_status = watch('appointment_status');
-    body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
-    body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
+
+    body.branch_id = filtersAllAppointmentReport.branch_id.id || reportBUList[0]?.id || '';
+    body.speciality_ids = filtersAllAppointmentReport.speciality_ids?.map((item) => item?.id) || [];
+    body.sub_speciality_ids = filtersAllAppointmentReport.sub_speciality_ids?.map((item) => item?.id) || [];
+    body.staff_ids = filtersAllAppointmentReport.staff_ids?.map((item) => item?.id);
+    body.patient_ids = filtersAllAppointmentReport.patient_ids ? [filtersAllAppointmentReport.patient_ids] : [];
+    body.appointment_status = filtersAllAppointmentReport.appointment_status;
+    body.start_date = getDateFormate(filtersAllAppointmentReport.start_date) || getDateFormate(getToday());
+    body.end_date = getDateFormate(filtersAllAppointmentReport.end_date) || getDateFormate(getToday());
 
     dispatch(AllAppointmentsData(body))
       .unwrap()
@@ -114,6 +115,10 @@ const AllAppointmenReport = () => {
         .then(({ data }) => {
           if (data?.success) {
             var buId = data?.data[0]?.id;
+
+            if (!filtersAllAppointmentReport?.branch_id) {
+              handleFilter({ check: 'branch_id', value: data?.data[0] });
+            }
             dispatch(GetBuSpSubSpAndStaff(buId))
               .unwrap()
               .then(({ data }) => {
@@ -126,16 +131,16 @@ const AllAppointmenReport = () => {
                     })
                   );
                   const body = {
-                    speciality_ids: speciality?.map((item) => item?.id) || [],
-                    sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
-                    staff_ids: selectedStaff?.map((item) => item?.id) || [],
-                    branch_id: buId,
-                    patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
-                    appointment_status: watch('appointment_status') || '',
-                    start_point: 0,
-                    limit: 10,
-                    start_date: getDateFormate(getToday()),
-                    end_date: getDateFormate(getToday()),
+                    speciality_ids: filtersAllAppointmentReport.speciality_ids?.map((item) => item?.id) || [],
+                    sub_speciality_ids: filtersAllAppointmentReport.sub_speciality_ids?.map((item) => item?.id) || [],
+                    staff_ids: filtersAllAppointmentReport?.staff_ids?.map((item) => item?.id) || [],
+                    branch_id: filtersAllAppointmentReport?.branch_id || buId,
+                    patient_ids: filtersAllAppointmentReport.patient ? [filtersAllAppointmentReport.patient] : [],
+                    appointment_status: filtersAllAppointmentReport.appointment_status || '',
+                    start_point: filtersAllAppointmentReport.start_point,
+                    limit: filtersAllAppointmentReport.limit,
+                    start_date: getDateFormate(filtersAllAppointmentReport.start_date),
+                    end_date: getDateFormate(filtersAllAppointmentReport.end_date),
                   };
 
                   dispatch(AllAppointmentsData(body))
@@ -184,16 +189,18 @@ const AllAppointmenReport = () => {
   };
   const downloadExcel = async () => {
     const body = {
-      speciality_ids: speciality?.map((item) => item?.id) || [],
-      sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
-      staff_ids: selectedStaff?.map((item) => item?.id) || [],
-      branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id || '',
-      patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
-      appointment_status: watch('appointment_status') || '',
+      speciality_ids: filtersAllAppointmentReport.speciality_ids?.map((item) => item?.id) || [],
+      sub_speciality_ids: filtersAllAppointmentReport.sub_speciality_ids?.map((item) => item?.id) || [],
+      staff_ids: filtersAllAppointmentReport?.staff_ids?.map((item) => item?.id) || [],
+      branch_id: filtersAllAppointmentReport?.branch_id.id || '',
+      patient_ids: filtersAllAppointmentReport.patient_ids ? [filtersAllAppointmentReport.patient_ids] : [],
+      appointment_status: filtersAllAppointmentReport.appointment_status || '',
+      // start_point: filtersAllAppointmentReport.start_point,
       start_point: 0,
-      limit: 10000,
-      start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-      end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+      // limit: filtersAllAppointmentReport.limit,
+      limit: 100000,
+      start_date: getDateFormate(filtersAllAppointmentReport.start_date),
+      end_date: getDateFormate(filtersAllAppointmentReport.end_date),
     };
 
     dispatch(AllAppointmentsData(body))
@@ -242,11 +249,14 @@ const AllAppointmenReport = () => {
             ],
             ...(flattenedArray || []),
           ],
-          'MYO-Appointments-Reports'
+          'AllAppointmentsReports'
         );
       });
   };
 
+  const handleFilter = (args) => {
+    dispatch(handleFiltersAllAppointmentReport(args));
+  };
   const filters = (
     <Grid
       container
@@ -257,14 +267,18 @@ const AllAppointmenReport = () => {
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          name="business_unit_id"
-          label={t('Branch')}
+        <Autocomplete
           disableClearable={true}
-          list={reportBUList}
+          size="small"
+          options={reportBUList}
           getOptionLabel={(option) => option?.name || ''}
-          // reportBUList[0]?.name
-          changehandler={(newValue) => {
+          value={filtersAllAppointmentReport.branch_id}
+          InputLabelProps={{
+            shrink: true,
+          }}
+          onChange={(event, newValue) => {
+            handleFilter({ check: 'branch_id', value: newValue });
+
             dispatch(GetBuSpSubSpAndStaff(newValue?.id))
               .unwrap()
               .then(({ data }) => {
@@ -278,10 +292,7 @@ const AllAppointmenReport = () => {
                 }
               });
           }}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          renderInput={(params) => <TextField {...params} label={t('Branch')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -290,16 +301,19 @@ const AllAppointmenReport = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
-          sx={insuranceStyle}
           limitTags={2}
           size="small"
           fullWidth
+          sx={insuranceStyle}
           options={reportSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.speciality_name}
-          value={speciality}
-          onChange={(_, newValue) => {
-            setSpeciality(newValue);
+          value={filtersAllAppointmentReport.speciality_ids}
+          onChange={(e, newValue) => {
+            handleFilter({
+              check: 'speciality_ids',
+              value: newValue,
+            });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue
@@ -308,7 +322,20 @@ const AllAppointmenReport = () => {
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.speciality_name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAllAppointmentReport.speciality_ids.some(
+                        (item) => option.speciality_name === item.speciality_name
+                      )
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
@@ -324,16 +351,27 @@ const AllAppointmenReport = () => {
           options={reportSubSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={subSpeciality}
+          value={filtersAllAppointmentReport.sub_speciality_ids}
           onChange={(_, newValue) => {
-            setSubSpeciality(newValue);
+            handleFilter({ check: 'sub_speciality_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAllAppointmentReport.sub_speciality_ids.some((item) => option.name === item.name)
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => (
@@ -350,18 +388,26 @@ const AllAppointmenReport = () => {
           options={reportDoctorList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={selectedStaff}
+          value={filtersAllAppointmentReport.staff_ids}
           onChange={(_, newValue) => {
-            setSelectedStaff((o) => {
-              return newValue;
-            });
+            handleFilter({ check: 'staff_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected || filtersAllAppointmentReport.staff_ids.some((item) => option.name === item.name)
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => (
@@ -371,11 +417,10 @@ const AllAppointmenReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiSelect
-          name="appointment_status"
           label={t('Appointment Status')}
-          control={control}
-          rules={{
-            required: false,
+          value={filtersAllAppointmentReport.appointment_status}
+          changeHandler={(newValue) => {
+            handleFilter({ check: 'appointment_status', value: newValue });
           }}
         >
           <MenuItem value="">Choose</MenuItem>
@@ -386,25 +431,23 @@ const AllAppointmenReport = () => {
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
-          name="start_date"
-          label={t('Start Date')}
-          // maxDate={watch('end_date')}
+          label={t('start_date')}
+          maxDate={filtersAllAppointmentReport.end_date}
           inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
+          value={filtersAllAppointmentReport.start_date}
+          handleChange={(v) => {
+            handleFilter({ check: 'start_date', value: v });
           }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
-          name="end_date"
           label={t('End Date')}
-          // minDate={watch('start_date')}
+          minDate={filtersAllAppointmentReport.start_date}
+          value={filtersAllAppointmentReport.end_date}
           inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
+          handleChange={(v) => {
+            handleFilter({ check: 'end_date', value: v });
           }}
         />
       </Grid>
