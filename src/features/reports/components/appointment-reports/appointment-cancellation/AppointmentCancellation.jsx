@@ -160,7 +160,7 @@ const AppointmentCancellation = () => {
                     sub_speciality_ids:
                       filtersAppointmentCancelationReport.sub_speciality_ids?.map((item) => item?.id) || [],
                     staff_ids: filtersAppointmentCancelationReport?.staff_ids?.map((item) => item?.id) || [],
-                    branch_id: filtersAppointmentCancelationReport?.branch_id || buId,
+                    branch_id: filtersAppointmentCancelationReport?.branch_id.id || buId,
                     patient_ids: filtersAppointmentCancelationReport.patient
                       ? [filtersAppointmentCancelationReport.patient]
                       : [],
@@ -234,7 +234,7 @@ const AppointmentCancellation = () => {
             result.push([
               row?.appointment_id || '-',
 
-              ` ${row?.first_name || ''} ${row?.family_name || ''}`,
+              `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.family_name || ''}`,
               row?.appointment_type || '-',
 
               row?.duration || '-',

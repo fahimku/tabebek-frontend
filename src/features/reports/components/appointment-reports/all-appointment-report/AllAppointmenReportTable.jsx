@@ -12,6 +12,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
+import { PatientApptStatus } from '../appointment-daily-report/AppointmenDailyReportTable';
 
 const AllAppointmenReportTable = ({
   tableData,
@@ -124,6 +125,7 @@ const AllAppointmenReportTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_status || '-',
+      cell: (row) => <PatientApptStatus row={row} />,
     },
     {
       name: 'Type',
