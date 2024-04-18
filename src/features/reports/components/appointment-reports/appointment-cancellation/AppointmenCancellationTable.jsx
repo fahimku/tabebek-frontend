@@ -48,7 +48,7 @@ const AppointmentCancellationTable = ({
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.first_name || ''} - ${row?.middle_name || ''} ${row?.family_name || ''} `}
+            {` ${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}
           </Box>
         );
         return (

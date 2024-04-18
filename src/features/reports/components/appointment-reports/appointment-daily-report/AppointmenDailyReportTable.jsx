@@ -12,7 +12,72 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
+import MuiChip from 'src/components/form/MuiChip';
 
+const patientAptClr = (status) => {
+  switch (status) {
+    case 'Scheduled':
+      return {
+        color: '#17a2b8',
+        bgColor: '#b3f5ff57',
+      };
+    case 'Visited':
+      return {
+        color: '#BC8F8F',
+        bgColor: '#b3f5ff57',
+      };
+    case 'Cancelled':
+      return {
+        color: '#CD0202',
+        bgColor: '#f1b3b36b',
+      };
+    case 'Completed':
+      return {
+        color: '#12ac3e',
+        bgColor: '#c6ffd659',
+      };
+    case 'In Progress':
+      return {
+        color: '#008080',
+        bgColor: '#afe9e95e',
+      };
+    case 'No Show':
+      return {
+        color: '#483D8B',
+        bgColor: '#ccc3ff42',
+      };
+    case 'Confirmed':
+      return {
+        color: '#483D8B',
+        bgColor: '#b8adfb52',
+      };
+    case 'Arrived':
+      return {
+        color: '#FFC0CB',
+        bgColor: '#ffe0e570',
+      };
+    default:
+      return {
+        color: '#FFC0CB',
+        bgColor: '#8888881f',
+      };
+  }
+};
+export const PatientApptStatus = ({ row }) => {
+  return (
+    <>
+      {row?.appointment_status ? (
+        <MuiChip
+          color={patientAptClr(row?.appointment_status)?.color}
+          bgColor={patientAptClr(row?.appointment_status)?.bgColor}
+          label={row?.appointment_status}
+        />
+      ) : (
+        ''
+      )}
+    </>
+  );
+};
 const AppointmenDailyReportTable = ({
   tableData,
   filters,
@@ -38,6 +103,7 @@ const AppointmenDailyReportTable = ({
       omit: false,
       minWidth: '8rem',
       cell: (row) => {
+        console.log('row', row);
         const iValue = (
           <Box
             className="styledLink"
@@ -45,7 +111,7 @@ const AppointmenDailyReportTable = ({
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.first_name || ''} - ${row?.middle_name || ''} ${row?.family_name || ''} `}
+            {` ${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}
           </Box>
         );
         return (
@@ -99,6 +165,8 @@ const AppointmenDailyReportTable = ({
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_status || '-',
+
+      cell: (row) => <PatientApptStatus row={row} />,
     },
     // {
     //   name: 'Invoiced',

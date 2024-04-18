@@ -27,7 +27,7 @@ import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { useParams } from 'react-router-dom';
-import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
+import { handleFiltersAppointmentCancelationReport, handleSpSubSpStaff } from '../../../config/ReportsSlice';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
@@ -73,6 +73,7 @@ const AppointmentCancellation = () => {
     reportDoctorList,
     // selectedStaff,
     appointmentSummaryList,
+    filtersAppointmentCancelationReport,
   } = useSelector((state) => state.ReportsSlice);
   //   console.log(appointmentSummaryList);
 
@@ -87,32 +88,40 @@ const AppointmentCancellation = () => {
   const [isClear, setIsClear] = useState(false);
 
   const body = {
-    branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-    speciality_ids: watch('speciality_id') || [],
-    sub_speciality_ids: watch('sub_speciality_id') || [],
-    staff_ids: [],
-    patient_ids: [],
+    branch_id: filtersAppointmentCancelationReport.branch_id.id || reportBUList[0]?.id || '',
+    speciality_ids: filtersAppointmentCancelationReport.speciality_ids || [],
+    sub_speciality_ids: filtersAppointmentCancelationReport.sub_speciality_id || [],
+    staff_ids: filtersAppointmentCancelationReport.staff_ids || [],
+    patient_ids: [filtersAppointmentCancelationReport.patient_ids] || [],
     appointment_status: 'Cancelled',
     start_point: 0,
     limit: rowsPerPage,
-    start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-    end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+    start_date: getDateFormate(filtersAppointmentCancelationReport.start_date) || getDateFormate(getToday()),
+    end_date: getDateFormate(filtersAppointmentCancelationReport.end_date) || getDateFormate(getToday()),
   };
+  const handleFilter = (args) => {
+    dispatch(handleFiltersAppointmentCancelationReport(args));
+  };
+
   const handlePatientName = (newValue) => {
     setIsClear(false);
-    setValue('patient_ids', newValue?.id || '');
+    // setValue('patient_ids', newValue?.id || '');
+    handleFilter({ check: 'patient_ids', value: newValue?.id });
     body.patient_ids = [newValue?.id] || [];
   };
   const fetchList = () => {
     setLoading(true);
 
-    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.speciality_ids = speciality?.map((item) => item?.id) || [];
-    body.sub_speciality_ids = subSpeciality?.map((item) => item?.id) || [];
-    body.staff_ids = selectedStaff?.map((item) => item?.id);
-    body.patient_ids = watch('patient_ids') ? [watch('patient_ids')] : [];
-    body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
-    body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
+    body.branch_id = filtersAppointmentCancelationReport.branch_id.id || reportBUList[0]?.id || '';
+    body.speciality_ids = filtersAppointmentCancelationReport.speciality_ids?.map((item) => item?.id) || [];
+    body.sub_speciality_ids = filtersAppointmentCancelationReport.sub_speciality_ids?.map((item) => item?.id) || [];
+    body.staff_ids = filtersAppointmentCancelationReport.staff_ids?.map((item) => item?.id);
+    body.patient_ids = filtersAppointmentCancelationReport.patient_ids
+      ? [filtersAppointmentCancelationReport.patient_ids]
+      : [];
+    body.appointment_status = 'Cancelled';
+    body.start_date = getDateFormate(filtersAppointmentCancelationReport.start_date) || getDateFormate(getToday());
+    body.end_date = getDateFormate(filtersAppointmentCancelationReport.end_date) || getDateFormate(getToday());
 
     dispatch(AppointmentCancellationData(body))
       .unwrap()
@@ -128,38 +137,50 @@ const AppointmentCancellation = () => {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
         .unwrap()
-        .then(({ data: { data } }) => {
-          var buId = data[0]?.id;
-          dispatch(GetBuSpSubSpAndStaff(buId))
-            .unwrap()
-            .then(({ data: { data } }) => {
-              dispatch(
-                handleSpSubSpStaff({
-                  check: 'sp',
-                  newData: data?.length > 0 ? data[0] : null,
-                })
-              );
-              const body = {
-                speciality_ids: speciality?.map((item) => item?.id) || [],
-                sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
-                staff_ids: selectedStaff?.map((item) => item?.id) || [],
-                branch_id: buId,
-                patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
-                appointment_status: 'Cancelled',
-                start_point: 0,
-                limit: 10,
-                start_date: getDateFormate(getToday()),
-                end_date: getDateFormate(getToday()),
-              };
+        .then(({ data }) => {
+          if (data?.success) {
+            var buId = data?.data[0]?.id;
 
-              dispatch(AppointmentCancellationData(body))
-                .unwrap()
-                .then(({ data }) => {
-                  setTableData(data.data);
-                  setTotalRows(data?.total_rows);
-                  setLoading(false);
-                });
-            });
+            if (!filtersAppointmentCancelationReport?.branch_id) {
+              handleFilter({ check: 'branch_id', value: data?.data[0] });
+            }
+            dispatch(GetBuSpSubSpAndStaff(buId))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  var newObj = data?.data;
+                  dispatch(
+                    handleSpSubSpStaff({
+                      check: 'sp',
+                      newData: newObj[0],
+                    })
+                  );
+                  const body = {
+                    speciality_ids: filtersAppointmentCancelationReport.speciality_ids?.map((item) => item?.id) || [],
+                    sub_speciality_ids:
+                      filtersAppointmentCancelationReport.sub_speciality_ids?.map((item) => item?.id) || [],
+                    staff_ids: filtersAppointmentCancelationReport?.staff_ids?.map((item) => item?.id) || [],
+                    branch_id: filtersAppointmentCancelationReport?.branch_id || buId,
+                    patient_ids: filtersAppointmentCancelationReport.patient
+                      ? [filtersAppointmentCancelationReport.patient]
+                      : [],
+                    appointment_status: 'Cancelled',
+                    start_point: filtersAppointmentCancelationReport.start_point,
+                    limit: filtersAppointmentCancelationReport.limit,
+                    start_date: getDateFormate(filtersAppointmentCancelationReport.start_date),
+                    end_date: getDateFormate(filtersAppointmentCancelationReport.end_date),
+                  };
+
+                  dispatch(AppointmentCancellationData(body))
+                    .unwrap()
+                    .then(({ data }) => {
+                      setTableData(data?.data);
+                      setTotalRows(data?.total_rows);
+                      setLoading(false);
+                    });
+                }
+              });
+          }
         });
     } else {
     }
@@ -184,16 +205,20 @@ const AppointmentCancellation = () => {
 
   const downloadExcel = async () => {
     const body = {
-      speciality_ids: speciality?.map((item) => item?.id) || [],
-      sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
-      staff_ids: selectedStaff?.map((item) => item?.id) || [],
-      branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id || '',
-      patient_ids: watch('patient_ids') ? [watch('patient_ids')] : [],
+      speciality_ids: filtersAppointmentCancelationReport.speciality_ids?.map((item) => item?.id) || [],
+      sub_speciality_ids: filtersAppointmentCancelationReport.sub_speciality_ids?.map((item) => item?.id) || [],
+      staff_ids: filtersAppointmentCancelationReport?.staff_ids?.map((item) => item?.id) || [],
+      branch_id: filtersAppointmentCancelationReport?.branch_id.id || '',
+      patient_ids: filtersAppointmentCancelationReport.patient_ids
+        ? [filtersAppointmentCancelationReport.patient_ids]
+        : [],
       appointment_status: 'Cancelled',
+      // start_point: filtersAppointmentCancelationReport.start_point,
       start_point: 0,
-      limit: 10000,
-      start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-      end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+      // limit: filtersAppointmentCancelationReport.limit,
+      limit: 100000,
+      start_date: getDateFormate(filtersAppointmentCancelationReport.start_date),
+      end_date: getDateFormate(filtersAppointmentCancelationReport.end_date),
     };
 
     dispatch(AppointmentCancellationData(body))
@@ -270,28 +295,32 @@ const AppointmentCancellation = () => {
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          name="business_unit_id"
-          label={t('Branch')}
+        <Autocomplete
           disableClearable={true}
-          list={reportBUList}
-          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
-          changehandler={(newValue) => {
+          size="small"
+          options={reportBUList}
+          getOptionLabel={(option) => option?.name || ''}
+          value={filtersAppointmentCancelationReport.branch_id}
+          InputLabelProps={{
+            shrink: true,
+          }}
+          onChange={(event, newValue) => {
+            handleFilter({ check: 'branch_id', value: newValue });
+
             dispatch(GetBuSpSubSpAndStaff(newValue?.id))
               .unwrap()
-              .then(({ data: { data } }) => {
-                dispatch(
-                  handleSpSubSpStaff({
-                    check: 'sp',
-                    newData: data[0],
-                  })
-                );
+              .then(({ data }) => {
+                if (data?.success) {
+                  dispatch(
+                    handleSpSubSpStaff({
+                      check: 'sp',
+                      newData: data?.data[0],
+                    })
+                  );
+                }
               });
           }}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          renderInput={(params) => <TextField {...params} label={t('Branch')} />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -300,16 +329,19 @@ const AppointmentCancellation = () => {
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
-          sx={insuranceStyle}
           limitTags={2}
           size="small"
           fullWidth
+          sx={insuranceStyle}
           options={reportSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.speciality_name}
-          value={speciality}
-          onChange={(_, newValue) => {
-            setSpeciality(newValue);
+          value={filtersAppointmentCancelationReport.speciality_ids}
+          onChange={(e, newValue) => {
+            handleFilter({
+              check: 'speciality_ids',
+              value: newValue,
+            });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue
@@ -318,37 +350,24 @@ const AppointmentCancellation = () => {
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.speciality_name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAppointmentCancelationReport.speciality_ids.some(
+                        (item) => option.speciality_name === item.speciality_name
+                      )
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
         />
-
-        {/* <MuiAutoComplete
-          name="speciality_id"
-          label={t('Speciality')}
-          disableClearable={true}
-          list={reportSpecialityList}
-          getOptionLabel={(option) => option?.speciality_name || reportSpecialityList[0]?.speciality_name}
-          changehandler={(newValue) => {
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'sp',
-                newData: newValue,
-              })
-            );
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'doc',
-                newData: [],
-              })
-            );
-          }}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        /> */}
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
@@ -360,16 +379,27 @@ const AppointmentCancellation = () => {
           options={reportSubSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={subSpeciality}
+          value={filtersAppointmentCancelationReport.sub_speciality_ids}
           onChange={(_, newValue) => {
-            setSubSpeciality(newValue);
+            handleFilter({ check: 'sub_speciality_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAppointmentCancelationReport.sub_speciality_ids.some((item) => option.name === item.name)
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => (
@@ -377,7 +407,6 @@ const AppointmentCancellation = () => {
           )}
         />
       </Grid>
-
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
@@ -387,18 +416,27 @@ const AppointmentCancellation = () => {
           options={reportDoctorList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={selectedStaff}
+          value={filtersAppointmentCancelationReport.staff_ids}
           onChange={(_, newValue) => {
-            setSelectedStaff((o) => {
-              return newValue;
-            });
+            handleFilter({ check: 'staff_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAppointmentCancelationReport.staff_ids.some((item) => option.name === item.name)
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => (
@@ -409,25 +447,23 @@ const AppointmentCancellation = () => {
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
-          name="start_date"
           label={t('start_date')}
-          maxDate={watch('end_date')}
+          maxDate={filtersAppointmentCancelationReport.end_date}
           inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
+          value={filtersAppointmentCancelationReport.start_date}
+          handleChange={(v) => {
+            handleFilter({ check: 'start_date', value: v });
           }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
-          name="end_date"
           label={t('End Date')}
-          minDate={watch('start_date')}
+          minDate={filtersAppointmentCancelationReport.start_date}
+          value={filtersAppointmentCancelationReport.end_date}
           inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
+          handleChange={(v) => {
+            handleFilter({ check: 'end_date', value: v });
           }}
         />
       </Grid>
