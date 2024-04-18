@@ -53,7 +53,6 @@ const PatientClinicSummary = () => {
     selectedStaff,
     patientClinicReportList,
   } = useSelector((state) => state.ReportsSlice);
-  console.log(patientClinicReportList);
 
   const [show, setShow] = useState(false);
   const [page1, setPage1] = useState(0);

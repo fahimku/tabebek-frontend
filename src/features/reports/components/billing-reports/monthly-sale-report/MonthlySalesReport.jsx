@@ -30,12 +30,14 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import MonthlySalesRptTable from './MonthlySalesRptTable';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 
 const MonthlySalesReport = () => {
   const dispatch = useDispatch();
   const { handleSubmit, control, watch, setValue } = useForm({
     defaultValues: {
       business_unit_id: '',
+      patient_id: '',
       start_date: getToday(),
       end_date: getToday(),
     },
@@ -62,6 +64,7 @@ const MonthlySalesReport = () => {
     credit_company_id: selectedCreditCompanies || [],
     start_point: 0,
     limit: 10,
+    patient_id: '',
     start_date: getDateFormate(watch('start_date')),
     end_date: getDateFormate(watch('end_date')),
   };
@@ -84,6 +87,7 @@ const MonthlySalesReport = () => {
     body.type = selectedSaleType || [];
     body.insurance_company_id = arr2 || [];
     body.credit_company_id = arr3 || [];
+    body.patient_id = watch('patient_id') || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
 
@@ -107,6 +111,7 @@ const MonthlySalesReport = () => {
             dispatch(GetReportBUCredit(buId));
             dispatch(GetReportBUInsurance(buId));
             body.business_unit_id = [buId];
+            body.patient_id = watch('patient_id') || '';
             dispatch(GetMonthlySalesReport(body))
               .unwrap()
               .then(({ data }) => {
@@ -120,6 +125,11 @@ const MonthlySalesReport = () => {
 
   const handleFilters = () => {
     fetchList();
+  };
+
+  const handlePatientName = (newValue) => {
+    setValue('patient_id', newValue || '');
+    body.patient_id = newValue || '';
   };
 
   const handlePageChange = (page) => {
@@ -161,6 +171,7 @@ const MonthlySalesReport = () => {
     body.type = selectedSaleType || [];
     body.insurance_company_id = arr2 || [];
     body.credit_company_id = arr3 || [];
+    body.patient_id = watch('patient_id') || '';
     body.start_date = getDateFormate(watch('start_date'));
     body.end_date = getDateFormate(watch('end_date'));
     dispatch(ExportMonthlySalesSummary(body));
@@ -194,6 +205,9 @@ const MonthlySalesReport = () => {
             required: false,
           }}
         />
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
       <Grid item xs={12} md={3}>
         <Autocomplete
@@ -275,7 +289,7 @@ const MonthlySalesReport = () => {
       <Grid item xs={6} md={3}>
         <MuiDatePicker
           name="start_date"
-          label={t('Start date')}
+          label={t('Start Date')}
           maxDate={watch('end_date')}
           inputFormat="dd-MM-yyyy"
           control={control}
