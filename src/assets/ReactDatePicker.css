@@ -1,6 +1,37 @@
-/* MyDatePicker.css */
+/* custom class */
+.custom-date-picker-container {
+  position: relative;
+}
 
-/* Customize the date input */
+.custom-date-picker-label {
+  position: absolute;
+  top: 8px;
+  left: 0px;
+  transition: all 0.2s ease-out;
+  pointer-events: none;
+  color: #000000;
+  z-index: 1000;
+  background: white;
+  padding-left: 5px;
+  padding-right: 5px;
+}
+
+.custom-date-picker-label.focused {
+  transform: translateY(-20px) scale(0.75);
+}
+
+.custom-date-picker {
+  border: 1px solid #d1d5db;
+  border-radius: 4px;
+  padding: 10px;
+  transition: border-color 0.2s ease-out;
+}
+
+.custom-date-picker:focus {
+  outline: none;
+}
+
+/* change default style */
 
 .react-datepicker-wrapper {
   width: 100%;
@@ -9,7 +40,6 @@
 .react-datepicker__input-container input {
   padding: 8px 12px;
   font-size: 14px;
-  border: 1px solid #ced4da;
   border-radius: 4px;
   outline: none;
   width: 100%;
@@ -29,10 +59,10 @@
 
 /* Customize the calendar header */
 .react-datepicker__header {
-  background-color: #1976d2;
+  background-color: #4fb6bb;
   border-bottom: none;
-  border-top-left-radius: 8px;
-  border-top-right-radius: 8px;
+  border-top-left-radius: 4px !important;
+  border-top-right-radius: 4px !important;
   padding-top: 8px;
 }
 
@@ -40,6 +70,8 @@
 .react-datepicker-time__header {
   font-size: 16px;
   color: #fff;
+  margin-top: 5px;
+  margin-bottom: 5px;
 }
 
 /* Customize the calendar navigation buttons */
@@ -49,9 +81,14 @@
 
 /* Customize the calendar days */
 .react-datepicker__day-name,
-.react-datepicker__day,
 .react-datepicker__time-name {
   font-size: 14px;
+  color: #fff;
+}
+
+.react-datepicker__day {
+  font-size: 14px;
+  color: #000;
 }
 
 .react-datepicker__day--today {
@@ -60,10 +97,41 @@
 
 /* Customize the selected date */
 .react-datepicker__day--selected {
-  background-color: #1976d2;
+  background-color: #4fb6bb;
   color: #fff;
 }
 
 .react-datepicker__day--keyboard-selected {
-  background-color: #1565c0;
+  background-color: #4fb6bb;
+}
+
+.react-datepicker-popper[data-placement^='bottom'] .react-datepicker__triangle {
+  fill: #4fb6bb;
+  color: #4fb6bb;
+}
+
+.react-datepicker-popper .react-datepicker__triangle {
+  stroke: #aeaeae;
+}
+
+.react-datepicker__year-read-view--down-arrow,
+.react-datepicker__month-read-view--down-arrow,
+.react-datepicker__month-year-read-view--down-arrow,
+.react-datepicker__navigation-icon::before {
+  border-color: #fff;
+}
+
+.date-picker-icon {
+  position: absolute !important;
+  top: 50%;
+  right: 3px;
+  transform: translateY(-50%);
+  z-index: 100;
+}
+.date-picker-icon .MuiSvgIcon-root {
+  font-size: 1.2rem;
+}
+
+.custom-date-picker {
+  padding-right: 30px; /* Adjust to accommodate the icon */
 }

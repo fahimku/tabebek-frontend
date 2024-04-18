@@ -24,7 +24,7 @@ import { CalendarPatient, CalendarSpStaff, CalendarStaff } from './config/ApptCa
 import { doctorList, spClasStyle } from '../styles';
 import moment from 'moment';
 import { debounceFunc } from 'src/constants/helper';
-import MyDatePicker from './components/ApptDatePicker';
+import CustomDatePicker from './components/ApptDatePicker';
 
 const ApptCalendarFilters = () => {
   const dispatch = useDispatch();
@@ -245,7 +245,7 @@ const ApptCalendarFilters = () => {
         </FormControl>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <MyDatePicker />
+        <CustomDatePicker />
       </Grid>
     </>
   );
