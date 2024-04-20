@@ -140,7 +140,8 @@ const AppointmentCancellationTable = ({
       omit: false,
       minWidth: '8rem',
       selector: (row) => {
-        return row?.cancellation_information?.cancel_date.split(' ')[0];
+        return moment(row?.cancellation_information?.cancel_date).format('DD-MM-YYYY');
+        // row?.cancellation_information?.cancel_date.split(' ')[0];
       },
     },
     {

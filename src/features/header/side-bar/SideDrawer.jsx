@@ -431,7 +431,7 @@ export default function MiniDrawer() {
             >
               <OpenInFullIcon />
             </IconButton> */}
-            <NotificationsPopover />
+            {/* <NotificationsPopover /> */}
             <IconButton
               onClick={handleProfileMenuOpen}
               sx={{

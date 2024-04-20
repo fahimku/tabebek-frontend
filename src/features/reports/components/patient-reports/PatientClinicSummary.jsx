@@ -183,7 +183,7 @@ const PatientClinicSummary = () => {
 
                 {/* menu */}
                 <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-                  <MenuItem>Export as PDF</MenuItem>
+                  <MenuItem disabled>Export as PDF</MenuItem>
                   <MenuItem onClick={() => downloadExcel()}>Export as Excel</MenuItem>
                 </DropDown>
               </Wrapper>

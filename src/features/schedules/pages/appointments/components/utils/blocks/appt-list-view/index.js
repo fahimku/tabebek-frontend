@@ -45,8 +45,8 @@ const ApptListView = () => {
   const [totalRows, setTotalRows] = useState(0);
 
   var body = {
-    start_date: moment(searchApptFilterObj?.start_date).format('DD-MM-YYYY'),
-    end_date: moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY'),
+    start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
+    end_date: moment(searchApptFilterObj?.end_date || '2020-01-01').format('DD-MM-YYYY'),
     appointment_status: searchApptFilterObj?.appointment_status || '',
     patient_id: searchApptFilterObj?.patient_id?.id || '',
     staff_id: searchApptFilterObj?.staff_id?.id || '',
@@ -58,6 +58,7 @@ const ApptListView = () => {
 
   const fetchList = () => {
     setLoading(true);
+    console.log(body);
     dispatch(SearchAppointment(body))
       .unwrap()
       .then(({ data }) => {
@@ -275,45 +276,30 @@ const ApptListView = () => {
         </MuiSelect>
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        {/* <MuiDatePicker
-          name="start_date"
-          label={t('start_date')}
-          inputFormat="dd-MM-yyyy"
-          handleChange={(newValue) => handleStartDate(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        /> */}
-
-        <DatePicker
-          selected={searchApptFilterObj?.start_date}
-          maxDate={searchApptFilterObj?.end_date}
-          onChange={(date) => {
-            handleStartDate(date);
-          }}
-          className="my-datepicker"
-        />
+        <div className="custom-date-picker-container">
+          <label className="custom-date-picker-label focused">Start Date</label>
+          <DatePicker
+            selected={searchApptFilterObj?.start_date}
+            // maxDate={searchApptFilterObj?.end_date}
+            onChange={(date) => {
+              handleStartDate(date);
+            }}
+            // className="my-datepicker"
+          />
+        </div>
       </Grid>
 
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        {/* <MuiDatePicker
-          name="end_date"
-          label={t('End Date')}
-          inputFormat="dd-MM-yyyy"
-          handleChange={(newValue) => handleEndDate(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        /> */}
-        <DatePicker
-          selected={searchApptFilterObj?.end_date}
-          minDate={searchApptFilterObj?.start_date}
-          onChange={(date) => {
-            handleEndDate(date);
-          }}
-        />
+        <div className="custom-date-picker-container">
+          <label className="custom-date-picker-label focused">End Date</label>
+          <DatePicker
+            selected={searchApptFilterObj?.end_date}
+            // minDate={searchApptFilterObj?.start_date}
+            onChange={(date) => {
+              handleEndDate(date);
+            }}
+          />
+        </div>
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSubmitBtn

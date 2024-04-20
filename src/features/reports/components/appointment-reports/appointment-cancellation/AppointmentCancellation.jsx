@@ -203,88 +203,6 @@ const AppointmentCancellation = () => {
     setRowsPerPage(newPerPage);
   };
 
-  const downloadExcel = async () => {
-    const body = {
-      speciality_ids: filtersAppointmentCancelationReport.speciality_ids?.map((item) => item?.id) || [],
-      sub_speciality_ids: filtersAppointmentCancelationReport.sub_speciality_ids?.map((item) => item?.id) || [],
-      staff_ids: filtersAppointmentCancelationReport?.staff_ids?.map((item) => item?.id) || [],
-      branch_id: filtersAppointmentCancelationReport?.branch_id.id || '',
-      patient_ids: filtersAppointmentCancelationReport.patient_ids
-        ? [filtersAppointmentCancelationReport.patient_ids]
-        : [],
-      appointment_status: 'Cancelled',
-      // start_point: filtersAppointmentCancelationReport.start_point,
-      start_point: 0,
-      // limit: filtersAppointmentCancelationReport.limit,
-      limit: 100000,
-      start_date: getDateFormate(filtersAppointmentCancelationReport.start_date),
-      end_date: getDateFormate(filtersAppointmentCancelationReport.end_date),
-    };
-
-    dispatch(AppointmentCancellationData(body))
-      .unwrap()
-      .then(async ({ data }) => {
-        // Flatten the array
-
-        const flattenedArray =
-          data?.data &&
-          data?.data?.length > 0 &&
-          data?.data?.reduce((result, row) => {
-            // Add speciality to the result array
-            result.push([
-              row?.appointment_id || '-',
-
-              `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.family_name || ''}`,
-              row?.appointment_type || '-',
-
-              row?.duration || '-',
-
-              row?.doctor_name,
-              row?.speciality_information?.speciality,
-
-              row?.speciality_information?.sub_speciality,
-
-              moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
-
-              fTimeString(row?.start_time) || '-',
-
-              row?.cancellation_information?.cancelled_by,
-
-              row?.cancellation_information?.cancel_date.split(' ')[0],
-              row?.cancellation_information?.reason || '-',
-
-              row?.cancellation_information?.comment || '-',
-              row?.appointment_status || '-',
-            ]);
-
-            return result;
-          }, []);
-
-        await handleDownloadXLSX(
-          [
-            [
-              'Appointment ID',
-              'Patient Name',
-              'Appointment Type',
-              'Duration',
-              'Doctor',
-              'Speciality',
-              'Sub Speciality',
-              'Appointment Date',
-              'Appointment Time',
-              'Cancelled By',
-              'Cancelled Date',
-              'Cancelled Reason',
-              'Cancelled Comment',
-              'Status',
-            ],
-            ...(flattenedArray || []),
-          ],
-          'AppointmentCancellationReport'
-        );
-      });
-  };
-
   const filters = (
     <Grid
       container
@@ -473,6 +391,88 @@ const AppointmentCancellation = () => {
     </Grid>
   );
 
+  const downloadExcel = async () => {
+    const body = {
+      speciality_ids: filtersAppointmentCancelationReport.speciality_ids?.map((item) => item?.id) || [],
+      sub_speciality_ids: filtersAppointmentCancelationReport.sub_speciality_ids?.map((item) => item?.id) || [],
+      staff_ids: filtersAppointmentCancelationReport?.staff_ids?.map((item) => item?.id) || [],
+      branch_id: filtersAppointmentCancelationReport?.branch_id.id || '',
+      patient_ids: filtersAppointmentCancelationReport.patient_ids
+        ? [filtersAppointmentCancelationReport.patient_ids]
+        : [],
+      appointment_status: 'Cancelled',
+      // start_point: filtersAppointmentCancelationReport.start_point,
+      start_point: 0,
+      // limit: filtersAppointmentCancelationReport.limit,
+      limit: 100000,
+      start_date: getDateFormate(filtersAppointmentCancelationReport.start_date),
+      end_date: getDateFormate(filtersAppointmentCancelationReport.end_date),
+    };
+
+    dispatch(AppointmentCancellationData(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
+
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            // Add speciality to the result array
+            result.push([
+              row?.appointment_id || '-',
+
+              `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.family_name || ''}`,
+              row?.appointment_type || '-',
+
+              row?.duration || '-',
+
+              row?.doctor_name,
+              row?.speciality_information?.speciality,
+
+              row?.speciality_information?.sub_speciality,
+
+              moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
+
+              fTimeString(row?.start_time) || '-',
+
+              row?.cancellation_information?.cancelled_by,
+
+              row?.cancellation_information?.cancel_date.split(' ')[0],
+              row?.cancellation_information?.reason || '-',
+
+              row?.cancellation_information?.comment || '-',
+              row?.appointment_status || '-',
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            [
+              'Appointment ID',
+              'Patient Name',
+              'Appointment Type',
+              'Duration',
+              'Doctor',
+              'Speciality',
+              'Sub Speciality',
+              'Appointment Date',
+              'Appointment Time',
+              'Cancelled By',
+              'Cancelled Date',
+              'Cancelled Reason',
+              'Cancelled Comment',
+              'Status',
+            ],
+            ...(flattenedArray || []),
+          ],
+          'AppointmentCancellationReport'
+        );
+      });
+  };
+
   return (
     <>
       <Box sx={reportTableWrapper}>
@@ -487,7 +487,7 @@ const AppointmentCancellation = () => {
             </IconButton>
             {/* menu */}
             <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-              {/* <MenuItem>Export as pdf</MenuItem> */}
+              <MenuItem disabled>Export as pdf</MenuItem>
               <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
             </DropDown>
           </Wrapper>
@@ -506,21 +506,6 @@ const AppointmentCancellation = () => {
 };
 
 export default AppointmentCancellation;
-
-const typeList = ['Cash', 'Credit', 'Insurance'];
-
-const statusList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show', 'Walk In'];
-const serviceTypeList = [
-  'Consultation',
-  'Free Consultation',
-  'Treatment',
-  'Free Treatment',
-  'Functional',
-  'Home care ',
-  'Yoga',
-  'Pilates',
-  'Splint',
-];
 
 const insuranceStyle = {
   '& .MuiAutocomplete-tag': {

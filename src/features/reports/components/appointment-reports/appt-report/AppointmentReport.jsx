@@ -117,20 +117,20 @@ const AppointmentReport = () => {
       dispatch(GetReportBUApi(userData?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          var buId = data[0]?.id;
-          dispatch(GetBuSpSubSpAndStaff(buId))
+          var buData = data?.length > 0 ? data[0] : [];
+          dispatch(GetBuSpSubSpAndStaff(buData?.id))
             .unwrap()
             .then(({ data: { data } }) => {
               dispatch(
                 handleSpSubSpStaff({
                   check: 'sp',
-                  newData: data[0],
+                  newData: buData,
                 })
               );
               const body = {
-                business_unit_id: buId,
-                speciality_id: data[0]?.id,
-                sub_speciality_id: data[0]?.sub_specialities[0]?.id,
+                business_unit_id: buData?.id,
+                speciality_id: buData?.id,
+                sub_speciality_id: buData?.sub_specialities?.length > 0 ? buData?.sub_specialities[0]?.id : '',
                 starff_ids: [],
                 type: watch('type'),
                 status: watch('status'),
@@ -259,7 +259,7 @@ const AppointmentReport = () => {
                 dispatch(
                   handleSpSubSpStaff({
                     check: 'sp',
-                    newData: data[0],
+                    newData: data?.length > 0 ? data[0] : [],
                   })
                 );
               });

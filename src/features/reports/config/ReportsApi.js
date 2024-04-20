@@ -3,11 +3,11 @@ import AsyncInstance from '../../../config/AsyncAxiosInstance';
 import { baseUrl } from '../../../config/baseUrl';
 import apiInstance from 'src/config/AxiosInstance';
 
-const downloadFile = (blob) => {
+const downloadFile = (blob, name) => {
   const url = window.URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.setAttribute('download', 'file.xlsx');
+  link.setAttribute('download', `${name}.xlsx`);
   document.body.appendChild(link);
   link.click();
   link.parentNode.removeChild(link);
@@ -393,7 +393,7 @@ export const ExportApprovalSummary = createAsyncThunk('reports/ExportApprovalSum
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'approvalSummary');
     });
 });
 
@@ -405,7 +405,7 @@ export const ExportCashCollectionSummary = createAsyncThunk('reports/ExportCashC
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'CashCollectionSummary');
     });
 });
 
@@ -417,7 +417,7 @@ export const ExportPackageSummary = createAsyncThunk('reports/ExportPackageSumma
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'PackageSummary');
     });
 });
 
@@ -429,7 +429,7 @@ export const ExportCreditCompanySummary = createAsyncThunk('reports/ExportCredit
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'CreditCompanySummary');
     });
 });
 
@@ -441,7 +441,7 @@ export const ExportScheduledBookedSummary = createAsyncThunk('reports/ExportSche
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'ScheduledBookedSummary');
     });
 });
 
@@ -453,7 +453,7 @@ export const ExportAppointmentSummary = createAsyncThunk('reports/ExportAppointm
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'AppointmentSummary');
     });
 });
 
@@ -465,7 +465,7 @@ export const ExportPatientAnalysisSummary = createAsyncThunk('reports/ExportPati
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'PatientAnalysisSummary');
     });
 });
 
@@ -477,7 +477,7 @@ export const ExportInsuranceSummary = createAsyncThunk('reports/ExportInsuranceS
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'InsuranceSummary');
     });
 });
 
@@ -489,7 +489,7 @@ export const ExportdailySaleSummary = createAsyncThunk('reports/ExportdailySaleS
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'dailySaleSummary');
     });
 });
 
@@ -501,7 +501,7 @@ export const ExportAgingSummary = createAsyncThunk('reports/ExportAgingSummary',
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'AgingSummary');
     });
 });
 
@@ -515,7 +515,7 @@ export const ExportInvoiceServiceSaleSummary = createAsyncThunk(
     })
       .then((response) => response.blob())
       .then((blob) => {
-        downloadFile(blob);
+        downloadFile(blob, 'InvoiceServiceSaleSummary');
       });
   }
 );
@@ -528,7 +528,7 @@ export const ExportInvoiceSaleSummary = createAsyncThunk('reports/ExportInvoiceS
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'InvoiceSaleSummary');
     });
 });
 
@@ -540,7 +540,7 @@ export const ExportincentiveSummary = createAsyncThunk('reports/ExportincentiveS
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'incentiveSummary');
     });
 });
 
@@ -552,7 +552,7 @@ export const ExportDiscountSummary = createAsyncThunk('reports/ExportDiscountSum
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'DiscountSummary');
     });
 });
 
@@ -564,7 +564,7 @@ export const ExportSalesSummary = createAsyncThunk('reports/ExportSalesSummary',
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'SalesSummary');
     });
 });
 
@@ -576,7 +576,7 @@ export const ExportPractitionerSaleSummary = createAsyncThunk('reports/ExportPra
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'PractitionerSaleSummary');
     });
 });
 
@@ -590,7 +590,7 @@ export const ExportPatientClinicNoteSummary = createAsyncThunk(
     })
       .then((response) => response.blob())
       .then((blob) => {
-        downloadFile(blob);
+        downloadFile(blob, 'PatientClinicNoteSummary');
       });
   }
 );
@@ -603,7 +603,7 @@ export const ExportApprovalSaleSummary = createAsyncThunk('reports/ExportApprova
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'ApprovalSaleSummary');
     });
 });
 
@@ -615,6 +615,6 @@ export const ExportMonthlySalesSummary = createAsyncThunk('reports/ExportMonthly
   })
     .then((response) => response.blob())
     .then((blob) => {
-      downloadFile(blob);
+      downloadFile(blob, 'MonthlySalesSummary');
     });
 });
