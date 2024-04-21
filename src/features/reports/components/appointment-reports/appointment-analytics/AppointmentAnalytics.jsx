@@ -31,7 +31,7 @@ import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import { getToday, getDateFormate } from '../../../../../constants/helper';
 import { useParams } from 'react-router-dom';
-import { handleSpSubSpStaff } from '../../../config/ReportsSlice';
+import { handleFiltersAppointmentAnalytics, handleSpSubSpStaff } from '../../../config/ReportsSlice';
 import DropDown from '../../../../../components/ui/DropDown';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
@@ -65,6 +65,7 @@ const AppointmentAnalytics = () => {
     reportDoctorList,
     // selectedStaff,
     appointmentSummaryList,
+    filtersAppointmentAnalytics,
   } = useSelector((state) => state.ReportsSlice);
   //   console.log(appointmentSummaryList);
 
@@ -84,7 +85,7 @@ const AppointmentAnalytics = () => {
 
     const startDate = moment(watch('start_date'), 'DD-MM-YYYY').startOf('isoWeek'); // Start from the beginning of the first week
     const endDate = moment(watch('end_date'), 'DD-MM-YYYY').endOf('isoWeek'); // End at the end of the last week
-    console.log('startDate', startDate.format('YYYY-MM-DD'), 'endDate', endDate.format('YYYY-MM-DD'));
+    // console.log('startDate', startDate.format('YYYY-MM-DD'), 'endDate', endDate.format('YYYY-MM-DD'));
 
     const generatedSlots = [];
 
@@ -103,32 +104,110 @@ const AppointmentAnalytics = () => {
     return generatedSlots;
   };
 
+  function getDatesBetween(startDate, endDate, interval) {
+    // Parse start and end dates
+    var start = new Date(startDate.split('-').reverse().join('-')); // Reformatting to "yyyy-mm-dd" for better parsing
+    var end = new Date(endDate.split('-').reverse().join('-'));
+
+    // Initialize array to store intervals
+    var intervals = [];
+
+    // Define function to move to the start of next interval
+    var moveToNextInterval = function (date, intervalType) {
+      if (intervalType === 'weekly') {
+        date.setDate(date.getDate() + 7);
+      } else if (intervalType === 'monthly') {
+        date.setMonth(date.getMonth() + 1);
+      } else if (intervalType === 'quarterly') {
+        date.setMonth(date.getMonth() + 3);
+      } else if (intervalType === 'yearly') {
+        date.setFullYear(date.getFullYear() + 1);
+      }
+    };
+
+    // Iterate over dates from start to end
+    for (var intervalStartDate = new Date(start); intervalStartDate <= end; ) {
+      // Calculate end date for the interval
+      var intervalEndDate = new Date(intervalStartDate);
+      if (interval === 'weekly') {
+        intervalEndDate.setDate(intervalEndDate.getDate() + 6);
+      } else if (interval === 'monthly') {
+        intervalEndDate.setMonth(intervalEndDate.getMonth() + 1);
+        intervalEndDate.setDate(intervalEndDate.getDate() - 1);
+      } else if (interval === 'quarterly') {
+        intervalEndDate.setMonth(intervalEndDate.getMonth() + 3);
+        intervalEndDate.setDate(intervalEndDate.getDate() - 1);
+      } else if (interval === 'yearly') {
+        intervalEndDate.setFullYear(intervalEndDate.getFullYear() + 1);
+        intervalEndDate.setDate(intervalEndDate.getDate() - 1);
+      }
+
+      console.log('interval', interval);
+
+      // Add interval to the array
+      intervals.push({
+        title:
+          interval === 'weekly'
+            ? 'Week'
+            : interval === 'monthly'
+              ? 'Month'
+              : interval === 'yearly'
+                ? 'Year'
+                : interval === 'quarterly'
+                  ? 'Quarter'
+                  : '' + ' ' + (intervals.length + 1) + ' ' + intervalStartDate.getFullYear(),
+        start_date: formatDate(intervalStartDate),
+        end_date: formatDate(intervalEndDate),
+      });
+
+      // Move to the start of next interval
+      moveToNextInterval(intervalStartDate, interval);
+    }
+
+    return intervals;
+  }
+
+  function formatDate(date) {
+    var day = date.getDate();
+    var month = date.getMonth() + 1; // Month is 0-based
+    var year = date.getFullYear();
+    return `${day < 10 ? '0' + day : day}-${month < 10 ? '0' + month : month}-${year}`;
+  }
+
   const body = {
-    type: 'speciality',
+    type: 'speciality', //speciality , practitioner,
     service_type: '',
-    branch_id: watch('business_unit_id')?.id || reportBUList[0]?.id,
-    speciality_ids: watch('speciality_id') || [],
-    sub_speciality_ids: watch('sub_speciality_id') || [],
-    staff_ids: [],
-    appointment_status: 'Cancelled',
-    start_point: 0,
-    limit: rowsPerPage,
-    range: generateSlots() || [],
-    start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-    end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
+
+    speciality_ids: filtersAppointmentAnalytics.speciality_ids?.map((item) => item?.id) || [],
+    sub_speciality_ids: filtersAppointmentAnalytics.sub_speciality_ids?.map((item) => item?.id) || [],
+    staff_ids: filtersAppointmentAnalytics?.staff_ids?.map((item) => item?.id) || [],
+
+    branch_id: filtersAppointmentAnalytics?.branch_id?.id || reportBUList[0]?.id || '',
+    appointment_status: filtersAppointmentAnalytics.appointment_status || '',
+    range: getDatesBetween(
+      getDateFormate(filtersAppointmentAnalytics?.start_date),
+      getDateFormate(filtersAppointmentAnalytics?.end_date),
+      filtersAppointmentAnalytics.interval
+    ),
+    // start_point: 0,
+    // limit: rowsPerPage,
   };
 
   const fetchList = () => {
     setLoading(true);
-    generateSlots();
-    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.service_type = '';
-    body.type = 'speciality';
-    body.speciality_ids = speciality?.map((item) => item?.id) || [];
-    body.sub_speciality_ids = subSpeciality?.map((item) => item?.id) || [];
-    body.staff_ids = selectedStaff?.map((item) => item?.id);
-    body.range = generateSlots() || [];
 
+    body.type = filtersAppointmentAnalytics.type; //speciality , practitioner;
+    body.service_type = '';
+    body.branch_id = filtersAppointmentAnalytics.branch_id?.id || reportBUList[0]?.id || '';
+    body.speciality_ids = filtersAppointmentAnalytics.speciality_ids?.map((item) => item?.id) || [];
+    body.sub_speciality_ids = filtersAppointmentAnalytics.sub_speciality_ids?.map((item) => item?.id) || [];
+    body.staff_ids = filtersAppointmentAnalytics?.staff_ids?.map((item) => item?.id) || [];
+    body.appointment_status = filtersAppointmentAnalytics.appointment_status || '';
+    body.range = getDatesBetween(
+      getDateFormate(filtersAppointmentAnalytics?.start_date),
+      getDateFormate(filtersAppointmentAnalytics?.end_date),
+      filtersAppointmentAnalytics.interval
+    );
     dispatch(AppointmentAnalyticsReportData(body))
       .unwrap()
       .then(({ data }) => {
@@ -143,45 +222,90 @@ const AppointmentAnalytics = () => {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
         .unwrap()
-        .then(({ data: { data } }) => {
-          var buId = data[0]?.id;
-          dispatch(GetBuSpSubSpAndStaff(buId))
-            .unwrap()
-            .then(({ data: { data } }) => {
-              dispatch(
-                handleSpSubSpStaff({
-                  check: 'sp',
-                  newData: data[0],
-                })
-              );
+        .then(({ data }) => {
+          if (data?.success) {
+            var buId = data?.data[0]?.id;
 
-              const body = {
-                speciality_ids: speciality?.map((item) => item?.id) || [],
-                sub_speciality_ids: subSpeciality?.map((item) => item?.id) || [],
-                staff_ids: selectedStaff?.map((item) => item?.id) || [],
-                branch_id: buId,
-                appointment_status: 'Cancelled',
-                start_point: 0,
-                limit: 10,
-                range: generateSlots() || [],
-                service_type: '',
-                type: 'speciality',
-                // start_date: getDateFormate(getToday()),
-                // end_date: getDateFormate(getToday()),
-              };
+            if (!filtersAppointmentAnalytics?.branch_id) {
+              handleFilter({ check: 'branch_id', value: data?.data[0] });
+            }
+            dispatch(GetBuSpSubSpAndStaff(buId))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  var newObj = data?.data;
+                  dispatch(
+                    handleSpSubSpStaff({
+                      check: 'sp',
+                      newData: newObj[0],
+                    })
+                  );
+                  const body = {
+                    type: 'speciality', //speciality , practitioner,
+                    service_type: '',
 
-              dispatch(AppointmentAnalyticsReportData(body))
-                .unwrap()
-                .then(({ data }) => {
-                  setTableData(data.data);
-                  setTotalRows(data?.total_rows);
-                  setLoading(false);
-                });
-            });
+                    speciality_ids: filtersAppointmentAnalytics.speciality_ids?.map((item) => item?.id) || [],
+                    sub_speciality_ids: filtersAppointmentAnalytics.sub_speciality_ids?.map((item) => item?.id) || [],
+                    staff_ids: filtersAppointmentAnalytics?.staff_ids?.map((item) => item?.id) || [],
+
+                    branch_id: filtersAppointmentAnalytics?.branch_id?.id || reportBUList[0]?.id || '',
+                    appointment_status: filtersAppointmentAnalytics.appointment_status || '',
+                    range: getDatesBetween(
+                      getDateFormate(filtersAppointmentAnalytics?.start_date),
+                      getDateFormate(filtersAppointmentAnalytics?.end_date),
+                      filtersAppointmentAnalytics.interval
+                    ),
+                    // start_point: 0,
+                    // limit: rowsPerPage,
+                  };
+                  dispatch(AppointmentAnalyticsReportData(body))
+                    .unwrap()
+                    .then(({ data }) => {
+                      setTableData(data.data);
+                      setTotalRows(data?.total_rows);
+                      setLoading(false);
+                    });
+                }
+              });
+          }
         });
     } else {
     }
   }, []);
+
+  // useEffect(() => {
+  //   if (userData?.id) {
+  //     setLoading(true);
+  //     dispatch(GetReportBUApi(userData?.id))
+  //       .unwrap()
+  //       .then(({ data: { data } }) => {
+  //         var buId = data[0]?.id;
+
+  //         if (!filtersAppointmentAnalytics?.branch_id) {
+  //           handleFilter({ check: 'branch_id', value: data[0] });
+  //         }
+  //         dispatch(GetBuSpSubSpAndStaff(buId))
+  //           .unwrap()
+  //           .then(({ data: { data } }) => {
+  //             dispatch(
+  //               handleSpSubSpStaff({
+  //                 check: 'sp',
+  //                 newData: data[0],
+  //               })
+  //             );
+
+  //             dispatch(AppointmentAnalyticsReportData(body))
+  //               .unwrap()
+  //               .then(({ data }) => {
+  //                 setTableData(data.data);
+  //                 setTotalRows(data?.total_rows);
+  //                 setLoading(false);
+  //               });
+  //           });
+  //       });
+  //   } else {
+  //   }
+  // }, []);
 
   const handleFilters = () => {
     setRowsPerPage(10);
@@ -260,6 +384,144 @@ const AppointmentAnalytics = () => {
     // );
   };
 
+  // const filters = (
+  //   <Grid
+  //     container
+  //     spacing={2}
+  //     component="form"
+  //     marginTop
+  //     noValidate
+  //     onSubmit={handleSubmit((data) => handleFilters(data))}
+  //   >
+  //     <Grid item xs={12} sm={6} md={3} xl={2}>
+  //       <Autocomplete
+  //         multiple
+  //         sx={insuranceStyle}
+  //         limitTags={2}
+  //         size="small"
+  //         fullWidth
+  //         options={reportSpecialityList}
+  //         disableCloseOnSelect={true}
+  //         getOptionLabel={(option) => option?.speciality_name}
+  //         value={speciality}
+  //         onChange={(_, newValue) => {
+  //           setSpeciality(newValue);
+  //         }}
+  //         renderTags={(tagValue, getTagProps) =>
+  //           tagValue
+  //             ?.slice(0, 2)
+  //             ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.speciality_name} />)
+  //         }
+  //         renderOption={(props, option, { selected }) => (
+  //           <li {...props}>
+  //             <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+  //           </li>
+  //         )}
+  //         renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
+  //       />
+  //     </Grid>
+  //     <Grid item xs={12} sm={6} md={3} xl={2}>
+  //       <Autocomplete
+  //         multiple
+  //         sx={insuranceStyle}
+  //         limitTags={2}
+  //         size="small"
+  //         fullWidth
+  //         options={reportSubSpecialityList}
+  //         disableCloseOnSelect={true}
+  //         getOptionLabel={(option) => option?.name}
+  //         value={subSpeciality}
+  //         onChange={(_, newValue) => {
+  //           setSubSpeciality(newValue);
+  //         }}
+  //         renderTags={(tagValue, getTagProps) =>
+  //           tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
+  //         }
+  //         renderOption={(props, option, { selected }) => (
+  //           <li {...props}>
+  //             <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+  //           </li>
+  //         )}
+  //         renderInput={(params) => (
+  //           <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
+  //         )}
+  //       />
+  //     </Grid>
+
+  //     <Grid item xs={12} sm={6} md={3} xl={2}>
+  //       <Autocomplete
+  //         multiple
+  //         sx={insuranceStyle}
+  //         limitTags={1}
+  //         size="small"
+  //         options={reportDoctorList}
+  //         disableCloseOnSelect={true}
+  //         getOptionLabel={(option) => option?.name}
+  //         value={selectedStaff}
+  //         onChange={(_, newValue) => {
+  //           setSelectedStaff((o) => {
+  //             return newValue;
+  //           });
+  //         }}
+  //         renderTags={(tagValue, getTagProps) =>
+  //           tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
+  //         }
+  //         renderOption={(props, option, { selected }) => (
+  //           <li {...props}>
+  //             <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+  //           </li>
+  //         )}
+  //         renderInput={(params) => (
+  //           <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
+  //         )}
+  //       />
+  //     </Grid>
+
+  //     <Grid item xs={12} sm={6} md={3} xl={2}>
+  //       <MuiDatePicker
+  //         name="start_date"
+  //         label={t('start_date')}
+  //         maxDate={watch('end_date')}
+  //         inputFormat="dd-MM-yyyy"
+  //         control={control}
+  //         rules={{
+  //           required: false,
+  //         }}
+  //       />
+  //     </Grid>
+  //     <Grid item xs={12} sm={6} md={3} xl={2}>
+  //       <MuiDatePicker
+  //         name="end_date"
+  //         label={t('End Date')}
+  //         minDate={watch('start_date')}
+  //         inputFormat="dd-MM-yyyy"
+  //         control={control}
+  //         rules={{
+  //           required: false,
+  //         }}
+  //       />
+  //     </Grid>
+  //     <Grid item xs={12} sm={6} md={3} xl={2}>
+  //       <FormControl sx={{ minWidth: '100%' }}>
+  //         {/* <InputLabel>Interval</InputLabel> */}
+  //         <Select size="small" value={watch('interval')} onChange={(e) => setValue('interval', e.target.value)}>
+  //           <MenuItem value="weekly">Weekly</MenuItem>
+  //           <MenuItem value="monthly">Monthly</MenuItem>
+  //           <MenuItem value="quarterly">Quarterly</MenuItem>
+  //           <MenuItem value="yearly">Yearly</MenuItem>
+  //         </Select>
+  //       </FormControl>
+  //     </Grid>
+  //     <Grid item xs={12} md={2}>
+  //       <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
+  //     </Grid>
+  //   </Grid>
+  // );
+
+  const handleFilter = (args) => {
+    dispatch(handleFiltersAppointmentAnalytics(args));
+  };
+
   const filters = (
     <Grid
       container
@@ -270,44 +532,50 @@ const AppointmentAnalytics = () => {
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
       <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiAutoComplete
-          name="business_unit_id"
-          label={t('Branch')}
+        <Autocomplete
           disableClearable={true}
-          list={reportBUList}
-          getOptionLabel={(option) => option?.name || reportBUList[0]?.name}
-          changehandler={(newValue) => {
+          size="small"
+          limitTags={1}
+          options={reportBUList}
+          getOptionLabel={(option) => option?.name || ''}
+          value={filtersAppointmentAnalytics.branch_id}
+          InputLabelProps={{
+            shrink: true,
+          }}
+          onChange={(event, newValue) => {
+            handleFilter({ check: 'branch_id', value: newValue });
+
             dispatch(GetBuSpSubSpAndStaff(newValue?.id))
               .unwrap()
-              .then(({ data: { data } }) => {
-                dispatch(
-                  handleSpSubSpStaff({
-                    check: 'sp',
-                    newData: data[0],
-                  })
-                );
+              .then(({ data }) => {
+                if (data?.success) {
+                  dispatch(
+                    handleSpSubSpStaff({
+                      check: 'sp',
+                    })
+                  );
+                }
               });
           }}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          renderInput={(params) => <TextField {...params} label={t('Branch')} />}
         />
       </Grid>
-
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
-          sx={insuranceStyle}
-          limitTags={2}
+          limitTags={1}
           size="small"
           fullWidth
+          sx={insuranceStyle}
           options={reportSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.speciality_name}
-          value={speciality}
-          onChange={(_, newValue) => {
-            setSpeciality(newValue);
+          value={filtersAppointmentAnalytics.speciality_ids}
+          onChange={(e, newValue) => {
+            handleFilter({
+              check: 'speciality_ids',
+              value: newValue,
+            });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue
@@ -316,37 +584,24 @@ const AppointmentAnalytics = () => {
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.speciality_name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAppointmentAnalytics.speciality_ids.some(
+                        (item) => option.speciality_name === item.speciality_name
+                      )
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
         />
-
-        {/* <MuiAutoComplete
-          name="speciality_id"
-          label={t('Speciality')}
-          disableClearable={true}
-          list={reportSpecialityList}
-          getOptionLabel={(option) => option?.speciality_name || reportSpecialityList[0]?.speciality_name}
-          changehandler={(newValue) => {
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'sp',
-                newData: newValue,
-              })
-            );
-            dispatch(
-              handleSpSubSpStaff({
-                check: 'doc',
-                newData: [],
-              })
-            );
-          }}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        /> */}
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
@@ -358,16 +613,27 @@ const AppointmentAnalytics = () => {
           options={reportSubSpecialityList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={subSpeciality}
+          value={filtersAppointmentAnalytics.sub_speciality_ids}
           onChange={(_, newValue) => {
-            setSubSpeciality(newValue);
+            handleFilter({ check: 'sub_speciality_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected ||
+                      filtersAppointmentAnalytics.sub_speciality_ids.some((item) => option.name === item.name)
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => (
@@ -375,7 +641,6 @@ const AppointmentAnalytics = () => {
           )}
         />
       </Grid>
-
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
@@ -385,18 +650,26 @@ const AppointmentAnalytics = () => {
           options={reportDoctorList}
           disableCloseOnSelect={true}
           getOptionLabel={(option) => option?.name}
-          value={selectedStaff}
+          value={filtersAppointmentAnalytics.staff_ids}
           onChange={(_, newValue) => {
-            setSelectedStaff((o) => {
-              return newValue;
-            });
+            handleFilter({ check: 'staff_ids', value: newValue });
           }}
           renderTags={(tagValue, getTagProps) =>
             tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
           }
           renderOption={(props, option, { selected }) => (
             <li {...props}>
-              <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
+              <FormControlLabel
+                label={option.name}
+                control={
+                  <Checkbox
+                    size="sm"
+                    checked={
+                      selected || filtersAppointmentAnalytics.staff_ids.some((item) => option.name === item.name)
+                    }
+                  />
+                }
+              />
             </li>
           )}
           renderInput={(params) => (
@@ -407,36 +680,53 @@ const AppointmentAnalytics = () => {
 
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
-          name="start_date"
           label={t('start_date')}
-          maxDate={watch('end_date')}
+          maxDate={filtersAppointmentAnalytics.end_date}
           inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
+          value={filtersAppointmentAnalytics.start_date}
+          handleChange={(v) => {
+            handleFilter({ check: 'start_date', value: v });
           }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
-          name="end_date"
           label={t('End Date')}
-          minDate={watch('start_date')}
+          minDate={filtersAppointmentAnalytics.start_date}
+          value={filtersAppointmentAnalytics.end_date}
           inputFormat="dd-MM-yyyy"
-          control={control}
-          rules={{
-            required: false,
+          handleChange={(v) => {
+            handleFilter({ check: 'end_date', value: v });
           }}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <FormControl sx={{ minWidth: '100%' }}>
           {/* <InputLabel>Interval</InputLabel> */}
-          <Select size="small" value={watch('interval')} onChange={(e) => setValue('interval', e.target.value)}>
+          <Select
+            size="small"
+            value={filtersAppointmentAnalytics.interval}
+            onChange={(e) => {
+              handleFilter({ check: 'interval', value: e.target.value });
+            }}
+          >
             <MenuItem value="weekly">Weekly</MenuItem>
             <MenuItem value="monthly">Monthly</MenuItem>
             <MenuItem value="quarterly">Quarterly</MenuItem>
             <MenuItem value="yearly">Yearly</MenuItem>
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <FormControl sx={{ minWidth: '100%' }}>
+          {/* <InputLabel>Interval</InputLabel> */}
+          <Select
+            size="small"
+            value={filtersAppointmentAnalytics.type}
+            onChange={(e) => handleFilter({ check: 'type', value: e.target.value })}
+          >
+            <MenuItem value="speciality">speciality</MenuItem>
+            <MenuItem value="practitioner">practitioner</MenuItem>
           </Select>
         </FormControl>
       </Grid>

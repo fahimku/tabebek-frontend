@@ -37,10 +37,31 @@ const ApptClassSlice = createSlice({
     singlePatientObj: null,
     weekArr: weekDays,
     availabilityClassList: [],
+    classFilters: {
+      search: '',
+      date: '',
+      sub_speciality_id: null,
+      speciality_id: null,
+      staff_id: null,
+      created_by_id: '',
+    },
   },
   reducers: {
     // israil added
 
+    handleClassFilters: (state, { payload }) => {
+      state.classFilters[payload.check] = payload.value;
+    },
+    handleClassFiltersReset: (state) => {
+      state.classFilters = {
+        search: '',
+        date: new Date(),
+        sub_speciality_id: null,
+        speciality_id: null,
+        staff_id: null,
+        created_by_id: '',
+      };
+    },
     resetServicesFlow: (state) => {
       state.globalServiceList = [];
       state.assignPatientJson = [
@@ -519,6 +540,8 @@ export const {
   handleClassAvailabilityTable,
   handleClassDays,
   handleCleanData,
+  handleClassFilters,
+  handleClassFiltersReset,
 } = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;

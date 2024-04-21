@@ -1,4 +1,4 @@
-import { Box, Grid, IconButton } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, TextField } from '@mui/material';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { HeadTitle, TitleWrapper, Wrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import ApptClassTable from './appt-class-table/ApptClassTable';
@@ -15,7 +15,7 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import GoBack from 'src/components/ui/GoBack';
-import { handleCleanData, handleSubSpList } from './config/ApptClassSlice';
+import { handleClassFilters, handleClassFiltersReset, handleCleanData, handleSubSpList } from './config/ApptClassSlice';
 import moment from 'moment';
 import { getToday } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -26,7 +26,7 @@ const AppointmentClassesMain = () => {
   const fetchRef = useRef(false);
   const searchRef = useRef('');
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { apptClassSpList, apptClassSubSpList, apptClassDoctorList, apptClassesList } = useSelector(
+  const { apptClassSpList, apptClassSubSpList, apptClassDoctorList, apptClassesList, classFilters } = useSelector(
     (state) => state.ApptClassSlice
   );
   const { handleSubmit, control, watch, setValue, reset } = useForm({
@@ -46,12 +46,12 @@ const AppointmentClassesMain = () => {
   const [totalRows, setTotalRows] = useState(0);
 
   const body = {
-    date: watch('date') || '',
-    search: watch('search') || '',
-    speciality_id: watch('speciality_id') || '',
-    sub_speciality_id: watch('sub_speciality_id') || '',
-    staff_id: watch('staff_id') || '',
-    created_by_id: watch('created_by_id') || '',
+    date: classFilters?.date ? moment(classFilters?.date).format('DD-MM-YYYY') : '',
+    search: classFilters.search || '',
+    speciality_id: classFilters?.speciality_id?.id || '',
+    sub_speciality_id: classFilters?.sub_speciality_id?.id || '',
+    staff_id: classFilters.staff_id?.id || '',
+    created_by_id: classFilters.created_by_id || '',
     start_point: 0,
     limit: 10,
   };
@@ -78,12 +78,14 @@ const AppointmentClassesMain = () => {
     setLoading(true);
     body.start_point = 0;
     body.limit = rowsPerPage;
-    body.date = data?.date ? moment(data?.date).format('DD-MM-YYYY') : '';
-    body.search = data?.search;
-    body.speciality_id = data?.speciality_id?.id;
-    body.sub_speciality_id = data?.sub_speciality_id?.id;
-    body.staff_id = data?.staff_id?.id || '';
-    body.created_by_id = data?.created_by_id || '';
+
+    body.date = classFilters?.date ? moment(classFilters?.date).format('DD-MM-YYYY') : '';
+    body.search = classFilters?.search;
+    body.speciality_id = classFilters?.speciality_id?.id;
+    body.sub_speciality_id = classFilters?.sub_speciality_id?.id;
+    body.staff_id = classFilters?.staff_id?.id;
+    body.created_by_id = classFilters?.created_by_id || '';
+
 
     dispatch(GetApptClasses(body))
       .unwrap()
@@ -104,25 +106,55 @@ const AppointmentClassesMain = () => {
   };
 
   const handleSpChange = (newValue) => {
+    handleFilterClass({
+      check: 'speciality_id',
+      value: newValue,
+    });
     handleSubSpChange(newValue?.sub_specialities[0]);
-    setValue('sub_speciality_id', newValue?.sub_specialities[0]);
-    setValue('staff_id', '');
+    // setValue('sub_speciality_id', newValue?.sub_specialities[0]);
+
+    handleFilterClass({
+      check: 'sub_speciality_id',
+      value: newValue?.sub_specialities[0],
+    });
+    handleFilterClass({
+      check: 'staff_id',
+      value: null,
+    });
+    // setValue('staff_id', '');
     dispatch(handleSubSpList(newValue?.sub_specialities));
   };
 
   const handleSubSpChange = (newValue) => {
-    setValue('staff_id', null);
+    // setValue('staff_id', null);
+    handleFilterClass({
+      check: 'staff_id',
+      value: null,
+    });
+
     const body = {
       sub_speciality_id: newValue?.id,
-      appointment_date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : getToday(),
-      // practitioner_id: newValue?.id,
+      appointment_date: classFilters.date ? moment(classFilters.date).format('DD-MM-YYYY') : getToday(),
     };
     if (newValue) {
       dispatch(GetClassDocs(body));
     }
   };
 
-  const handleStaffChange = (newValue) => {};
+  const handleStaffChange = (newValue) => {
+    handleFilterClass({
+      check: 'staff_id',
+      value: newValue,
+    });
+  };
+
+  const handleFilterClass = (opts) => {
+    dispatch(handleClassFilters(opts));
+  };
+
+  useEffect(() => {
+    handleSpOpen();
+  }, []);
 
   const filters = (
     <Grid
@@ -137,77 +169,105 @@ const AppointmentClassesMain = () => {
       <Grid item xs={12} md={4} lg={3}>
         <MuiTextField
           innerRef={searchRef}
-          name="search"
+          // name="search"
           label={t('Search')}
-          required={false}
-          control={control}
-          rules={{
-            required: false,
+          inputValue={classFilters.search}
+          // required={false}
+          // control={control}
+          changehandler={(value) => {
+            handleFilterClass({
+              check: 'search',
+              value,
+            });
           }}
+          // rules={{
+          //   required: false,
+          // }}
         />
       </Grid>
       <Grid item xs={12} md={4} lg={3}>
-        <MuiAutoComplete
-          name="speciality_id"
-          label={t('Speciality')}
-          list={apptClassSpList}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
+        <Autocomplete
+          id="speciality-autocomplete"
+          options={apptClassSpList}
+          size="small"
           getOptionLabel={(option) => option?.speciality_name || ''}
-          changehandler={(newValue) => handleSpChange(newValue)}
+          value={classFilters.speciality_id}
+          onChange={(event, newValue) => handleSpChange(newValue)}
           onOpen={() => handleSpOpen()}
-          control={control}
-          rules={{
-            required: false,
-          }}
+          renderInput={(params) => <TextField {...params} label="Speciality" variant="outlined" />}
         />
       </Grid>
       <Grid item xs={12} md={4} lg={3}>
-        <MuiAutoComplete
+        <Autocomplete
+          id="sub_speciality_id"
+          options={apptClassSubSpList || []}
+          size="small"
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          disabled={!classFilters.speciality_id}
+          getOptionLabel={(option) => option?.name || ''}
+          value={classFilters.sub_speciality_id}
+          onChange={(event, newValue) => handleSubSpChange(newValue)}
+          renderInput={(params) => <TextField {...params} label={t('Sub Speciality')} variant="outlined" />}
+        />
+
+        {/* <MuiAutoComplete
           name="sub_speciality_id"
           label={t('Sub Speciality')}
+          value={classFilters.sub_speciality_id}
           list={apptClassSubSpList || []}
-          disabled={!watch('speciality_id')}
+          disabled={!classFilters.speciality_id}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
           changehandler={(newValue) => handleSubSpChange(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
+          // control={control}
+          // rules={{
+          //   required: false,
+          // }}
+        /> */}
       </Grid>
       <Grid item xs={12} md={4} lg={3}>
-        <MuiAutoComplete
+        <Autocomplete
+          id="staff_id"
+          options={apptClassDoctorList || []}
+          size="small"
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          disabled={!classFilters.sub_speciality_id}
+          getOptionLabel={(option) => option?.name || ''}
+          value={classFilters.staff_id}
+          onChange={(event, newValue) => handleStaffChange(newValue)}
+          renderInput={(params) => <TextField {...params} label={t('Practitioner')} variant="outlined" />}
+        />
+        {/* <MuiAutoComplete
           name="staff_id"
           label={t('Practitioner')}
           list={apptClassDoctorList || []}
-          disabled={!watch('sub_speciality_id')}
+          disabled={!classFilters.sub_speciality_id}
           isOptionEqualToValue={(option, value) => option.id === value.id}
           getOptionLabel={(option) => option?.name || ''}
           changehandler={(newValue) => handleStaffChange(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
+          // control={control}
+          // rules={{
+          //   required: false,
+          // }}
+        /> */}
       </Grid>
       <Grid item xs={12} md={4} lg={3}>
         <MuiDatePicker
-          name="date"
           label={t('Date')}
           inputFormat="dd-MM-yyyy"
+          value={classFilters.date}
           handleChange={(newValue) => {
+            handleFilterClass({
+              check: 'date',
+              value: newValue,
+            });
             const body = {
-              sub_speciality_id: watch('sub_speciality_id')?.id,
+              sub_speciality_id: classFilters?.sub_speciality_id?.id,
               appointment_date: newValue,
             };
             if (newValue) {
               dispatch(GetClassDocs(body));
             }
-          }}
-          control={control}
-          rules={{
-            required: false,
           }}
         />
       </Grid>
@@ -246,7 +306,12 @@ const AppointmentClassesMain = () => {
                 >
                   <FilterAltIcon />
                 </IconButton>
-                <IconButton onClick={() => reset()}>
+                <IconButton
+                  onClick={() => {
+                    dispatch(handleClassFiltersReset());
+                    handleFilter();
+                  }}
+                >
                   <FilterAltOffIcon />
                 </IconButton>
                 <MuiSubmitBtn
