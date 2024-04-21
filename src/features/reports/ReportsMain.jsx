@@ -209,33 +209,33 @@ const ReportsMain = () => {
       isShow: appointment_summary_report?.view,
       reportImg: <AssessmentIcon />,
       reports: [
-        {
-          id: 5,
-          name: 'Appointment Summary',
-          to: 'appointment-summary',
-          isShow: appointment_summary_report?.view,
-        },
-        {
-          id: 7,
-          name: 'Appointment Cancellation',
-          to: 'appointment-cancellation',
-          isShow: appointment_summary_report?.view,
-        },
-        {
-          id: 8,
-          name: 'Appointment Daily Report',
-          to: 'appointment-daily-summary',
-          isShow: appointment_summary_report?.view,
-        },
+        // {
+        //   id: 5,
+        //   name: 'Appointment Summary',
+        //   to: 'appointment-summary',
+        //   isShow: appointment_summary_report?.view,
+        // },
         {
           id: 9,
-          name: 'All Appointments Report',
+          name: 'All Appointments Summary',
           to: 'all-appointment-summary',
           isShow: appointment_summary_report?.view,
         },
         {
+          id: 8,
+          name: 'Appointment Daily Summary',
+          to: 'appointment-daily-summary',
+          isShow: appointment_summary_report?.view,
+        },
+        {
+          id: 7,
+          name: 'Appointment Cancellation Summary',
+          to: 'appointment-cancellation',
+          isShow: appointment_summary_report?.view,
+        },
+        {
           id: 10,
-          name: 'Appointments Analytics',
+          name: 'Appointments Analytics Summary',
           to: 'appointments-analytics',
           isShow: appointment_summary_report?.view,
         },

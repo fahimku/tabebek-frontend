@@ -23,6 +23,12 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
 
   const tableColums = [
     {
+      name: 'Patient MRN',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_mrn || '-',
+    },
+    {
       name: 'Patient Name',
       sortable: false,
       omit: false,
@@ -35,7 +41,7 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.first_name || ''} - ${row?.middle_name || ''} ${row?.family_name || ''} `}
+            {`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}
           </Box>
         );
         return (
@@ -46,16 +52,13 @@ const AppointmentReportTable = ({ tableData, filters, loading, totalRows, handle
       },
       // cell: (row) => <CustomTableCell value={` ${row?.first_name} ${row?.middle_name} ${row?.family_name}`} />,
       selector: (row) => (
-        <Tooltip placement="left" title={` ${row?.first_name || ''} ${row?.family_name || ''}`}>
-          <span>{` ${row?.first_name || ''} ${row?.family_name || ''}`}</span>
+        <Tooltip
+          placement="left"
+          title={`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}
+        >
+          <span>{`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}</span>
         </Tooltip>
       ),
-    },
-    {
-      name: 'Patient MRN',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.patient_mrn || '-',
     },
     {
       name: 'Created Date',

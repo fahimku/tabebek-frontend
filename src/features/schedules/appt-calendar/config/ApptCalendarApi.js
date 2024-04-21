@@ -26,8 +26,32 @@ export const CalendarSpStaff = createAsyncThunk('apptCalendar/CalendarSpStaff', 
   return result;
 });
 
-export const CalendarPatient = createAsyncThunk('apptCalendar/FindPatient', async (body) => {
+export const CalendarPatient = createAsyncThunk('apptCalendar/CalendarPatient', async (body) => {
   let result = await AsyncInstance.get(`find-patient?search=${body?.text}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CalendarApptsListView = createAsyncThunk('apptCalendar/CalendarApptsListView', async (body) => {
+  let result = await AsyncInstance.post(`appt-calendar-list-view`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CalendarApptsDayView = createAsyncThunk('apptCalendar/CalendarApptsDayView', async (body) => {
+  let result = await AsyncInstance.post(`appt-calendar-day-view`, body)
     .then((response) => {
       return response;
     })

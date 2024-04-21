@@ -28,6 +28,12 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
 
   const tableColums = [
     {
+      name: 'Patient MRN',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_mrn || '-',
+    },
+    {
       name: 'Patient Name',
       sortable: false,
       omit: false,
@@ -53,12 +59,6 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
       // ),
       selector: (row) => `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
       // selector: (row) => row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
-    },
-    {
-      name: 'Patient MRN',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.patient_mrn || '-',
     },
     {
       name: 'Patient ID',

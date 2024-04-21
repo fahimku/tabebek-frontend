@@ -109,7 +109,7 @@ const ServiceOrderSlice = createSlice({
 
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
-        const { newArr, footerObj } = cashItemsCalculation(state?.selectedItemsList, payload?.c_id);
+        const { newArr, footerObj } = cashItemsCalculation(state?.selectedItemsList, payload?.c_id, payload?.isDamt);
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'aproveCalc') {
@@ -156,7 +156,14 @@ const ServiceOrderSlice = createSlice({
     ['serviceorder/GetSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
-        state.selectedItemsList = data?.data?.bill_services;
+        var arr = data?.data?.bill_services?.map((item) => {
+          return {
+            ...item,
+            discount: item?.implement_discount,
+            discount_amount: item?.implement_discount_amount,
+          };
+        });
+        state.selectedItemsList = arr;
       }
     },
     ['serviceorder/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {

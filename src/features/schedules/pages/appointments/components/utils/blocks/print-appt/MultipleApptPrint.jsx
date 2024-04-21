@@ -6,6 +6,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import moment from 'moment';
+import { fTimeString } from 'src/utils/formatTime';
 // import InvoiceCommonHeader from './InvoiceCommonHeader';
 // utils
 
@@ -174,7 +175,7 @@ const styles = StyleSheet.create({
 
 export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicObj }) {
   const [displayData, setDisplayData] = useState([]);
-  console.log('invoice', invoice);
+  // console.log('invoice', invoice);
   const handleServiceNetAmt = (row, nQty, c_id) => {
     var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
     var sGrossAmt = getGrossAmount(nQty, row?.price);
@@ -192,7 +193,7 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
       ...(invoice?.lock_services || []),
       ...(invoice?.bulk_service || []),
     ];
-    console.log('val ::::', servicesArr);
+    // console.log('val ::::', servicesArr);
     const newArrSer = [];
     servicesArr?.map((val) => {
       if (val?.services && val?.services.length > 0) {
@@ -309,43 +310,43 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
 
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Date </Text>
+                <Text style={styles.titleArabic1}> التاريخ</Text>
+              </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Appt. Id</Text>
-                <Text style={styles.titleArabic1}>الكود</Text>
+                <Text style={styles.titleArabic1}>معرف الموعد</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Patient Name</Text>
-                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+                <Text style={styles.subtitle2}>Service Type</Text>
+                <Text style={styles.titleArabic1}> نوع الخدمة</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
-                <Text style={styles.subtitle2}> Mobile</Text>
-                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
+                <Text style={styles.subtitle2}>Patient </Text>
+                <Text style={styles.titleArabic1}> المريض</Text>
               </View>
               <View style={[styles.tableCell_2, styles.tableBorder]}>
-                <Text style={styles.subtitle2}> Appointment Type </Text>
-                <Text style={styles.titleArabic1}> وصف الخدمات</Text>
-              </View>
-              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Status</Text>
-                <Text style={styles.titleArabic1}> الوقت</Text>
+                <Text style={styles.subtitle2}>Mobile</Text>
+                <Text style={styles.titleArabic1}> رقم الجوال</Text>
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Practitioner</Text>
-                <Text style={styles.titleArabic1}> الوقت</Text>
+                <Text style={styles.titleArabic1}> طبيب</Text>
               </View>
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Speciality</Text>
-                <Text style={styles.titleArabic1}> الوقت</Text>
+                <Text style={styles.titleArabic1}> تَخَصُّص</Text>
               </View>
-              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-                <Text style={styles.subtitle2}>Date </Text>
-                <Text style={styles.titleArabic1}> الوقت</Text>
-              </View>
-
               <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Time</Text>
                 <Text style={styles.titleArabic1}> الوقت</Text>
               </View>
+              <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
+                <Text style={styles.subtitle2}>Status</Text>
+                <Text style={styles.titleArabic1}> حالة</Text>
+              </View>
+
               {/* <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>Invoiced</Text>
                 <Text style={styles.titleArabic1}> الوقت</Text>
@@ -358,7 +359,13 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
               <View style={styles.tableBody} key={item?.appointment_id}>
                 <View style={[styles.tableRow]}>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
+                    <Text style={styles.titleArabic1}>{moment(item?.appointment_date).format('DD-MM-YYYY')}</Text>
+                  </View>
+                  <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.appointment_id}</Text>
+                  </View>
+                  <View style={[styles.tableCell_2, styles.tableBorder]}>
+                    <Text style={styles.titleArabic1}>{item?.service_type || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text
@@ -369,22 +376,20 @@ export default function MultipleApptPrint({ invoice, tableData, SingleAptClinicO
                     <Text style={styles.titleArabic1}>{item?.patient_information.phone || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.service_type || ''}</Text>
-                  </View>
-                  <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{item?.appointment_status || ''}</Text>
-                  </View>
-                  <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.staff_information?.name || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
                     <Text style={styles.titleArabic1}>{item?.speciality_information?.speciality || ''}</Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{moment(item?.appointment_date).format('DD-MM-YYYY')}</Text>
+                    <Text style={styles.titleArabic1}>
+                      {`${fTimeString(item?.start_time) || ''} - ${fTimeString(item?.end_time) || ''}`}
+
+                      {/* {moment(item?.start_time, 'HH:mm:ss').format('hh:mm A')} */}
+                    </Text>
                   </View>
                   <View style={[styles.tableCell_2, styles.tableBorder]}>
-                    <Text style={styles.titleArabic1}>{moment(item?.start_time, 'HH:mm:ss').format('hh:mm A')}</Text>
+                    <Text style={styles.titleArabic1}>{item?.appointment_status || ''}</Text>
                   </View>
                 </View>
               </View>

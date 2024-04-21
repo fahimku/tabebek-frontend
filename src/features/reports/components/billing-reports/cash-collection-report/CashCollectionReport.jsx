@@ -143,7 +143,7 @@ const CashCollectionReport = () => {
   // const handleFilters = () => {
   //   fetchList();
   // };
-  
+
   const handlePatientName = (newValue) => {
     setValue('patient_id', newValue || '');
     fetchList();
@@ -223,11 +223,9 @@ const CashCollectionReport = () => {
       const tId = row?.payment_method.map((v) => v.payment_transaction_id || '-').join(', ');
       return tId;
     };
-
-    const flattenedArray =
-      displayData &&
-      displayData?.length > 0 &&
-      displayData?.reduce((result, row) => {
+    var flattenedArray = [];
+    if (displayData?.length > 0) {
+      flattenedArray = displayData?.reduce((result, row) => {
         // Add speciality to the result array
         result.push([
           row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
@@ -247,23 +245,24 @@ const CashCollectionReport = () => {
 
         return result;
       }, []);
+    }
 
-    flattenedArray.push([]);
+    flattenedArray?.push([]);
 
     Object?.keys(dailyCashSummaryTotalObj)?.map((key, index) => {
-      flattenedArray.push(['', '', '', '', '', '', '', '', '', '', '', `${key} Total`, dailyCashSummaryTotalObj[key]]);
+      flattenedArray?.push(['', '', '', '', '', '', '', '', '', '', '', `${key} Total`, dailyCashSummaryTotalObj[key]]);
     });
 
     await handleDownloadXLSX(
       [
         [
+          'Patient MRN',
+          'Patient Name',
+          'Patient ID',
           'Date',
           'Section',
           'Receipt Number',
           'Branch',
-          'Patient MRN',
-          'Patient Name',
-          'Patient ID',
           'Practitioner',
           'Receipt Type',
           'Receipt Amount',

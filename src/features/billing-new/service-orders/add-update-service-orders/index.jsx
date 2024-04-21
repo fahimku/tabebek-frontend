@@ -89,7 +89,6 @@ const AddUpdateServiceOrder = () => {
     },
   ];
 
-  console.log(singleServiceOrderObj);
   return (
     <>
       <TitleWrapper>
@@ -100,8 +99,8 @@ const AddUpdateServiceOrder = () => {
               id
                 ? `Update Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
                 : viewOnly
-                ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
-                : 'New Service Order'
+                  ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+                  : 'New Service Order'
             )}
           </Box>
           {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}

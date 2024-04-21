@@ -87,11 +87,11 @@ const ApptClassTable = ({
       cell: (row) => {
         return (
           <Box className="styledLink" onClick={() => handleEdit(row)}>
-            {row?.name || '-'}
+            {`${row?.name || ''} ${row?.other_name || ''}` || '-'}
           </Box>
         );
       },
-      selector: (row) => row?.name || '-',
+      selector: (row) => `${row?.name || ''} ${row?.other_name || ''}` || '-',
     },
     {
       name: 'Patient Count',

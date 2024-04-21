@@ -150,10 +150,19 @@ const ServiceOrderDetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
+
+          var arr = newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs);
+          var changeArr = arr?.map((item) => {
+            return {
+              ...item,
+              discount: item?.implement_discount,
+              discount_amount: item?.implement_discount_amount,
+            };
+          });
           dispatch(
             handleSOSelectedItems({
               check: 'list',
-              newList: newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+              newList: changeArr,
             })
           );
           dispatch(
@@ -367,8 +376,8 @@ const ServiceOrderDetails = () => {
             ? i?.quantity <= 1
               ? false
               : singleObjData?.type === 'Class'
-              ? false
-              : i?.inventory_setting_information?.allow_bulk || false
+                ? false
+                : i?.inventory_setting_information?.allow_bulk || false
             : true,
       };
       if (i?.type === 'Service') {

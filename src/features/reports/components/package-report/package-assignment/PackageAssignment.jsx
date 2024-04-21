@@ -396,7 +396,7 @@ const PackageAssignment = () => {
       {/* menu */}
       {show && (
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-          <MenuItem>Export as pdf</MenuItem>
+          <MenuItem disabled>Export as pdf</MenuItem>
           <MenuItem onClick={() => downloadExcel()}>Export as excel</MenuItem>
         </DropDown>
       )}

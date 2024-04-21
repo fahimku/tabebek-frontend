@@ -78,6 +78,7 @@ const AppointmentClassesMain = () => {
     setLoading(true);
     body.start_point = 0;
     body.limit = rowsPerPage;
+
     body.date = classFilters?.date ? moment(classFilters?.date).format('DD-MM-YYYY') : '';
     body.search = classFilters?.search;
     body.speciality_id = classFilters?.speciality_id?.id;
@@ -85,13 +86,14 @@ const AppointmentClassesMain = () => {
     body.staff_id = classFilters?.staff_id?.id;
     body.created_by_id = classFilters?.created_by_id || '';
 
+
     dispatch(GetApptClasses(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setLoading(false);
           setTotalRows(data?.total_rows);
         }
+        setLoading(false);
       });
   };
 

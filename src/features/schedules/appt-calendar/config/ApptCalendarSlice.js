@@ -28,6 +28,8 @@ const ApptCalendarSlice = createSlice({
     calendarSpList: [],
     calendarSubSpList: [],
     calendarPatientList: [],
+    CalendarApptListView: [],
+    CalendarApptDayView: [],
     apptFilterObj: fObj,
     isShowApptFilter: true,
   },
@@ -79,6 +81,16 @@ const ApptCalendarSlice = createSlice({
     ['apptCalendar/CalendarPatient/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.calendarPatientList = data?.data;
+      }
+    },
+    ['apptCalendar/CalendarApptsListView/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.CalendarApptListView = data?.data;
+      }
+    },
+    ['apptCalendar/CalendarApptsDayView/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.CalendarApptDayView = data?.data;
       }
     },
   },

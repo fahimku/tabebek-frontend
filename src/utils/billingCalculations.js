@@ -1,6 +1,6 @@
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 
-export const cashItemsCalculation = (mainArr, c_id) => {
+export const cashItemsCalculation = (mainArr, c_id, isDamt) => {
   var newArr = [];
   var grandQty = 0;
   var grandGross = 0;
@@ -18,12 +18,12 @@ export const cashItemsCalculation = (mainArr, c_id) => {
     var iPrice = parseFloat(i?.price || 0);
     var iQty = parseFloat(i?.quantity || 0);
     var iDisc = parseFloat(i?.discount || 0);
-    // var iDiscAmt = parseFloat(i?.discount_amount);
+    var iDiscAmt = parseFloat(i?.discount_amount);
     var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage);
 
     if (i?.type === 'Service') {
       var sGrossAmt = getGrossAmount(iQty, iPrice);
-      var sDiscAmt = getDiscountAmount(iDisc, iQty, iPrice);
+      var sDiscAmt = isDamt ? iDiscAmt : getDiscountAmount(iDisc, iQty, iPrice);
       var sNetBeforeVat = sGrossAmt - sDiscAmt;
       var sVatAmt = (sNetBeforeVat / 100) * iTax;
       var sVatExmpt = isExempt ? sVatAmt : 0;

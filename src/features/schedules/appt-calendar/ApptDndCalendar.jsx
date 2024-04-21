@@ -33,7 +33,7 @@ const ApptDndCalendar = () => {
 
   const [openSimpleAppt, setOpenSimpleAppt] = useState(false);
   const [singleEvent, setSingleEvent] = useState(null);
-  // console.log('aptClinicList', aptClinicList);
+  console.log('aptClinicList', aptClinicList);
 
   const doctorList = [
     {

@@ -13,7 +13,7 @@ import { handleBillPackageService } from 'src/features/schedules/pages/appointme
 import { useParams } from 'react-router-dom';
 import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
-import { getDiscountPercent, getFixedAmount } from 'src/constants/helper';
+import { getDiscountAmount, getDiscountPercent, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
