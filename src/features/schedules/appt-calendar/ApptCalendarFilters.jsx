@@ -20,7 +20,7 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { handleAptFilterBody } from './config/ApptCalendarSlice';
 import { useSelector } from 'react-redux';
-import { CalendarPatient, CalendarSpStaff, CalendarStaff } from './config/ApptCalendarApi';
+import { CalendarApptsListView, CalendarPatient, CalendarSpStaff, CalendarStaff } from './config/ApptCalendarApi';
 import { doctorList, spClasStyle } from '../styles';
 import moment from 'moment';
 import { debounceFunc } from 'src/constants/helper';
@@ -56,11 +56,19 @@ const ApptCalendarFilters = () => {
     if (newValue) {
       dispatch(
         CalendarSpStaff({
-          date: moment().format('DD-MM-YYYY'),
+          date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '2020-01-01',
           practitioner_id: newValue?.id,
           allow_multiple_appointments: newValue?.allow_multiple_appointments,
         })
       );
+      const body = {
+        date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '2020-01-01',
+        patient_id: apptFilterObj?.patient_id,
+        appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+        practitioner_id: newValue?.id,
+        sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
+      };
+      dispatch(CalendarApptsListView(body));
     } else {
       handleSp(null);
       handleSubSp(null);
@@ -121,7 +129,6 @@ const ApptCalendarFilters = () => {
   };
 
   const handleDateChange = (newValue) => {
-    console.log(newValue);
     dispatch(
       handleAptFilterBody({
         check: 'apptDate',
@@ -133,7 +140,6 @@ const ApptCalendarFilters = () => {
   const handleDateBlur = () => {};
 
   const handleReset = () => {};
-  console.log(apptFilterObj.appt_date);
 
   const pName = (option) =>
     option?.patient_mrn
@@ -258,7 +264,7 @@ const ApptCalendarFilters = () => {
         </FormControl>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker sDate={apptFilterObj.appt_date} onChange={handleDateChange} onBlur={handleDateBlur} />
+        <CustomDatePicker sDate={apptFilterObj?.appt_date} onChange={handleDateChange} onBlur={handleDateBlur} />
       </Grid>
     </>
   );

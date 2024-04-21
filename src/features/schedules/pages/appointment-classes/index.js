@@ -82,16 +82,16 @@ const AppointmentClassesMain = () => {
     body.search = data?.search;
     body.speciality_id = data?.speciality_id?.id;
     body.sub_speciality_id = data?.sub_speciality_id?.id;
-    body.staff_id = data?.staff_id?.id;
+    body.staff_id = data?.staff_id?.id || '';
     body.created_by_id = data?.created_by_id || '';
 
     dispatch(GetApptClasses(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setLoading(false);
           setTotalRows(data?.total_rows);
         }
+        setLoading(false);
       });
   };
 

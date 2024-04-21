@@ -12,8 +12,8 @@ import { checkAptColor } from 'src/features/clinical/ClinicalMain';
 const AgendaTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { clinical_section_module } = roleHasPermissionList;
+  // const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  // const { clinical_section_module } = roleHasPermissionList;
   return (
     <>
       <TableContainer sx={agendaStyle}>
@@ -57,10 +57,9 @@ const AgendaTable = ({ tableData }) => {
                   <TableCell
                     className="textStyle"
                     onClick={() => {
-                      if (clinical_section_module?.view && row?.appointment_status !== 'Cancelled') {
-                        // dispatch(handleClinicalReset());
-                        navigate(`/clinical/patient-view/${row?.id}/${row?.patient_id}#invest-proced`);
-                      }
+                      // if (clinical_section_module?.view && row?.appointment_status !== 'Cancelled') {
+                      //   navigate(`/clinical/patient-view/${row?.id}/${row?.patient_id}#invest-proced`);
+                      // }
                     }}
                   >
                     {tText}
@@ -84,13 +83,12 @@ export default function ApptCalendarAgenda({
   events,
   ...props
 }) {
-  const { aptClinicList } = useSelector((state) => state.ClinicalCalendarSlice);
-  // console.log(events);
+  const { CalendarApptListView } = useSelector((state) => state.ApptCalendarSlice);
   // const today = moment().startOf('day').toDate();
-  // const dayEvents = aptClinicList?.filter((event) => moment(event.start).isSame(today, 'day'));
-  // console.log(aptClinicList);
+  // const dayEvents = CalendarApptListView?.filter((event) => moment(event.start).isSame(today, 'day'));
+  // console.log(CalendarApptListView);
 
-  return <AgendaTable tableData={aptClinicList} />;
+  return <AgendaTable tableData={CalendarApptListView} />;
 }
 
 ApptCalendarAgenda.propTypes = {
@@ -112,7 +110,7 @@ ApptCalendarAgenda.range = (date, { localizer }) => {
     range.push(current);
     current = localizer.add(current, 1, 'day');
   }
-  
+
   return range;
 };
 

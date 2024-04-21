@@ -200,8 +200,8 @@ const AppointmentSlice = createSlice({
           staff_id: '',
           specialty_id: '',
           sub_specialty_id: '',
-          start_date: getToday(),
-          end_date: getToday(),
+          start_date: '',
+          end_date: '',
         };
       }
     },

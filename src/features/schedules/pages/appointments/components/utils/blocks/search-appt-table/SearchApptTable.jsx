@@ -227,10 +227,9 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         <Box
           className="styledLink"
           sx={{
-            marginRight: '.2rem',
-            // width: '4.5rem',
             color: newStatus === 'Paid' ? 'green !important' : 'orange !important',
             display: row?.services?.length > 0 ? 'block' : 'none',
+            width: '30%',
           }}
           onClick={() => handleNavigate(row)}
         >
@@ -272,7 +271,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       name: 'Service',
       sortable: false,
       omit: false,
-      grow: 2,
+      minWidth: '13rem',
       cell: (row) => <ShowSvrc row={row} />,
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
@@ -499,7 +498,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         />
       )}
       <DataTable
-        title=" "
+        title={selectedRows?.length > 0 ? ' ' : ''}
         columns={visibleColumns}
         data={tableData}
         direction="auto"

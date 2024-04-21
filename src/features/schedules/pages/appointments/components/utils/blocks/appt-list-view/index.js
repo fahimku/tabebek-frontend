@@ -30,7 +30,7 @@ const ApptListView = () => {
   const { control, watch, reset } = useForm({
     defaultValues: {
       start_date: searchApptFilterObj?.start_date,
-      end_date: searchApptFilterObj?.end_date,
+      end_date: searchApptFilterObj?.end_date || '',
       appointment_status: searchApptFilterObj?.appointment_status,
       patient_id: searchApptFilterObj?.patient_id,
       staff_id: searchApptFilterObj?.staff_id,
@@ -46,7 +46,7 @@ const ApptListView = () => {
 
   var body = {
     start_date: moment(searchApptFilterObj?.start_date || '2020-01-01').format('DD-MM-YYYY'),
-    end_date: moment(searchApptFilterObj?.end_date || '2020-01-01').format('DD-MM-YYYY'),
+    end_date: searchApptFilterObj?.end_date ? moment(searchApptFilterObj?.end_date).format('DD-MM-YYYY') : '',
     appointment_status: searchApptFilterObj?.appointment_status || '',
     patient_id: searchApptFilterObj?.patient_id?.id || '',
     staff_id: searchApptFilterObj?.staff_id?.id || '',
@@ -58,7 +58,7 @@ const ApptListView = () => {
 
   const fetchList = () => {
     setLoading(true);
-    console.log(body);
+    // console.log(body);
     dispatch(SearchAppointment(body))
       .unwrap()
       .then(({ data }) => {
@@ -128,7 +128,7 @@ const ApptListView = () => {
   };
 
   const handleStartDate = (newValue) => {
-    console.log('newValue', newValue);
+    // console.log('newValue', newValue);
     dispatch(
       handleSearchApptFilters({
         check: 'start_date',
@@ -165,8 +165,8 @@ const ApptListView = () => {
     setStartPoint(0);
     setLoading(true);
     var body = {
-      start_date: moment().format('DD-MM-YYYY'),
-      end_date: moment().format('DD-MM-YYYY'),
+      start_date: '',
+      end_date: '',
       appointment_status: '',
       patient_id: '',
       staff_id: '',
@@ -199,7 +199,7 @@ const ApptListView = () => {
       setLoading(true);
 
       body.start_point = startPoint + 10;
-      console.log(searchAppointmentList?.length, totalRows);
+      // console.log(searchAppointmentList?.length, totalRows);
 
       if (searchAppointmentList?.length < totalRows) {
         dispatch(loadingAppts(body))

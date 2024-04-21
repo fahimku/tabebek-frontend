@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
-  console.log('invoice ->', invoice, tableData);
+  // console.log('invoice ->', invoice, tableData);
   const [displayData, setDisplayData] = useState([]);
 
   const handleServiceNetAmt = (row, nQty, c_id) => {
@@ -192,7 +192,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
       ...(invoice?.lock_services || []),
       ...(invoice?.bulk_service || []),
     ];
-    console.log('val ::::', servicesArr);
+    // console.log('val ::::', servicesArr); 
     const newArrSer = [];
     servicesArr?.map((val) => {
       if (val?.services && val?.services.length > 0) {
@@ -333,7 +333,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Patient Type / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
+                    Patient Type / <Text style={styles.titleArabic1}>نوع المريض</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.patient_type || '-'}`}</Text>
                 </View>
@@ -359,13 +359,13 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Sub Specialty / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
+                    Sub Specialty / <Text style={styles.titleArabic1}>التخصص الفرعي</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.sub_specialty_id?.name || '-'}`}</Text>
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Visit Type / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
+                    Visit Type / <Text style={styles.titleArabic1}>نوع الزيارة</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.visit_type || '-'}`}</Text>
                 </View>
@@ -379,19 +379,19 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                 <Text style={[styles.titleEng, { marginTop: 0 }]}>Appointment Details:</Text>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Appointment Status / <Text style={styles.titleArabic1}>اسم </Text>
+                    Appointment Status / <Text style={styles.titleArabic1}>حالة التعيين </Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.appointment_status || ''}`}</Text>
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Appointment Type / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                    Appointment Type / <Text style={styles.titleArabic1}>نوع الموعد</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.appointment_date || '-'}`}</Text>
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Comment / <Text style={styles.titleArabic1}>رقم الزيارة</Text>
+                    Comment / <Text style={styles.titleArabic1}>تعليق</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.comment || '-'}`}</Text>
                 </View>
@@ -399,19 +399,19 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
               <View style={[styles.col6, { marginTop: 20 }]}>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    End Time / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                    End Time / <Text style={styles.titleArabic1}>وقت النهاية</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.end_time || '-'}`}</Text>
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Start Time / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                    Start Time / <Text style={styles.titleArabic1}>وقت البدء</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.start_time || '-'}`}</Text>
                 </View>
                 <View style={styles.mtb3}>
                   <Text style={styles.titleEng1}>
-                    Duration / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
+                    Duration / <Text style={styles.titleArabic1}>مدة</Text>
                   </Text>
                   <Text style={styles.titleArabic1}>{`${invoice?.duration || '-'}`}</Text>
                 </View>
@@ -421,7 +421,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
 
           <View style={{ marginTop: 10 }}>
             <Text style={styles.titleEng}>
-              Services And Packages / <Text style={styles.titleArabic1}>خدمات وحزم </Text>
+              Services And Packages / <Text style={styles.titleArabic1}>الخدمات والحزم </Text>
             </Text>
           </View>
           {displayData && displayData.length === 0 ? (

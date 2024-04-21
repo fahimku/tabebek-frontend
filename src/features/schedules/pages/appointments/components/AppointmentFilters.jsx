@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React from 'react';
 import Box from '@mui/material/Box';
 import {
   Autocomplete,
@@ -56,15 +56,6 @@ const AppointmentFilters = ({ getLoading }) => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment } = roleHasPermissionList;
   // console.log(roleHasPermissionList)
-
-  // useEffect(() => {
-  //   dispatch(
-  //     handleAptFilters({
-  //       check: 'doc',
-  //       newValue: aptFilters?.staff_id,
-  //     })
-  //   );
-  // }, [businessUnitStaffList]);
 
   const handleCalendarDate = (newValue) => {
     dispatch(
