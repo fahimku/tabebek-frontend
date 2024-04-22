@@ -1,4 +1,4 @@
-import { Grid, IconButton, MenuItem, TableCell, TableRow } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, TableCell, TableRow } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -18,6 +18,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import TransferBalanceModal from './transfer-balance-modal/TransferBalanceModal';
 import { fNumber } from 'src/utils/formatNumber';
+import { pWrapper } from './AddUpdatePatient';
 
 const PatientFinancialInfo = () => {
   const dispatch = useDispatch();
@@ -88,132 +89,134 @@ const PatientFinancialInfo = () => {
 
   return (
     <>
-      <Grid container spacing={2} marginBottom>
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>
-              {/* <GoBack to={`/patient/update-view/${id}`} /> */}
-              {t('Financial Information')}
-            </HeadTitle>
-            <Wrapper>
-              <MuiSubmitBtn
-                text="new"
-                type="button"
-                width="5rem"
-                height="2rem"
-                textSize="16px"
-                startIcon={<AddIcon />}
-                onClick={() => setShowOpeningPopup(true)}
-              />
+      <Box sx={pWrapper}>
+        <Grid container spacing={2} marginBottom>
+          <Grid item xs={12}>
+            <TitleWrapper>
+              <HeadTitle>
+                {/* <GoBack to={`/patient/update-view/${id}`} /> */}
+                {t('Financial Information')}
+              </HeadTitle>
+              <Wrapper>
+                <MuiSubmitBtn
+                  text="new"
+                  type="button"
+                  width="5rem"
+                  height="2rem"
+                  textSize="16px"
+                  startIcon={<AddIcon />}
+                  onClick={() => setShowOpeningPopup(true)}
+                />
 
-              <IconButton onClick={(event) => setMenu(event?.currentTarget)}>
-                <MoreVertIcon />
-              </IconButton>
-            </Wrapper>
-          </TitleWrapper>
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiAutoComplete
-            name="business_unit_id"
-            label={t('Business Unit')}
-            list={buInPatientList}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            getOptionLabel={(option) => option?.name || buInPatientList[0]?.name || ''}
-            changehandler={(newValue) => handleBU(newValue)}
-            onOpen={() => {
-              dispatch(GetBUInPatient(userData?.id));
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiDatePicker
-            name="start_date"
-            label={t('start_date')}
-            maxDate={watch('end_date')}
-            inputFormat="dd-MM-yyyy"
-            handleChange={(newValue) => handleStartDate(newValue)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiDatePicker
-            name="end_date"
-            label={t('End Date')}
-            minDate={watch('start_date')}
-            inputFormat="dd-MM-yyyy"
-            handleChange={(newValue) => handleEndDate(newValue)}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        {/* <Grid item xs={6} md={2}>
+                <IconButton onClick={(event) => setMenu(event?.currentTarget)}>
+                  <MoreVertIcon />
+                </IconButton>
+              </Wrapper>
+            </TitleWrapper>
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiAutoComplete
+              name="business_unit_id"
+              label={t('Business Unit')}
+              list={buInPatientList}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              getOptionLabel={(option) => option?.name || buInPatientList[0]?.name || ''}
+              changehandler={(newValue) => handleBU(newValue)}
+              onOpen={() => {
+                dispatch(GetBUInPatient(userData?.id));
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiDatePicker
+              name="start_date"
+              label={t('start_date')}
+              maxDate={watch('end_date')}
+              inputFormat="dd-MM-yyyy"
+              handleChange={(newValue) => handleStartDate(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+            <MuiDatePicker
+              name="end_date"
+              label={t('End Date')}
+              minDate={watch('start_date')}
+              inputFormat="dd-MM-yyyy"
+              handleChange={(newValue) => handleEndDate(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          {/* <Grid item xs={6} md={2}>
           <MuiSubmitBtn type="button" text="Filter" onClick={() => handleFilter()} />
         </Grid> */}
-        <Grid item xs={12}>
-          {patientFinantialInfoList?.length !== 0 ? (
-            loading ? (
-              'loading...'
-            ) : (
-              <MuiTable headlist={tableHead}>
-                {patientFinantialInfoList?.map((item, index) => {
-                  debitTotal = debitTotal + item?.debit === '' ? 0 : item?.debit;
-                  balanceTotal = balanceTotal + item?.balance === '' ? 0 : item?.balance;
-                  creditTotal = creditTotal + item?.credit === '' ? 0 : item?.credit;
-                  return (
-                    <>
-                      <TableRow key={item?.id}>
-                        <TableCell>{index + 1}</TableCell>
-                        <TableCell>{item?.business_unit || '-'}</TableCell>
-                        <TableCell>{item?.date || '-'}</TableCell>
-                        <TableCell>{item?.transaction || '-'}</TableCell>
-                        <TableCell
-                          sx={{
-                            color: 'red',
-                          }}
-                        >
-                          {fNumber(item?.debit)}
-                        </TableCell>
-                        <TableCell
-                          sx={{
-                            color: '#008000',
-                          }}
-                        >
-                          {fNumber(item?.credit)}
-                        </TableCell>
-                        <TableCell
-                          sx={{
-                            color: item?.balance.includes('(') || item?.balance.includes(')') ? '#008000' : 'red',
-                          }}
-                        >
-                          {item?.balance || 0}
-                        </TableCell>
-                        {/* <TableCell align="center">
+          <Grid item xs={12}>
+            {patientFinantialInfoList?.length !== 0 ? (
+              loading ? (
+                'loading...'
+              ) : (
+                <MuiTable headlist={tableHead}>
+                  {patientFinantialInfoList?.map((item, index) => {
+                    debitTotal = debitTotal + item?.debit === '' ? 0 : item?.debit;
+                    balanceTotal = balanceTotal + item?.balance === '' ? 0 : item?.balance;
+                    creditTotal = creditTotal + item?.credit === '' ? 0 : item?.credit;
+                    return (
+                      <>
+                        <TableRow key={item?.id}>
+                          <TableCell>{index + 1}</TableCell>
+                          <TableCell>{item?.business_unit || '-'}</TableCell>
+                          <TableCell>{item?.date || '-'}</TableCell>
+                          <TableCell>{item?.transaction || '-'}</TableCell>
+                          <TableCell
+                            sx={{
+                              color: 'red',
+                            }}
+                          >
+                            {fNumber(item?.debit)}
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              color: '#008000',
+                            }}
+                          >
+                            {fNumber(item?.credit)}
+                          </TableCell>
+                          <TableCell
+                            sx={{
+                              color: item?.balance.includes('(') || item?.balance.includes(')') ? '#008000' : 'red',
+                            }}
+                          >
+                            {item?.balance || 0}
+                          </TableCell>
+                          {/* <TableCell align="center">
                       <IconButton
                       onClick={(event) => setShowDropDown(event.currentTarget)}
                       >
                         <MoreVertIcon />
                       </IconButton>
                     </TableCell> */}
-                      </TableRow>
-                    </>
-                  );
-                })}
-              </MuiTable>
-            )
-          ) : (
-            <NoData value={t('opening balance')} />
-          )}
+                        </TableRow>
+                      </>
+                    );
+                  })}
+                </MuiTable>
+              )
+            ) : (
+              <NoData value={t('opening balance')} />
+            )}
+          </Grid>
         </Grid>
-      </Grid>
+      </Box>
       {/* <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
         <MenuItem>somethiing</MenuItem>
       </DropDown> */}

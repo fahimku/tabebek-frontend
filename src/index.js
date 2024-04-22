@@ -2,9 +2,11 @@ import React, { Suspense } from 'react';
 import ReactDom from 'react-dom/client';
 import App from './App';
 
-
 // index scss
 import './index.scss';
+
+// ReactDatePicker
+import './assets/ReactDatePicker.css';
 
 // react date picker
 import 'react-datepicker/dist/react-datepicker.css';

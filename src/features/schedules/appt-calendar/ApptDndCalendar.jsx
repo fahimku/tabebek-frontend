@@ -19,6 +19,7 @@ import {
 } from 'src/features/clinical/clinical-doctor-calendar/config/ClinicalCalendarSlice';
 import 'src/assets/ReactBigCalendar.css';
 import { dayPropGetter } from './utils/dayPropGetter';
+import { CalendarApptsDayView } from './config/ApptCalendarApi';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -30,10 +31,10 @@ const ApptDndCalendar = () => {
   const { calendarInfoObj, calendarSpData, aptClinicList, selectedDay, viewType } = useSelector(
     (state) => state.ClinicalCalendarSlice
   );
+  const { apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
 
   const [openSimpleAppt, setOpenSimpleAppt] = useState(false);
   const [singleEvent, setSingleEvent] = useState(null);
-  console.log('aptClinicList', aptClinicList);
 
   const doctorList = [
     {
@@ -48,13 +49,15 @@ const ApptDndCalendar = () => {
     dispatch(ClinicCalendarCreation(moment(selectedDay).format('DD-MM-YYYY')))
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) {
+        if (data?.success && apptFilterObj?.staff_id?.id) {
           const body = {
-            user_id: userData?.id,
-            start_date: moment(selectedDay).format('DD-MM-YYYY'),
-            end_date: moment(selectedDay).format('DD-MM-YYYY'),
+            date: moment(selectedDay).format('DD-MM-YYYY'),
+            patient_id: apptFilterObj?.patient_id,
+            appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+            practitioner_id: apptFilterObj?.staff_id?.id,
+            sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
           };
-          dispatch(ClinicAppts(body));
+          dispatch(CalendarApptsDayView(body));
         }
       });
   }, []);

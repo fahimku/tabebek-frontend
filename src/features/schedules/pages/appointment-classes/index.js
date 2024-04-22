@@ -18,7 +18,6 @@ import GoBack from 'src/components/ui/GoBack';
 import { handleClassFilters, handleClassFiltersReset, handleCleanData, handleSubSpList } from './config/ApptClassSlice';
 import moment from 'moment';
 import { getToday } from 'src/constants/helper';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
 const AppointmentClassesMain = () => {
   const dispatch = useDispatch();
@@ -29,23 +28,13 @@ const AppointmentClassesMain = () => {
   const { apptClassSpList, apptClassSubSpList, apptClassDoctorList, apptClassesList, classFilters } = useSelector(
     (state) => state.ApptClassSlice
   );
-  const { handleSubmit, control, watch, setValue, reset } = useForm({
-    defaultValues: {
-      date: null,
-      search: '',
-      staff_id: '',
-      speciality_id: '',
-      sub_speciality_id: '',
-      created_by_id: '',
-    },
-  });
 
   const [loading, setLoading] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
 
-  const body = {
+  var body = {
     date: classFilters?.date ? moment(classFilters?.date).format('DD-MM-YYYY') : '',
     search: classFilters.search || '',
     speciality_id: classFilters?.speciality_id?.id || '',
@@ -58,6 +47,14 @@ const AppointmentClassesMain = () => {
 
   const fetchList = () => {
     setLoading(true);
+
+    body.date = classFilters?.date ? moment(classFilters?.date).format('DD-MM-YYYY') : null;
+    body.search = classFilters?.search || '';
+    body.speciality_id = classFilters?.speciality_id?.id || '';
+    body.sub_speciality_id = classFilters?.sub_speciality_id?.id || '';
+    body.staff_id = classFilters?.staff_id?.id || '';
+    body.created_by_id = classFilters?.created_by_id || '';
+
     dispatch(GetApptClasses(body))
       .unwrap()
       .then(({ data }) => {
@@ -69,33 +66,14 @@ const AppointmentClassesMain = () => {
   };
 
   useEffect(() => {
+    handleSpOpen();
+  }, []);
+
+  useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
   }, []);
-
-  const handleFilter = (data) => {
-    setLoading(true);
-    body.start_point = 0;
-    body.limit = rowsPerPage;
-
-    body.date = classFilters?.date ? moment(classFilters?.date).format('DD-MM-YYYY') : '';
-    body.search = classFilters?.search;
-    body.speciality_id = classFilters?.speciality_id?.id;
-    body.sub_speciality_id = classFilters?.sub_speciality_id?.id;
-    body.staff_id = classFilters?.staff_id?.id;
-    body.created_by_id = classFilters?.created_by_id || '';
-
-
-    dispatch(GetApptClasses(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setTotalRows(data?.total_rows);
-        }
-        setLoading(false);
-      });
-  };
 
   const handleSpOpen = () => {
     const body = {
@@ -152,37 +130,38 @@ const AppointmentClassesMain = () => {
     dispatch(handleClassFilters(opts));
   };
 
-  useEffect(() => {
-    handleSpOpen();
-  }, []);
+  const handleFilter = () => {
+    setLoading(true);
+    body.date = classFilters?.date ? moment(classFilters?.date).format('DD-MM-YYYY') : null;
+    body.search = classFilters?.search || '';
+    body.speciality_id = classFilters?.speciality_id?.id || '';
+    body.sub_speciality_id = classFilters?.sub_speciality_id?.id || '';
+    body.staff_id = classFilters?.staff_id?.id || '';
+    body.created_by_id = classFilters?.created_by_id || '';
+
+    dispatch(GetApptClasses(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+        }
+        setLoading(false);
+      });
+  };
 
   const filters = (
-    <Grid
-      container
-      spacing={2}
-      marginTop
-      marginBottom
-      component="form"
-      noValidate
-      onSubmit={handleSubmit((data) => handleFilter(data))}
-    >
+    <Grid container spacing={2} marginTop marginBottom>
       <Grid item xs={12} md={4} lg={3}>
         <MuiTextField
           innerRef={searchRef}
-          // name="search"
           label={t('Search')}
           inputValue={classFilters.search}
-          // required={false}
-          // control={control}
           changehandler={(value) => {
             handleFilterClass({
               check: 'search',
               value,
             });
           }}
-          // rules={{
-          //   required: false,
-          // }}
         />
       </Grid>
       <Grid item xs={12} md={4} lg={3}>
@@ -194,7 +173,7 @@ const AppointmentClassesMain = () => {
           value={classFilters.speciality_id}
           onChange={(event, newValue) => handleSpChange(newValue)}
           onOpen={() => handleSpOpen()}
-          renderInput={(params) => <TextField {...params} label="Speciality" variant="outlined" />}
+          renderInput={(params) => <TextField focused {...params} label="Speciality" variant="outlined" />}
         />
       </Grid>
       <Grid item xs={12} md={4} lg={3}>
@@ -207,23 +186,8 @@ const AppointmentClassesMain = () => {
           getOptionLabel={(option) => option?.name || ''}
           value={classFilters.sub_speciality_id}
           onChange={(event, newValue) => handleSubSpChange(newValue)}
-          renderInput={(params) => <TextField {...params} label={t('Sub Speciality')} variant="outlined" />}
+          renderInput={(params) => <TextField focused {...params} label={t('Sub Speciality')} variant="outlined" />}
         />
-
-        {/* <MuiAutoComplete
-          name="sub_speciality_id"
-          label={t('Sub Speciality')}
-          value={classFilters.sub_speciality_id}
-          list={apptClassSubSpList || []}
-          disabled={!classFilters.speciality_id}
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          getOptionLabel={(option) => option?.name || ''}
-          changehandler={(newValue) => handleSubSpChange(newValue)}
-          // control={control}
-          // rules={{
-          //   required: false,
-          // }}
-        /> */}
       </Grid>
       <Grid item xs={12} md={4} lg={3}>
         <Autocomplete
@@ -235,21 +199,8 @@ const AppointmentClassesMain = () => {
           getOptionLabel={(option) => option?.name || ''}
           value={classFilters.staff_id}
           onChange={(event, newValue) => handleStaffChange(newValue)}
-          renderInput={(params) => <TextField {...params} label={t('Practitioner')} variant="outlined" />}
+          renderInput={(params) => <TextField focused {...params} label={t('Practitioner')} variant="outlined" />}
         />
-        {/* <MuiAutoComplete
-          name="staff_id"
-          label={t('Practitioner')}
-          list={apptClassDoctorList || []}
-          disabled={!classFilters.sub_speciality_id}
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          getOptionLabel={(option) => option?.name || ''}
-          changehandler={(newValue) => handleStaffChange(newValue)}
-          // control={control}
-          // rules={{
-          //   required: false,
-          // }}
-        /> */}
       </Grid>
       <Grid item xs={12} md={4} lg={3}>
         <MuiDatePicker
@@ -272,22 +223,28 @@ const AppointmentClassesMain = () => {
         />
       </Grid>
       <Grid item xs={12} md={6} lg={2}>
-        <MuiSubmitBtn text="Filter" marginLeft="0px" />
+        <MuiSubmitBtn text="Filter" marginLeft="0px" onClick={() => handleFilter()} />
       </Grid>
     </Grid>
   );
 
-  const handlePageChange = useCallback((page) => {
-    body.start_point = page - 1;
-    fetchList();
-  }, []);
+  const handlePageChange = useCallback(
+    (page) => {
+      body.start_point = page - 1;
+      fetchList();
+    },
+    [classFilters]
+  );
 
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
-    body.start_point = 0;
-    body.limit = newPerPage;
-    fetchList();
-    setRowsPerPage(newPerPage);
-  }, []);
+  const handlePerRowsChange = useCallback(
+    (newPerPage, page) => {
+      body.start_point = 0;
+      body.limit = newPerPage;
+      fetchList();
+      setRowsPerPage(newPerPage);
+    },
+    [classFilters]
+  );
 
   return (
     <>
@@ -347,3 +304,36 @@ const AppointmentClassesMain = () => {
 };
 
 export default AppointmentClassesMain;
+
+{
+  /* <MuiAutoComplete
+          name="staff_id"
+          label={t('Practitioner')}
+          list={apptClassDoctorList || []}
+          disabled={!classFilters.sub_speciality_id}
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          getOptionLabel={(option) => option?.name || ''}
+          changehandler={(newValue) => handleStaffChange(newValue)}
+          // control={control}
+          // rules={{
+          //   required: false,
+          // }}
+        /> */
+}
+
+{
+  /* <MuiAutoComplete
+          name="sub_speciality_id"
+          label={t('Sub Speciality')}
+          value={classFilters.sub_speciality_id}
+          list={apptClassSubSpList || []}
+          disabled={!classFilters.speciality_id}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          getOptionLabel={(option) => option?.name || ''}
+          changehandler={(newValue) => handleSubSpChange(newValue)}
+          // control={control}
+          // rules={{
+          //   required: false,
+          // }}
+        /> */
+}

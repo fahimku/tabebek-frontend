@@ -73,6 +73,7 @@ const UserInfo = ({ newtStep }) => {
           // setUserImageObj(data?.image);
           // setStampImageObj(data?.stamp);
           // setSignatureImageObj(data?.signature);
+          const isCode = country_list?.find((i) => i?.value === data?.country_id?.value);
           setValue('name', data?.name);
           setValue('other_name', data?.other_name);
           setValue('phone', data?.phone);
@@ -91,7 +92,7 @@ const UserInfo = ({ newtStep }) => {
           setValue('emergency_mobile_no', data?.emergency_mobile_no);
           // setValue('inactive_user', data?.inactive_user === 'Active' ? false : true);
           setValue('address', data?.address);
-          setValue('country_id', data?.country_id);
+          setValue('country_id', isCode);
           setValue('role_id', data?.role_id);
           setValue('consultation_charge', data?.consultation_charge);
           setValue('allowed_payable_accounts', data?.allowed_payable_accounts);
@@ -138,11 +139,11 @@ const UserInfo = ({ newtStep }) => {
     data.inactive_user = 'Active';
     // watch('inactive_user') ? 'InActive' : 'Active';
     data.consultation_charge_id = watch('consultation_charge')?.id || '';
-    data.country_id = {
-      value: data?.country_id?.code,
-      label: data?.country_id?.label,
-      phone: data?.country_id?.phone,
-    };
+    // data.country_id = {
+    //   value: data?.country_id?.value,
+    //   label: data?.country_id?.label,
+    //   phone: data?.country_id?.phone,
+    // };
 
     const body = {
       id: id || singleUserData?.id,

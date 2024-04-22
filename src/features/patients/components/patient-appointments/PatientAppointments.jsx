@@ -1,10 +1,14 @@
 import React from 'react';
 import PatientAppointmentList from './PatientAppointmentList';
+import { Box } from '@mui/material';
+import { pWrapper } from '../AddUpdatePatient';
 
 const PatientAppointments = () => {
   return (
     <>
-      <PatientAppointmentList />
+      <Box sx={pWrapper}>
+        <PatientAppointmentList />
+      </Box>
     </>
   );
 };

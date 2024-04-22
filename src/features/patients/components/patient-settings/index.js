@@ -1,13 +1,14 @@
 import React, { useEffect, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { t } from 'i18next';
-import { Grid } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { GetPatientSettings, UpdatePatientSettings } from '../../config/PatientApi';
 import { useParams } from 'react-router-dom';
+import { pWrapper } from '../AddUpdatePatient';
 
 const PatientSettings = () => {
   const dispatch = useDispatch();
@@ -65,107 +66,109 @@ const PatientSettings = () => {
 
   return (
     <>
-      <Grid
-        container
-        marginTop
-        spacing={1}
-        component="form"
-        noValidate
-        onSubmit={handleSubmit((data) => handlePatientSettings(data))}
-      >
-        <Grid item xs={12} md={3}>
-          <MuiTextField
-            name="credit_limit"
-            label={t('Credit Limit')}
-            type="number"
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiCheckBox
-            name="block_on_this_limit"
-            label={t('Block on this limit')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="allow_sms"
-            label={t('Allow SMS')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="allow_email"
-            label={t('Allow Email')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="allow_remainders"
-            label={t('Allow Reminders')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="allow_webapp_appt"
-            label={t('Allow Web application appointments')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <MuiCheckBox
-            name="allow_mobapp_appt"
-            label={t('Allow Mobile application appointments')}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
+      <Box sx={pWrapper}>
         <Grid
-          item
-          xs={12}
-          sx={{
-            '.MuiTypography-root': {
-              color: (t) => t.palette.secondary.main,
-            },
-          }}
+          container
+          marginTop
+          spacing={1}
+          component="form"
+          noValidate
+          onSubmit={handleSubmit((data) => handlePatientSettings(data))}
         >
-          <MuiCheckBox
-            name="black_list"
-            label={t('BLACK LIST THIS PATIENT')}
-            control={control}
-            rules={{
-              required: false,
+          <Grid item xs={12} md={3}>
+            <MuiTextField
+              name="credit_limit"
+              label={t('Credit Limit')}
+              type="number"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiCheckBox
+              name="block_on_this_limit"
+              label={t('Block on this limit')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiCheckBox
+              name="allow_sms"
+              label={t('Allow SMS')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiCheckBox
+              name="allow_email"
+              label={t('Allow Email')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiCheckBox
+              name="allow_remainders"
+              label={t('Allow Reminders')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiCheckBox
+              name="allow_webapp_appt"
+              label={t('Allow Web application appointments')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiCheckBox
+              name="allow_mobapp_appt"
+              label={t('Allow Mobile application appointments')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid
+            item
+            xs={12}
+            sx={{
+              '.MuiTypography-root': {
+                color: (t) => t.palette.secondary.main,
+              },
             }}
-          />
+          >
+            <MuiCheckBox
+              name="black_list"
+              label={t('BLACK LIST THIS PATIENT')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} textAlign="right">
+            <MuiSubmitBtn variant="contained" text={t('Save')} />
+          </Grid>
         </Grid>
-        <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn variant="contained" text={t('Save')} />
-        </Grid>
-      </Grid>
+      </Box>
     </>
   );
 };

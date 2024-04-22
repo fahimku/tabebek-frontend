@@ -53,6 +53,7 @@ import InvoiceDiagnosis from 'src/features/clinical/pages/in-patient-treatment/i
 import InvoiceSoapNotes from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceSoapNotes';
 import InvoiceNotes from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceNotes';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
+import { pWrapper } from '../AddUpdatePatient';
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();
@@ -418,181 +419,182 @@ const ClinicalRecords = () => {
     },
   ];
 
-  console.log('appointmentData', appointmentData);
+  // console.log('appointmentData', appointmentData);
   return (
     <>
-      {!isShowDetails ? (
-        <DataTable
-          title={''}
-          columns={visibleColumns}
-          data={caseSummaryList?.data}
-          pagination
-          paginationServer
-          paginationTotalRows={caseSummaryList?.data?.length}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-        />
-      ) : (
-        <Grid container spacing={2}>
-          <Grid item xs={12}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
-              <Typography component="span" sx={backIconStyle} onClick={() => setIsShowDetails(false)}>
-                {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
-              </Typography>
-              <Box>
-                {patientTreatmentList?.map(({ title, to, role, print }, index) =>
-                  to === active ? (
-                    <span key={index + to}>
-                      <PermissionsGate access={role}>{print}</PermissionsGate>
-                    </span>
-                  ) : (
-                    <></>
-                  )
-                )}
+      <Box sx={pWrapper}>
+        {!isShowDetails ? (
+          <DataTable
+            title={''}
+            columns={visibleColumns}
+            data={caseSummaryList?.data}
+            pagination
+            paginationServer
+            paginationTotalRows={caseSummaryList?.data?.length}
+            paginationComponent={CustomTablePagination}
+            progressPending={loading}
+            progressComponent={<LinearIndeterminate />}
+            onChangeRowsPerPage={handlePerRowsChange}
+            onChangePage={handlePageChange}
+            direction="auto"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+          />
+        ) : (
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <Typography component="span" sx={backIconStyle} onClick={() => setIsShowDetails(false)}>
+                  {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
+                </Typography>
+                <Box>
+                  {patientTreatmentList?.map(({ title, to, role, print }, index) =>
+                    to === active ? (
+                      <span key={index + to}>
+                        <PermissionsGate access={role}>{print}</PermissionsGate>
+                      </span>
+                    ) : (
+                      <></>
+                    )
+                  )}
+                </Box>
               </Box>
-            </Box>
-            <InPatientDrawer patientTreatmentList={[]}>
-              <ViewSidebar
-                active={active}
-                isSideBar={true}
-                handleClick={(to) => setActive(to)}
-                appointmentData={appointmentData}
-              />
-            </InPatientDrawer>
+              <InPatientDrawer patientTreatmentList={[]}>
+                <ViewSidebar
+                  active={active}
+                  isSideBar={true}
+                  handleClick={(to) => setActive(to)}
+                  appointmentData={appointmentData}
+                />
+              </InPatientDrawer>
+            </Grid>
+            <Grid
+              item
+              xs={12}
+              md={3}
+              sx={{
+                display: { xs: 'none', lg: 'block' },
+              }}
+            >
+              <Box sx={reportTableWrapper}>
+                <ViewSidebar
+                  active={active}
+                  isSideBar={true}
+                  handleClick={(to) => setActive(to)}
+                  appointmentData={appointmentData}
+                />
+              </Box>
+            </Grid>
+            <Grid item xs={12} lg={9}>
+              <Box sx={reportTableWrapper}>
+                {active === 'vital-signs' && <VitalSignView apptId={appointmentData.id} />}
+                {active === 'allergies' && <AllergyView apptId={appointmentData.id} />}
+                {active === 'history-and-examination' && <MedicalHistoryView apptId={appointmentData.id} />}
+                {active === 'complaint' && <PresentingComplaint apptId={appointmentData.id} />}
+                {active === 'invest-proced' && <AddUpdateInventigation apptId={appointmentData.id} />}
+                {active === 'presc-medic' && <PrescriptionMedicine apptId={appointmentData.id} />}
+                {active === 'diagnosis' && <FinalDiagnosis apptId={appointmentData.id} />}
+                {active === 'treatment-forms' && <TreatmentFormsView apptId={appointmentData.id} />}
+                {active === 'soap-notes' && <SoapFormsView apptId={appointmentData.id} />}
+                {active === 'notes' && <NoteFormView apptId={appointmentData.id} />}
+                {active === 'documents' && <DocumentView apptId={appointmentData.id} />}
+                {active === 'referral' && <ReferralView apptId={appointmentData.id} />}
+              </Box>
+            </Grid>
           </Grid>
-          <Grid
-            item
-            xs={12}
-            md={3}
-            sx={{
-              display: { xs: 'none', lg: 'block' },
-            }}
-          >
-            <Box sx={reportTableWrapper}>
-              <ViewSidebar
-                active={active}
-                isSideBar={true}
-                handleClick={(to) => setActive(to)}
-                appointmentData={appointmentData}
-              />
-            </Box>
-          </Grid>
-          <Grid item xs={12} lg={9}>
-            <Box sx={reportTableWrapper}>
-              {active === 'vital-signs' && <VitalSignView apptId={appointmentData.id} />}
-              {active === 'allergies' && <AllergyView apptId={appointmentData.id} />}
-              {active === 'history-and-examination' && <MedicalHistoryView apptId={appointmentData.id} />}
-              {active === 'complaint' && <PresentingComplaint apptId={appointmentData.id} />}
-              {active === 'invest-proced' && <AddUpdateInventigation apptId={appointmentData.id} />}
-              {active === 'presc-medic' && <PrescriptionMedicine apptId={appointmentData.id} />}
-              {active === 'diagnosis' && <FinalDiagnosis apptId={appointmentData.id} />}
-              {active === 'treatment-forms' && <TreatmentFormsView apptId={appointmentData.id} />}
-              {active === 'soap-notes' && <SoapFormsView apptId={appointmentData.id} />}
-              {active === 'notes' && <NoteFormView apptId={appointmentData.id} />}
-              {active === 'documents' && <DocumentView apptId={appointmentData.id} />}
-              {active === 'referral' && <ReferralView apptId={appointmentData.id} />}
-            </Box>
-          </Grid>
-        </Grid>
-      )}
+        )}
 
-      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-      </MuiModal>
+        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
 
-      <DataTableSettingModal
-        open={open}
-        close={() => setOpen(false)}
-        tableColums={tableColums}
-        omittedColumns={omittedColumns}
-        preDisabled={['']}
-        handleCheckboxChange={handleCheckboxChange}
-      />
-      {/* ================================== */}
+        <DataTableSettingModal
+          open={open}
+          close={() => setOpen(false)}
+          tableColums={tableColums}
+          omittedColumns={omittedColumns}
+          preDisabled={['']}
+          handleCheckboxChange={handleCheckboxChange}
+        />
+        {/* ================================== */}
 
-      <Box mt={3} sx={{ display: 'none' }}>
-        {loading ? (
-          <MedicalRecordSkeleton />
-        ) : caseSummaryList?.data?.length !== 0 ? (
-          <>
-            <MuiTable headlist={tableHead}>
-              {caseSummaryList?.data?.map((item) => (
-                <>
-                  <TableRow
-                    key={item?.id}
-                    sx={{
-                      cursor: 'pointer',
-                      ':hover': {
-                        background: '#EBFFEB',
-                      },
-                    }}
-                    onClick={() => {
-                      setOpen(item?.id);
-                      setToggle(!toggle);
-                    }}
-                  >
-                    <TableCell
+        <Box mt={3} sx={{ display: 'none' }}>
+          {loading ? (
+            <MedicalRecordSkeleton />
+          ) : caseSummaryList?.data?.length !== 0 ? (
+            <>
+              <MuiTable headlist={tableHead}>
+                {caseSummaryList?.data?.map((item) => (
+                  <>
+                    <TableRow
+                      key={item?.id}
                       sx={{
-                        display: 'flex',
-                        justifyContent: 'left',
-                        alignItems: 'center',
-                        height: '3rem',
+                        cursor: 'pointer',
+                        ':hover': {
+                          background: '#EBFFEB',
+                        },
+                      }}
+                      onClick={() => {
+                        setOpen(item?.id);
+                        setToggle(!toggle);
                       }}
                     >
-                      {/* {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />} */}
-                      {item?.appointment_date}
-                    </TableCell>
-                    <TableCell>{item?.doctor_name}</TableCell>
-                    <TableCell>{item?.chief_complaint}</TableCell>
-                    <TableCell>{item?.temperature}</TableCell>
-                    <TableCell>{item?.bp_sys_dia}</TableCell>
-                    <TableCell>{item?.diagnosis}</TableCell>
-                    <TableCell>{item?.medicine}</TableCell>
-                    <TableCell>
-                      <IconButton
-                        onClick={() => {
-                          setShow(null);
-                          dispatch(getPrintClinicalNote(aptId))
-                            .unwrap()
-                            .then(({ data }) => {
-                              if (data.success) {
-                                setPrintData(data?.data);
-                                console.log('item', item);
-                                dispatch(
-                                  GetRecordSingleServiceOrderAppointment({
-                                    appointment_id: aptId,
-                                    business_unit_id: userData?.default_login_business_unit_id,
-                                    bill_type: item?.patient_type,
-                                    practitioner_id: item?.staff_id,
-                                    patient_id: item?.id,
-                                    gender: item?.gender,
-                                    type: item?.class_relation_id ? 'Service Order' : 'Appointment',
-                                  })
-                                )
-                                  .unwrap()
-                                  .then(({ data }) => {
-                                    if (data.success) {
-                                      setServicesData(data?.data);
-                                    }
-                                  });
-                              }
-                            });
+                      <TableCell
+                        sx={{
+                          display: 'flex',
+                          justifyContent: 'left',
+                          alignItems: 'center',
+                          height: '3rem',
                         }}
                       >
-                        <LocalPrintshopTwoToneIcon />
-                      </IconButton>
-                      {/* {printData && (
+                        {/* {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />} */}
+                        {item?.appointment_date}
+                      </TableCell>
+                      <TableCell>{item?.doctor_name}</TableCell>
+                      <TableCell>{item?.chief_complaint}</TableCell>
+                      <TableCell>{item?.temperature}</TableCell>
+                      <TableCell>{item?.bp_sys_dia}</TableCell>
+                      <TableCell>{item?.diagnosis}</TableCell>
+                      <TableCell>{item?.medicine}</TableCell>
+                      <TableCell>
+                        <IconButton
+                          onClick={() => {
+                            setShow(null);
+                            dispatch(getPrintClinicalNote(aptId))
+                              .unwrap()
+                              .then(({ data }) => {
+                                if (data.success) {
+                                  setPrintData(data?.data);
+                                  console.log('item', item);
+                                  dispatch(
+                                    GetRecordSingleServiceOrderAppointment({
+                                      appointment_id: aptId,
+                                      business_unit_id: userData?.default_login_business_unit_id,
+                                      bill_type: item?.patient_type,
+                                      practitioner_id: item?.staff_id,
+                                      patient_id: item?.id,
+                                      gender: item?.gender,
+                                      type: item?.class_relation_id ? 'Service Order' : 'Appointment',
+                                    })
+                                  )
+                                    .unwrap()
+                                    .then(({ data }) => {
+                                      if (data.success) {
+                                        setServicesData(data?.data);
+                                      }
+                                    });
+                                }
+                              });
+                          }}
+                        >
+                          <LocalPrintshopTwoToneIcon />
+                        </IconButton>
+                        {/* {printData && (
                         <PrintComponent
                           text={'Visit summary'}
                           onPrintOpen={() => setPrintData(null)}
@@ -606,8 +608,8 @@ const ClinicalRecords = () => {
                           }
                         />
                       )} */}
-                    </TableCell>
-                    {/* <TableCell
+                      </TableCell>
+                      {/* <TableCell
                       align="center"
                       sx={{
                         cursor: 'pointer',
@@ -618,36 +620,37 @@ const ClinicalRecords = () => {
                     >
                       view
                     </TableCell> */}
-                  </TableRow>
-                  {open === item?.id && toggle && (
-                    <TableRow sx={{ backgroundColor: '#fff !important' }}>
-                      <TableCell
-                        colSpan={8}
-                        sx={{
-                          padding: '0 !important',
-                        }}
-                      >
-                        <Collapse in={open} timeout="auto" unmountOnExit sx={{ padding: '0' }}>
-                          <SummaryView apptId={item?.id} />
-                        </Collapse>
-                      </TableCell>
                     </TableRow>
-                  )}
-                </>
-              ))}
-            </MuiTable>
-            <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-              label={t('Medical Records Per Page')}
-              count={caseSummaryList?.data?.length}
-            />
-          </>
-        ) : (
-          <NoData value={t('case summary')} />
-        )}
+                    {open === item?.id && toggle && (
+                      <TableRow sx={{ backgroundColor: '#fff !important' }}>
+                        <TableCell
+                          colSpan={8}
+                          sx={{
+                            padding: '0 !important',
+                          }}
+                        >
+                          <Collapse in={open} timeout="auto" unmountOnExit sx={{ padding: '0' }}>
+                            <SummaryView apptId={item?.id} />
+                          </Collapse>
+                        </TableCell>
+                      </TableRow>
+                    )}
+                  </>
+                ))}
+              </MuiTable>
+              <MuiPagination
+                page={page1}
+                rowsPerPage={rowsPerPage1}
+                setPage={setPage1}
+                setRowsPerPage={setRowsPerPage1}
+                label={t('Medical Records Per Page')}
+                count={caseSummaryList?.data?.length}
+              />
+            </>
+          ) : (
+            <NoData value={t('case summary')} />
+          )}
+        </Box>
       </Box>
     </>
   );
