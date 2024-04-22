@@ -1,9 +1,13 @@
-import React from 'react'
+import { Box } from '@mui/material';
+import React from 'react';
+import { pWrapper } from '../AddUpdatePatient';
 
 const PatientDependents = () => {
   return (
-    <div>comming soon....</div>
-  )
-}
+    <Box sx={pWrapper}>
+      <div>comming soon....</div>
+    </Box>
+  );
+};
 
-export default PatientDependents
+export default PatientDependents;

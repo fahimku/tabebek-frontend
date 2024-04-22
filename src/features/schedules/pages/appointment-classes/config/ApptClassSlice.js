@@ -39,7 +39,7 @@ const ApptClassSlice = createSlice({
     availabilityClassList: [],
     classFilters: {
       search: '',
-      date: '',
+      date: null,
       sub_speciality_id: null,
       speciality_id: null,
       staff_id: null,
@@ -55,7 +55,7 @@ const ApptClassSlice = createSlice({
     handleClassFiltersReset: (state) => {
       state.classFilters = {
         search: '',
-        date: new Date(),
+        date: null,
         sub_speciality_id: null,
         speciality_id: null,
         staff_id: null,

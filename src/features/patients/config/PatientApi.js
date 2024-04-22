@@ -349,3 +349,65 @@ export const UpdatePatientSettings = createAsyncThunk('patient/UpdatePatientSett
 
   return result;
 });
+
+export const GetPatientComments = createAsyncThunk('patient/GetPatientComments', async (body) => {
+  let result = await AsyncInstance.post(`patient-comment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddPatientComment = createAsyncThunk('patient/AddPatientComment', async (body) => {
+  let result = await apiInstance
+    .post(`add-patient-comment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdatePatientComment = createAsyncThunk('patient/UpdatePatientComment', async (body) => {
+  let result = await apiInstance
+    .post(`update-patient-comment/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const DeletePatientComment = createAsyncThunk('patient/DeletePatientComment', async (id) => {
+  let result = await AsyncInstance.get(`delete-patient-comment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetPCommentCreators = createAsyncThunk('patient/GetPCommentCreators', async (id) => {
+  let result = await AsyncInstance.get(`patient-comment-users/${id}/created`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -28,6 +28,10 @@ const PatientSlice = createSlice({
     patientTransferAmt: 0,
     patientSettings: null,
     activityLogs: [],
+    patientCommentsList: [],
+    pCommentCreatorsList: [],
+    isAddComment: false,
+    UpdateCommentobj: null,
   },
   reducers: {
     handlePatientActivityLogs: (state, { payload }) => {
@@ -37,6 +41,22 @@ const PatientSlice = createSlice({
         state.activityLogs = addOrReplace(arr, payload);
       } else {
         state.activityLogs = [];
+      }
+    },
+    handlePatientComment: (state, { payload }) => {
+      if (payload?.check === 'isAdd') {
+        state.isAddComment = payload.newValue;
+        state.UpdateCommentobj = null;
+      } else if (payload?.check === 'isEdit') {
+        state.isAddComment = payload?.newValue;
+        state.UpdateCommentobj = payload?.row;
+      } else if (payload?.check === 'delete') {
+        var arr = [...state.patientCommentsList?.data];
+        var newArr = arr?.filter((i) => i?.id !== payload?.id);
+        state.patientCommentsList.data = newArr;
+      } else {
+        state.isAddComment = false;
+        state.UpdateCommentobj = null;
       }
     },
     handleSinglePatientView: (state, { payload }) => {
@@ -229,6 +249,32 @@ const PatientSlice = createSlice({
         toast.success(data?.message);
       }
     },
+
+    ['patient/GetPatientComments/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientCommentsList = data;
+      }
+    },
+    ['patient/AddPatientComment/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/UpdatePatientComment/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/DeletePatientComment/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['patient/GetPCommentCreators/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.pCommentCreatorsList = data?.data;
+      }
+    },
   },
 });
 
@@ -237,6 +283,7 @@ export const {
   handleSelectedClass,
   handlePatientInsuranceObj,
   handlePatientActivityLogs,
+  handlePatientComment,
   handleSinglePatientView,
   handlePatienType,
   handlePatientTreatmentForm,

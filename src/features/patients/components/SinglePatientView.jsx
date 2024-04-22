@@ -16,6 +16,8 @@ import PatientInvoices from '../utils/patientViewComponents/PatientInvoices';
 // import RadiologyResults from "../utils/patientViewComponents/RadiologyResults";
 // import SickLeaves from "../utils/patientViewComponents/SickLeaves";
 import VisitHistory from '../utils/patientViewComponents/VisitHistory';
+import { Box } from '@mui/material';
+import { pWrapper } from './AddUpdatePatient';
 
 const SinglePatientView = () => {
   const dispatch = useDispatch();
@@ -30,32 +32,34 @@ const SinglePatientView = () => {
 
   return (
     <>
-      <Grid container spacing={2}>
-        <Grid item xs={12} md={3} xl={2}>
-          <BasicInfo />
+      <Box sx={pWrapper}>
+        <Grid container spacing={2}>
+          <Grid item xs={12} md={3} xl={2}>
+            <BasicInfo />
+          </Grid>
+          <Grid item xs={12} md={9} xl={10}>
+            <PatientApts />
+          </Grid>
+          <Grid item xs={12} md={3} xl={2}>
+            <InsuranceDetails />
+          </Grid>
+          <Grid item xs={12} md={9} xl={10}>
+            <Medications />
+          </Grid>
+          <Grid item xs={12} md={3} xl={2}>
+            <Allergy />
+          </Grid>
+          <Grid item xs={12} md={9} xl={10}>
+            <MedicalApprovals />
+          </Grid>
+          <Grid item xs={12} md={3} xl={2}>
+            <VisitHistory />
+          </Grid>
+          <Grid item xs={12} md={9} xl={10}>
+            <PatientInvoices />
+          </Grid>
         </Grid>
-        <Grid item xs={12} md={9} xl={10}>
-          <PatientApts />
-        </Grid>
-        <Grid item xs={12} md={3} xl={2}>
-          <InsuranceDetails />
-        </Grid>
-        <Grid item xs={12} md={9} xl={10}>
-          <Medications />
-        </Grid>
-        <Grid item xs={12} md={3} xl={2}>
-          <Allergy />
-        </Grid>
-        <Grid item xs={12} md={9} xl={10}>
-          <MedicalApprovals />
-        </Grid>
-        <Grid item xs={12} md={3} xl={2}>
-          <VisitHistory />
-        </Grid>
-        <Grid item xs={12} md={9} xl={10}>
-          <PatientInvoices />
-        </Grid>
-      </Grid>
+      </Box>
       {/* <SickLeaves /> */}
       {/* <RadiologyResults /> */}
       {/* <LabResults /> */}

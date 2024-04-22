@@ -1,4 +1,4 @@
-import { Autocomplete, Grid, IconButton, MenuItem, TextField } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
@@ -21,6 +21,7 @@ import PatientPackagesTable from './PatientPackagesTable';
 import { useParams } from 'react-router-dom';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
+import { pWrapper } from '../AddUpdatePatient';
 
 const PatientPackages = () => {
   const dispatch = useDispatch();
@@ -328,22 +329,24 @@ const PatientPackages = () => {
 
   return (
     <>
-      <TitleWrapper>
-        <HeadTitle></HeadTitle>
-        <Wrapper>
-          <IconButton onClick={(event) => setShow(event.currentTarget)}>
-            <MoreVertIcon />
-          </IconButton>
-        </Wrapper>
-      </TitleWrapper>
-      <PatientPackagesTable
-        tableData={packageAssignmentList?.data}
-        filters={filters}
-        loading={loading}
-        totalRows={totalRows}
-        handlePerRowsChange={handlePerRowsChange}
-        handlePageChange={handlePageChange}
-      />
+      <Box sx={pWrapper}>
+        <TitleWrapper>
+          <HeadTitle></HeadTitle>
+          <Wrapper>
+            <IconButton onClick={(event) => setShow(event.currentTarget)}>
+              <MoreVertIcon />
+            </IconButton>
+          </Wrapper>
+        </TitleWrapper>
+        <PatientPackagesTable
+          tableData={packageAssignmentList?.data}
+          filters={filters}
+          loading={loading}
+          totalRows={totalRows}
+          handlePerRowsChange={handlePerRowsChange}
+          handlePageChange={handlePageChange}
+        />
+      </Box>
       {show && (
         <DropDown ddlist={[]} control={show} setcontrol={setShow}>
           <MenuItem disabled>Export as pdf</MenuItem>

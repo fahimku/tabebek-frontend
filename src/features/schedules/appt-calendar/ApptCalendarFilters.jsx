@@ -20,7 +20,13 @@ import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { handleAptFilterBody } from './config/ApptCalendarSlice';
 import { useSelector } from 'react-redux';
-import { CalendarApptsListView, CalendarPatient, CalendarSpStaff, CalendarStaff } from './config/ApptCalendarApi';
+import {
+  CalendarApptsDayView,
+  CalendarApptsListView,
+  CalendarPatient,
+  CalendarSpStaff,
+  CalendarStaff,
+} from './config/ApptCalendarApi';
 import { doctorList, spClasStyle } from '../styles';
 import moment from 'moment';
 import { debounceFunc } from 'src/constants/helper';
@@ -33,6 +39,9 @@ const ApptCalendarFilters = () => {
   const patientRef = useRef('');
   const { apptFilterObj, calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList } = useSelector(
     (state) => state.ApptCalendarSlice
+  );
+  const { calendarInfoObj, calendarSpData, aptClinicList, selectedDay, viewType } = useSelector(
+    (state) => state.ClinicalCalendarSlice
   );
 
   const [isShow, setIsShow] = useState(true);
@@ -56,19 +65,24 @@ const ApptCalendarFilters = () => {
     if (newValue) {
       dispatch(
         CalendarSpStaff({
-          date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '2020-01-01',
+          date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
           practitioner_id: newValue?.id,
           allow_multiple_appointments: newValue?.allow_multiple_appointments,
         })
       );
+      console.log(viewType);
       const body = {
-        date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '2020-01-01',
+        date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
         patient_id: apptFilterObj?.patient_id,
         appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
         practitioner_id: newValue?.id,
         sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
       };
-      dispatch(CalendarApptsListView(body));
+      if (viewType === 'list') {
+        dispatch(CalendarApptsListView(body));
+      } else if (viewType === 'Day') {
+        dispatch(CalendarApptsDayView(body));
+      }
     } else {
       handleSp(null);
       handleSubSp(null);

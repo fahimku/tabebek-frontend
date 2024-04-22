@@ -22,12 +22,13 @@ import PatientInsuranceModal from './PatientInsuranceModal';
 import { toast } from 'react-toastify';
 import { SearchPatient } from '../../schedules/pages/appointments/config/AppointmentApi';
 import { handleAppointmentData } from '../../schedules/pages/appointments/config/AppointmentSlice';
-import { patient_country_list } from '../../../services/shared/SharedObjects';
+import { country_list, patient_country_list } from '../../../services/shared/SharedObjects';
 import { useRef } from 'react';
 import hijriDate from 'hijri-date';
 import { pWrapper } from './AddUpdatePatient';
 import moment from 'moment';
 import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
+import ReactCountryFlag from 'react-country-flag';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -105,6 +106,7 @@ const PatientProfile = () => {
         .then(({ data: { data, success } }) => {
           if (success) {
             setUpdatePatientData(data);
+            const isCode = country_list?.find((i) => i?.value === data?.country_id?.value);
             dispatch(handlePatienType(data?.bill_type));
             setValue('patient_mrn', data?.patient_mrn);
             setValue('registration_date', getDateFormate(new Date(data?.registration_date)));
@@ -142,7 +144,7 @@ const PatientProfile = () => {
             setValue('emergency_relationship', data?.emergency_relationship);
             setValue('consulting_doctor_id', data?.consulting_doctor_id);
             setValue('speciality_id', data?.speciality_id);
-            setValue('country_id', data?.country_id);
+            setValue('country_id', isCode);
             setValue('gender', data?.gender);
             setValue('paid_credit_id', data?.paid_credit_id);
             if (data?.register_type === 'Temporary' && !watch('patient_mrn')) {
@@ -588,6 +590,45 @@ const PatientProfile = () => {
                   name="country_id"
                   label={t('country')}
                   isRequired={true}
+                  defaultValue={country_list[0]}
+                  list={country_list}
+                  isOptionEqualToValue={(option, value) => option?.value === value?.value}
+                  getOptionLabel={(option) => option?.label || ''}
+                  renderOption={(props, option) => {
+                    return (
+                      <li {...props}>
+                        <Box component="span" mr={2}>
+                          <ReactCountryFlag countryCode={option?.code} svg />
+                        </Box>
+                        {option?.label}
+                      </li>
+                    );
+                  }}
+                  endIcon={
+                    watch('country_id')?.code && <ReactCountryFlag countryCode={watch('country_id')?.code || ''} svg />
+                  }
+                  changehandler={(newValue) => {
+                    dispatch(
+                      handlePatientActivityLogs({
+                        check: 'addUpdate',
+                        id: `Country`,
+                        newLog: newValue?.label,
+                        updatedBy: userData?.name,
+                        prevValue: singlePatientView?.country_id?.label,
+                      })
+                    );
+                  }}
+                  control={control}
+                  rules={{
+                    required: true,
+                  }}
+                />
+              </Grid>
+              {/* <Grid item xs={12} md={3}>
+                <MuiAutoComplete
+                  name="country_id"
+                  label={t('country')}
+                  isRequired={true}
                   placeholder="select..."
                   defaultValue={patient_country_list[0]}
                   list={patient_country_list}
@@ -608,7 +649,7 @@ const PatientProfile = () => {
                     required: true,
                   }}
                 />
-              </Grid>
+              </Grid> */}
               <Grid item xs={12} md={3}>
                 <MuiSelect
                   label={t('Gender')}
