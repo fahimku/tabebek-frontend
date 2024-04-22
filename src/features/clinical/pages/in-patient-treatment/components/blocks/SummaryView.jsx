@@ -25,6 +25,7 @@ import {
   GetClinicalSoapNoteHistoryPrintView,
   GetSingleServiceOrderAppointmentViewPrint,
   SingleAptClinicVitalSignsViewPrint,
+  getDoctorClinicComment,
 } from 'src/features/clinical/config/ClinicalApi.js';
 import { useDispatch } from 'react-redux';
 import InvoiceAllergies from '../../invoices/InvoiceAllergies.jsx';
@@ -36,6 +37,7 @@ import InvoiceInvestigation from '../../invoices/InvoiceInvestigation.jsx';
 import InvoiceCCHPI from '../../invoices/InvoiceCCHPI.jsx';
 import RefreelView from '../../../medical-records/view-blocks/ReferralView.jsx';
 import ReferralView from '../../../medical-records/view-blocks/ReferralView.jsx';
+import CommentTableView from '../../../medical-records/view-blocks/CommentTableView.jsx';
 
 const SummaryView = ({ apptId }) => {
   const navigate = useNavigate();
@@ -57,6 +59,7 @@ const SummaryView = ({ apptId }) => {
     chief_complaints_view_print,
     medicalHistoryViewPrint,
     clinic_comment_view_print,
+    doctor_clinic_comments_print,
     soapNoteObjPrintView,
     final_diagnosis,
     SingleAptClinicObj,
@@ -309,6 +312,20 @@ const SummaryView = ({ apptId }) => {
       to: 'documents',
       hasAccess: clinical_treatment_forms_module?.view,
     },
+    {
+      title: 'Comments',
+      to: 'comments',
+      hasAccess: clinical_treatment_forms_module?.view, // change the permission
+      print: (
+        <InvoiceToolbar
+          handleOpen={() => {
+            dispatch(getDoctorClinicComment(apptId));
+          }}
+        >
+          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+        </InvoiceToolbar>
+      ),
+    },
   ];
 
   return (
@@ -399,6 +416,11 @@ const SummaryView = ({ apptId }) => {
           {clinical_treatment_forms_module?.view && active === 'referral' && (
             <Box sx={ListDisplay}>
               <ReferralView apptId={apptId} />
+            </Box>
+          )}
+          {clinical_treatment_forms_module?.view && active === 'comments' && (
+            <Box sx={ListDisplay}>
+              <CommentTableView apptId={apptId} />
             </Box>
           )}
         </Grid>

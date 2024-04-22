@@ -162,6 +162,12 @@ const ViewSidebar = ({ active, handleClick, isSideBar, SingleAptClinicObj }) => 
       role: clinical_treatment_forms_module?.view, // change the permission
       print: <></>,
     },
+    {
+      title: 'Comments',
+      to: 'comments',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: <></>,
+    },
   ];
 
   return (
@@ -178,12 +184,12 @@ const ViewSidebar = ({ active, handleClick, isSideBar, SingleAptClinicObj }) => 
               >
                 {isSideBar ? (
                   <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
-                    <ListItemText primary={title} /> 
+                    <ListItemText primary={title} />
                     {/* {print} */}
                   </ListSideBarStyle>
                 ) : (
                   <ListSimpleStyle selected={to === active} onClick={() => handleClick(to)}>
-                    <ListItemText primary={title} /> 
+                    <ListItemText primary={title} />
                     {/* {print} */}
                   </ListSimpleStyle>
                 )}
