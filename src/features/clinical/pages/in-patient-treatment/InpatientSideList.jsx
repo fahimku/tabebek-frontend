@@ -165,6 +165,12 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       role: clinical_treatment_forms_module?.view, // change the permission
       // print: <></>,
     },
+    {
+      title: 'Comments',
+      to: 'comments',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      // print:  ,
+    },
   ];
 
   return (

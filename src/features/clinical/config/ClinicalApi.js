@@ -248,7 +248,8 @@ export const GetSingleServiceOrderAppointmentViewPrint = createAsyncThunk(
 export const GetRecordSingleServiceOrderAppointment = createAsyncThunk(
   'clinical/GetRecordSingleServiceOrderAppointment',
   async (body) => {
-    let result = await apiInstance.post(`service-orders-investigation`, body)
+    let result = await apiInstance
+      .post(`service-orders-investigation`, body)
       .then((response) => {
         return response;
       })
@@ -695,3 +696,67 @@ export const clinicChartDelete = createAsyncThunk('clinical/clinicChartDelete', 
 
   return result;
 });
+export const getDoctorClinicComment = createAsyncThunk('clinical/getDoctorClinicComment', async (id) => {
+  let result = await apiInstance
+    .get(`doctor-clinic-comment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const getDoctorClinicCommentPrint = createAsyncThunk('clinical/getDoctorClinicCommentPrint', async (id) => {
+  let result = await apiInstance
+    .get(`doctor-clinic-comment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const deleteDoctorClinicComment = createAsyncThunk('clinical/deleteDoctorClinicComment', async (id) => {
+  let result = await apiInstance
+    .get(`delete-doctor-clinic-comment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const addDoctorClinicComment = createAsyncThunk('clinical/addDoctorClinicComment', async (body) => {
+  let result = await apiInstance
+    .post(`add-doctor-clinic-comment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const updateDoctorClinicComment = createAsyncThunk(
+  'clinical/updateDoctorClinicComment',
+  async ({ id, ...body }) => {
+    let result = await apiInstance
+      .post(`update-doctor-clinic-comment/${id}`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);

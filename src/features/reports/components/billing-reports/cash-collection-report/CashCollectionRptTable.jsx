@@ -45,7 +45,7 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.first_name || ''} - ${row?.middle_name || ''} ${row?.family_name || ''} `}
+            {`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}
           </Box>
         );
         return (

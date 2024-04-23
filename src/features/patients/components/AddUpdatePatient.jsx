@@ -21,7 +21,9 @@ import PatientActivityLogs from './patient-activity-logs';
 import PatientDependents from './patient-dependents';
 import PatientPackages from './patient-packages';
 import ClinicalRecords from './medical-history/ClinicalRecords';
+// import PatientComments from './patient-comments';
 import PatientComments from './patient-comments';
+
 import { TabPanel } from 'src/components/ui/TabPanel';
 
 const AddUpdatePatient = () => {

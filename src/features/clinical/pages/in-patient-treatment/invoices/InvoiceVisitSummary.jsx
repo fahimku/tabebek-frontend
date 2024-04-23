@@ -14,6 +14,7 @@ import InvoiceDiagnosis from './InvoiceDiagnosis';
 import InvoiceSoapNotes from './InvoiceSoapNotes';
 import { useSelector } from 'react-redux';
 import InvoiceNotes from './InvoiceNotes';
+import InvoiceComments from './InvoiceComments';
 // utils
 
 const styles = StyleSheet.create({
@@ -266,6 +267,16 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
         <InvoiceNotes
           invoice={invoice}
           data={printData?.clinic_comment && printData?.clinic_comment.length > 0 && printData?.clinic_comment[0]}
+          isPrintAll={true}
+        />
+      ),
+      hasAccess: clinical_treatment_forms_module.view,
+    },
+    {
+      component: (
+        <InvoiceComments
+          invoice={invoice}
+          data={printData?.comments && printData?.comments.length > 0 && printData?.comments}
           isPrintAll={true}
         />
       ),
