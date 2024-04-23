@@ -68,6 +68,8 @@ const ClinicalSlice = createSlice({
     hpi_remarks_view_print: '',
     present_illness: [],
     present_illness_view_print: [],
+    doctor_clinic_comments: [],
+    doctor_clinic_comments_print: [],
     physical_examinations: [
       {
         description: 'Head',
@@ -195,6 +197,8 @@ const ClinicalSlice = createSlice({
       };
       state.clinic_comment = { title: '' };
       state.clinic_comment_view_print = { title: '' };
+      state.doctor_clinic_comments = [];
+      state.doctor_clinic_comments_print = [];
       state.body_sites = [];
       state.body_sites_view_print = [];
       state.chief_complaints = [];
@@ -855,7 +859,6 @@ const ClinicalSlice = createSlice({
     },
     ['clinical/GetClinicalAppointmentNotes/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        console.log('dasta', data);
         state.clinic_comment = {
           title: data?.data[0]?.title,
         };
@@ -863,7 +866,6 @@ const ClinicalSlice = createSlice({
     },
     ['clinical/GetClinicalAppointmentNotesViewPrint/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        console.log('dasta', data);
         state.clinic_comment_view_print = {
           title: data?.data[0]?.title,
         };
@@ -929,6 +931,16 @@ const ClinicalSlice = createSlice({
     ['clinical/GetAptNursingNotes/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.vital_sign = data?.data?.vital_sign;
+      }
+    },
+    ['clinical/getDoctorClinicCommentPrint/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.doctor_clinic_comments_print = data.data;
+      }
+    },
+    ['clinical/getDoctorClinicComment/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.doctor_clinic_comments = data.data;
       }
     },
     ['clinical/GetCchpi/fulfilled']: (

@@ -54,6 +54,8 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import InvoiceNotes from './invoices/InvoiceNotes';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import PrintData from './invoices/InvoiceVisitSummary';
+import Comments from './components/comments';
+import InvoiceComments from './invoices/InvoiceComments';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();
@@ -68,6 +70,7 @@ const InPatientTreatment = () => {
     allergies,
     medicalHistory,
     soapNoteObj,
+    doctor_clinic_comments, 
     chief_complaints,
     body_sites,
     hpi_remarks,
@@ -119,8 +122,8 @@ const InPatientTreatment = () => {
   // }, []);
 
   useEffect(() => {
-    setActive(hash?.split('#')[1] || 'vital-signs');
-    navigate(`/clinical/patient-view/${aptId}/${patientId}#${hash?.split('#')[1] || 'vital-signs'}`);
+    setActive(hash?.split('#')[1] || 'invest-proced');
+    navigate(`/clinical/patient-view/${aptId}/${patientId}#${hash?.split('#')[1] || 'invest-proced'}`);
 
     if (singleNoteId) {
       setSelectedTemplate(singleTreatmentNoteObj?.content?.sections);
@@ -574,11 +577,22 @@ const InPatientTreatment = () => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: <></>,
     },
+
     {
       title: 'Documents',
       to: 'documents',
       role: clinical_treatment_forms_module?.view, // change the permission
       print: <></>,
+    },
+    {
+      title: 'Comments',
+      to: 'comments',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceComments invoice={SingleAptClinicObj} data={doctor_clinic_comments} />
+        </InvoiceToolbar>
+      ),
     },
   ];
 
@@ -674,6 +688,7 @@ const InPatientTreatment = () => {
                       .unwrap()
                       .then(({ data }) => {
                         if (data.success) {
+                          console.log('data', data)
                           setPrintData(data?.data);
                           dispatch(
                             GetRecordSingleServiceOrderAppointment({
@@ -700,7 +715,7 @@ const InPatientTreatment = () => {
                   {printData && (
                     <PrintComponent
                       text={'Visit summary'}
-                      onPrintOpen={() => setPrintData(null)}
+                      onPrintOpen={() => setPrintData(null)}  
                       child={
                         <InvoiceVisitSummary
                           roleHasPermissionList={roleHasPermissionList}
@@ -769,6 +784,7 @@ const InPatientTreatment = () => {
             {active === 'notes' && <NoteForms setIsDraft={setIsDraft} />}
             {active === 'documents' && <DocumentForm setIsDraft={setIsDraft} />}
             {active === 'referral' && <Referral setIsDraft={setIsDraft} />}
+            {active === 'comments' && <Comments setIsDraft={setIsDraft} />}
           </Box>
         </Grid>
       </Grid>

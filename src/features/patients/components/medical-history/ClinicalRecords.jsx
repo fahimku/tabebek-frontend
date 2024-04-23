@@ -54,6 +54,8 @@ import InvoiceSoapNotes from 'src/features/clinical/pages/in-patient-treatment/i
 import InvoiceNotes from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceNotes';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { pWrapper } from '../AddUpdatePatient';
+import CommentTableView from './view-blocks/CommentTableView';
+import InvoiceComments from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceComments';
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();
@@ -107,6 +109,7 @@ const ClinicalRecords = () => {
     present_illness,
     provisional_diagnosis,
     final_diagnosis,
+    doctor_clinic_comments,
     selectedServicesPackages,
     // SingleAptClinicObj,
     singleTreatmentNoteObj,
@@ -417,6 +420,16 @@ const ClinicalRecords = () => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: <></>,
     },
+    {
+      title: 'Comments',
+      to: 'comments',
+      role: clinical_treatment_forms_module?.view, // change the permission
+      print: (
+        <InvoiceToolbar handleOpen={() => {}}>
+          <InvoiceComments invoice={appointmentData} data={doctor_clinic_comments} />
+        </InvoiceToolbar>
+      ),
+    },
   ];
 
   // console.log('appointmentData', appointmentData);
@@ -464,14 +477,16 @@ const ClinicalRecords = () => {
                   )}
                 </Box>
               </Box>
-              <InPatientDrawer patientTreatmentList={[]}>
-                <ViewSidebar
-                  active={active}
-                  isSideBar={true}
-                  handleClick={(to) => setActive(to)}
-                  appointmentData={appointmentData}
-                />
-              </InPatientDrawer>
+              <Box sx={{ display: { lg: 'none', xs: 'block' } }}>
+                <InPatientDrawer patientTreatmentList={[]}>
+                  <ViewSidebar
+                    active={active}
+                    isSideBar={true}
+                    handleClick={(to) => setActive(to)}
+                    appointmentData={appointmentData}
+                  />
+                </InPatientDrawer>
+              </Box>
             </Grid>
             <Grid
               item
@@ -504,6 +519,7 @@ const ClinicalRecords = () => {
                 {active === 'notes' && <NoteFormView apptId={appointmentData.id} />}
                 {active === 'documents' && <DocumentView apptId={appointmentData.id} />}
                 {active === 'referral' && <ReferralView apptId={appointmentData.id} />}
+                {active === 'comments' && <CommentTableView apptId={appointmentData.id} />}
               </Box>
             </Grid>
           </Grid>

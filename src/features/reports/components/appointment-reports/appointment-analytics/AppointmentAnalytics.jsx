@@ -39,6 +39,7 @@ import AppointmentCancellationTable from './AppointmentAnalyticsTable';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import AppointmentAnalyticsTable from './AppointmentAnalyticsTable';
 import moment from 'moment';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 const AppointmentAnalytics = () => {
   const dispatch = useDispatch();
@@ -73,36 +74,8 @@ const AppointmentAnalytics = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
-  const [selectedStaff, setSelectedStaff] = useState([]);
-  const [speciality, setSpeciality] = useState([]);
-  const [subSpeciality, setSubSpeciality] = useState([]);
+
   const [tableData, setTableData] = useState([]);
-  const [isClear, setIsClear] = useState(false);
-  // const [interval, setInterval] = useState('weekly');
-
-  const generateSlots = () => {
-    if (!watch('start_date') || !watch('end_date') || !watch('interval')) return;
-
-    const startDate = moment(watch('start_date'), 'DD-MM-YYYY').startOf('isoWeek'); // Start from the beginning of the first week
-    const endDate = moment(watch('end_date'), 'DD-MM-YYYY').endOf('isoWeek'); // End at the end of the last week
-    // console.log('startDate', startDate.format('YYYY-MM-DD'), 'endDate', endDate.format('YYYY-MM-DD'));
-
-    const generatedSlots = [];
-
-    let currentDate = moment(startDate);
-    while (currentDate <= endDate) {
-      const endOfWeek = moment(currentDate).endOf('isoWeek');
-      const weekStart = moment(currentDate).startOf('isoWeek');
-      generatedSlots.push({
-        title: `Week ${weekStart.isoWeek()} ${weekStart.year()}`,
-        start_date: weekStart.format('YYYY-MM-DD'),
-        end_date: endOfWeek.format('YYYY-MM-DD'),
-      });
-      currentDate = moment(endOfWeek).add(1, 'day');
-    }
-
-    return generatedSlots;
-  };
 
   function getDatesBetween(startDate, endDate, interval) {
     // Parse start and end dates
@@ -175,8 +148,8 @@ const AppointmentAnalytics = () => {
   }
 
   const body = {
-    type: 'speciality', //speciality , practitioner,
-    service_type: '',
+    type: filtersAppointmentAnalytics?.type, //speciality , practitioner,
+    service_type: filtersAppointmentAnalytics?.service_type,
 
     speciality_ids: filtersAppointmentAnalytics.speciality_ids?.map((item) => item?.id) || [],
     sub_speciality_ids: filtersAppointmentAnalytics.sub_speciality_ids?.map((item) => item?.id) || [],
@@ -189,15 +162,13 @@ const AppointmentAnalytics = () => {
       getDateFormate(filtersAppointmentAnalytics?.end_date),
       filtersAppointmentAnalytics.interval
     ),
-    // start_point: 0,
-    // limit: rowsPerPage,
   };
 
   const fetchList = () => {
     setLoading(true);
 
     body.type = filtersAppointmentAnalytics.type; //speciality , practitioner;
-    body.service_type = '';
+    body.service_type = filtersAppointmentAnalytics.service_type;
     body.branch_id = filtersAppointmentAnalytics.branch_id?.id || reportBUList[0]?.id || '';
     body.speciality_ids = filtersAppointmentAnalytics.speciality_ids?.map((item) => item?.id) || [];
     body.sub_speciality_ids = filtersAppointmentAnalytics.sub_speciality_ids?.map((item) => item?.id) || [];
@@ -241,8 +212,8 @@ const AppointmentAnalytics = () => {
                     })
                   );
                   const body = {
-                    type: 'speciality', //speciality , practitioner,
-                    service_type: '',
+                    type: filtersAppointmentAnalytics.type, //speciality , practitioner,
+                    service_type: filtersAppointmentAnalytics.service_type,
 
                     speciality_ids: filtersAppointmentAnalytics.speciality_ids?.map((item) => item?.id) || [],
                     sub_speciality_ids: filtersAppointmentAnalytics.sub_speciality_ids?.map((item) => item?.id) || [],
@@ -273,40 +244,6 @@ const AppointmentAnalytics = () => {
     }
   }, []);
 
-  // useEffect(() => {
-  //   if (userData?.id) {
-  //     setLoading(true);
-  //     dispatch(GetReportBUApi(userData?.id))
-  //       .unwrap()
-  //       .then(({ data: { data } }) => {
-  //         var buId = data[0]?.id;
-
-  //         if (!filtersAppointmentAnalytics?.branch_id) {
-  //           handleFilter({ check: 'branch_id', value: data[0] });
-  //         }
-  //         dispatch(GetBuSpSubSpAndStaff(buId))
-  //           .unwrap()
-  //           .then(({ data: { data } }) => {
-  //             dispatch(
-  //               handleSpSubSpStaff({
-  //                 check: 'sp',
-  //                 newData: data[0],
-  //               })
-  //             );
-
-  //             dispatch(AppointmentAnalyticsReportData(body))
-  //               .unwrap()
-  //               .then(({ data }) => {
-  //                 setTableData(data.data);
-  //                 setTotalRows(data?.total_rows);
-  //                 setLoading(false);
-  //               });
-  //           });
-  //       });
-  //   } else {
-  //   }
-  // }, []);
-
   const handleFilters = () => {
     setRowsPerPage(10);
     fetchList();
@@ -325,198 +262,41 @@ const AppointmentAnalytics = () => {
   };
 
   const downloadExcel = async () => {
-    body.branch_id = watch('business_unit_id')?.id || reportBUList[0]?.id;
-    body.sub_speciality_ids = speciality?.map((item) => item?.id) || [];
-    body.sub_speciality_idS = subSpeciality?.map((item) => item?.id) || [];
-    body.staff_ids = selectedStaff?.map((item) => item?.id);
-    // body.start_date = getDateFormate(watch('start_date')) || getDateFormate(getToday());
-    // body.end_date = getDateFormate(watch('end_date')) || getDateFormate(getToday());
-    body.range = generateSlots() || [];
+    body.type = filtersAppointmentAnalytics.type; //speciality , practitioner;
+    body.service_type = filtersAppointmentAnalytics.service_type;
+    body.branch_id = filtersAppointmentAnalytics.branch_id?.id || reportBUList[0]?.id || '';
+    body.speciality_ids = filtersAppointmentAnalytics.speciality_ids?.map((item) => item?.id) || [];
+    body.sub_speciality_ids = filtersAppointmentAnalytics.sub_speciality_ids?.map((item) => item?.id) || [];
+    body.staff_ids = filtersAppointmentAnalytics?.staff_ids?.map((item) => item?.id) || [];
+    body.appointment_status = filtersAppointmentAnalytics.appointment_status || '';
+    body.range = getDatesBetween(
+      getDateFormate(filtersAppointmentAnalytics?.start_date),
+      getDateFormate(filtersAppointmentAnalytics?.end_date),
+      filtersAppointmentAnalytics.interval
+    );
+    dispatch(AppointmentAnalyticsReportData(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            const arr = [row?.name];
+            row?.analytics_report.map((item) => {
+              arr.push(item?.count);
+            });
+            result.push(arr || []);
+            return result;
+          }, []);
 
-    dispatch(ExportAppointmentSummary(body));
+        const header = ['Practitioner'];
+        data?.data[0].analytics_report.map((v, i) => {
+          header.push(v.title + ' ' + (i + 1));
+        });
 
-    // Flatten the array
-
-    // const flattenedArray =
-    //   appointmentSummaryList?.data &&
-    //   appointmentSummaryList?.data?.length > 0 &&
-    //   appointmentSummaryList?.data?.reduce((result, row) => {
-    //     // Add speciality to the result array
-    //     result.push([
-    //       row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-',
-    //       row?.first_name || '' + row?.middle_name || '' + row?.family_name || '',
-    //       row?.doctor || '-',
-    //       row?.receipt_number || '-',
-    //       row?.business_unit_name || '-',
-    //       row?.patient_mrn || '-',
-    //       row?.patient_information?.iqama_id_no || '-',
-    //       row?.receipt_type || '-',
-    //       getSection(row) || '-',
-    //       getRcptAmount(row) || '-',
-    //       getPmntMethod(row) || '-',
-    //       getPmntRefNo(row) || '-',
-    //       row?.created_by,
-    //     ]);
-
-    //     return result;
-    //   }, []);
-
-    // await handleDownloadXLSX(
-    //   [
-    //     [
-    //       'Date',
-    //       'Patient Name',
-    //       'Doctor',
-    //       'Speciality',
-    //       'Sub Speciality',
-    //       'Appt Date',
-    //       'Appt Time',
-    //       'Status Time',
-    //       'Cancelled Time',
-    //       'Cancelled Reason',
-    //       'Delete Date',
-    //       'Delete Comment',
-    //       'Create By',
-    //     ],
-    //     ...(flattenedArray || []),
-    //   ],
-    //   'AppointmentSummaryList'
-    // );
+        await handleDownloadXLSX([header, ...(flattenedArray || [])], 'AppointmentSummaryList');
+      });
   };
-
-  // const filters = (
-  //   <Grid
-  //     container
-  //     spacing={2}
-  //     component="form"
-  //     marginTop
-  //     noValidate
-  //     onSubmit={handleSubmit((data) => handleFilters(data))}
-  //   >
-  //     <Grid item xs={12} sm={6} md={3} xl={2}>
-  //       <Autocomplete
-  //         multiple
-  //         sx={insuranceStyle}
-  //         limitTags={2}
-  //         size="small"
-  //         fullWidth
-  //         options={reportSpecialityList}
-  //         disableCloseOnSelect={true}
-  //         getOptionLabel={(option) => option?.speciality_name}
-  //         value={speciality}
-  //         onChange={(_, newValue) => {
-  //           setSpeciality(newValue);
-  //         }}
-  //         renderTags={(tagValue, getTagProps) =>
-  //           tagValue
-  //             ?.slice(0, 2)
-  //             ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.speciality_name} />)
-  //         }
-  //         renderOption={(props, option, { selected }) => (
-  //           <li {...props}>
-  //             <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
-  //           </li>
-  //         )}
-  //         renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
-  //       />
-  //     </Grid>
-  //     <Grid item xs={12} sm={6} md={3} xl={2}>
-  //       <Autocomplete
-  //         multiple
-  //         sx={insuranceStyle}
-  //         limitTags={2}
-  //         size="small"
-  //         fullWidth
-  //         options={reportSubSpecialityList}
-  //         disableCloseOnSelect={true}
-  //         getOptionLabel={(option) => option?.name}
-  //         value={subSpeciality}
-  //         onChange={(_, newValue) => {
-  //           setSubSpeciality(newValue);
-  //         }}
-  //         renderTags={(tagValue, getTagProps) =>
-  //           tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
-  //         }
-  //         renderOption={(props, option, { selected }) => (
-  //           <li {...props}>
-  //             <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
-  //           </li>
-  //         )}
-  //         renderInput={(params) => (
-  //           <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
-  //         )}
-  //       />
-  //     </Grid>
-
-  //     <Grid item xs={12} sm={6} md={3} xl={2}>
-  //       <Autocomplete
-  //         multiple
-  //         sx={insuranceStyle}
-  //         limitTags={1}
-  //         size="small"
-  //         options={reportDoctorList}
-  //         disableCloseOnSelect={true}
-  //         getOptionLabel={(option) => option?.name}
-  //         value={selectedStaff}
-  //         onChange={(_, newValue) => {
-  //           setSelectedStaff((o) => {
-  //             return newValue;
-  //           });
-  //         }}
-  //         renderTags={(tagValue, getTagProps) =>
-  //           tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
-  //         }
-  //         renderOption={(props, option, { selected }) => (
-  //           <li {...props}>
-  //             <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
-  //           </li>
-  //         )}
-  //         renderInput={(params) => (
-  //           <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
-  //         )}
-  //       />
-  //     </Grid>
-
-  //     <Grid item xs={12} sm={6} md={3} xl={2}>
-  //       <MuiDatePicker
-  //         name="start_date"
-  //         label={t('start_date')}
-  //         maxDate={watch('end_date')}
-  //         inputFormat="dd-MM-yyyy"
-  //         control={control}
-  //         rules={{
-  //           required: false,
-  //         }}
-  //       />
-  //     </Grid>
-  //     <Grid item xs={12} sm={6} md={3} xl={2}>
-  //       <MuiDatePicker
-  //         name="end_date"
-  //         label={t('End Date')}
-  //         minDate={watch('start_date')}
-  //         inputFormat="dd-MM-yyyy"
-  //         control={control}
-  //         rules={{
-  //           required: false,
-  //         }}
-  //       />
-  //     </Grid>
-  //     <Grid item xs={12} sm={6} md={3} xl={2}>
-  //       <FormControl sx={{ minWidth: '100%' }}>
-  //         {/* <InputLabel>Interval</InputLabel> */}
-  //         <Select size="small" value={watch('interval')} onChange={(e) => setValue('interval', e.target.value)}>
-  //           <MenuItem value="weekly">Weekly</MenuItem>
-  //           <MenuItem value="monthly">Monthly</MenuItem>
-  //           <MenuItem value="quarterly">Quarterly</MenuItem>
-  //           <MenuItem value="yearly">Yearly</MenuItem>
-  //         </Select>
-  //       </FormControl>
-  //     </Grid>
-  //     <Grid item xs={12} md={2}>
-  //       <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
-  //     </Grid>
-  //   </Grid>
-  // );
 
   const handleFilter = (args) => {
     dispatch(handleFiltersAppointmentAnalytics(args));
@@ -538,7 +318,7 @@ const AppointmentAnalytics = () => {
           limitTags={1}
           options={reportBUList}
           getOptionLabel={(option) => option?.name || ''}
-          value={filtersAppointmentAnalytics.branch_id}
+          value={filtersAppointmentAnalytics.branch_id || reportBUList[0]}
           InputLabelProps={{
             shrink: true,
           }}
@@ -561,6 +341,19 @@ const AppointmentAnalytics = () => {
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
+        <FormControl sx={{ minWidth: '100%' }}>
+          {/* <InputLabel>Interval</InputLabel> */}
+          <Select
+            size="small"
+            value={filtersAppointmentAnalytics.type}
+            onChange={(e) => handleFilter({ check: 'type', value: e.target.value })}
+          >
+            <MenuItem value="practitioner">Healthcare practitioner</MenuItem>
+            <MenuItem value="speciality">Medical Department</MenuItem>
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
           limitTags={1}
@@ -572,9 +365,34 @@ const AppointmentAnalytics = () => {
           getOptionLabel={(option) => option?.speciality_name}
           value={filtersAppointmentAnalytics.speciality_ids}
           onChange={(e, newValue) => {
+            // console.log('newValue', newValue)
+            const supSpArr = [];
             handleFilter({
               check: 'speciality_ids',
               value: newValue,
+            });
+            newValue.length > 0 &&
+              newValue.map(({ sub_specialities }) => {
+                sub_specialities.length > 0 &&
+                  sub_specialities.map((value) => {
+                    supSpArr.push(value);
+                  });
+              });
+
+            const uniqueValues = new Set();
+
+            handleFilter({
+              check: 'sub_speciality_ids',
+              value:
+                supSpArr.filter((item) => {
+                  const value = item['name'];
+                  if (uniqueValues.has(value)) {
+                    return false;
+                  } else {
+                    uniqueValues.add(value);
+                    return true;
+                  }
+                }) || [],
             });
           }}
           renderTags={(tagValue, getTagProps) =>
@@ -603,7 +421,7 @@ const AppointmentAnalytics = () => {
           renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      {/* <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
           sx={insuranceStyle}
@@ -640,7 +458,7 @@ const AppointmentAnalytics = () => {
             <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
           )}
         />
-      </Grid>
+      </Grid> */}
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
           multiple
@@ -677,7 +495,31 @@ const AppointmentAnalytics = () => {
           )}
         />
       </Grid>
-
+      <Grid item xs={6} md={3}>
+        <MuiAutoComplete
+          label={t('appointment_status')}
+          name="appointment_status"
+          list={appointmentStatusList}
+          getOptionLabel={(option) => option}
+          inputValue={filtersAppointmentAnalytics?.appointment_status}
+          changehandler={(newValue) => handleFilter({ check: 'appointment_status', value: newValue })}
+        />
+      </Grid>
+      <Grid item xs={6} md={3}>
+        <MuiSelect
+          label={t('Service Type')}
+          name="service_type"
+          value={filtersAppointmentAnalytics?.service_type}
+          changeHandler={(newValue) => {
+            handleFilter({ check: 'service_type', value: newValue });
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {serviceTypeList.map((item) => (
+            <MenuItem value={item}>{item}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
           label={t('start_date')}
@@ -699,7 +541,7 @@ const AppointmentAnalytics = () => {
             handleFilter({ check: 'end_date', value: v });
           }}
         />
-      </Grid>
+      </Grid>{' '}
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <FormControl sx={{ minWidth: '100%' }}>
           {/* <InputLabel>Interval</InputLabel> */}
@@ -714,19 +556,6 @@ const AppointmentAnalytics = () => {
             <MenuItem value="monthly">Monthly</MenuItem>
             <MenuItem value="quarterly">Quarterly</MenuItem>
             <MenuItem value="yearly">Yearly</MenuItem>
-          </Select>
-        </FormControl>
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <FormControl sx={{ minWidth: '100%' }}>
-          {/* <InputLabel>Interval</InputLabel> */}
-          <Select
-            size="small"
-            value={filtersAppointmentAnalytics.type}
-            onChange={(e) => handleFilter({ check: 'type', value: e.target.value })}
-          >
-            <MenuItem value="speciality">speciality</MenuItem>
-            <MenuItem value="practitioner">practitioner</MenuItem>
           </Select>
         </FormControl>
       </Grid>
@@ -781,44 +610,23 @@ const insuranceStyle = {
   },
 };
 
-{
-  /* <Grid item xs={12}>
-  {appointmentSummaryList?.total_rows !== 0 ? (
-    <>
-      <MuiTable headlist={Titles}>
-        {appointmentSummaryList?.data?.map((item, index) => (
-          <TableRow key={item?.id}>
-            <TableCell>{item?.appointment_create_date}</TableCell>
-            <TableCell>{item?.patient_mrn}</TableCell>
-            <TableCell>{item?.patient_name}</TableCell>
-            <TableCell>{item?.doctor_name}</TableCell>
-            <TableCell>{item?.speciality}</TableCell>
-            <TableCell>{item?.sub_speciality}</TableCell>
-            <TableCell>{item?.appointment_date}</TableCell>
-            <TableCell>{item?.start_time}</TableCell>
-            <TableCell>{item?.appointment_status}</TableCell>
-            <TableCell></TableCell>
-            <TableCell></TableCell>
-            <TableCell>{item?.cancelled_time}</TableCell>
-            <TableCell>{item?.cancel_reason}</TableCell>
-            <TableCell>{item?.deleted_date}</TableCell>
-            <TableCell>{item?.delete_reason}</TableCell>
-            <TableCell>{item?.delete_comments}</TableCell>
-            <TableCell>{item?.created_by_name}</TableCell>
-          </TableRow>
-        ))}
-      </MuiTable>
-      <MuiPagination
-        page={page1}
-        rowsPerPage={rowsPerPage1}
-        setPage={setPage1}
-        setRowsPerPage={setRowsPerPage1}
-        label={t('appointment reports per page')}
-        count={appointmentSummaryList?.total_rows}
-      />
-    </>
-  ) : (
-    <NoData value={t('summary')} />
-  )}
-</Grid>; */
-}
+export const appointmentStatusList = [
+  'Scheduled',
+  'Confirmed',
+  'No Show',
+  'Arrived',
+  'In Progress',
+  'Completed',
+  'Canceled',
+];
+const serviceTypeList = [
+  'Consultation',
+  'Free Consultation',
+  'Treatment',
+  'Free Treatment',
+  'Functional',
+  'Home care',
+  'Yoga',
+  'Pilates',
+  'Splint',
+];

@@ -16,6 +16,7 @@ import { ClinicAppts, ClinicCalendarCreation } from './config/ClinicalCalendarAp
 import { handleCalDate, handleCalendarEvent } from './config/ClinicalCalendarSlice';
 import CustomEvent from './custom-event/CustomEvent';
 import AddUpdateAppt from 'src/features/schedules/add-update-appt';
+import { toast } from 'react-toastify';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -57,10 +58,23 @@ const ClinicalDoctorCalendar = () => {
   }, []);
 
   const handleSelectSlot = useCallback((selected) => {
+    const currentTime = moment();
+    const eightHoursAgo = moment(currentTime).subtract(8, 'hours');
+    const selectedAppointmentTime = moment(selected.start);
+
+    if (selectedAppointmentTime.isAfter(eightHoursAgo) && selectedAppointmentTime.isSameOrBefore(currentTime)) {
+      toast.warn('Invalid Time');
+      return;
+      // Here you can proceed to schedule the appointment
+    }else{
+      
+    }
+
     setOpenSimpleAppt(true);
   }, []);
 
   const handleSelectEvent = useCallback((event) => {
+    return false;
     // console.log(event);
     setSingleEvent(event);
     setOpenSimpleAppt(true);
