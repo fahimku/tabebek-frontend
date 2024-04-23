@@ -48,6 +48,9 @@ const AddUpdateAppt = ({ open, close }) => {
       case 0:
         handleAptBtn(newValue);
         break;
+      case 1:
+        setValue(1);
+        break;
     }
   };
 
@@ -60,13 +63,13 @@ const AddUpdateAppt = ({ open, close }) => {
     {
       label: 'Billing',
       TabPanel: <>Billing</>,
-      isShow: !appointment?.view,
+      isShow: false,
     },
   ];
 
   return (
     <>
-      <MuiDialog open={open} close={() => handleClose()} title="Add Appointment" size="md" height="37rem">
+      <MuiDialog open={open} close={() => handleClose()} title="Add Appointment" size="md">
         <Box sx={tabBox}>
           <Tabs value={value} onChange={handleChange} aria-label="simple appt">
             {tabs?.map((v, i) => (

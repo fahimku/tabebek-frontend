@@ -2,10 +2,11 @@ import React from 'react';
 
 const ApptCalendarEvent = ({ event }) => {
   // console.log(event, 'ASF');
+  const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
   const mName = event?.patient_information?.middle_name || '';
   const lName = event?.patient_information?.family_name || '';
-  const pName = `${fName} ${mName} ${lName}`;
+  const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
 
   return (
     <div>

@@ -1,70 +1,73 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import Box from '@mui/material/Box';
-import { Button, Grid, IconButton } from '@mui/material';
+import { Button, IconButton } from '@mui/material';
 import ArrowBackIosNewIcon from '@mui/icons-material/ArrowBackIosNew';
 import ArrowForwardIosIcon from '@mui/icons-material/ArrowForwardIos';
-import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
-import { LocalizationProvider } from '@mui/x-date-pickers/LocalizationProvider';
-import { DatePicker } from '@mui/x-date-pickers/DatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { ApptCalendarToolBarView } from 'src/features/schedules/styles';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
-import {
-  handleCalDate,
-  handleCalendarViewType,
-} from 'src/features/clinical/clinical-doctor-calendar/config/ClinicalCalendarSlice';
-import { ClinicAppts } from 'src/features/clinical/clinical-doctor-calendar/config/ClinicalCalendarApi';
+import { handleApptCalDate, handleApptCalViewType } from '../config/ApptCalendarSlice';
+import { CalendarApptsDayView, CalendarApptsListView } from '../config/ApptCalendarApi';
 
 const ApptCalendarToolBar = ({ ...props }) => {
   const dispatch = useDispatch();
-  const { viewType, selectedDay } = useSelector((state) => state.ClinicalCalendarSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
+  const { apptFilterObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
   // console.log(userData, 'props');
+
+  const handleApptCalList = (dObj, vType) => {
+    if (vType === 'agenda') {
+      dispatch(CalendarApptsListView(dObj));
+    } else if (vType === 'day') {
+      dispatch(CalendarApptsDayView(dObj));
+    }
+  };
 
   const handleView = (i) => {
     props?.onView(i);
-    dispatch(handleCalendarViewType(i));
+    dispatch(handleApptCalViewType(i));
+    if (i !== 'day' && i !== 'agenda') {
+      const body = {
+        date: moment(new Date()).format('DD-MM-YYYY'),
+        patient_id: apptFilterObj?.patient_id,
+        appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+        practitioner_id: apptFilterObj?.staff_id?.id || '',
+        sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
+      };
+      handleApptCalList(body, i);
+    }
   };
 
   const handleNxtPrevDate = (type) => {
     const newDay = new Date(selectedDay).setDate(
       type === 'next' ? new Date(selectedDay).getDate() + 1 : new Date(selectedDay).getDate() - 1
     );
-    // const currentDate = moment(new Date(selectedDay), 'YYYY-MM-DD');
-    // const newDateValue =
-    //   type === 'next' ? currentDate.clone().add(24, `hours`) : currentDate.clone().subtract(24, `hours`);
-    // console.log(newDay, selectedDay);
-    const body = {
-      user_id: userData?.id,
-      start_date: moment(newDay).format('DD-MM-YYYY'),
-      end_date: moment(newDay).format('DD-MM-YYYY'),
-    };
-    dispatch(ClinicAppts(body));
     if (newDay) {
-      dispatch(handleCalDate(moment(newDay).format('YYYY-MM-DD')));
+      dispatch(handleApptCalDate(moment(newDay).format('YYYY-MM-DD')));
+
+      const body = {
+        date: newDay ? moment(newDay).format('DD-MM-YYYY') : '',
+        patient_id: apptFilterObj?.patient_id,
+        appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+        practitioner_id: apptFilterObj?.staff_id?.id || '',
+        sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
+      };
+      handleApptCalList(body, viewType);
     }
   };
 
   const handleToday = () => {
-    dispatch(handleCalDate(new Date()));
+    dispatch(handleApptCalDate(new Date()));
     const body = {
-      user_id: userData?.id,
-      start_date: moment().format('DD-MM-YYYY'),
-      end_date: moment().format('DD-MM-YYYY'),
+      date: moment(new Date()).format('DD-MM-YYYY'),
+      patient_id: apptFilterObj?.patient_id,
+      appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+      practitioner_id: apptFilterObj?.staff_id?.id || '',
+      sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
-    dispatch(ClinicAppts(body));
-  };
-  const handleCalendarDate = (newValue) => {
-    dispatch(handleCalDate(new Date(newValue)));
-    const body = {
-      user_id: userData?.id,
-      start_date: moment(newValue).format('DD-MM-YYYY'),
-      end_date: moment(newValue).format('DD-MM-YYYY'),
-    };
-    dispatch(ClinicAppts(body));
+    handleApptCalList(body, viewType);
   };
 
   return (

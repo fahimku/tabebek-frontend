@@ -5,12 +5,16 @@ import { useSelector } from 'react-redux';
 import ApptDndCalendar from './ApptDndCalendar';
 
 const ApptCalendarLayout = () => {
-  const { isShowApptFilter } = useSelector((state) => state.ApptCalendarSlice);
+  const { isShowApptFilter, apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
   return (
     <>
       <Box sx={apptWrapper}>
         {isShowApptFilter && <ApptCalendarFilters />}
-        <ApptDndCalendar />
+        {apptFilterObj?.staff_id?.id ? (
+          <ApptDndCalendar />
+        ) : (
+          <span>Please select Practitioner to view appointments.</span>
+        )}
       </Box>
     </>
   );

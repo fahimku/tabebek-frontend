@@ -5,15 +5,10 @@ import { Table, TableBody, TableCell, TableContainer, TableRow } from '@mui/mate
 import { fTimeString } from 'src/utils/formatTime';
 import { Navigate } from 'react-big-calendar';
 import { useSelector } from 'react-redux';
-import { useNavigate } from 'react-router-dom';
-import { useDispatch } from 'react-redux';
 import { checkAptColor } from 'src/features/clinical/ClinicalMain';
 
 const AgendaTable = ({ tableData }) => {
-  const dispatch = useDispatch();
-  const navigate = useNavigate();
-  // const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  // const { clinical_section_module } = roleHasPermissionList;
+  const { selectedDay } = useSelector((state) => state.ApptCalendarSlice);
   return (
     <>
       <TableContainer sx={agendaStyle}>
@@ -21,18 +16,19 @@ const AgendaTable = ({ tableData }) => {
           <TableBody>
             <TableRow className="row1">
               <TableCell colSpan={3}>
-                <h4>{moment(tableData[0]?.start).format('MMMM DD, YYYY')}</h4>
+                <h4>{moment(selectedDay).format('MMMM DD, YYYY')}</h4>
               </TableCell>
             </TableRow>
             {tableData?.map((row) => {
+              const pMRN = row?.patient_information?.patient_mrn || '';
               const fName = row?.patient_information?.first_name || '';
               const mName = row?.patient_information?.middle_name || '';
               const lName = row?.patient_information?.family_name || '';
-              const pName = `${fName} ${mName} ${lName}`;
+              const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
 
               const tText = (
                 <>
-                  {`${row?.appointment_status}: ${pName}, ${row?.service_type}, `}
+                  {`${row?.appointment_status}: ${pName}, Service Unit: ${row?.service_type}, `}
                   <span
                     style={{
                       color: row?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
@@ -83,12 +79,12 @@ export default function ApptCalendarAgenda({
   events,
   ...props
 }) {
-  const { CalendarApptListView } = useSelector((state) => state.ApptCalendarSlice);
+  const { CalendarApptList } = useSelector((state) => state.ApptCalendarSlice);
   // const today = moment().startOf('day').toDate();
-  // const dayEvents = CalendarApptListView?.filter((event) => moment(event.start).isSame(today, 'day'));
-  // console.log(CalendarApptListView);
+  // const dayEvents = CalendarApptList?.filter((event) => moment(event.start).isSame(today, 'day'));
+  // console.log(CalendarApptList);
 
-  return <AgendaTable tableData={CalendarApptListView} />;
+  return <AgendaTable tableData={CalendarApptList} />;
 }
 
 ApptCalendarAgenda.propTypes = {
@@ -127,9 +123,8 @@ ApptCalendarAgenda.navigate = (date, action, { localizer }) => {
   }
 };
 
-ApptCalendarAgenda.title = (date, { localizer }) => {
-  const [start, ...rest] = ApptCalendarAgenda.range(date, { localizer });
-  return localizer.format({ start }, 'dayRangeHeaderFormat');
+ApptCalendarAgenda.title = (date) => {
+  return moment(date).format('MMMM DD, YYYY');
 };
 
 const agendaStyle = {
