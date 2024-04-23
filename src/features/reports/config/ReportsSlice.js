@@ -284,7 +284,7 @@ const ReportsSlice = createSlice({
     filtersAppointmentAnalytics: {
       appointment_status: '',
       staff_ids: [],
-      type: 'speciality', //speciality , practitioner
+      type: 'practitioner', //speciality , practitioner
       speciality_ids: [],
       sub_speciality_ids: [],
       service_type: '',

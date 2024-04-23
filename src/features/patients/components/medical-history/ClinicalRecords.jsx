@@ -477,14 +477,16 @@ const ClinicalRecords = () => {
                   )}
                 </Box>
               </Box>
-              <InPatientDrawer patientTreatmentList={[]}>
-                <ViewSidebar
-                  active={active}
-                  isSideBar={true}
-                  handleClick={(to) => setActive(to)}
-                  appointmentData={appointmentData}
-                />
-              </InPatientDrawer>
+              <Box sx={{ display: { lg: 'none', xs: 'block' } }}>
+                <InPatientDrawer patientTreatmentList={[]}>
+                  <ViewSidebar
+                    active={active}
+                    isSideBar={true}
+                    handleClick={(to) => setActive(to)}
+                    appointmentData={appointmentData}
+                  />
+                </InPatientDrawer>
+              </Box>
             </Grid>
             <Grid
               item

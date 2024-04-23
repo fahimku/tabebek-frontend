@@ -178,13 +178,13 @@ export default function InvoiceComments({ invoice, data, isPrintAll, index }) {
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
-        <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Doctor Comments</Text>
+        <Text style={[styles.titleEng, styles.bgTitle]}>{isPrintAll && `${index}-`} Comments</Text>
       </View>
       {data.length > 0 ? (
         <>
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
-              <View style={[styles.tableCell_3, styles.alignCenter, styles.tableBorder]}>
+              <View style={[styles.tableCell_3,styles.tableBorder]}>
                 <Text style={styles.subtitle2}>comment </Text>
                 <Text style={styles.titleArabic1}> التاريخ</Text>
               </View>
@@ -217,7 +217,9 @@ export default function InvoiceComments({ invoice, data, isPrintAll, index }) {
           </View>
         </>
       ) : (
-        <></>
+        <View style={{ marginLeft: 10 }}>
+          <Text style={[styles.titleNA]}>N/A</Text>
+        </View>
       )}
 
       {/* <View style={[styles.mtb3]}>
@@ -242,7 +244,7 @@ export default function InvoiceComments({ invoice, data, isPrintAll, index }) {
     <InvoiceCommonHeader
       invoice={invoice}
       titleArab={'مذكرة ذاتية وموضوعية وتقييم وخطة'}
-      titleEng={'Doctor Comments'}
+      titleEng={'Comments'}
       child={PrintView}
     />
   );

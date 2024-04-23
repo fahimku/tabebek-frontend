@@ -715,7 +715,7 @@ const InPatientTreatment = () => {
                   {printData && (
                     <PrintComponent
                       text={'Visit summary'}
-                      onPrintOpen={() => setPrintData(null)}
+                      onPrintOpen={() => setPrintData(null)}  
                       child={
                         <InvoiceVisitSummary
                           roleHasPermissionList={roleHasPermissionList}

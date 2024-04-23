@@ -272,10 +272,16 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
       ),
       hasAccess: clinical_treatment_forms_module.view,
     },
-    // {
-    //   component: <InvoiceComments invoice={invoice} data={doctor_clinic_comments} isPrintAll={true} />,
-    //   hasAccess: clinical_treatment_forms_module.view,
-    // },
+    {
+      component: (
+        <InvoiceComments
+          invoice={invoice}
+          data={printData?.comments && printData?.comments.length > 0 && printData?.comments}
+          isPrintAll={true}
+        />
+      ),
+      hasAccess: clinical_treatment_forms_module.view,
+    },
   ];
 
   return (

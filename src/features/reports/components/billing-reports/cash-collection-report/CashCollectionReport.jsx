@@ -228,13 +228,13 @@ const CashCollectionReport = () => {
       flattenedArray = displayData?.reduce((result, row) => {
         // Add speciality to the result array
         result.push([
+          row?.patient_mrn || '-',
+          `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+          row?.iqama_id_no || '-',
           row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-',
           getSection(row) || '-',
           row?.receipt_number || '-',
           row?.business_unit_name || '-',
-          row?.patient_mrn || '-',
-          `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
-          row?.iqama_id_no || '-',
           row?.doctor || '-',
           row?.receipt_type || '-',
           getRcptAmount(row) || '-',

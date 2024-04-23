@@ -26,6 +26,7 @@ import {
   GetSingleServiceOrderAppointmentViewPrint,
   SingleAptClinicVitalSignsViewPrint,
   getDoctorClinicComment,
+  getDoctorClinicCommentPrint,
 } from 'src/features/clinical/config/ClinicalApi.js';
 import { useDispatch } from 'react-redux';
 import InvoiceAllergies from '../../invoices/InvoiceAllergies.jsx';
@@ -38,6 +39,7 @@ import InvoiceCCHPI from '../../invoices/InvoiceCCHPI.jsx';
 import RefreelView from '../../../medical-records/view-blocks/ReferralView.jsx';
 import ReferralView from '../../../medical-records/view-blocks/ReferralView.jsx';
 import CommentTableView from '../../../medical-records/view-blocks/CommentTableView.jsx';
+import InvoiceComments from '../../invoices/InvoiceComments.jsx';
 
 const SummaryView = ({ apptId }) => {
   const navigate = useNavigate();
@@ -319,10 +321,10 @@ const SummaryView = ({ apptId }) => {
       print: (
         <InvoiceToolbar
           handleOpen={() => {
-            dispatch(getDoctorClinicComment(apptId));
+            dispatch(getDoctorClinicCommentPrint(apptId));
           }}
         >
-          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+          <InvoiceComments invoice={SingleAptClinicObj} data={doctor_clinic_comments_print} />
         </InvoiceToolbar>
       ),
     },
