@@ -110,7 +110,7 @@ const ClinicalMain = () => {
   // console.log(aptClinicList);
 
   const [page1, setPage1] = useState(0);
-  const [rowsPerPage1, setRowsPerPage1] = useState(20);
+  const [rowsPerPage1, setRowsPerPage1] = useState(25);
   const [show1, setShow1] = useState(null);
   const [open, setOpen] = useState(false);
   const [selectedItem, setSelectedItem] = useState(null);
@@ -180,7 +180,7 @@ const ClinicalMain = () => {
 
   const dashboardList = [
     {
-      name: 'Patients',
+      name: 'Total Patients',
       number: aptClinicList?.new_patient || 0,
       bgcolor: '#c6f1ff',
       image: dPatient,

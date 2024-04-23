@@ -67,7 +67,7 @@ const AddUpdatePatient = () => {
       isShow: patient_basic_Information?.view,
     },
     {
-      label: 'Detail',
+      label: 'Details',
       TabPanel: <PatientProfile />,
       isShow: patient_basic_Information?.view,
     },

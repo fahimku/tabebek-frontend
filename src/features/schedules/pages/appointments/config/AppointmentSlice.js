@@ -157,8 +157,8 @@ const AppointmentSlice = createSlice({
       staff_id: '',
       specialty_id: '',
       sub_specialty_id: '',
-      start_date: '',
-      end_date: '',
+      start_date: new Date(),
+      end_date: new Date(),
     },
     isPatientApptAvailable: false,
     patientApptAvailableObj: null,
@@ -200,8 +200,8 @@ const AppointmentSlice = createSlice({
           staff_id: '',
           specialty_id: '',
           sub_specialty_id: '',
-          start_date: '',
-          end_date: '',
+          start_date: new Date(),
+          end_date: new Date(),
         };
       }
     },

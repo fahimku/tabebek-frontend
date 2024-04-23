@@ -45,17 +45,17 @@ const ApptClassTable = ({
     const isBetween = today.isBetween(startTime, endTime);
 
     if (isPending) {
-      statusValue = 'In-progress';
-      color = 'rgb(183, 110, 0)';
-      bgColor = 'rgba(255, 171, 0, 0.16)';
+      statusValue = 'Open';
+      color = 'rgb(99, 115, 129)';
+      bgColor = 'rgba(145, 158, 171, 0.16)';
     } else if (isClosed) {
       statusValue = 'Closed';
       color = 'rgb(17, 141, 87)';
       bgColor = 'rgba(34, 197, 94, 0.16)';
     } else if (isBetween) {
-      statusValue = 'Open';
-      color = 'rgb(99, 115, 129)';
-      bgColor = 'rgba(145, 158, 171, 0.16)';
+      statusValue = 'In-progress';
+      color = 'rgb(183, 110, 0)';
+      bgColor = 'rgba(255, 171, 0, 0.16)';
     } else {
       statusValue = '';
       color = 'rgb(99, 115, 129)';

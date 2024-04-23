@@ -18,7 +18,7 @@ import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyl
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { useDispatch } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
-import { handleAptFilterBody } from './config/ApptCalendarSlice';
+import { handleApptCalDate, handleAptFilterBody } from './config/ApptCalendarSlice';
 import { useSelector } from 'react-redux';
 import {
   CalendarApptsDayView,
@@ -31,18 +31,16 @@ import { doctorList, spClasStyle } from '../styles';
 import moment from 'moment';
 import { debounceFunc } from 'src/constants/helper';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { toast } from 'react-toastify';
+import DatePicker from 'react-datepicker';
 
 const ApptCalendarFilters = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
   const patientRef = useRef('');
-  const { apptFilterObj, calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList } = useSelector(
-    (state) => state.ApptCalendarSlice
-  );
-  const { calendarInfoObj, calendarSpData, aptClinicList, selectedDay, viewType } = useSelector(
-    (state) => state.ClinicalCalendarSlice
-  );
+  const { apptFilterObj, calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList, viewType } =
+    useSelector((state) => state.ApptCalendarSlice);
 
   const [isShow, setIsShow] = useState(true);
   const [staff, setStaff] = useState('');
@@ -54,6 +52,15 @@ const ApptCalendarFilters = () => {
     fetchRef.current = true;
     dispatch(CalendarStaff());
   }, []);
+
+  const handleCalendarApi = (dObj) => {
+    if (!dObj?.practitioner_id) return toast.warn('Please select practitioner to view appointments.');
+    if (viewType === 'agenda') {
+      dispatch(CalendarApptsListView(dObj));
+    } else if (viewType === 'day') {
+      dispatch(CalendarApptsDayView(dObj));
+    }
+  };
 
   const handleDoctorChange = (newValue) => {
     dispatch(
@@ -70,41 +77,42 @@ const ApptCalendarFilters = () => {
           allow_multiple_appointments: newValue?.allow_multiple_appointments,
         })
       );
-      console.log(viewType);
       const body = {
-        date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
+        date: moment(apptFilterObj?.appt_date || new Date()).format('DD-MM-YYYY'),
         patient_id: apptFilterObj?.patient_id,
         appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
         practitioner_id: newValue?.id,
         sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
       };
-      if (viewType === 'list') {
-        dispatch(CalendarApptsListView(body));
-      } else if (viewType === 'Day') {
-        dispatch(CalendarApptsDayView(body));
-      }
+      handleCalendarApi(body);
     } else {
       handleSp(null);
-      handleSubSp(null);
     }
   };
 
   const handleSp = (newValue) => {
+    var subSpValue = null;
+    if (newValue !== -1) {
+      const findObj = calendarSpList?.find((i) => i?.id === newValue);
+      subSpValue = findObj?.sub_specialities?.length > 0 ? findObj?.sub_specialities[0]?.id : '';
+    } else {
+      subSpValue = '';
+    }
     dispatch(
       handleAptFilterBody({
         check: 'sp',
         newValue,
+        subSpValue,
       })
     );
-  };
-
-  const handleSubSp = (newValue) => {
-    dispatch(
-      handleAptFilterBody({
-        check: 'subSp',
-        newValue,
-      })
-    );
+    const body = {
+      date: moment(apptFilterObj?.appt_date || new Date()).format('DD-MM-YYYY'),
+      patient_id: apptFilterObj?.patient_id,
+      appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+      practitioner_id: apptFilterObj?.staff_id?.id || '',
+      sub_speciality_id: subSpValue,
+    };
+    handleCalendarApi(body);
   };
 
   //  call debounce callback for search
@@ -131,6 +139,14 @@ const ApptCalendarFilters = () => {
         newValue,
       })
     );
+    const body = {
+      date: moment(apptFilterObj?.appt_date || new Date()).format('DD-MM-YYYY'),
+      patient_id: newValue?.id || '',
+      appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+      practitioner_id: apptFilterObj?.staff_id?.id || '',
+      sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
+    };
+    handleCalendarApi(body);
   };
 
   const handleApptStatus = (newValue) => {
@@ -140,6 +156,14 @@ const ApptCalendarFilters = () => {
         newValue,
       })
     );
+    const body = {
+      date: moment(apptFilterObj?.appt_date || new Date()).format('DD-MM-YYYY'),
+      patient_id: apptFilterObj?.patient_id,
+      appointment_status: newValue === 'All' ? '' : newValue,
+      practitioner_id: apptFilterObj?.staff_id?.id || '',
+      sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
+    };
+    handleCalendarApi(body);
   };
 
   const handleDateChange = (newValue) => {
@@ -149,6 +173,15 @@ const ApptCalendarFilters = () => {
         newValue,
       })
     );
+    dispatch(handleApptCalDate(new Date(newValue)));
+    const body = {
+      date: moment(newValue || new Date()).format('DD-MM-YYYY'),
+      patient_id: apptFilterObj?.patient_id,
+      appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+      practitioner_id: apptFilterObj?.staff_id?.id || '',
+      sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
+    };
+    handleCalendarApi(body);
   };
 
   const handleDateBlur = () => {};
@@ -170,7 +203,7 @@ const ApptCalendarFilters = () => {
           id="staff_id"
           // sx={doctorList}
           options={calendarStaffList}
-          getOptionLabel={(option) => option.name || ''}
+          getOptionLabel={(option) => option?.name || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
           value={apptFilterObj?.staff_id || ''}
           onChange={(_, data) => handleDoctorChange(data)}
@@ -191,6 +224,7 @@ const ApptCalendarFilters = () => {
           <Select
             label="speciality"
             size="small"
+            disabled={!apptFilterObj?.staff_id?.id}
             value={apptFilterObj?.sp_id}
             onChange={(e) => handleSp(e.target.value)}
           >
@@ -201,20 +235,34 @@ const ApptCalendarFilters = () => {
         </FormControl>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <CustomDatePicker label="Date">
+          <DatePicker
+            selected={apptFilterObj?.appt_date}
+            onChange={(date) => handleDateChange(date)}
+            className="custom-date-picker"
+            disabled={!apptFilterObj?.staff_id?.id}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+          />
+        </CustomDatePicker>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <FormControl
           focused
           fullWidth
           // sx={spClasStyle}
         >
-          <InputLabel>{t('Sub Speciality')}</InputLabel>
+          <InputLabel>{t('Appointment Status')}</InputLabel>
           <Select
-            label={t('Sub Speciality')}
+            label={t('Appointment Status')}
             size="small"
-            value={apptFilterObj?.sub_sp_id}
-            onChange={(e) => handleSubSp(e.target.value)}
+            disabled={!apptFilterObj?.staff_id?.id}
+            value={apptFilterObj?.appt_status}
+            onChange={(e) => handleApptStatus(e.target.value)}
           >
-            {calendarSubSpList?.map((item) => (
-              <MenuItem value={item?.id}>{item?.name}</MenuItem>
+            {apptStatusList?.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
             ))}
           </Select>
         </FormControl>
@@ -225,6 +273,7 @@ const ApptCalendarFilters = () => {
           ref={patientRef}
           id="patient_id"
           // sx={doctorList}
+          disabled={!apptFilterObj?.staff_id?.id}
           options={calendarPatientList}
           getOptionLabel={(option) => pName(option) || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -257,28 +306,6 @@ const ApptCalendarFilters = () => {
             );
           }}
         />
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <FormControl
-          focused
-          fullWidth
-          // sx={spClasStyle}
-        >
-          <InputLabel>{t('Appointment Status')}</InputLabel>
-          <Select
-            label={t('Appointment Status')}
-            size="small"
-            value={apptFilterObj?.appt_status}
-            onChange={(e) => handleApptStatus(e.target.value)}
-          >
-            {apptStatusList?.map((item) => (
-              <MenuItem value={item}>{item}</MenuItem>
-            ))}
-          </Select>
-        </FormControl>
-      </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker sDate={apptFilterObj?.appt_date} onChange={handleDateChange} onBlur={handleDateBlur} />
       </Grid>
     </>
   );
@@ -317,3 +344,42 @@ const apptStatusList = ['All', 'Scheduled', 'Confirmed', 'Arrived', 'Visited', '
           </TitleWrapper>
         </Grid> */
 }
+
+{
+  /* <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+<FormControl
+  focused
+  fullWidth
+>
+  <InputLabel>{t('Sub Speciality')}</InputLabel>
+  <Select
+    label={t('Sub Speciality')}
+    size="small"
+    value={apptFilterObj?.sub_sp_id}
+    onChange={(e) => handleSubSp(e.target.value)}
+  >
+    {calendarSubSpList?.map((item) => (
+      <MenuItem value={item?.id}>{item?.name}</MenuItem>
+    ))}
+  </Select>
+</FormControl>
+</Grid> */
+}
+
+// const handleSubSp = (newValue) => {
+//   dispatch(
+//     handleAptFilterBody({
+//       check: 'subSp',
+//       newValue,
+//     })
+//   );
+
+//   const body = {
+//     date: apptFilterObj?.appt_date ? moment(apptFilterObj?.appt_date).format('DD-MM-YYYY') : '',
+//     patient_id: apptFilterObj?.patient_id,
+//     appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
+//     practitioner_id: apptFilterObj?.staff_id?.id || '',
+//     sub_speciality_id: newValue === -1 ? '' : newValue,
+//   };
+//   handleCalendarApi(body);
+// };

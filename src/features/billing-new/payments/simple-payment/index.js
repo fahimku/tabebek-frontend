@@ -93,6 +93,8 @@ const AddUpdateSimplePayment = () => {
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
   const buObj = logedinBusinessunitList[0];
 
+  // console.log(state);
+
   const GetDataTypeReceive = (id) => {
     dispatch(handlePaymentReset());
     dispatch(GetSingleSimplePayment(id))
@@ -490,19 +492,19 @@ const AddUpdateSimplePayment = () => {
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
     // var isDuplicate = false;
-    // var valueArr = splitPaymentJson?.map((i) => {
-    //   if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
-    //     isFilled.push(true);
-    //   } else {
-    //     modeArr.push({
-    //       payment_mode_id: i?.mode_of_payment?.id,
-    //       payment_method: i?.mode_of_payment?.type,
-    //       payment_transaction_id: i?.trans_id,
-    //       amount: parseFloat(i?.amount),
-    //     });
-    //   }
-    //   return i.mode_of_payment?.type;
-    // });
+    var valueArr = splitPaymentJson?.map((i) => {
+      if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
+        isFilled.push(true);
+      } else {
+        modeArr.push({
+          payment_mode_id: i?.mode_of_payment?.id,
+          payment_method: i?.mode_of_payment?.type,
+          payment_transaction_id: i?.trans_id,
+          amount: parseFloat(i?.amount),
+        });
+      }
+      return i.mode_of_payment?.type;
+    });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
     // if(delivery_note_qty)
