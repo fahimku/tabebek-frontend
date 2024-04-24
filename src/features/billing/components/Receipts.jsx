@@ -24,6 +24,7 @@ import SearchCreatedBy from '../blocks/SearchCreatedBy';
 import SearchApprovedBy from '../blocks/SearchApprovedBy';
 import { handlePaymentReset } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import ImportExportDropdownReceipt from '../blocks/receipts-block/ImportExportDropdownReceipt';
 
 const Receipts = () => {
   const dispatch = useDispatch();
@@ -312,6 +313,8 @@ const Receipts = () => {
             <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
             </IconButton>
+            <ImportExportDropdownReceipt watch={watch} />
+
           </Wrapper>
         </TitleWrapper>
         <ReceiptTable

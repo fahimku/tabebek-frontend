@@ -22,6 +22,7 @@ import SearchCreatedBy from 'src/features/billing/blocks/SearchCreatedBy';
 import SearchApprovedBy from 'src/features/billing/blocks/SearchApprovedBy';
 import InvoiceTable from './invoice-table';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import ImportExportDropdown from './invoice-table/ImportExportDropdown';
 
 const Invoices = () => {
   const dispatch = useDispatch();
@@ -75,7 +76,7 @@ const Invoices = () => {
 
   const fetchList = () => {
     setLoading(true);
-    body.invoice_number = watch('invoice_number') ;
+    body.invoice_number = watch('invoice_number');
     body.search = watch('search');
     body.invoice_status = watch('invoice_status');
     body.bill_type = watch('bill_type');
@@ -351,6 +352,7 @@ const Invoices = () => {
             <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
             </IconButton>
+            <ImportExportDropdown watch={watch} />
           </Wrapper>
         </TitleWrapper>
         <InvoiceTable

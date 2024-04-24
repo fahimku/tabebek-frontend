@@ -352,6 +352,7 @@ const ReportsSlice = createSlice({
           }
         });
         state.reportSubSpecialityList = arr1;
+        console.log(arr2, 'check, newData', check, newData);
         state.reportDoctorList = arr2;
       } else if (check === 'sub') {
         // var arr = [];
@@ -361,6 +362,9 @@ const ReportsSlice = createSlice({
         state.reportDoctorList = newData?.doctorInfo;
       } else if (check === 'doc') {
         state.selectedStaff = newData;
+      } 
+      else if (check === 'anltcDoc') {
+        state.reportDoctorList = newData;
       }
     },
   },

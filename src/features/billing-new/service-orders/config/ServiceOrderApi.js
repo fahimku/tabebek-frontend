@@ -31,6 +31,21 @@ export const GetSingleBillingAppointment = createAsyncThunk(
   }
 );
 
+export const serviceOrderExport = createAsyncThunk(
+  'serviceorder/serviceOrderExport',
+  async (body) => {
+    let result = await AsyncInstance.post(`service-order-export`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+
 export const DeleteServiceOrder = createAsyncThunk('serviceorder/DeleteServiceOrder', async (body) => {
   let result = await apiInstance
     .post(`delete-service-order`, body)

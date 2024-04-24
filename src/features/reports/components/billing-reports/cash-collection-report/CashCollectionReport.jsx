@@ -241,7 +241,7 @@ const CashCollectionReport = () => {
           getPmntMethod(row) || '-',
           getPmntRefNo(row) || '-',
           row?.created_by,
-        ]);
+        ]); 
 
         return result;
       }, []);

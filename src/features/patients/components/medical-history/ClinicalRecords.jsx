@@ -38,7 +38,7 @@ import SoapFormsView from './view-blocks/SoapFormsView';
 import PresentingComplaint from './view-blocks/CheifComplaintView';
 import FinalDiagnosis from './view-blocks/FinalDiagnososView';
 import TreatmentFormsView from './view-blocks/TreatmentForms';
-import { backIconStyle } from 'src/services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, backIconStyle } from 'src/services/shared/sharedStyle';
 import i18n from 'src/i18n/i18n';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -465,6 +465,9 @@ const ClinicalRecords = () => {
                 <Typography component="span" sx={backIconStyle} onClick={() => setIsShowDetails(false)}>
                   {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
                 </Typography>
+                <TitleWrapper>
+                  <HeadTitle>{t('Medical Records')}</HeadTitle>
+                </TitleWrapper>
                 <Box>
                   {patientTreatmentList?.map(({ title, to, role, print }, index) =>
                     to === active ? (

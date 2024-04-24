@@ -115,8 +115,6 @@ const AppointmentAnalytics = () => {
         intervalEndDate.setDate(intervalEndDate.getDate() - 1);
       }
 
-      console.log('interval', interval);
-
       // Add interval to the array
       intervals.push({
         title:
@@ -226,8 +224,6 @@ const AppointmentAnalytics = () => {
                       getDateFormate(filtersAppointmentAnalytics?.end_date),
                       filtersAppointmentAnalytics.interval
                     ),
-                    // start_point: 0,
-                    // limit: rowsPerPage,
                   };
                   dispatch(AppointmentAnalyticsReportData(body))
                     .unwrap()
@@ -318,33 +314,62 @@ const AppointmentAnalytics = () => {
           limitTags={1}
           options={reportBUList}
           getOptionLabel={(option) => option?.name || ''}
-          value={filtersAppointmentAnalytics.branch_id || reportBUList[0]}
-          InputLabelProps={{
-            shrink: true,
-          }}
-          onChange={(event, newValue) => {
+          value={filtersAppointmentAnalytics.branch_id}
+          onChange={(_, newValue) => {
             handleFilter({ check: 'branch_id', value: newValue });
 
             dispatch(GetBuSpSubSpAndStaff(newValue?.id))
               .unwrap()
               .then(({ data }) => {
+                const doctorArr = [];
+                const doctorSet = [];
+
+                data?.data?.forEach((value) => {
+                  value?.sub_specialities.forEach((val) => {
+                    val?.doctorInfo.forEach((item) => {
+                      if (!doctorSet.includes(item.id)) {
+                        doctorArr.push(item);
+                        doctorSet.push(item.id);
+                      }
+                    });
+                  });
+                });
+
                 if (data?.success) {
                   dispatch(
                     handleSpSubSpStaff({
                       check: 'sp',
+                      newData: data.data,
+                    })
+                  );
+                  dispatch(
+                    handleSpSubSpStaff({
+                      check: 'anltcDoc',
+                      newData: doctorArr,
                     })
                   );
                 }
               });
           }}
-          renderInput={(params) => <TextField {...params} label={t('Branch')} />}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              InputLabelProps={{
+                shrink: true,
+              }}
+              label={t('Branch')}
+            />
+          )}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <FormControl sx={{ minWidth: '100%' }}>
-          {/* <InputLabel>Interval</InputLabel> */}
+          <InputLabel>Type</InputLabel>
+          <InputLabel htmlFor="type-select">Type</InputLabel>
           <Select
             size="small"
+            label={'Type'}
+            id="type-select"
             value={filtersAppointmentAnalytics.type}
             onChange={(e) => handleFilter({ check: 'type', value: e.target.value })}
           >
@@ -521,6 +546,25 @@ const AppointmentAnalytics = () => {
         </MuiSelect>
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
+        <FormControl sx={{ minWidth: '100%' }}>
+          <InputLabel htmlFor="interval-select">Interval</InputLabel>
+          <Select
+            label={'Interval'}
+            size="small"
+            value={filtersAppointmentAnalytics.interval}
+            onChange={(e) => {
+              handleFilter({ check: 'interval', value: e.target.value });
+            }}
+            id="interval-select"
+          >
+            <MenuItem value="weekly">Weekly</MenuItem>
+            <MenuItem value="monthly">Monthly</MenuItem>
+            <MenuItem value="quarterly">Quarterly</MenuItem>
+            <MenuItem value="yearly">Yearly</MenuItem>
+          </Select>
+        </FormControl>
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <MuiDatePicker
           label={t('start_date')}
           maxDate={filtersAppointmentAnalytics.end_date}
@@ -542,23 +586,6 @@ const AppointmentAnalytics = () => {
           }}
         />
       </Grid>{' '}
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <FormControl sx={{ minWidth: '100%' }}>
-          {/* <InputLabel>Interval</InputLabel> */}
-          <Select
-            size="small"
-            value={filtersAppointmentAnalytics.interval}
-            onChange={(e) => {
-              handleFilter({ check: 'interval', value: e.target.value });
-            }}
-          >
-            <MenuItem value="weekly">Weekly</MenuItem>
-            <MenuItem value="monthly">Monthly</MenuItem>
-            <MenuItem value="quarterly">Quarterly</MenuItem>
-            <MenuItem value="yearly">Yearly</MenuItem>
-          </Select>
-        </FormControl>
-      </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>

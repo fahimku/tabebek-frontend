@@ -21,6 +21,7 @@ import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import SearchCreatedBy from '../blocks/SearchCreatedBy';
 import SearchApprovedBy from '../blocks/SearchApprovedBy';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import ImportExportDropdownCreditNote from '../blocks/credit-note-block/ImportExportDropdownCreditNote';
 
 const CreditNotes = () => {
   const dispatch = useDispatch();
@@ -297,6 +298,7 @@ const CreditNotes = () => {
             <IconButton onClick={() => clearFilters()}>
               <FilterAltOffIcon />
             </IconButton>
+            <ImportExportDropdownCreditNote watch={watch} />
           </Wrapper>
         </TitleWrapper>
         <CreditNoteListTable

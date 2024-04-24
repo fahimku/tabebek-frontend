@@ -41,6 +41,7 @@ const ServiceOrders = () => {
       approved_by_id: '',
       draft_number: '',
       order_number: '',
+      status: '',
     },
   });
   const { serviceOrderList } = useSelector((state) => state.ServiceOrderSlice);
@@ -69,6 +70,7 @@ const ServiceOrders = () => {
     approved_by_id: watch('approved_by_id'),
     draft_number: watch('draft_number'),
     order_number: watch('order_number'),
+    status: watch('status'),
   };
 
   const fetchList = useCallback(() => {
@@ -82,6 +84,7 @@ const ServiceOrders = () => {
     body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     body.created_by_id = watch('created_by_id') || '';
     body.code = watch('code') || '';
+    body.status = watch('status') || '';
     // console.log(body);
     dispatch(GetServiceOrders(body))
       .unwrap()
@@ -136,6 +139,10 @@ const ServiceOrders = () => {
 
   const handleBillType = (newValue) => {
     body.bill_type = newValue;
+    fetchList();
+  };
+  const handleStatus = (newValue) => {
+    body.status = newValue;
     fetchList();
   };
 
@@ -243,6 +250,22 @@ const ServiceOrders = () => {
         <CreatedByAutoComplete fetchData={handleCreatedByName} modName="service order" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSelect
+          name="status"
+          label={t('Status')}
+          changeHandler={(newValue) => handleStatus(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {statusList.map((item) => (
+            <MenuItem value={item}>{item}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiDatePicker
           name="start_date"
           label={t('start_date')}
@@ -333,7 +356,7 @@ const ServiceOrders = () => {
                 <IconButton onClick={() => handleReset()}>
                   <FilterAltOffIcon />
                 </IconButton>
-                <SOImportDropdown fetchList={fetchList} />
+                <SOImportDropdown watch={watch} fetchList={fetchList} />
               </Wrapper>
             </TitleWrapper>
           </Grid>
@@ -362,4 +385,15 @@ const ServiceOrders = () => {
 export default ServiceOrders;
 
 const billTypeList = ['Cash'];
+const statusList = [
+  'Draft',
+  'Cancelled',
+  'To Deliver and Bill',
+  'To Deliver',
+  'To Bill',
+  'Completed',
+  'On Hold',
+  'Closed',
+];
+
 // , 'Insurance', 'Credit'

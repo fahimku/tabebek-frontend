@@ -45,7 +45,9 @@ const CommentTable = ({ fetchList, setID, ID }) => {
       sortable: false,
       omit: false,
       cell: (row) => {
-        const iValue = (
+        const iValue = disabledStatus ? (
+          row?.comment
+        ) : (
           <Box
             className="styledLink"
             onClick={() => {
