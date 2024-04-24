@@ -16,14 +16,16 @@ import ApptPatientSearch from './ApptPatientSearch';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ApptTimePicker from './ApptTimePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { handleApptStaff } from '../config/AddUpdateApptSlice';
+import { fTime24 } from 'src/utils/formatTime';
 
 const ApptDetails = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
-  const { apptModalDetails, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
-  const { apptFilterObj, calendarStaffList, calendarSpList, calendarPatientList, viewType } = useSelector(
-    (state) => state.ApptCalendarSlice
+  const { apptModalDetails, singleApptData, apptStaffList, apptSpList } = useSelector(
+    (state) => state.AddUpdateApptSlice
   );
+  const { apptFilterObj, calendarStaffList, SpListForPopUp } = useSelector((state) => state.ApptCalendarSlice);
   const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
     defaultValues: {
       appt_id: '',
@@ -47,32 +49,119 @@ const ApptDetails = () => {
       reminder_profile: '',
       comment: '',
       allow_sms: false,
+      send_email: false,
     },
   });
 
   const appointmentData = null;
 
+  var availableBody = {
+    start_time: fTime24(watch('start_time')),
+    end_time: fTime24(watch('end_time')),
+    appointment_id: singleApptData?.id || '',
+    appointment_date: moment(new Date(watch('date'))).format('DD-MM-YYYY'),
+    patient_id: watch('patient_id')?.id,
+  };
+  const isPatientavailed = () => {
+    if (watch('date') && watch('start_time') && watch('patient_id')?.id) {
+      // dispatch(PatientApptCheck(availableBody));
+    }
+  };
+
   useEffect(() => {
     if (singleApptData?.id && newApptFetch.current) return;
     else {
       newApptFetch.current = true;
+      var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
+      dispatch(
+        handleApptStaff({
+          check: 'list',
+          dList: calendarStaffList,
+          sList: SpListForPopUp,
+        })
+      );
       setValue('staff_id', apptFilterObj?.staff_id);
-      setValue('speciality_id', apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id);
+      setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
       setValue('patient_type', 'Cash');
       setValue('date', apptFilterObj?.appt_date);
       setValue('visit_type', 'Standard');
       setValue('appointment_type', 'New Appt');
       setValue('appointment_status', 'Scheduled');
+      setValue('patient_id', apptFilterObj?.patient_id);
+
+      setValue('start_time', apptModalDetails?.start_time);
+      setValue('duration', apptModalDetails?.duration);
+      setValue('end_time', apptModalDetails?.end_time);
     }
-  }, []);
+  }, [apptModalDetails]);
+
+  const handleTypeOfPatient = (newValue) => {
+    // insurance case
+    // var current_date = new Date(watch('date')).getTime();
+    // var exp_date = new Date(watch('patient_id')?.expiry_date).getTime();
+    // if (current_date > exp_date && newValue === 'Insurance') {
+    //   setValue('patient_type', 'Cash');
+    //   toast.warn('Insurance expired.');
+    // } else {
+    //   setValue('patient_type', newValue);
+    // }
+
+    setValue('patient_type', newValue);
+    // dispatch(
+    //   handleBillPackageService({
+    //     check: 'empty',
+    //     item: consultationService,
+    //   })
+    // );
+
+    // dispatch(
+    //   handleAppointmentData({
+    //     check: 'chargeConsultation',
+    //     value: false,
+    //   })
+    // );
+  };
+
+  const handleApptDate = (newValue) => {
+    availableBody.appointment_date = moment(newValue).format('DD-MM-YYYY');
+    // isPatientavailed();
+
+    // dispatch(
+    //   GetCreateAptStaff({
+    //     sub_speciality_id: appointmentData?.sub_specialty_id,
+    //     appointment_date: moment(newValue).format('DD-MM-YYYY'),
+    //   })
+    // )
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data?.success) {
+    //       setIsHoliday(false);
+    //       const findOne = data?.data?.find((i) => i?.id === appointmentData.staff_id?.id);
+    //       handlePractitioner(findOne || null);
+    //     } else {
+    //       setIsHoliday(true);
+    //     }
+    //   });
+  };
 
   const handleStartTime = (newValue) => {
-    console.log(newValue);
+    setValue('start_time', newValue);
+    var durationMinutes = watch('duration');
+    var startTime = moment(newValue, 'h:mm A');
+    var endTime = startTime.clone().add(durationMinutes, 'minutes');
+    var endTimeStr = endTime.format('h:mm A');
+    setValue('end_time', endTimeStr);
   };
-  const handleEndTime = (newValue) => {};
+
+  const handleDuration = (newValue) => {
+    var startTime = moment(watch('start_time'), 'h:mm A');
+    var endTime = startTime.clone().add(newValue, 'minutes');
+    var endTimeStr = endTime.format('h:mm A');
+    setValue('end_time', endTimeStr);
+  };
 
   const handleAppointment = (data) => {
-    console.log(data);
+    // console.log(data);
 
     const body = {
       id: singleApptData?.id,
@@ -125,13 +214,13 @@ const ApptDetails = () => {
       <Box sx={detailStyle} component="form" noValidate onSubmit={handleSubmit(handleAppointment)}>
         <Grid container spacing={2} className="section1">
           <Grid item xs={12} md={8}>
-            <ApptPatientSearch control={control} />
+            <ApptPatientSearch control={control} setValue={setValue} watch={watch} />
           </Grid>
           <Grid item xs={12} md={4} sx={apptPatientStyle}>
             {watch('patient_id')?.id ? (
               <IconButton
                 className="addPatient"
-                onClick={() => window.open(`/patient/update/${appointmentData?.patient_id?.id}`, '_blank')}
+                onClick={() => window.open(`/patient/update/${watch('patient_id')?.id}`, '_blank')}
               >
                 <CreateIcon />
               </IconButton>
@@ -145,12 +234,14 @@ const ApptDetails = () => {
                 name="patient_type"
                 label={t('patient_type')}
                 disableClearable={true}
+                isRequired={true}
                 list={pTypeList}
                 isOptionEqualToValue={(option, value) => option === value}
                 getOptionLabel={(option) => option}
+                changehandler={(newValue) => handleTypeOfPatient(newValue)}
                 control={control}
                 rules={{
-                  required: false,
+                  required: true,
                 }}
               />
             </Box>
@@ -160,12 +251,14 @@ const ApptDetails = () => {
               name="staff_id"
               label={t('practitioner')}
               disableClearable={true}
-              list={calendarStaffList}
+              isRequired={true}
+              disabled={true}
+              list={apptStaffList}
               getOptionLabel={(option) => option?.name || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               control={control}
               rules={{
-                required: false,
+                required: true,
               }}
             />
           </Grid>
@@ -174,7 +267,7 @@ const ApptDetails = () => {
               name="speciality_id"
               label={t('Speciality')}
               isRequired={true}
-              list={calendarSpList}
+              list={apptSpList}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               getOptionLabel={(option) => option?.speciality_name || ''}
               control={control}
@@ -188,9 +281,11 @@ const ApptDetails = () => {
               name="date"
               label={t('date')}
               inputFormat="dd-MM-yyyy"
+              isRequired={true}
+              handleChange={(newValue) => handleApptDate(newValue)}
               control={control}
               rules={{
-                required: false,
+                required: true,
               }}
             />
           </Grid>
@@ -239,21 +334,18 @@ const ApptDetails = () => {
             />
           </Grid>
           <Grid item xs={12} md={4}>
-            <ApptTimePicker timeValue="14:00" getValue={handleStartTime} />
+            <ApptTimePicker timeValue={watch('start_time')} getValue={handleStartTime} />
           </Grid>
           <Grid item xs={12} md={4}>
-            <MuiTextField
+            <MuiAutoComplete
               name="duration"
               label={t('duration')}
               isRequired={true}
-              type="number"
-              changehandler={(newValue) => {
-                setValue('duration', newValue);
-              }}
-              handleBlur={(newValue) => {
-                console.log(newValue);
-                setValue('duration', newValue % 5 === 0 ? newValue : 15);
-              }}
+              disableClearable={true}
+              list={[15, 30, 45]}
+              isOptionEqualToValue={(option, value) => option === value}
+              getOptionLabel={(option) => option || ''}
+              changehandler={(newValue) => handleDuration(newValue)}
               control={control}
               rules={{
                 required: true,
@@ -261,7 +353,16 @@ const ApptDetails = () => {
             />
           </Grid>
           <Grid item xs={12} md={4}>
-            <ApptTimePicker timeValue="14:00" getValue={handleEndTime} />
+            <MuiTextField
+              name="end_time"
+              label={t('To')}
+              isRequired={true}
+              disabled={true}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
           </Grid>
           <Grid item xs={12} md={4} display="none">
             <MuiTextField
@@ -344,7 +445,15 @@ const ApptDetails = () => {
             )}
             <MuiCheckBox
               name="allow_sms"
-              label={t('Allow SMS')}
+              label={t('Send SMS')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              name="send_email"
+              label={t('Send E-mail')}
               control={control}
               rules={{
                 required: false,

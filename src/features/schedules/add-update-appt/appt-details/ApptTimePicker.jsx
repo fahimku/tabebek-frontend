@@ -2,7 +2,7 @@ import { Box } from '@mui/material';
 import React, { useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { fTimeString } from 'src/utils/formatTime';
+import { fTimeArr } from 'src/utils/formatTime';
 
 // --------------------------------------------------
 
@@ -18,46 +18,58 @@ const ApptTimePicker = ({ timeValue, getValue }) => {
   });
 
   useEffect(() => {
-    if (timeValue) {
-      const newTime = fTimeString(timeValue);
-      console.log(newTime);
-      // setValue('h_time');
+    const tArr = fTimeArr(timeValue);
+    setValue('h_time', tArr[0]);
+    setValue('m_time', tArr[1]);
+    setValue('f_time', tArr[2]);
+  }, [timeValue]);
+
+  const handleChangeTime = (newValue, t) => {
+    var tStr = '';
+    if (t === 'h') {
+      tStr = `${newValue || '00'}:${watch('m_time') || '00'} ${watch('f_time') || ''}`;
+    } else if (t === 'm') {
+      tStr = `${watch('h_time') || '00'}:${newValue || '00'} ${watch('f_time') || ''}`;
     } else {
-      const tString = `${watch('h_time') || '00'}:${watch('m_time') || '00'} ${watch('f_time') || 'AM'}`;
-      getValue(tString);
+      tStr = `${watch('h_time') || '00'}:${watch('m_time') || '00'} ${newValue || ''}`;
     }
-  }, [watch('h_time'), watch('m_time'), watch('f_time')]);
+    getValue(tStr);
+  };
 
   return (
     <>
       <Box sx={timeFormatStyle}>
         <Box sx={hStyle}>
           <MuiAutoComplete
-            label="HH"
+            label="From"
             name="h_time"
             placeholder=""
+            isRequired={true}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option === value}
             list={timeList}
             getOptionLabel={(option) => option}
+            changehandler={(newValue) => handleChangeTime(newValue, 'h')}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Box>
         <Box sx={mStyle}>
           <MuiAutoComplete
-            label="MM"
+            label=""
             name="m_time"
             placeholder=""
+            isRequired={true}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option === value}
             list={minutesList}
             getOptionLabel={(option) => option}
+            changehandler={(newValue) => handleChangeTime(newValue, 'm')}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Box>
@@ -66,13 +78,15 @@ const ApptTimePicker = ({ timeValue, getValue }) => {
             label=""
             name="f_time"
             placeholder=""
+            isRequired={true}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option === value}
             list={tFormateList}
             getOptionLabel={(option) => option}
+            changehandler={(newValue) => handleChangeTime(newValue, '')}
             control={control}
             rules={{
-              required: false,
+              required: true,
             }}
           />
         </Box>

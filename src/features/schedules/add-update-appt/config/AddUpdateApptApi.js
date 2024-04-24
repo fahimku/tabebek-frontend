@@ -38,3 +38,27 @@ export const CreateAppt = createAsyncThunk('apptAddUpdate/CreateAppt', async (bo
 
   return result;
 });
+
+export const GetApptStaff = createAsyncThunk('apptCalendar/GetApptStaff', async (body) => {
+  let result = await AsyncInstance.post(`calendar-practitioner-speciality`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetStaffRoster = createAsyncThunk('apptCalendar/GetStaffRoster', async (body) => {
+  let result = await AsyncInstance.post(`calendar-practitioner-roster`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
