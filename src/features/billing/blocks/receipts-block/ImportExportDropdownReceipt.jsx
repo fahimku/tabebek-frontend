@@ -1,0 +1,99 @@
+import { IconButton, MenuItem } from '@mui/material';
+import React, { useState } from 'react';
+
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DropDown from 'src/components/ui/DropDown';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+
+import { useDispatch } from 'react-redux';
+import moment from 'moment';
+
+import { getDateFormate, getFixedAmount } from 'src/constants/helper';
+
+import { receiptStatus } from './ReceiptTable';
+import { fNumber } from 'src/utils/formatNumber';
+import { receiptExport } from '../../config/BillingApi';
+
+const ImportExportDropdownReceipt = ({ watch }) => {
+  const [show, setShow] = useState(null);
+  const dispatch = useDispatch();
+
+  const downloadExcel = async () => {
+    const body = {
+      start_date: watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : watch('start_date'),
+      end_date: watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : watch('end_date'),
+
+      patient_id: watch('patient_id'),
+      draft_number: '',
+      receipt_number: watch('receipt_number'),
+      insurance_credit_id: '',
+      status: '',
+      created_by_id: watch('created_by_id'),
+      approved_by_id: watch('approved_by_id'),
+    };
+    dispatch(receiptExport(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
+
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            result.push([
+              row?.receipt_status === 'Approved'
+                ? `REC - ${row?.receipt_number || ''}`
+                : `DRFT - ${row?.draft_number || ''}` || '-',
+              row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
+
+              `${row?.patient_mrn || '-'} - ${row?.first_name || ''} ${row?.middle_name || ''}  ${
+                row?.family_name || ''
+              }`,
+              row?.customer_information?.name,
+              fNumber(row?.advance_amount),
+              fNumber(row?.receipt_amount),
+              row?.payment_method_information?.map((i) => i?.mode)?.toString() || '-',
+              row?.payment_method_information?.map((i) => i?.payment_transaction_id)?.toString() || '-',
+              row?.type || '-',
+              row?.receipt_status || '',
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            [
+              'No',
+              'Date',
+              'Patient',
+              'Customer',
+              'Advanced Amt.',
+              'Receipt Amt.',
+              'Payment Method',
+              'Reference No.',
+              'Payment Type',
+              'Status',
+            ],
+            ...(flattenedArray || []),
+          ],
+          'Payments'
+        );
+      });
+  };
+
+  return (
+    <>
+      <IconButton onClick={(e) => setShow(e.currentTarget)}>
+        <MoreVertIcon />
+      </IconButton>
+
+      {/* three dot dropdown */}
+      <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+        <MenuItem onClick={() => downloadExcel()}>Export</MenuItem>
+      </DropDown>
+    </>
+  );
+};
+
+export default ImportExportDropdownReceipt;

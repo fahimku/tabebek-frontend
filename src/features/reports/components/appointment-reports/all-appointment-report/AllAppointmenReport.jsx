@@ -207,7 +207,7 @@ const AllAppointmenReport = () => {
       .unwrap()
       .then(async ({ data }) => {
         // Flatten the array
-        console.log('data israil ', data?.data);
+
         const flattenedArray =
           data?.data &&
           data?.data?.length > 0 &&
@@ -292,7 +292,15 @@ const AllAppointmenReport = () => {
                 }
               });
           }}
-          renderInput={(params) => <TextField {...params} label={t('Branch')} />}
+          renderInput={(params) => (
+            <TextField
+              InputLabelProps={{
+                shrink: true,
+              }}
+              {...params}
+              label={t('Branch')}
+            />
+          )}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>

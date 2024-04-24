@@ -36,11 +36,11 @@ const CommentTableView = ({ apptId }) => {
       cell: (row) => {
         const iValue = (
           <Box
-            className="styledLink"
-            onClick={() => {
-              handleEditComment(row);
-              setID(row.id);
-            }}
+          // className="styledLink"
+          // onClick={() => {
+          //   handleEditComment(row);
+          //   setID(row.id);
+          // }}
           >
             {row?.comment}
           </Box>

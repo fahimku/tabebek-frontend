@@ -27,6 +27,18 @@ export const GetDeliveryNotes = createAsyncThunk('deliverynote/GetDeliveryNotes'
   return result;
 });
 
+export const deliveryNoteExport = createAsyncThunk('deliverynote/deliveryNoteExport', async (body) => {
+  let result = await AsyncInstance.post(`delivery-note-export`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const GetSingleDeliveryNote = createAsyncThunk('deliverynote/GetSingleDeliveryNote', async (body) => {
   let result = await apiInstance
     .get(`draft-delivery-note/${body?.id}/${body?.apptId}`)

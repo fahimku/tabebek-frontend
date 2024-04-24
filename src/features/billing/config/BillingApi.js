@@ -39,6 +39,29 @@ export const GetCreatePerformaTable = createAsyncThunk('billing/GetCreatePerform
   return result;
 });
 
+export const creditNoteExport = createAsyncThunk('billing/creditNoteExport', async (body) => {
+  let result = await AsyncInstance.post(`credit-note-export`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+export const receiptExport = createAsyncThunk('billing/receiptExport', async (body) => {
+  let result = await AsyncInstance.post(`receipt-export`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const AddPerformaInvoice = createAsyncThunk('billing/AddPerformaInvoice', async (body) => {
   let result = await apiInstance
     .post(`create-performa-invoice`, body)

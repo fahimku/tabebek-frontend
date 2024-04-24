@@ -5,9 +5,11 @@ import { useDispatch } from 'react-redux';
 import ImportFileModel from 'src/components/ui/ImportFileModel';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
-import { OpeningBalanceApi } from '../config/ServiceOrderApi';
+import { OpeningBalanceApi, serviceOrderExport } from '../config/ServiceOrderApi';
+import { getDateFormate } from 'src/constants/helper';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
-const SOImportDropdown = ({ fetchList }) => {
+const SOImportDropdown = ({ fetchList, watch }) => {
   const dispatch = useDispatch();
 
   const [show, setShow] = useState(null);
@@ -93,19 +95,19 @@ const SOImportDropdown = ({ fetchList }) => {
             paidAmt === 0
               ? 'UnPaid'
               : paidAmt > 0 && paidAmt !== pendingAmt
-              ? 'Partially Paid'
-              : paidAmt === pendingAmt
-              ? 'Paid'
-              : '';
+                ? 'Partially Paid'
+                : paidAmt === pendingAmt
+                  ? 'Paid'
+                  : '';
 
           var soStatus =
             status === 'Completed' || status === 'Partial and Completed' || status === 'Unpaid and Completed'
               ? 'Completed'
               : status === 'Paid' || status === 'Partial' || status === 'Submitted'
-              ? 'To Deliver and Bill'
-              : status === 'Discontinued'
-              ? 'Closed'
-              : '';
+                ? 'To Deliver and Bill'
+                : status === 'Discontinued'
+                  ? 'Closed'
+                  : '';
           return {
             from_date: from_date || '',
             department: department || '',
@@ -270,6 +272,56 @@ const SOImportDropdown = ({ fetchList }) => {
     // });
   };
 
+  const downloadExcel = async () => {
+    const body = {
+      appointment_id: watch('appointment_id'),
+      search: watch('search'),
+      bill_type: watch('bill_type'),
+      patient_id: watch('patient_id'),
+      staff_id: watch('staff_id'),
+      start_date: watch('start_date'),
+      end_date: watch('end_date'),
+      created_by_id: watch('created_by_id'),
+      code: watch('code'),
+      approved_by_id: watch('approved_by_id'),
+      draft_number: watch('draft_number'),
+      order_number: watch('order_number'),
+      status: watch('status'),
+    };
+    dispatch(serviceOrderExport(body))
+      .unwrap()
+      .then(async ({ data }) => {
+        // Flatten the array
+
+        const flattenedArray =
+          data?.data &&
+          data?.data?.length > 0 &&
+          data?.data?.reduce((result, row) => {
+            // Add speciality to the result array
+            result.push([
+              row?.order_number ? `Order - ${row?.order_number || ''}` : `DRFT - ${row?.draft_number || ''}` || '-',
+              getDateFormate(new Date(row?.create_date)) || '',
+              row?.appt_class_information?.appointment_id || '',
+              row?.quantity || '',
+              `${row?.patient_mrn || '-'} - ${row?.first_name || ''} ${row?.family_name || ''} `,
+              row?.staff_information?.name || '',
+              row?.bill_type || '',
+              row?.status || '',
+            ]);
+
+            return result;
+          }, []);
+
+        await handleDownloadXLSX(
+          [
+            ['No', 'Date', 'Appt. ID', 'Qty', 'Patient', 'Practitioner', 'Bill Type', 'Status'],
+            ...(flattenedArray || []),
+          ],
+          'ServiceOrder'
+        );
+      });
+  };
+
   return (
     <>
       <IconButton onClick={(e) => setShow(e.currentTarget)}>
@@ -279,6 +331,7 @@ const SOImportDropdown = ({ fetchList }) => {
       {/* three dot dropdown */}
       <DropDown ddlist={[]} control={show} setcontrol={setShow}>
         <MenuItem onClick={() => setImportShow(true)}>Import</MenuItem>
+        <MenuItem onClick={() => downloadExcel()}>Export</MenuItem>
       </DropDown>
       {importShow && (
         <ImportFileModel

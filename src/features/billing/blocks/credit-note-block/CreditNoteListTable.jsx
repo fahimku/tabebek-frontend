@@ -13,7 +13,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
-const companyType = (row) => {
+export const companyType = (row) => {
   var newValue = '';
   var totalNet = 0;
 

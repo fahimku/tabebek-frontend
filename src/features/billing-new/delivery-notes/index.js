@@ -17,6 +17,7 @@ import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import DeliveryNoteTable from './delivery-note-table';
 import { GetDeliveryNotes } from './config/DeliveryNoteApi';
+import ImportExportDropdown from './delivery-note-table/ImportExportDropdown';
 
 const DeliveryNotes = () => {
   const dispatch = useDispatch();
@@ -36,6 +37,7 @@ const DeliveryNotes = () => {
       approved_by_id: '',
       draft_number: '',
       delivery_number: '',
+      status: '',
     },
   });
   const { deliveryNoteList } = useSelector((state) => state.DeliveryNoteSlice);
@@ -59,6 +61,7 @@ const DeliveryNotes = () => {
     approved_by_id: watch('approved_by_id'),
     draft_number: watch('draft_number'),
     delivery_number: watch('delivery_number'),
+    status: watch('status'),
   };
 
   const fetchList = useCallback(() => {
@@ -72,6 +75,7 @@ const DeliveryNotes = () => {
     body.draft_number = watch('draft_number') || '';
     body.delivery_number = watch('delivery_number') || '';
     body.code = watch('code') || '';
+    body.status = watch('status') || '';
     // console.log(body);
     dispatch(GetDeliveryNotes(body))
       .unwrap()
@@ -117,6 +121,10 @@ const DeliveryNotes = () => {
 
   const handleBillType = (newValue) => {
     body.bill_type = newValue;
+    fetchList();
+  };
+  const handleStatus = (newValue) => {
+    body.status = newValue;
     fetchList();
   };
 
@@ -211,6 +219,22 @@ const DeliveryNotes = () => {
         <CreatedByAutoComplete fetchData={handleCreatedByName} modName="service order" isClear={isClear} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiSelect
+          name="status"
+          label={t('Status')}
+          changeHandler={(newValue) => handleStatus(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        >
+          <MenuItem value="">Choose</MenuItem>
+          {statusList.map((item) => (
+            <MenuItem value={item}>{item}</MenuItem>
+          ))}
+        </MuiSelect>
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiDatePicker
           name="start_date"
           label={t('start_date')}
@@ -289,6 +313,7 @@ const DeliveryNotes = () => {
             <IconButton onClick={() => handleReset()}>
               <FilterAltOffIcon />
             </IconButton>
+            <ImportExportDropdown watch={watch} />
           </Wrapper>
         </TitleWrapper>
         <DeliveryNoteTable
@@ -310,3 +335,13 @@ const DeliveryNotes = () => {
 export default DeliveryNotes;
 
 const billTypeList = ['Cash'];
+const statusList = [
+  'Draft',
+  'Cancelled',
+  'To Deliver and Bill',
+  'To Deliver',
+  'To Bill',
+  'Completed',
+  'On Hold',
+  'Closed',
+];
