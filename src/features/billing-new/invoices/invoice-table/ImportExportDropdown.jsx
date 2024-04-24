@@ -103,8 +103,9 @@ const ImportExportDropdown = ({ watch }) => {
               row?.invoice_status !== 'Draft' ? `INV-${row?.invoice_number}` : `DRFT-${row?.draft_number}` || '-',
               row?.create_date ? getDateFormate(new Date(row?.create_date)) : '',
               `${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.family_name || ''}`,
-              `${row?.staff_information?.name || '-'} ``${insuranceValue(row)?.newValue || ''} `,
-              checkInvoiceType(row),
+              `${row?.staff_information?.name || '-'} `,
+              row.actual_type, // bad me chang kr ne kaa he
+              'Cash', // bad me chang kr ne kaa he
               fNumber(insuranceValue(row)?.totalNet) || 0,
               fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) ||
                 0,
