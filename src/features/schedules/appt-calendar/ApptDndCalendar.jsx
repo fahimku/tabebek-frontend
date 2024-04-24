@@ -13,6 +13,7 @@ import { dayPropGetter } from './utils/dayPropGetter';
 import { handleApptCalDate, handleApptCalList } from './config/ApptCalendarSlice';
 import AddUpdateAppointment from '../pages/appointments/components/AddUpdateAppointment';
 import { openCreateAppointment } from '../pages/appointments/config/AppointmentSlice';
+import { handleCalSlot } from '../add-update-appt/config/AddUpdateApptSlice';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -37,11 +38,18 @@ const ApptDndCalendar = () => {
 
   const handleSelectSlot = useCallback((selected) => {
     setOpenSimpleAppt(true);
+    // console.log(selected, 'selected');
     // dispatch(openCreateAppointment(true));
+    dispatch(
+      handleCalSlot({
+        check: 'time',
+        sObj: selected,
+      })
+    );
   }, []);
 
   const handleSelectEvent = useCallback((event) => {
-    // console.log(event);
+    // console.log(event, 'event');
     setOpenSimpleAppt(true);
     // window.alert(event?.title);
   }, []);
@@ -117,7 +125,7 @@ const ApptDndCalendar = () => {
           showMultiDayTimes={true}
           defaultView={viewType}
           dayLayoutAlgorithm="no-overlap"
-          step={5}
+          step={15}
           timeslots={rowLength / 5}
           className="custom-time-column"
           style={{

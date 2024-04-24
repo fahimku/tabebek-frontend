@@ -29,12 +29,35 @@ const AddUpdateApptSlice = createSlice({
     },
     singleApptData: null,
     apptPatientSearchList: [],
+    apptStaffList: [],
+    apptSpList: [],
   },
   reducers: {
     handleApptType: (state, { payload }) => {
       state.singlebillApptLockList = [];
       state.singlebillApptUsedList = [];
       state.deletedBulkItems = [];
+    },
+    handleApptStaff: (state, { payload }) => {
+      if (payload?.check === 'list') {
+        state.apptStaffList = payload?.dList;
+        state.apptSpList = payload?.sList;
+      }
+    },
+    handleCalSlot: (state, { payload }) => {
+      if (payload?.check === 'time') {
+        const slotArr = payload?.sObj?.slots;
+        const t1 = slotArr[0];
+        const t2 = slotArr[slotArr?.length - 1];
+
+        const sTime = moment(t1).format('LT');
+        const eTime = moment(t2).format('LT');
+        const diff = moment(t2).diff(moment(t1), 'minute');
+
+        state.apptModalDetails.start_time = sTime;
+        state.apptModalDetails.duration = diff;
+        state.apptModalDetails.end_time = eTime;
+      }
     },
   },
   extraReducers: {
@@ -48,9 +71,20 @@ const AddUpdateApptSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['apptAddUpdate/GetApptStaff/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptStaffList = data?.data;
+      }
+    },
+    ['apptAddUpdate/GetStaffRoster/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        console.log(data?.data);
+        // state.apptStaffList = data?.data;
+      }
+    },
   },
 });
 
-export const { handleApptType } = AddUpdateApptSlice.actions;
+export const { handleApptType, handleApptStaff, handleCalSlot } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;

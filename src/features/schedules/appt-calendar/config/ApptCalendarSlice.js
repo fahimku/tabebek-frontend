@@ -26,6 +26,7 @@ const ApptCalendarSlice = createSlice({
     aptLoading: false,
     calendarStaffList: [],
     calendarSpList: [],
+    SpListForPopUp: [],
     calendarSubSpList: [],
     calendarPatientList: [],
     CalendarApptList: [],
@@ -86,6 +87,7 @@ const ApptCalendarSlice = createSlice({
     ['apptCalendar/CalendarSpStaff/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.calendarSpList = [spAllObj, ...data?.data];
+        state.SpListForPopUp = data?.data;
 
         state.apptFilterObj.sp_id = spAllObj?.id;
         state.apptFilterObj.sub_sp_id = subSpAllObj?.id;
