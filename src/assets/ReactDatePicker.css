@@ -137,3 +137,7 @@
 .date-picker-icon .MuiSvgIcon-root {
   font-size: 1.2rem !important;
 }
+
+.react-datepicker__close-icon::after {
+  background-color: #4fb6bb !important;
+}

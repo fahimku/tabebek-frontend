@@ -10,7 +10,7 @@ const ApptCalendarEvent = ({ event }) => {
 
   return (
     <div>
-      {`${event?.appointment_status}: ${pName}, `}
+      {`${event?.appointment_status}: ${pName}, Service Unit: ${event?.service_type}, `}
       <span
         style={{
           color: event?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
