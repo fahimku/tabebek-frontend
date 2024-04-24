@@ -13,13 +13,13 @@ const AddUpdateApptSlice = createSlice({
       patient_id: '',
       patient_name: '',
       patient_mrn: '',
-      patient_type: '',
-      visit_type: '',
+      patient_type: 'Cash',
+      visit_type: 'Standard',
+      appointment_type: 'New Appt',
+      appointment_status: 'Scheduled',
       staff_id: '',
-      appointment_type: '',
-      appointment_status: '',
       start_time: '',
-      duration: '',
+      duration: '15',
       end_time: '',
       resource: '',
       service_type: '',
@@ -59,6 +59,11 @@ const AddUpdateApptSlice = createSlice({
         state.apptModalDetails.end_time = eTime;
       }
     },
+    handleApptData: (state, { payload }) => {
+      if (payload?.check === 'fillData') {
+        state.apptModalDetails = payload?.newData;
+      }
+    },
   },
   extraReducers: {
     ['apptAddUpdate/SearchApptPatient/fulfilled']: (state, { payload: { data, status } }) => {
@@ -85,6 +90,6 @@ const AddUpdateApptSlice = createSlice({
   },
 });
 
-export const { handleApptType, handleApptStaff, handleCalSlot } = AddUpdateApptSlice.actions;
+export const { handleApptType, handleApptStaff, handleCalSlot, handleApptData } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;

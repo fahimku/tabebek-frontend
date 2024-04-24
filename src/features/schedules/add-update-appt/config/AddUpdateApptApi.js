@@ -1,5 +1,6 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
+import apiInstance from 'src/config/AxiosInstance';
 
 export const GetApptId = createAsyncThunk('apptAddUpdate/GetApptId', async () => {
   let result = await AsyncInstance.get(`code-generate/appointment`)
@@ -27,6 +28,7 @@ export const SearchApptPatient = createAsyncThunk('apptAddUpdate/SearchApptPatie
 });
 
 export const CreateAppt = createAsyncThunk('apptAddUpdate/CreateAppt', async (body) => {
+  console.log('ASDF', body);
   let result = await apiInstance
     .post(`create-appointment`, body)
     .then((response) => {

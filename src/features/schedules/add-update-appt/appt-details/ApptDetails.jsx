@@ -1,16 +1,14 @@
-import { Box, Button, Divider, Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import { Box, Button, Divider, Grid, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useRef } from 'react';
-import { useForm } from 'react-hook-form';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import AddIcon from '@mui/icons-material/Add';
-import { fNumber } from 'src/utils/formatNumber';
 import CreateIcon from '@mui/icons-material/Create';
-import { CreateAppt, GetApptId } from '../config/AddUpdateApptApi';
+import { CreateAppt, GetStaffRoster } from '../config/AddUpdateApptApi';
 import moment from 'moment';
 import ApptPatientSearch from './ApptPatientSearch';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
@@ -19,39 +17,15 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { handleApptStaff } from '../config/AddUpdateApptSlice';
 import { fTime24 } from 'src/utils/formatTime';
 
-const ApptDetails = () => {
+const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues }) => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
   const { apptModalDetails, singleApptData, apptStaffList, apptSpList } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
-  const { apptFilterObj, calendarStaffList, SpListForPopUp } = useSelector((state) => state.ApptCalendarSlice);
-  const { handleSubmit, control, reset, setValue, watch, getValues } = useForm({
-    defaultValues: {
-      appt_id: '',
-      date: moment(new Date()),
-      speciality_id: '',
-      sub_speciality_id: '',
-      patient_id: '',
-      patient_name: '',
-      patient_mrn: '',
-      patient_type: '',
-      visit_type: '',
-      staff_id: '',
-      appointment_type: '',
-      appointment_status: '',
-      start_time: '',
-      duration: '15',
-      end_time: '',
-      resource: '',
-      service_type: '',
-      consent_form: '',
-      reminder_profile: '',
-      comment: '',
-      allow_sms: false,
-      send_email: false,
-    },
-  });
+  const { apptFilterObj, calendarStaffList, SpListForPopUp, calSlotObj } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
 
   const appointmentData = null;
 
@@ -62,38 +36,39 @@ const ApptDetails = () => {
     appointment_date: moment(new Date(watch('date'))).format('DD-MM-YYYY'),
     patient_id: watch('patient_id')?.id,
   };
+
   const isPatientavailed = () => {
     if (watch('date') && watch('start_time') && watch('patient_id')?.id) {
       // dispatch(PatientApptCheck(availableBody));
     }
   };
 
-  useEffect(() => {
-    if (singleApptData?.id && newApptFetch.current) return;
-    else {
-      newApptFetch.current = true;
-      var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
-      dispatch(
-        handleApptStaff({
-          check: 'list',
-          dList: calendarStaffList,
-          sList: SpListForPopUp,
-        })
-      );
-      setValue('staff_id', apptFilterObj?.staff_id);
-      setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-      setValue('patient_type', 'Cash');
-      setValue('date', apptFilterObj?.appt_date);
-      setValue('visit_type', 'Standard');
-      setValue('appointment_type', 'New Appt');
-      setValue('appointment_status', 'Scheduled');
-      setValue('patient_id', apptFilterObj?.patient_id);
+  // useEffect(() => {
+  //   if (singleApptData?.id && newApptFetch.current) return;
+  //   else {
+  //     newApptFetch.current = true;
+  //     var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
+  //     dispatch(
+  //       handleApptStaff({
+  //         check: 'list',
+  //         dList: calendarStaffList,
+  //         sList: SpListForPopUp,
+  //       })
+  //     );
+  //     setValue('staff_id', apptFilterObj?.staff_id);
+  //     setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
+  //     setValue('patient_type', 'Cash');
+  //     setValue('date', apptFilterObj?.appt_date);
+  //     setValue('visit_type', 'Standard');
+  //     setValue('appointment_type', 'New Appt');
+  //     setValue('appointment_status', 'Scheduled');
+  //     setValue('patient_id', apptFilterObj?.patient_id);
 
-      setValue('start_time', apptModalDetails?.start_time);
-      setValue('duration', apptModalDetails?.duration);
-      setValue('end_time', apptModalDetails?.end_time);
-    }
-  }, [apptModalDetails]);
+  //     setValue('start_time', apptModalDetails?.start_time);
+  //     setValue('duration', apptModalDetails?.duration);
+  //     setValue('end_time', apptModalDetails?.end_time);
+  //   }
+  // }, [apptModalDetails]);
 
   const handleTypeOfPatient = (newValue) => {
     // insurance case
@@ -123,25 +98,26 @@ const ApptDetails = () => {
   };
 
   const handleApptDate = (newValue) => {
-    availableBody.appointment_date = moment(newValue).format('DD-MM-YYYY');
+    // availableBody.appointment_date = moment(newValue).format('DD-MM-YYYY');
     // isPatientavailed();
 
-    // dispatch(
-    //   GetCreateAptStaff({
-    //     sub_speciality_id: appointmentData?.sub_specialty_id,
-    //     appointment_date: moment(newValue).format('DD-MM-YYYY'),
-    //   })
-    // )
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.success) {
-    //       setIsHoliday(false);
-    //       const findOne = data?.data?.find((i) => i?.id === appointmentData.staff_id?.id);
-    //       handlePractitioner(findOne || null);
-    //     } else {
-    //       setIsHoliday(true);
-    //     }
-    //   });
+    dispatch(
+      GetStaffRoster({
+        practitioner_id: watch('staff_id')?.id,
+        date: moment(newValue).format('DD-MM-YYYY'),
+        allow_multiple_appointments: watch('speciality_id')?.availability_status,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        // if (data?.success) {
+        //   setIsHoliday(false);
+        //   const findOne = data?.data?.find((i) => i?.id === appointmentData.staff_id?.id);
+        //   handlePractitioner(findOne || null);
+        // } else {
+        //   setIsHoliday(true);
+        // }
+      });
   };
 
   const handleStartTime = (newValue) => {
@@ -165,35 +141,40 @@ const ApptDetails = () => {
 
     const body = {
       id: singleApptData?.id,
-      appointmentObj: {
+      apptObj: {
         appointment_id: '',
-        patient_type: singleApptData?.visit_type || '',
-        visit_type: singleApptData?.visit_type || '',
-        appointment_status: singleApptData?.appointment_status || '',
-        resource: singleApptData?.resource || '',
-        appointment_date: singleApptData?.appointment_date || '',
-        start_time: singleApptData?.start_time || '14:15',
-        duration: singleApptData?.duration || '',
-        end_time: singleApptData?.end_time || '14:30:00',
-        service_type: singleApptData?.service_type || '',
-        appointment_type: singleApptData?.appointment_type || '',
+        patient_id:
+          {
+            ...data?.patient_id,
+            register_type: 'Permanent',
+          } || null,
+        patient_type: data?.visit_type || '',
+        visit_type: data?.visit_type || '',
+        appointment_status: data?.appointment_status || '',
+        resource: data?.resource || '',
+        appointment_date: data?.date || '',
+        start_time: data?.start_time || '',
+        duration: data?.duration || '',
+        end_time: data?.end_time || '',
+        service_type: data?.service_type || '',
+        appointment_type: data?.appointment_type || '',
         consent_form: '',
         reminder_profile: '',
-        staff_id: singleApptData?.staff_id?.id || '',
-        specialty_id: singleApptData?.specialty_id || '',
-        sub_specialty_id: singleApptData?.sub_specialty_id || '',
-        patient_id: singleApptData?.patient_id || '',
+        staff_id: data?.staff_id?.id || '',
+        specialty_id: data?.speciality_id || '',
+        sub_specialty_id:
+          data?.speciality_id?.sub_specialities?.length > 0 ? data?.speciality_id?.sub_specialities[0]?.id : '',
         chief_complaints: [],
         diagnosis: [],
-        invoice_information: {},
-        comment: singleApptData?.comment || '',
-        allow_sms: singleApptData?.allow_sms || '',
-        visit_id: singleApptData?.visit_id || '',
+        comment: data?.comment || '',
+        visit_id: data?.visit_id || '',
+        allow_sms: data?.allow_sms || false,
         request_id: '',
         appointment_unique_id: '',
         consultation_billing: null,
         charge_consultation: false,
         patient_confirmed: false,
+        invoice_information: null,
         billing: null,
         invoice_service: [],
         bulk_service: null,
@@ -206,7 +187,7 @@ const ApptDetails = () => {
     // const date1 = moment(apptDate);
     // const date2 = moment(filterDate);
 
-    dispatch(CreateAppt(body.appointmentObj));
+    dispatch(CreateAppt(body.apptObj));
   };
 
   return (
@@ -342,7 +323,7 @@ const ApptDetails = () => {
               label={t('duration')}
               isRequired={true}
               disableClearable={true}
-              list={[15, 30, 45]}
+              list={calSlotObj?.duration?.split(',')}
               isOptionEqualToValue={(option, value) => option === value}
               getOptionLabel={(option) => option || ''}
               changehandler={(newValue) => handleDuration(newValue)}
@@ -460,16 +441,16 @@ const ApptDetails = () => {
               }}
             />
             <MuiCheckBox
-              name="charge_consultation"
-              label={t('Consultation Charge')}
+              name="patient_confirmed"
+              label={t('Patient Confirmed')}
               control={control}
               rules={{
                 required: false,
               }}
             />
             <MuiCheckBox
-              name="patient_confirmed"
-              label={t('Patient Confirmed')}
+              name="charge_consultation"
+              label={t('Consultation Charge')}
               control={control}
               rules={{
                 required: false,

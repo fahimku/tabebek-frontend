@@ -35,6 +35,7 @@ const ApptCalendarSlice = createSlice({
     viewType: 'day',
     apptFilterObj: fObj,
     isShowApptFilter: true,
+    calSlotObj: null,
   },
   reducers: {
     handleApptCalDate: (state, { payload }) => {
@@ -88,6 +89,7 @@ const ApptCalendarSlice = createSlice({
       if (status === 200) {
         state.calendarSpList = [spAllObj, ...data?.data];
         state.SpListForPopUp = data?.data;
+        state.calSlotObj = data?.slot_info;
 
         state.apptFilterObj.sp_id = spAllObj?.id;
         state.apptFilterObj.sub_sp_id = subSpAllObj?.id;
