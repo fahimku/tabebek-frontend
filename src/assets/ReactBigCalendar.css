@@ -1,3 +1,7 @@
 .custom-today {
   background-color: transparent !important;
 }
+
+.rbc-day-slot .rbc-events-container {
+  margin-right: 0 !important;
+}

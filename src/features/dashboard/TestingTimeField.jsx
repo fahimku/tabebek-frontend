@@ -16,96 +16,93 @@ const TestingTimeField = () => {
   const tFormateList = ['AM', 'PM'];
   return (
     <>
-      <Grid container>
-        <Grid item xs={12} md={4}>
-          <Box
-            sx={{
-              display: 'flex',
-              justifyContent: 'flex-start',
-              alignItems: 'center',
-              //   border: '1px solid #bfbfbf',
-              //   borderRadius: '5px',
-              '.MuiFormControl-root': {},
+      <Box
+        sx={{
+          display: 'flex',
+          justifyContent: 'flex-start',
+          alignItems: 'center',
+          width: '100%',
+          //   border: '1px solid #bfbfbf',
+          //   borderRadius: '5px',
+          '.MuiFormControl-root': {},
+        }}
+      >
+        <Box
+          sx={{
+            minWidth: '6%',
+            '.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderTopRightRadius: '0',
+              borderBottomRightRadius: '0',
+            },
+          }}
+        >
+          <MuiSelect
+            label="HH"
+            name="time_h"
+            control={control}
+            rules={{
+              required: false,
             }}
           >
-            <Box
-              sx={{
-                minWidth: '6%',
-                '.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                  borderTopRightRadius: '0',
-                  borderBottomRightRadius: '0',
-                },
-              }}
-            >
-              <MuiSelect
-                label="HH"
-                name="time_h"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              >
-                {timeList.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Box>
-            <Box
-              sx={{
-                borderRight: '1px solid #dcdcdc',
-                borderLeft: '1px solid #dcdcdc',
-                minWidth: '6%',
-                '.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                  borderLeft: 'none',
-                  borderRight: 'none',
-                  borderRadius: '0',
-                },
-              }}
-            >
-              <MuiSelect
-                label="MM"
-                name="time_m"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              >
-                {minutesList.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Box>
-            <Box
-              sx={{
-                minWidth: '6%',
-                '.Mui-focused .MuiOutlinedInput-notchedOutline': {
-                  borderTopLeftRadius: '0',
-                  borderBottomLeftRadius: '0',
-                },
-              }}
-            >
-              <MuiSelect
-                label={watch('time_formate') || 'AM'}
-                name="time_formate"
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              >
-                {tFormateList.map((option) => (
-                  <MenuItem key={option} value={option}>
-                    {option}
-                  </MenuItem>
-                ))}
-              </MuiSelect>
-            </Box>
-          </Box>
-        </Grid>
-      </Grid>
+            {timeList.map((option) => (
+              <MenuItem key={option} value={option}>
+                {option}
+              </MenuItem>
+            ))}
+          </MuiSelect>
+        </Box>
+        <Box
+          sx={{
+            borderRight: '1px solid #dcdcdc',
+            borderLeft: '1px solid #dcdcdc',
+            minWidth: '6%',
+            '.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderLeft: 'none',
+              borderRight: 'none',
+              borderRadius: '0',
+            },
+          }}
+        >
+          <MuiSelect
+            label="MM"
+            name="time_m"
+            control={control}
+            rules={{
+              required: false,
+            }}
+          >
+            {minutesList.map((option) => (
+              <MenuItem key={option} value={option}>
+                {option}
+              </MenuItem>
+            ))}
+          </MuiSelect>
+        </Box>
+        <Box
+          sx={{
+            minWidth: '6%',
+            '.Mui-focused .MuiOutlinedInput-notchedOutline': {
+              borderTopLeftRadius: '0',
+              borderBottomLeftRadius: '0',
+            },
+          }}
+        >
+          <MuiSelect
+            label={watch('time_formate') || 'AM'}
+            name="time_formate"
+            control={control}
+            rules={{
+              required: false,
+            }}
+          >
+            {tFormateList.map((option) => (
+              <MenuItem key={option} value={option}>
+                {option}
+              </MenuItem>
+            ))}
+          </MuiSelect>
+        </Box>
+      </Box>
     </>
   );
 };

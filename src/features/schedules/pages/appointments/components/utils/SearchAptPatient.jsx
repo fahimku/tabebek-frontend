@@ -152,7 +152,7 @@ const SearchAptPatient = ({ consultationService }) => {
         label={t('patient_name')}
         ref={searchRef}
         name="patient_id"
-        placeholder="Search patient by name/MRN/Phone/ID"
+        placeholder="Search patient by Name/MRN/Phone/ID"
         loading={aptLoading}
         disabled={singleAppointment?.id ? true : false}
         list={searchPatientList}

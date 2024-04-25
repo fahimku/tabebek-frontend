@@ -284,6 +284,9 @@ const ApptListView = () => {
             onChange={(date) => {
               handleStartDate(date);
             }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
             // className="my-datepicker"
           />
         </div>
@@ -298,6 +301,9 @@ const ApptListView = () => {
             onChange={(date) => {
               handleEndDate(date);
             }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
           />
         </div>
       </Grid>

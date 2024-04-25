@@ -2,14 +2,15 @@ import React from 'react';
 
 const ApptCalendarEvent = ({ event }) => {
   // console.log(event, 'ASF');
+  const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
   const mName = event?.patient_information?.middle_name || '';
   const lName = event?.patient_information?.family_name || '';
-  const pName = `${fName} ${mName} ${lName}`;
+  const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
 
   return (
     <div>
-      {`${event?.appointment_status}: ${pName}, `}
+      {`${event?.appointment_status}: ${pName}, Service Unit: ${event?.service_type}, `}
       <span
         style={{
           color: event?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
