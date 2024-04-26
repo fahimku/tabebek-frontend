@@ -43,11 +43,11 @@ export const addApptWaiting = createAsyncThunk(
       })
 );
 
-export const updateInventoryUnitType = createAsyncThunk(
-  'inventory/updateUnitType',
+export const updateApptWaiting = createAsyncThunk(
+  'waitingAppointments/updateApptWaiting',
   async ({ id, ...body }) =>
     await apiInstance
-      .post(`inventory-unit-type-update/${id}`, body)
+      .post(`update-appt-waiting/${id}`, body)
       .then((response) => {
         return response;
       })
@@ -56,11 +56,11 @@ export const updateInventoryUnitType = createAsyncThunk(
       })
 );
 
-export const deleteInventoryUnitType = createAsyncThunk(
-  'inventory/deleteUnitType',
+export const deleteApptWaiting = createAsyncThunk(
+  'waitingAppointments/deleteApptWaiting',
   async (id) =>
     await apiInstance
-      .get(`/inventory-unit-type-delete/${id}`)
+      .get(`/delete-appt-waiting/${id}`)
       .then((response) => {
         return response;
       })

@@ -12,15 +12,23 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
+import TableAction from './TableAction';
 // import { PatientApptStatus } from '../appointment-daily-report/AppointmenDailyReportTable';
 
-const waitingAppointmentTable = ({
+const WaitingAppointmentTable = ({
   tableData,
+  fetchList,
+  setRow,
   filters,
   loading,
   totalRows,
   handlePerRowsChange,
   handlePageChange,
+  setShow,
+  show,
+  setMode,
+  mode,
+  setValue,
 }) => {
   const navigate = useNavigate();
   const [open, setOpen] = useState(false);
@@ -41,10 +49,23 @@ const waitingAppointmentTable = ({
 
   const tableColums = [
     {
-      name: 'ID',
+      name: 'Practitioner',
       sortable: false,
       omit: false,
-      selector: (row) => row?.appointment_id || '-',
+      selector: (row) => row?.staff_information?.name || '-',
+      cell: (row) => {
+        return (
+          <Tooltip title="Go to file">
+            <CustomTableCell value={row?.staff_information?.name || '-'} />
+          </Tooltip>
+        );
+      },
+    },
+    {
+      name: 'Speciality',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.speciality_information?.name || '-',
     },
     {
       name: 'Patient Name',
@@ -54,12 +75,14 @@ const waitingAppointmentTable = ({
       cell: (row) => {
         const iValue = (
           <Box
-            className="styledLink"
-            onClick={() => {
-              navigate(`/patient/update/${row?.patient_id}`);
-            }}
+          // className="styledLink"
+          // onClick={() => {
+          //   navigate(`/patient/update/${row?.patient_id}`);
+          // }}
           >
-            {` ${row?.patient_mrn || ''} - ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}
+            {` ${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+              row?.patient_information?.middle_name || ''
+            } ${row?.patient_information?.family_name || ''} `}
           </Box>
         );
         return (
@@ -69,98 +92,43 @@ const waitingAppointmentTable = ({
         );
       },
       selector: (row) => (
-        <Tooltip placement="left" title={` ${row?.first_name || ''} ${row?.family_name || ''}`}>
-          <span>{` ${row?.first_name || ''} ${row?.family_name || ''}`}</span>
+        <Tooltip
+          placement="left"
+          title={`${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`}
+        >
+          <span>{`${row?.patient_information?.first_name || ''} ${row?.patient_information?.family_name || ''}`}</span>
         </Tooltip>
       ),
     },
     {
-      name: 'Iqama / ID',
+      name: 'Mobile',
       sortable: false,
       omit: false,
       minWidth: '4rem',
-      cell: (row) => <CustomTableCell value={row?.iqama_id_no} />,
-      selector: (row) => (
-        <Tooltip placement="left" title={row?.iqama_id_no}>
-          <span>{row?.iqama_id_no}</span>
-        </Tooltip>
-      ),
+      selector: (row) => row?.patient_information?.phone || '-',
     },
     {
-      name: 'Practitioner',
+      name: 'Appointment Date',
       sortable: false,
       omit: false,
       minWidth: '4rem',
-      cell: (row) => <CustomTableCell value={row?.doctor_name} />,
-      selector: (row) => (
-        <Tooltip placement="left" title={row?.doctor_name}>
-          <span>{row?.doctor_name}</span>
-        </Tooltip>
-      ),
-    },
-    {
-      name: 'Department',
-      sortable: false,
-      omit: false,
-      minWidth: '9rem',
-      cell: (row) => <CustomTableCell value={row?.speciality_information?.speciality_name} />,
-      selector: (row) => row?.speciality_information?.speciality_name || '-',
-    },
-    {
-      name: 'Date',
-      sortable: false,
-      omit: false,
-      minWidth: '9rem',
       selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Time',
+      name: 'Class',
       sortable: false,
       omit: false,
-      minWidth: '10rem',
-      selector: (row) => fTimeString(row?.start_time) || '-',
-    },
-    // {
-    //   name: 'Status',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.appointment_status || '-',
-    //   // cell: (row) => <PatientApptStatus row={row} />,
-    // },
-    {
-      name: 'Type',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.appointment_type || '-',
+      minWidth: '9rem',
+      selector: (row) => (row?.class_information && row?.class_information?.id) || '-',
     },
     {
-      name: 'Package Assignment Name',
+      name: 'Priority',
       sortable: false,
       omit: false,
-      minWidth: '13rem',
-      cell: (row) => <CustomTableCell value={handlePkgArr(row)?.name} />,
-      selector: (row) => handlePkgArr(row)?.name || '-',
+      minWidth: '9rem',
+      selector: (row) => row?.priority,
     },
-    {
-      name: 'Package Assignment',
-      sortable: false,
-      omit: false,
-      minWidth: '13rem',
-      cell: (row) => <CustomTableCell value={handlePkgArr(row)?.codeArr} />,
-      selector: (row) => handlePkgArr(row)?.codeArr || '-',
-    },
-    {
-      name: 'Duration',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.duration || '-',
-    },
-    // {
-    //   name: 'Invoiced',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.appointment_status || '-',
-    // },
+
     {
       name: (
         <>
@@ -173,7 +141,7 @@ const waitingAppointmentTable = ({
           </IconButton>
         </>
       ),
-      cell: (row, index) => <></>,
+      cell: (row, index) => <TableAction {...{ row, fetchList, setShow, show, setMode, mode, setValue }} />,
       maxWidth: '0',
     },
   ];
@@ -222,4 +190,4 @@ const waitingAppointmentTable = ({
   );
 };
 
-export default waitingAppointmentTable;
+export default WaitingAppointmentTable;

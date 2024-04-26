@@ -1,12 +1,14 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Autocomplete,
   Box,
   Checkbox,
   Chip,
+  CircularProgress,
   FormControlLabel,
   Grid,
   IconButton,
+  InputAdornment,
   MenuItem,
   TextField,
 } from '@mui/material';
@@ -29,18 +31,24 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 
-import { getToday, getDateFormate } from 'src/constants/helper';
+import { getToday, getDateFormate, debounceFunc } from 'src/constants/helper';
 import { handleFiltersAllAppointmentReport, handleSpSubSpStaff } from '../reports/config/ReportsSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
 import DropDown from 'src/components/ui/DropDown';
 import { reportTableWrapper } from '../reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-import waitingAppointmentTable from './waiting-appointment-table';
+
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import AddEditWaitingApp from './waiting-appointment-table/AddEditWaitingApp';
-import { handleWaitingAppointmentsFilters } from './configs/WaitingAppointmentSlice';
+import {
+  handleResetWaitingAppointmentsFilters,
+  handleWaitingAppointmentsFilters,
+} from './configs/WaitingAppointmentSlice';
+import { apptWaitingList, filterClassRecurringAppt } from './configs/WaitingAppointmentApi';
+import { CalendarPatient, CalendarSpStaff, CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
+import WaitingAppointmentTable from './waiting-appointment-table';
 
 const WaitingAppointmentMain = () => {
   const dispatch = useDispatch();
@@ -54,6 +62,7 @@ const WaitingAppointmentMain = () => {
       priority: '',
       sequence: '',
       note: '',
+      id: '',
       type: 'Appointment', //Class/Appointment
       // class_id: '', // getting class_id
       class_recurring_id: '', // normal id
@@ -62,52 +71,65 @@ const WaitingAppointmentMain = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { reportBUList, reportSpecialityList, reportSubSpecialityList, reportDoctorList, WaitingAppointmentFilters } =
     useSelector((state) => state.WaitingAppointmentSlice);
+  const { calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [selectedStaff, setSelectedStaff] = useState([]);
   const [speciality, setSpeciality] = useState([]);
-  const [subSpeciality, setSubSpeciality] = useState([]);
+  const [classList, setClassList] = useState([]);
   const [tableData, setTableData] = useState([]);
   const [isClear, setIsClear] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [addEditShow, setAddEditShow] = useState(false);
+  const [PLoading, setPLoading] = useState(false);
   const [mode, setMode] = useState('');
+  const [row, setRow] = useState(null);
 
   const body = {
     speciality_id: WaitingAppointmentFilters.speciality_id,
     sub_speciality_id: WaitingAppointmentFilters.sub_speciality_id,
-    staff_ids: WaitingAppointmentFilters.staff_ids || '',
-    patient_ids: WaitingAppointmentFilters.patient_ids || '',
+    staff_id: WaitingAppointmentFilters.staff_id || '',
+    patient_id: WaitingAppointmentFilters.patient_id || '',
     type: WaitingAppointmentFilters.type || '',
     start_point: 0,
     limit: rowsPerPage,
     start_date: getDateFormate(WaitingAppointmentFilters.start_date) || getDateFormate(getToday()),
     end_date: getDateFormate(WaitingAppointmentFilters.end_date) || getDateFormate(getToday()),
-  };
-
-  const handlePatientName = (newValue) => {
-    setIsClear(false);
-    // setValue('patient_ids', newValue?.id || '');
-    handleFilter({ check: 'patient_ids', value: newValue?.id });
-    body.patient_ids = [newValue?.id] || [];
+    class_recurring_id: '',
   };
 
   const fetchList = () => {
     setLoading(true);
 
-    // body.priority = WaitingAppointmentFilters.priority.id || reportBUList[0]?.id || '';
-    body.speciality_id = WaitingAppointmentFilters.speciality_id || '';
-    body.sub_speciality_id = WaitingAppointmentFilters.sub_speciality_id || '';
-    body.staff_ids = WaitingAppointmentFilters.staff_ids?.map((item) => item?.id);
-    body.patient_ids = WaitingAppointmentFilters.patient_ids ? [WaitingAppointmentFilters.patient_ids] : [];
+    if (WaitingAppointmentFilters.speciality_id.id === -1) {
+      body.speciality_id = '';
+      body.sub_speciality_id = '';
+    } else {
+      body.speciality_id = WaitingAppointmentFilters.speciality_id.id || '';
+      body.sub_speciality_id =
+        (WaitingAppointmentFilters?.speciality_id?.sub_specialities &&
+          WaitingAppointmentFilters?.speciality_id?.sub_specialities.length > 0 &&
+          WaitingAppointmentFilters?.speciality_id?.sub_specialities[0].id) ||
+        '';
+    }
+    body.priority = WaitingAppointmentFilters.priority;
+
+    body.staff_id =
+      WaitingAppointmentFilters.staff_id.id ||
+      (calendarStaffList && calendarStaffList.length > 0 && calendarStaffList[0].id) ||
+      '';
+    body.patient_id = WaitingAppointmentFilters.patient_id ? WaitingAppointmentFilters.patient_id?.id : '';
     body.type = WaitingAppointmentFilters.type;
     body.start_date = getDateFormate(WaitingAppointmentFilters.start_date) || getDateFormate(getToday());
     body.end_date = getDateFormate(WaitingAppointmentFilters.end_date) || getDateFormate(getToday());
 
-    dispatch(AllAppointmentsData(body))
+    dispatch(apptWaitingList(body))
       .unwrap()
       .then(({ data }) => {
         setTableData(data?.data);
@@ -117,59 +139,50 @@ const WaitingAppointmentMain = () => {
   };
 
   useEffect(() => {
-    if (userData?.id) {
-      setLoading(true);
-      dispatch(GetReportBUApi(userData?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            var buId = data?.data[0]?.id;
-
-            if (!WaitingAppointmentFilters?.priority) {
-              handleFilter({ check: 'priority', value: data?.data[0] });
-            }
-            dispatch(GetBuSpSubSpAndStaff(buId))
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.success) {
-                  var newObj = data?.data;
-                  dispatch(
-                    handleSpSubSpStaff({
-                      check: 'sp',
-                      newData: newObj[0],
-                    })
-                  );
-                  const body = {
-                    speciality_id: WaitingAppointmentFilters.speciality_id || '',
-                    sub_speciality_id: WaitingAppointmentFilters.sub_speciality_id || '',
-                    staff_ids: WaitingAppointmentFilters?.staff_ids || '',
-
-                    patient_ids: WaitingAppointmentFilters.patient ? WaitingAppointmentFilters.patient : '',
-                    type: WaitingAppointmentFilters.type || '',
-                    start_point: WaitingAppointmentFilters.start_point,
-                    limit: WaitingAppointmentFilters.limit,
-                    start_date: getDateFormate(WaitingAppointmentFilters.start_date),
-                    end_date: getDateFormate(WaitingAppointmentFilters.end_date),
-                  };
-
-                  dispatch(AllAppointmentsData(body))
-                    .unwrap()
-                    .then(({ data }) => {
-                      setTableData(data?.data);
-                      setTotalRows(data?.total_rows);
-                      setLoading(false);
-                    });
-                }
-              });
-          }
-        });
-    } else {
-    }
+    dispatch(CalendarStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          handleFilter({ check: 'staff_id', value: data?.data[0] });
+          dispatch(
+            CalendarSpStaff({
+              date: moment().format('DD-MM-YYYY'),
+              practitioner_id: data?.data[0]?.id,
+              allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data.success) {
+                fetchList();
+              }
+            });
+        }
+      });
   }, []);
+
+  const [patientName, setPatientName] = useState('');
+  const patientRef = useRef('');
+
+  const handlePatientSearch = useCallback(
+    debounceFunc(() => {
+      if (patientRef.current) {
+        setPLoading(true);
+        return dispatch(
+          CalendarPatient({
+            text: patientRef.current,
+          })
+        ).then(() => {
+          setPLoading(false);
+        });
+      }
+    }, 1000),
+    []
+  );
 
   const handleFilters = () => {
     setRowsPerPage(10);
-    // fetchList();
+    fetchList();
   };
 
   const handlePageChange = (page) => {
@@ -187,6 +200,26 @@ const WaitingAppointmentMain = () => {
   const handleFilter = (args) => {
     dispatch(handleWaitingAppointmentsFilters(args));
   };
+  useEffect(() => {
+    if (WaitingAppointmentFilters.type !== 'Class') {
+      return;
+    }
+    dispatch(
+      filterClassRecurringAppt({
+        appointment_date: getDateFormate(WaitingAppointmentFilters.appointment_date),
+        staff_id: WaitingAppointmentFilters?.staff_id?.id,
+        sub_speciality_id:
+          (WaitingAppointmentFilters?.speciality_id &&
+            WaitingAppointmentFilters?.speciality_id?.sub_specialities.length > 0 &&
+            WaitingAppointmentFilters?.speciality_id?.sub_specialities[0]?.id) ||
+          '',
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) setClassList(data?.data);
+      });
+  }, [WaitingAppointmentFilters.type, WaitingAppointmentFilters.appointment_date]);
   const filters = (
     <Grid
       container
@@ -196,175 +229,143 @@ const WaitingAppointmentMain = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <Autocomplete
+          label={t('Practitioner')}
+          value={WaitingAppointmentFilters.staff_id || ''}
+          getOptionLabel={(option) => option.name || ''}
+          isOptionEqualToValue={(option, value) => option?.name === value?.name}
           disableClearable={true}
           size="small"
-          options={reportBUList}
-          getOptionLabel={(option) => option?.name || ''}
-          value={WaitingAppointmentFilters.priority}
-          InputLabelProps={{
-            shrink: true,
+          onChange={(_, newValue) => {
+            handleFilter({ check: 'staff_id', value: newValue });
+            dispatch(
+              CalendarSpStaff({
+                date: moment().format('DD-MM-YYYY'),
+                practitioner_id: newValue?.id,
+                allow_multiple_appointments: newValue?.allow_multiple_appointments,
+              })
+            );
           }}
-          onChange={(event, newValue) => {
-            handleFilter({ check: 'priority', value: newValue });
+          options={calendarStaffList || []}
+          renderInput={(params) => (
+            <TextField focused {...params} size="small" label="Practitioner" placeholder="Select Practitioner ..." />
+          )}
+        />
+      </Grid>
 
-            dispatch(GetBuSpSubSpAndStaff(newValue?.id))
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.success) {
-                  dispatch(
-                    handleSpSubSpStaff({
-                      check: 'sp',
-                      newData: data?.data[0],
-                    })
-                  );
-                }
-              });
-          }}
-          renderInput={(params) => (
-            <TextField
-              InputLabelProps={{
-                shrink: true,
-              }}
-              {...params}
-              label={t('Branch')}
-            />
-          )}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <Autocomplete
-          multiple
-          limitTags={2}
+          label={t('Speciality')}
+          value={WaitingAppointmentFilters.speciality_id || ''}
+          getOptionLabel={(option) => option.speciality_name || ''}
+          isOptionEqualToValue={(option, value) => option?.speciality_name === value?.speciality_name}
+          disableClearable={true}
           size="small"
-          fullWidth
-          sx={insuranceStyle}
-          options={reportSpecialityList}
-          disableCloseOnSelect={true}
-          getOptionLabel={(option) => option?.speciality_name}
-          value={WaitingAppointmentFilters.speciality_id}
-          onChange={(e, newValue) => {
-            handleFilter({
-              check: 'speciality_id',
-              value: newValue,
-            });
-          }}
-          renderTags={(tagValue, getTagProps) =>
-            tagValue
-              ?.slice(0, 2)
-              ?.map((option, index) => <Chip {...getTagProps({ index })} label={option.speciality_name} />)
-          }
-          renderOption={(props, option, { selected }) => (
-            <li {...props}>
-              <FormControlLabel
-                label={option.speciality_name}
-                control={
-                  <Checkbox
-                    size="sm"
-                    checked={
-                      selected ||
-                      WaitingAppointmentFilters.speciality_id.some(
-                        (item) => option.speciality_name === item.speciality_name
-                      )
-                    }
-                  />
-                }
-              />
-            </li>
-          )}
-          renderInput={(params) => <TextField focused {...params} label="Speciality" placeholder="Select multiple.." />}
-        />
-      </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <Autocomplete
-          multiple
-          sx={insuranceStyle}
-          limitTags={2}
-          size="small"
-          fullWidth
-          options={reportSubSpecialityList}
-          disableCloseOnSelect={true}
-          getOptionLabel={(option) => option?.name}
-          value={WaitingAppointmentFilters.sub_speciality_id}
           onChange={(_, newValue) => {
-            handleFilter({ check: 'sub_speciality_id', value: newValue });
+            handleFilter({ check: 'speciality_id', value: newValue });
           }}
-          renderTags={(tagValue, getTagProps) =>
-            tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
-          }
-          renderOption={(props, option, { selected }) => (
-            <li {...props}>
-              <FormControlLabel
-                label={option.name}
-                control={
-                  <Checkbox
-                    size="sm"
-                    checked={
-                      selected || WaitingAppointmentFilters.sub_speciality_id.some((item) => option.name === item.name)
-                    }
-                  />
-                }
-              />
-            </li>
-          )}
+          options={calendarSpList || []}
           renderInput={(params) => (
-            <TextField focused {...params} label={t('Sub Speciality')} placeholder="Select multiple.." />
+            <TextField focused {...params} size="small" label="Speciality" placeholder="Select Speciality ..." />
           )}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+
+      <Grid item xs={6} md={3}>
         <Autocomplete
-          multiple
-          sx={insuranceStyle}
-          limitTags={1}
           size="small"
-          options={reportDoctorList}
-          disableCloseOnSelect={true}
-          getOptionLabel={(option) => option?.name}
-          value={WaitingAppointmentFilters.staff_ids}
-          onChange={(_, newValue) => {
-            handleFilter({ check: 'staff_ids', value: newValue });
+          id="patient_id"
+          name="patient_id"
+          ref={patientRef}
+          options={calendarPatientList}
+          getOptionLabel={(option) => pName(option) || ''}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          value={WaitingAppointmentFilters.patient_id || ''}
+          onChange={(_, data) => {
+            handleFilter({ check: 'patient_id', value: data });
           }}
-          renderTags={(tagValue, getTagProps) =>
-            tagValue?.slice(0, 2)?.map((option, index) => <Chip {...getTagProps({ index })} label={option.name} />)
-          }
-          renderOption={(props, option, { selected }) => (
-            <li {...props}>
-              <FormControlLabel
-                label={option.name}
-                control={
-                  <Checkbox
-                    size="sm"
-                    checked={selected || WaitingAppointmentFilters.staff_ids.some((item) => option.name === item.name)}
-                  />
-                }
+          // inputValue={WaitingAppointmentFilters.staff_id}
+          inputValue={patientName}
+          onInputChange={(_, value) => {
+            patientRef.current = value;
+            setPatientName(value);
+          }}
+          renderInput={(params) => {
+            params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
+            params.InputProps.endAdornment = (
+              <>
+                <InputAdornment position="end">
+                  {PLoading && <CircularProgress color="inherit" size={20} />}
+                </InputAdornment>
+                {params.InputProps.endAdornment}
+              </>
+            );
+            return (
+              <TextField
+                {...params}
+                variant="outlined"
+                size="small"
+                focused
+                label="Patient"
+                placeholder="Search patient by name/ MRN/ Phone/ ID"
               />
-            </li>
-          )}
+            );
+          }}
+        />
+      </Grid>
+
+      <Grid item xs={6} md={3}>
+        <Autocomplete
+          label={t('Priority')}
+          value={WaitingAppointmentFilters.priority || ''}
+          disableClearable={true}
+          size="small"
+          options={['VIP', 'High', 'Medium', 'Low']}
+          getOptionLabel={(option) => option || ''}
+          onChange={(_, value) => {
+            handleFilter({ check: 'priority', value: value });
+          }}
           renderInput={(params) => (
-            <TextField focused {...params} label="Practitioner" placeholder="Select multiple.." />
+            <TextField focused {...params} size="small" label="Priority" placeholder="Select Priority ..." />
           )}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+
+      <Grid item xs={6} md={3}>
         <MuiSelect
-          label={t('Appointment Status')}
+          name="type"
           value={WaitingAppointmentFilters.type}
-          changeHandler={(newValue) => {
-            handleFilter({ check: 'type', value: newValue });
+          changeHandler={(value) => {
+            handleFilter({ check: 'type', value: value });
           }}
+          label={t('Type')}
+          disabled={!WaitingAppointmentFilters.staff_id ? true : false}
         >
-          <MenuItem value="">Choose</MenuItem>
-          {/* {statusList.map((item) => (
+          {['Appointment', 'Class']?.map((item) => (
             <MenuItem value={item}>{item}</MenuItem>
-          ))} */}
+          ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+
+      {/* {WaitingAppointmentFilters?.type === 'Class' && (
+        <Grid item xs={6} md={3}>
+          <MuiAutoComplete
+            name="class_recurring_id"
+            label={t('Class Recurring')}
+            inputValue={WaitingAppointmentFilters.class_recurring_id}
+            getOptionLabel={(option) => option.name || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            disableClearable={true}
+            changehandler={(newValue) => {
+              handleFilter({ check: 'class_recurring_id', value: newValue });
+            }}
+            list={classList || []}
+          />
+        </Grid>
+      )} */}
+
+      <Grid item xs={6} md={3}>
         <MuiDatePicker
           label={t('start_date')}
           maxDate={WaitingAppointmentFilters.end_date}
@@ -375,7 +376,7 @@ const WaitingAppointmentMain = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <MuiDatePicker
           label={t('End Date')}
           minDate={WaitingAppointmentFilters.start_date}
@@ -386,18 +387,26 @@ const WaitingAppointmentMain = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+
+      <Grid item xs={6} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
       </Grid>
     </Grid>
   );
+
+  const pName = (option) =>
+    option?.patient_mrn
+      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+          option?.family_name || ''
+        } - ${option?.phone || ''} `
+      : '';
 
   return (
     <>
       <Box sx={reportTableWrapper}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/reports" />
+            <GoBack to="/appointments" />
             Waiting Appointments
           </HeadTitle>
           <Wrapper>
@@ -413,10 +422,7 @@ const WaitingAppointmentMain = () => {
               </IconButton>
               <IconButton
                 onClick={() => {
-                  if (watch('search') === '') {
-                    return;
-                  }
-                  setValue('search', '');
+                  dispatch(handleResetWaitingAppointmentsFilters());
                   fetchList();
                 }}
               >
@@ -437,13 +443,17 @@ const WaitingAppointmentMain = () => {
             </Wrapper>
           </Wrapper>
         </TitleWrapper>
-        <waitingAppointmentTable
+        <WaitingAppointmentTable
           tableData={tableData || []}
-          filters={filters}
+          filters={isShowFilter ? filters : <></>}
           loading={loading}
+          fetchList={fetchList}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
+          setShow={setAddEditShow}
+          show={addEditShow}
+          {...{ setMode, mode, setValue }}
         />
         {addEditShow && (
           <AddEditWaitingApp
@@ -451,6 +461,7 @@ const WaitingAppointmentMain = () => {
             show={addEditShow}
             mode={mode}
             setMode={setMode}
+            fetchList={fetchList}
             {...{ handleSubmit, control, setValue, watch, reset }}
           />
         )}

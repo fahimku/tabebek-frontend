@@ -6,20 +6,33 @@ const WaitingAppointmentSlice = createSlice({
   initialState: {
     WaitingAppointmentsList: [],
     WaitingAppointmentFilters: {
-      start_date: '',
-      end_date: '',
+      start_date: new Date(),
+      end_date: new Date(),
       patient_id: '',
       speciality_id: '',
       sub_speciality_id: '',
       staff_id: '',
-      priority: '', // comes from Rizwan bhai
-      type: '', // class and appoint comes from Rizwan bhai
-      class_recurring_id: '', // pass it for the itme blank
+      priority: 'Medium',
+      type: 'Appointment',
+      class_recurring_id: '',
     },
   },
   reducers: {
     handleWaitingAppointmentsFilters: (state, { payload }) => {
       state.WaitingAppointmentFilters[payload.check] = payload.value;
+    },
+    handleResetWaitingAppointmentsFilters: (state, _) => {
+      state.WaitingAppointmentFilters = {
+        start_date: new Date(),
+        end_date: new Date(),
+        patient_id: '',
+        speciality_id: '',
+        sub_speciality_id: '',
+        staff_id: '',
+        priority: 'Medium',
+        type: 'Appointment',
+        class_recurring_id: '',
+      };
     },
   },
   extraReducers: {
@@ -33,12 +46,9 @@ const WaitingAppointmentSlice = createSlice({
         state.WaitingAppointmentsList = data.data;
       }
     },
-    ['inventory/updateUnitType/fulfilled']: (state, action) => {
+    ['waitingAppointments/updateApptWaiting/fulfilled']: (state, action) => {
       if (action.payload.status === 200) {
         toast.success(action.payload.data?.message);
-        state.WaitingAppointmentsList = state?.WaitingAppointmentsList.map((val) =>
-          val.id === action.meta.arg.id ? action.meta.arg : val
-        );
       }
     },
     ['waitingAppointments/apptWaitingList/fulfilled']: (state, { payload: { data, status } }) => {
@@ -46,7 +56,7 @@ const WaitingAppointmentSlice = createSlice({
         state.WaitingAppointmentsList = data?.data;
       }
     },
-    ['inventory/deleteUnitType/fulfilled']: (state, { payload: { data, status } }) => {
+    ['waitingAppointments/deleteApptWaiting/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
@@ -54,6 +64,7 @@ const WaitingAppointmentSlice = createSlice({
   },
 });
 
-export const { handleWaitingAppointmentsFilters } = WaitingAppointmentSlice.actions;
+export const { handleWaitingAppointmentsFilters, handleResetWaitingAppointmentsFilters } =
+  WaitingAppointmentSlice.actions;
 
 export default WaitingAppointmentSlice.reducer;
