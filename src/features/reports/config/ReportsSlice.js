@@ -317,10 +317,11 @@ const ReportsSlice = createSlice({
         var finalTotal = 0;
         payload.arr?.forEach((item) => {
           item?.payment_method.forEach(function (d) {
-            if (modeObj.hasOwnProperty(d.payment_method)) {
-              modeObj[d.payment_method] = modeObj[d.payment_method] + d.amount;
+            var value = d?.mode ? d?.mode : d?.payment_method;
+            if (modeObj.hasOwnProperty(value)) {
+              modeObj[value] = modeObj[value] + d.amount;
             } else {
-              modeObj[d.payment_method] = d.amount;
+              modeObj[value] = d.amount;
             }
           });
         });
@@ -362,8 +363,7 @@ const ReportsSlice = createSlice({
         state.reportDoctorList = newData?.doctorInfo;
       } else if (check === 'doc') {
         state.selectedStaff = newData;
-      } 
-      else if (check === 'anltcDoc') {
+      } else if (check === 'anltcDoc') {
         state.reportDoctorList = newData;
       }
     },

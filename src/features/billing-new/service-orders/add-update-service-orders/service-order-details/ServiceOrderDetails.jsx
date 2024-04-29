@@ -14,7 +14,7 @@ import {
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
-import { getDateFormate, getToday } from 'src/constants/helper';
+import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
 import { t } from 'i18next';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -34,6 +34,7 @@ import CustomerDetails from './CustomerDetails';
 import PatientDetails from './PatientDetails';
 import { toast } from 'react-toastify';
 import ServiceOrderSideModal from '../service-order-side-modal';
+import moment from 'moment';
 
 const ServiceOrderDetails = () => {
   const dispatch = useDispatch();
@@ -49,6 +50,8 @@ const ServiceOrderDetails = () => {
       customer_purchase_order: '',
       order_type: '',
       delivery_date: getToday(),
+      create_date: getToday(),
+      create_time: currentTime(),
       warehouses_id: '',
       patient_id: '',
       iqama_id_no: '',
@@ -125,11 +128,14 @@ const ServiceOrderDetails = () => {
           );
 
           setSingleObjData(newObj);
+          var cdate = newObj?.create_date?.split(' ')[0];
+          var ctime = newObj?.create_date?.split(' ')[1];
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || getToday());
+          setValue('create_date', new Date(cdate) || getToday());
+          setValue('create_time', ctime || currentTime());
           setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
-          setValue('date', newObj?.create_date);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
-          setValue('delivery_date', newObj?.approve_date);
           setValue('warehouses_id', '');
           setValue('patient_id', newObj?.patient_information);
           setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
@@ -175,11 +181,16 @@ const ServiceOrderDetails = () => {
           );
 
           setSingleObjData(newObj);
+
+          var cdate = newObj?.create_date?.split(' ')[0];
+          var ctime = newObj?.create_date?.split(' ')[1];
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || getToday());
+          setValue('create_date', new Date(cdate) || getToday());
+          setValue('create_time', ctime || currentTime());
+
           setValue('customer_id', newObj?.cash_customer);
-          setValue('date', newObj?.create_date);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
-          setValue('delivery_date', newObj?.create_date);
           setValue('warehouses_id', '');
           setValue('patient_id', newObj?.patient_information);
           setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
@@ -246,9 +257,14 @@ const ServiceOrderDetails = () => {
           );
 
           setSingleObjData(newObj);
-          setValue('date', newObj?.referral_date);
+
+          var cdate = newObj?.referral_date?.split(' ')[0];
+          var ctime = newObj?.referral_date?.split(' ')[1];
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || getToday());
+          setValue('create_date', new Date(cdate) || getToday());
+          setValue('create_time', ctime || currentTime());
+
           setValue('customer_purchase_order', '');
-          setValue('delivery_date', newObj?.referral_date);
           setValue('warehouses_id', '');
           setValue('patient_id', newObj?.patient_information);
           setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
@@ -475,7 +491,9 @@ const ServiceOrderDetails = () => {
           activity_log: 'llllloooooogggggg',
           status: type,
           bill_services: billArr,
-          delivery_date: getDateFormate(new Date(watch('delivery_date'))),
+          delivery_date: moment(new Date()).format('DD-MM-YYYY'),
+          create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+          create_time: watch('create_time'),
           cost_center_id: watch('cost_center_id') || '',
           warehouses_id: watch('warehouses_id') || '',
           allow_bulk: logedInBUObj?.setting?.allow_bulk,
@@ -528,7 +546,9 @@ const ServiceOrderDetails = () => {
         business_unit_id: logedInBUObj?.id,
         // comment: watch('comment') || '',
         // activity_log: 'llllloooooogggggg',
-        // delivery_date: getDateFormate(new Date(watch('delivery_date'))),
+        delivery_date: moment(new Date()).format('DD-MM-YYYY'),
+        create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+        create_time: watch('create_time'),
         // cost_center_id: watch('cost_center_id') || '',
         // warehouses_id: watch('warehouses_id') || '',
         allow_bulk: true,

@@ -278,7 +278,7 @@ const SOImportDropdown = ({ fetchList, watch }) => {
       search: watch('search'),
       bill_type: watch('bill_type'),
       patient_id: watch('patient_id'),
-      staff_id: watch('staff_id'),
+      staff_id: watch('staff_id')?.id,
       start_date: watch('start_date'),
       end_date: watch('end_date'),
       created_by_id: watch('created_by_id'),

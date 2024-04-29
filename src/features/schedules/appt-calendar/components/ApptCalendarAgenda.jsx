@@ -6,8 +6,11 @@ import { fTimeString } from 'src/utils/formatTime';
 import { Navigate } from 'react-big-calendar';
 import { useSelector } from 'react-redux';
 import { checkAptColor } from 'src/features/clinical/ClinicalMain';
+import { handleCalSlot, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
+import { useDispatch } from 'react-redux';
 
 const AgendaTable = ({ tableData }) => {
+  const dispatch = useDispatch();
   const { selectedDay } = useSelector((state) => state.ApptCalendarSlice);
   return (
     <>
@@ -26,7 +29,7 @@ const AgendaTable = ({ tableData }) => {
               const lName = row?.patient_information?.family_name || '';
               const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
 
-              const tText = (
+              const pText = (
                 <>
                   {`${row?.appointment_status}: ${pName}, Service Unit: ${row?.service_type}, `}
                   <span
@@ -38,6 +41,7 @@ const AgendaTable = ({ tableData }) => {
                   </span>
                 </>
               );
+
               return (
                 <TableRow key={row.name} hover>
                   <TableCell className="timeCell">
@@ -53,12 +57,18 @@ const AgendaTable = ({ tableData }) => {
                   <TableCell
                     className="textStyle"
                     onClick={() => {
-                      // if (clinical_section_module?.view && row?.appointment_status !== 'Cancelled') {
-                      //   navigate(`/clinical/patient-view/${row?.id}/${row?.patient_id}#invest-proced`);
-                      // }
+                      if (row?.appointment_id) {
+                        dispatch(setApptModal(true));
+                        dispatch(
+                          handleCalSlot({
+                            check: 'event',
+                            sObj: row,
+                          })
+                        );
+                      }
                     }}
                   >
-                    {tText}
+                    {row?.appointment_id ? pText : row?.class_id ? row?.title : row?.title}
                   </TableCell>
                 </TableRow>
               );
@@ -79,12 +89,12 @@ export default function ApptCalendarAgenda({
   events,
   ...props
 }) {
-  const { CalendarApptList } = useSelector((state) => state.ApptCalendarSlice);
+  const { CalendarApptListView } = useSelector((state) => state.ApptCalendarSlice);
   // const today = moment().startOf('day').toDate();
-  // const dayEvents = CalendarApptList?.filter((event) => moment(event.start).isSame(today, 'day'));
-  // console.log(CalendarApptList);
+  // const dayEvents = CalendarApptListView?.filter((event) => moment(event.start).isSame(today, 'day'));
+  // console.log(CalendarApptListView);
 
-  return <AgendaTable tableData={CalendarApptList} />;
+  return <AgendaTable tableData={CalendarApptListView} />;
 }
 
 ApptCalendarAgenda.propTypes = {
@@ -134,7 +144,7 @@ const agendaStyle = {
       backgroundColor: '#eee',
     },
     '.timeCell': {
-      width: '150px',
+      width: '200px',
     },
     '.statusDot': {
       width: '30px',

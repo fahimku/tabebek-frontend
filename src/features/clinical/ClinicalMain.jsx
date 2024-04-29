@@ -107,7 +107,6 @@ const ClinicalMain = () => {
   });
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { clinical_section_module } = roleHasPermissionList;
-  // console.log(aptClinicList);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(25);
@@ -359,7 +358,9 @@ const ClinicalMain = () => {
                         <Button
                           variant="outlined"
                           disabled={
-                            item?.appointment_status === 'Cancelled' || item?.appointment_status === 'Completed'
+                            item?.appointment_status === 'Cancelled' ||
+                            item?.appointment_status === 'Completed' ||
+                            !userData?.user_settings?.allow_status_change
                           }
                           sx={{
                             display: 'flex',

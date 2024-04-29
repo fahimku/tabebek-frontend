@@ -19,6 +19,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import 'src/assets/ReactDatePicker.css';
+import AddUpdateAppt from 'src/features/schedules/add-update-appt';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -27,6 +28,7 @@ const ApptListView = () => {
   const { aptDoctorsList, aptPatientsList, searchAppointmentList, searchApptFilterObj } = useSelector(
     (state) => state.AppointmentSlice
   );
+  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   const { control, watch, reset } = useForm({
     defaultValues: {
       start_date: searchApptFilterObj?.start_date,
@@ -370,6 +372,7 @@ const ApptListView = () => {
           {loading && <LoadingButton loading variant="outlined" />}
         </Grid>
       </Grid>
+      {apptModal && <AddUpdateAppt />}
     </>
   );
 };

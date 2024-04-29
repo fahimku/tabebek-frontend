@@ -10,6 +10,24 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 
+export const showDoctorString = (row) => {
+  var dString = [];
+  if (row?.doctor) {
+    dString.push(row?.doctor);
+  } else if (row?.receipt_invoice?.length > 0) {
+    row?.receipt_invoice?.map((i) => {
+      dString.push(i?.staff_information?.name);
+    });
+  } else if (row?.service_order?.length > 0) {
+    row?.service_order?.map((i) => {
+      dString.push(i?.staff_information?.name);
+    });
+  } else {
+    dString = [];
+  }
+  return dString?.toString();
+};
+
 const CashCollectionRptTable = ({ tableData, filters, loading }) => {
   const navigate = useNavigate();
   //   const patientInfo = (row) => JSON.parse(row?.invoice_information?.patient_info);
@@ -102,7 +120,8 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.doctor} />,
+      cell: (row) => <CustomTableCell value={showDoctorString(row)} />,
+      //  <ShowDoctorString row={row} />,
       selector: (row) => row?.doctor || '-',
     },
     {

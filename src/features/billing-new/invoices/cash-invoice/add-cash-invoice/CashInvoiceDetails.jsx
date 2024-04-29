@@ -131,7 +131,6 @@ const CashInvoiceDetails = () => {
   }, [singlePackageServicesList, singleObjData]);
 
   const GetSingleDrftInv = (id) => {
-    console.log(1);
     dispatch(
       handleSplitPaymentMode({
         check: 'empty',
@@ -700,6 +699,13 @@ const CashInvoiceDetails = () => {
       });
   };
 
+  const isDraftDisable = () => {
+    return !watch('receipt_amount') >= 0 && !singleObjData?.id;
+  };
+  useEffect(() => {
+    isDraftDisable();
+  }, [watch('receipt_amount')]);
+
   return (
     <>
       <Grid container marginTop spacing={2}>
@@ -793,7 +799,7 @@ const CashInvoiceDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
-                  disabled={!singleObjData?.id}
+                  disabled={isDraftDisable()}
                   text="save as draft"
                   onClick={() => handleCreateCashInvoice('Draft')}
                 />

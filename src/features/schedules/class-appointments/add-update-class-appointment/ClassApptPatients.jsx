@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React from 'react';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import SearchPatientInput from '../../pages/appointment-classes/add-update-appt-class/assigned-patients/SearchPatientInput';
 import { useSelector } from 'react-redux';
@@ -6,22 +6,54 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { handlePatientJson } from '../../pages/appointment-classes/config/ApptClassSlice';
 import { useDispatch } from 'react-redux';
-import { Grid } from '@mui/material';
+import { Checkbox, Grid } from '@mui/material';
 import { t } from 'i18next';
 import AssignedPatientsTableAction from '../../pages/appointment-classes/add-update-appt-class/assigned-patients/AssignedPatientsTableAction';
 import { toast } from 'react-toastify';
+import { ClassPatientConfirmed } from '../../pages/appointment-classes/config/ApptClassApi';
 
 const ClassApptPatients = () => {
   const dispatch = useDispatch();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
   const { classApptObj } = useSelector((state) => state.ClassApptSlice);
-  console.log(classApptObj);
+
+  const handlePatientConfirmed = (newValue, row, index) => {
+    if (row?.patientData?.status === 'prev') {
+      dispatch(
+        ClassPatientConfirmed({
+          appointment_id: row?.patientData?.appointment_id,
+          patient_confirmed: newValue,
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            dispatch(
+              handlePatientJson({
+                check: 'patientConfirm',
+                newValue,
+                index,
+              })
+            );
+          }
+        });
+    } else {
+      dispatch(
+        handlePatientJson({
+          check: 'patientConfirm',
+          newValue,
+          index,
+        })
+      );
+    }
+  };
 
   const tableColums = [
     {
       name: '#',
       sortable: false,
-      maxWidth: '1%',
+      grow: '0',
+      minWidth: '3rem',
       cell: (_, index) => `${index + 1}.`,
     },
     {
@@ -42,6 +74,28 @@ const ClassApptPatients = () => {
       name: 'Gender',
       sortable: false,
       selector: (row) => row?.patientData?.gender || '-',
+    },
+    {
+      name: 'Phone',
+      sortable: false,
+      minWidth: '7rem',
+      selector: (row) => row?.patientData?.patient_information?.phone || '-',
+    },
+    {
+      name: 'Is Confirm',
+      sortable: false,
+      minWidth: '5rem',
+      selector: (row, index) => {
+        return (
+          <>
+            <Checkbox
+              size="small"
+              checked={row?.patientData?.patient_confirmed}
+              onChange={(e) => handlePatientConfirmed(e.target.checked, row, index)}
+            />
+          </>
+        );
+      },
     },
     {
       name: 'Action',

@@ -11,19 +11,50 @@ import DoubleCheckModal from '../components/DoubleCheckModal';
 import ApptBilling from './appt-billing';
 import { useForm } from 'react-hook-form';
 import moment from 'moment';
-import { handleApptData, handleApptStaff } from './config/AddUpdateApptSlice';
+import {
+  handleApptBulkServices,
+  handleApptData,
+  handleApptStaff,
+  handleBillPackageService,
+  setApptModal,
+} from './config/AddUpdateApptSlice';
+import { fTimeString } from 'src/utils/formatTime';
+import { GetBillingAppt, ViewSingleAppt } from './config/AddUpdateApptApi';
+import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
 
-const AddUpdateAppt = ({ open, close }) => {
+const BillOkayStatusModal = ({ open, close, pType }) => {
+  return (
+    <DoubleCheckModal open={open} close={close}>
+      <Grid item xs={12}>
+        <List sx={checkListStyle}>
+          <ListItem>- Service Code</ListItem>
+          <ListItem>- Quantity</ListItem>
+          <ListItem>- Description</ListItem>
+          <ListItem>- Net Price</ListItem>
+          {pType !== 'Cash' && (
+            <>
+              <ListItem>- Cheif Complaints</ListItem>
+              <ListItem>- ICD Code</ListItem>
+            </>
+          )}
+        </List>
+      </Grid>
+    </DoubleCheckModal>
+  );
+};
+
+const AddUpdateAppt = () => {
   const dispatch = useDispatch();
   const newApptFetch = useRef(false);
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { appointmentData, singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { apptModalDetails, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptModalDetails, singleApptData, apptModal, singlePackageServicesList, calSlotObj, isBillApi } = useSelector(
+    (state) => state.AddUpdateApptSlice
+  );
   const { apptFilterObj, calendarStaffList, SpListForPopUp } = useSelector((state) => state.ApptCalendarSlice);
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { appointment, appointment_invoice, appointment_receipt } = roleHasPermissionList;
-  const { handleSubmit, control, reset, setValue, watch, getValues, formState } = useForm({
+  const { handleSubmit, control, reset, setValue, watch, getValues, formState, setError, clearErrors } = useForm({
     defaultValues: {
       appt_id: '',
       date: moment(new Date()),
@@ -47,10 +78,10 @@ const AddUpdateAppt = ({ open, close }) => {
       comment: '',
       allow_sms: false,
       send_email: false,
+      charge_consultation: false,
+      patient_confirmed: false,
     },
   });
-
-  // console.log(formState.isDirty);
 
   const [select, setSelect] = useState(0);
   const [isConfirm, setIsConfirm] = useState({
@@ -58,32 +89,60 @@ const AddUpdateAppt = ({ open, close }) => {
     type: 2,
   });
 
+  const updateApptApi = () => {
+    dispatch(ViewSingleAppt(calSlotObj?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          setValue('patient_id', newObj?.patient_information);
+          setValue('patient_type', newObj?.patient_type);
+          setValue('staff_id', newObj?.staff_id);
+          setValue('speciality_id', newObj?.speciality_information);
+          setValue('date', newObj?.appointment_date);
+          setValue('visit_type', newObj?.visit_type);
+          setValue('appointment_type', newObj?.appointment_type);
+          setValue('appointment_status', newObj?.appointment_status);
+          setValue('start_time', fTimeString(newObj?.start_time));
+          setValue('duration', newObj?.duration);
+          setValue('end_time', fTimeString(newObj?.end_time));
+          setValue('service_type', newObj?.service_type);
+        }
+      });
+  };
+
+  const addAppApi = () => {
+    var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
+    setValue('patient_id', apptModalDetails?.patient_id);
+    setValue('patient_type', apptModalDetails?.patient_type);
+    setValue('staff_id', apptFilterObj?.staff_id || apptFilterObj?.staff_id);
+    setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
+    setValue('date', apptModalDetails?.date);
+    setValue('visit_type', apptModalDetails?.visit_type);
+    setValue('appointment_type', apptModalDetails?.appointment_type);
+    setValue('appointment_status', apptModalDetails?.appointment_status);
+    setValue('start_time', apptModalDetails?.start_time);
+    setValue('duration', apptModalDetails?.duration);
+    setValue('end_time', apptModalDetails?.end_time);
+    setValue('service_type', apptModalDetails?.service_type);
+  };
+
   useEffect(() => {
-    if (singleApptData?.id && newApptFetch.current) return;
-    else {
-      newApptFetch.current = true;
-      var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
-      dispatch(
-        handleApptStaff({
-          check: 'list',
-          dList: calendarStaffList,
-          sList: SpListForPopUp,
-        })
-      );
-      setValue('patient_id', apptModalDetails?.patient_id);
-      setValue('patient_type', apptModalDetails?.patient_type);
-      setValue('staff_id', apptFilterObj?.staff_id || apptFilterObj?.staff_id);
-      setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-      setValue('date', apptFilterObj?.appt_date);
-      setValue('visit_type', apptModalDetails?.visit_type);
-      setValue('appointment_type', apptModalDetails?.appointment_type);
-      setValue('appointment_status', apptModalDetails?.appointment_status);
-      setValue('start_time', apptModalDetails?.start_time);
-      setValue('duration', apptModalDetails?.duration);
-      setValue('end_time', apptModalDetails?.end_time);
-      setValue('service_type', apptModalDetails?.service_type);
+    if (newApptFetch.current) return;
+    newApptFetch.current = true;
+    dispatch(
+      handleApptStaff({
+        check: 'list',
+        dList: calendarStaffList,
+        sList: SpListForPopUp,
+      })
+    );
+    if (calSlotObj?.id) {
+      updateApptApi();
+    } else {
+      addAppApi();
     }
-  }, [apptModalDetails]);
+  }, []);
 
   const handleAptBtn = (newValue) => {
     if (singlePackageServicesList?.length !== 0 && isConfirm?.type === 2) {
@@ -109,10 +168,46 @@ const AddUpdateAppt = ({ open, close }) => {
         newData: getValues(),
       })
     );
+    if (singleApptData?.id && !isBillApi) {
+      const billBody = {
+        appointment_id: singleApptData?.id,
+        business_unit_id: userData?.default_login_business_unit_id,
+        bill_type: getValues()?.patient_type,
+        practitioner_id: getValues()?.staff_id?.id,
+        patient_id: getValues()?.patient_id?.id,
+        gender: getValues()?.patient_id?.gender,
+      };
+
+      dispatch(GetBillingAppt(billBody))
+        .unwrap()
+        .then(({ data }) => {
+          dispatch(
+            handleApptBulkServices({
+              check: 'list',
+              newList: data?.data?.bulk_service,
+            })
+          );
+          dispatch(
+            handleBillPackageService({
+              check: 'list',
+              newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+            })
+          );
+        });
+    }
   };
 
   const handleClose = () => {
-    close();
+    if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+      dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
+    }
+    reset();
+    dispatch(setApptModal(false));
+    dispatch(
+      handleApptData({
+        check: 'reset',
+      })
+    );
   };
 
   const handleChange = (_, newValue) => {
@@ -122,6 +217,12 @@ const AddUpdateAppt = ({ open, close }) => {
         break;
       case 1:
         handleBillBtn(newValue);
+        break;
+      case 2:
+        setSelect(2);
+        break;
+      case 3:
+        setSelect(3);
         break;
     }
   };
@@ -137,13 +238,15 @@ const AddUpdateAppt = ({ open, close }) => {
           setValue={setValue}
           watch={watch}
           getValues={getValues}
+          setError={setError}
+          clearErrors={clearErrors}
         />
       ),
       isShow: true,
     },
     {
       label: 'Billing',
-      TabPanel: <ApptBilling />,
+      TabPanel: <ApptBilling watch={watch} />,
       isShow: watch('patient_id')?.id,
     },
     {
@@ -159,13 +262,17 @@ const AddUpdateAppt = ({ open, close }) => {
     {
       label: 'Consent Forms',
       TabPanel: <>Consent Forms</>,
-      isShow: watch('patient_id')?.id,
+      isShow: false,
     },
   ];
 
+  const apptTitle = singleApptData?.id
+    ? `Update Appointment - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
+    : `Add Appointment`;
+
   return (
     <>
-      <MuiDialog open={open} close={() => handleClose()} title="Add Appointment" size="md" height="30rem">
+      <MuiDialog open={apptModal} close={() => handleClose()} title={apptTitle} size="md" height="30rem">
         <Box sx={tabBox}>
           <Tabs value={select} onChange={handleChange} aria-label="simple appt">
             {tabs?.map((v, i) => v?.isShow && <Tab label={v?.label} value={i} />)}
@@ -180,7 +287,7 @@ const AddUpdateAppt = ({ open, close }) => {
       </MuiDialog>
 
       {singlePackageServicesList?.length !== 0 && (
-        <DoubleCheckModal
+        <BillOkayStatusModal
           open={isConfirm?.status}
           close={() =>
             setIsConfirm({
@@ -188,35 +295,21 @@ const AddUpdateAppt = ({ open, close }) => {
               type: 1,
             })
           }
-        >
-          <Grid item xs={12}>
-            <List
-              sx={{
-                '& .MuiListItem-root': {
-                  paddingTop: '0',
-                  paddingLeft: '0',
-                  paddingRight: '0',
-                  color: 'red',
-                  fontWeight: 'bold',
-                },
-              }}
-            >
-              <ListItem>- Service Code</ListItem>
-              <ListItem>- Quantity</ListItem>
-              <ListItem>- Description</ListItem>
-              <ListItem>- Net Price</ListItem>
-              {appointmentData?.patient_type !== 'Cash' && (
-                <>
-                  <ListItem>- Cheif Complaints</ListItem>
-                  <ListItem>- ICD Code</ListItem>
-                </>
-              )}
-            </List>
-          </Grid>
-        </DoubleCheckModal>
+          pType={watch('patient_type')}
+        />
       )}
     </>
   );
 };
 
 export default AddUpdateAppt;
+
+const checkListStyle = {
+  '& .MuiListItem-root': {
+    paddingTop: '0',
+    paddingLeft: '0',
+    paddingRight: '0',
+    color: 'red',
+    fontWeight: 'bold',
+  },
+};

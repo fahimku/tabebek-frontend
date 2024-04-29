@@ -178,11 +178,21 @@ const ApptClassSlice = createSlice({
         });
         state.assignPatientJson = arr;
       } else if (payload.check === 'patientData') {
-        arr[payload.index].patientData = payload.newObj;
+        arr[payload.index].patientData = {
+          ...payload.newObj,
+          patient_confirmed: false,
+          patient_information: {
+            ...payload.newObj.patient_information,
+            phone: payload.newObj?.phone,
+          },
+        };
         state.assignPatientJson = arr;
       } else if (payload.check === 'patientDelete') {
         const filterArr = arr?.filter((_, index) => index !== payload?.pIndex);
         state.assignPatientJson = filterArr;
+      } else if (payload.check === 'patientConfirm') {
+        arr[payload.index].patientData.patient_confirmed = payload.newValue;
+        state.assignPatientJson = arr;
       } else if (payload.check === 'addService') {
         const findIndex = arr.findIndex((i) => i?.patientData?.id === payload?.pId);
         arr[findIndex].serviceData.push({});

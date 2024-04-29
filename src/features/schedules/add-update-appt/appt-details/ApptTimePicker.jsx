@@ -10,7 +10,7 @@ const timeList = ['00', '01', '02', '03', '04', '05', '06', '07', '08', '09', '1
 const minutesList = ['00', '05', '10', '15', '20', '25', '30', '35', '40', '45', '50', '55'];
 const tFormateList = ['AM', 'PM'];
 
-const ApptTimePicker = ({ timeValue, getValue }) => {
+const ApptTimePicker = ({ timeValue, getValue, label, disabled }) => {
   const { control, setValue, watch } = useForm({
     h_time: '00',
     m_time: '00',
@@ -18,10 +18,12 @@ const ApptTimePicker = ({ timeValue, getValue }) => {
   });
 
   useEffect(() => {
-    const tArr = fTimeArr(timeValue);
-    setValue('h_time', tArr[0]);
-    setValue('m_time', tArr[1]);
-    setValue('f_time', tArr[2]);
+    if (timeValue) {
+      const tArr = fTimeArr(timeValue);
+      setValue('h_time', tArr[0]);
+      setValue('m_time', tArr[1]);
+      setValue('f_time', tArr[2]);
+    }
   }, [timeValue]);
 
   const handleChangeTime = (newValue, t) => {
@@ -41,9 +43,10 @@ const ApptTimePicker = ({ timeValue, getValue }) => {
       <Box sx={timeFormatStyle}>
         <Box sx={hStyle}>
           <MuiAutoComplete
-            label="From"
+            label={label}
             name="h_time"
             placeholder=""
+            disabled={disabled || false}
             isRequired={true}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option === value}
@@ -61,6 +64,7 @@ const ApptTimePicker = ({ timeValue, getValue }) => {
             label=""
             name="m_time"
             placeholder=""
+            disabled={disabled || false}
             isRequired={true}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option === value}
@@ -78,6 +82,7 @@ const ApptTimePicker = ({ timeValue, getValue }) => {
             label=""
             name="f_time"
             placeholder=""
+            disabled={disabled || false}
             isRequired={true}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option === value}
@@ -110,6 +115,11 @@ const hStyle = {
     borderTopRightRadius: '0',
     borderBottomRightRadius: '0',
   },
+  '.MuiOutlinedInput-root.Mui-disabled': {
+    borderTopRightRadius: '0',
+    borderBottomRightRadius: '0',
+    // backgroundColor: '#fbfbfb',
+  },
 };
 
 const mStyle = {
@@ -121,6 +131,12 @@ const mStyle = {
     borderRight: 'none',
     borderRadius: '0',
   },
+  '.MuiOutlinedInput-root.Mui-disabled': {
+    borderLeft: 'none',
+    borderRight: 'none',
+    borderRadius: '0',
+    // backgroundColor: '#fbfbfb',
+  },
 };
 
 const fStyle = {
@@ -128,5 +144,10 @@ const fStyle = {
   '.Mui-focused .MuiOutlinedInput-notchedOutline': {
     borderTopLeftRadius: '0',
     borderBottomLeftRadius: '0',
+  },
+  '.MuiOutlinedInput-root.Mui-disabled': {
+    borderTopLeftRadius: '0',
+    borderBottomLeftRadius: '0',
+    // backgroundColor: '#fbfbfb',
   },
 };

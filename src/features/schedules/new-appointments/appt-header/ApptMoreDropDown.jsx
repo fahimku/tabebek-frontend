@@ -41,6 +41,7 @@ const ApptMoreDropDown = () => {
           Break Time
         </MenuItem>
         <MenuItem onClick={() => navigate('/appointment-referrals')}>Referrals</MenuItem>
+        <MenuItem onClick={() => navigate('/new-appointment')}>Lite Calendar</MenuItem>
       </DropDown>
     </>
   );

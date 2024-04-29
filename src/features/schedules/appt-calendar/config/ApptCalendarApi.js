@@ -61,3 +61,27 @@ export const CalendarApptsDayView = createAsyncThunk('apptCalendar/CalendarAppts
 
   return result;
 });
+
+export const CalendarApptsWeekMonthView = createAsyncThunk('apptCalendar/CalendarApptsWeekMonthView', async (body) => {
+  let result = await AsyncInstance.post(`appt-calendar-week-view`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetStaffRoster = createAsyncThunk('apptCalendar/GetStaffRoster', async (body) => {
+  let result = await AsyncInstance.post(`calendar-practitioner-roster`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

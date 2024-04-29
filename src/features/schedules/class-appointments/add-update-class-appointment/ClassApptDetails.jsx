@@ -125,6 +125,7 @@ const ClassApptDetails = ({ id, close }) => {
         pArr.push({
           id: i?.patientData?.id,
           type: 'New',
+          patient_confirmed: i?.patientData?.patient_confirmed,
         });
       }
     });

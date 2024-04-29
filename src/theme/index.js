@@ -169,10 +169,7 @@ export default createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme, ownerState }) => ({
-          // paddingLeft: '5px',
-          // paddingRight: '5px',
           color: `${theme.palette.gray.main} `,
-          // textTransform: "capitalize",
           '& fieldset': {
             borderColor: ownerState.error
               ? `${theme.palette.gray.light} !important`
@@ -183,15 +180,33 @@ export default createTheme({
           '& .MuiOutlinedInput-input': {
             display: 'flex',
           },
-          // '& .Mui-disabled': {
-          //   backgroundColor: theme.palette.gray.light,
-          // },
-          '& .MuiSelect-select': {
-            // fontSize: "10px",
+          '& .Mui-disabled': {
+            backgroundColor: theme.palette.gray.lighter,
           },
         }),
       },
     },
+    MuiAutocomplete: {
+      styleOverrides: {
+        root: ({ theme, ownerState }) => ({
+          color: `${theme.palette.gray.main} `,
+          '& fieldset': {
+            borderColor: ownerState.error
+              ? `${theme.palette.gray.light} !important`
+              : `${theme.palette.gray.light} !important`,
+            borderWidth: '1px !important',
+            fontsize: '12px !important',
+          },
+          '& .MuiOutlinedInput-input': {
+            display: 'flex',
+          },
+          '& .Mui-disabled': {
+            backgroundColor: theme.palette.gray.lighter,
+          },
+        }),
+      },
+    },
+
     MuiMenu: {
       styleOverrides: {
         root: ({ theme }) => ({

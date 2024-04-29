@@ -1,9 +1,29 @@
 .custom-time-column {
   .rbc-event,
   .rbc-day-slot .rbc-background-event {
-    // border: none !important;
-    color: #000 !important;
-    background-color: #e8fbe7 !important;
     font-size: 14px !important;
+  }
+  .rbc-header {
+    // border-bottom: none !important;
+    padding: 3px 10px !important;
+  }
+  .rbc-time-content {
+    border-top: none !important;
+  }
+  .rbc-time-header-content {
+    background-color: #f7fafc !important;
+    .rbc-row.rbc-row-resource {
+      border-bottom: none !important;
+    }
+  }
+  .rbc-time-view-resources .rbc-time-gutter,
+  .rbc-time-view-resources .rbc-time-header-gutter {
+    background-color: #f7fafc !important;
+  }
+  .rbc-month-row {
+    overflow: visible;
+  }
+  .rbc-row-content {
+    display: none;
   }
 }

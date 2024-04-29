@@ -74,13 +74,6 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
     }
   };
 
-  const handlePatientName = (option) =>
-    option
-      ? `${option?.patient_mrn || ''} ${option?.first_name || ''} ${option?.middle_name || ''} ${
-          option?.family_name || ''
-        }`
-      : '';
-
   const handleSpChange = (newValue) => {
     handleSubSpChange(newValue?.sub_specialities[0]);
     dispatch(handleSOSubSpList(newValue?.sub_specialities));
@@ -112,6 +105,13 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
     );
   };
 
+  const pName = (option) =>
+    option
+      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+          option?.family_name || ''
+        }  ${option?.iqama_id_no || ''}  ${option?.phone || ''}`
+      : '';
+
   return (
     <>
       <Grid container spacing={2}>
@@ -128,9 +128,9 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
             label={t('Name')}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            placeholder="Search patient by name/ MRN/ Phone/ ID"
+            placeholder="Search patient by Name/ MRN/ Phone/ ID"
             list={serviceOrderPatientList || []}
-            getOptionLabel={(option) => handlePatientName(option)}
+            getOptionLabel={(option) => pName(option)}
             onInputChange={(newValue) => {
               patientRef.current = newValue;
             }}
