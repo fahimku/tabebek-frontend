@@ -220,6 +220,7 @@ const WaitingAppointmentMain = () => {
         if (data.success) setClassList(data?.data);
       });
   }, [WaitingAppointmentFilters.type, WaitingAppointmentFilters.appointment_date]);
+  
   const filters = (
     <Grid
       container

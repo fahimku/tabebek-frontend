@@ -30,6 +30,8 @@ import moment from 'moment';
 import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 import ReactCountryFlag from 'react-country-flag';
 
+import DatePicker from 'react-datepicker';
+
 const PatientProfile = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
@@ -679,6 +681,20 @@ const PatientProfile = () => {
                 </MuiSelect>
               </Grid>
               <Grid item xs={12} md={3}>
+                <div className="custom-date-picker-container">
+                  <label className="custom-date-picker-label focused">{t('date_of_birth')}</label>
+                  <DatePicker
+                    selected={watch('date_of_birth')}
+                    maxDate={getToday()}
+                    onChange={(date) => {
+                      setValue('date_of_birth', date);
+                    }}
+                    dateFormat="dd/MM/yyyy"
+                    placeholderText="DD/MM/YYYY"
+                  />
+                </div>
+              </Grid>
+              {/* <Grid item xs={12} md={3}>
                 <MuiDatePicker
                   label={t('date_of_birth')}
                   name="date_of_birth"
@@ -692,7 +708,7 @@ const PatientProfile = () => {
                     required: true,
                   }}
                 />
-              </Grid>
+              </Grid> */}
               <Grid item xs={12} md={3}>
                 <Box
                   sx={{
