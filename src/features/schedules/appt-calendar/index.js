@@ -13,7 +13,12 @@ const ApptCalendarLayout = () => {
         {apptFilterObj?.staff_id?.id ? (
           <ApptDndCalendar />
         ) : (
-          <span>Please select Practitioner to view appointments.</span>
+          <>
+            <Box className="spanStyle">*Please select Practitioner to view appointments.</Box>
+            <Box className="vectorStyle">
+              <img src="/assets/calendar_vector.png" />
+            </Box>
+          </>
         )}
       </Box>
     </>
@@ -28,4 +33,16 @@ const apptWrapper = {
   padding: '13px',
   backgroundColor: '#fff',
   marginTop: '5px',
+  '.spanStyle': {
+    marginTop: '1rem',
+  },
+  '.vectorStyle': {
+    width: '50rem',
+    margin: '8% auto',
+    height: '45h',
+    img: {
+      width: '36rem',
+      height: '31rem',
+    },
+  },
 };

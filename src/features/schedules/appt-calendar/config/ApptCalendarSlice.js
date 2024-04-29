@@ -29,13 +29,22 @@ const ApptCalendarSlice = createSlice({
     SpListForPopUp: [],
     calendarSubSpList: [],
     calendarPatientList: [],
+    CalendarApptListView: [],
     CalendarApptList: [],
     selectedDay: new Date(),
+    calDateRange: {
+      start_date: '',
+      end_date: '',
+    },
     aptClinicList: [],
     viewType: 'day',
     apptFilterObj: fObj,
     isShowApptFilter: true,
     calSlotObj: null,
+    staffRosterObj: null,
+    apptCount: 0,
+    isFilterChanged: false,
+    apptBlockTimeList: [],
   },
   reducers: {
     handleApptCalDate: (state, { payload }) => {
@@ -51,6 +60,7 @@ const ApptCalendarSlice = createSlice({
       if (payload.check === 'staff') {
         if (payload?.newValue) {
           state.apptFilterObj.staff_id = payload?.newValue;
+          state.isFilterChanged = true;
         } else {
           state.apptFilterObj.staff_id = payload?.newValue;
           state.calendarSpList = [];
@@ -59,16 +69,22 @@ const ApptCalendarSlice = createSlice({
       } else if (payload.check === 'sp') {
         state.apptFilterObj.sp_id = payload?.newValue;
         state.apptFilterObj.sub_sp_id = payload?.subSpValue;
+        state.isFilterChanged = true;
       }
       // else if (payload.check === 'subSp') {
       //   state.apptFilterObj.sub_sp_id = payload?.newValue;
       // }
       else if (payload.check === 'patient') {
         state.apptFilterObj.patient_id = payload?.newValue;
+        state.isFilterChanged = true;
       } else if (payload.check === 'apptStatus') {
         state.apptFilterObj.appt_status = payload?.newValue;
+        state.isFilterChanged = true;
       } else if (payload.check === 'apptDate') {
         state.apptFilterObj.appt_date = new Date(payload?.newValue);
+        state.isFilterChanged = true;
+      } else if (payload.check === 'filterCheck') {
+        state.isFilterChanged = payload.newValue;
       }
     },
     handleApptFilterIcons: (state, { payload }) => {
@@ -76,6 +92,71 @@ const ApptCalendarSlice = createSlice({
         state.apptFilterObj = fObj;
       } else if (payload.check === 'hideShow') {
         state.isShowApptFilter = payload?.value;
+      }
+    },
+    handleAptBlockList: (state, { payload }) => {
+      if (payload.type === 'add') {
+        state.apptBlockTimeList = [
+          ...state.apptBlockTimeList,
+          {
+            id: payload?.newAptObj?.id,
+            start_time: payload?.newAptObj?.start_time,
+            end_time: payload?.newAptObj?.end_time,
+            reason: 'Appointment Blocked',
+          },
+        ];
+      } else if (payload.type === 'delete') {
+        var arr = state.apptBlockTimeList?.filter((i) => i?.id !== payload?.id);
+        state.apptBlockTimeList = arr;
+      }
+    },
+    handleAptList: (state, { payload }) => {
+      if (payload.type === 'addUpdate') {
+        const apptArr = [...state.CalendarApptList];
+        // const staffID = state.apptFilterObj.staff_id;
+        const findOne = apptArr?.findIndex((i) => i?.id === payload?.newAptObj?.id);
+        // console.log(payload?.newAptObj, findOne, apptArr[findOne], apptArr);
+        if (findOne > -1) {
+          // const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_information?.id);
+          // const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_information?.id);
+
+          // var newBreak = [];
+          // fintStaff?.break_time?.map((bItem) => {
+          //   if (toSeconds(bItem?.start_time) !== toSeconds(payload?.prevStartTime)) {
+          //     newBreak.push(bItem);
+          //   }
+          // });
+          // fintStaff.break_time = newBreak;
+          // staffArr[staffIndex] = fintStaff;
+          // state.practitionerList = staffArr;
+          apptArr[findOne] = payload?.newAptObj;
+        } else {
+          apptArr.push(payload?.newAptObj);
+        }
+        state.CalendarApptList = apptArr;
+      } else if (payload.type === 'aptDelete') {
+        const apptArr = [...state.CalendarApptList];
+        // const staffArr = [...state.practitionerList];
+        // const staffID = state.apptFilterObj.staff_id;
+        const findOne = apptArr?.findIndex((i) => i?.id === payload?.newAptObj?.id);
+        const filterArr = apptArr?.filter((i) => i?.id !== payload?.newAptObj?.id);
+        if (findOne > -1) {
+          // const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_id?.id);
+          // const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_id?.id);
+
+          // if (fintStaff) {
+          //   var newBreak = [];
+          //   fintStaff?.break_time?.map((bItem) => {
+          //     if (toSeconds(bItem?.start_time) !== toSeconds(payload?.prevStartTime)) {
+          //       newBreak.push(bItem);
+          //     }
+          //   });
+          //   fintStaff.break_time = newBreak;
+          // }
+          // staffArr[staffIndex] = fintStaff;
+          // state.practitionerList = staffArr;
+          state.CalendarApptList = filterArr;
+        }
       }
     },
   },
@@ -90,9 +171,9 @@ const ApptCalendarSlice = createSlice({
         state.calendarSpList = [spAllObj, ...data?.data];
         state.SpListForPopUp = data?.data;
         state.calSlotObj = data?.slot_info;
-
         state.apptFilterObj.sp_id = spAllObj?.id;
         state.apptFilterObj.sub_sp_id = subSpAllObj?.id;
+        state.staffRosterObj = data?.roster_info;
       }
     },
     ['apptCalendar/CalendarPatient/fulfilled']: (state, { payload: { data, status } }) => {
@@ -102,12 +183,42 @@ const ApptCalendarSlice = createSlice({
     },
     ['apptCalendar/CalendarApptsListView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.CalendarApptList = data?.data;
+        const { arr1, arr3, arr4 } = handleBreakSlots(
+          state.staffRosterObj,
+          state.apptFilterObj?.staff_id?.id,
+          state.selectedDay
+        );
+        state.CalendarApptListView = [...data?.data, ...arr1, ...arr3];
+        state.apptBlockTimeList = arr4;
       }
     },
     ['apptCalendar/CalendarApptsDayView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.CalendarApptList = data?.data;
+        const { arr1, arr3, arr4 } = handleBreakSlots(
+          state.staffRosterObj,
+          state.apptFilterObj?.staff_id?.id,
+          state.selectedDay
+        );
+        state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...arr1, ...arr3];
+        state.apptCount = data?.data?.length;
+        state.apptBlockTimeList = arr4;
+      }
+    },
+    ['apptCalendar/CalendarApptsWeekMonthView/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        const { arr1, arr3, arr4 } = handleBreakSlots(
+          state.staffRosterObj,
+          state.apptFilterObj?.staff_id?.id,
+          state.selectedDay
+        );
+        state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...arr1, ...arr3];
+        state.apptCount = data?.data?.length;
+        state.apptBlockTimeList = arr4;
+      }
+    },
+    ['apptCalendar/GetStaffRoster/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.staffRosterObj = data?.roster_info;
       }
     },
   },
@@ -119,9 +230,76 @@ export const {
   handleApptCalList,
   handleAptFilterBody,
   handleApptFilterIcons,
+  handleAptBlockList,
+  handleAptList,
 } = ApptCalendarSlice.actions;
 
 export default ApptCalendarSlice.reducer;
+
+const handleBreakSlots = (rosterObj, resourceId, calDate) => {
+  var date = new Date(calDate);
+  var arr1 = [];
+  var arr2 = [];
+  var arr3 = [];
+  var arr4 = [];
+  rosterObj?.temp_break?.map((i) => {
+    const s = i?.start_time?.split(':');
+    const e = i?.end_time?.split(':');
+    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+    arr1.push({
+      ...i,
+      start: slotStart,
+      end: slotEnd,
+      title: i?.reason,
+      resourceId,
+    });
+    arr4.push({
+      ...i,
+      reason: i?.reason,
+    });
+  });
+  rosterObj?.book_time?.map((i) => {
+    const s = i?.start_time?.split(':');
+    const e = i?.end_time?.split(':');
+    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+    arr2.push({
+      start: slotStart,
+      end: slotEnd,
+      title: 'There is already an appointment here.',
+      resourceId,
+    });
+    arr4.push({
+      ...i,
+      reason: 'There is already an appointment here.',
+    });
+  });
+  rosterObj?.custom_break?.map((i) => {
+    const s = i?.start_time?.split(':');
+    const e = i?.end_time?.split(':');
+    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+    arr3.push({
+      ...i,
+      start: slotStart,
+      end: slotEnd,
+      title: 'The Practitioner is on break.',
+      resourceId,
+    });
+    arr4.push({
+      ...i,
+      reason: 'The Practitioner is on break.',
+    });
+  });
+  // console.log(arr1, arr2, arr3);
+  return {
+    arr1,
+    arr2,
+    arr3,
+    arr4,
+  };
+};
 
 // important need most important
 // var newArr = data?.data?.map((i) => {

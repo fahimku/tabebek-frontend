@@ -105,6 +105,7 @@
 
 .react-datepicker__day--keyboard-selected {
   background-color: #4fb6bb !important;
+  color: #fff !important;
 }
 
 .react-datepicker-popper[data-placement^='bottom'] .react-datepicker__triangle {
@@ -140,4 +141,5 @@
 
 .react-datepicker__close-icon::after {
   background-color: #4fb6bb !important;
+  border-radius: 5px !important;
 }

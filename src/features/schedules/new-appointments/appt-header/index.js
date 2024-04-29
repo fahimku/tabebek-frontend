@@ -5,6 +5,7 @@ import NewApptDropdown from './NewApptDropdown';
 import ApptViewIcon from './ApptViewIcon';
 import ApptMoreDropDown from './ApptMoreDropDown';
 import ApptFilterIcons from './ApptFilterIcons';
+import ApptRefreshIcon from './ApptRefreshIcon';
 
 const ApptHeader = () => {
   return (
@@ -12,6 +13,7 @@ const ApptHeader = () => {
       <TitleWrapper>
         <HeadTitle>{t('Schedules')}</HeadTitle>
         <Wrapper>
+          <ApptRefreshIcon />
           <ApptFilterIcons />
           <ApptViewIcon />
           <NewApptDropdown />

@@ -280,6 +280,14 @@ export const GetSalesReport = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const GetExcelSalesReport = createAsyncThunk(
+  'reports/GetExcelSalesReport',
+  async (body) =>
+    await AsyncInstance.post(`common-sale-sumamry-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
 // report monthly sales
 export const GetMonthlySalesReport = createAsyncThunk(
   'reports/GetMonthlySalesReport',

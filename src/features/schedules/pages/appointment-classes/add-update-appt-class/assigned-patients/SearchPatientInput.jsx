@@ -58,53 +58,60 @@ const SearchPatientInput = ({ row, index, viewOnly }) => {
     []
   );
 
+  const pName = (option) =>
+    option?.patient_mrn
+      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+          option?.family_name || ''
+        }  ${option?.phone || ''} `
+      : '';
+
   return (
     <>
-      <Autocomplete
-        fullWidth
-        ref={searchRef}
-        disableClearable={true}
-        disabled={viewOnly || false}
-        options={searchList}
-        sx={{
-          fieldset: {
-            border: 'none',
-          },
-        }}
-        getOptionLabel={(option) =>
-          `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
-            option?.family_name || ''
-          } - ${option?.phone || ''} ` || ''
-        }
-        isOptionEqualToValue={(option, value) => option?.id === value?.id}
-        loading={loading}
-        inputValue={search || ''}
-        onInputChange={(_, value) => {
-          searchRef.current = value;
-          setSearch(value);
-        }}
-        value={row?.patientData}
-        onChange={(_, data) => handlePatient(data)}
-        renderInput={(params) => {
-          params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
-          params.InputProps.endAdornment = (
-            <>
-              <InputAdornment position="end">
-                {loading && <CircularProgress color="inherit" size={20} />}
-              </InputAdornment>
-              {params.InputProps.endAdornment}
-            </>
-          );
-          return (
-            <TextField
-              {...params}
-              variant="outlined"
-              size="small"
-              placeholder="Search patient by name/ MRN/ Phone/ ID"
-            />
-          );
-        }}
-      />
+      {viewOnly ? (
+        pName(row?.patientData)
+      ) : (
+        <Autocomplete
+          fullWidth
+          ref={searchRef}
+          disableClearable={true}
+          disabled={viewOnly || false}
+          options={searchList}
+          sx={{
+            fieldset: {
+              border: 'none',
+            },
+          }}
+          getOptionLabel={(option) => pName(option)}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
+          loading={loading}
+          inputValue={search || ''}
+          onInputChange={(_, value) => {
+            searchRef.current = value;
+            setSearch(value);
+          }}
+          value={row?.patientData}
+          onChange={(_, data) => handlePatient(data)}
+          renderInput={(params) => {
+            params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
+            params.InputProps.endAdornment = (
+              <>
+                <InputAdornment position="end">
+                  {loading && <CircularProgress color="inherit" size={20} />}
+                </InputAdornment>
+                {params.InputProps.endAdornment}
+              </>
+            );
+            return (
+              <TextField
+                {...params}
+                variant="outlined"
+                size="small"
+                placeholder="Search patient by name/ MRN/ Phone/ ID"
+              />
+            );
+          }}
+        />
+      )}
     </>
   );
 };

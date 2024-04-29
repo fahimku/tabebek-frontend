@@ -27,7 +27,18 @@ const AssignedPatientsTableAction = ({ row, index, viewOnly }) => {
   useEffect(() => {
     if (isConfirm) {
       if (row?.patientData?.status === 'prev') {
-        dispatch(DeleteClassPatient(body));
+        dispatch(DeleteClassPatient(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handlePatientJson({
+                  check: 'patientDelete',
+                  pIndex: index,
+                })
+              );
+            }
+          });
       } else {
         dispatch(
           handlePatientJson({

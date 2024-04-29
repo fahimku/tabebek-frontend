@@ -28,13 +28,27 @@ import {
 } from '../../../config/ReportsApi';
 import { handleCashReportTotal, handleSelectedReceptionist } from '../../../config/ReportsSlice';
 import DropDown from 'src/components/ui/DropDown';
-import CashCollectionRptTable from './CashCollectionRptTable';
+import CashCollectionRptTable, { showDoctorString } from './CashCollectionRptTable';
 import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import CashTableFooter from './CashTableFooter';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import moment from 'moment';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
+
+const docStr = (row) => {
+  var dString = '';
+  if (row?.doctor) {
+    dString = row?.doctor;
+  } else if (row?.receipt_invoice?.length > 0) {
+    dString = row?.receipt_invoice[0]?.staff_information?.name;
+  } else if (row?.service_order?.length > 0) {
+    dString = row?.service_order[0]?.staff_information?.name;
+  } else {
+    dString = '';
+  }
+  return dString;
+};
 
 const CashCollectionReport = () => {
   const dispatch = useDispatch();
@@ -92,6 +106,7 @@ const CashCollectionReport = () => {
     dispatch(GetDailyCashSummary(body))
       .unwrap()
       .then(({ data }) => {
+        setDisplayData(data?.data);
         setLoading(false);
       });
   };
@@ -136,9 +151,9 @@ const CashCollectionReport = () => {
       });
   }, []);
 
-  useEffect(() => {
-    setDisplayData(dailyCashSummaryList?.data);
-  }, [dailyCashSummaryList?.data]);
+  // useEffect(() => {
+  //   setDisplayData(dailyCashSummaryList?.data);
+  // }, [dailyCashSummaryList?.data]);
 
   // const handleFilters = () => {
   //   fetchList();
@@ -153,9 +168,21 @@ const CashCollectionReport = () => {
     setValue('staff_id', newValue);
     if (!newValue) {
       setDisplayData(dailyCashSummaryList?.data || []);
+      dispatch(
+        handleCashReportTotal({
+          check: 'total',
+          arr: dailyCashSummaryList?.data,
+        })
+      );
     } else {
-      const newArr = dailyCashSummaryList?.data.filter((item) => item.doctor === newValue?.name);
+      const newArr = dailyCashSummaryList?.data.filter((item) => docStr(item) === newValue?.name);
       setDisplayData(newArr || []);
+      dispatch(
+        handleCashReportTotal({
+          check: 'total',
+          arr: newArr,
+        })
+      );
     }
   };
 
@@ -163,15 +190,19 @@ const CashCollectionReport = () => {
     setValue('payment_type', newValue);
     if (!newValue) {
       setDisplayData(dailyCashSummaryList?.data || []);
+      dispatch(
+        handleCashReportTotal({
+          check: 'total',
+          arr: dailyCashSummaryList?.data,
+        })
+      );
     } else {
       // Use filter directly with the condition
       const newArr = [];
       dailyCashSummaryList?.data.map((item) => {
-        var findMode = item?.payment_method?.find((j) => j?.payment_method?.toString() === newValue?.mode?.toString());
+        var findMode = item?.payment_method?.find((j) => j?.mode?.toString() === newValue?.mode?.toString());
         if (findMode) {
-          var filterArr = item?.payment_method?.filter(
-            (z) => z?.payment_method?.toString() === newValue?.mode?.toString()
-          );
+          var filterArr = item?.payment_method?.filter((z) => z?.mode?.toString() === newValue?.mode?.toString());
           newArr.push({ ...item, payment_method: filterArr });
         }
       });
@@ -192,8 +223,20 @@ const CashCollectionReport = () => {
         newValue?.find(({ id }) => item?.created_by_id === id)
       );
       setDisplayData(newArr || []);
+      dispatch(
+        handleCashReportTotal({
+          check: 'total',
+          arr: newArr,
+        })
+      );
     } else {
       setDisplayData(dailyCashSummaryList?.data);
+      dispatch(
+        handleCashReportTotal({
+          check: 'total',
+          arr: dailyCashSummaryList?.data,
+        })
+      );
     }
   };
 
@@ -235,13 +278,13 @@ const CashCollectionReport = () => {
           getSection(row) || '-',
           row?.receipt_number || '-',
           row?.business_unit_name || '-',
-          row?.doctor || '-',
+          showDoctorString(row) || '-',
           row?.receipt_type || '-',
           getRcptAmount(row) || '-',
           getPmntMethod(row) || '-',
           getPmntRefNo(row) || '-',
           row?.created_by,
-        ]); 
+        ]);
 
         return result;
       }, []);
@@ -309,7 +352,7 @@ const CashCollectionReport = () => {
       <Grid item xs={12} md={3}>
         <MuiAutoComplete
           name="staff_id"
-          label={t('Doctor')}
+          label={t('Practitioner')}
           list={doctors}
           getOptionLabel={(option) => option?.name || ''}
           changehandler={(newValue) => handleDoctorChange(newValue)}

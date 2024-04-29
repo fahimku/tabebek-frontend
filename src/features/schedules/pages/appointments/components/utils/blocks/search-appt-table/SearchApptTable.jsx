@@ -485,7 +485,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     (state) => {
       setSelectedRows(state.selectedRows);
     },
-    [selectedRows]
+    [selectedRows, invoiceData]
   );
 
   return (

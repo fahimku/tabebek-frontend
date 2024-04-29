@@ -33,6 +33,7 @@ import moment from 'moment';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import CheckIcon from '@mui/icons-material/Check';
 import PrintComponent from 'src/components/ui/PrintComponent';
+import { handleCalSlot, setApptModal } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -47,94 +48,101 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   const handleViewAppointment = () => {
     setMenu(null);
-    dispatch(ViewSingleAppointment(selectedItem?.id))
-      .unwrap()
-      .then(({ data }) => {
-        var newData = data?.data;
-        // cheif complaint and icd code list
-        dispatch(GetCodeAndComplaints(selectedItem?.id));
-        dispatch(handleSubSpecList([newData?.sub_specialty_id]));
+    dispatch(setApptModal(true));
+    dispatch(
+      handleCalSlot({
+        check: 'event',
+        sObj: selectedItem,
+      })
+    );
+    // dispatch(ViewSingleAppointment(selectedItem?.id))
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     var newData = data?.data;
+    //     // cheif complaint and icd code list
+    //     dispatch(GetCodeAndComplaints(selectedItem?.id));
+    //     dispatch(handleSubSpecList([newData?.sub_specialty_id]));
 
-        dispatch(
-          handleAppointmentData({
-            check: 'spec',
-            value: newData?.speciality_information?.id,
-          })
-        );
-        dispatch(
-          handleAppointmentData({
-            check: 'subspec',
-            value: newData?.sub_specialty_id?.id,
-          })
-        );
+    //     dispatch(
+    //       handleAppointmentData({
+    //         check: 'spec',
+    //         value: newData?.speciality_information?.id,
+    //       })
+    //     );
+    //     dispatch(
+    //       handleAppointmentData({
+    //         check: 'subspec',
+    //         value: newData?.sub_specialty_id?.id,
+    //       })
+    //     );
 
-        dispatch(
-          GetAptPractitioners({
-            sub_speciality_id: newData?.sub_specialty_id?.id || '',
-            appointment_date: moment(newData?.appointment_date).format('DD-MM-YYYY'),
-          })
-        )
-          .unwrap()
-          .then(({ data }) => {
-            const index = data?.data?.findIndex((i) => i.id === newData?.staff_id?.id);
-            const docObj = data?.data[index];
-            // console.log(newData?.start_time);
+    //     dispatch(
+    //       GetAptPractitioners({
+    //         sub_speciality_id: newData?.sub_specialty_id?.id || '',
+    //         appointment_date: moment(newData?.appointment_date).format('DD-MM-YYYY'),
+    //       })
+    //     )
+    //       .unwrap()
+    //       .then(({ data }) => {
+    //         const index = data?.data?.findIndex((i) => i.id === newData?.staff_id?.id);
+    //         const docObj = data?.data[index];
+    //         // console.log(newData?.start_time);
 
-            dispatch(
-              handleAppointmentData({
-                check: 'doctor',
-                value: docObj,
-              })
-            );
-            dispatch(
-              handleAptTimeList({
-                doctor: docObj,
-              })
-            );
-            dispatch(
-              handleAppointmentData({
-                check: 'startTime',
-                value: {
-                  start_time: newData?.start_time?.start_time?.slice(0, 5),
-                  status: newData?.start_time?.status || false,
-                },
-              })
-            );
-            dispatch(
-              handleAppointmentData({
-                check: 'duration',
-                value: newData?.start_time?.duration,
-              })
-            );
-          });
+    //         dispatch(
+    //           handleAppointmentData({
+    //             check: 'doctor',
+    //             value: docObj,
+    //           })
+    //         );
+    //         dispatch(
+    //           handleAptTimeList({
+    //             doctor: docObj,
+    //           })
+    //         );
+    //         dispatch(
+    //           handleAppointmentData({
+    //             check: 'startTime',
+    //             value: {
+    //               start_time: newData?.start_time?.start_time?.slice(0, 5),
+    //               status: newData?.start_time?.status || false,
+    //             },
+    //           })
+    //         );
+    //         dispatch(
+    //           handleAppointmentData({
+    //             check: 'duration',
+    //             value: newData?.start_time?.duration,
+    //           })
+    //         );
+    //       });
 
-        const billBody = {
-          appointment_id: selectedItem?.id,
-          business_unit_id: userData?.default_login_business_unit_id,
-          bill_type: newData?.patient_type,
-          practitioner_id: newData?.staff_id?.id,
-          patient_id: newData?.patient_id?.id,
-          gender: newData?.patient_id?.gender,
-        };
-        dispatch(GetBillingAppt(billBody))
-          .unwrap()
-          .then(({ data }) => {
-            dispatch(
-              handleApptBulkServices({
-                check: 'list',
-                newList: data?.data?.bulk_service,
-              })
-            );
-            dispatch(
-              handleBillPackageService({
-                check: 'list',
-                newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
-              })
-            );
-          });
+    //     const billBody = {
+    //       appointment_id: selectedItem?.id,
+    //       business_unit_id: userData?.default_login_business_unit_id,
+    //       bill_type: newData?.patient_type,
+    //       practitioner_id: newData?.staff_id?.id,
+    //       patient_id: newData?.patient_id?.id,
+    //       gender: newData?.patient_id?.gender,
+    //     };
+    //     dispatch(GetBillingAppt(billBody))
+    //       .unwrap()
+    //       .then(({ data }) => {
+    //         dispatch(
+    //           handleApptBulkServices({
+    //             check: 'list',
+    //             newList: data?.data?.bulk_service,
+    //           })
+    //         );
+    //         dispatch(
+    //           handleBillPackageService({
+    //             check: 'list',
+    //             newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+    //           })
+    //         );
+    //       });
 
-        dispatch(openCreateAppointment(true));
-      });
+    //     dispatch(openCreateAppointment(true));
+    //   });
   };
 
   const handleViewClassAppt = () => {
@@ -304,11 +312,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
         </Tooltip>
 
         {/* credit note icon */}
-        <Tooltip placement="left" title="Credit note issued">
-          <IconButton disabled={selectedItem?.credit_note_qty > 0}>
-            {selectedItem?.credit_note_qty > 0 && <PaymentsIcon />}
-          </IconButton>
-        </Tooltip>
+        {selectedItem?.credit_note_qty > 0 && (
+          <Tooltip placement="left" title="Credit note issued">
+            <IconButton disabled={selectedItem?.credit_note_qty > 0}>
+              <PaymentsIcon />
+            </IconButton>
+          </Tooltip>
+        )}
 
         {/* three dot icon */}
         <IconButton disabled={!isShowThreeDot} onClick={(event) => handleMenu(event)}>

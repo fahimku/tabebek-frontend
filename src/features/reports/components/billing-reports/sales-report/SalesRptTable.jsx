@@ -16,8 +16,8 @@ export const getCompName = (row) => {
   return isInvoiceType(row?.invoice_type) === 'Cash'
     ? 'Cash'
     : isInvoiceType(row?.invoice_type) === 'Insurance'
-    ? insuranceInfo(row)?.name
-    : creditInfo(row)?.name || '-';
+      ? insuranceInfo(row)?.name
+      : creditInfo(row)?.name || '-';
 };
 
 export const calcTotalVatExmpt = (row) => {
@@ -59,9 +59,7 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
   const [open, setOpen] = useState(false);
 
   const pName = (row) =>
-    ` ${row?.patient_information?.patient_mrn || ''} -  ${row?.patient_information?.first_name || ''}  ${
-      row?.patient_information?.family_name || ''
-    }`;
+    `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''}  ${row?.patient_information?.family_name || ''}`;
 
   const tableColums = [
     {
@@ -75,6 +73,12 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_id || '-',
+    },
+    {
+      name: 'Patient MRN',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.patient_information?.patient_mrn || '-',
     },
     {
       name: 'Patient Name',
@@ -153,7 +157,7 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       name: 'VAT',
       sortable: false,
       omit: false,
-      selector: (row) => getFixedAmount(row?.tax) || 0,
+      selector: (row) => (calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax) || 0),
     },
     {
       name: 'VAT Exemption',

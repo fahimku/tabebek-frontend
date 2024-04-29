@@ -370,6 +370,7 @@ const AddUpdateServiceOrderPayment = () => {
       return i.mode_of_payment?.type;
     });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
+    console.log(modeAmtSum, rAmt);
 
     if (totalPaidAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');

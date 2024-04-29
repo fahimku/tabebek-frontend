@@ -51,8 +51,8 @@ const CustomerDetails = ({ control, viewOnly, watch }) => {
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiDatePicker
-            name="date"
-            label={t('Date')}
+            name="delivery_date"
+            label={t('Delivery Date')}
             readOnly={viewOnly}
             inputFormat="dd-MM-yyyy"
             handleChange={() => {
@@ -77,11 +77,11 @@ const CustomerDetails = ({ control, viewOnly, watch }) => {
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiDatePicker
-            name="delivery_date"
-            label={t('Delivery Date')}
+            name="create_date"
+            label={t('Date')}
             readOnly={!watch('show_time_date') || viewOnly}
             inputFormat="dd-MM-yyyy"
-            changeHandler={() => {
+            handleChange={() => {
               dispatch(handleServiceOrderStatus(true));
             }}
             control={control}
@@ -92,7 +92,7 @@ const CustomerDetails = ({ control, viewOnly, watch }) => {
         </Grid>
         <Grid item xs={12} lg={6}>
           <MuiTextField
-            name="invoice_time"
+            name="create_time"
             label={t('Time')}
             type="time"
             disabled={!watch('show_time_date') || viewOnly}

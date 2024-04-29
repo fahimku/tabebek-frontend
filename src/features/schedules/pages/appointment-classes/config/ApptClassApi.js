@@ -107,3 +107,16 @@ export const ClassApptServices = createAsyncThunk('apptClass/ClassApptServices',
 
   return result;
 });
+
+export const ClassPatientConfirmed = createAsyncThunk('apptClass/ClassPatientConfirmed', async (body) => {
+  let result = await apiInstance
+    .post(`appt-patient-confirmed`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

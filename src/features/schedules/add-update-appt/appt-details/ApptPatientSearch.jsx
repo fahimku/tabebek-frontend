@@ -6,11 +6,12 @@ import { debounceFunc } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { SearchApptPatient } from '../config/AddUpdateApptApi';
 import ApptInValidPatientModal from './ApptInValidPatientModal';
+import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 
 const ApptPatientSearch = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
-  const { apptPatientSearchList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptPatientSearchList, consulServiceObj, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
 
   // const [searchObj, setSearchObj] = useState();
   const [loading, setLoading] = useState(false);
@@ -62,30 +63,20 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
         setValue('patient_type', newValue?.bill_type || '');
       }
       setValue('patient_id', newValue);
-      // dispatch(
-      //   handleBillPackageService({
-      //     check: 'remove',
-      //     item: consultationService,
-      //   })
-      // );
-      // dispatch(
-      //   handleBillPackageService({
-      //     check: 'empty',
-      //     item: consultationService,
-      //   })
-      // );
-      // dispatch(
-      //   handleAppointmentData({
-      //     check: 'chargeConsultation',
-      //     value: false,
-      //   })
-      // );
-      // dispatch(
-      //   handleAppointmentData({
-      //     check: 'allowSms',
-      //     value: Number(newValue?.allow_sms),
-      //   })
-      // );
+      dispatch(
+        handleBillPackageService({
+          check: 'remove',
+          item: consulServiceObj,
+        })
+      );
+      dispatch(
+        handleBillPackageService({
+          check: 'empty',
+          item: consulServiceObj,
+        })
+      );
+      setValue('charge_consultation', false);
+      setValue('allow_sms', Number(newValue?.allow_sms));
     }
   };
 
@@ -102,6 +93,7 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
         placeholder="Name/MRN/Phone/Iqama/ID"
         loading={loading}
         isRequired={true}
+        disabled={singleApptData?.id}
         list={apptPatientSearchList}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => pName(option) || ''}

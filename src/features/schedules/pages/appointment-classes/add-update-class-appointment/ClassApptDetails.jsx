@@ -34,7 +34,7 @@ const ClassApptDetails = ({ row }) => {
     (state) => state.ApptClassSlice
   );
   const { userData } = useSelector((state) => state.AuthSlice);
-  console.log(row);
+  // console.log(row);
 
   useEffect(() => {
     if (fetchRef.current) return;

@@ -1,16 +1,17 @@
 import React from 'react';
 
-const ApptCalendarEvent = ({ event }) => {
+const ApptCard = ({ event }) => {
   // console.log(event, 'ASF');
   const pMRN = event?.patient_information?.patient_mrn || '';
   const fName = event?.patient_information?.first_name || '';
   const mName = event?.patient_information?.middle_name || '';
   const lName = event?.patient_information?.family_name || '';
   const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
+  const pString = `${event?.appointment_status}: ${pName}, Service Unit: ${event?.service_type}, `;
 
   return (
     <div>
-      {`${event?.appointment_status}: ${pName}, Service Unit: ${event?.service_type}, `}
+      {pString}
       <span
         style={{
           color: event?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
@@ -21,4 +22,4 @@ const ApptCalendarEvent = ({ event }) => {
     </div>
   );
 };
-export default ApptCalendarEvent;
+export default ApptCard;

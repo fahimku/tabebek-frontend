@@ -19,13 +19,17 @@ const InvServiceSalesRptTableFooter = ({ calcInfo }) => {
           <Box>Total Amount</Box>
           <Box className="calcvalue">{fNumber(invoiceCalcInfo?.beforeVatTotal) || 0}</Box>
         </Box>
-        <Box className="calclbl">
+        {/* <Box className="calclbl">
           <Box>Total VAT</Box>
           <Box className="calcvalue">{fNumber(invoiceCalcInfo?.vatTotal) || 0}</Box>
         </Box>
         <Box className="calclbl">
           <Box>Total VAT Exemption</Box>
           <Box className="calcvalue">{fNumber(totalVatExmpt) || 0}</Box>
+        </Box> */}
+        <Box className="calclbl">
+          <Box>Total VAT</Box>
+          <Box className="calcvalue">{fNumber(invoiceCalcInfo?.vatTotal - totalVatExmpt) || 0}</Box>
         </Box>
         <Box className="calclbl">
           <Box>Total Net</Box>

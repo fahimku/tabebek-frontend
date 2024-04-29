@@ -10,6 +10,8 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { getDateFormate, getToday } from 'src/constants/helper';
 import {
   ExportSalesSummary,
+  GetDoctorsBUApi,
+  GetExcelSalesReport,
   GetReportBUApi,
   GetReportBUCredit,
   GetReportBUInsurance,
@@ -32,6 +34,7 @@ const SalesReport = () => {
     defaultValues: {
       business_unit_id: '',
       type: '',
+      statff_id: '',
       credit_company_id: '',
       insurance_company_id: '',
       patient_id: '',
@@ -48,10 +51,12 @@ const SalesReport = () => {
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
+  const [doctors, setDoctors] = useState([]);
 
   const body = {
     business_unit_id: watch('business_unit_id') || '',
     credit_company_id: watch('credit_company_id') || '',
+    statff_id: watch('statff_id') || '',
     insurance_company_id: watch('insurance_company_id') || '',
     patient_id: watch('patient_id'),
     type: watch('type'),
@@ -66,6 +71,7 @@ const SalesReport = () => {
     body.business_unit_id = watch('business_unit_id')?.id || '';
     body.insurance_company_id = watch('insurance_company_id')?.id || '';
     body.credit_company_id = watch('credit_company_id')?.id || '';
+    body.statff_id = watch('statff_id')?.id || '';
     body.patient_id = watch('patient_id') || '';
     body.type = watch('type') || '';
     body.start_date = getDateFormate(watch('start_date'));
@@ -93,6 +99,7 @@ const SalesReport = () => {
           const body = {
             business_unit_id: buId,
             credit_company_id: '',
+            statff_id: '',
             insurance_company_id: '',
             start_point: 0,
             patient_id: '',
@@ -155,45 +162,48 @@ const SalesReport = () => {
 
   const downloadExcel = async () => {
     // set limit logic
-    const totalRecords = totalRows;
-    const batchSize = 500;
+    // const totalRecords = totalRows;
+    // const batchSize = 500;
 
-    const recordsArray = [];
-    let currentBatch = [];
+    // const recordsArray = [];
+    // let currentBatch = [];
 
-    for (let i = 1; i <= totalRecords; i++) {
-      // Push the current record to the current batch
-      currentBatch.push(i);
+    // for (let i = 1; i <= totalRecords; i++) {
+    //   // Push the current record to the current batch
+    //   currentBatch.push(i);
 
-      // If the current batch size reaches 1000 or it's the last record
-      if (currentBatch.length === batchSize || i === totalRecords) {
-        // Push the current batch to the records array
-        recordsArray.push(currentBatch);
+    //   // If the current batch size reaches 1000 or it's the last record
+    //   if (currentBatch.length === batchSize || i === totalRecords) {
+    //     // Push the current batch to the records array
+    //     recordsArray.push(currentBatch);
 
-        // Reset the current batch
-        currentBatch = [];
-      }
-    }
+    //     // Reset the current batch
+    //     currentBatch = [];
+    //   }
+    // }
+    // console.log(recordsArray);
 
-    const fetchPromises = recordsArray.map((batch, index) => {
+    const fetchPromises = [1].map(() => {
       const body = {
         business_unit_id: watch('business_unit_id')?.id || '',
         credit_company_id: watch('credit_company_id')?.id || '',
+        statff_id: watch('statff_id')?.id || '',
         insurance_company_id: watch('insurance_company_id')?.id || '',
         patient_id: watch('patient_id') || '',
         type: watch('type'),
         start_date: getDateFormate(watch('start_date')),
         end_date: getDateFormate(watch('end_date')),
         start_point: 0, // Adjust this according to your API
-        limit: 100000,
+        limit: totalRows,
       };
 
-      return dispatch(GetSalesReport(body))
+      return dispatch(GetExcelSalesReport(body))
         .unwrap()
         .then(({ data }) => data?.data);
     });
     try {
       const fetchArr = await Promise.all(fetchPromises);
+      // console.log(fetchArr);
 
       const flattenedArray = fetchArr.reduce((result, rowData) => {
         if (Array.isArray(rowData)) {
@@ -212,8 +222,8 @@ const SalesReport = () => {
           result.push([
             moment(row?.create_date).format('DD-MM-YYYY'),
             row?.appointment_id,
-            `${row?.patient_information?.first_name} ${row?.patient_information?.middle_name} ${row?.patient_information?.family_name}`,
-            row?.patient_information?.patient_mrn,
+            row?.patient_information?.patient_mrn || '',
+            `${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`,
             row?.patient_information?.iqama_id_no,
             row?.patient_information?.country_name,
             buInfo(row)?.name || '',
@@ -239,9 +249,9 @@ const SalesReport = () => {
           [
             'Date',
             'Appt. ID',
+            'Patient MRN',
             'Patient Name',
             'Patient ID',
-            'Iqama / ID',
             'Nationality',
             'Branch',
             'Practitioner',
@@ -298,7 +308,7 @@ const SalesReport = () => {
       <Grid item xs={12} md={3}>
         <SearchInvoicePatient fetchData={handlePatientName} />
       </Grid>
-      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+      <Grid item xs={12} md={3}>
         <MuiSelect
           name="type"
           label="Bill Type"
@@ -315,6 +325,26 @@ const SalesReport = () => {
             </MenuItem>
           ))}
         </MuiSelect>
+      </Grid>
+      <Grid item xs={12} md={3}>
+        <MuiAutoComplete
+          name="statff_id"
+          label={t('Practitioner')}
+          list={doctors}
+          getOptionLabel={(option) => option?.name || ''}
+          // changehandler={(newValue) => handleDoctorChange(newValue)}
+          onOpen={() => {
+            dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+              .unwrap()
+              .then(({ data }) => {
+                setDoctors(data?.data || []);
+              });
+          }}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
       </Grid>
       {(watch('type') === 'Insurance' || watch('type') === '') && (
         <Grid item xs={12} md={3}>
@@ -375,7 +405,7 @@ const SalesReport = () => {
         />
       </Grid>
       <Grid item xs={12} md={2}>
-        <MuiSubmitBtn text={t('filter')} />
+        <MuiSubmitBtn marginLeft="0px" text={t('filter')} />
       </Grid>
     </Grid>
   );

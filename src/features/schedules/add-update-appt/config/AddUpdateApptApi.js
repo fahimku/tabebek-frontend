@@ -15,7 +15,6 @@ export const GetApptId = createAsyncThunk('apptAddUpdate/GetApptId', async () =>
 });
 
 export const SearchApptPatient = createAsyncThunk('apptAddUpdate/SearchApptPatient', async (query) => {
-  console.log(query);
   let result = await AsyncInstance.get(`find-patient?search=${query}`)
     .then((response) => {
       return response;
@@ -28,7 +27,6 @@ export const SearchApptPatient = createAsyncThunk('apptAddUpdate/SearchApptPatie
 });
 
 export const CreateAppt = createAsyncThunk('apptAddUpdate/CreateAppt', async (body) => {
-  console.log('ASDF', body);
   let result = await apiInstance
     .post(`create-appointment`, body)
     .then((response) => {
@@ -41,7 +39,33 @@ export const CreateAppt = createAsyncThunk('apptAddUpdate/CreateAppt', async (bo
   return result;
 });
 
-export const GetApptStaff = createAsyncThunk('apptCalendar/GetApptStaff', async (body) => {
+export const UpdateAppt = createAsyncThunk('apptAddUpdate/UpdateAppt', async (body) => {
+  let result = await apiInstance
+    .post(`update-appointment/${body.id}`, body.apptObj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewSingleAppt = createAsyncThunk('apptAddUpdate/ViewSingleAppt', async (id) => {
+  let result = await apiInstance
+    .get(`appt-calendar-view/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetApptStaff = createAsyncThunk('apptAddUpdate/GetApptStaff', async (body) => {
   let result = await AsyncInstance.post(`calendar-practitioner-speciality`, body)
     .then((response) => {
       return response;
@@ -53,8 +77,149 @@ export const GetApptStaff = createAsyncThunk('apptCalendar/GetApptStaff', async 
   return result;
 });
 
-export const GetStaffRoster = createAsyncThunk('apptCalendar/GetStaffRoster', async (body) => {
-  let result = await AsyncInstance.post(`calendar-practitioner-roster`, body)
+export const ApptAssignedServices = createAsyncThunk('apptAddUpdate/ApptAssignedServices', async (body) => {
+  let result = await apiInstance
+    .post(`practitioner-assign-services`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApptAssignedPackages = createAsyncThunk('apptAddUpdate/ApptAssignedPackages', async (body) => {
+  let result = await apiInstance
+    .post(`practitioner-assign-packages`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApptServices = createAsyncThunk('apptAddUpdate/ApptServices', async (body) => {
+  let result = await apiInstance
+    .post(`branch-services/${body?.buId}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApptPackages = createAsyncThunk('apptAddUpdate/ApptPackages', async (body) => {
+  let result = await apiInstance
+    .post(`branch-packages/${body?.buId}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SingleServiceFromPackage = createAsyncThunk('apptAddUpdate/SingleServiceFromPackage', async (body) => {
+  let result = await apiInstance
+    .post(`branch-package-services`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetClassifications = createAsyncThunk('businessUnitProfile/GetClassifications', async (id) => {
+  let result = await AsyncInstance.get(`get-classification/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBulkAptsServices = createAsyncThunk('apptAddUpdate/GetBulkAptsServices', async (body) => {
+  let result = await AsyncInstance.post(`pending-bulk`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+// appt staff price
+export const ApptStaffPrice = createAsyncThunk('apptAddUpdate/ApptStaffPrice', async (body) => {
+  let result = await AsyncInstance.post(`appointment-staff-price`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AppointmentConsCharges = createAsyncThunk('apptAddUpdate/AppointmentConsCharges', async (id) => {
+  let result = await apiInstance
+    .get(`appointment-consultation-charges/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const CancelAppt = createAsyncThunk('apptAddUpdate/CancelAppt', async (body) => {
+  let result = await apiInstance
+    .post(`cancel-appointment`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const PatientApptCheck = createAsyncThunk('apptAddUpdate/PatientApptCheck', async (body) => {
+  let result = await apiInstance
+    .post(`patient-appt-availability`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetBillingAppt = createAsyncThunk('apptAddUpdate/GetBillingAppt', async (body) => {
+  let result = await AsyncInstance.post(`appointment-service-order`, body)
     .then((response) => {
       return response;
     })

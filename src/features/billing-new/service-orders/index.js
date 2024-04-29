@@ -21,6 +21,8 @@ import { useNavigate } from 'react-router-dom';
 import { handleAppointmentData } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { handleSOSelectedItems } from './config/ServiceOrderSlice';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { GetDoctorsBUApi } from 'src/features/reports/config/ReportsApi';
 
 const ServiceOrders = () => {
   const dispatch = useDispatch();
@@ -44,6 +46,7 @@ const ServiceOrders = () => {
       status: '',
     },
   });
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { serviceOrderList } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_service_orders } = roleHasPermissionList;
@@ -54,6 +57,7 @@ const ServiceOrders = () => {
   const [totalRows, setTotalRows] = useState(0);
   const [isShow, setIsShow] = useState(true);
   const [isClear, setIsClear] = useState(false);
+  const [doctors, setDoctors] = useState([]);
 
   const body = {
     start_point: 0,
@@ -80,6 +84,7 @@ const ServiceOrders = () => {
     body.search = watch('search');
     body.bill_type = watch('bill_type');
     body.patient_id = watch('patient_id');
+    body.staff_id = watch('staff_id')?.id || '';
     body.start_date = watch('start_date') ? getDateFormate(watch('start_date')) : null;
     body.end_date = watch('end_date') ? getDateFormate(watch('end_date')) : null;
     body.created_by_id = watch('created_by_id') || '';
@@ -103,6 +108,14 @@ const ServiceOrders = () => {
     fetchData.current = true;
     fetchList();
   }, []);
+
+  const handleDocOpen = () => {
+    dispatch(GetDoctorsBUApi(userData?.default_login_business_unit_id))
+      .unwrap()
+      .then(({ data }) => {
+        setDoctors(data?.data || []);
+      });
+  };
 
   const handlePatientName = (newValue) => {
     setIsClear(false);
@@ -136,6 +149,12 @@ const ServiceOrders = () => {
     }, 1000),
     []
   );
+
+  const handleDoctorChange = (newValue) => {
+    setValue('staff_id', newValue);
+    body.staff_id = newValue;
+    fetchList();
+  };
 
   const handleBillType = (newValue) => {
     body.bill_type = newValue;
@@ -190,6 +209,20 @@ const ServiceOrders = () => {
     <Grid container spacing={2} component="form" noValidate>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiAutoComplete
+          name="staff_id"
+          label={t('Practitioner')}
+          list={doctors}
+          getOptionLabel={(option) => option?.name || ''}
+          changehandler={(newValue) => handleDoctorChange(newValue)}
+          onOpen={() => handleDocOpen()}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
