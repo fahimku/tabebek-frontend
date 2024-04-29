@@ -98,10 +98,10 @@ export const handlePkgRptData = (data) => {
             if (availed_sess > 0) {
               availed_amt += availed_sess * j?.price - oneQtydiscAmt;
               availed_amt_without_tax += availed_amt;
-              console.log('pkg1', availed_amt);
+              // console.log('pkg1', availed_amt);
               var singleVat = (parseFloat(j?.vat) / parseFloat(j?.quantity)) * availed_sess;
               availed_amt = taxE > 0 ? availed_amt : availed_amt + singleVat;
-              console.log('pkg2', availed_amt);
+              // console.log('pkg2', availed_amt);
             }
 
             // with tax calc

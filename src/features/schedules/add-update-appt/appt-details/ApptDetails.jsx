@@ -1,6 +1,6 @@
 import { Box, Button, Divider, Grid, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useState } from 'react';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -19,9 +19,9 @@ import {
 import moment from 'moment';
 import ApptPatientSearch from './ApptPatientSearch';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import ApptTimePicker from './ApptTimePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import {
+  handleApptBulkServices,
   handleApptData,
   handleApptStaff,
   handleBillPackageService,
@@ -38,11 +38,10 @@ import MoveToApprovalModal from '../components/MoveToApprovalModal';
 import PatientAvailabilityModal from '../components/PatientAvailabilityModal';
 import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/ApptCalendarSlice';
 import { toast } from 'react-toastify';
-import { GetStaffRoster } from '../../appt-calendar/config/ApptCalendarApi';
+import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors }) => {
   const dispatch = useDispatch();
-  const newApptFetch = useRef(false);
   const {
     apptModalDetails,
     singleApptData,
@@ -55,15 +54,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     recentStaffBreak,
     aptViewFrom,
   } = useSelector((state) => state.AddUpdateApptSlice);
-  const {
-    apptFilterObj,
-    calendarStaffList,
-    SpListForPopUp,
-    staffRosterObj,
-    calSlotObj,
-    apptBlockTimeList,
-    selectedDay,
-  } = useSelector((state) => state.ApptCalendarSlice);
+  const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment, draft_invoice } = roleHasPermissionList;
 
@@ -142,6 +135,11 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       });
     dispatch(
       handleBillPackageService({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleApptBulkServices({
         check: 'empty',
       })
     );
@@ -756,7 +754,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             />
           </Grid>
           <Grid item xs={12} md={4}>
-            <ApptTimePicker label={t('From')} timeValue={watch('start_time')} getValue={handleStartTime} />
+            <CustomTimePicker label={t('From')} timeValue={watch('start_time')} getValue={handleStartTime} />
           </Grid>
           <Grid item xs={12} md={4}>
             <MuiAutoComplete
@@ -775,7 +773,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             />
           </Grid>
           <Grid item xs={12} md={4}>
-            <ApptTimePicker label={t('To')} disabled={true} timeValue={watch('end_time')} />
+            <CustomTimePicker label={t('To')} disabled={true} timeValue={watch('end_time')} />
           </Grid>
           <Grid item xs={12} md={4} display="none">
             <MuiTextField
@@ -1018,7 +1016,8 @@ const detailStyle = {
     display: 'flex',
     justifyContent: 'flex-end',
     alignItems: 'end',
-    margintTop: '2rem',
+    margintTop: '2rem !important',
+    width: '100%',
   },
 };
 

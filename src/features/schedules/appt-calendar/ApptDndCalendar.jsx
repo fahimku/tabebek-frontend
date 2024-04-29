@@ -72,12 +72,13 @@ const ApptDndCalendar = () => {
 
   const handleSelectSlot = useCallback(
     (selected) => {
-      if (viewType === 'day' || viewType === 'agenda') {
-        // console.log(selected, 'selected');
-        const startTime = moment(selected.start).toDate();
-        // Clone the start time to preserve the original
-        const clickedDate = moment(startTime).startOf('day').toDate();
-        // console.log(selected?.start, 'Clicked date:', clickedDate);
+      if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
+        console.log(selected, 'selected');
+        // console.log(selectedDay, 'selectedDay');
+        const startDate = moment(selected.start).startOf('week').toDate();
+        const endDate = moment(selected.start).endOf('week').toDate();
+        // console.log(startDate, 'startDate');
+        // console.log(endDate, 'endDate');
 
         if (isDisabledSlot(selected?.start)) toast.warn('This time is out of schedule.');
         else {
@@ -102,7 +103,7 @@ const ApptDndCalendar = () => {
 
   const handleSelectEvent = useCallback(
     (event) => {
-      if (viewType === 'day' || viewType === 'agenda') {
+      if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
         if (event?.appointment_id) {
           dispatch(setApptModal(true));
           dispatch(
@@ -188,8 +189,13 @@ const ApptDndCalendar = () => {
     []
   );
 
-  // const handleRangeChange = (range) => {
-  // };
+  const handleRangeChange = (range) => {
+    // console.log(range);
+  };
+
+  const handleSlot = (event) => {
+    // console.log(event);
+  };
 
   return (
     <>
@@ -210,7 +216,8 @@ const ApptDndCalendar = () => {
           }}
           onSelectEvent={handleSelectEvent}
           onSelectSlot={handleSelectSlot}
-          selectable={true}
+          onSelecting={handleSlot}
+          selectable
           date={selectedDay}
           scrollToTime={scrollToTime}
           onEventDrop={moveEvent}
@@ -236,7 +243,7 @@ const ApptDndCalendar = () => {
             // eventWrapper: (props) => <CustomEventWrapper {...props} />,
           }}
           // allDayMaxRows={CalendarApptList?.length}
-          // onRangeChange={handleRangeChange}
+          onRangeChange={handleRangeChange}
           dayPropGetter={() => dayPropGetter(viewType)}
           slotGroupPropGetter={slotGroupPropGetter}
           slotPropGetter={slotPropGetter}

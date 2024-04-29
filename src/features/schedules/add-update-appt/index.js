@@ -107,7 +107,6 @@ const AddUpdateAppt = () => {
           setValue('duration', newObj?.duration);
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('service_type', newObj?.service_type);
-          dispatch(handleStaffRosterBreak(newObj?.roster_info));
           const billBody = {
             appointment_id: newObj?.id,
             business_unit_id: userData?.default_login_business_unit_id,
@@ -135,6 +134,7 @@ const AddUpdateAppt = () => {
             });
 
           if (aptViewFrom === 'apptList') {
+            dispatch(handleStaffRosterBreak(newObj?.roster_info));
             dispatch(GetApptStaff())
               .unwrap()
               .then(({ data }) => {
@@ -157,7 +157,7 @@ const AddUpdateAppt = () => {
     var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
     setValue('patient_id', apptModalDetails?.patient_id);
     setValue('patient_type', apptModalDetails?.patient_type);
-    setValue('staff_id', apptFilterObj?.staff_id || apptFilterObj?.staff_id);
+    setValue('staff_id', apptFilterObj?.staff_id);
     setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
     setValue('date', apptModalDetails?.date);
     setValue('visit_type', apptModalDetails?.visit_type);
@@ -167,6 +167,28 @@ const AddUpdateAppt = () => {
     setValue('duration', apptModalDetails?.duration);
     setValue('end_time', apptModalDetails?.end_time);
     setValue('service_type', apptModalDetails?.service_type);
+    if (aptViewFrom === 'apptList') {
+      dispatch(GetApptStaff())
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success && data?.data?.length > 0) {
+            setValue('staff_id', data?.data[0]);
+            dispatch(
+              GetApptStaffSp({
+                date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
+                practitioner_id: data?.data[0]?.id,
+                allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  setValue('speciality_id', data?.data[0]);
+                }
+              });
+          }
+        });
+    }
   };
 
   useEffect(() => {

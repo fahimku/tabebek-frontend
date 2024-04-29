@@ -15,9 +15,9 @@ const apptInitialObj = {
   appointment_type: 'New Appt',
   appointment_status: 'Scheduled',
   staff_id: '',
-  start_time: '',
+  start_time: '00:00 AM',
   duration: '15',
-  end_time: '',
+  end_time: '00:15 AM',
   resource: '',
   service_type: '',
   consent_form: '',
@@ -291,6 +291,8 @@ const AddUpdateApptSlice = createSlice({
         state.selectedBulkServices = lsArr;
         state.singlebillApptUsedList = state.singlebillApptUsedList.concat(usArr);
         state.deletedBulkItems = deleteArr;
+      } else if (payload?.check === 'empty') {
+        state.selectedBulkServices = [];
       }
     },
     handlePatientApptAvailability: (state, { payload }) => {

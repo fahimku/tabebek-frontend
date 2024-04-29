@@ -4,20 +4,36 @@ import { useState } from 'react';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useNavigate } from 'react-router-dom';
+import {
+  handleAptFrom,
+  handleCalSlot,
+  setApptModal,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import { useDispatch } from 'react-redux';
 
 const PatientAppointmentAction = ({ row }) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const [menu, setMenu] = useState(null);
 
   const handlePatientApptEdit = () => {
-    // we can also do this with redux and can open new tab
-    navigate('/appointment', {
-      state: {
-        isApptFromPatientEdit: true,
-        apptId: row?.id,
-      },
-    });
+    setMenu(null);
+    dispatch(setApptModal(true));
+    dispatch(handleAptFrom('apptList'));
+    dispatch(
+      handleCalSlot({
+        check: 'event',
+        sObj: row,
+      })
+    );
+    // we can also do this with redux and can open new tab below one
+    // navigate('/appointment', {
+    //   state: {
+    //     isApptFromPatientEdit: true,
+    //     apptId: row?.id,
+    //   },
+    // });
   };
 
   const handleOpen = () => {};

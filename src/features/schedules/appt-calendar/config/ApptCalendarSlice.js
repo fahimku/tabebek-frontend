@@ -134,6 +134,7 @@ const ApptCalendarSlice = createSlice({
           apptArr.push(payload?.newAptObj);
         }
         state.CalendarApptList = apptArr;
+        state.CalendarApptListView = apptArr;
       } else if (payload.type === 'aptDelete') {
         const apptArr = [...state.CalendarApptList];
         // const staffArr = [...state.practitionerList];
@@ -156,6 +157,7 @@ const ApptCalendarSlice = createSlice({
           // staffArr[staffIndex] = fintStaff;
           // state.practitionerList = staffArr;
           state.CalendarApptList = filterArr;
+          state.CalendarApptListView = filterArr;
         }
       }
     },

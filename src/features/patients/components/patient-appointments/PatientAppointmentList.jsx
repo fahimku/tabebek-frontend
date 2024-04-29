@@ -30,6 +30,8 @@ import { handleSpSubSpStaff } from 'src/features/reports/config/ReportsSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import AddUpdateAppt from 'src/features/schedules/add-update-appt';
+import { handleAptFrom, setApptModal } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const PatientAppointmentList = () => {
   const dispatch = useDispatch();
@@ -53,6 +55,7 @@ const PatientAppointmentList = () => {
   const { reportSpecialityList, reportSubSpecialityList, reportDoctorList, selectedStaff } = useSelector(
     (state) => state.ReportsSlice
   );
+  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   const { patientAppointmentsList, singlePatientView } = useSelector((state) => state.PatientSlice);
   const { buNotesList } = useSelector((state) => state.TreatmentNotesTemplatesSlice);
 
@@ -356,6 +359,11 @@ const PatientAppointmentList = () => {
     fetchList();
   };
 
+  const handlePatientNewAppt = () => {
+    dispatch(setApptModal(true));
+    dispatch(handleAptFrom('apptList'));
+  };
+
   return (
     <>
       <TitleWrapper>
@@ -363,14 +371,15 @@ const PatientAppointmentList = () => {
           {t('Appointments')}
           <IconButton
             className="addIconStyle"
-            onClick={() => {
-              navigate('/appointment', {
-                state: {
-                  isApptFromPatient: true,
-                  iqama_id_no: singlePatientView?.iqama_id_no,
-                },
-              });
-            }}
+            onClick={() => handlePatientNewAppt()}
+            // onClick={() => {
+            //   navigate('/appointment', {
+            //     state: {
+            //       isApptFromPatient: true,
+            //       iqama_id_no: singlePatientView?.iqama_id_no,
+            //     },
+            //   });
+            // }}
           >
             <AddIcon />
           </IconButton>
@@ -401,6 +410,8 @@ const PatientAppointmentList = () => {
         handlePageChange={handlePageChange}
         handlePerRowsChange={handlePerRowsChange}
       />
+
+      {apptModal && <AddUpdateAppt />}
     </>
   );
 };
