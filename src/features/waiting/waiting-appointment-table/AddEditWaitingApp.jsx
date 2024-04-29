@@ -1,0 +1,379 @@
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import { useSelector, useDispatch } from 'react-redux';
+import { useTranslation } from 'react-i18next';
+
+import {
+  Autocomplete,
+  Button,
+  CircularProgress,
+  FormControl,
+  Grid,
+  InputAdornment,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from '@mui/material';
+
+import MuiDialog from 'src/components/form/MuiDialog';
+
+import i18n from 'src/i18n/i18n';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import MuiSelect from 'src/components/form/MuiSelect';
+import {
+  CalendarPatient,
+  CalendarSpStaff,
+  CalendarStaff,
+} from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import moment from 'moment';
+import MuiTextField from 'src/components/form/MuiTextField';
+import { addApptWaiting, filterClassRecurringAppt, updateApptWaiting } from '../configs/WaitingAppointmentApi';
+import { debounceFunc, getDateFormate } from 'src/constants/helper';
+import { toast } from 'react-toastify';
+
+const AddEditWaitingApp = ({
+  setShow,
+  show,
+  mode,
+  fetchList,
+  setMode,
+  handleSubmit,
+  control,
+  setValue,
+  watch,
+  reset,
+}) => {
+  const { t } = useTranslation();
+  const dispatch = useDispatch();
+  const [classList, setClassList] = useState([]);
+  const { calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
+
+  useEffect(() => {
+    dispatch(CalendarStaff());
+  }, []);
+
+  const [patientName, setPatientName] = useState('');
+  const [loading, setLoading] = useState(false);
+  const patientRef = useRef('');
+
+  const handlePatientSearch = useCallback(
+    debounceFunc(() => {
+      if (patientRef.current) {
+        setLoading(true);
+        return dispatch(
+          CalendarPatient({
+            text: patientRef.current,
+          })
+        ).then(() => {
+          setLoading(false);
+        });
+      }
+    }, 1000),
+    []
+  );
+
+  useEffect(() => {
+    if (watch('type') !== 'Class') {
+      return;
+    }
+    dispatch(
+      filterClassRecurringAppt({
+        appointment_date: getDateFormate(watch('appointment_date')),
+        staff_id: watch('staff_id').id,
+        sub_speciality_id:
+          (watch('speciality_id') &&
+            watch('speciality_id')?.sub_specialities.length > 0 &&
+            watch('speciality_id')?.sub_specialities[0]?.id) ||
+          '',
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) setClassList(data?.data);
+      });
+  }, [watch('type'), watch('appointment_date')]);
+
+  const pName = (option) =>
+    option?.patient_mrn
+      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
+          option?.family_name || ''
+        } - ${option?.phone || ''} `
+      : '';
+
+  const handlePatientChange = (newValue) => {
+    setValue('patient_id', newValue);
+  };
+
+  const handleSubmitDataApi = (data) => {
+    if (!data?.patient_id) {
+      return toast.warning('please select patient');
+    }
+    if (!data?.sequence || Number(data?.sequence) < 1) {
+      return toast.warning('please add proper sequence');
+    }
+
+    const body = {
+      appointment_date: moment(data.appointment_date).format('DD-MM-YYYY'),
+      patient_id: data?.patient_id?.id,
+      speciality_id: data?.speciality_id?.id,
+      sub_speciality_id:
+        data?.speciality_id?.sub_specialities &&
+        data?.speciality_id?.sub_specialities.length > 0 &&
+        data?.speciality_id?.sub_specialities[0]?.id,
+      staff_id: data?.staff_id?.id,
+      priority: data.priority,
+      sequence: 1,
+      note: data.note,
+      type: data.type, //Class/Appointment
+      class_id: data.class_recurring_id.class_id || '', // getting class_id
+      class_recurring_id: data?.class_recurring_id?.id || '', // normal id
+    };
+
+    dispatch(mode === 'add' ? addApptWaiting(body) : updateApptWaiting({ id: data.id, ...body }))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          reset();
+          setShow(false);
+          setMode('');
+          fetchList();
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (mode !== 'add') {
+      dispatch(
+        CalendarSpStaff({
+          date: moment().format('DD-MM-YYYY'),
+          practitioner_id: watch('staff_id')?.id,
+          allow_multiple_appointments: watch('staff_id')?.allow_multiple_appointments,
+        })
+      );
+    }
+  }, [mode]);
+
+  return (
+    <MuiDialog
+      close={() => {
+        setShow(!show);
+        setMode('');
+        reset();
+      }}
+      open={show}
+      title={mode === 'Add' ? t('Add Appointment Waiting') : t('Edit Appointment Waiting')}
+      size="sm"
+    >
+      <Grid
+        container
+        spacing={2}
+        component="form"
+        marginTop
+        noValidate
+        onSubmit={handleSubmit((data) => handleSubmitDataApi(data))}
+      >
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="staff_id"
+            label={t('Practitioner')}
+            getOptionLabel={(option) => option.name || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            disableClearable={true}
+            changehandler={(newValue) => {
+              dispatch(
+                CalendarSpStaff({
+                  date: moment().format('DD-MM-YYYY'),
+                  practitioner_id: newValue?.id,
+                  allow_multiple_appointments: newValue?.allow_multiple_appointments,
+                })
+              );
+            }}
+            list={calendarStaffList}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="speciality_id"
+            label={t('Speciality')}
+            disableClearable={true}
+            list={calendarSpList}
+            getOptionDisabled={(option) => option?.speciality_name === 'All'}
+            getOptionLabel={(option) => option?.speciality_name || ''}
+            changehandler={(newValue) => {}}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <Autocomplete
+            size="small"
+            id="patient_id"
+            name="patient_id"
+            ref={patientRef}
+            options={calendarPatientList}
+            getOptionLabel={(option) => pName(option) || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            value={watch('patient_id') || ''}
+            onChange={(_, data) => handlePatientChange(data)}
+            inputValue={patientName}
+            onInputChange={(_, value) => {
+              patientRef.current = value;
+              setPatientName(value);
+            }}
+            renderInput={(params) => {
+              params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
+              params.InputProps.endAdornment = (
+                <>
+                  <InputAdornment position="end">
+                    {loading && <CircularProgress color="inherit" size={20} />}
+                  </InputAdornment>
+                  {params.InputProps.endAdornment}
+                </>
+              );
+              return (
+                <TextField
+                  {...params}
+                  variant="outlined"
+                  size="small"
+                  focused
+                  label="Patient"
+                  placeholder="Search patient by name/ MRN/ Phone/ ID"
+                />
+              );
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="patient_mrn"
+            inputValue={watch('patient_id')?.patient_mrn || ''}
+            disabled={true}
+            label={t('Patient MRN No')}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="Phone"
+            label={t('Phone')}
+            disabled={true}
+            inputValue={watch('patient_id')?.phone || ''}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="priority"
+            label={t('Priority')}
+            disableClearable={true}
+            list={['VIP', 'High', 'Medium', 'Low']}
+            inputValue={watch()}
+            getOptionLabel={(option) => option || ''}
+            changehandler={(newValue) => {}}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="sequence"
+            type="number"
+            label={t('Sequence')}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiSelect
+            name="type"
+            label={t('Type')}
+            disabled={!watch('staff_id') ? true : false}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          >
+            {['Appointment', 'Class']?.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+
+        <Grid item xs={12} md={6}>
+          <MuiDatePicker
+            name="appointment_date"
+            label={t('Appointment Date')}
+            minDate={new Date()}
+            inputFormat="dd-MM-yyyy"
+            handleChange={(value) => {
+              setValue('class_recurring_id', '');
+            }}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        {watch('type') === 'Class' && (
+          <Grid item xs={12}>
+            <MuiAutoComplete
+              name="class_recurring_id"
+              label={t('Class Recurring')}
+              getOptionLabel={(option) => option.name || ''}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              disableClearable={true}
+              // changehandler={(newValue) => {
+              //   // setValue('class_id', newValue.class_id);
+              // }}
+              list={classList || []}
+              control={control}
+              rules={{
+                required: watch('type') === 'Class',
+              }}
+            />
+          </Grid>
+        )}
+        <Grid item xs={12}>
+          <MuiTextField
+            name="note"
+            label={t('Note')}
+            rows={3}
+            multiline={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={12} display={'flex'} justifyContent={'flex-end'}>
+          <MuiSubmitBtn variant="contained" text={t('submit')} />
+        </Grid>
+      </Grid>
+    </MuiDialog>
+  );
+};
+
+export default AddEditWaitingApp;
