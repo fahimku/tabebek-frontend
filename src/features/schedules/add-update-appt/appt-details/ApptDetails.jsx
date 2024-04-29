@@ -8,7 +8,14 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import AddIcon from '@mui/icons-material/Add';
 import CreateIcon from '@mui/icons-material/Create';
-import { AppointmentConsCharges, CreateAppt, PatientApptCheck, UpdateAppt } from '../config/AddUpdateApptApi';
+import {
+  AppointmentConsCharges,
+  CreateAppt,
+  GetApptStaffSp,
+  PatientApptCheck,
+  StaffRosterBreaks,
+  UpdateAppt,
+} from '../config/AddUpdateApptApi';
 import moment from 'moment';
 import ApptPatientSearch from './ApptPatientSearch';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
@@ -19,6 +26,7 @@ import {
   handleApptStaff,
   handleBillPackageService,
   handlePatientApptAvailability,
+  handleStaffRosterBreak,
   setApptModal,
 } from '../config/AddUpdateApptSlice';
 import { fTime24 } from 'src/utils/formatTime';
@@ -44,6 +52,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     selectedBulkServices,
     consulServiceObj,
     deletedBulkItems,
+    recentStaffBreak,
+    aptViewFrom,
   } = useSelector((state) => state.AddUpdateApptSlice);
   const {
     apptFilterObj,
@@ -63,31 +73,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const [isPatientAvailable, setPatientAvailable] = useState(false);
   const [isConsultOpen, setConsultOpen] = useState(false);
   const [newApt, setNewApt] = useState(null);
-  const [recentBlock, setRecentBlock] = useState([]);
 
-  const handleRecentBlock = (rObj) => {
-    var arr = [];
-    rObj?.temp_break?.map((i) => {
-      arr.push({
-        ...i,
-        reason: i?.reason,
-      });
-    });
-    rObj?.book_time?.map((i) => {
-      arr.push({
-        ...i,
-        reason: 'There is already an appointment here.',
-      });
-    });
-    rObj?.custom_break?.map((i) => {
-      arr.push({
-        ...i,
-        reason: 'The Practitioner is on break.',
-      });
-    });
+  // useEffect(()=>{
 
-    setRecentBlock(arr);
-  };
+  // },[])
 
   var availableBody = {
     start_time: fTime24(watch('start_time')),
@@ -124,12 +113,46 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     setValue('charge_consultation', false);
   };
 
+  const handleApptPractitioner = (newValue) => {
+    dispatch(
+      GetApptStaffSp({
+        date: moment(watch('date')).format('DD-MM-YYYY'),
+        practitioner_id: newValue?.id,
+        allow_multiple_appointments: newValue?.allow_multiple_appointments,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success && data?.data?.length > 0) {
+          setValue('speciality_id', data?.data[0]);
+        }
+      });
+    dispatch(
+      StaffRosterBreaks({
+        practitioner_id: newValue?.id,
+        date: moment(watch('date')).format('DD-MM-YYYY'),
+        allow_multiple_appointments: newValue?.allow_multiple_appointments,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(handleStaffRosterBreak(data?.roster_info));
+        }
+      });
+    dispatch(
+      handleBillPackageService({
+        check: 'empty',
+      })
+    );
+  };
+
   const handleApptDate = (newValue) => {
     availableBody.appointment_date = moment(newValue).format('DD-MM-YYYY');
     // isPatientavailed();
 
     dispatch(
-      GetStaffRoster({
+      StaffRosterBreaks({
         practitioner_id: watch('staff_id')?.id,
         date: moment(newValue).format('DD-MM-YYYY'),
         allow_multiple_appointments: watch('staff_id')?.allow_multiple_appointments,
@@ -138,7 +161,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          handleRecentBlock(data?.roster_info);
+          dispatch(handleStaffRosterBreak(data?.roster_info));
         }
       });
   };
@@ -440,7 +463,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     const startTime = moment(s1, 'HH:mm');
     const endTime = moment(e1, 'HH:mm');
 
-    const isRecentArr = recentBlock?.length > 0 ? recentBlock : apptBlockTimeList;
+    const isRecentArr = recentStaffBreak?.length > 0 ? recentStaffBreak : apptBlockTimeList;
 
     const isBlock = isRecentArr?.find((i) => {
       const sTime = moment(i?.start_time, 'HH:mm');
@@ -603,7 +626,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         check: 'reset',
       })
     );
-    setRecentBlock([]);
     dispatch(setApptModal(false));
   };
 
@@ -651,10 +673,11 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               label={t('practitioner')}
               disableClearable={true}
               isRequired={true}
-              disabled={true}
+              disabled={aptViewFrom !== 'apptList'}
               list={apptStaffList}
               getOptionLabel={(option) => option?.name || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              changehandler={(newValue) => handleApptPractitioner(newValue)}
               control={control}
               rules={{
                 required: true,

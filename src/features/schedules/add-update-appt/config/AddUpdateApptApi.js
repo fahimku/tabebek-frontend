@@ -65,7 +65,19 @@ export const ViewSingleAppt = createAsyncThunk('apptAddUpdate/ViewSingleAppt', a
   return result;
 });
 
-export const GetApptStaff = createAsyncThunk('apptAddUpdate/GetApptStaff', async (body) => {
+export const GetApptStaff = createAsyncThunk('apptAddUpdate/GetApptStaff', async () => {
+  let result = await AsyncInstance.get(`calendar-practitioner`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetApptStaffSp = createAsyncThunk('apptAddUpdate/GetApptStaffSp', async (body) => {
   let result = await AsyncInstance.post(`calendar-practitioner-speciality`, body)
     .then((response) => {
       return response;
@@ -220,6 +232,18 @@ export const PatientApptCheck = createAsyncThunk('apptAddUpdate/PatientApptCheck
 
 export const GetBillingAppt = createAsyncThunk('apptAddUpdate/GetBillingAppt', async (body) => {
   let result = await AsyncInstance.post(`appointment-service-order`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const StaffRosterBreaks = createAsyncThunk('apptCalendar/StaffRosterBreaks', async (body) => {
+  let result = await AsyncInstance.post(`calendar-practitioner-roster`, body)
     .then((response) => {
       return response;
     })

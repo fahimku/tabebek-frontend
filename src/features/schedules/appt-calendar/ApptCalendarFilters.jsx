@@ -38,7 +38,6 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { toast } from 'react-toastify';
 import DatePicker from 'react-datepicker';
 
-
 const ApptCalendarFilters = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
@@ -55,13 +54,15 @@ const ApptCalendarFilters = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(CalendarStaff())
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success && data?.data?.length === 1) {
-          handleDoctorChange(data?.data[0]);
-        }
-      });
+    if (calendarStaffList?.length === 0) {
+      dispatch(CalendarStaff())
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success && data?.data?.length === 1) {
+            handleDoctorChange(data?.data[0]);
+          }
+        });
+    }
   }, []);
 
   const handleCalendarApi = (dObj) => {

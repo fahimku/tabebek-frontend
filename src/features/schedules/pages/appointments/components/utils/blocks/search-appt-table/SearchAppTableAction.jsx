@@ -3,21 +3,21 @@ import { Box, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import {
-  GetAptPractitioners,
-  GetBillingAppt,
+  // GetAptPractitioners,
+  // GetBillingAppt,
   // AppointmentServiceOrder,
-  GetCodeAndComplaints,
-  ViewSingleAppointment,
+  // GetCodeAndComplaints,
+  // ViewSingleAppointment,
   ViewSingleAppointmentPrint,
 } from '../../../../config/AppointmentApi';
-import {
-  handleAppointmentData,
-  handleApptBulkServices,
-  handleAptTimeList,
-  handleBillPackageService,
-  handleSubSpecList,
-  openCreateAppointment,
-} from '../../../../config/AppointmentSlice';
+// import {
+//   handleAppointmentData,
+//   handleApptBulkServices,
+//   handleAptTimeList,
+//   handleBillPackageService,
+//   handleSubSpecList,
+//   openCreateAppointment,
+// } from '../../../../config/AppointmentSlice';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -29,11 +29,15 @@ import AddUpdateClassAppointment from 'src/features/schedules/class-appointments
 import PrintApt from '../print-appt';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
-import moment from 'moment';
+// import moment from 'moment';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import CheckIcon from '@mui/icons-material/Check';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import { handleCalSlot, setApptModal } from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import {
+  handleAptFrom,
+  handleCalSlot,
+  setApptModal,
+} from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -49,100 +53,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const handleViewAppointment = () => {
     setMenu(null);
     dispatch(setApptModal(true));
+    dispatch(handleAptFrom('apptList'));
     dispatch(
       handleCalSlot({
         check: 'event',
         sObj: selectedItem,
       })
     );
-    // dispatch(ViewSingleAppointment(selectedItem?.id))
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     var newData = data?.data;
-    //     // cheif complaint and icd code list
-    //     dispatch(GetCodeAndComplaints(selectedItem?.id));
-    //     dispatch(handleSubSpecList([newData?.sub_specialty_id]));
-
-    //     dispatch(
-    //       handleAppointmentData({
-    //         check: 'spec',
-    //         value: newData?.speciality_information?.id,
-    //       })
-    //     );
-    //     dispatch(
-    //       handleAppointmentData({
-    //         check: 'subspec',
-    //         value: newData?.sub_specialty_id?.id,
-    //       })
-    //     );
-
-    //     dispatch(
-    //       GetAptPractitioners({
-    //         sub_speciality_id: newData?.sub_specialty_id?.id || '',
-    //         appointment_date: moment(newData?.appointment_date).format('DD-MM-YYYY'),
-    //       })
-    //     )
-    //       .unwrap()
-    //       .then(({ data }) => {
-    //         const index = data?.data?.findIndex((i) => i.id === newData?.staff_id?.id);
-    //         const docObj = data?.data[index];
-    //         // console.log(newData?.start_time);
-
-    //         dispatch(
-    //           handleAppointmentData({
-    //             check: 'doctor',
-    //             value: docObj,
-    //           })
-    //         );
-    //         dispatch(
-    //           handleAptTimeList({
-    //             doctor: docObj,
-    //           })
-    //         );
-    //         dispatch(
-    //           handleAppointmentData({
-    //             check: 'startTime',
-    //             value: {
-    //               start_time: newData?.start_time?.start_time?.slice(0, 5),
-    //               status: newData?.start_time?.status || false,
-    //             },
-    //           })
-    //         );
-    //         dispatch(
-    //           handleAppointmentData({
-    //             check: 'duration',
-    //             value: newData?.start_time?.duration,
-    //           })
-    //         );
-    //       });
-
-    //     const billBody = {
-    //       appointment_id: selectedItem?.id,
-    //       business_unit_id: userData?.default_login_business_unit_id,
-    //       bill_type: newData?.patient_type,
-    //       practitioner_id: newData?.staff_id?.id,
-    //       patient_id: newData?.patient_id?.id,
-    //       gender: newData?.patient_id?.gender,
-    //     };
-    //     dispatch(GetBillingAppt(billBody))
-    //       .unwrap()
-    //       .then(({ data }) => {
-    //         dispatch(
-    //           handleApptBulkServices({
-    //             check: 'list',
-    //             newList: data?.data?.bulk_service,
-    //           })
-    //         );
-    //         dispatch(
-    //           handleBillPackageService({
-    //             check: 'list',
-    //             newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
-    //           })
-    //         );
-    //       });
-
-    //     dispatch(openCreateAppointment(true));
-    //   });
   };
 
   const handleViewClassAppt = () => {

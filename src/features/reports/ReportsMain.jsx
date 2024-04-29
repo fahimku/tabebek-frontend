@@ -50,13 +50,13 @@ const ReportsMain = () => {
       id: 1,
       name: 'Billing',
       isShow:
-        cash_collection_summary_report?.view &&
-        cash_sales_summary_report?.view &&
-        credit_company_invoice_report?.view &&
-        insurance_sales_summary_report?.view &&
-        aging_report?.view &&
-        invoice_service_sale_report?.view &&
-        invoice_sale_report?.view &&
+        cash_collection_summary_report?.view ||
+        cash_sales_summary_report?.view ||
+        credit_company_invoice_report?.view ||
+        insurance_sales_summary_report?.view ||
+        aging_report?.view ||
+        invoice_service_sale_report?.view ||
+        invoice_sale_report?.view ||
         discount_report?.view,
       reportImg: <AssessmentIcon />,
       reports: [
@@ -145,7 +145,7 @@ const ReportsMain = () => {
     {
       id: 3,
       name: 'Patients',
-      isShow: patient_analysis_summary_report?.view && patient_clinic_note_summary_report?.view,
+      isShow: patient_analysis_summary_report?.view || patient_clinic_note_summary_report?.view,
       reportImg: <AssessmentIcon />,
       reports: [
         // {
@@ -172,7 +172,7 @@ const ReportsMain = () => {
     // {
     //   id: 4,
     //   name: 'Approvals',
-    //   isShow: approvals_summary_report?.view && approvals_sale_summary_report?.view,
+    //   isShow: approvals_summary_report?.view || approvals_sale_summary_report?.view,
     //   reportImg: <AssessmentIcon />,
     //   reports: [
     //     {
@@ -245,11 +245,11 @@ const ReportsMain = () => {
     //   id: 7,
     //   name: 'Insurance',
     //   isShow:
-    //     tawuniya_insurance_summary_report?.view &&
-    //     bupa_insurance_summary_report?.view &&
-    //     medgulf_insurance_summary_report?.view &&
-    //     malath_insurance_summary_report?.view &&
-    //     tcs_insurance_summary_report?.view &&
+    //     tawuniya_insurance_summary_report?.view ||
+    //     bupa_insurance_summary_report?.view ||
+    //     medgulf_insurance_summary_report?.view ||
+    //     malath_insurance_summary_report?.view ||
+    //     tcs_insurance_summary_report?.view ||
     //     gig_insurance_summary_report?.view,
     //   reportImg: <AssessmentIcon />,
     //   reports: [
@@ -306,7 +306,7 @@ const ReportsMain = () => {
     // {
     //   id: 8,
     //   name: 'users',
-    //   isShow: incentive_summary_report && practitioner_sale_summary_report,
+    //   isShow: incentive_summary_report || practitioner_sale_summary_report,
     //   reportImg: <AssessmentIcon />,
     //   reports: [
     //     {

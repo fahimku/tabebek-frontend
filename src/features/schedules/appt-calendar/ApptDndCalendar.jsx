@@ -48,7 +48,7 @@ const ApptDndCalendar = () => {
       title: docTitle || '',
     },
   ];
-  console.log(viewType, 'CalendarApptList');
+  // console.log(viewType, 'CalendarApptList');
 
   const [isTempPatient, setIsTempPatient] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
@@ -86,6 +86,12 @@ const ApptDndCalendar = () => {
             handleCalSlot({
               check: 'time',
               sObj: selected,
+            })
+          );
+          dispatch(
+            handleCalSlot({
+              check: 'event',
+              sObj: null,
             })
           );
         }

@@ -7,6 +7,7 @@
 body {
   background-color: #fcfcff !important;
   overflow-x: hidden;
+  /* zoom: 90%; */
 }
 
 /* input::-webkit-outer-spin-button,
