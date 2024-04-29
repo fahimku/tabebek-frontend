@@ -197,10 +197,10 @@ const ApptListView = () => {
       Math.round(target.scrollHeight - target.scrollTop) - 1 === target.clientHeight ||
       Math.round(target.scrollHeight - target.scrollTop) + 1 === target.clientHeight
     ) {
-      setStartPoint(startPoint + 10);
+      setStartPoint(startPoint + 20);
       setLoading(true);
 
-      body.start_point = startPoint + 10;
+      body.start_point = startPoint + 20;
       // console.log(searchAppointmentList?.length, totalRows);
 
       if (searchAppointmentList?.length < totalRows) {

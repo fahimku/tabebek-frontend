@@ -22,9 +22,10 @@ const ApptCalendarToolBar = (props) => {
   const { apptFilterObj, selectedDay, viewType, CalendarApptListView, isFilterChanged, calDateRange } = useSelector(
     (state) => state.ApptCalendarSlice
   );
+  //&& CalendarApptListView?.length === 0
 
   const handleApptCalList = (dObj, vType) => {
-    if (vType === 'agenda' && CalendarApptListView?.length === 0) {
+    if (vType === 'agenda') {
       dObj.date = moment(dObj?.date).format('DD-MM-YYYY');
       dispatch(CalendarApptsListView(dObj));
     } else if (vType === 'day') {

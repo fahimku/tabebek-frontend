@@ -16,10 +16,11 @@ import {
   handleApptData,
   handleApptStaff,
   handleBillPackageService,
+  handleStaffRosterBreak,
   setApptModal,
 } from './config/AddUpdateApptSlice';
 import { fTimeString } from 'src/utils/formatTime';
-import { GetBillingAppt, ViewSingleAppt } from './config/AddUpdateApptApi';
+import { GetApptStaff, GetApptStaffSp, GetBillingAppt, ViewSingleAppt } from './config/AddUpdateApptApi';
 import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
 
 const BillOkayStatusModal = ({ open, close, pType }) => {
@@ -48,9 +49,8 @@ const AddUpdateAppt = () => {
   const newApptFetch = useRef(false);
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { apptModalDetails, singleApptData, apptModal, singlePackageServicesList, calSlotObj, isBillApi } = useSelector(
-    (state) => state.AddUpdateApptSlice
-  );
+  const { apptModalDetails, singleApptData, apptModal, singlePackageServicesList, calSlotObj, aptViewFrom } =
+    useSelector((state) => state.AddUpdateApptSlice);
   const { apptFilterObj, calendarStaffList, SpListForPopUp } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { appointment, appointment_invoice, appointment_receipt } = roleHasPermissionList;
@@ -107,6 +107,48 @@ const AddUpdateAppt = () => {
           setValue('duration', newObj?.duration);
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('service_type', newObj?.service_type);
+          dispatch(handleStaffRosterBreak(newObj?.roster_info));
+          const billBody = {
+            appointment_id: newObj?.id,
+            business_unit_id: userData?.default_login_business_unit_id,
+            bill_type: newObj?.patient_type,
+            practitioner_id: newObj?.staff_id?.id,
+            patient_id: newObj?.patient_information?.id,
+            gender: newObj?.patient_information?.gender,
+          };
+
+          dispatch(GetBillingAppt(billBody))
+            .unwrap()
+            .then(({ data }) => {
+              dispatch(
+                handleApptBulkServices({
+                  check: 'list',
+                  newList: data?.data?.bulk_service,
+                })
+              );
+              dispatch(
+                handleBillPackageService({
+                  check: 'list',
+                  newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
+                })
+              );
+            });
+
+          if (aptViewFrom === 'apptList') {
+            dispatch(GetApptStaff())
+              .unwrap()
+              .then(({ data }) => {
+                if (data.success) {
+                  dispatch(
+                    GetApptStaffSp({
+                      date: moment(newObj?.appointment_date).format('DD-MM-YYYY'),
+                      practitioner_id: newObj?.staff_id?.id,
+                      allow_multiple_appointments: newObj?.staff_id?.allow_multiple_appointments,
+                    })
+                  );
+                }
+              });
+          }
         }
       });
   };
@@ -144,7 +186,7 @@ const AddUpdateAppt = () => {
     }
   }, []);
 
-  const handleAptBtn = (newValue) => {
+  const handleAptTab = (newValue) => {
     if (singlePackageServicesList?.length !== 0 && isConfirm?.type === 2) {
       setIsConfirm({
         status: true,
@@ -160,7 +202,7 @@ const AddUpdateAppt = () => {
     }
   };
 
-  const handleBillBtn = (newValue) => {
+  const handleBillTab = (newValue) => {
     setSelect(newValue);
     dispatch(
       handleApptData({
@@ -168,33 +210,6 @@ const AddUpdateAppt = () => {
         newData: getValues(),
       })
     );
-    if (singleApptData?.id && !isBillApi) {
-      const billBody = {
-        appointment_id: singleApptData?.id,
-        business_unit_id: userData?.default_login_business_unit_id,
-        bill_type: getValues()?.patient_type,
-        practitioner_id: getValues()?.staff_id?.id,
-        patient_id: getValues()?.patient_id?.id,
-        gender: getValues()?.patient_id?.gender,
-      };
-
-      dispatch(GetBillingAppt(billBody))
-        .unwrap()
-        .then(({ data }) => {
-          dispatch(
-            handleApptBulkServices({
-              check: 'list',
-              newList: data?.data?.bulk_service,
-            })
-          );
-          dispatch(
-            handleBillPackageService({
-              check: 'list',
-              newList: data?.data?.draft_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs),
-            })
-          );
-        });
-    }
   };
 
   const handleClose = () => {
@@ -213,10 +228,10 @@ const AddUpdateAppt = () => {
   const handleChange = (_, newValue) => {
     switch (newValue) {
       case 0:
-        handleAptBtn(newValue);
+        handleAptTab(newValue);
         break;
       case 1:
-        handleBillBtn(newValue);
+        handleBillTab(newValue);
         break;
       case 2:
         setSelect(2);

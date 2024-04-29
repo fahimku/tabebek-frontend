@@ -27,6 +27,7 @@ const apptInitialObj = {
   send_email: false,
   charge_consultation: false,
   patient_confirmed: false,
+  recentStaffBreak: null,
 };
 
 const AddUpdateApptSlice = createSlice({
@@ -59,7 +60,7 @@ const AddUpdateApptSlice = createSlice({
     patientApptAvailableObj: null,
     aptUniqueId: null,
     calSlotObj: null,
-    isBillApi: false,
+    aptViewFrom: '',
   },
   reducers: {
     handleApptType: (state, { payload }) => {
@@ -113,8 +114,8 @@ const AddUpdateApptSlice = createSlice({
         state.isPatientApptAvailable = false;
         state.patientApptAvailableObj = null;
         state.singlePackageServicesList = [];
-        state.isBillApi = false;
         state.calSlotObj = null;
+        state.recentStaffBreak = null;
       }
     },
     handleBillPackageService: (state, { payload }) => {
@@ -174,11 +175,12 @@ const AddUpdateApptSlice = createSlice({
       } else if (payload?.check === 'empty') {
         state.singlePackageServicesList = [];
       } else if (payload?.check === 'list') {
-        if (state.apptModalDetails?.charge_consultation) {
-          state.singlePackageServicesList = [...state.singlePackageServicesList, ...payload?.newList];
-        } else {
-          state.singlePackageServicesList = payload?.newList;
-        }
+        state.singlePackageServicesList = payload?.newList;
+        // if (state.apptModalDetails?.charge_consultation) {
+        //   state.singlePackageServicesList = [...state.singlePackageServicesList, ...payload?.newList];
+        // } else {
+        //   state.singlePackageServicesList = payload?.newList;
+        // }
       }
     },
     handleApptBulkServices: (state, { payload }) => {
@@ -302,6 +304,31 @@ const AddUpdateApptSlice = createSlice({
     handleAptUniqueId: (state, { payload }) => {
       state.aptUniqueId = payload;
     },
+    handleStaffRosterBreak: (state, { payload }) => {
+      var arr = [];
+      payload?.temp_break?.map((i) => {
+        arr.push({
+          ...i,
+          reason: i?.reason,
+        });
+      });
+      payload?.book_time?.map((i) => {
+        arr.push({
+          ...i,
+          reason: 'There is already an appointment here.',
+        });
+      });
+      payload?.custom_break?.map((i) => {
+        arr.push({
+          ...i,
+          reason: 'The Practitioner is on break.',
+        });
+      });
+      state.recentStaffBreak = arr;
+    },
+    handleAptFrom: (state, { payload }) => {
+      state.aptViewFrom = payload;
+    },
   },
   extraReducers: {
     ['apptAddUpdate/SearchApptPatient/fulfilled']: (state, { payload: { data, status } }) => {
@@ -327,6 +354,11 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/GetApptStaff/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptStaffList = data?.data;
+      }
+    },
+    ['apptAddUpdate/GetApptStaffSp/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptSpList = data?.data;
       }
     },
     // billing apis
@@ -382,7 +414,6 @@ const AddUpdateApptSlice = createSlice({
     },
     ['apptAddUpdate/GetBillingAppt/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        state.isBillApi = true;
         var newArr = [];
         var lsArr = [];
         var usArr = [];
@@ -447,6 +478,10 @@ const AddUpdateApptSlice = createSlice({
         }
       }
     },
+    // ['apptCalendar/StaffRosterBreaks/fulfilled']: (state, { payload: { data, status } }) => {
+    //   if (status === 200) {
+    //   }
+    // },
   },
 });
 
@@ -459,6 +494,8 @@ export const {
   handleBillPackageService,
   handleApptBulkServices,
   handlePatientApptAvailability,
+  handleStaffRosterBreak,
+  handleAptFrom,
 } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;
