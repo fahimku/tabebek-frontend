@@ -62,6 +62,7 @@ import ApptSlice from 'src/features/schedules/new-appointments/config/ApptSlice'
 import WaitingAppointmentSlice from 'src/features/waiting/configs/WaitingAppointmentSlice';
 
 import AddUpdateApptSlice from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
+import BreakTimeSlice from 'src/features/break-time-modal/config/BreakTimeSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -108,6 +109,7 @@ const reducers = combineReducers({
   InventoryUnitTypesSlice,
   InventoryProductsSlice,
   DocBreakTimeSlice,
+  BreakTimeSlice,
   SpecialitiesSlice,
   ClassificationSlice,
   ModeOfPaymentSlice,

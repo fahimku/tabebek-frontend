@@ -198,6 +198,7 @@ const AppointmentAnalytics = () => {
             if (!filtersAppointmentAnalytics?.branch_id) {
               handleFilter({ check: 'branch_id', value: data?.data[0] });
             }
+            console.log('data?.data[0]', data?.data[0]);
             dispatch(GetBuSpSubSpAndStaff(buId))
               .unwrap()
               .then(({ data }) => {
@@ -311,11 +312,11 @@ const AppointmentAnalytics = () => {
         <Autocomplete
           disableClearable={true}
           size="small"
-          limitTags={1}
-          options={reportBUList}
+          options={reportBUList || []}
           getOptionLabel={(option) => option?.name || ''}
           value={filtersAppointmentAnalytics.branch_id}
           onChange={(_, newValue) => {
+            console.log('newValue', newValue);
             handleFilter({ check: 'branch_id', value: newValue });
 
             dispatch(GetBuSpSubSpAndStaff(newValue?.id))
