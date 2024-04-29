@@ -29,7 +29,7 @@ import {
 } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { addApptWaiting, filterClassRecurringAppt } from '../configs/WaitingAppointmentApi';
+import { addApptWaiting, filterClassRecurringAppt, updateApptWaiting } from '../configs/WaitingAppointmentApi';
 import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 
@@ -112,9 +112,12 @@ const AddEditWaitingApp = ({
     if (!data?.patient_id) {
       return toast.warning('please select patient');
     }
+    if (!data?.sequence || Number(data?.sequence) < 1) {
+      return toast.warning('please add proper sequence');
+    }
 
     const body = {
-      appointment_date: getDateFormate(data.appointment_date),
+      appointment_date: moment(data.appointment_date).format('DD-MM-YYYY'),
       patient_id: data?.patient_id?.id,
       speciality_id: data?.speciality_id?.id,
       sub_speciality_id:
@@ -129,16 +132,30 @@ const AddEditWaitingApp = ({
       class_id: data.class_recurring_id.class_id || '', // getting class_id
       class_recurring_id: data?.class_recurring_id?.id || '', // normal id
     };
-    dispatch(addApptWaiting(body))
+
+    dispatch(mode === 'add' ? addApptWaiting(body) : updateApptWaiting({ id: data.id, ...body }))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
           reset();
           setShow(false);
           setMode('');
+          fetchList();
         }
       });
   };
+
+  useEffect(() => {
+    if (mode !== 'add') {
+      dispatch(
+        CalendarSpStaff({
+          date: moment().format('DD-MM-YYYY'),
+          practitioner_id: watch('staff_id')?.id,
+          allow_multiple_appointments: watch('staff_id')?.allow_multiple_appointments,
+        })
+      );
+    }
+  }, [mode]);
 
   return (
     <MuiDialog
@@ -189,6 +206,7 @@ const AddEditWaitingApp = ({
             label={t('Speciality')}
             disableClearable={true}
             list={calendarSpList}
+            getOptionDisabled={(option) => option?.speciality_name === 'All'}
             getOptionLabel={(option) => option?.speciality_name || ''}
             changehandler={(newValue) => {}}
             control={control}
@@ -268,6 +286,7 @@ const AddEditWaitingApp = ({
             label={t('Priority')}
             disableClearable={true}
             list={['VIP', 'High', 'Medium', 'Low']}
+            inputValue={watch()}
             getOptionLabel={(option) => option || ''}
             changehandler={(newValue) => {}}
             control={control}
@@ -280,7 +299,7 @@ const AddEditWaitingApp = ({
           <MuiTextField
             name="sequence"
             type="number"
-            label={t('sequence')}
+            label={t('Sequence')}
             control={control}
             rules={{
               required: true,
@@ -349,7 +368,7 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
-        <Grid item xs={12} md={12}>
+        <Grid item xs={12} md={12} display={'flex'} justifyContent={'flex-end'}>
           <MuiSubmitBtn variant="contained" text={t('submit')} />
         </Grid>
       </Grid>
