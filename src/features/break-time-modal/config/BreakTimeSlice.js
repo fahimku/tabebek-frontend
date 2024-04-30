@@ -57,6 +57,23 @@ const BreakTimeSlice = createSlice({
   reducers: {
     handleEditObject: (state, { payload }) => {
       state.editObject = payload;
+      if (payload === null) {
+        state.slots = [];
+        state.weekArr = weekDays;
+      } else {
+        if (payload.repeat_event) {
+          state.weekArr = weekDays.map((val) => {
+            let obj = { ...val };
+            if (state.editObject.days.includes(val.day)) {
+              obj.status = true;
+            } else {
+              obj.status = false;
+            }
+            return obj;
+          });
+        }
+        state.slots = payload.break_time;
+      }
     },
     handleDocBreakTimeList: (state, { payload }) => {
       if (payload?.check === 'add') {

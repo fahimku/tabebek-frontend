@@ -22,9 +22,9 @@ export const AddDocBreakTime = createAsyncThunk('BreakTime/AddDocBreakTime', asy
     .catch((error) => error.response);
 });
 
-export const UpdateBreakTime = createAsyncThunk('BreakTime/UpdateBreakTime', async (body) => {
+export const updateUserBreaks = createAsyncThunk('BreakTime/updateUserBreaks', async (body) => {
   return await apiInstance
-    .post(`update-user-temp-break/${body?.id}`, body?.obj)
+    .post(`update-user-breaks/${body?.id}`, body?.obj)
     .then((response) => response)
     .catch((error) => error.response);
 });

@@ -163,30 +163,27 @@ const BreakTimeAction = ({ index }) => {
 };
 
 const AddUpdateBreakTable = ({ data }) => {
-  console.log('data', data);
   const { slots } = useSelector((s) => s.BreakTimeSlice);
   const dispatch = useDispatch();
   const tableColums = [
     {
       name: 'Start Time',
       sortable: false,
-      minWidth: '12.5rem',
-      maxWidth: '12.5rem',
+
       cell: (row, index) => <BreakStartTime row={row} index={index} />,
       selector: (row) => row?.start_time?.start_time || '-',
     },
     {
       name: 'End Time',
       sortable: false,
-      minWidth: '12.5rem',
-      maxWidth: '12.5rem',
+
       cell: (row, index) => <BreakEndTime row={row} index={index} />,
       selector: (row) => row?.end_time?.end_time || '-',
     },
     {
       name: 'Reason',
       sortable: false,
-      minWidth: '5rem',
+      width: 100,
       cell: (row, index) => (
         <Box sx={inputStyle}>
           <MuiTextField

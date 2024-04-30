@@ -22,7 +22,7 @@ import {
   handleSlots,
   handleUpdateDocBreakTime,
 } from '../config/BreakTimeSlice';
-import { AddDocBreakTime, UpdateBreakTime, addUserBreaks } from '../config/BreakTimeApi';
+import { AddDocBreakTime, UpdateBreakTime, addUserBreaks, updateUserBreaks } from '../config/BreakTimeApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import moment from 'moment';
 import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
@@ -37,7 +37,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   const fetchRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { docBreakTimeObj } = useSelector((state) => state?.DocBreakTimeSlice);
-  const { weekArr, slots, selectedBreakTime, eitObject } = useSelector((state) => state?.BreakTimeSlice);
+  const { weekArr, slots, selectedBreakTime, editObject } = useSelector((state) => state?.BreakTimeSlice);
   const { calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
 
   const {
@@ -53,8 +53,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     defaultValues: {
       speciality_id: [],
       sub_speciality_id: [],
-      start_time: new Date(),
-      end_time: new Date(),
+      start_date: new Date(),
+      end_date: new Date(),
       staff_id: [],
       break_date: getToday(),
       repeat_event: false,
@@ -135,60 +135,6 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     }
   }, []);
 
-  const handleSpChange = (newValue) => {
-    dispatch(handleDocBreakTimeList());
-    setValue('sub_speciality_id', null);
-    setValue('staff_id', null);
-    setSubSpList(newValue?.sub_specialities);
-  };
-
-  const handleSubSpChange = (newValue) => {
-    setValue('staff_id', null);
-    dispatch(handleDocBreakTimeList());
-    const body = {
-      sub_speciality_id: newValue?.id,
-      appointment_date: getDateFormate(getToday()),
-    };
-    dispatch(GetClassDocs(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setDocList(data?.data);
-        }
-      });
-  };
-
-  const handleBreakDate = (newValue) => {
-    setValue('staff_id', null);
-    dispatch(handleDocBreakTimeList());
-    const body = {
-      sub_speciality_id: watch('sub_speciality_id')?.id,
-      appointment_date: moment(newValue).format('DD-MM-YYYY'),
-    };
-    dispatch(GetClassDocs(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setDocList(data?.data);
-        }
-      });
-  };
-
-  const handleStaffChange = (newValue) => {
-    // console.log(newValue);
-    clearErrors('staff_id');
-    if (!newValue) {
-      dispatch(handleDocBreakTimeList());
-    } else {
-      dispatch(
-        handleDocBreakTimeList({
-          check: 'timeList',
-          doctor: newValue,
-        })
-      );
-    }
-  };
-
   const handleGoBack = () => {
     handleReset();
     setIsEdit(false);
@@ -220,33 +166,9 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         },
       })
     );
-
-    // const lastOne = selectedBreakTime[selectedBreakTime?.length - 1];
-    // if (lastOne && (!lastOne?.start_time || !lastOne?.end_time || !lastOne?.reason))
-    //   toast.warn('Please fill previous first.');
-    // else if (!watch('staff_id')?.id) setError('staff_id', true);
-    // else {
-    //   dispatch(
-    //     handleDocBreakTimeList({
-    //       check: 'add',
-    //       obj: {
-    //         start_time: null,
-    //         end_time: null,
-    //         reason: '',
-    //       },
-    //     })
-    //   );
-
-    //   dispatch(
-    //     handleDocBreakTimeList({
-    //       check: 'timeList',
-    //       doctor: watch('staff_id'),
-    //     })
-    //   );
-    // }
   };
 
-  const handleAddBreak = (data) => {
+  const handleSaveBreak = (data) => {
     if (slots.length === 0) {
       return toast.warn('Please enter time slot!');
     }
@@ -293,7 +215,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     let error = false;
     for (let i = 0; i < slots.length; i++) {
       const obj = slots[i];
-      console.log(obj.end_time.split(' ')[0], '----', obj.start_time.split(' ')[0]);
+
       if (
         obj.end_time.split(' ')[0] &&
         obj.end_time.split(' ')[1] &&
@@ -328,23 +250,13 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       repeat_event: data.repeat_event ? 1 : 0,
     };
 
-    if (docBreakTimeObj?.id) {
-      dispatch(UpdateBreakTime(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            handleReset();
-          }
-        });
-    } else {
-      dispatch(addUserBreaks(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            handleReset();
-          }
-        });
-    }
+    dispatch(editObject ? updateUserBreaks({ id: editObject.id, ...body }) : addUserBreaks(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          handleReset();
+        }
+      });
   };
 
   const handleReset = () => {
@@ -378,9 +290,15 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   }, []);
 
   useEffect(() => {
-    if (eitObject) {
+    if (editObject) {
+      setValue('speciality_id', editObject.speciality_information);
+      setValue('sub_speciality_id', editObject.speciality_information);
+      setValue('end_date', editObject.end_date);
+      setValue('start_date', editObject.start_date);
+      setValue('repeat_event', editObject.repeat_event);
+      setValue('staff_id', [editObject.staff_information]);
     }
-  }, [eitObject]);
+  }, [editObject]);
 
   return (
     <>
@@ -390,7 +308,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         marginTop
         component="form"
         noValidate
-        onSubmit={handleSubmit((data) => handleAddBreak(data))}
+        onSubmit={handleSubmit((data) => handleSaveBreak(data))}
       >
         <Grid item xs={12}>
           <TitleWrapper>
@@ -398,12 +316,12 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
               <Typography component="span" sx={backIconStyle} onClick={() => handleGoBack()}>
                 {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
               </Typography>
-              {docBreakTimeObj?.id ? 'Update Break Time' : 'Add Break Time'}
+              {editObject?.id ? 'Update Break Time' : 'Add Break Time'}
             </HeadTitle>
           </TitleWrapper>
         </Grid>
 
-        <Grid item xs={6} md={4}>
+        <Grid item xs={6} md={3}>
           <Autocomplete
             label={t('Practitioner')}
             multiple
@@ -436,7 +354,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           />
         </Grid>
 
-        <Grid item xs={6} md={4}>
+        <Grid item xs={6} md={3}>
           <Autocomplete
             multiple
             limitTags={1}
@@ -462,56 +380,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           />
         </Grid>
 
-        {/* <Grid item xs={12} md={4}>
-          <MuiAutoComplete
-            name="speciality_id"
-            label={t('Speciality')}
-            isRequired={true}
-            list={spList}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            getOptionLabel={(option) => option?.speciality_name || ''}
-            changehandler={(newValue) => handleSpChange(newValue)}
-            onOpen={() => handleSpOpen()}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={4}>
-          <MuiAutoComplete
-            name="sub_speciality_id"
-            isRequired={true}
-            label={t('Sub Speciality')}
-            list={subSpList || []}
-            disabled={!watch('speciality_id')}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.name || ''}
-            changehandler={(newValue) => handleSubSpChange(newValue)}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={4}>
-          <MuiAutoComplete
-            name="staff_id"
-            label={t('Practitioner')}
-            isRequired={true}
-            list={docList || []}
-            disabled={!watch('sub_speciality_id')}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            getOptionLabel={(option) => option?.name || ''}
-            changehandler={(newValue) => handleStaffChange(newValue)}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid> */}
-        <Grid item xs={6} md={4}>
-          <CustomDatePicker label={t('Start Date')}>
+        <Grid item xs={6} md={3}>
+          <CustomDatePicker label={t('Date')}>
             <DatePicker
               selected={watch('start_date')}
               maxDate={watch('end_date')}
@@ -523,37 +393,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             />
           </CustomDatePicker>
         </Grid>
-        {watch('repeat_event') && (
-          <Grid item xs={6} md={4}>
-            <CustomDatePicker label={t('End Date')}>
-              <DatePicker
-                selected={watch('end_date')}
-                minDate={watch('start_date')}
-                onChange={(date) => {
-                  setValue('end_date', date);
-                }}
-                dateFormat="dd/MM/yyyy"
-                placeholderText="DD/MM/YYYY"
-              />
-            </CustomDatePicker>
-          </Grid>
-        )}
-
-        {/* <Grid item xs={6} md={4}>
-          <MuiDatePicker
-            name="break_date"
-            label={t('Date')}
-            ispast={true}
-            handleChange={(newValue) => handleBreakDate(newValue)}
-            inputFormat="dd-MM-yyyy"
-            control={control}
-            rules={{
-              required: false,
-            }}
-          /> 
-        </Grid>
-        */}
-        <Grid item xs={12} md={4}>
+        <Grid item xs={12} md={3}>
           <MuiCheckBox
             name="repeat_event"
             label={t('Repeat Event')}
@@ -563,38 +403,11 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             }}
           />
         </Grid>
-        {watch('repeat_event') && (
-          <Grid item xs={12}>
-            <Box>
-              <TitleWrapper>
-                <HeadTitle>{t('Days')}</HeadTitle>
-              </TitleWrapper>
-            </Box>
-            {weekArr?.map((item, index) => (
-              <MuiCheckBox
-                key={index}
-                // name="create_advance_receipt"
-                label={item?.day}
-                // disabled={viewOnly}
-                value={item?.status}
-                changehandler={(newValue) => {
-                  // dispatch(handleClassAvailabilityTable({ check: 'empty' }));
-                  dispatch(
-                    handleDays({
-                      check: 'add',
-                      newValue,
-                      index,
-                    })
-                  );
-                }}
-              />
-            ))}
-          </Grid>
-        )}
+
         <Grid item xs={12}>
           <AddUpdateBreakTable data={selectedBreakTime} docId={watch('staff_id')?.id} control={control} />
         </Grid>
-        <Grid item xs={12} md={4} lg={3}>
+        <Grid item xs={12}>
           <MuiSubmitBtn
             variant="text"
             type="button"
@@ -606,6 +419,47 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             onClick={() => handleAddMore()}
           />
         </Grid>
+
+        {watch('repeat_event') && (
+          <>
+            <Grid item xs={9}>
+              {weekArr?.map((item, index) => (
+                <MuiCheckBox
+                  key={index}
+                  // name="create_advance_receipt"
+                  label={item?.day}
+                  // disabled={viewOnly}
+                  value={item?.status}
+                  changehandler={(newValue) => {
+                    // dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+                    dispatch(
+                      handleDays({
+                        check: 'add',
+                        newValue,
+                        index,
+                      })
+                    );
+                  }}
+                />
+              ))}
+            </Grid>
+
+            <Grid item xs={6} md={3}>
+              <CustomDatePicker label={t('Till Date')}>
+                <DatePicker
+                  selected={watch('end_date')}
+                  minDate={watch('start_date')}
+                  onChange={(date) => {
+                    setValue('end_date', date);
+                  }}
+                  dateFormat="dd/MM/yyyy"
+                  placeholderText="DD/MM/YYYY"
+                />
+              </CustomDatePicker>
+            </Grid>
+          </>
+        )}
+
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleReset()} />
           <MuiSubmitBtn variant="contained" type="submit" text={t('Save')} />
