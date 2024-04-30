@@ -6,8 +6,11 @@ import { useDispatch } from 'react-redux';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
-import { handleDocBreakTimeList } from '../config/BreakTimeSlice';
+import { t } from 'i18next';
+// import { handleDocBreakTimeList,  } from '';
+import { handleSlots } from '../config/BreakTimeSlice';
 import { toSeconds } from 'src/constants/helper';
+import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 
 const listFunc = (lastOne, list, check) => {
   var timeList = [];
@@ -55,25 +58,40 @@ const BreakStartTime = ({ row, index }) => {
     );
   };
   return (
-    <Box sx={inputStyle}>
-      <MuiAutoComplete
-        label=""
-        disableClearable={true}
-        list={timeList || []}
-        getOptionDisabled={(option) => option.status}
-        isOptionEqualToValue={(option, value) => option.time === value.time}
-        getOptionLabel={(option) => option?.time || ''}
-        inputValue={search}
-        onInputChange={(newValue) => setSearch(newValue)}
-        value={row?.start_time}
-        changehandler={(newValue) => handleStartTime(newValue)}
-        onOpen={() => {
-          if (row?.end_time?.time) {
-            setTimeList(listFunc(row?.end_time?.time, breakTimeTableList, 'inner'));
-          }
-        }}
-      />
-    </Box>
+    <CustomTimePicker
+      label={t('')}
+      timeValue={row.start_time}
+      getValue={(newValue) => {
+        dispatch(
+          handleSlots({
+            check: 'EDIT',
+            value: newValue,
+            index,
+            target: 'start_time',
+          })
+        );
+      }}
+    />
+
+    // <Box sx={inputStyle}>
+    //   <MuiAutoComplete
+    //     label=""
+    //     disableClearable={true}
+    //     list={timeList || []}
+    //     getOptionDisabled={(option) => option.status}
+    //     isOptionEqualToValue={(option, value) => option.time === value.time}
+    //     getOptionLabel={(option) => option?.time || ''}
+    //     inputValue={search}
+    //     onInputChange={(newValue) => setSearch(newValue)}
+    //     value={row?.start_time}
+    //     changehandler={(newValue) => handleStartTime(newValue)}
+    //     onOpen={() => {
+    //       if (row?.end_time?.time) {
+    //         setTimeList(listFunc(row?.end_time?.time, breakTimeTableList, 'inner'));
+    //       }
+    //     }}
+    //   />
+    // </Box>
   );
 };
 
@@ -108,20 +126,20 @@ const BreakEndTime = ({ row, index }) => {
     );
   };
   return (
-    <Box sx={inputStyle}>
-      <MuiAutoComplete
-        label=""
-        disableClearable={true}
-        list={timeList || []}
-        getOptionDisabled={(option) => option.status}
-        isOptionEqualToValue={(option, value) => option.time === value.time}
-        getOptionLabel={(option) => option?.time || ''}
-        inputValue={search}
-        onInputChange={(newValue) => setSearch(newValue)}
-        value={row?.end_time}
-        changehandler={(newValue) => handleEndTime(newValue)}
-      />
-    </Box>
+    <CustomTimePicker
+      label={t('')}
+      timeValue={row.end_time}
+      getValue={(newValue) => {
+        dispatch(
+          handleSlots({
+            check: 'EDIT',
+            value: newValue,
+            index,
+            target: 'end_time',
+          })
+        );
+      }}
+    />
   );
 };
 
@@ -129,8 +147,8 @@ const BreakTimeAction = ({ index }) => {
   const dispatch = useDispatch();
   const handleDeleteBreakTime = () => {
     dispatch(
-      handleDocBreakTimeList({
-        check: 'del',
+      handleSlots({
+        check: 'DELETE',
         index,
       })
     );
@@ -145,38 +163,43 @@ const BreakTimeAction = ({ index }) => {
 };
 
 const AddUpdateBreakTable = ({ data }) => {
-  console.log(data);
+  console.log('data', data);
+  const { slots } = useSelector((s) => s.BreakTimeSlice);
   const dispatch = useDispatch();
   const tableColums = [
     {
       name: 'Start Time',
       sortable: false,
-      minWidth: '7rem',
+      minWidth: '12.5rem',
+      maxWidth: '12.5rem',
       cell: (row, index) => <BreakStartTime row={row} index={index} />,
       selector: (row) => row?.start_time?.start_time || '-',
     },
     {
       name: 'End Time',
       sortable: false,
-      minWidth: '7rem',
+      minWidth: '12.5rem',
+      maxWidth: '12.5rem',
       cell: (row, index) => <BreakEndTime row={row} index={index} />,
       selector: (row) => row?.end_time?.end_time || '-',
     },
     {
       name: 'Reason',
       sortable: false,
-      minWidth: '10rem',
+      minWidth: '5rem',
       cell: (row, index) => (
         <Box sx={inputStyle}>
           <MuiTextField
             label=""
+            placeholder={'Reason...'}
             inputValue={row?.reason}
             changehandler={(newValue) => {
               dispatch(
-                handleDocBreakTimeList({
-                  check: 'breakReason',
+                handleSlots({
+                  check: 'EDIT',
                   value: newValue,
                   index,
+                  target: 'reason',
                 })
               );
             }}
@@ -185,9 +208,10 @@ const AddUpdateBreakTable = ({ data }) => {
       ),
     },
     {
-      name: 'Reason',
+      name: 'Color',
       sortable: false,
-      minWidth: '10rem',
+      minWidth: '5.5rem',
+      maxWidth: '5.5rem',
       cell: (row, index) => (
         <Box sx={inputStyle}>
           <MuiTextField
@@ -195,13 +219,14 @@ const AddUpdateBreakTable = ({ data }) => {
             type={'color'}
             inputValue={row.color}
             changehandler={(newValue) => {
-              // dispatch(
-              //   handleDocBreakTimeList({
-              //     check: 'breakReason',
-              //     value: newValue,
-              //     index,
-              //   })
-              // );
+              dispatch(
+                handleSlots({
+                  check: 'EDIT',
+                  value: newValue,
+                  index,
+                  target: 'color',
+                })
+              );
             }}
           />
         </Box>
@@ -209,6 +234,7 @@ const AddUpdateBreakTable = ({ data }) => {
     },
     {
       name: 'Action',
+
       cell: (_, index) => <BreakTimeAction index={index} />,
       allowOverflow: true,
       button: true,
@@ -220,7 +246,7 @@ const AddUpdateBreakTable = ({ data }) => {
       <StyledDataTable
         title=""
         columns={tableColums}
-        data={data}
+        data={slots}
         direction="auto"
         responsive
         subHeaderAlign="right"

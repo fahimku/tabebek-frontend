@@ -40,25 +40,28 @@ const BreakTimeSlice = createSlice({
   initialState: {
     selectedBreakTime: [],
     breakTimeTableList: [],
-    docBreakTimeList: [],
+
+    breakTimeList: [],
     docBreakTimeObj: {},
+
+    editObject: null,
+    breakTimeFilter: {
+      staff_id: '',
+      start_date: '',
+      end_date: '',
+    },
     //  start new from here
     weekArr: weekDays,
+    slots: [],
   },
   reducers: {
+    handleEditObject: (state, { payload }) => {
+      state.editObject = payload;
+    },
     handleDocBreakTimeList: (state, { payload }) => {
       if (payload?.check === 'add') {
         var arr = [...state.selectedBreakTime];
-        // var arr1 = [];
-        // var arr2 = [];
-        // arr?.forEach((item) => {
-        //   item?.startTimeList?.map((sItem) => {
-        //     if (toSeconds(sItem?.time) > toSeconds(item?.start_time?.start_time)) {
-        //       sItem.status = true;
-        //     }
-        //   });
-        //   payload.obj.startTimeList = item?.startTimeList;
-        // });
+
         arr.push(payload?.obj);
         state.selectedBreakTime = arr;
       } else if (payload?.check === 'del') {
@@ -79,6 +82,20 @@ const BreakTimeSlice = createSlice({
         state.selectedBreakTime = [];
       }
     },
+    handleBreakTimeFilter: (state, { payload }) => {
+      state.breakTimeFilter[payload.check] = payload.value;
+    },
+    handleSlots: (state, { payload }) => {
+      if (payload.check === 'ADD') {
+        state.slots.push(payload.value);
+      } else if (payload.check === 'DELETE') {
+        state.slots.splice(payload.index, 1);
+      } else if (payload.check === 'EDIT') {
+        const item = state.slots[payload.index];
+        item[payload.target] = payload.value;
+      }
+    },
+
     handleUpdateDocBreakTime: (state, { payload }) => {
       if (payload?.check === 'edit') {
         state.docBreakTimeObj = payload?.breakObj;
@@ -103,12 +120,12 @@ const BreakTimeSlice = createSlice({
     },
   },
   extraReducers: {
-    ['breakTime/GetDocBreakTime/fulfilled']: (state, { payload: { status, data } }) => {
+    ['BreakTime/userBreaks/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
-        state.docBreakTimeList = data?.data;
+        state.breakTimeList = data?.data;
       }
     },
-    ['breakTime/AddDocBreakTime/fulfilled']: (_, { payload: { status, data } }) => {
+    ['BreakTime/addUserBreaks/fulfilled']: (_, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -118,7 +135,7 @@ const BreakTimeSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['breakTime/DeleteDocBreakTime/fulfilled']: (_, { payload: { status, data } }) => {
+    ['BreakTime/deleteUserBreaks/fulfilled']: (_, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -126,7 +143,15 @@ const BreakTimeSlice = createSlice({
   },
 });
 
-export const { handleSubSpecList, handleDocBreakTimeList, handleUpdateDocBreakTime, handleDays } =
-  BreakTimeSlice.actions;
+export const {
+  handleSubSpecList,
+  handleDocBreakTimeList,
+  handleUpdateDocBreakTime,
+
+  handleDays,
+  handleBreakTimeFilter,
+  handleSlots,
+  handleEditObject,
+} = BreakTimeSlice.actions;
 
 export default BreakTimeSlice.reducer;
