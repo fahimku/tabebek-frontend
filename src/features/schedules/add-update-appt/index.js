@@ -58,6 +58,7 @@ const AddUpdateAppt = () => {
     defaultValues: {
       appt_id: '',
       date: moment(new Date()),
+      till_date: moment(new Date()),
       speciality_id: '',
       sub_speciality_id: '',
       patient_id: '',
@@ -80,6 +81,7 @@ const AddUpdateAppt = () => {
       send_email: false,
       charge_consultation: false,
       patient_confirmed: false,
+      repeat_appt: false,
     },
   });
 

@@ -253,3 +253,17 @@ export const StaffRosterBreaks = createAsyncThunk('apptCalendar/StaffRosterBreak
 
   return result;
 });
+
+
+export const RecurringApptApi = createAsyncThunk('apptCalendar/RecurringApptApi', async (body) => {
+  let result = await apiInstance
+    .post(`class-availability`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

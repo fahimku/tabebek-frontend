@@ -61,7 +61,7 @@ const handleETimeList = (arr, sTime, breakList) => {
   return newArr;
 };
 
-var getDaysArray = (start, end, selectedDays) => {
+export const getDaysArray = (start, end, selectedDays) => {
   for (
     var arr = [], dt = new Date(start);
     new Date(dt.toDateString()) <= new Date(new Date(end).toDateString());
@@ -741,7 +741,7 @@ const AddUpdateApptClass = () => {
               readOnly={true}
               control={control}
               rules={{
-                required: true,    
+                required: true,
               }}
             >
               <ShowInfoIcon title="According to service duration." />
