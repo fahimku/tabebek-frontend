@@ -1,9 +1,16 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import apiInstance from 'src/config/AxiosInstance';
 
-export const GetDocBreakTime = createAsyncThunk('BreakTime/GetDocBreakTime', async (body) => {
+export const addUserBreaks = createAsyncThunk('BreakTime/addUserBreaks', async (body) => {
   return await apiInstance
-    .post(`user-temp-break`, body)
+    .post(`add-user-breaks`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const userBreaks = createAsyncThunk('BreakTime/userBreaks', async (body) => {
+  return await apiInstance
+    .post(`user-breaks`, body)
     .then((response) => response)
     .catch((error) => error.response);
 });
@@ -22,9 +29,9 @@ export const UpdateBreakTime = createAsyncThunk('BreakTime/UpdateBreakTime', asy
     .catch((error) => error.response);
 });
 
-export const DeleteDocBreakTime = createAsyncThunk('BreakTime/DeleteDocBreakTime', async (id) => {
+export const deleteUserBreaks = createAsyncThunk('BreakTime/deleteUserBreaks', async (id) => {
   return await apiInstance
-    .get(`delete-user-temp-break/${id}`)
+    .get(`delete-user-breaks/${id}`)
     .then((response) => response)
     .catch((error) => error.response);
 });

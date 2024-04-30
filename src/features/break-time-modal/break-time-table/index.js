@@ -1,4 +1,4 @@
-import { Grid } from '@mui/material';
+import { Autocomplete, Grid, TextField } from '@mui/material';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import BreakTimeTable from './BreakTimeTable';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
@@ -6,8 +6,8 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { handleDocBreakTimeList, handleUpdateDocBreakTime } from '../config/BreakTimeSlice';
-import { GetDocBreakTime } from '../config/BreakTimeApi';
+import { handleBreakTimeFilter, handleDocBreakTimeList, handleUpdateDocBreakTime } from '../config/BreakTimeSlice';
+import { userBreaks } from '../config/BreakTimeApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { getToday } from 'src/constants/helper';
 import { useForm } from 'react-hook-form';
@@ -15,19 +15,15 @@ import { t } from 'i18next';
 import { AptDoctors } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import moment from 'moment';
+import DatePicker from 'react-datepicker';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const BreakTimeListing = ({ setIsEdit }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { docBreakTimeList } = useSelector((state) => state.DocBreakTimeSlice);
+  const { breakTimeFilter } = useSelector((state) => state.BreakTimeSlice);
   // console.log(docBreakTimeList);
-  const { control, watch, reset } = useForm({
-    defaultValues: {
-      start_date: getToday(),
-      end_date: getToday(),
-      staff_id: '',
-    },
-  });
 
   const [loading, setLoading] = useState(false);
   const [rowsPerPage, setRowsPerPage] = useState(10);
@@ -35,18 +31,19 @@ const BreakTimeListing = ({ setIsEdit }) => {
   const [staffList, setStaffList] = useState([]);
 
   const body = {
-    start_date: getToday(),
-    end_date: getToday(),
-    user_id: '',
+    start_date: breakTimeFilter.start_date || '',
+    end_date: breakTimeFilter.end_date || '',
+    staff_id: breakTimeFilter.staff_id || '',
     start_point: 0,
     limit: 10,
   };
 
   const fetchList = () => {
-    body.start_date = moment(watch('start_date')).format('DD-MM-YYYY');
-    body.end_date = moment(watch('end_date')).format('DD-MM-YYYY');
-    body.user_id = watch('staff_id')?.id || '';
-    dispatch(GetDocBreakTime(body))
+    body.start_date = breakTimeFilter.start_date ? moment(breakTimeFilter.start_date).format('DD-MM-YYYY') : '';
+    body.end_date = breakTimeFilter.end_date ? moment(breakTimeFilter.end_date).format('DD-MM-YYYY') : '';
+    body.staff_id = breakTimeFilter.staff_id?.id || '';
+
+    dispatch(userBreaks(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -61,6 +58,9 @@ const BreakTimeListing = ({ setIsEdit }) => {
     fetchRef.current = true;
     fetchList();
   }, []);
+  useEffect(() => {
+    fetchList();
+  }, [breakTimeFilter]);
 
   const handleNewBreakTime = () => {
     dispatch(handleDocBreakTimeList());
@@ -80,18 +80,6 @@ const BreakTimeListing = ({ setIsEdit }) => {
     }
   };
 
-  const handleDoctor = (newValue) => {
-    fetchList();
-  };
-
-  const handleStartDate = (newValue) => {
-    fetchList();
-  };
-
-  const handleEndDate = (newValue) => {
-    fetchList();
-  };
-
   const handlePageChange = useCallback((page) => {
     body.start_point = page - 1;
     fetchList();
@@ -107,20 +95,28 @@ const BreakTimeListing = ({ setIsEdit }) => {
   const filters = (
     <>
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiAutoComplete
+        <Autocomplete
           name="staff_id"
-          label="Doctors"
-          list={staffList}
+          options={staffList}
           onOpen={() => handleDocList()}
+          value={breakTimeFilter.staff_id || ''}
           getOptionLabel={(option) => option?.name || ''}
-          changehandler={(newValue) => handleDoctor(newValue)}
-          control={control}
-          rules={{
-            required: false,
+          onChange={(_, newValue) => {
+            dispatch(handleBreakTimeFilter({ check: 'staff_id', value: newValue }));
           }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label={t('Doctors')}
+              variant="outlined"
+              fullWidth
+              size="small"
+              InputLabelProps={{ shrink: true }}
+            />
+          )}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
+      {/* <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiDatePicker
           name="start_date"
           label={t('start_date')}
@@ -145,6 +141,37 @@ const BreakTimeListing = ({ setIsEdit }) => {
             required: false,
           }}
         />
+      </Grid> */}
+
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <CustomDatePicker label={t('Start Date')}>
+          <DatePicker
+            selected={breakTimeFilter?.start_date}
+            // maxDate={searchApptFilterObj?.end_date}
+            onChange={(date) => {
+              dispatch(handleBreakTimeFilter({ check: 'start_date', value: date }));
+            }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+            // className="my-datepicker"
+          />
+        </CustomDatePicker>
+      </Grid>
+
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <CustomDatePicker label={t('End Date')}>
+          <DatePicker
+            selected={breakTimeFilter?.end_date}
+            // minDate={searchApptFilterObj?.start_date}
+            onChange={(date) => {
+              dispatch(handleBreakTimeFilter({ check: 'end_date', value: date }));
+            }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+          />
+        </CustomDatePicker>
       </Grid>
     </>
   );
@@ -171,7 +198,7 @@ const BreakTimeListing = ({ setIsEdit }) => {
         {filters}
         <Grid item xs={12}>
           <BreakTimeTable
-            tableData={docBreakTimeList}
+            // tableData={docBreakTimeList}
             setIsEdit={setIsEdit}
             loading={loading}
             totalRows={totalRows}

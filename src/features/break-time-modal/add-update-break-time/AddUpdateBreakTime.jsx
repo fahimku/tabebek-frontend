@@ -15,8 +15,14 @@ import { useSelector } from 'react-redux';
 import AddIcon from '@mui/icons-material/Add';
 import { toast } from 'react-toastify';
 import { getDateFormate, getToday } from 'src/constants/helper';
-import { handleDays, handleDocBreakTimeList, handleUpdateDocBreakTime } from '../config/BreakTimeSlice';
-import { AddDocBreakTime, UpdateBreakTime } from '../config/BreakTimeApi';
+import {
+  handleDays,
+  handleDocBreakTimeList,
+  handleEditObject,
+  handleSlots,
+  handleUpdateDocBreakTime,
+} from '../config/BreakTimeSlice';
+import { AddDocBreakTime, UpdateBreakTime, addUserBreaks } from '../config/BreakTimeApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import moment from 'moment';
 import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
@@ -24,13 +30,14 @@ import DatePicker from 'react-datepicker';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { CheckBox } from '@mui/icons-material';
 import { handleClassDays } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const AddUpdateBreakTime = ({ setIsEdit }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { docBreakTimeObj } = useSelector((state) => state?.DocBreakTimeSlice);
-  const { weekArr, selectedBreakTime } = useSelector((state) => state?.BreakTimeSlice);
+  const { weekArr, slots, selectedBreakTime } = useSelector((state) => state?.BreakTimeSlice);
   const { calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
 
   const {
@@ -202,48 +209,124 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   };
 
   const handleAddMore = () => {
-    const lastOne = selectedBreakTime[selectedBreakTime?.length - 1];
-    if (lastOne && (!lastOne?.start_time || !lastOne?.end_time || !lastOne?.reason))
-      toast.warn('Please fill previous first.');
-    else if (!watch('staff_id')?.id) setError('staff_id', true);
-    else {
-      dispatch(
-        handleDocBreakTimeList({
-          check: 'add',
-          obj: {
-            start_time: null,
-            end_time: null,
-            reason: '',
-          },
-        })
-      );
+    dispatch(
+      handleSlots({
+        check: 'ADD',
+        value: {
+          start_time: '00:00 AM',
+          end_time: '00:00 PM',
+          reason: '',
+          color: '#000000',
+        },
+      })
+    );
 
-      dispatch(
-        handleDocBreakTimeList({
-          check: 'timeList',
-          doctor: watch('staff_id'),
-        })
-      );
-    }
+    // const lastOne = selectedBreakTime[selectedBreakTime?.length - 1];
+    // if (lastOne && (!lastOne?.start_time || !lastOne?.end_time || !lastOne?.reason))
+    //   toast.warn('Please fill previous first.');
+    // else if (!watch('staff_id')?.id) setError('staff_id', true);
+    // else {
+    //   dispatch(
+    //     handleDocBreakTimeList({
+    //       check: 'add',
+    //       obj: {
+    //         start_time: null,
+    //         end_time: null,
+    //         reason: '',
+    //       },
+    //     })
+    //   );
+
+    //   dispatch(
+    //     handleDocBreakTimeList({
+    //       check: 'timeList',
+    //       doctor: watch('staff_id'),
+    //     })
+    //   );
+    // }
   };
 
   const handleAddBreak = (data) => {
-    var arr = selectedBreakTime?.map((i) => ({
-      start_time: i?.start_time?.time,
-      end_time: i?.end_time?.time,
-      reason: i?.reason,
-    }));
+    if (slots.length === 0) {
+      return toast.warn('Please enter time slot!');
+    }
+    if (!data.staff_id || data.staff_id.length === 0 || !data.speciality_id || data.speciality_id.length === 0) {
+      return toast.warn('Please fill all fields!');
+    }
+    if (!data.start_date) {
+      return toast.warn('Please enter valid start date!');
+    }
+    const wekArr = [];
+    if (data.repeat_event) {
+      let weekFlag = false;
+      weekFlag = false;
+      for (let index = 0; index < weekArr.length; index++) {
+        const { status, day } = weekArr[index];
+        if (status) {
+          weekFlag = true;
+          wekArr.push(day);
+        }
+      }
+
+      if (!weekFlag) {
+        return toast.warn('Please select days!');
+      }
+      if (!data.end_date) {
+        return toast.warn('Please enter valid end date!');
+      }
+    }
+
+    let staffIds = '';
+    data.staff_id.map((v) => {
+      staffIds += v.id + ',';
+    });
+    let spIds = '';
+    let subSpArr = [];
+    data?.speciality_id.map((v) => {
+      spIds += v.id + ',';
+      v?.sub_specialities.map((itm) => {
+        subSpArr.push(itm.id);
+      });
+    });
+
+    const break_time = [];
+    let error = false;
+    for (let i = 0; i < slots.length; i++) {
+      const obj = slots[i];
+      console.log(obj.end_time.split(' ')[0], '----', obj.start_time.split(' ')[0]);
+      if (
+        obj.end_time.split(' ')[0] &&
+        obj.end_time.split(' ')[1] &&
+        obj.start_time.split(' ')[0] &&
+        obj.start_time.split(' ')[1]
+      ) {
+        break_time.push({
+          start_time: moment(obj.start_time, 'hh:mm A').format('HH:mm'),
+          end_time: moment(obj.end_time, 'hh:mm A').format('HH:mm'),
+          reason: obj.reason,
+          color: obj.color,
+        });
+        continue;
+      } else {
+        error = true;
+        break;
+      }
+    }
+
+    if (error) {
+      return toast.warn('Please enter valid time slot!');
+    }
+
     const body = {
-      id: docBreakTimeObj?.id,
-      obj: {
-        user_id: data?.staff_id?.id,
-        speciality_id: data?.speciality_id?.id,
-        sub_speciality_id: data?.sub_speciality_id?.id,
-        break_date: moment(data?.break_date).format('DD-MM-YYYY'),
-        break_time: arr,
-      },
+      staff_id: staffIds,
+      speciality_id: spIds,
+      sub_speciality_id: subSpArr.join(','),
+      break_time: break_time,
+      start_date: getDateFormate(data.start_date),
+      end_date: getDateFormate(data.end_date),
+      days: wekArr,
+      repeat_event: data.repeat_event ? 1 : 0,
     };
-    // console.log({ body, data, selectedBreakTime });
 
     if (docBreakTimeObj?.id) {
       dispatch(UpdateBreakTime(body))
@@ -254,7 +337,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           }
         });
     } else {
-      dispatch(AddDocBreakTime(body?.obj))
+      dispatch(addUserBreaks(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -266,9 +349,10 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const handleReset = () => {
     reset();
-    dispatch(handleDocBreakTimeList());
+
     setIsEdit(false);
-    dispatch(handleUpdateDocBreakTime());
+
+    dispatch(handleEditObject(null));
   };
 
   useEffect(() => {
@@ -292,6 +376,12 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         }
       });
   }, []);
+
+  useEffect(() => {
+    if(eitObject){
+
+    }
+  }, [eitObject]);
 
   return (
     <>
@@ -422,8 +512,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           />
         </Grid> */}
         <Grid item xs={6} md={4}>
-          <div className="custom-date-picker-container">
-            <label className="custom-date-picker-label focused">{t('Start Date')}</label>
+          <CustomDatePicker label={t('Start Date')}>
             <DatePicker
               selected={watch('start_date')}
               maxDate={watch('end_date')}
@@ -433,22 +522,23 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
               dateFormat="dd/MM/yyyy"
               placeholderText="DD/MM/YYYY"
             />
-          </div>
+          </CustomDatePicker>
         </Grid>
-        <Grid item xs={6} md={4}>
-          <div className="custom-date-picker-container">
-            <label className="custom-date-picker-label focused">{t('End Date')}</label>
-            <DatePicker
-              selected={watch('end_date')}
-              minDate={watch('start_date')}
-              onChange={(date) => {
-                setValue('end_date', date);
-              }}
-              dateFormat="dd/MM/yyyy"
-              placeholderText="DD/MM/YYYY"
-            />
-          </div>
-        </Grid>
+        {watch('repeat_event') && (
+          <Grid item xs={6} md={4}>
+            <CustomDatePicker label={t('End Date')}>
+              <DatePicker
+                selected={watch('end_date')}
+                minDate={watch('start_date')}
+                onChange={(date) => {
+                  setValue('end_date', date);
+                }}
+                dateFormat="dd/MM/yyyy"
+                placeholderText="DD/MM/YYYY"
+              />
+            </CustomDatePicker>
+          </Grid>
+        )}
 
         {/* <Grid item xs={6} md={4}>
           <MuiDatePicker
