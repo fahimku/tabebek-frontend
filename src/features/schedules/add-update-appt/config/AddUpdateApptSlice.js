@@ -2,6 +2,44 @@ import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment';
 import { toast } from 'react-toastify';
 
+const recurWeek = [
+  {
+    id: 1,
+    status: true,
+    day: 'Sunday',
+  },
+  {
+    id: 2,
+    status: true,
+    day: 'Monday',
+  },
+  {
+    id: 3,
+    status: true,
+    day: 'Tuesday',
+  },
+  {
+    id: 4,
+    status: true,
+    day: 'Wednesday',
+  },
+  {
+    id: 5,
+    status: true,
+    day: 'Thursday',
+  },
+  {
+    id: 6,
+    status: true,
+    day: 'Friday',
+  },
+  {
+    id: 7,
+    status: true,
+    day: 'Saturday',
+  },
+];
+
 const apptInitialObj = {
   appt_id: '',
   date: moment(new Date()),
@@ -61,6 +99,8 @@ const AddUpdateApptSlice = createSlice({
     aptUniqueId: null,
     calSlotObj: null,
     aptViewFrom: '',
+    aptRecurringweek: recurWeek,
+    recurringList: [],
   },
   reducers: {
     handleApptType: (state, { payload }) => {
@@ -116,6 +156,7 @@ const AddUpdateApptSlice = createSlice({
         state.singlePackageServicesList = [];
         state.calSlotObj = null;
         state.recentStaffBreak = null;
+        state.recurringList = [];
       }
     },
     handleBillPackageService: (state, { payload }) => {
@@ -331,6 +372,9 @@ const AddUpdateApptSlice = createSlice({
     handleAptFrom: (state, { payload }) => {
       state.aptViewFrom = payload;
     },
+    handleAptRecurring: (state, { payload }) => {
+      state.aptRecurringweek[payload?.index].status = payload?.newValue;
+    },
   },
   extraReducers: {
     ['apptAddUpdate/SearchApptPatient/fulfilled']: (state, { payload: { data, status } }) => {
@@ -484,6 +528,11 @@ const AddUpdateApptSlice = createSlice({
     //   if (status === 200) {
     //   }
     // },
+    ['apptCalendar/RecurringApptApi/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.recurringList = data?.data;
+      }
+    },
   },
 });
 
@@ -498,6 +547,7 @@ export const {
   handlePatientApptAvailability,
   handleStaffRosterBreak,
   handleAptFrom,
+  handleAptRecurring,
 } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;

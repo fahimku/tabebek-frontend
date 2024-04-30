@@ -39,6 +39,7 @@ import PatientAvailabilityModal from '../components/PatientAvailabilityModal';
 import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/ApptCalendarSlice';
 import { toast } from 'react-toastify';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
+import RecurringAppt from '../recurring-appt';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors }) => {
   const dispatch = useDispatch();
@@ -53,6 +54,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     deletedBulkItems,
     recentStaffBreak,
     aptViewFrom,
+    aptRecurringweek,
+    recurringList,
   } = useSelector((state) => state.AddUpdateApptSlice);
   const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay } = useSelector(
     (state) => state.ApptCalendarSlice
@@ -208,6 +211,28 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         })
       );
     }
+  };
+
+  const handleRecurringArr = () => {
+    var dayArr = [];
+    aptRecurringweek?.map((item) => {
+      if (item?.status) dayArr.push(item?.day);
+    });
+    const arr = recurringList?.map((i) => {
+      return {
+        date: i?.date,
+        start_time: i?.roster_info?.roster?.start_time,
+        duration: watch('duration'),
+        end_time: i?.roster_info?.roster?.end_time,
+        practitioner_id: i?.practitioner_id,
+      };
+    });
+    const newRecurrArr = {
+      days: dayArr,
+      week_count: arr?.length,
+      appointments: arr,
+    };
+    return newRecurrArr;
   };
 
   const handleBillingArrToSend = () => {
@@ -493,8 +518,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
       const date1 = moment(apptDate);
       const date2 = moment(filterDate);
-
       const consultArr = handleBillingConsultArr();
+      const recurObj = watch('repeat_appt') ? handleRecurringArr() : null;
 
       const subSpValue = singleApptData?.id
         ? singleApptData?.sub_specialty_id?.id
@@ -539,6 +564,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           billing: handleBillingArrToSend(),
           bulk_service: handleBulkSToSend(),
           consultation_billing: consultArr,
+          recuring_appointment: recurObj,
         },
       };
 
@@ -889,9 +915,19 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
                 }}
               />
             )}
+            <MuiCheckBox
+              name="repeat_appt"
+              label={t('Repeat this Appointment')}
+              // changehandler={(e) => handleChargeConsultation(e.target.checked)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </Grid>
         </Grid>
-        <Grid item xs={12} className="footerBtnStyle">
+        {watch('repeat_appt') && <RecurringAppt control={control} watch={watch} />}
+        <Box className="footerBtnStyle">
           {singleApptData?.id && (
             <Button
               variant="outlined"
@@ -905,7 +941,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             </Button>
           )}
           <MuiSubmitBtn type="submit" width="6rem" height="2.2rem" text="Save" />
-        </Grid>
+        </Box>
       </Box>
 
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}
@@ -1005,18 +1041,24 @@ const detailStyle = {
   },
   '.ddStyle': {
     mx: '1rem',
+    my: '0px',
+    marginTop: '-24px',
+    marginBottom: '-24px',
   },
   '.section2': {
     width: {
       sx: '100%',
       md: '20%',
     },
+    '.MuiFormControlLabel-root': {
+      marginRight: '0px',
+    },
   },
   '.footerBtnStyle': {
     display: 'flex',
     justifyContent: 'flex-end',
     alignItems: 'end',
-    margintTop: '2rem !important',
+    marginTop: '2rem !important',
     width: '100%',
   },
 };

@@ -1,3 +1,41 @@
+export const week_days = [
+  {
+    id: 1,
+    status: false,
+    day: 'Sunday',
+  },
+  {
+    id: 2,
+    status: false,
+    day: 'Monday',
+  },
+  {
+    id: 3,
+    status: false,
+    day: 'Tuesday',
+  },
+  {
+    id: 4,
+    status: false,
+    day: 'Wednesday',
+  },
+  {
+    id: 5,
+    status: false,
+    day: 'Thursday',
+  },
+  {
+    id: 6,
+    status: false,
+    day: 'Friday',
+  },
+  {
+    id: 7,
+    status: false,
+    day: 'Saturday',
+  },
+];
+
 export const business_type_list = [
   {
     id: 1,
