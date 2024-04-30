@@ -37,7 +37,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   const fetchRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { docBreakTimeObj } = useSelector((state) => state?.DocBreakTimeSlice);
-  const { weekArr, slots, selectedBreakTime } = useSelector((state) => state?.BreakTimeSlice);
+  const { weekArr, slots, selectedBreakTime, eitObject } = useSelector((state) => state?.BreakTimeSlice);
   const { calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
 
   const {
@@ -378,8 +378,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   }, []);
 
   useEffect(() => {
-    if(eitObject){
-
+    if (eitObject) {
     }
   }, [eitObject]);
 
