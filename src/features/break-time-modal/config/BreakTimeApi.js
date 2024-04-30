@@ -1,4 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
 export const addUserBreaks = createAsyncThunk('BreakTime/addUserBreaks', async (body) => {
@@ -32,6 +33,12 @@ export const updateUserBreaks = createAsyncThunk('BreakTime/updateUserBreaks', a
 export const deleteUserBreaks = createAsyncThunk('BreakTime/deleteUserBreaks', async (id) => {
   return await apiInstance
     .get(`delete-user-breaks/${id}`)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const GetBreakSp = createAsyncThunk('BreakTime/GetBreakSp', async (body) => {
+  return await AsyncInstance.post(`calendar-practitioner-speciality`, body)
     .then((response) => response)
     .catch((error) => error.response);
 });

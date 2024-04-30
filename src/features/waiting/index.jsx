@@ -407,7 +407,7 @@ const WaitingAppointmentMain = () => {
       <Box sx={reportTableWrapper}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/appointments" />
+            <GoBack to="/appointment" />
             Waiting Appointments
           </HeadTitle>
           <Wrapper>

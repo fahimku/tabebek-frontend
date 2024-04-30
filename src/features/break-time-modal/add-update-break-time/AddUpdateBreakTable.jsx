@@ -183,7 +183,7 @@ const AddUpdateBreakTable = ({ data }) => {
     {
       name: 'Reason',
       sortable: false,
-      width: 100,
+      minWidth: '4rem',
       cell: (row, index) => (
         <Box sx={inputStyle}>
           <MuiTextField
@@ -207,31 +207,28 @@ const AddUpdateBreakTable = ({ data }) => {
     {
       name: 'Color',
       sortable: false,
-      minWidth: '5.5rem',
-      maxWidth: '5.5rem',
+      minWidth: '8rem',
+      maxWidth: '4rem',
       cell: (row, index) => (
-        <Box sx={inputStyle}>
-          <MuiTextField
-            label=""
-            type={'color'}
-            inputValue={row.color}
-            changehandler={(newValue) => {
-              dispatch(
-                handleSlots({
-                  check: 'EDIT',
-                  value: newValue,
-                  index,
-                  target: 'color',
-                })
-              );
-            }}
-          />
-        </Box>
+        <input
+          type="color"
+          value={row.color}
+          onChange={(e) => {
+            dispatch(
+              handleSlots({
+                check: 'EDIT',
+                value: e.target.value,
+                index,
+                target: 'color',
+              })
+            );
+          }}
+        />
       ),
     },
     {
       name: 'Action',
-
+      minWidth: '3rem',
       cell: (_, index) => <BreakTimeAction index={index} />,
       allowOverflow: true,
       button: true,
@@ -264,3 +261,21 @@ const inputStyle = {
     border: 'none',
   },
 };
+
+// <Box sx={inputStyle}>
+//   <MuiTextField
+//     label=""
+//     type={'color'}
+//     inputValue={row.color}
+//     changehandler={(newValue) => {
+//       dispatch(
+//         handleSlots({
+//           check: 'EDIT',
+//           value: newValue,
+//           index,
+//           target: 'color',
+//         })
+//       );
+//     }}
+//   />
+// </Box>

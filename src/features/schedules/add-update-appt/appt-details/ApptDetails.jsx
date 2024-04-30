@@ -221,9 +221,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     const arr = recurringList?.map((i) => {
       return {
         date: i?.date,
-        start_time: i?.roster_info?.roster?.start_time,
+        start_time: fTime24(watch('start_time')),
         duration: watch('duration'),
-        end_time: i?.roster_info?.roster?.end_time,
+        end_time: fTime24(watch('end_time')),
         practitioner_id: i?.practitioner_id,
       };
     });
@@ -653,6 +653,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     dispatch(setApptModal(false));
   };
 
+  const pAdvance = watch('patient_id')?.advance_amount;
+  const pDue = watch('patient_id')?.due_amount;
+
   return (
     <>
       <Box sx={detailStyle} component="form" noValidate onSubmit={handleSubmit(handleAppointment)}>
@@ -866,17 +869,21 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               <Box sx={apptPatientStyle}>
                 <Typography className="balanceText">Patient Balance:</Typography>
                 <Typography className="balanceText">
-                  <span
-                    className={
-                      !watch('patient_id')?.pat_balamount?.debit
-                        ? 'value1'
-                        : !watch('patient_id')?.pat_balamount?.credit
-                          ? 'value2'
-                          : ''
-                    }
-                  >
-                    {watch('patient_id')?.pat_balamount?.balance || 0}
-                  </span>
+                  {pAdvance > pDue ? (
+                    <span
+                      style={{
+                        color: 'green',
+                      }}
+                    >{`(${pAdvance - pDue})`}</span>
+                  ) : (
+                    <span
+                      style={{
+                        color: 'red',
+                      }}
+                    >
+                      {pDue - pAdvance}
+                    </span>
+                  )}
                 </Typography>
               </Box>
             )}
@@ -1067,23 +1074,17 @@ export const apptPatientStyle = {
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
-  '& .pType': {
+  '.pType': {
     width: '78%',
   },
-  '& .addPatient': {
+  '.addPatient': {
     padding: '10px 10px',
     backgroundColor: (t) => t.palette.gray.lighter,
     color: (t) => t.palette.primary.main,
   },
-  '& .balanceText': {
+  '.balanceText': {
     fontSize: '14px',
     fontSize: '12px',
     textTransform: 'capitalize',
-    '& .value1': {
-      color: 'green',
-    },
-    '& .value2': {
-      color: (t) => t.palette.btnColor.main,
-    },
   },
 };

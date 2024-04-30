@@ -21,7 +21,7 @@ const MuiDialog = (props) => {
       </DialogTitle>
       <DialogContent
         sx={{
-          minHeight: height,
+          minHeight: height || 'auto',
         }}
       >
         {children}

@@ -323,7 +323,6 @@ import AppointmentAnalytics from 'src/features/reports/components/appointment-re
 import NewApptDashboard from 'src/features/schedules/new-appointments';
 import AppointmentDashboard from 'src/features/schedules/pages/appointments/AppointmentDashboard';
 import WaitingAppointmentMain from 'src/features/waiting';
-import BreakTimeModalNew from 'src/features/break-time-modal/BreakTimeModal';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -632,7 +631,6 @@ const MainRoutes = () => {
 
           <Route path="appointment" element={<Appointments />} />
           <Route path="waiting-appointments" element={<WaitingAppointmentMain />} />
-          <Route path="break-times" element={<BreakTimeModalNew />} />
           <Route path="new-appointment" element={<NewApptDashboard />} />
 
           <Route path="appointment-referrals" element={<AptReferrals />} />

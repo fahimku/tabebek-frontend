@@ -166,7 +166,8 @@ const AddEditWaitingApp = ({
       }}
       open={show}
       title={mode === 'Add' ? t('Add Appointment Waiting') : t('Edit Appointment Waiting')}
-      size="sm"
+      size="md"
+      height="30rem"
     >
       <Grid
         container
@@ -176,7 +177,7 @@ const AddEditWaitingApp = ({
         noValidate
         onSubmit={handleSubmit((data) => handleSubmitDataApi(data))}
       >
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <MuiAutoComplete
             name="staff_id"
             label={t('Practitioner')}
@@ -200,7 +201,7 @@ const AddEditWaitingApp = ({
           />
         </Grid>
 
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <MuiAutoComplete
             name="speciality_id"
             label={t('Speciality')}
@@ -216,7 +217,7 @@ const AddEditWaitingApp = ({
           />
         </Grid>
 
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <Autocomplete
             size="small"
             id="patient_id"
@@ -255,7 +256,7 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <MuiTextField
             name="patient_mrn"
             inputValue={watch('patient_id')?.patient_mrn || ''}
@@ -267,7 +268,7 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <MuiTextField
             name="Phone"
             label={t('Phone')}
@@ -280,7 +281,7 @@ const AddEditWaitingApp = ({
           />
         </Grid>
 
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <MuiAutoComplete
             name="priority"
             label={t('Priority')}
@@ -295,7 +296,7 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <MuiTextField
             name="sequence"
             type="number"
@@ -306,7 +307,7 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <MuiSelect
             name="type"
             label={t('Type')}
@@ -322,7 +323,7 @@ const AddEditWaitingApp = ({
           </MuiSelect>
         </Grid>
 
-        <Grid item xs={12} md={6}>
+        <Grid item xs={12} md={4}>
           <MuiDatePicker
             name="appointment_date"
             label={t('Appointment Date')}
@@ -369,7 +370,7 @@ const AddEditWaitingApp = ({
           />
         </Grid>
         <Grid item xs={12} md={12} display={'flex'} justifyContent={'flex-end'}>
-          <MuiSubmitBtn variant="contained" text={t('submit')} />
+          <MuiSubmitBtn width="6rem" height="2.2rem" text={t('Save')} />
         </Grid>
       </Grid>
     </MuiDialog>

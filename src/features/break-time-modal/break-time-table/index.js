@@ -178,10 +178,10 @@ const BreakTimeListing = ({ setIsEdit }) => {
 
   return (
     <>
-      <Grid container marginTop spacing={2}>
+      <Grid container marginTop="0px" spacing={2}>
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle>Break Times</HeadTitle>
+            <HeadTitle></HeadTitle>
             <Wrapper>
               <MuiSubmitBtn
                 text="new"

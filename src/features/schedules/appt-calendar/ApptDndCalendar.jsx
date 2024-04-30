@@ -73,7 +73,7 @@ const ApptDndCalendar = () => {
   const handleSelectSlot = useCallback(
     (selected) => {
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
-        console.log(selected, 'selected');
+        // console.log(selected, 'selected');
         // console.log(selectedDay, 'selectedDay');
         const startDate = moment(selected.start).startOf('week').toDate();
         const endDate = moment(selected.start).endOf('week').toDate();
