@@ -3,15 +3,16 @@ import React, { useEffect, useState } from 'react';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
-import { DeleteDocBreakTime } from '../config/BreakTimeApi';
+import { DeleteDocBreakTime, deleteUserBreaks } from '../config/BreakTimeApi';
 import { useDispatch } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { handleUpdateDocBreakTime } from '../config/BreakTimeSlice';
+import { handleEditObject, handleUpdateDocBreakTime } from '../config/BreakTimeSlice';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
+import { useSelector } from 'react-redux';
 
 const DocBreakTimeTable = ({ selectedItem }) => {
   const tableColums = [
@@ -69,7 +70,7 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      dispatch(DeleteDocBreakTime(row?.id)).then(() => {
+      dispatch(deleteUserBreaks(row?.id)).then(() => {
         // handleReset();
         fetchList();
       });
@@ -83,13 +84,8 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
   const handleEdit = () => {
     setMenu(null);
     setIsEdit(true);
-    console.log(1);
-    dispatch(
-      handleUpdateDocBreakTime({
-        check: 'edit',
-        breakObj: row,
-      })
-    );
+    handleEditObject;
+    dispatch(handleEditObject(row));
   };
   const handleDelete = () => {
     setOpenDelete(true);
@@ -114,45 +110,27 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
   );
 };
 
-const BreakTimeTable = ({
-  tableData,
-  fetchList,
-  setIsEdit,
-  loading,
-  totalRows,
-  handlePerRowsChange,
-  handlePageChange,
-}) => {
+const BreakTimeTable = ({ fetchList, setIsEdit, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const { breakTimeList } = useSelector((s) => s.BreakTimeSlice);
+
   const tableColums = [
     {
-      name: 'Date',
-      sortable: false,
-      cell: (row) => row?.break_date || '-',
-      selector: (row) => row?.break_date || '-',
-    },
-    {
       name: 'Practitioner',
       sortable: false,
-      cell: (row) => row?.user_information?.name || '-',
-      selector: (row) => row?.user_information?.name || '-',
+      cell: (row) => row?.staff_information?.name || '-',
+      selector: (row) => row?.staff_information?.name || '-',
     },
     {
-      name: 'Speciality',
+      name: 'Start Date',
       sortable: false,
-      cell: (row) => row?.speciality_information?.name || '-',
-      selector: (row) => row?.speciality_information?.name || '-',
+      cell: (row) => row?.start_date || '-',
+      selector: (row) => row?.start_date || '-',
     },
     {
-      name: 'Sub Speciality',
+      name: 'End Date',
       sortable: false,
-      cell: (row) => row?.speciality_information?.name || '-',
-      selector: (row) => row?.speciality_information?.name || '-',
-    },
-    {
-      name: 'Practitioner',
-      sortable: false,
-      cell: (row) => row?.user_information?.name || '-',
-      selector: (row) => row?.user_information?.name || '-',
+      cell: (row) => row?.end_date || '-',
+      selector: (row) => row?.end_date || '-',
     },
     {
       name: 'Action',
@@ -169,7 +147,7 @@ const BreakTimeTable = ({
       <DataTable
         title=""
         columns={tableColums}
-        data={tableData}
+        data={breakTimeList || []}
         pagination
         progressPending={loading}
         paginationComponent={DataTablePagination}
