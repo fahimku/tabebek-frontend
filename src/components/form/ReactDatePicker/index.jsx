@@ -1,40 +1,18 @@
 import React, { useRef } from 'react';
 import PropTypes from 'prop-types';
-import DatePicker from 'react-datepicker';
 import 'src/assets/ReactDatePicker.css';
-import EventIcon from '@mui/icons-material/Event';
-import { IconButton } from '@mui/material';
 import moment from 'moment';
 
 const CustomDatePicker = (props) => {
-  const inputRef = useRef(null);
   const { label, children, ...other } = props;
 
   return (
     <div className="custom-date-picker-container">
       <label className="custom-date-picker-label focused">{label}</label>
       {children}
-      {/* <IconButton
-          className="date-picker-icon"
-         
-        >
-          <EventIcon />
-        </IconButton> */}
-      {/* <DatePicker
-        selected={sDate}
-        onChange={(date) => onChange(date)}
-        className="custom-date-picker"
-        dateFormat="dd/mm/yyyy"
-        placeholderText="DD/MM/YYYY"
-        isClearable
-        customInput={<CustomInput onFocus={() => inputRef?.current?.focus()} onBlur={onBlur} />}
-        ref={inputRef}
-      /> */}
     </div>
   );
 };
-
-// const CustomInput = React.forwardRef((props, ref) => <input ref={ref} {...props} />);
 
 export default CustomDatePicker;
 
@@ -48,3 +26,48 @@ CustomDatePicker.defaultProps = {
   onChange: () => null,
   onBlur: () => null,
 };
+
+// const handleInputBlur = () => {
+//   if (focusedInput === 'day') {
+//     const dayValue = parseInt(inputRef?.current?.value, 10);
+//     if (isNaN(dayValue) || dayValue < 1 || dayValue > 31) {
+//       inputRef.current.value = '';
+//     }
+//   } else if (focusedInput === 'month') {
+//     const monthValue = parseInt(inputRef?.current?.value, 10);
+//     if (isNaN(monthValue) || monthValue < 1 || monthValue > 12) {
+//       inputRef.current.value = '';
+//     }
+//   } else if (focusedInput === 'year') {
+//     const yearValue = parseInt(inputRef?.current?.value, 10);
+//     if (isNaN(yearValue)) {
+//       inputRef.current.value = '';
+//     }
+//   }
+// };
+
+// const focusNextInput = () => {
+//   if (focusedInput === 'day') {
+//     const dateArr = inputRef?.current?.state?.inputValue?.split('/');
+//     console.log(dateArr, 'inputRef?.current');
+//     if (dateArr[0]?.length === 2) {
+//       setFocusedInput('month');
+//     }
+//   } else if (focusedInput === 'month') {
+//     const dateArr = inputRef?.current?.state?.inputValue?.split('/');
+//     if (dateArr[1]?.length === 2) {
+//       setFocusedInput('year');
+//     }
+//   }
+// };
+
+// const handleKeyDown = (e) => {
+//   const { key, target } = e;
+//   const dateArr = target?.value?.split('/');
+//   console.log(target?.value, 'target?.value', dateArr, dateArr[0]?.length);
+
+//   const newValue =
+//     dateArr[0]?.length === 2 ? 'day' : dateArr[1]?.length === 2 ? 'month' : dateArr[0]?.length === 4 ? 'year' : '';
+
+//   handleInputBlur(newValue);
+// };

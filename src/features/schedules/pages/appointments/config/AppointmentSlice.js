@@ -209,7 +209,10 @@ const AppointmentSlice = createSlice({
       if (payload?.check === 'apptFilter') {
         var newArr = [...state.searchAppointmentList];
         newArr[payload.index].appointment_status = payload?.type;
-        console.log(newArr);
+        state.searchAppointmentList = newArr;
+      } else if (payload?.check === 'apptConfirm') {
+        var newArr = [...state.searchAppointmentList];
+        newArr[payload.index].appointment_information.patient_confirmed = payload?.newValue;
         state.searchAppointmentList = newArr;
       } else {
         state.searchAppointmentList = payload;

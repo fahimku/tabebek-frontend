@@ -527,6 +527,11 @@ const ApptClassSlice = createSlice({
         state.classAllServicesList = data;
       }
     },
+    ['apptClass/ClassPatientConfirmed/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
   },
 });
 

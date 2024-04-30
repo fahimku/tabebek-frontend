@@ -1,4 +1,15 @@
-import { Avatar, Box, Button, Grid, IconButton, MenuItem, TableCell, TableRow, Typography } from '@mui/material';
+import {
+  Avatar,
+  Box,
+  Button,
+  Checkbox,
+  Grid,
+  IconButton,
+  MenuItem,
+  TableCell,
+  TableRow,
+  Typography,
+} from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useEffect } from 'react';
@@ -23,12 +34,13 @@ import DropDown from 'src/components/ui/DropDown';
 import { AppointmentStatus } from '../schedules/pages/appointments/config/AppointmentApi';
 import { isInvoiceType } from '../billing/utils/UpdateCashInvoice';
 import MuiPagination from 'src/components/form/MuiPagination';
-import { boxWrapper } from 'src/services/shared/sharedStyle';
+import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
 import ClinicalDoctorCalendar from './clinical-doctor-calendar';
-import { handleClinicalReset } from './config/ClinicalSlice';
+import { handleClinicalPatientConfirmed, handleClinicalReset } from './config/ClinicalSlice';
 // import ClinicalListingTable from './clinical-listing-table';
 import RefreshIcon from '@mui/icons-material/Refresh';
+import { ClassPatientConfirmed } from '../schedules/pages/appointment-classes/config/ApptClassApi';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -240,6 +252,21 @@ const ClinicalMain = () => {
     dispatch(GetAptClinic(body1));
   };
 
+  const handlePatientConfirm = (newValue, item, index) => {
+    dispatch(
+      ClassPatientConfirmed({
+        appointment_id: item?.appointment_information?.appointment_id,
+        patient_confirmed: newValue,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(handleClinicalPatientConfirmed({ check: 'apptConfirm', index, newValue }));
+        }
+      });
+  };
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -324,7 +351,7 @@ const ClinicalMain = () => {
             {aptClinicList?.total_rows !== 0 ? (
               <>
                 <MuiTable headlist={tableHead}>
-                  {aptClinicList?.data?.map((item) => (
+                  {aptClinicList?.data?.map((item, index) => (
                     <TableRow key={item?.id}>
                       <TableCell>{item?.appointment_date}</TableCell>
                       <TableCell
@@ -354,7 +381,12 @@ const ClinicalMain = () => {
 
                       <TableCell>{item?.appointment_time}</TableCell>
                       <TableCell>{item?.duration}</TableCell>
-                      <TableCell>
+                      <TableCell
+                        sx={{
+                          display: 'flex',
+                          alignItems: 'center',
+                        }}
+                      >
                         <Button
                           variant="outlined"
                           disabled={
@@ -388,6 +420,21 @@ const ClinicalMain = () => {
                         >
                           {item?.appointment_status}
                         </Button>
+                        <HtmlTooltip
+                          title={
+                            <Typography variant="caption" color="inherit">
+                              {item?.appointment_information?.patient_confirmed
+                                ? 'Patient confirmed'
+                                : 'Confirm patient'}
+                            </Typography>
+                          }
+                        >
+                          <Checkbox
+                            size="small"
+                            checked={item?.appointment_information?.patient_confirmed}
+                            onChange={(e) => handlePatientConfirm(e.target.checked, item, index)}
+                          />
+                        </HtmlTooltip>
                       </TableCell>
                       <TableCell>{item?.visit_type}</TableCell>
                     </TableRow>
