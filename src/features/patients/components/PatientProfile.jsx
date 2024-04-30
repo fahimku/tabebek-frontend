@@ -31,6 +31,7 @@ import { MuiPhoneNumberField } from 'src/components/form/MuiPhoneNumberField';
 import ReactCountryFlag from 'react-country-flag';
 
 import DatePicker from 'react-datepicker';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -183,6 +184,7 @@ const PatientProfile = () => {
   }, [watch('id_type')]);
 
   const handleDateOfBirth = (newValue) => {
+    setValue('date_of_birth', newValue);
     const { age, ageInHijri } = ageCalculator(newValue);
     setValue('age', `${age?.years} year, ${age?.months} month, ${age?.days} days. `);
     setValue('hijri_date_of_birth', `${ageInHijri?.hijriYear}-${ageInHijri?.hijriMonth}-${ageInHijri?.hijriDay}`);
@@ -681,7 +683,19 @@ const PatientProfile = () => {
                 </MuiSelect>
               </Grid>
               <Grid item xs={12} md={3}>
-                <div className="custom-date-picker-container">
+                <CustomDatePicker label="Date">
+                  <DatePicker
+                    selected={watch('date_of_birth')}
+                    onChange={(newValue) => handleDateOfBirth(newValue)}
+                    className="custom-date-picker"
+                    required={true}
+                    // disabled={!apptFilterObj?.staff_id?.id}
+                    dateFormat="dd/MM/yyyy"
+                    placeholderText="DD/MM/YYYY"
+                    isClearable
+                  />
+                </CustomDatePicker>
+                {/* <div className="custom-date-picker-container">
                   <label className="custom-date-picker-label focused">{t('date_of_birth')}</label>
                   <DatePicker
                     selected={watch('date_of_birth')}
@@ -692,7 +706,7 @@ const PatientProfile = () => {
                     dateFormat="dd/MM/yyyy"
                     placeholderText="DD/MM/YYYY"
                   />
-                </div>
+                </div> */}
               </Grid>
               {/* <Grid item xs={12} md={3}>
                 <MuiDatePicker

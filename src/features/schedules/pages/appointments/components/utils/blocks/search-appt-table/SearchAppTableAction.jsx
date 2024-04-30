@@ -183,19 +183,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
 
-        {selectedItem?.appointment_information?.patient_confirmed && (
-          <HtmlTooltip
-            title={
-              <Typography variant="caption" color="inherit">
-                Patient Confirmed
-              </Typography>
-            }
-          >
-            <IconButton sx={confirmIconStyle}>
-              <CheckIcon />
-            </IconButton>
-          </HtmlTooltip>
-        )}
         <Tooltip title={isShowCreateInv ? 'Create Invoice' : paidStatus}>
           <IconButton
             disabled={selectedItem?.services?.length <= 0 || (!isShowCreateInv && !isShowInvList)}
@@ -307,6 +294,20 @@ const SearchAppTableAction = ({ selectedItem }) => {
 };
 
 export default SearchAppTableAction;
+
+// {selectedItem?.appointment_information?.patient_confirmed && (
+//   <HtmlTooltip
+//     title={
+//       <Typography variant="caption" color="inherit">
+//         Patient Confirmed
+//       </Typography>
+//     }
+//   >
+//     <IconButton sx={confirmIconStyle}>
+//       <CheckIcon />
+//     </IconButton>
+//   </HtmlTooltip>
+// )}
 
 {
   /* {selectedItem?.paid_status === 'Paid' && (

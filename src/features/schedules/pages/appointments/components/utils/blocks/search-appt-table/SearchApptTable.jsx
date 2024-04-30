@@ -3,7 +3,7 @@ import { useDispatch } from 'react-redux';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
 import SearchAppTableAction from './SearchAppTableAction';
-import { Box, Button, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
+import { Box, Button, Checkbox, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -31,6 +31,7 @@ import NotSubmittedDataModel from './NotSubmittedDataModel';
 import MultipleApptPrint from '../print-appt/MultipleApptPrint';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { getDateFormate } from 'src/constants/helper';
+import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 
 const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
@@ -47,6 +48,21 @@ const TableApptStatus = ({ selectedItem, index }) => {
       .then(({ data }) => {
         if (data?.success) {
           dispatch(handleApptList({ check: 'apptFilter', index, type }));
+        }
+      });
+  };
+
+  const handlePatientConfirm = (newValue) => {
+    dispatch(
+      ClassPatientConfirmed({
+        appointment_id: selectedItem?.appointment_information?.appointment_id,
+        patient_confirmed: newValue,
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          dispatch(handleApptList({ check: 'apptConfirm', index, newValue }));
         }
       });
   };
@@ -100,6 +116,19 @@ const TableApptStatus = ({ selectedItem, index }) => {
           </MenuItem>
         ))}
       </DropDown>
+      <HtmlTooltip
+        title={
+          <Typography variant="caption" color="inherit">
+            {selectedItem?.appointment_information?.patient_confirmed ? 'Patient confirmed' : 'Confirm patient'}
+          </Typography>
+        }
+      >
+        <Checkbox
+          size="small"
+          checked={selectedItem?.appointment_information?.patient_confirmed}
+          onChange={(e) => handlePatientConfirm(e.target.checked)}
+        />
+      </HtmlTooltip>
     </>
   );
 };
@@ -365,7 +394,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       name: 'Status',
       sortable: false,
       omit: false,
-      width: '8.5rem',
+      minWidth: '11rem',
       cell: (row, index) => <TableApptStatus selectedItem={row} index={index} />,
       selector: (row) => row?.appointment_status || '-',
     },
