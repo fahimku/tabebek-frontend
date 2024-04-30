@@ -27,11 +27,6 @@ export function fToNow(date) {
 
 export function fTimeString(timeString) {
   if (timeString) {
-    // console.log(timeString, 'timeString');
-    // const [hourString, minute] = timeString?.split(':');
-    // const hour = +hourString % 24;
-    // var hValue = hour % 12 === 0 ? 12 : hour < 10 ? `0${hour}` : hour;
-    // return `${hValue}:${minute}${hour < 12 ? ' AM' : ' PM'}`;
     var time = moment(timeString, 'HH:mm');
     return time.format('hh:mm A');
   } else {

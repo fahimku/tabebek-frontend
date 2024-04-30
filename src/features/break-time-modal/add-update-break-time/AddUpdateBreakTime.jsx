@@ -1,4 +1,4 @@
-import { Autocomplete, Box, Checkbox, FormControlLabel, Grid, TextField, Typography } from '@mui/material';
+import { Autocomplete, Box, Button, Checkbox, FormControlLabel, Grid, TextField, Typography } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
@@ -22,23 +22,24 @@ import {
   handleSlots,
   handleUpdateDocBreakTime,
 } from '../config/BreakTimeSlice';
-import { AddDocBreakTime, UpdateBreakTime, addUserBreaks, updateUserBreaks } from '../config/BreakTimeApi';
+import { AddDocBreakTime, GetBreakSp, UpdateBreakTime, addUserBreaks, updateUserBreaks } from '../config/BreakTimeApi';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import moment from 'moment';
-import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import DatePicker from 'react-datepicker';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { CheckBox } from '@mui/icons-material';
 import { handleClassDays } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { fTime24 } from 'src/utils/formatTime';
 
 const AddUpdateBreakTime = ({ setIsEdit }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { docBreakTimeObj } = useSelector((state) => state?.DocBreakTimeSlice);
-  const { weekArr, slots, selectedBreakTime, editObject } = useSelector((state) => state?.BreakTimeSlice);
-  const { calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
+  const { weekArr, slots, selectedBreakTime, editObject, breakSpList } = useSelector((state) => state?.BreakTimeSlice);
+  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
 
   const {
     handleSubmit,
@@ -51,7 +52,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     formState: { errors },
   } = useForm({
     defaultValues: {
-      speciality_id: [],
+      speciality_id: '',
       sub_speciality_id: [],
       start_date: new Date(),
       end_date: new Date(),
@@ -62,94 +63,53 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     },
   });
 
-  const [spList, setSpList] = useState([]);
-  const [subSpList, setSubSpList] = useState([]);
-  const [docList, setDocList] = useState([]);
-
   useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    console.log(docBreakTimeObj);
-    if (docBreakTimeObj?.id) {
-      setValue('break_date', docBreakTimeObj?.break_date);
-      const body = {
-        user_id: userData?.id,
-        business_unit_id: userData?.default_login_business_unit_id,
-      };
-      dispatch(GetClassSpeciality(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            // speciality list and input
-            setSpList(data?.data);
-            var findSpObj = data?.data?.find((i) => i?.id === docBreakTimeObj?.speciality_information?.id);
-            setValue('speciality_id', findSpObj);
-            // sub speciality list and input
-            setSubSpList(findSpObj?.sub_specialities);
-            var findSubSpObj = findSpObj?.sub_specialities?.find(
-              (i) => i?.id === docBreakTimeObj?.sub_speciality_information?.id
-            );
-            setValue('sub_speciality_id', findSubSpObj);
-            // staff input
-            const body = {
-              sub_speciality_id: findSubSpObj?.id,
-              appointment_date: getDateFormate(getToday()),
-            };
-            dispatch(GetClassDocs(body))
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.success) {
-                  var findDocObj = data?.data?.find((i) => i?.id === docBreakTimeObj?.user_information?.id);
-                  setDocList(data?.data);
-                  setValue('staff_id', findDocObj);
-                  // break time list
-                  dispatch(
-                    handleDocBreakTimeList({
-                      check: 'timeList',
-                      doctor: findDocObj,
-                    })
-                  );
-                }
-              });
-
-            docBreakTimeObj?.break_time?.map((bItem) => {
-              dispatch(
-                handleDocBreakTimeList({
-                  check: 'add',
-                  obj: {
-                    ...bItem,
-                    start_time: {
-                      time: bItem?.start_time?.slice(0, 5),
-                      status: false,
-                    },
-                    end_time: {
-                      time: bItem?.end_time?.slice(0, 5),
-                      status: false,
-                    },
-                  },
-                })
-              );
-            });
-          }
-        });
+    if (editObject) {
+      setValue('speciality_id', editObject.speciality_information[0]);
+      setValue('end_date', editObject.end_date);
+      setValue('start_date', editObject.start_date);
+      setValue('repeat_event', editObject.repeat_event);
+      setValue('staff_id', editObject.staff_information);
     }
-  }, []);
+  }, [editObject]);
 
-  const handleGoBack = () => {
-    handleReset();
-    setIsEdit(false);
+  const handleOpenStaff = () => {
+    dispatch(CalendarStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          dispatch(
+            GetBreakSp({
+              date: moment().format('DD-MM-YYYY'),
+              practitioner_id: data?.data[0]?.id,
+              allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data.success) {
+                // fetchList();
+              }
+            });
+        }
+      });
   };
 
-  const handleSpOpen = () => {
-    const body = {
-      user_id: userData?.id,
-      business_unit_id: userData?.default_login_business_unit_id,
-    };
-    dispatch(GetClassSpeciality(body))
+  const handleStaffChange = (newValue) => {
+    dispatch(
+      GetBreakSp({
+        date: moment(watch('start_date')).format('DD-MM-YYYY'),
+        practitioner_id: newValue?.id,
+        allow_multiple_appointments: newValue?.allow_multiple_appointments,
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setSpList(data?.data);
+          setValue('speciality_id', {
+            id: -1,
+            speciality_name: 'All',
+          });
         }
       });
   };
@@ -160,7 +120,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         check: 'ADD',
         value: {
           start_time: '00:00 AM',
-          end_time: '00:00 PM',
+          end_time: '00:15 AM',
           reason: '',
           color: '#000000',
         },
@@ -172,7 +132,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     if (slots.length === 0) {
       return toast.warn('Please enter time slot!');
     }
-    if (!data.staff_id || data.staff_id.length === 0 || !data.speciality_id || data.speciality_id.length === 0) {
+    if (!data.staff_id?.id || !data.speciality_id) {
       return toast.warn('Please fill all fields!');
     }
     if (!data.start_date) {
@@ -198,18 +158,23 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       }
     }
 
-    let staffIds = '';
-    data.staff_id.map((v) => {
-      staffIds += v.id + ',';
-    });
-    let spIds = '';
+    let spIds = [];
     let subSpArr = [];
-    data?.speciality_id.map((v) => {
-      spIds += v.id + ',';
-      v?.sub_specialities.map((itm) => {
-        subSpArr.push(itm.id);
+    if (data?.speciality_id === -1) {
+      breakSpList
+        ?.filter((_, i) => i > 0)
+        .map((v) => {
+          spIds.push(v.id);
+          v?.sub_specialities.map((itm) => {
+            subSpArr.push(itm.id);
+          });
+        });
+    } else {
+      spIds.push(data?.speciality_id?.id);
+      data?.speciality_id?.sub_specialities?.map((itm) => {
+        subSpArr.push(itm?.id);
       });
-    });
+    }
 
     const break_time = [];
     let error = false;
@@ -223,8 +188,8 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         obj.start_time.split(' ')[1]
       ) {
         break_time.push({
-          start_time: moment(obj.start_time, 'hh:mm A').format('HH:mm'),
-          end_time: moment(obj.end_time, 'hh:mm A').format('HH:mm'),
+          start_time: fTime24(obj.start_time),
+          end_time: fTime24(obj.end_time),
           reason: obj.reason,
           color: obj.color,
         });
@@ -240,17 +205,20 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     }
 
     const body = {
-      staff_id: staffIds,
-      speciality_id: spIds,
-      sub_speciality_id: subSpArr.join(','),
-      break_time: break_time,
-      start_date: getDateFormate(data.start_date),
-      end_date: getDateFormate(data.end_date),
-      days: wekArr,
-      repeat_event: data.repeat_event ? 1 : 0,
+      id: editObject?.id,
+      obj: {
+        staff_id: data?.staff_id?.id,
+        speciality_id: spIds?.toString(),
+        sub_speciality_id: subSpArr?.toString(),
+        break_time: break_time,
+        start_date: moment(data.start_date).format('DD-MM-YYYY'),
+        end_date: moment(data.end_date).format('DD-MM-YYYY'),
+        days: wekArr?.length > 0 ? wekArr : [moment().format('dddd')],
+        repeat_event: data.repeat_event ? 1 : 0,
+      },
     };
 
-    dispatch(editObject ? updateUserBreaks({ id: editObject.id, ...body }) : addUserBreaks(body))
+    dispatch(editObject ? updateUserBreaks(body) : addUserBreaks(body?.obj))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -261,51 +229,21 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
   const handleReset = () => {
     reset();
-
     setIsEdit(false);
-
     dispatch(handleEditObject(null));
   };
 
-  useEffect(() => {
-    dispatch(CalendarStaff())
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          dispatch(
-            CalendarSpStaff({
-              date: moment().format('DD-MM-YYYY'),
-              practitioner_id: data?.data[0]?.id,
-              allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data.success) {
-                // fetchList();
-              }
-            });
-        }
-      });
-  }, []);
-
-  useEffect(() => {
-    if (editObject) {
-      setValue('speciality_id', editObject.speciality_information);
-      setValue('sub_speciality_id', editObject.speciality_information);
-      setValue('end_date', editObject.end_date);
-      setValue('start_date', editObject.start_date);
-      setValue('repeat_event', editObject.repeat_event);
-      setValue('staff_id', [editObject.staff_information]);
-    }
-  }, [editObject]);
+  const handleGoBack = () => {
+    handleReset();
+    setIsEdit(false);
+  };
 
   return (
     <>
       <Grid
         container
         spacing={2}
-        marginTop
+        marginTop="0px"
         component="form"
         noValidate
         onSubmit={handleSubmit((data) => handleSaveBreak(data))}
@@ -320,63 +258,35 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             </HeadTitle>
           </TitleWrapper>
         </Grid>
-
         <Grid item xs={6} md={3}>
-          <Autocomplete
-            label={t('Practitioner')}
-            multiple
-            limitTags={1}
-            value={watch('staff_id') || ''}
-            getOptionLabel={(option) => option.name || ''}
-            isOptionEqualToValue={(option, value) => option?.name === value?.name}
+          <MuiAutoComplete
+            name="staff_id"
+            label={t('practitioner')}
             disableClearable={true}
-            size="small"
-            renderOption={(props, option, { selected }) => (
-              <li {...props}>
-                <FormControlLabel label={option.name} control={<Checkbox size="sm" checked={selected} />} />
-              </li>
-            )}
-            onChange={(_, newValue) => {
-              setValue('staff_id', newValue);
-              // handleFilter({ check: 'staff_id', value: newValue });
-              dispatch(
-                CalendarSpStaff({
-                  date: moment().format('DD-MM-YYYY'),
-                  practitioner_id: newValue[newValue.length - 1]?.id,
-                  allow_multiple_appointments: newValue[newValue.length - 1]?.allow_multiple_appointments,
-                })
-              );
+            isRequired={false}
+            list={calendarStaffList}
+            getOptionLabel={(option) => option?.name || ''}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            changehandler={(newValue) => handleStaffChange(newValue)}
+            onOpen={() => handleOpenStaff()}
+            control={control}
+            rules={{
+              required: false,
             }}
-            options={calendarStaffList || []}
-            renderInput={(params) => (
-              <TextField focused {...params} size="small" label="Practitioner" placeholder="Select Practitioner ..." />
-            )}
           />
         </Grid>
-
         <Grid item xs={6} md={3}>
-          <Autocomplete
-            multiple
-            limitTags={1}
+          <MuiAutoComplete
+            name="speciality_id"
             label={t('Speciality')}
-            value={watch('speciality_id') || ''}
-            getOptionLabel={(option) => option.speciality_name || ''}
-            isOptionEqualToValue={(option, value) => option?.speciality_name === value?.speciality_name}
-            disableClearable={true}
-            size="small"
-            onChange={(_, newValue) => {
-              setValue('speciality_id', newValue);
-              // handleFilter({ check: 'speciality_id', value: newValue });
+            isRequired={false}
+            list={breakSpList}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option?.speciality_name || ''}
+            control={control}
+            rules={{
+              required: false,
             }}
-            renderOption={(props, option, { selected }) => (
-              <li {...props}>
-                <FormControlLabel label={option.speciality_name} control={<Checkbox size="sm" checked={selected} />} />
-              </li>
-            )}
-            options={calendarSpList.filter((v, i) => i > 0) || []}
-            renderInput={(params) => (
-              <TextField focused {...params} size="small" label="Speciality" placeholder="Select Speciality ..." />
-            )}
           />
         </Grid>
 
@@ -460,9 +370,21 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           </>
         )}
 
-        <Grid item xs={12} textAlign="right">
-          <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleReset()} />
-          <MuiSubmitBtn variant="contained" type="submit" text={t('Save')} />
+        <Grid item xs={12} textAlign="right" marginTop={1}>
+          <Button
+            variant="outlined"
+            color="error"
+            type="button"
+            width="6rem"
+            height="2.2rem"
+            onClick={() => handleReset()}
+          >
+            Cancel
+          </Button>
+          <MuiSubmitBtn type="button" width="6rem" height="2.2rem" text="Save" />
+
+          {/* <MuiSubmitBtn type="button"width="6rem" text={t('cancel')} onClick={() => handleReset()} />
+          <MuiSubmitBtn variant="contained" type="submit" text={t('Save')} /> */}
         </Grid>
       </Grid>
     </>
@@ -470,10 +392,71 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 };
 
 export default AddUpdateBreakTime;
-// getOptionDisabled={(value) => {
-//     if (watch('start_time')) {
-//       return value?.status || toSeconds(`${value?.time}`) <= toSeconds(`${watch('start_time')?.time}`);
-//     } else {
-//       return false;
-//     }
-//   }}
+
+// useEffect(() => {
+//   if (fetchRef.current) return;
+//   fetchRef.current = true;
+//   if (docBreakTimeObj?.id) {
+//     setValue('break_date', docBreakTimeObj?.break_date);
+//     const body = {
+//       user_id: userData?.id,
+//       business_unit_id: userData?.default_login_business_unit_id,
+//     };
+//     dispatch(GetClassSpeciality(body))
+//       .unwrap()
+//       .then(({ data }) => {
+//         if (data?.success) {
+//           // speciality list and input
+//           setSpList(data?.data);
+//           var findSpObj = data?.data?.find((i) => i?.id === docBreakTimeObj?.speciality_information?.id);
+//           setValue('speciality_id', findSpObj);
+//           // sub speciality list and input
+//           setSubSpList(findSpObj?.sub_specialities);
+//           var findSubSpObj = findSpObj?.sub_specialities?.find(
+//             (i) => i?.id === docBreakTimeObj?.sub_speciality_information?.id
+//           );
+//           setValue('sub_speciality_id', findSubSpObj);
+//           // staff input
+//           const body = {
+//             sub_speciality_id: findSubSpObj?.id,
+//             appointment_date: getDateFormate(getToday()),
+//           };
+//           dispatch(GetClassDocs(body))
+//             .unwrap()
+//             .then(({ data }) => {
+//               if (data?.success) {
+//                 var findDocObj = data?.data?.find((i) => i?.id === docBreakTimeObj?.user_information?.id);
+//                 setDocList(data?.data);
+//                 setValue('staff_id', findDocObj);
+//                 // break time list
+//                 dispatch(
+//                   handleDocBreakTimeList({
+//                     check: 'timeList',
+//                     doctor: findDocObj,
+//                   })
+//                 );
+//               }
+//             });
+
+//           docBreakTimeObj?.break_time?.map((bItem) => {
+//             dispatch(
+//               handleDocBreakTimeList({
+//                 check: 'add',
+//                 obj: {
+//                   ...bItem,
+//                   start_time: {
+//                     time: bItem?.start_time?.slice(0, 5),
+//                     status: false,
+//                   },
+//                   end_time: {
+//                     time: bItem?.end_time?.slice(0, 5),
+//                     status: false,
+//                   },
+//                 },
+//               })
+//             );
+//           });
+//         }
+//       });
+//   }
+// }, []);

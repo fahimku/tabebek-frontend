@@ -84,7 +84,6 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
   const handleEdit = () => {
     setMenu(null);
     setIsEdit(true);
-    handleEditObject;
     dispatch(handleEditObject(row));
   };
   const handleDelete = () => {

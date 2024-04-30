@@ -1,6 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
+import { fTimeString } from 'src/utils/formatTime';
 import { weekDays } from 'src/utils/mock';
 
 const handleTimeList = (docObj) => {
@@ -53,6 +54,7 @@ const BreakTimeSlice = createSlice({
     //  start new from here
     weekArr: weekDays,
     slots: [],
+    breakSpList: [],
   },
   reducers: {
     handleEditObject: (state, { payload }) => {
@@ -72,7 +74,14 @@ const BreakTimeSlice = createSlice({
             return obj;
           });
         }
-        state.slots = payload.break_time;
+        var newArr = payload.break_time?.map((i) => {
+          return {
+            ...i,
+            start_time: fTimeString(i?.start_time),
+            end_time: fTimeString(i?.end_time),
+          };
+        });
+        state.slots = newArr;
       }
     },
     handleDocBreakTimeList: (state, { payload }) => {
@@ -155,6 +164,17 @@ const BreakTimeSlice = createSlice({
     ['BreakTime/deleteUserBreaks/fulfilled']: (_, { payload: { status, data } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['BreakTime/GetBreakSp/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.breakSpList = [
+          {
+            id: -1,
+            speciality_name: 'All',
+          },
+          ...data?.data,
+        ];
       }
     },
   },

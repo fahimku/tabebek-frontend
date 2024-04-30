@@ -37,7 +37,6 @@ const RecurringAppt = ({ control, watch }) => {
       })
     );
   };
-  console.log(watch('speciality_id'));
 
   const handleTillDate = (newValue) => {
     var arr = [];
@@ -50,14 +49,14 @@ const RecurringAppt = ({ control, watch }) => {
       session_per_day: 1,
       session_interval: 'Day',
       daysValues: arr,
-      start_date: moment(watch('date')).format('DD-MM-YYYY'),
+      start_date: moment(watch('date')).add(1, 'day').format('DD-MM-YYYY'),
       end_date: moment(newValue).format('DD-MM-YYYY'),
       quantity: dayArr?.length,
       no_of_session: 1,
       start_time: fTime24(watch('start_time')) || '',
       duration: watch('duration'),
       staff_id: watch('staff_id')?.id,
-      sub_specialty_id: watch('speciality_id')?.sub_specialities[0]?.index,
+      sub_specialty_id: watch('speciality_id')?.sub_specialities[0]?.id || '',
     };
     dispatch(RecurringApptApi(body));
   };
