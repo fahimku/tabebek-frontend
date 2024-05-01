@@ -6,14 +6,14 @@ const WaitingAppointmentSlice = createSlice({
   initialState: {
     WaitingAppointmentsList: [],
     WaitingAppointmentFilters: {
-      start_date: new Date(),
-      end_date: new Date(),
+      start_date: '',
+      end_date: '',
       patient_id: '',
       speciality_id: '',
       sub_speciality_id: '',
       staff_id: '',
-      priority: 'Medium',
-      type: 'Appointment',
+      priority: '',
+      type: '',
       class_recurring_id: '',
     },
   },

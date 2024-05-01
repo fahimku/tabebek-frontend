@@ -126,6 +126,7 @@ const ClassApptDetails = ({ id, close }) => {
           id: i?.patientData?.id,
           type: 'New',
           patient_confirmed: i?.patientData?.patient_confirmed,
+          appointment_status: i?.patientData?.appointment_status,
         });
       }
     });
