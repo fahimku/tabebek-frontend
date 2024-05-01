@@ -1,21 +1,142 @@
 import React from 'react';
-import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import { HtmlTooltip, StyledDataTable } from 'src/services/shared/sharedStyle';
 import SearchPatientInput from '../../pages/appointment-classes/add-update-appt-class/assigned-patients/SearchPatientInput';
 import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { handlePatientJson } from '../../pages/appointment-classes/config/ApptClassSlice';
 import { useDispatch } from 'react-redux';
-import { Checkbox, Grid } from '@mui/material';
+import { Box, Button, Checkbox, Grid, MenuItem, Typography } from '@mui/material';
 import { t } from 'i18next';
 import AssignedPatientsTableAction from '../../pages/appointment-classes/add-update-appt-class/assigned-patients/AssignedPatientsTableAction';
 import { toast } from 'react-toastify';
 import { ClassPatientConfirmed } from '../../pages/appointment-classes/config/ApptClassApi';
+import DropDown from 'src/components/ui/DropDown';
+import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
+import KeyboardArrowDownIcon from '@mui/icons-material/KeyboardArrowDown';
+import { AppointmentStatus } from '../../pages/appointments/config/AppointmentApi';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const ClassApptPatients = () => {
   const dispatch = useDispatch();
   const { assignPatientJson } = useSelector((state) => state.ApptClassSlice);
   const { classApptObj } = useSelector((state) => state.ClassApptSlice);
+
+  const TableApptStatus = ({ selectedItem, index }) => {
+    const dispatch = useDispatch();
+    const [show1, setShow1] = React.useState(null);
+
+    const handleStatus = (type) => {
+      setShow1(null);
+
+      if (selectedItem?.patientData?.status === 'prev') {
+        const body1 = {
+          id: selectedItem?.patientData?.appointment_id,
+          appointment_status: type,
+        };
+
+        dispatch(AppointmentStatus(body1))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handlePatientJson({
+                  check: 'apptStatus',
+                  newValue: type,
+                  index,
+                })
+              );
+            }
+          });
+
+        // dispatch(
+        //   ClassPatientConfirmed({
+        //     appointment_id: row?.patientData?.appointment_id,
+        //     patient_confirmed: newValue,
+        //   })
+        // )
+        //   .unwrap()
+        //   .then(({ data }) => {
+        //     if (data?.success) {
+        //       dispatch(
+        //         handlePatientJson({
+        //           check: 'patientConfirm',
+        //           newValue,
+        //           index,
+        //         })
+        //       );
+        //     }
+        //   });
+      } else {
+        dispatch(
+          handlePatientJson({
+            check: 'apptStatus',
+            newValue: type,
+            index,
+          })
+        );
+      }
+    };
+
+    return (
+      <>
+        <Button
+          variant="outlined"
+          disabled={
+            !selectedItem?.patientData
+              ? true
+              : selectedItem?.patientData?.status === 'prev'
+                ? false
+                : selectedItem?.patientData?.appointment_status === 'Cancelled' ||
+                  selectedItem?.patientData?.appointment_status === 'Completed'
+          }
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            width: '100%',
+            height: '27px',
+            fontSize: '11px',
+            textTransform: 'capitalize',
+            color: checkAptColor(selectedItem?.patientData?.appointment_status),
+            border: `1px solid ${checkAptColor(selectedItem?.patientData?.appointment_status)}`,
+            '&:hover': {
+              border: `1px solid ${checkAptColor(selectedItem?.patientData?.appointment_status)} !important`,
+            },
+
+            '& .MuiButton-endIcon>*:nth-of-type(1)': {
+              fontSize: '11px',
+            },
+          }}
+          onClick={(event) => {
+            setShow1(event.currentTarget);
+          }}
+          endIcon={<KeyboardArrowDownIcon />}
+        >
+          {selectedItem?.patientData?.appointment_status}
+        </Button>
+        <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
+          {statusArr?.map((item) => (
+            <MenuItem
+              sx={{
+                fontSize: '14px !important',
+                width: '6rem',
+                color: selectedItem?.patientData?.appointment_status === item?.title ? '#fff' : '#000',
+                backgroundColor: selectedItem?.patientData?.appointment_status === item?.title ? item?.bgColor : '',
+                '&:hover': {
+                  backgroundColor: selectedItem?.patientData?.appointment_status === item?.title ? item?.bgColor : '',
+                  color: selectedItem?.patientData?.appointment_status === item?.title ? '#fff' : '#000',
+                },
+              }}
+              onClick={() => handleStatus(item?.title)}
+            >
+              {item?.title}
+            </MenuItem>
+          ))}
+        </DropDown>
+      </>
+    );
+  };
 
   const handlePatientConfirmed = (newValue, row, index) => {
     if (row?.patientData?.status === 'prev') {
@@ -59,7 +180,7 @@ const ClassApptPatients = () => {
     {
       name: 'Patient',
       sortable: false,
-      minWidth: '30%',
+      minWidth: '25%',
       cell: (row, index) => (
         <SearchPatientInput row={row} index={index} viewOnly={row?.patientData?.status === 'prev'} />
       ),
@@ -68,37 +189,55 @@ const ClassApptPatients = () => {
     {
       name: 'ID',
       sortable: false,
+      maxWidth: '5rem',
       selector: (row) => row?.patientData?.iqama_id_no || '-',
     },
     {
       name: 'Gender',
+      maxWidth: '5rem',
+
       sortable: false,
       selector: (row) => row?.patientData?.gender || '-',
     },
     {
       name: 'Phone',
       sortable: false,
-      minWidth: '7rem',
+      maxWidth: '7rem',
       selector: (row) => row?.patientData?.patient_information?.phone || '-',
+      cell: (row, index) => <CustomTableCell value={row.patientData?.patient_information?.phone || ''} />,
     },
+
     {
-      name: 'Is Confirm',
+      name: 'Status',
       sortable: false,
-      minWidth: '5rem',
+      minWidth: '8rem',
       selector: (row, index) => {
         return (
-          <>
-            <Checkbox
-              size="small"
-              checked={row?.patientData?.patient_confirmed}
-              onChange={(e) => handlePatientConfirmed(e.target.checked, row, index)}
-            />
-          </>
+          <Box sx={{ display: 'flex' }}>
+            <Box pt={0.75}>
+              <TableApptStatus selectedItem={row} index={index} />
+            </Box>
+            <HtmlTooltip
+              title={
+                <Typography variant="caption" color="inherit">
+                  {row?.appointment_information?.patient_confirmed ? 'Patient confirmed' : 'Confirm patient'}
+                </Typography>
+              }
+            >
+              <Checkbox
+                disabled={!row?.patientData}
+                size="small"
+                checked={row?.patientData?.patient_confirmed}
+                onChange={(e) => handlePatientConfirmed(e.target.checked, row, index)}
+              />
+            </HtmlTooltip>
+          </Box>
         );
       },
     },
     {
       name: 'Action',
+      maxWidth: '4rem',
       cell: (row, index) => <AssignedPatientsTableAction row={row} index={index} viewOnly={false} />,
       allowOverflow: true,
       button: true,

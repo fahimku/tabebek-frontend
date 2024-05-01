@@ -181,6 +181,7 @@ const ApptClassSlice = createSlice({
         arr[payload.index].patientData = {
           ...payload.newObj,
           patient_confirmed: false,
+          appointment_status: 'Scheduled',
           patient_information: {
             ...payload.newObj.patient_information,
             phone: payload.newObj?.phone,
@@ -192,6 +193,9 @@ const ApptClassSlice = createSlice({
         state.assignPatientJson = filterArr;
       } else if (payload.check === 'patientConfirm') {
         arr[payload.index].patientData.patient_confirmed = payload.newValue;
+        state.assignPatientJson = arr;
+      } else if (payload.check === 'apptStatus') {
+        arr[payload.index].patientData.appointment_status = payload.newValue;
         state.assignPatientJson = arr;
       } else if (payload.check === 'addService') {
         const findIndex = arr.findIndex((i) => i?.patientData?.id === payload?.pId);

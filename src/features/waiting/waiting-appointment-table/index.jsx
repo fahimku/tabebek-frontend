@@ -7,13 +7,12 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { fTimeString } from 'src/utils/formatTime';
+
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import TableAction from './TableAction';
-// import { PatientApptStatus } from '../appointment-daily-report/AppointmenDailyReportTable';
 
 const WaitingAppointmentTable = ({
   tableData,
@@ -30,22 +29,8 @@ const WaitingAppointmentTable = ({
   mode,
   setValue,
 }) => {
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
-
-  const handlePkgArr = (row) => {
-    var name = [];
-    var codeArr = [];
-    row?.package_information?.map((i) => {
-      name.push(i?.english_description);
-      codeArr.push(`Pkg - ${i?.code}`);
-    });
-    return {
-      name,
-      codeArr,
-    };
-  };
 
   const tableColums = [
     {
@@ -119,14 +104,15 @@ const WaitingAppointmentTable = ({
       sortable: false,
       omit: false,
       minWidth: '9rem',
-      selector: (row) => (row?.class_information && row?.class_information?.id) || '-',
+      selector: (row) =>
+        (row?.class_information && row?.class_information?.code + ' - ' + row?.class_information?.name) || '-',
     },
     {
       name: 'Priority',
       sortable: false,
       omit: false,
       minWidth: '9rem',
-      selector: (row) => row?.priority,
+      selector: (row) => row?.priority || '-',
     },
 
     {

@@ -43,6 +43,7 @@ const ServiceOrderView = ({ selectedItem, fetchList }) => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchServices();
+    
   }, [selectedItem]);
 
   const handleDelete = (id) => {
