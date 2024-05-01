@@ -2,22 +2,11 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useSelector, useDispatch } from 'react-redux';
 import { useTranslation } from 'react-i18next';
 
-import {
-  Autocomplete,
-  Button,
-  CircularProgress,
-  FormControl,
-  Grid,
-  InputAdornment,
-  InputLabel,
-  MenuItem,
-  Select,
-  TextField,
-} from '@mui/material';
+import { Autocomplete, CircularProgress, Grid, InputAdornment, MenuItem, TextField } from '@mui/material';
 
 import MuiDialog from 'src/components/form/MuiDialog';
+import DatePicker from 'react-datepicker';
 
-import i18n from 'src/i18n/i18n';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -32,6 +21,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { addApptWaiting, filterClassRecurringAppt, updateApptWaiting } from '../configs/WaitingAppointmentApi';
 import { debounceFunc, getDateFormate } from 'src/constants/helper';
 import { toast } from 'react-toastify';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const AddEditWaitingApp = ({
   setShow,
@@ -86,6 +76,7 @@ const AddEditWaitingApp = ({
         staff_id: watch('staff_id').id,
         sub_speciality_id:
           (watch('speciality_id') &&
+            watch('speciality_id')?.sub_specialities &&
             watch('speciality_id')?.sub_specialities.length > 0 &&
             watch('speciality_id')?.sub_specialities[0]?.id) ||
           '',
@@ -116,14 +107,29 @@ const AddEditWaitingApp = ({
       return toast.warning('please add proper sequence');
     }
 
-    const body = {
-      appointment_date: moment(data.appointment_date).format('DD-MM-YYYY'),
-      patient_id: data?.patient_id?.id,
-      speciality_id: data?.speciality_id?.id,
-      sub_speciality_id:
+    let sp = [];
+    let subSp = [];
+    if (data?.speciality_id?.id === -1) {
+      calendarSpList.map((v) => {
+        if (v.id !== -1) {
+          sp.push(v.id);
+          subSp.push(v.sub_specialities[0].id);
+        }
+      });
+    } else {
+      sp = data?.speciality_id?.id;
+      subSp =
         data?.speciality_id?.sub_specialities &&
         data?.speciality_id?.sub_specialities.length > 0 &&
-        data?.speciality_id?.sub_specialities[0]?.id,
+        data?.speciality_id?.sub_specialities[0]?.id;
+    }
+
+    const body = {
+      appointment_date: moment(data.appointment_date).format('DD-MM-YYYY'),
+      patient_id: data?.patient_id.country_information ? data?.patient_id?.id : data?.patient_id?.patient_id,
+      speciality_id: sp.toString(),
+      sub_speciality_id: subSp.toString(),
+
       staff_id: data?.staff_id?.id,
       priority: data.priority,
       sequence: 1,
@@ -165,7 +171,7 @@ const AddEditWaitingApp = ({
         reset();
       }}
       open={show}
-      title={mode === 'Add' ? t('Add Appointment Waiting') : t('Edit Appointment Waiting')}
+      title={mode === 'add' ? t('Add Appointment Waiting') : t('Edit Appointment Waiting')}
       size="md"
       height="30rem"
     >
@@ -185,6 +191,7 @@ const AddEditWaitingApp = ({
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableClearable={true}
             changehandler={(newValue) => {
+              setValue('speciality_id', { id: -1, speciality_name: 'All' });
               dispatch(
                 CalendarSpStaff({
                   date: moment().format('DD-MM-YYYY'),
@@ -207,7 +214,7 @@ const AddEditWaitingApp = ({
             label={t('Speciality')}
             disableClearable={true}
             list={calendarSpList}
-            getOptionDisabled={(option) => option?.speciality_name === 'All'}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.speciality_name || ''}
             changehandler={(newValue) => {}}
             control={control}
@@ -324,26 +331,26 @@ const AddEditWaitingApp = ({
         </Grid>
 
         <Grid item xs={12} md={4}>
-          <MuiDatePicker
-            name="appointment_date"
-            label={t('Appointment Date')}
-            minDate={new Date()}
-            inputFormat="dd-MM-yyyy"
-            handleChange={(value) => {
-              setValue('class_recurring_id', '');
-            }}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
+          <CustomDatePicker label={t('Appointment Date')}>
+            <DatePicker
+              selected={watch('appointment_date')}
+              onChange={(date) => {
+                setValue('appointment_date', date);
+                setValue('class_recurring_id', '');
+              }}
+              dateFormat="dd/MM/yyyy"
+              placeholderText="DD/MM/YYYY"
+              className="my-datepicker"
+            />
+          </CustomDatePicker>
         </Grid>
+
         {watch('type') === 'Class' && (
           <Grid item xs={12}>
             <MuiAutoComplete
               name="class_recurring_id"
               label={t('Class Recurring')}
-              getOptionLabel={(option) => option.name || ''}
+              getOptionLabel={(option) => (option.code && option.name ? option.code + '-' + option.name : '')}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               disableClearable={true}
               // changehandler={(newValue) => {

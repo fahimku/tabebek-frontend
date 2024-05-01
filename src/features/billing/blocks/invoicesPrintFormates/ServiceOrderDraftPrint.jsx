@@ -214,6 +214,7 @@ const tablePrintCell = (item) => {
 };
 
 export default function ServiceOrderDraftPrint({ printObj, footerTotalObj }) {
+  console.log('footerTotalObj', footerTotalObj);
   return (
     <Document>
       <Page style={styles.page}>
@@ -362,7 +363,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj }) {
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
-                  Before Vat / <Text style={styles.titleArabic1}> قبل ض ق م</Text>
+                  Total Before Vat / <Text style={styles.titleArabic1}> قبل ض ق م</Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
@@ -374,7 +375,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj }) {
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
-                  VAT / <Text style={styles.titleArabic1}>ض ق م</Text>
+                  Total VAT / <Text style={styles.titleArabic1}>ض ق م</Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
@@ -386,7 +387,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj }) {
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
-                  VAT Exemption / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
+                  Citizen VAT Exemption / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
                 </Text>
               </View>
               <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
@@ -407,6 +408,7 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj }) {
             </View>
           </View>
         </View>
+
         {/* 
         <View style={[styles.tableRow1, styles.noBorder]}>
           <View style={styles.tableCell_4}></View>

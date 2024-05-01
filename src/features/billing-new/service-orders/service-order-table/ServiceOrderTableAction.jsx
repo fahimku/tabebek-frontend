@@ -17,7 +17,9 @@ const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { singleServiceOrderObj, footerTotalObj, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj, footerTotalObj, selectedItemsList, printObjectServiceOrderView } = useSelector(
+    (state) => state.ServiceOrderSlice
+  );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     billing_service_order,
@@ -68,22 +70,19 @@ const ServiceOrderTableAction = () => {
     });
   };
 
-  const handleDraftPreview = React.useCallback(
-    (selectedId) => {
-      if (isStatus === 'Draft') {
-        setPrintableObj(singleServiceOrderObj);
-      } else {
-        dispatch(GetApprovedServiceOrderView(selectedId))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              setPrintableObj(data?.data);
-            }
-          });
-      }
-    },
-    [singleServiceOrderObj]
-  );
+  const handleDraftPreview = (selectedId) => {
+    if (isStatus === 'Draft') {
+      setPrintableObj(singleServiceOrderObj);
+    } else {
+      // dispatch(GetApprovedServiceOrderView(selectedId))
+      //   .unwrap()
+      //   .then(({ data }) => {
+      //     if (data?.success) {
+      //       setPrintableObj(data?.data);
+      //     }
+      //   });
+    }
+  };
 
   //  state?.status ||
   const isPaymentCreate =
@@ -114,7 +113,10 @@ const ServiceOrderTableAction = () => {
             servicePkgList={selectedItemsList}
           />
         ) : (
-          isApprovePrint && <ServiceOrderApprovedPrint printObj={printableObj} />
+          // isApprovePrint &&
+          printObjectServiceOrderView && (
+            <ServiceOrderApprovedPrint printObj={printObjectServiceOrderView} footerTotalObj={footerTotalObj} />
+          )
         )}
       </InvoiceToolbar>
       {isStatus !== 'Completed' && isStatus !== 'Draft' && <ServiceOrderStatus />}

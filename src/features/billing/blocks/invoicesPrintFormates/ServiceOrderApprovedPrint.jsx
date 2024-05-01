@@ -216,7 +216,8 @@ const tablePrintCell = (item) => {
   );
 };
 
-export default function ServiceOrderApprovedPrint({ printObj }) {
+export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj }) {
+  console.log('printObj, footerTotalObj ', printObj, footerTotalObj);
   const [totalConsumed, setTotalConsumed] = useState(0);
   const [totalOutStanding, setTotalOutStanding] = useState(0);
 
@@ -284,7 +285,7 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
   const patientBalanceCalc = () => {
     var availed_amt = 0;
     var amtnew = '';
-    bill_services?.map((item) => {
+    printObj.bill_services?.map((item) => {
       if (item?.type === 'Service') {
         var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
         availed_amt += (parseFloat(item?.invoice_qty || 0) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
@@ -505,7 +506,7 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
               <Text style={styles.titleArabic1}>{`${printObj?.created_by_information?.name || '-'}`}</Text>
             </View>
           </View>
-          <View style={styles.tableCell_5}>
+          {/* <View style={styles.tableCell_5}>
             <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
@@ -548,9 +549,9 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
               {/* <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
                 <Text style={styles.titleArabic1}>{currencyFormate(totalOutStanding || 0)}</Text>
               </View> */}
-            </View>
+          {/* </View> */}
 
-            {/* <View style={[styles.tableRow1, styles.noBorder]}>
+          {/* <View style={[styles.tableRow1, styles.noBorder]}>
               <View style={styles.tableCell_3} />
               <View style={styles.tableCell_2}>
                 <Text style={[styles.lowerTitle]}>
@@ -561,6 +562,183 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
                 <Text style={styles.titleArabic1}>{currencyFormate(printObj?.vat || 0)}</Text>
               </View>
             </View> */}
+          {/* </View> */}
+          <View style={styles.tableCell_5}>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Gross Amount / <Text style={styles.titleArabic1}>المبلغ الإجمالي</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{currencyFormate(footerTotalObj?.gross_amount) || 0}</Text>
+              </View>
+            </View>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Discount Amount / <Text style={styles.titleArabic1}>الخصم</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{currencyFormate(footerTotalObj?.discount_amount || 0)}</Text>
+              </View>
+            </View>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Total Before Vat / <Text style={styles.titleArabic1}> قبل ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{currencyFormate(footerTotalObj?.before_vat || 0)}</Text>
+              </View>
+            </View>
+
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Total VAT / <Text style={styles.titleArabic1}>ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{currencyFormate(footerTotalObj?.vat || 0)}</Text>
+              </View>
+            </View>
+
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Citizen VAT Exemption / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{currencyFormate(footerTotalObj?.citizen_vat_exemption || 0)}</Text>
+              </View>
+            </View>
+
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Net Amount / <Text style={styles.titleArabic1}>صافي المبلغ </Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{currencyFormate(footerTotalObj?.net_amount || 0)}</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <View style={[styles.tableRow1, styles.noBorder]}>
+          <View style={styles.tableCell_4}></View>
+
+          <View style={styles.tableCell_5}>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.titleEng1]}>Package Details</Text>
+              </View>
+            </View>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Paid Amount / <Text style={styles.titleArabic1}>المبلغ الإجمالي</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{fNumber(printObj?.paid_total) || '-'}</Text>
+              </View>
+            </View>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Receipt Amount / <Text style={styles.titleArabic1}>الخصم</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{fNumber(outstandingCalc()?.pTotal) || '0'}</Text>
+              </View>
+            </View>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Outstanding Amount / <Text style={styles.titleArabic1}> قبل ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{fNumber(outstandingCalc()?.pendingTotal) || '0'}</Text>
+              </View>
+            </View>
+
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Patient Balance / <Text style={styles.titleArabic1}>ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{patientBalanceCalc()?.amtnew || '0'}</Text>
+              </View>
+            </View>
+
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Availed Session / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{footerCalc()?.availed_sess || '0'}</Text>
+              </View>
+            </View>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Balance Session / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>
+                  {printObj?.quantity - parseFloat(footerCalc()?.availed_sess || 0)}
+                </Text>
+              </View>
+            </View>
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Availed Amount / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{fNumber(footerCalc()?.availed_amt)}</Text>
+              </View>
+            </View>
+
+            <View style={[styles.tableRow1, styles.noBorder]}>
+              <View style={styles.tableCell_3} />
+              <View style={styles.tableCell_2}>
+                <Text style={[styles.lowerTitle]}>
+                  Balance Amount / <Text style={styles.titleArabic1}>إعفاء ض ق م</Text>
+                </Text>
+              </View>
+              <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                <Text style={styles.titleArabic1}>{fNumber(footerCalc()?.balance_amt)}</Text>
+              </View>
+            </View>
           </View>
         </View>
 

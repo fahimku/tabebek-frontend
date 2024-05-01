@@ -19,8 +19,12 @@ const ServiceOrderSlice = createSlice({
     serviceOrderSubSpList: [],
     serviceOrderDoctorList: [],
     fetchObj: null,
+    printObjectServiceOrderView: null,
   },
   reducers: {
+    handlePrintObjectServiceOrderView: (state, { payload }) => {
+      state.printObjectServiceOrderView = payload;
+    },
     handleServiceOrderStatus: (state, { payload }) => {
       state.serviceOrderStatus = payload;
     },
@@ -225,7 +229,13 @@ const ServiceOrderSlice = createSlice({
   },
 });
 
-export const { handleServiceOrderStatus, handleSOSubSpList, handleSODocList, handleFetchObj, handleSOSelectedItems } =
-  ServiceOrderSlice.actions;
+export const {
+  handleServiceOrderStatus,
+  handlePrintObjectServiceOrderView,
+  handleSOSubSpList,
+  handleSODocList,
+  handleFetchObj,
+  handleSOSelectedItems,
+} = ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;
