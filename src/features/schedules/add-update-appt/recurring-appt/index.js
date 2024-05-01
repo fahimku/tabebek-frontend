@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Divider, Grid, styled } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
@@ -11,6 +11,7 @@ import moment from 'moment';
 import RecurringApptTable from './RecurringApptTable';
 import { fTime24 } from 'src/utils/formatTime';
 import { getDaysArray } from '../../pages/appointment-classes/add-update-appt-class';
+import { toast } from 'react-toastify';
 
 // -------------------------------------------------
 
@@ -26,39 +27,56 @@ const RecurringWrapper = styled(Grid)(({ theme }) => ({
 const RecurringAppt = ({ control, watch }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { aptRecurringweek, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptModalDetails, aptRecurringweek, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
 
-  const handleWeekDays = (newValue, index) => {
-    dispatch(
-      handleAptRecurring({
-        check: 'status',
-        newValue,
-        index,
-      })
-    );
+  const [show, setShow] = useState(false);
+
+  const checkApptAvailability = (dArr) => {
+    const isTrue = watch('staff_id')?.id && watch('speciality_id')?.id;
+    if (!isTrue) toast.warn('Please fill data');
+    else {
+      var subSp = watch('speciality_id')?.sub_specialities;
+      var arr = [];
+      dArr?.map((item) => {
+        if (item?.status) arr.push(item?.day);
+      });
+      var dayArr = getDaysArray(watch('date'), watch('till_date'), arr);
+      const body = {
+        business_unit_id: userData?.default_login_business_unit_id,
+        session_per_day: 1,
+        session_interval: 'Day',
+        daysValues: arr,
+        start_date: moment(watch('date')).add(1, 'day').format('DD-MM-YYYY'),
+        end_date: moment(watch('till_date')).format('DD-MM-YYYY'),
+        quantity: dayArr?.length,
+        no_of_session: 1,
+        start_time: fTime24(watch('start_time')) || '',
+        duration: watch('duration'),
+        staff_id: watch('staff_id')?.id,
+        sub_specialty_id: subSp?.length > 0 ? subSp[0]?.id : '',
+      };
+      dispatch(RecurringApptApi(body));
+    }
   };
 
-  const handleTillDate = (newValue) => {
-    var arr = [];
-    aptRecurringweek?.map((item) => {
-      if (item?.status) arr.push(item?.day);
-    });
-    var dayArr = getDaysArray(watch('date'), newValue, arr);
-    const body = {
-      business_unit_id: userData?.default_login_business_unit_id,
-      session_per_day: 1,
-      session_interval: 'Day',
-      daysValues: arr,
-      start_date: moment(watch('date')).add(1, 'day').format('DD-MM-YYYY'),
-      end_date: moment(newValue).format('DD-MM-YYYY'),
-      quantity: dayArr?.length,
-      no_of_session: 1,
-      start_time: fTime24(watch('start_time')) || '',
-      duration: watch('duration'),
-      staff_id: watch('staff_id')?.id,
-      sub_specialty_id: watch('speciality_id')?.sub_specialities[0]?.id || '',
-    };
-    dispatch(RecurringApptApi(body));
+  const handleWeekDays = (newValue, index) => {
+    const findObj = aptRecurringweek[index];
+    Object.freeze(findObj);
+    var fObj = { ...findObj };
+    fObj.status = newValue;
+    var arr = [...aptRecurringweek];
+    arr[index] = fObj;
+    dispatch(
+      handleAptRecurring({
+        check: 'WEEKDAYS',
+        list: arr,
+      })
+    );
+    checkApptAvailability(arr);
+  };
+
+  const handleTillDate = () => {
+    checkApptAvailability(aptRecurringweek);
   };
 
   return (
@@ -67,7 +85,7 @@ const RecurringAppt = ({ control, watch }) => {
         <Grid item xs={12}>
           <Divider />
         </Grid>
-        <Grid item xs={12} md={9} className="weekStyle">
+        <Grid item xs={12} md={8.5} className="weekStyle">
           {aptRecurringweek?.map((i, index) => {
             return (
               <MuiCheckBox
@@ -79,7 +97,7 @@ const RecurringAppt = ({ control, watch }) => {
             );
           })}
         </Grid>
-        <Grid item xs={12} md={3}>
+        <Grid item xs={12} md={3.5}>
           <MuiDatePicker
             name="till_date"
             label={t('Till Date')}
@@ -92,9 +110,26 @@ const RecurringAppt = ({ control, watch }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12}>
-          <RecurringApptTable />
-        </Grid>
+        {recurringList?.length > 0 && (
+          <Grid
+            item
+            xs={12}
+            sx={{
+              paddingTop: '0px',
+            }}
+          >
+            <MuiCheckBox
+              label="Want to see availability?"
+              value={show}
+              changehandler={(newValue) => setShow(newValue)}
+            />
+          </Grid>
+        )}
+        {show && (
+          <Grid item xs={12}>
+            <RecurringApptTable watch={watch} />
+          </Grid>
+        )}
       </RecurringWrapper>
     </>
   );

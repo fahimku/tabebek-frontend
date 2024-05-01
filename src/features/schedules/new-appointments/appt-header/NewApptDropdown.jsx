@@ -6,15 +6,25 @@ import DropDown from 'src/components/ui/DropDown';
 import { MenuItem } from '@mui/material';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import { handleAptFrom, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
+import { useDispatch } from 'react-redux';
+import AddUpdateAppt from '../../add-update-appt';
 
 const NewApptDropdown = ({}) => {
+  const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { aptFilters } = useSelector((state) => state.AppointmentSlice);
+  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const isShowAppt = roleHasPermissionList?.appointment;
   const isShowPatient = roleHasPermissionList?.patient;
 
   const [newBtnShow, setNewBtnShow] = useState(false);
+
+  const handleNewAppt = () => {
+    setNewBtnShow(null);
+    dispatch(setApptModal(true));
+    dispatch(handleAptFrom('apptList'));
+  };
 
   return (
     <>
@@ -29,20 +39,11 @@ const NewApptDropdown = ({}) => {
       />
       {/* create new dropdown */}
       <DropDown ddlist={[]} ddWidth="8rem" control={newBtnShow} setcontrol={setNewBtnShow}>
-        {isShowAppt?.add && (
-          <MenuItem
-          // onClick={() => {
-          //   setNewBtnShow(null);
-          //   handleCreateAppointment(aptFilters);
-          // }}
-          >
-            Appointment
-          </MenuItem>
-        )}
+        {isShowAppt?.add && <MenuItem onClick={() => handleNewAppt()}>Appointment</MenuItem>}
         {isShowPatient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Patient</MenuItem>}
       </DropDown>
 
-      {/* {openSimpleAppt && <AddUpdateAppt open={openSimpleAppt} close={() => setOpenSimpleAppt(false)} />} */}
+      {apptModal && <AddUpdateAppt />}
     </>
   );
 };

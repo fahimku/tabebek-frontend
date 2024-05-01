@@ -74,25 +74,27 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
   }, [editObject]);
 
   const handleOpenStaff = () => {
-    dispatch(CalendarStaff())
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) {
-          dispatch(
-            GetBreakSp({
-              date: moment().format('DD-MM-YYYY'),
-              practitioner_id: data?.data[0]?.id,
-              allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data.success) {
-                // fetchList();
-              }
-            });
-        }
-      });
+    if (calendarStaffList?.length === 0) {
+      dispatch(CalendarStaff())
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            dispatch(
+              GetBreakSp({
+                date: moment().format('DD-MM-YYYY'),
+                practitioner_id: data?.data[0]?.id,
+                allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data.success) {
+                  // fetchList();
+                }
+              });
+          }
+        });
+    }
   };
 
   const handleStaffChange = (newValue) => {
@@ -122,7 +124,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           start_time: '00:00 AM',
           end_time: '00:15 AM',
           reason: '',
-          color: '#000000',
+          color: '#ff4d4d',
         },
       })
     );
@@ -381,10 +383,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           >
             Cancel
           </Button>
-          <MuiSubmitBtn type="button" width="6rem" height="2.2rem" text="Save" />
-
-          {/* <MuiSubmitBtn type="button"width="6rem" text={t('cancel')} onClick={() => handleReset()} />
-          <MuiSubmitBtn variant="contained" type="submit" text={t('Save')} /> */}
+          <MuiSubmitBtn type="submit" width="6rem" height="2.2rem" text="Save" />
         </Grid>
       </Grid>
     </>

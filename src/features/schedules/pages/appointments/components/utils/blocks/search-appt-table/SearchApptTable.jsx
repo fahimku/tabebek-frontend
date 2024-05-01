@@ -37,6 +37,9 @@ const TableApptStatus = ({ selectedItem, index }) => {
   const dispatch = useDispatch();
   const [show1, setShow1] = useState(null);
 
+  const isDisabled =
+    selectedItem?.appointment_status === 'Cancelled' || selectedItem?.appointment_status === 'Completed';
+
   const handleStatus = (type) => {
     setShow1(null);
     const body1 = {
@@ -71,7 +74,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
     <>
       <Button
         variant="outlined"
-        disabled={selectedItem?.appointment_status === 'Cancelled' || selectedItem?.appointment_status === 'Completed'}
+        disabled={isDisabled}
         sx={{
           display: 'flex',
           justifyContent: 'space-between',
@@ -125,6 +128,7 @@ const TableApptStatus = ({ selectedItem, index }) => {
       >
         <Checkbox
           size="small"
+          disabled={isDisabled}
           checked={selectedItem?.appointment_information?.patient_confirmed}
           onChange={(e) => handlePatientConfirm(e.target.checked)}
         />
