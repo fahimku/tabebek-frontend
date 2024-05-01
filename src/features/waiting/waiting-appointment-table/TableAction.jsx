@@ -35,10 +35,11 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
 
   const handleEdit = () => {
     setShow(true);
-    console.log('row', row);
+    console.log('row', row, row.appointment_date);
 
     setMode('Edit');
-    setValue('appointment_date', moment(row.appointment_date, 'DD-MM-YYYY'));
+
+    setValue('appointment_date', row.appointment_date);
     setValue('patient_id', row.patient_information);
     setValue('speciality_id', {
       speciality_name: row.speciality_information.name,

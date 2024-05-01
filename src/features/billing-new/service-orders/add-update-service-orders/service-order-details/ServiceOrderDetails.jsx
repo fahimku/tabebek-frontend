@@ -25,6 +25,7 @@ import ServiceOrderActivityLogs from './ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import {
   handleFetchObj,
+  handlePrintObjectServiceOrderView,
   handleSOSelectedItems,
   handleSOSubSpList,
   handleServiceOrderStatus,
@@ -128,6 +129,7 @@ const ServiceOrderDetails = () => {
           );
 
           setSingleObjData(newObj);
+          dispatch(handlePrintObjectServiceOrderView(newObj));
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
           // setValue('delivery_date', new Date(newObj?.delivery_date) || getToday());

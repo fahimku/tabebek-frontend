@@ -2,10 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import {
   Autocomplete,
   Box,
-  Checkbox,
-  Chip,
   CircularProgress,
-  FormControlLabel,
   Grid,
   IconButton,
   InputAdornment,
@@ -17,30 +14,16 @@ import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyl
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import MoreVertIcon from '@mui/icons-material/MoreVert';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import AddIcon from '@mui/icons-material/Add';
-import {
-  AllAppointmentsData,
-  ExportAppointmentSummary,
-  GetBuSpSubSpAndStaff,
-  GetReportBUApi,
-} from '../reports/config/ReportsApi';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import DatePicker from 'react-datepicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
-
 import { getToday, getDateFormate, debounceFunc } from 'src/constants/helper';
-import { handleFiltersAllAppointmentReport, handleSpSubSpStaff } from '../reports/config/ReportsSlice';
 import MuiSelect from 'src/components/form/MuiSelect';
-import DropDown from 'src/components/ui/DropDown';
 import { reportTableWrapper } from '../reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
-import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-
-import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import moment from 'moment';
-import { fTimeString } from 'src/utils/formatTime';
 import AddEditWaitingApp from './waiting-appointment-table/AddEditWaitingApp';
 import {
   handleResetWaitingAppointmentsFilters,
@@ -49,6 +32,7 @@ import {
 import { apptWaitingList, filterClassRecurringAppt } from './configs/WaitingAppointmentApi';
 import { CalendarPatient, CalendarSpStaff, CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
 import WaitingAppointmentTable from './waiting-appointment-table';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const WaitingAppointmentMain = () => {
   const dispatch = useDispatch();
@@ -118,7 +102,7 @@ const WaitingAppointmentMain = () => {
           WaitingAppointmentFilters?.speciality_id?.sub_specialities[0].id) ||
         '';
     }
-    body.priority = WaitingAppointmentFilters.priority;
+    body.priority = WaitingAppointmentFilters.priority || '';
 
     body.staff_id =
       WaitingAppointmentFilters.staff_id.id ||
@@ -126,8 +110,8 @@ const WaitingAppointmentMain = () => {
       '';
     body.patient_id = WaitingAppointmentFilters.patient_id ? WaitingAppointmentFilters.patient_id?.id : '';
     body.type = WaitingAppointmentFilters.type;
-    body.start_date = getDateFormate(WaitingAppointmentFilters.start_date) || getDateFormate(getToday());
-    body.end_date = getDateFormate(WaitingAppointmentFilters.end_date) || getDateFormate(getToday());
+    body.start_date = getDateFormate(WaitingAppointmentFilters.start_date) || '';
+    body.end_date = getDateFormate(WaitingAppointmentFilters.end_date) || '';
 
     dispatch(apptWaitingList(body))
       .unwrap()
@@ -143,20 +127,21 @@ const WaitingAppointmentMain = () => {
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
-          handleFilter({ check: 'staff_id', value: data?.data[0] });
-          dispatch(
-            CalendarSpStaff({
-              date: moment().format('DD-MM-YYYY'),
-              practitioner_id: data?.data[0]?.id,
-              allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data.success) {
-                fetchList();
-              }
-            });
+          // handleFilter({ check: 'staff_id', value: data?.data[0] });
+          fetchList();
+          // dispatch(
+          //   CalendarSpStaff({
+          //     date: moment().format('DD-MM-YYYY'),
+          //     practitioner_id: data?.data[0]?.id,
+          //     allow_multiple_appointments: data?.data[0]?.allow_multiple_appointments,
+          //   })
+          // )
+          //   .unwrap()
+          //   .then(({ data }) => {
+          //     if (data.success) {
+          //       fetchList();
+          //     }
+          //   });
         }
       });
   }, []);
@@ -220,7 +205,7 @@ const WaitingAppointmentMain = () => {
         if (data.success) setClassList(data?.data);
       });
   }, [WaitingAppointmentFilters.type, WaitingAppointmentFilters.appointment_date]);
-  
+
   const filters = (
     <Grid
       container
@@ -236,10 +221,11 @@ const WaitingAppointmentMain = () => {
           value={WaitingAppointmentFilters.staff_id || ''}
           getOptionLabel={(option) => option.name || ''}
           isOptionEqualToValue={(option, value) => option?.name === value?.name}
-          disableClearable={true}
+          disableClearable={false}
           size="small"
           onChange={(_, newValue) => {
             handleFilter({ check: 'staff_id', value: newValue });
+            handleFilter({ check: 'speciality_id', value: { id: -1, speciality_name: 'All' } });
             dispatch(
               CalendarSpStaff({
                 date: moment().format('DD-MM-YYYY'),
@@ -258,6 +244,7 @@ const WaitingAppointmentMain = () => {
       <Grid item xs={6} md={3}>
         <Autocomplete
           label={t('Speciality')}
+          disabled={!WaitingAppointmentFilters.staff_id}
           value={WaitingAppointmentFilters.speciality_id || ''}
           getOptionLabel={(option) => option.speciality_name || ''}
           isOptionEqualToValue={(option, value) => option?.speciality_name === value?.speciality_name}
@@ -320,7 +307,7 @@ const WaitingAppointmentMain = () => {
         <Autocomplete
           label={t('Priority')}
           value={WaitingAppointmentFilters.priority || ''}
-          disableClearable={true}
+          disableClearable={false}
           size="small"
           options={['VIP', 'High', 'Medium', 'Low']}
           getOptionLabel={(option) => option || ''}
@@ -341,10 +328,10 @@ const WaitingAppointmentMain = () => {
             handleFilter({ check: 'type', value: value });
           }}
           label={t('Type')}
-          disabled={!WaitingAppointmentFilters.staff_id ? true : false}
+          // disabled={!WaitingAppointmentFilters.staff_id ? true : false}
         >
-          {['Appointment', 'Class']?.map((item) => (
-            <MenuItem value={item}>{item}</MenuItem>
+          {['Choose', 'Appointment', 'Class']?.map((item) => (
+            <MenuItem value={item === 'Choose' ? '' : item}>{item}</MenuItem>
           ))}
         </MuiSelect>
       </Grid>
@@ -367,6 +354,38 @@ const WaitingAppointmentMain = () => {
       )} */}
 
       <Grid item xs={6} md={3}>
+        <CustomDatePicker label={t('Start Date')}>
+          <DatePicker
+            selected={WaitingAppointmentFilters.start_date}
+            maxDate={WaitingAppointmentFilters?.end_date}
+            onChange={(date) => {
+              handleFilter({ check: 'start_date', value: date });
+            }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+            className="my-datepicker"
+          />
+        </CustomDatePicker>
+      </Grid>
+
+      <Grid item xs={6} md={3}>
+        <CustomDatePicker label={t('End Date')}>
+          <DatePicker
+            selected={WaitingAppointmentFilters?.end_date}
+            minDate={WaitingAppointmentFilters?.start_date}
+            onChange={(date) => {
+              handleFilter({ check: 'end_date', value: date });
+            }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+            className="my-datepicker"
+          />
+        </CustomDatePicker>
+      </Grid>
+
+      {/* <Grid item xs={6} md={3}>
         <MuiDatePicker
           label={t('start_date')}
           maxDate={WaitingAppointmentFilters.end_date}
@@ -387,7 +406,7 @@ const WaitingAppointmentMain = () => {
             handleFilter({ check: 'end_date', value: v });
           }}
         />
-      </Grid>
+      </Grid> */}
 
       <Grid item xs={6} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />

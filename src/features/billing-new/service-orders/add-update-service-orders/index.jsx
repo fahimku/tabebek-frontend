@@ -105,7 +105,7 @@ const AddUpdateServiceOrder = () => {
           </Box>
           {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}
         </HeadTitle>
-        <Wrapper>{singleServiceOrderObj?.id && <ServiceOrderTableAction />}</Wrapper>
+        <Wrapper>{singleServiceOrderObj?.id && <ServiceOrderTableAction {...{ singleServiceOrderObj }} />}</Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>
