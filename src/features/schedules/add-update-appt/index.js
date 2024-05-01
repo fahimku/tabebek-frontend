@@ -15,8 +15,10 @@ import {
   handleApptBulkServices,
   handleApptData,
   handleApptStaff,
+  handleAptFrom,
   handleBillPackageService,
   handleStaffRosterBreak,
+  handleStaffRosterValue,
   setApptModal,
 } from './config/AddUpdateApptSlice';
 import { fTimeString } from 'src/utils/formatTime';
@@ -135,8 +137,15 @@ const AddUpdateAppt = () => {
               );
             });
 
+          if (newObj?.recuring_appointment?.appointments?.length > 0) {
+            setValue('repeat_appt', true);
+          }
+
           if (aptViewFrom === 'apptList') {
             dispatch(handleStaffRosterBreak(newObj?.roster_info));
+            if (newObj?.staff_id?.allow_multiple_appointments === 0) {
+              dispatch(handleStaffRosterValue({ type: 'delete', id: newObj?.id }));
+            }
             dispatch(GetApptStaff())
               .unwrap()
               .then(({ data }) => {
@@ -240,6 +249,7 @@ const AddUpdateAppt = () => {
     if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
       dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
     }
+    dispatch(handleAptFrom(''));
     reset();
     dispatch(setApptModal(false));
     dispatch(

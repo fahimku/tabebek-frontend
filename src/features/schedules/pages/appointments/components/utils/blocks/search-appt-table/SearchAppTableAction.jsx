@@ -1,23 +1,8 @@
 import React, { useState } from 'react';
-import { Box, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
+import { Box, IconButton, MenuItem, Tooltip } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
-import {
-  // GetAptPractitioners,
-  // GetBillingAppt,
-  // AppointmentServiceOrder,
-  // GetCodeAndComplaints,
-  // ViewSingleAppointment,
-  ViewSingleAppointmentPrint,
-} from '../../../../config/AppointmentApi';
-// import {
-//   handleAppointmentData,
-//   handleApptBulkServices,
-//   handleAptTimeList,
-//   handleBillPackageService,
-//   handleSubSpecList,
-//   openCreateAppointment,
-// } from '../../../../config/AppointmentSlice';
+import { ViewSingleAppointmentPrint } from '../../../../config/AppointmentApi';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -29,9 +14,6 @@ import AddUpdateClassAppointment from 'src/features/schedules/class-appointments
 import PrintApt from '../print-appt';
 import PaymentsIcon from '@mui/icons-material/Payments';
 import LowPriorityIcon from '@mui/icons-material/LowPriority';
-// import moment from 'moment';
-import { HtmlTooltip } from 'src/services/shared/sharedStyle';
-import CheckIcon from '@mui/icons-material/Check';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import {
   handleAptFrom,

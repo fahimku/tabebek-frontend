@@ -1,6 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment';
 import { toast } from 'react-toastify';
+import { fTimeString } from 'src/utils/formatTime';
 
 const recurWeek = [
   {
@@ -101,6 +102,7 @@ const AddUpdateApptSlice = createSlice({
     aptViewFrom: '',
     aptRecurringweek: recurWeek,
     recurringList: [],
+    recurrCheckedIds: [],
   },
   reducers: {
     handleApptType: (state, { payload }) => {
@@ -156,6 +158,9 @@ const AddUpdateApptSlice = createSlice({
         state.singlePackageServicesList = [];
         state.calSlotObj = null;
         state.recentStaffBreak = null;
+        state.apptBlockTimeList = [];
+        state.recurringList = [];
+        state.aptRecurringweek = recurWeek;
         state.recurringList = [];
       }
     },
@@ -369,11 +374,23 @@ const AddUpdateApptSlice = createSlice({
       });
       state.recentStaffBreak = arr;
     },
+    handleStaffRosterValue: (state, { payload }) => {
+      if (payload.type === 'delete') {
+        var arr = state.recentStaffBreak?.filter((i) => i?.id !== payload?.id);
+        state.recentStaffBreak = arr;
+      }
+    },
     handleAptFrom: (state, { payload }) => {
       state.aptViewFrom = payload;
     },
     handleAptRecurring: (state, { payload }) => {
-      state.aptRecurringweek[payload?.index].status = payload?.newValue;
+      if (payload.check === 'WEEKDAYS') {
+        state.aptRecurringweek = payload?.list;
+      } else if (payload.check === 'CHECKEDLIST') {
+        state.recurringList = payload?.list;
+      } else if (payload.check === 'CHECKEDIDS') {
+        state.recurrCheckedIds = payload?.list;
+      }
     },
   },
   extraReducers: {
@@ -395,6 +412,32 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/ViewSingleAppt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleApptData = data?.data;
+        if (data?.data?.recuring_appointment?.appointments?.length > 0) {
+          var arr1 = [];
+          var arr2 = [];
+          var selectedDays = data?.data?.recuring_appointment?.days;
+          state.aptRecurringweek?.map((i) => {
+            var findDay = selectedDays?.find((j) => j === i?.day);
+            if (i?.day === findDay) {
+              i.status = true;
+              arr1.push(i);
+            } else {
+              i.status = false;
+              arr1.push(i);
+            }
+          });
+          data?.data?.recuring_appointment?.appointments?.map((i) => {
+            arr2.push({
+              ...i,
+              start_time: fTimeString(i?.start_time),
+              end_time: fTimeString(i?.end_time),
+              practitioner_name: i?.staff_information?.name,
+              isAvailable: true,
+            });
+          });
+          state.aptRecurringweek = arr1;
+          state.recurringList = arr2;
+        }
       }
     },
     ['apptAddUpdate/GetApptStaff/fulfilled']: (state, { payload: { data, status } }) => {
@@ -530,7 +573,17 @@ const AddUpdateApptSlice = createSlice({
     // },
     ['apptCalendar/RecurringApptApi/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.recurringList = data?.data;
+        var idsArr = [];
+        const newArr = handleRecurringData(
+          data?.data,
+          state.apptModalDetails?.start_time,
+          state.apptModalDetails?.end_time
+        );
+        state.recurringList = newArr;
+        newArr?.map((i, index) => {
+          if (i?.isAvailable) idsArr.push(index);
+        });
+        state.recurrCheckedIds = idsArr;
       }
     },
   },
@@ -548,6 +601,52 @@ export const {
   handleStaffRosterBreak,
   handleAptFrom,
   handleAptRecurring,
+  handleStaffRosterValue,
 } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;
+
+const checkBlockTime = (breakList, sTime, eTime) => {
+  var s1 = moment(sTime, 'h:mm A').clone().add(1, 'minutes');
+  var e1 = moment(eTime, 'h:mm A').clone().subtract(1, 'minutes');
+  const startTime = moment(s1, 'HH:mm');
+  const endTime = moment(e1, 'HH:mm');
+
+  const isBlock = breakList?.find((i) => {
+    const sTime = moment(i?.start_time, 'HH:mm');
+    const eTime = moment(i?.end_time, 'HH:mm');
+    const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+    const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+    const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
+    const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
+    return isStart || isEnd || isStart1 || isEnd1;
+  });
+  return isBlock;
+};
+
+const handleRecurringData = (data, startTime, endTime) => {
+  var newRecurrArr = [];
+  data?.map((item) => {
+    var newList = [];
+    if (item?.roster_info) {
+      newList = [...item?.roster_info?.temp_break, ...item?.roster_info?.book_time, ...item?.roster_info?.custom_break];
+    }
+    var isTrue = checkBlockTime(newList, startTime, endTime);
+    if (isTrue) {
+      newRecurrArr.push({
+        ...item,
+        start_time: startTime,
+        end_time: endTime,
+        isAvailable: false,
+      });
+    } else {
+      newRecurrArr.push({
+        ...item,
+        start_time: startTime,
+        end_time: endTime,
+        isAvailable: true,
+      });
+    }
+  });
+  return newRecurrArr;
+};

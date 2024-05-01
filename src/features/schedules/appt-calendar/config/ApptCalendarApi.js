@@ -15,7 +15,7 @@ export const CalendarStaff = createAsyncThunk('apptCalendar/CalendarStaff', asyn
 });
 
 export const CalendarSpStaff = createAsyncThunk('apptCalendar/CalendarSpStaff', async (body) => {
-  let result = await AsyncInstance.post(`calendar-practitioner-speciality`, body)
+  let result = await apiInstance.post(`calendar-practitioner-speciality`, body)
     .then((response) => {
       return response;
     })

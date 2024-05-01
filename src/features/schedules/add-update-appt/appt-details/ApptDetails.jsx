@@ -56,6 +56,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     aptViewFrom,
     aptRecurringweek,
     recurringList,
+    recurrCheckedIds,
   } = useSelector((state) => state.AddUpdateApptSlice);
   const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay } = useSelector(
     (state) => state.ApptCalendarSlice
@@ -70,9 +71,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const [isConsultOpen, setConsultOpen] = useState(false);
   const [newApt, setNewApt] = useState(null);
 
-  // useEffect(()=>{
-
-  // },[])
+  console.log(recurrCheckedIds);
 
   var availableBody = {
     start_time: fTime24(watch('start_time')),
@@ -218,21 +217,36 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     aptRecurringweek?.map((item) => {
       if (item?.status) dayArr.push(item?.day);
     });
-    const arr = recurringList?.map((i) => {
-      return {
-        date: i?.date,
-        start_time: fTime24(watch('start_time')),
-        duration: watch('duration'),
-        end_time: fTime24(watch('end_time')),
-        practitioner_id: i?.practitioner_id,
-      };
+    const arr = [];
+    const unavailableArr = [];
+    recurringList?.map((i, index) => {
+      var isTrue = recurrCheckedIds?.find((_, j) => j === index);
+      console.log(isTrue);
+      if (isTrue) {
+        console.log(i, '1');
+        if (i?.isAvailable) {
+          arr.push({
+            id: i?.id || '',
+            date: i?.date,
+            start_time: fTime24(watch('start_time')),
+            duration: watch('duration'),
+            end_time: fTime24(watch('end_time')),
+            practitioner_id: i?.practitioner_id,
+          });
+        } else {
+          console.log(i, '2');
+          unavailableArr.push(i);
+        }
+      }
     });
-    const newRecurrArr = {
+    const newRecurrObj = {
+      recurring_id: singleApptData?.recuring_appointment?.id,
       days: dayArr,
       week_count: arr?.length,
       appointments: arr,
     };
-    return newRecurrArr;
+    console.log({ arr, unavailableArr });
+    return { newRecurrObj, unavailableArr };
   };
 
   const handleBillingArrToSend = () => {
@@ -488,6 +502,11 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 
     const isRecentArr = recentStaffBreak?.length > 0 ? recentStaffBreak : apptBlockTimeList;
 
+    // console.log({
+    //   recentStaffBreak,
+    //   apptBlockTimeList,
+    // });
+
     const isBlock = isRecentArr?.find((i) => {
       const sTime = moment(i?.start_time, 'HH:mm');
       const eTime = moment(i?.end_time, 'HH:mm');
@@ -502,24 +521,33 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 
   const handleAppointment = (data) => {
     const isBlock = checkBlockTime();
+    var checkRecurr = null;
+    if (recurringList?.length > 0) {
+      checkRecurr = handleRecurringArr();
+    }
 
     const s1 = moment(staffRosterObj?.roster?.start_time, 'h:mma');
     const e1 = moment(staffRosterObj?.roster?.end_time, 'h:mma');
 
     const s2 = moment(data?.start_time, 'h:mma');
     const e2 = moment(data?.end_time, 'h:mma');
+    // console.log(isBlock, 'isBlock');
 
     if (isBlock?.reason) {
       toast.warn(isBlock?.reason);
     } else if (s2.isBefore(s1) || e1.isBefore(e2)) {
       toast.warn('This time is out of schedule.');
-    } else {
+    }
+    //  else if (checkRecurr?.unavailableArr?.length > 0) {
+    //   toast.warn('Doctor schedule is unavailable.');
+    // }
+    else {
       var apptDate = moment(data?.date).format('YYYY-MM-DD');
       var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
       const date1 = moment(apptDate);
       const date2 = moment(filterDate);
       const consultArr = handleBillingConsultArr();
-      const recurObj = watch('repeat_appt') ? handleRecurringArr() : null;
+      const recurObj = watch('repeat_appt') ? checkRecurr?.newRecurrObj : null;
 
       const subSpValue = singleApptData?.id
         ? singleApptData?.sub_specialty_id?.id

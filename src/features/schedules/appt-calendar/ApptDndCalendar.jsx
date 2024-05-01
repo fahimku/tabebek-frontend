@@ -130,14 +130,15 @@ const ApptDndCalendar = () => {
 
   const moveEvent = useCallback(
     ({ event, start, end, isAllDay: droppedOnAllDaySlot = false }) => {
-      if (viewType === 'day' || viewType === 'agenda') {
+      const isMove = (event?.appointment_id || event?.class_id) && (viewType === 'day' || viewType === 'agenda');
+      if (isMove) {
         const { allDay } = event;
         if (!allDay && droppedOnAllDaySlot) {
           event.allDay = true;
         }
 
-        const existing = CalendarApptList.find((ev) => ev.id === event.id) ?? {};
-        const filtered = CalendarApptList.filter((ev) => ev.id !== event.id);
+        const existing = CalendarApptList?.find((ev) => ev.id === event.id) ?? {};
+        const filtered = CalendarApptList?.filter((ev) => ev.id !== event.id);
         dispatch(handleApptCalList([...filtered, { ...existing, start, end, allDay }]));
       }
     },
@@ -252,7 +253,7 @@ const ApptDndCalendar = () => {
               ? apptColor(event?.appointment_status)
               : event?.class_id
                 ? '#ffa4ead9'
-                : '#c1c1c1';
+                : event?.color || '#c1c1c1';
             return {
               style: {
                 border: `1px solid ${isClassClr}`,

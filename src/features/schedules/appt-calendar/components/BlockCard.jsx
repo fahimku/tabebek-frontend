@@ -13,6 +13,6 @@ export default BlockCard;
 
 const blockCardStyle = {
   display: 'flex',
-  justifyContent: 'center',
+  // justifyContent: 'center',
   alignItems: 'center',
 };

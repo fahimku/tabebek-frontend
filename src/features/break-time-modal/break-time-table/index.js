@@ -58,17 +58,12 @@ const BreakTimeListing = ({ setIsEdit }) => {
     fetchRef.current = true;
     fetchList();
   }, []);
-  useEffect(() => {
-    fetchList();
-  }, [breakTimeFilter]);
 
-  const handleNewBreakTime = () => {
-    dispatch(handleDocBreakTimeList());
-    dispatch(handleUpdateDocBreakTime());
-    setIsEdit(true);
+  const handleFilter = () => {
+    fetchList();
   };
 
-  const handleDocList = () => {
+  const handleDocOpen = () => {
     if (staffList?.length === 0) {
       dispatch(AptDoctors())
         .unwrap()
@@ -92,13 +87,19 @@ const BreakTimeListing = ({ setIsEdit }) => {
     setRowsPerPage(newPerPage);
   }, []);
 
+  const handleNewBreakTime = () => {
+    dispatch(handleDocBreakTimeList());
+    dispatch(handleUpdateDocBreakTime());
+    setIsEdit(true);
+  };
+
   const filters = (
     <>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <Autocomplete
           name="staff_id"
           options={staffList}
-          onOpen={() => handleDocList()}
+          onOpen={() => handleDocOpen()}
           value={breakTimeFilter.staff_id || ''}
           getOptionLabel={(option) => option?.name || ''}
           onChange={(_, newValue) => {
@@ -116,33 +117,6 @@ const BreakTimeListing = ({ setIsEdit }) => {
           )}
         />
       </Grid>
-      {/* <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="start_date"
-          label={t('start_date')}
-          inputFormat="dd-MM-yyyy"
-          maxDate={watch('end_date')}
-          handleChange={(newValue) => handleStartDate(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
-      <Grid item xs={12} md={6} lg={3} xl={2}>
-        <MuiDatePicker
-          name="end_date"
-          label={t('End Date')}
-          inputFormat="dd-MM-yyyy"
-          minDate={watch('start_date')}
-          handleChange={(newValue) => handleEndDate(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid> */}
-
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <CustomDatePicker label={t('Start Date')}>
           <DatePicker
@@ -173,6 +147,10 @@ const BreakTimeListing = ({ setIsEdit }) => {
           />
         </CustomDatePicker>
       </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiSubmitBtn type="button" text="Filter" marginLeft="0px" onClick={() => handleFilter()} />
+      </Grid>
+      {/* width="6rem" height="2.2rem" */}
     </>
   );
 
@@ -213,3 +191,31 @@ const BreakTimeListing = ({ setIsEdit }) => {
 };
 
 export default BreakTimeListing;
+{
+  /* <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiDatePicker
+          name="start_date"
+          label={t('start_date')}
+          inputFormat="dd-MM-yyyy"
+          maxDate={watch('end_date')}
+          handleChange={(newValue) => handleStartDate(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={6} lg={3} xl={2}>
+        <MuiDatePicker
+          name="end_date"
+          label={t('End Date')}
+          inputFormat="dd-MM-yyyy"
+          minDate={watch('start_date')}
+          handleChange={(newValue) => handleEndDate(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid> */
+}
