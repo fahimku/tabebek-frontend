@@ -48,7 +48,6 @@ const ApptDndCalendar = () => {
       title: docTitle || '',
     },
   ];
-  // console.log(viewType, 'CalendarApptList');
 
   const [isTempPatient, setIsTempPatient] = useState(false);
   const [tempAptData, setTempAptData] = useState(null);
@@ -65,9 +64,11 @@ const ApptDndCalendar = () => {
         const disabledETime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
         return date < disabledSTime || date >= disabledETime;
       } else {
-        return false;
+        return true;
       }
-    } else return false;
+    } else {
+      return true;
+    }
   };
 
   const handleSelectSlot = useCallback(

@@ -208,14 +208,21 @@ const ApptCalendarSlice = createSlice({
     },
     ['apptCalendar/CalendarApptsWeekMonthView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        const { arr1, arr3, arr4 } = handleBreakSlots(
-          state.staffRosterObj,
-          state.apptFilterObj?.staff_id?.id,
-          state.selectedDay
-        );
-        state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...arr1, ...arr3];
+        var loopApptList = [];
+        data?.rosterInfo?.map((i) => {
+          var staffObj = {
+            temp_break: i?.temp_break,
+            book_time: i?.book_time,
+            custom_break: i?.custom_break,
+          };
+          const { arr1, arr3, arr4 } = handleBreakSlots(staffObj, state.apptFilterObj?.staff_id?.id, i?.roster_date);
+          loopApptList.push(...arr1, ...arr3);
+        });
+        // console.log(loopApptList, 'loopApptList');
+        state.CalendarApptList = [...data?.data, ...data?.class_appointment, ...loopApptList];
+        // state.apptBlockTimeList = arr4;
+
         state.apptCount = data?.data?.length;
-        state.apptBlockTimeList = arr4;
       }
     },
     ['apptCalendar/GetStaffRoster/fulfilled']: (state, { payload: { data, status } }) => {

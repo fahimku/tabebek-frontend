@@ -215,7 +215,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         break_time: break_time,
         start_date: moment(data.start_date).format('DD-MM-YYYY'),
         end_date: moment(data.end_date).format('DD-MM-YYYY'),
-        days: wekArr?.length > 0 ? wekArr : [moment().format('dddd')],
+        days: wekArr?.length > 0 ? wekArr : [moment(data.start_date).format('dddd')],
         repeat_event: data.repeat_event ? 1 : 0,
       },
     };
@@ -296,7 +296,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           <CustomDatePicker label={t('Date')}>
             <DatePicker
               selected={watch('start_date')}
-              maxDate={watch('end_date')}
+              // maxDate={watch('end_date')}
               onChange={(date) => {
                 setValue('start_date', date);
               }}
@@ -360,7 +360,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
               <CustomDatePicker label={t('Till Date')}>
                 <DatePicker
                   selected={watch('end_date')}
-                  minDate={watch('start_date')}
+                  // minDate={watch('start_date')}
                   onChange={(date) => {
                     setValue('end_date', date);
                   }}

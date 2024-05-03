@@ -322,7 +322,7 @@ import AllAppointmenReport from 'src/features/reports/components/appointment-rep
 import AppointmentAnalytics from 'src/features/reports/components/appointment-reports/appointment-analytics/AppointmentAnalytics.jsx';
 import NewApptDashboard from 'src/features/schedules/new-appointments';
 import AppointmentDashboard from 'src/features/schedules/pages/appointments/AppointmentDashboard';
-import WaitingAppointmentMain from 'src/features/waiting';
+import WaitingAppointmentMain from 'src/features/schedules/waiting';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -625,7 +625,6 @@ const MainRoutes = () => {
 
         {/* @Appointments */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
-
           <Route path="new-appointment" element={<AppointmentDashboard />} />
           <Route path="appointment" element={<NewApptDashboard />} />
 

@@ -34,6 +34,7 @@ import SpecialCaseBreakDialog from './SpecialCaseBreakDialog';
 import SpecialCaseAllBreakDialog from './SpecialCaseAllBreakDialog';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import CustomSwitch from 'src/components/form/CustomSwitch';
+import { fTimeString } from 'src/utils/formatTime';
 
 const tableInputStyle = {
   width: '7rem',
@@ -323,9 +324,9 @@ const SpecialCaseDialog = ({
                       />
                     </TableCell>
 
-                    <TableCell>{moment(breakItem.roster_date, 'MM/DD/YYYY').format('DD-MM-YYYY')}</TableCell>
-                    <TableCell> {moment(breakItem.start_time, 'HH:mm:ss').format('HH:mm')}</TableCell>
-                    <TableCell>{moment(breakItem.end_time, 'HH:mm:ss').format('HH:mm')}</TableCell>
+                    <TableCell>{moment(breakItem.roster_date).format('DD-MM-YYYY')}</TableCell>
+                    <TableCell> {fTimeString(breakItem.start_time)}</TableCell>
+                    <TableCell>{fTimeString(breakItem.end_time)}</TableCell>
                     <TableCell>
                       <CustomSwitch
                         value={breakItem.available_status}
@@ -377,7 +378,7 @@ const SpecialCaseDialog = ({
           </Table>
         </TableContainer>
       </Paper>
-      
+
       <SpecialCaseAllBreakDialog
         open={specialCaseAllBreakDialogOpn}
         setOpen={setSpecialCaseAllBreakDialogOpn}
@@ -394,19 +395,19 @@ const SpecialCaseDialog = ({
       />
 
       <SpecialCaseBreakDialog
-        open={specialCaseBreakDialogOpn.open}
-        index={specialCaseBreakDialogOpn.index}
+        open={specialCaseBreakDialogOpn?.open}
+        index={specialCaseBreakDialogOpn?.index}
         setOpen={setSpecialCaseBreakDialogOpn}
         breakTimes={
-          specialCaseBreakDialogOpn.index !== -1 &&
-          specialDates.length > 0 &&
-          specialDates[Number(specialCaseBreakDialogOpn.index)].breaks
+          specialCaseBreakDialogOpn?.index !== -1 &&
+          specialDates?.length > 0 &&
+          specialDates[Number(specialCaseBreakDialogOpn?.index)].breaks
         }
         setBreakTimes={setBreakTimes}
         handleAddBreakTime={handleAddBreakTime}
         isForAll={isForAll}
-        endTime={specialCaseBreakDialogOpn.endTime}
-        startTime={specialCaseBreakDialogOpn.startTime}
+        endTime={specialCaseBreakDialogOpn?.endTime}
+        startTime={specialCaseBreakDialogOpn?.startTime}
         // endTime={selectedEndTime}
         // startTime={selectedStartTime}
         handleSubmitBrkModal={() => {

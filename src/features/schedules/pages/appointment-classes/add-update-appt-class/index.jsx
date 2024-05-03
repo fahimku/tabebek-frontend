@@ -134,6 +134,7 @@ const AddUpdateApptClass = () => {
       speciality_id: '',
       sub_speciality_id: '',
       staff_id: '',
+      duration: '',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -289,6 +290,13 @@ const AddUpdateApptClass = () => {
     dispatch(GetClassSpeciality(body));
   };
 
+  const handleDuration = (newValue) => {
+    var startTime = moment(watch('start_time'), 'h:mm A');
+    var endTime = startTime.clone().add(newValue, 'minutes');
+    // var endTimeStr = endTime.format('h:mm A');
+    setValue('end_time', endTime);
+  };
+
   const handleSpChange = (newValue) => {
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     dispatch(
@@ -336,7 +344,7 @@ const AddUpdateApptClass = () => {
   const handleCheckAvailability = (data) => {
     if (globalServiceList?.length <= 0) toast.warn('Please select atleast one service');
     else {
-      var arr = [];
+      var arr = [];  
       weekArr?.map((item) => {
         if (item?.status) arr.push(item?.day);
       });
@@ -649,6 +657,22 @@ const AddUpdateApptClass = () => {
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <MuiAutoComplete
+              name="duration"
+              label={t('duration')}
+              isRequired={true}
+              disableClearable={true}
+              list={[15, 30, 45, 60, 75, 90]}
+              isOptionEqualToValue={(option, value) => option === value}
+              getOptionLabel={(option) => option || ''}
+              changehandler={(newValue) => handleDuration(newValue)}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} md={4} lg={3}>
+            <MuiAutoComplete
               name="end_time"
               label={t('End Time')}
               isRequired={true}
@@ -680,9 +704,9 @@ const AddUpdateApptClass = () => {
               viewOnly={viewOnly}
             />
           </Grid>
-          <Grid item xs={12}>
+          {/* <Grid item xs={12}>
             <AssignedGlobalServices viewOnly={viewOnly} />
-          </Grid>
+          </Grid> */}
           <Grid item xs={12}>
             <ApptClassAvailability watch={watch} control={control} viewOnly={viewOnly} />
           </Grid>

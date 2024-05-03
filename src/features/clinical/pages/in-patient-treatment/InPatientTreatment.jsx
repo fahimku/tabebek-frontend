@@ -35,7 +35,6 @@ import ClinicalTreatmentForm from './components/clinical-forms/ClinicalTreatment
 import InPatientDrawer from './InPatientDrawer';
 import InpatientSideList from './InpatientSideList';
 import SoapForms from './components/SoapForms';
-import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import VitalSignsPrint from './invoices/InvoiceVitalSigns';
@@ -56,6 +55,7 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import PrintData from './invoices/InvoiceVisitSummary';
 import Comments from './components/comments';
 import InvoiceComments from './invoices/InvoiceComments';
+import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 
 const InPatientTreatment = () => {
   const dispatch = useDispatch();

@@ -71,8 +71,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const [isConsultOpen, setConsultOpen] = useState(false);
   const [newApt, setNewApt] = useState(null);
 
-  console.log(recurrCheckedIds);
-
   var availableBody = {
     start_time: fTime24(watch('start_time')),
     end_time: fTime24(watch('end_time')),
@@ -221,20 +219,17 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     const unavailableArr = [];
     recurringList?.map((i, index) => {
       var isTrue = recurrCheckedIds?.find((_, j) => j === index);
-      console.log(isTrue);
-      if (isTrue) {
-        console.log(i, '1');
+      if (isTrue || isTrue === 0) {
         if (i?.isAvailable) {
           arr.push({
             id: i?.id || '',
-            date: i?.date,
+            date: moment(i?.date).format('DD-MM-YYYY'),
             start_time: fTime24(watch('start_time')),
             duration: watch('duration'),
             end_time: fTime24(watch('end_time')),
             practitioner_id: i?.practitioner_id,
           });
         } else {
-          console.log(i, '2');
           unavailableArr.push(i);
         }
       }
@@ -244,8 +239,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       days: dayArr,
       week_count: arr?.length,
       appointments: arr,
+      end_date: moment(watch('till_date')).format('DD-MM-YYYY') || '',
     };
-    console.log({ arr, unavailableArr });
     return { newRecurrObj, unavailableArr };
   };
 

@@ -27,7 +27,6 @@ import { DeleteCustomer } from 'src/features/sales/pages/customers/config/Custom
 import MuiModal from 'src/components/ui/MuiModal';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import ViewSidebar from './ViewSidebar';
-import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import VitalSignView from './view-blocks/VitalSignView';
 import MedicalHistoryView from './view-blocks/MedicalHistoryView';
 import AllergyView from './view-blocks/AllergyView';
@@ -56,6 +55,7 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import { pWrapper } from '../AddUpdatePatient';
 import CommentTableView from './view-blocks/CommentTableView';
 import InvoiceComments from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceComments';
+import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 
 const ClinicalRecords = () => {
   const dispatch = useDispatch();

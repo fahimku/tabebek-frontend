@@ -41,6 +41,7 @@ const ApptCalendarToolBar = (props) => {
         appointment_status: dObj?.appointment_status,
         practitioner_id: dObj?.practitioner_id,
         sub_speciality_id: dObj?.sub_speciality_id,
+        allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
       };
       dispatch(CalendarApptsWeekMonthView(body));
     }

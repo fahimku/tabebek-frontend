@@ -19,10 +19,8 @@ import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import AddIcon from '@mui/icons-material/Add';
 import DatePicker from 'react-datepicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { getToday, getDateFormate, debounceFunc } from 'src/constants/helper';
 import MuiSelect from 'src/components/form/MuiSelect';
-import { reportTableWrapper } from '../reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
 import moment from 'moment';
 import AddEditWaitingApp from './waiting-appointment-table/AddEditWaitingApp';
 import {
@@ -30,9 +28,10 @@ import {
   handleWaitingAppointmentsFilters,
 } from './configs/WaitingAppointmentSlice';
 import { apptWaitingList, filterClassRecurringAppt } from './configs/WaitingAppointmentApi';
-import { CalendarPatient, CalendarSpStaff, CalendarStaff } from '../schedules/appt-calendar/config/ApptCalendarApi';
 import WaitingAppointmentTable from './waiting-appointment-table';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import { reportTableWrapper } from 'src/features/reports/components/insuranceCompanyReports/alrajhi-report/AlrajhiReport';
+import { CalendarPatient, CalendarSpStaff, CalendarStaff } from '../appt-calendar/config/ApptCalendarApi';
 
 const WaitingAppointmentMain = () => {
   const dispatch = useDispatch();
@@ -357,14 +356,14 @@ const WaitingAppointmentMain = () => {
         <CustomDatePicker label={t('Start Date')}>
           <DatePicker
             selected={WaitingAppointmentFilters.start_date}
-            maxDate={WaitingAppointmentFilters?.end_date}
+            // maxDate={WaitingAppointmentFilters?.end_date}
             onChange={(date) => {
               handleFilter({ check: 'start_date', value: date });
             }}
             dateFormat="dd/MM/yyyy"
             placeholderText="DD/MM/YYYY"
             isClearable
-            className="my-datepicker"
+            className="custom-date-picker"
           />
         </CustomDatePicker>
       </Grid>
@@ -373,14 +372,14 @@ const WaitingAppointmentMain = () => {
         <CustomDatePicker label={t('End Date')}>
           <DatePicker
             selected={WaitingAppointmentFilters?.end_date}
-            minDate={WaitingAppointmentFilters?.start_date}
+            // minDate={WaitingAppointmentFilters?.start_date}
             onChange={(date) => {
               handleFilter({ check: 'end_date', value: date });
             }}
             dateFormat="dd/MM/yyyy"
             placeholderText="DD/MM/YYYY"
             isClearable
-            className="my-datepicker"
+            className="custom-date-picker"
           />
         </CustomDatePicker>
       </Grid>
