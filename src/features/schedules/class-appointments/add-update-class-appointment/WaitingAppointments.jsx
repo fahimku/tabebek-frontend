@@ -35,6 +35,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { CalendarPatient } from '../../appt-calendar/config/ApptCalendarApi';
 import { toast } from 'react-toastify';
 import i18n from 'src/i18n/i18n';
+import WaitingApptTableAction from './WaitingApptTableAction';
 
 const WaitingAppointmentMain = () => {
   const dispatch = useDispatch();
@@ -201,7 +202,7 @@ const WaitingAppointmentMain = () => {
           </IconButton>
         </>
       ),
-      //   cell: (row, index) => <TableAction {...{ row, fetchList, setShow, show, setMode, mode, setValue }} />,
+      cell: (row, index) => <WaitingApptTableAction {...{ row, fetchList }} />,
       maxWidth: '0',
     },
   ];
