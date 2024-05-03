@@ -8,6 +8,7 @@ import ClassApptPatients from './ClassApptPatients';
 import ClassApptDetails from './ClassApptDetails';
 import ClassApptServices from './ClassApptServices';
 import { tabBox } from 'src/services/shared/sharedStyle';
+import WaitingAppointmentMain from './WaitingAppointments';
 
 const AddUpdateClassAppointment = ({ open, close, id }) => {
   const dispatch = useDispatch();
@@ -35,8 +36,13 @@ const AddUpdateClassAppointment = ({ open, close, id }) => {
       TabPanel: <ClassApptServices />,
       isShow: false,
     },
+    {
+      label: 'Waiting Appointments',
+      TabPanel: <WaitingAppointmentMain />,
+      isShow: false,
+    },
   ];
-  
+
   return (
     <>
       <MuiDialog open={open} close={close} title="Class Appointment" size="md" height="37rem">
