@@ -3,5 +3,8 @@
 }
 
 .rbc-day-slot .rbc-events-container {
-  margin-right: 0 !important;
+  margin-right: 5px !important;
+}
+.rbc-day-slot .rbc-events-container .MuiTypography-root {
+  font-size: 12px !important;
 }

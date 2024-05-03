@@ -415,6 +415,7 @@ const AddUpdateApptSlice = createSlice({
         if (data?.data?.recuring_appointment?.appointments?.length > 0) {
           var arr1 = [];
           var arr2 = [];
+          var idsArr = [];
           var selectedDays = data?.data?.recuring_appointment?.days;
           state.aptRecurringweek?.map((i) => {
             var findDay = selectedDays?.find((j) => j === i?.day);
@@ -426,7 +427,7 @@ const AddUpdateApptSlice = createSlice({
               arr1.push(i);
             }
           });
-          data?.data?.recuring_appointment?.appointments?.map((i) => {
+          data?.data?.recuring_appointment?.appointments?.map((i, index) => {
             arr2.push({
               ...i,
               start_time: fTimeString(i?.start_time),
@@ -434,9 +435,11 @@ const AddUpdateApptSlice = createSlice({
               practitioner_name: i?.staff_information?.name,
               isAvailable: true,
             });
+            idsArr.push(index);
           });
           state.aptRecurringweek = arr1;
           state.recurringList = arr2;
+          state.recurrCheckedIds = idsArr;
         }
       }
     },
@@ -573,17 +576,38 @@ const AddUpdateApptSlice = createSlice({
     // },
     ['apptCalendar/RecurringApptApi/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        const prevData = [...state.recurringList];
+        const newData = data?.data;
         var idsArr = [];
-        const newArr = handleRecurringData(
-          data?.data,
-          state.apptModalDetails?.start_time,
-          state.apptModalDetails?.end_time
-        );
-        state.recurringList = newArr;
-        newArr?.map((i, index) => {
-          if (i?.isAvailable) idsArr.push(index);
-        });
-        state.recurrCheckedIds = idsArr;
+        const st = fTimeString(state.singleApptData?.start_time);
+        const et = fTimeString(state.singleApptData?.end_time);
+        if (state.singleApptData?.id) {
+          const res = [];
+          newData.map((i, index) => {
+            var newBook = i?.roster_info?.book_time?.filter((j) => j?.id !== prevData[index]?.id);
+            res.push({
+              ...i,
+              id: prevData[index]?.id,
+              roster_info: {
+                ...i?.roster_info,
+                book_time: newBook,
+              },
+            });
+          });
+          const newArr = handleRecurringData(res, st, et);
+          state.recurringList = newArr;
+          newArr?.map((i, index) => {
+            if (i?.isAvailable) idsArr.push(index);
+          });
+          state.recurrCheckedIds = idsArr;
+        } else {
+          const newArr = handleRecurringData(data?.data, st, et);
+          state.recurringList = newArr;
+          newArr?.map((i, index) => {
+            if (i?.isAvailable) idsArr.push(index);
+          });
+          state.recurrCheckedIds = idsArr;
+        }
       }
     },
   },

@@ -58,9 +58,7 @@ import DeliveryNoteSlice from 'src/features/billing-new/delivery-notes/config/De
 import InventoryWhereHouseSlice from 'src/features/Inventory/pages/warehouse/configs/InventoryWhereHouseSlice';
 import ClinicalCalendarSlice from 'src/features/clinical/clinical-doctor-calendar/config/ClinicalCalendarSlice';
 import ApptSlice from 'src/features/schedules/new-appointments/config/ApptSlice';
-
-import WaitingAppointmentSlice from 'src/features/waiting/configs/WaitingAppointmentSlice';
-
+import WaitingAppointmentSlice from 'src/features/schedules/waiting/configs/WaitingAppointmentSlice';
 import AddUpdateApptSlice from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import BreakTimeSlice from 'src/features/break-time-modal/config/BreakTimeSlice';
 

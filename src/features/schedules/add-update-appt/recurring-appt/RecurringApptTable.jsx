@@ -1,13 +1,13 @@
-import React, { useState } from 'react';
+import React from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, Tooltip, Typography } from '@mui/material';
-import { dataTableStyle } from 'src/services/shared/sharedStyle';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { Box } from '@mui/material';
+import { StyledDataTable, dataTableStyle } from 'src/services/shared/sharedStyle';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
 import { handleAptRecurring } from '../config/AddUpdateApptSlice';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const RecurringApptTable = ({ watch }) => {
   const dispatch = useDispatch();
@@ -39,15 +39,23 @@ const RecurringApptTable = ({ watch }) => {
       name: 'No.',
       sortable: false,
       omit: false,
-      maxWidth: '4rem',
-      minWidth: '4rem',
+      grow: '0',
+      minWidth: '3.4rem',
       selector: (_, index) => index + 1 || '-',
     },
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      selector: (row) => <CustomTableCell value={row?.practitioner_name || '-'} />,
+      cell: (row) => <CustomTableCell value={row?.practitioner_name || '-'} />,
+      // cell: (row) => {
+      //   return row?.isAvailable ? (
+      //     <CustomTableCell value={row?.practitioner_name || '-'} />
+      //   ) : (
+      //     <CustomTableCell value={<del>row?.practitioner_name</del> || '-'} />
+      //   );
+      // },
+      selector: (row) => row?.practitioner_name || '-',
     },
     {
       name: 'Date',
@@ -77,7 +85,6 @@ const RecurringApptTable = ({ watch }) => {
 
   const handleRowSelected = React.useCallback((state) => {
     if (state?.selectedRows?.length > 0) {
-      console.log('state.selectedRows1');
       dispatch(
         handleAptRecurring({
           check: 'CHECKEDIDS',
@@ -103,7 +110,7 @@ const RecurringApptTable = ({ watch }) => {
 
   return (
     <>
-      <DataTable
+      <StyledDataTable
         title=""
         columns={tableColums}
         data={recurringList}
@@ -118,7 +125,6 @@ const RecurringApptTable = ({ watch }) => {
         selectableRowSelected={selectedRow}
         selectableRows
         onSelectedRowsChange={handleRowSelected}
-        customStyles={dataTableStyle}
       />
     </>
   );

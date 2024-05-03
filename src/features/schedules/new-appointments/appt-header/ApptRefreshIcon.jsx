@@ -28,7 +28,8 @@ const ApptRefreshIcon = () => {
       sub_speciality_id: subSpValue,
     };
 
-    if (!apptFilterObj?.staff_id?.id) return toast.warn('Please select practitioner to view appointments.');
+    // toast.warn('Please select practitioner to view appointments.');
+    if (!apptFilterObj?.staff_id?.id) return;
     if (viewType === 'agenda') {
       dispatch(CalendarApptsListView(body));
     } else if (viewType === 'day') {

@@ -369,6 +369,7 @@ const Roster = () => {
                 options={RosterClinicTimingList || []}
                 getOptionLabel={(option) => option?.description || ''}
                 size="small"
+                value={clinic_timing_id}
                 onChange={(event, value) => {
                   setStart_date(value?.start_date);
                   setEnd_date(value?.end_date);

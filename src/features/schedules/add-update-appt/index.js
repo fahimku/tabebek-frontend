@@ -104,6 +104,7 @@ const AddUpdateAppt = () => {
           setValue('staff_id', newObj?.staff_id);
           setValue('speciality_id', newObj?.speciality_information);
           setValue('date', newObj?.appointment_date);
+          setValue('till_date', newObj?.recuring_appointment?.end_date);
           setValue('visit_type', newObj?.visit_type);
           setValue('appointment_type', newObj?.appointment_type);
           setValue('appointment_status', newObj?.appointment_status);
