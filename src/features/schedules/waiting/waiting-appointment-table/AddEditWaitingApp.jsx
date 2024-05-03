@@ -70,23 +70,37 @@ const AddEditWaitingApp = ({
     if (watch('type') !== 'Class') {
       return;
     }
+
+    let supSp;
+    if (watch('speciality_id').id === -1) {
+      supSp = [];
+      calendarSpList.map((v) => {
+        if (v.id !== -1) {
+          supSp.push(v.sub_specialities[0].id);
+        }
+      });
+      supSp = supSp.toString();
+    } else {
+      supSp =
+        (watch('speciality_id') &&
+          watch('speciality_id')?.sub_specialities &&
+          watch('speciality_id')?.sub_specialities.length > 0 &&
+          watch('speciality_id')?.sub_specialities[0]?.id) ||
+        '';
+    }
+
     dispatch(
       filterClassRecurringAppt({
         appointment_date: getDateFormate(watch('appointment_date')),
         staff_id: watch('staff_id').id,
-        sub_speciality_id:
-          (watch('speciality_id') &&
-            watch('speciality_id')?.sub_specialities &&
-            watch('speciality_id')?.sub_specialities.length > 0 &&
-            watch('speciality_id')?.sub_specialities[0]?.id) ||
-          '',
+        sub_speciality_id: supSp,
       })
     )
       .unwrap()
       .then(({ data }) => {
         if (data.success) setClassList(data?.data);
       });
-  }, [watch('type'), watch('appointment_date')]);
+  }, [watch('type'), watch('appointment_date'), watch('speciality_id')]);
 
   const pName = (option) =>
     option?.patient_mrn
