@@ -48,7 +48,7 @@ const PatientDemographicsTable = ({
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      selector: (row) => row?.id || '-',
+      selector: (row, i) => i + 1,
     },
 
     {

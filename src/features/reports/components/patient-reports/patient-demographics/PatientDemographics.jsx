@@ -189,14 +189,15 @@ const PatientDemographics = () => {
       .unwrap()
       .then(async ({ data }) => {
         // Flatten the array
-
+        let count = 0;
         const flattenedArray =
           data?.data &&
           data?.data?.length > 0 &&
           data?.data?.reduce((result, row) => {
             // Add speciality to the result array
+            count = count + 1;
             result.push([
-              row?.id || '',
+              count,
               row?.registration_date || '',
               row?.salutation || '',
               row?.patient_mrn || '',
