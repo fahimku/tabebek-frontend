@@ -8,12 +8,10 @@ import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { handleAptFrom, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
 import { useDispatch } from 'react-redux';
-import AddUpdateAppt from '../../add-update-appt';
 
 const NewApptDropdown = ({}) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const isShowAppt = roleHasPermissionList?.appointment;
   const isShowPatient = roleHasPermissionList?.patient;
@@ -42,8 +40,6 @@ const NewApptDropdown = ({}) => {
         {isShowAppt?.add && <MenuItem onClick={() => handleNewAppt()}>Appointment</MenuItem>}
         {isShowPatient?.add && <MenuItem onClick={() => navigate('/patient/create')}>Patient</MenuItem>}
       </DropDown>
-
-      {apptModal && <AddUpdateAppt />}
     </>
   );
 };

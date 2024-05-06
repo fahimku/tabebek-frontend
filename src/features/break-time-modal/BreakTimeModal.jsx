@@ -26,7 +26,7 @@ const BreakTimeModalNew = ({ open, close }) => {
             open={open}
             close={() => handleClose()}
             title={isEdit ? '' : 'Appointment Breaks'}
-            size="md"
+            size="lg"
             height="30rem"
           >
             {isEdit ? <AddUpdateBreakTime setIsEdit={setIsEdit} /> : <BreakTimeListing setIsEdit={setIsEdit} />}

@@ -4,9 +4,11 @@ import { t } from 'i18next';
 import { CircularProgress } from '@mui/material';
 import { debounceFunc } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { SearchApptPatient } from '../config/AddUpdateApptApi';
+import { PatientApptCheck, SearchApptPatient } from '../config/AddUpdateApptApi';
 import ApptInValidPatientModal from './ApptInValidPatientModal';
 import { handleBillPackageService } from '../config/AddUpdateApptSlice';
+import { fTime24 } from 'src/utils/formatTime';
+import moment from 'moment';
 
 const ApptPatientSearch = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
@@ -32,16 +34,16 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
   );
 
   const isPatientavailed = (pId) => {
-    // const body = {
-    //   start_time: appointmentData?.start_time?.start_time || appointmentData?.start_time,
-    //   end_time: appointmentData?.end_time,
-    //   appointment_id: singleAppointment?.id || '',
-    //   appointment_date: getDateFormate(new Date(appointmentData?.appointment_date)),
-    //   patient_id: pId,
-    // };
-    // if (appointmentData?.appointment_date && appointmentData?.start_time && pId) {
-    //   dispatch(PatientApptCheck(body));
-    // }
+    const body = {
+      start_time: fTime24(watch('start_time')),
+      end_time: fTime24(watch('end_time')),
+      appointment_id: singleApptData?.id || '',
+      appointment_date: moment(watch('date')).format('DD-MM-YYYY'),
+      patient_id: pId,
+    };
+    if (watch('date') && watch('start_time') && pId) {
+      dispatch(PatientApptCheck(body));
+    }
   };
 
   const handlePatient = (newValue) => {

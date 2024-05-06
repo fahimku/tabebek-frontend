@@ -42,7 +42,7 @@ const AppointmentClassesMain = () => {
     staff_id: classFilters.staff_id?.id || '',
     created_by_id: classFilters.created_by_id || '',
     start_point: 0,
-    limit: 10,
+    limit: rowsPerPage,
   };
 
   const fetchList = () => {
@@ -138,6 +138,7 @@ const AppointmentClassesMain = () => {
     body.sub_speciality_id = classFilters?.sub_speciality_id?.id || '';
     body.staff_id = classFilters?.staff_id?.id || '';
     body.created_by_id = classFilters?.created_by_id || '';
+    body.limit = rowsPerPage;
 
     dispatch(GetApptClasses(body))
       .unwrap()

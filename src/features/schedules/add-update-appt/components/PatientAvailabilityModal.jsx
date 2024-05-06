@@ -6,6 +6,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handlePatientApptAvailability } from '../config/AddUpdateApptSlice';
+import { fTimeString } from 'src/utils/formatTime';
 
 const PatientAvailabilityModal = ({ open, close }) => {
   const dispatch = useDispatch();
@@ -17,7 +18,7 @@ const PatientAvailabilityModal = ({ open, close }) => {
           <Grid item xs={12}>
             <Typography align="center">
               {t(
-                `This patient have appointment with practitioner: '${patientApptAvailableObj?.staff_information?.name}' and time: '${patientApptAvailableObj?.start_time}'.`
+                `This patient have appointment with practitioner: '${patientApptAvailableObj?.staff_information?.name}' and time: '${fTimeString(patientApptAvailableObj?.start_time)}'.`
               )}
             </Typography>
           </Grid>

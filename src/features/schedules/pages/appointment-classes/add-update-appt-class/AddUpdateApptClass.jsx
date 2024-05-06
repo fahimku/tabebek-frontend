@@ -73,7 +73,6 @@ const AddUpdateApptClass = () => {
       sub_speciality_id: '',
       staff_id: '',
       patient_Limit: 1,
-      duration: '',
     },
   });
 
@@ -281,13 +280,6 @@ const AddUpdateApptClass = () => {
     dispatch(resetServicesFlow());
   }, []);
 
-  const handleDuration = (newValue) => {
-    var startTime = moment(watch('start_time'), 'h:mm A');
-    var endTime = startTime.clone().add(newValue, 'minutes');
-    // var endTimeStr = endTime.format('h:mm A');
-    setValue('end_time', endTime);
-  };
-
   return (
     <>
       <Box sx={boxWrapper}>
@@ -311,8 +303,8 @@ const AddUpdateApptClass = () => {
               name="name"
               label={t('Name')}
               isRequired={true}
-              control={control}
-              rules={{
+              control={control}  
+              rules={{ 
                 required: true,
               }}
             />
@@ -414,22 +406,6 @@ const AddUpdateApptClass = () => {
               isOptionEqualToValue={(option, value) => option?.time === value?.time}
               getOptionLabel={(option) => option?.time || ''}
               onOpen={() => handleStartTimeOpen()}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4} lg={3}>
-            <MuiAutoComplete
-              name="duration"
-              label={t('duration')}
-              isRequired={true}
-              disableClearable={true}
-              list={[15, 30, 45, 60, 75, 90]}
-              isOptionEqualToValue={(option, value) => option === value}
-              getOptionLabel={(option) => option || ''}
-              changehandler={(newValue) => handleDuration(newValue)}
               control={control}
               rules={{
                 required: true,

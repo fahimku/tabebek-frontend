@@ -4,9 +4,11 @@ import ApptHeader from './appt-header';
 import { useSelector } from 'react-redux';
 import ApptCalendarLayout from '../appt-calendar';
 import ApptListView from '../pages/appointments/components/utils/blocks/appt-list-view';
+import AddUpdateAppt from '../add-update-appt';
 
 const NewApptDashboard = () => {
   const { isCalendarView } = useSelector((state) => state.ApptSlice);
+  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   return (
     <>
       {/* main header */}
@@ -24,6 +26,7 @@ const NewApptDashboard = () => {
           )}
         </Grid>
       </Grid>
+      {apptModal && <AddUpdateAppt />}
     </>
   );
 };

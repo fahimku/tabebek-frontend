@@ -3,21 +3,15 @@ import { Calendar, momentLocalizer } from 'react-big-calendar';
 import moment from 'moment';
 import withDragAndDrop from 'react-big-calendar/lib/addons/dragAndDrop';
 import { useDispatch, useSelector } from 'react-redux';
-import AddUpdateAppt from '../add-update-appt';
 import ApptEvents from './components/ApptEvents';
 import ApptCalendarAgenda from './components/ApptCalendarAgenda';
 import ApptCalendarToolBar from './components/ApptCalendarToolBar';
 import 'src/assets/ReactBigCalendar.css';
 import { dayPropGetter } from './utils/dayPropGetter';
-// import { CalendarApptsDayView } from './config/ApptCalendarApi';
 import { handleApptCalList, handleAptBlockList } from './config/ApptCalendarSlice';
-import AddUpdateAppointment from '../pages/appointments/components/AddUpdateAppointment';
-// import { openCreateAppointment } from '../pages/appointments/config/AppointmentSlice';
 import { handleCalSlot, setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
-// import { ViewSingleAppt } from '../add-update-appt/config/AddUpdateApptApi';
 import { toast } from 'react-toastify';
 import { apptColor } from 'src/utils/apptColor';
-import { linerStruc } from '../styles';
 import { Box } from '@mui/material';
 import { handleCleanData } from '../pages/appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from '../class-appointments/config/ClassApptSlice';
@@ -33,7 +27,6 @@ const ApptDndCalendar = () => {
   const { apptFilterObj, CalendarApptList, selectedDay, viewType, staffRosterObj, apptCount } = useSelector(
     (state) => state.ApptCalendarSlice
   );
-  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
 
   const rowLength =
     logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 60;
@@ -114,7 +107,7 @@ const ApptDndCalendar = () => {
             })
           );
           if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
-            dispatch(handleAptBlockList({ type: 'delete', id: event?.id }));
+            dispatch(handleAptBlockList({ type: 'delete', event }));
           }
         } else if (event?.class_id) {
           dispatch(handleCleanData());
@@ -259,19 +252,21 @@ const ApptDndCalendar = () => {
               style: {
                 border: `1px solid ${isClassClr}`,
                 backgroundColor: isClassClr,
+                // left: !event?.color ? 'calc(0 + 3px) !important' : 'calc(100 + 3px) !important',
+                // width: !event?.color ? 'calc(100 + 3px) !important' : 'calc(100 + 3px) !important',
+                // zIndex: event?.color ? '0' : '10',
               },
             };
           }}
         />
       </div>
 
-      <AddUpdateAppointment
+      {/* <AddUpdateAppointment
         isTempPatient={isTempPatient}
         setIsTempPatient={setIsTempPatient}
         tempAptData={tempAptData}
         setTempAptData={setTempAptData}
-      />
-      {apptModal && <AddUpdateAppt />}
+      /> */}
       {openClassAppt && (
         <AddUpdateClassAppointment open={openClassAppt} close={() => setOpenClassAppt(false)} id={selectedEvent?.id} />
       )}

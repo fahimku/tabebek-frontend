@@ -1,6 +1,7 @@
 export const weekDays = [
   {
     id: 0,
+    status: false,
     day: 'Sunday',
     prefix: 'Sun',
   },

@@ -9,6 +9,13 @@ export const addUserBreaks = createAsyncThunk('BreakTime/addUserBreaks', async (
     .catch((error) => error.response);
 });
 
+export const ViewBreakTime = createAsyncThunk('BreakTime/ViewBreakTime', async (id) => {
+  return await apiInstance
+    .get(`view-user-breaks/${id}`)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
 export const userBreaks = createAsyncThunk('BreakTime/userBreaks', async (body) => {
   return await apiInstance
     .post(`user-breaks`, body)
@@ -39,6 +46,12 @@ export const deleteUserBreaks = createAsyncThunk('BreakTime/deleteUserBreaks', a
 
 export const GetBreakSp = createAsyncThunk('BreakTime/GetBreakSp', async (body) => {
   return await AsyncInstance.post(`calendar-practitioner-speciality`, body)
+    .then((response) => response)
+    .catch((error) => error.response);
+});
+
+export const UserBookTime = createAsyncThunk('BreakTime/UserBookTime', async (body) => {
+  return await AsyncInstance.post(`user-book-time`, body)
     .then((response) => response)
     .catch((error) => error.response);
 });

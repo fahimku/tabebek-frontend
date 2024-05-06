@@ -101,15 +101,17 @@ const UsersSlice = createSlice({
         state.selectedUserSubSpecialities = arr1;
         state.userClassificationList = arr2;
 
-        
         state.selectedRolePackages = state.selectedRolePackages.filter((pkg) => {
-          return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(pkg?.classification_id));
+          return payload.value.some(
+            (sp) => Number(sp?.classification?.parent_classifiction_id) === Number(pkg?.classification_id)
+          );
         });
 
         state.selectedRoleServices = state.selectedRoleServices.filter((service) => {
-          return payload.value.some((sp) => Number(sp?.classification?.parent_classifiction_id) === Number(service?.classification_id));
+          return payload.value.some(
+            (sp) => Number(sp?.classification?.parent_classifiction_id) === Number(service?.classification_id)
+          );
         });
-        
 
         // payload.value?.map((i) => {
         //   // console.log(i, 'iii');
@@ -121,7 +123,6 @@ const UsersSlice = createSlice({
         // });
         // state.selectedRoleServices = arr3;
         // state.selectedRolePackages = [];
-
       } else if (payload.check === 'usersubsp') {
         state.selectedUserSubSpecialities = payload.value;
       } else if (payload.check === 'userclassification') {
@@ -307,14 +308,18 @@ const UsersSlice = createSlice({
         var newDiscount = getDiscountPercent(payload?.newValue, payload.quantity, payload.price);
         serviceArr[payload.index].discount = newDiscount;
         serviceArr[payload.index].net_amount = payload.quantity * payload.price - (payload.newValue || 0);
+        let pakNetAmt = 0;
+        serviceArr.forEach(({ net_amount }) => {
+          pakNetAmt += Number(net_amount);
+        });
 
+        state.selectedRolePackages[pkgIndex].price = pakNetAmt;
         state.selectedRolePackages[pkgIndex].services = serviceArr;
       } else if (payload?.check === 'updateList') {
         state.selectedRolePackages = payload.newList;
       } else if (payload?.check === 'delete') {
         state.selectedRolePackages = arr.filter((item) => item?.id !== payload.id);
       } else if (payload?.check === 'checkedList') {
-        console.log(payload.newList);
         state.checkedPackageServicesList = payload.newList;
       } else if (payload?.check === 'applyPkgFilter') {
         var checkedArr = [...state.checkedPackageServicesList];

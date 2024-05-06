@@ -7,7 +7,8 @@ const ApptCard = ({ event }) => {
   const mName = event?.patient_information?.middle_name || '';
   const lName = event?.patient_information?.family_name || '';
   const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
-  const pString = `${event?.appointment_status}: ${pName}, Service Type: ${event?.service_type}, `;
+  const sType = event?.service_type ? `Service Type: ${event?.service_type},` : '';
+  const pString = `${event?.appointment_status}: ${pName}, ${sType} `;
 
   return (
     <div>

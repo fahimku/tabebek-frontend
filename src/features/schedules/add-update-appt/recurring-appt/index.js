@@ -27,7 +27,9 @@ const RecurringWrapper = styled(Grid)(({ theme }) => ({
 const RecurringAppt = ({ control, watch }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { apptModalDetails, aptRecurringweek, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
+  const { apptModalDetails, aptRecurringweek, recurringList, minTillDate } = useSelector(
+    (state) => state.AddUpdateApptSlice
+  );
 
   const [show, setShow] = useState(false);
 
@@ -40,13 +42,14 @@ const RecurringAppt = ({ control, watch }) => {
       dArr?.map((item) => {
         if (item?.status) arr.push(item?.day);
       });
-      var dayArr = getDaysArray(watch('date'), watch('till_date'), arr);
+      var startDate = moment(watch('date')).add(1, 'day');
+      var dayArr = getDaysArray(startDate, watch('till_date'), arr);
       const body = {
         business_unit_id: userData?.default_login_business_unit_id,
         session_per_day: 1,
         session_interval: 'Day',
         daysValues: arr,
-        start_date: moment(watch('date')).add(1, 'day').format('DD-MM-YYYY'),
+        start_date: startDate.format('DD-MM-YYYY'),
         end_date: moment(watch('till_date')).format('DD-MM-YYYY'),
         quantity: dayArr?.length,
         no_of_session: 1,
@@ -101,6 +104,7 @@ const RecurringAppt = ({ control, watch }) => {
           <MuiDatePicker
             name="till_date"
             label={t('Till Date')}
+            minDate={minTillDate || watch('date')}
             inputFormat="dd-MM-yyyy"
             isRequired={watch('repeat_appt')}
             handleChange={(newValue) => handleTillDate(newValue)}

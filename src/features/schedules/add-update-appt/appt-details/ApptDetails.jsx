@@ -40,6 +40,7 @@ import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/Ap
 import { toast } from 'react-toastify';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import RecurringAppt from '../recurring-appt';
+import ApptLogs from '../components/ApptLogs';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors }) => {
   const dispatch = useDispatch();
@@ -56,7 +57,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     aptViewFrom,
     aptRecurringweek,
     recurringList,
-    recurrCheckedIds,
+    isRepeatAppt,
+    patientApptAvailableObj,
   } = useSelector((state) => state.AddUpdateApptSlice);
   const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay } = useSelector(
     (state) => state.ApptCalendarSlice
@@ -147,7 +149,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 
   const handleApptDate = (newValue) => {
     availableBody.appointment_date = moment(newValue).format('DD-MM-YYYY');
-    // isPatientavailed();
+    isPatientavailed();
 
     dispatch(
       StaffRosterBreaks({
@@ -176,7 +178,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const handleDuration = (newValue) => {
     var startTime = moment(watch('start_time'), 'h:mm A');
     var endTime = startTime.clone().add(newValue, 'minutes');
-    var endTimeStr = endTime.format('h:mm A');
+    var endTimeStr = endTime.format('hh:mm A');
     setValue('end_time', endTimeStr);
   };
 
@@ -216,23 +218,15 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       if (item?.status) dayArr.push(item?.day);
     });
     const arr = [];
-    const unavailableArr = [];
-    recurringList?.map((i, index) => {
-      var isTrue = recurrCheckedIds?.find((_, j) => j === index);
-      if (isTrue || isTrue === 0) {
-        if (i?.isAvailable) {
-          arr.push({
-            id: i?.id || '',
-            date: moment(i?.date).format('DD-MM-YYYY'),
-            start_time: fTime24(watch('start_time')),
-            duration: watch('duration'),
-            end_time: fTime24(watch('end_time')),
-            practitioner_id: i?.practitioner_id,
-          });
-        } else {
-          unavailableArr.push(i);
-        }
-      }
+    recurringList?.map((i) => {
+      arr.push({
+        id: i?.id || '',
+        date: moment(i?.date).format('DD-MM-YYYY'),
+        start_time: fTime24(watch('start_time')),
+        duration: watch('duration'),
+        end_time: fTime24(watch('end_time')),
+        practitioner_id: i?.practitioner_id,
+      });
     });
     const newRecurrObj = {
       recurring_id: singleApptData?.recuring_appointment?.id,
@@ -241,7 +235,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       appointments: arr,
       end_date: moment(watch('till_date')).format('DD-MM-YYYY') || '',
     };
-    return { newRecurrObj, unavailableArr };
+    return newRecurrObj;
   };
 
   const handleBillingArrToSend = () => {
@@ -516,10 +510,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 
   const handleAppointment = (data) => {
     const isBlock = checkBlockTime();
-    var checkRecurr = null;
-    if (recurringList?.length > 0) {
-      checkRecurr = handleRecurringArr();
-    }
+    const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
 
     const s1 = moment(staffRosterObj?.roster?.start_time, 'h:mma');
     const e1 = moment(staffRosterObj?.roster?.end_time, 'h:mma');
@@ -530,19 +521,21 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 
     if (isBlock?.reason) {
       toast.warn(isBlock?.reason);
-    } else if (s2.isBefore(s1) || e1.isBefore(e2)) {
+    } else if (patientApptAvailableObj) return setPatientAvailable(true);
+    else if (s2.isBefore(s1) || e1.isBefore(e2)) {
       toast.warn('This time is out of schedule.');
-    }
-    //  else if (checkRecurr?.unavailableArr?.length > 0) {
-    //   toast.warn('Doctor schedule is unavailable.');
-    // }
-    else {
+    } else if (isRecurringUnAvailable) {
+      toast.warn('Recurring schedule is unavailable.');
+    } else {
       var apptDate = moment(data?.date).format('YYYY-MM-DD');
       var filterDate = moment(new Date(selectedDay)).format('YYYY-MM-DD');
       const date1 = moment(apptDate);
       const date2 = moment(filterDate);
       const consultArr = handleBillingConsultArr();
-      const recurObj = watch('repeat_appt') ? checkRecurr?.newRecurrObj : null;
+      var recurringObj = null;
+      if (recurringList?.length > 0) {
+        recurringObj = watch('repeat_appt') ? handleRecurringArr() : null;
+      }
 
       const subSpValue = singleApptData?.id
         ? singleApptData?.sub_specialty_id?.id
@@ -582,12 +575,12 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           request_id: '',
           appointment_unique_id: '',
           charge_consultation: data?.charge_consultation,
-          patient_confirmed: data?.patient_confirmed,
+          patient_confirmed: data?.patient_confirmed || false,
           consent_form_service: [],
           billing: handleBillingArrToSend(),
           bulk_service: handleBulkSToSend(),
           consultation_billing: consultArr,
-          recuring_appointment: recurObj,
+          recuring_appointment: recurringObj,
         },
       };
 
@@ -597,6 +590,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           .then(({ data }) => {
             if (data?.success) {
               setNewApt(data?.data);
+              if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+                dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
+              }
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
                 if (watch('patient_type') === 'Insurance') setApprovalOpen(true);
                 else if (!consultArr) setServiceOrderOpen(true);
@@ -636,6 +632,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           .then(({ data }) => {
             if (data?.success) {
               setNewApt(data?.data);
+              if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+                dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
+              }
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
                 if (watch('patient_type') === 'Insurance') setApprovalOpen(true);
                 else if (!consultArr) setServiceOrderOpen(true);
@@ -649,15 +648,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               if (date1.isSame(date2, 'day')) {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
-              // if (tempAptData?.id) {
-              //   dispatch(
-              //     handleOnlineRequestList({
-              //       id: tempAptData?.id,
-              //       status: 'Approved',
-              //       type: 'update',
-              //     })
-              //   );
-              // }
             }
           });
       }
@@ -665,9 +655,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   };
 
   const handleReset = () => {
-    if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
-      dispatch(handleAptBlockList({ type: 'add', newAptObj: newApt }));
-    }
     dispatch(
       handleApptData({
         check: 'reset',
@@ -948,6 +935,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiCheckBox
               name="repeat_appt"
               label={t('Repeat this Appointment')}
+              disabled={isRepeatAppt?.id}
               // changehandler={(e) => handleChargeConsultation(e.target.checked)}
               control={control}
               rules={{
@@ -972,6 +960,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           )}
           <MuiSubmitBtn type="submit" width="6rem" height="2.2rem" text="Save" />
         </Box>
+        {singleApptData?.id && <ApptLogs />}
       </Box>
 
       {isCancelAppt && <CancelApptModal open={isCancelAppt} close={() => setCancelAppt(false)} />}
@@ -1111,3 +1100,14 @@ export const apptPatientStyle = {
     textTransform: 'capitalize',
   },
 };
+
+// inside update appt if condition
+// if (tempAptData?.id) {
+//   dispatch(
+//     handleOnlineRequestList({
+//       id: tempAptData?.id,
+//       status: 'Approved',
+//       type: 'update',
+//     })
+//   );
+// }

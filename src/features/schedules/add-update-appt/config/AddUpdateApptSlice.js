@@ -102,7 +102,9 @@ const AddUpdateApptSlice = createSlice({
     aptViewFrom: '',
     aptRecurringweek: recurWeek,
     recurringList: [],
-    recurrCheckedIds: [],
+    isRepeatAppt: false,
+    minTillDate: null,
+    singleApptLogs: [],
   },
   reducers: {
     handleApptType: (state, { payload }) => {
@@ -162,6 +164,9 @@ const AddUpdateApptSlice = createSlice({
         state.recurringList = [];
         state.aptRecurringweek = recurWeek;
         state.recurringList = [];
+        state.minTillDate = null;
+        state.isRepeatAppt = false;
+        state.singleApptLogs = [];
       }
     },
     handleBillPackageService: (state, { payload }) => {
@@ -388,8 +393,9 @@ const AddUpdateApptSlice = createSlice({
         state.aptRecurringweek = payload?.list;
       } else if (payload.check === 'CHECKEDLIST') {
         state.recurringList = payload?.list;
-      } else if (payload.check === 'CHECKEDIDS') {
-        state.recurrCheckedIds = payload?.list;
+      } else if (payload.check === 'DELETE') {
+        var arr = state.recurringList?.filter((_, index) => index !== payload.dIndex);
+        state.recurringList = arr;
       }
     },
   },
@@ -412,10 +418,10 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/ViewSingleAppt/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleApptData = data?.data;
-        if (data?.data?.recuring_appointment?.appointments?.length > 0) {
+        var recurappts = data?.data?.recuring_appointment?.appointments;
+        if (recurappts?.length > 0) {
           var arr1 = [];
           var arr2 = [];
-          var idsArr = [];
           var selectedDays = data?.data?.recuring_appointment?.days;
           state.aptRecurringweek?.map((i) => {
             var findDay = selectedDays?.find((j) => j === i?.day);
@@ -427,7 +433,7 @@ const AddUpdateApptSlice = createSlice({
               arr1.push(i);
             }
           });
-          data?.data?.recuring_appointment?.appointments?.map((i, index) => {
+          recurappts?.map((i, index) => {
             arr2.push({
               ...i,
               start_time: fTimeString(i?.start_time),
@@ -435,11 +441,22 @@ const AddUpdateApptSlice = createSlice({
               practitioner_name: i?.staff_information?.name,
               isAvailable: true,
             });
-            idsArr.push(index);
           });
+          var maxDate = null;
+          var dateArr = [];
+          recurappts.map((d) => {
+            if (d?.so_transaction || d?.package_transaction) {
+              dateArr.push(moment(d?.date));
+            }
+          });
+          if (dateArr?.length > 0) {
+            maxDate = moment.max(dateArr);
+          }
+          const findOne = recurappts?.find((i) => i?.so_transaction || i?.package_transaction);
+          state.minTillDate = maxDate;
+          state.isRepeatAppt = findOne;
           state.aptRecurringweek = arr1;
           state.recurringList = arr2;
-          state.recurrCheckedIds = idsArr;
         }
       }
     },
@@ -502,6 +519,11 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/PatientApptCheck/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.patientApptAvailableObj = data?.data;
+      }
+    },
+    ['apptAddUpdate/GetApptLogs/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleApptLogs = data?.data;
       }
     },
     ['apptAddUpdate/GetBillingAppt/fulfilled']: (state, { payload: { status, data } }) => {
@@ -570,43 +592,74 @@ const AddUpdateApptSlice = createSlice({
         }
       }
     },
-    // ['apptCalendar/StaffRosterBreaks/fulfilled']: (state, { payload: { data, status } }) => {
+    // ['apptAddUpdate/StaffRosterBreaks/fulfilled']: (state, { payload: { data, status } }) => {
     //   if (status === 200) {
     //   }
     // },
-    ['apptCalendar/RecurringApptApi/fulfilled']: (state, { payload: { data, status } }) => {
+    ['apptAddUpdate/RecurringApptApi/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         const prevData = [...state.recurringList];
         const newData = data?.data;
-        var idsArr = [];
-        const st = fTimeString(state.singleApptData?.start_time);
-        const et = fTimeString(state.singleApptData?.end_time);
+        var apptData = state.singleApptData?.id ? state.singleApptData : state.apptModalDetails;
+        var st = fTimeString(apptData?.start_time);
+        var et = fTimeString(apptData?.end_time);
+
         if (state.singleApptData?.id) {
           const res = [];
+
           newData.map((i, index) => {
-            var newBook = i?.roster_info?.book_time?.filter((j) => j?.id !== prevData[index]?.id);
-            res.push({
-              ...i,
-              id: prevData[index]?.id,
-              roster_info: {
-                ...i?.roster_info,
-                book_time: newBook,
-              },
-            });
+            const prevObj = prevData?.find((a) => moment(a?.date).isSame(i?.date));
+
+            if (prevObj?.id) {
+              if (prevObj?.so_transaction || prevObj?.package_transaction) {
+                res.push(prevObj);
+              } else {
+                var availableStatus = i?.roster_info?.book_time?.find(
+                  (j) => j?.recurring_appt_id === state.singleApptData?.recuring_appointment?.id
+                );
+                var newBook = i?.roster_info?.book_time?.filter((j) => j?.id !== prevObj?.id);
+                res.push({
+                  ...i,
+                  id: prevObj?.id,
+                  isAvailable: availableStatus?.id ? true : false,
+                  roster_info: {
+                    ...i?.roster_info,
+                    book_time: newBook,
+                  },
+                });
+              }
+            } else {
+              var newBook = i?.roster_info?.book_time?.filter((j) => j?.id !== prevData[index]?.id);
+              res.push({
+                ...i,
+                id: prevData[index]?.id,
+                isAvailable: true,
+                roster_info: {
+                  ...i?.roster_info,
+                  book_time: newBook,
+                },
+              });
+            }
           });
+
           const newArr = handleRecurringData(res, st, et);
-          state.recurringList = newArr;
-          newArr?.map((i, index) => {
-            if (i?.isAvailable) idsArr.push(index);
+          var maxDate = null;
+          var dateArr = [];
+          newArr.map((d) => {
+            if (d?.so_transaction || d?.package_transaction) {
+              dateArr.push(moment(d?.date));
+            }
           });
-          state.recurrCheckedIds = idsArr;
+          if (dateArr?.length > 0) {
+            maxDate = moment.max(dateArr);
+          }
+          const findOne = newArr?.find((z) => z?.so_transaction || z?.package_transaction);
+          state.minTillDate = maxDate;
+          state.isRepeatAppt = findOne;
+          state.recurringList = newArr;
         } else {
           const newArr = handleRecurringData(data?.data, st, et);
           state.recurringList = newArr;
-          newArr?.map((i, index) => {
-            if (i?.isAvailable) idsArr.push(index);
-          });
-          state.recurrCheckedIds = idsArr;
         }
       }
     },
@@ -655,20 +708,29 @@ const handleRecurringData = (data, startTime, endTime) => {
     if (item?.roster_info) {
       newList = [...item?.roster_info?.temp_break, ...item?.roster_info?.book_time, ...item?.roster_info?.custom_break];
     }
-    var isTrue = checkBlockTime(newList, startTime, endTime);
-    if (isTrue) {
-      newRecurrArr.push({
-        ...item,
-        start_time: startTime,
-        end_time: endTime,
-        isAvailable: false,
-      });
+    if (item?.roster_info?.roster?.available_status) {
+      var isTrue = checkBlockTime(newList, startTime, endTime);
+      if (isTrue) {
+        newRecurrArr.push({
+          ...item,
+          start_time: startTime,
+          end_time: endTime,
+          isAvailable: false,
+        });
+      } else {
+        newRecurrArr.push({
+          ...item,
+          start_time: startTime,
+          end_time: endTime,
+          isAvailable: true,
+        });
+      }
     } else {
       newRecurrArr.push({
         ...item,
         start_time: startTime,
         end_time: endTime,
-        isAvailable: true,
+        isAvailable: item?.so_transaction || item?.package_transaction ? true : false,
       });
     }
   });

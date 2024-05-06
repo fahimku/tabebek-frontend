@@ -14,33 +14,47 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import AddIcon from '@mui/icons-material/Add';
 import { toast } from 'react-toastify';
-import { getDateFormate, getToday } from 'src/constants/helper';
+import { getToday } from 'src/constants/helper';
 import {
+  createRecurringBreak,
+  handleBreakRecurring,
   handleDays,
-  handleDocBreakTimeList,
   handleEditObject,
   handleSlots,
-  handleUpdateDocBreakTime,
 } from '../config/BreakTimeSlice';
-import { AddDocBreakTime, GetBreakSp, UpdateBreakTime, addUserBreaks, updateUserBreaks } from '../config/BreakTimeApi';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import { GetBreakSp, UserBookTime, addUserBreaks, updateUserBreaks } from '../config/BreakTimeApi';
 import moment from 'moment';
 import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import DatePicker from 'react-datepicker';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import { CheckBox } from '@mui/icons-material';
-import { handleClassDays } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { fTime24 } from 'src/utils/formatTime';
+import BreakRecurringTable from '../break-recurring/BreakRecurringTable';
+import ApptsBookedModal from '../break-recurring/ApptsBookedModal';
+
+const checkBreakTime = (start, end, breakDate, apptArr) => {
+  var s1 = moment(start, 'h:mm A').clone().add(1, 'minutes');
+  var e1 = moment(end, 'h:mm A').clone().subtract(1, 'minutes');
+  const startTime = moment(s1, 'HH:mm');
+  const endTime = moment(e1, 'HH:mm');
+
+  const isBlock = apptArr?.find((i) => {
+    var date1 = moment(breakDate).format('YYYY-MM-DD');
+    var date2 = moment(i?.appointment_date).format('YYYY-MM-DD');
+    const sTime = moment(i?.start_time, 'HH:mm');
+    const eTime = moment(i?.end_time, 'HH:mm');
+    const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+    const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+    const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
+    const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
+    const compDate = date1 === date2;
+    return (isStart || isEnd || isStart1 || isEnd1) && compDate;
+  });
+  return isBlock;
+};
 
 const AddUpdateBreakTime = ({ setIsEdit }) => {
   const dispatch = useDispatch();
-  const fetchRef = useRef(false);
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { docBreakTimeObj } = useSelector((state) => state?.DocBreakTimeSlice);
-  const { weekArr, slots, selectedBreakTime, editObject, breakSpList } = useSelector((state) => state?.BreakTimeSlice);
-  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
-
   const {
     handleSubmit,
     control,
@@ -62,16 +76,26 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       days: [],
     },
   });
+  const { weekArr, slots, selectedBreakTime, singleBreakData, breakSpList, recurringBreakData } = useSelector(
+    (state) => state?.BreakTimeSlice
+  );
+  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
+
+  // console.log({ recurringBreakData });
+
+  const [show, setShow] = useState(false);
+  const [ApptSlotData, setApptSlotData] = useState([]);
 
   useEffect(() => {
-    if (editObject) {
-      setValue('speciality_id', editObject.speciality_information[0]);
-      setValue('end_date', editObject.end_date);
-      setValue('start_date', editObject.start_date);
-      setValue('repeat_event', editObject.repeat_event);
-      setValue('staff_id', editObject.staff_information);
+    if (singleBreakData?.id) {
+      var arr = singleBreakData.speciality_information;
+      setValue('speciality_id', arr?.length === 1 ? arr[0] : singleBreakData.speciality_information[0]);
+      setValue('end_date', singleBreakData.end_date);
+      setValue('start_date', singleBreakData.start_date);
+      setValue('repeat_event', singleBreakData.repeat_event);
+      setValue('staff_id', singleBreakData.staff_information);
     }
-  }, [editObject]);
+  }, [singleBreakData]);
 
   const handleOpenStaff = () => {
     if (calendarStaffList?.length === 0) {
@@ -123,11 +147,75 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         value: {
           start_time: '00:00 AM',
           end_time: '00:15 AM',
+          duration: 15,
           reason: '',
           color: '#ff4d4d',
         },
       })
     );
+  };
+
+  const handleRepeatBreakAvailability = (daysArr) => {
+    dispatch(
+      handleBreakRecurring({
+        check: 'RECURRTABLE',
+        startDate: watch('start_date'),
+        endDate: watch('end_date'),
+        daysArr,
+      })
+    );
+  };
+
+  const handleBreakDays = (newValue, index) => {
+    dispatch(
+      handleDays({
+        check: 'add',
+        newValue,
+        index,
+      })
+    );
+    const findObj = weekArr[index];
+    Object.freeze(findObj);
+    var fObj = { ...findObj };
+    fObj.status = newValue;
+    var arr = [...weekArr];
+    arr[index] = fObj;
+    handleRepeatBreakAvailability(arr);
+  };
+
+  const handleTillDate = (date) => {
+    setValue('end_date', date);
+    handleRepeatBreakAvailability(weekArr);
+  };
+
+  const handleBreakRecurrArr = (arr, apptData) => {
+    var newArr = [];
+    var blockArr = [];
+    arr?.map((i) => {
+      var innerArr = i?.date_break_time?.map((j) => {
+        const getBlock = checkBreakTime(j?.start_time, j?.end_time, i?.break_date, apptData);
+
+        if (getBlock?.id) {
+          blockArr.push({
+            ...j,
+            break_date: i?.break_date,
+          });
+        }
+        return {
+          ...j,
+          duration: j?.duration,
+          start_time: fTime24(j?.start_time),
+          end_time: fTime24(j?.end_time),
+        };
+      });
+
+      newArr.push({
+        ...i,
+        break_date: moment(i?.break_date).format('DD-MM-YYYY'),
+        date_break_time: innerArr,
+      });
+    });
+    return { newArr, blockArr };
   };
 
   const handleSaveBreak = (data) => {
@@ -162,7 +250,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
 
     let spIds = [];
     let subSpArr = [];
-    if (data?.speciality_id === -1) {
+    if (data?.speciality_id?.id === -1) {
       breakSpList
         ?.filter((_, i) => i > 0)
         .map((v) => {
@@ -190,6 +278,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         obj.start_time.split(' ')[1]
       ) {
         break_time.push({
+          duration: obj?.duration,
           start_time: fTime24(obj.start_time),
           end_time: fTime24(obj.end_time),
           reason: obj.reason,
@@ -205,26 +294,64 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     if (error) {
       return toast.warn('Please enter valid time slot!');
     }
+    var spDays = null;
+    var sDate = data?.start_date;
+    var eDate = data?.end_date;
+    var staffId = data?.staff_id?.id;
 
-    const body = {
-      id: editObject?.id,
-      obj: {
-        staff_id: data?.staff_id?.id,
-        speciality_id: spIds?.toString(),
+    dispatch(
+      UserBookTime({
+        user_id: data?.staff_id?.id,
         sub_speciality_id: subSpArr?.toString(),
-        break_time: break_time,
-        start_date: moment(data.start_date).format('DD-MM-YYYY'),
-        end_date: moment(data.end_date).format('DD-MM-YYYY'),
-        days: wekArr?.length > 0 ? wekArr : [moment(data.start_date).format('dddd')],
-        repeat_event: data.repeat_event ? 1 : 0,
-      },
-    };
-
-    dispatch(editObject ? updateUserBreaks(body) : addUserBreaks(body?.obj))
+        start_date: moment(sDate).format('DD-MM-YYYY'),
+        end_date: moment(eDate).format('DD-MM-YYYY'),
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          handleReset();
+          var apptData = data?.data;
+          if (moment(sDate).isSame(moment(eDate))) {
+            const newWeekArr = [
+              {
+                status: true,
+                day: moment(sDate).format('dddd'),
+              },
+            ];
+            var newArr = createRecurringBreak(sDate, eDate, newWeekArr, slots);
+            spDays = handleBreakRecurrArr(newArr, apptData);
+          } else {
+            spDays = handleBreakRecurrArr(recurringBreakData, apptData);
+          }
+          if (spDays?.blockArr?.length > 0) {
+            setApptSlotData(spDays?.blockArr);
+            setShow(true);
+          } else {
+            setApptSlotData([]);
+
+            const body = {
+              id: singleBreakData?.id,
+              obj: {
+                staff_id: staffId,
+                speciality_id: spIds?.toString(),
+                sub_speciality_id: subSpArr?.toString(),
+                break_time: break_time,
+                start_date: moment(sDate).format('DD-MM-YYYY'),
+                end_date: moment(eDate).format('DD-MM-YYYY'),
+                days: wekArr?.length > 0 ? wekArr : [moment(sDate).format('dddd')],
+                repeat_event: data?.repeat_event ? 1 : 0,
+                day_event: spDays?.newArr,
+              },
+            };
+
+            dispatch(singleBreakData?.id ? updateUserBreaks(body) : addUserBreaks(body?.obj))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  handleReset();
+                }
+              });
+          }
         }
       });
   };
@@ -256,7 +383,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
               <Typography component="span" sx={backIconStyle} onClick={() => handleGoBack()}>
                 {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
               </Typography>
-              {editObject?.id ? 'Update Break Time' : 'Add Break Time'}
+              {singleBreakData?.id ? 'Update Break Time' : 'Add Break Time'}
             </HeadTitle>
           </TitleWrapper>
         </Grid>
@@ -342,16 +469,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
                   label={item?.day}
                   // disabled={viewOnly}
                   value={item?.status}
-                  changehandler={(newValue) => {
-                    // dispatch(handleClassAvailabilityTable({ check: 'empty' }));
-                    dispatch(
-                      handleDays({
-                        check: 'add',
-                        newValue,
-                        index,
-                      })
-                    );
-                  }}
+                  changehandler={(newValue) => handleBreakDays(newValue, index)}
                 />
               ))}
             </Grid>
@@ -361,15 +479,19 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
                 <DatePicker
                   selected={watch('end_date')}
                   // minDate={watch('start_date')}
-                  onChange={(date) => {
-                    setValue('end_date', date);
-                  }}
+                  onChange={(date) => handleTillDate(date)}
                   dateFormat="dd/MM/yyyy"
                   placeholderText="DD/MM/YYYY"
                 />
               </CustomDatePicker>
             </Grid>
           </>
+        )}
+
+        {recurringBreakData?.length > 0 && (
+          <Grid item xs={12}>
+            <BreakRecurringTable tableData={recurringBreakData} />
+          </Grid>
         )}
 
         <Grid item xs={12} textAlign="right" marginTop={1}>
@@ -386,6 +508,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           <MuiSubmitBtn type="submit" width="6rem" height="2.2rem" text="Save" />
         </Grid>
       </Grid>
+      {show && <ApptsBookedModal open={show} close={() => setShow(false)} tableData={ApptSlotData} />}
     </>
   );
 };

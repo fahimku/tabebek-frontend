@@ -12,11 +12,11 @@ export default function ApptCalendarWeek({
   ...props
 }) {
   const currRange = useMemo(() => ApptCalendarWeek.range(date, { localizer }), [date, localizer]);
-  console.log(max, min, 'currRange');
 
   // const handleSelectSlot = (selected) => {
   //   console.log(selected);
   // };
+  // console.log(props, props?.getNow());
 
   return (
     <TimeGrid

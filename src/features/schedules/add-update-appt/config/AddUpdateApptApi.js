@@ -218,8 +218,7 @@ export const CancelAppt = createAsyncThunk('apptAddUpdate/CancelAppt', async (bo
 });
 
 export const PatientApptCheck = createAsyncThunk('apptAddUpdate/PatientApptCheck', async (body) => {
-  let result = await apiInstance
-    .post(`patient-appt-availability`, body)
+  let result = await AsyncInstance.post(`patient-appt-availability`, body)
     .then((response) => {
       return response;
     })
@@ -242,7 +241,7 @@ export const GetBillingAppt = createAsyncThunk('apptAddUpdate/GetBillingAppt', a
   return result;
 });
 
-export const StaffRosterBreaks = createAsyncThunk('apptCalendar/StaffRosterBreaks', async (body) => {
+export const StaffRosterBreaks = createAsyncThunk('apptAddUpdate/StaffRosterBreaks', async (body) => {
   let result = await AsyncInstance.post(`calendar-practitioner-roster`, body)
     .then((response) => {
       return response;
@@ -254,10 +253,20 @@ export const StaffRosterBreaks = createAsyncThunk('apptCalendar/StaffRosterBreak
   return result;
 });
 
+export const RecurringApptApi = createAsyncThunk('apptAddUpdate/RecurringApptApi', async (body) => {
+  let result = await AsyncInstance.post(`class-availability`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
-export const RecurringApptApi = createAsyncThunk('apptCalendar/RecurringApptApi', async (body) => {
-  let result = await apiInstance
-    .post(`class-availability`, body)
+  return result;
+});
+
+export const GetApptLogs = createAsyncThunk('apptAddUpdate/GetApptLogs', async (id) => {
+  let result = await AsyncInstance.get(`appointment-log/${id}`)
     .then((response) => {
       return response;
     })

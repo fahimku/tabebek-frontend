@@ -1,5 +1,4 @@
 import { Box, Grid, List, ListItem, Tab, Tabs } from '@mui/material';
-import { t } from 'i18next';
 import React, { useEffect, useRef, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { TabPanel } from 'src/components/ui/TabPanel';
@@ -53,7 +52,9 @@ const AddUpdateAppt = () => {
   const { state } = useLocation();
   const { apptModalDetails, singleApptData, apptModal, singlePackageServicesList, calSlotObj, aptViewFrom } =
     useSelector((state) => state.AddUpdateApptSlice);
-  const { apptFilterObj, calendarStaffList, SpListForPopUp } = useSelector((state) => state.ApptCalendarSlice);
+  const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { appointment, appointment_invoice, appointment_receipt } = roleHasPermissionList;
   const { handleSubmit, control, reset, setValue, watch, getValues, formState, setError, clearErrors } = useForm({
@@ -112,6 +113,7 @@ const AddUpdateAppt = () => {
           setValue('duration', newObj?.duration);
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('service_type', newObj?.service_type);
+          setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
           const billBody = {
             appointment_id: newObj?.id,
             business_unit_id: userData?.default_login_business_unit_id,
@@ -171,7 +173,11 @@ const AddUpdateAppt = () => {
     setValue('patient_type', apptModalDetails?.patient_type);
     setValue('staff_id', apptFilterObj?.staff_id);
     setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-    setValue('date', apptModalDetails?.date);
+    if (viewType === 'week') {
+      setValue('date', null);
+    } else {
+      setValue('date', apptModalDetails?.date);
+    }
     setValue('visit_type', apptModalDetails?.visit_type);
     setValue('appointment_type', apptModalDetails?.appointment_type);
     setValue('appointment_status', apptModalDetails?.appointment_status);
