@@ -158,7 +158,7 @@ const PatientDemographicsTable = ({
       minWidth: '9rem',
       omit: true,
 
-      selector: (row) => (row?.hijri_date_of_birth ? moment(row?.hijri_date_of_birth).format('DD-MM-YYYY') : '-'),
+      selector: (row) => row?.hijri_date_of_birth || '-',
     },
     {
       name: 'Bill Type',

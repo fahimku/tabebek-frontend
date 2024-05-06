@@ -208,8 +208,9 @@ const PatientDemographics = () => {
               row?.id_type || '',
               row?.iqama_id_no || '',
               row?.gender || '',
-              row?.dob ? moment(row?.dob).format('DD-MM-YYYY') : '',
-              row?.hijri_date_of_birth ? moment(row?.hijri_date_of_birth).format('DD-MM-YYYY') : '',
+              row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '',
+
+              row?.hijri_date_of_birth || '',
               row.bill_type || '',
               row.reference_mrn || '',
               row?.country_information?.name || '',
