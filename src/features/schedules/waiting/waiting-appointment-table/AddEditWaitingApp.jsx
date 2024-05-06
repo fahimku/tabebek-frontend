@@ -38,6 +38,7 @@ const AddEditWaitingApp = ({
   const { t } = useTranslation();
   const dispatch = useDispatch();
   const [classList, setClassList] = useState([]);
+  const [classLoading, setClassLoading] = useState(false);
   const { calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList } = useSelector(
     (state) => state.ApptCalendarSlice
   );
@@ -89,16 +90,21 @@ const AddEditWaitingApp = ({
         '';
     }
 
+    setClassLoading(true);
+
     dispatch(
       filterClassRecurringAppt({
-        appointment_date: getDateFormate(watch('appointment_date')),
+        appointment_date: moment(watch('appointment_date')).format('DD-MM-YYYY'),
         staff_id: watch('staff_id').id,
         sub_speciality_id: supSp,
       })
     )
       .unwrap()
       .then(({ data }) => {
-        if (data.success) setClassList(data?.data);
+        if (data.success) {
+          setClassList(data?.data);
+        }
+        setClassLoading(false);
       });
   }, [watch('type'), watch('appointment_date'), watch('speciality_id')]);
 
@@ -121,35 +127,40 @@ const AddEditWaitingApp = ({
       return toast.warning('please add proper sequence');
     }
 
-    let sp = [];
-    let subSp = [];
-    if (data?.speciality_id?.id === -1) {
-      calendarSpList.map((v) => {
-        if (v.id !== -1) {
-          sp.push(v.id);
-          subSp.push(v.sub_specialities[0].id);
-        }
-      });
-    } else {
-      sp = data?.speciality_id?.id;
-      subSp =
-        data?.speciality_id?.sub_specialities &&
-        data?.speciality_id?.sub_specialities.length > 0 &&
-        data?.speciality_id?.sub_specialities[0]?.id;
-    }
+    // let sp = [];
+    // let subSp = [];
+    // if (data?.speciality_id?.id === -1) {
+    // calendarSpList.map((v) => {
+    //   if (v.id !== -1) {
+    //     sp.push(v.id);
+    //     subSp.push(v.sub_specialities[0].id);
+    //   }
+    // });
+    // } else {
+    // sp = data?.speciality_id?.id;
+    // subSp =
+    //   data?.speciality_id?.sub_specialities &&
+    //   data?.speciality_id?.sub_specialities.length > 0 &&
+    //   data?.speciality_id?.sub_specialities[0]?.id;
+    // }
 
     const body = {
+      // speciality_id: sp.toString(),
+      // sub_speciality_id: subSp.toString(),
       appointment_date: moment(data.appointment_date).format('DD-MM-YYYY'),
       patient_id: data?.patient_id.country_information ? data?.patient_id?.id : data?.patient_id?.patient_id,
-      speciality_id: sp.toString(),
-      sub_speciality_id: subSp.toString(),
+      speciality_id: data?.speciality_id?.id,
+      sub_speciality_id:
+        data?.speciality_id?.sub_specialities &&
+        data?.speciality_id?.sub_specialities.length > 0 &&
+        data?.speciality_id?.sub_specialities[0]?.id,
 
       staff_id: data?.staff_id?.id,
-      priority: data.priority,
-      sequence: 1,
-      note: data.note,
-      type: data.type, //Class/Appointment
-      class_id: data.class_recurring_id.class_id || '', // getting class_id
+      priority: data?.priority,
+      sequence: data?.sequence,
+      note: data?.note,
+      type: data?.type, //Class/Appointment
+      class_id: data?.class_recurring_id?.class_id || '', // getting class_id
       class_recurring_id: data?.class_recurring_id?.id || '', // normal id
     };
 
@@ -205,14 +216,17 @@ const AddEditWaitingApp = ({
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             disableClearable={true}
             changehandler={(newValue) => {
-              setValue('speciality_id', { id: -1, speciality_name: 'All' });
               dispatch(
                 CalendarSpStaff({
                   date: moment().format('DD-MM-YYYY'),
                   practitioner_id: newValue?.id,
                   allow_multiple_appointments: newValue?.allow_multiple_appointments,
                 })
-              );
+              )
+                .unwrap()
+                .then(({ data, success }) => {
+                  if (success) setValue('speciality_id', data.data[1] || '');
+                });
             }}
             list={calendarStaffList}
             control={control}
@@ -226,8 +240,11 @@ const AddEditWaitingApp = ({
           <MuiAutoComplete
             name="speciality_id"
             label={t('Speciality')}
+            disabled={!watch('staff_id')}
             disableClearable={true}
-            list={calendarSpList}
+            list={calendarSpList.filter((v, i) => {
+              return i !== 0;
+            })}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.speciality_name || ''}
             changehandler={(newValue) => {}}
@@ -277,6 +294,7 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
+
         <Grid item xs={12} md={4}>
           <MuiTextField
             name="patient_mrn"
@@ -289,6 +307,7 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
+
         <Grid item xs={12} md={4}>
           <MuiTextField
             name="Phone"
@@ -317,6 +336,7 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
+
         <Grid item xs={12} md={4}>
           <MuiTextField
             name="sequence"
@@ -328,11 +348,12 @@ const AddEditWaitingApp = ({
             }}
           />
         </Grid>
+
         <Grid item xs={12} md={4}>
           <MuiSelect
             name="type"
             label={t('Type')}
-            disabled={!watch('staff_id') ? true : false}
+            disabled={!watch('staff_id') || !watch('speciality_id') ? true : false}
             control={control}
             rules={{
               required: true,
@@ -364,6 +385,8 @@ const AddEditWaitingApp = ({
             <MuiAutoComplete
               name="class_recurring_id"
               label={t('Class Recurring')}
+              loading={classLoading}
+              disabled={classLoading}
               getOptionLabel={(option) => (option.code && option.name ? option.code + '-' + option.name : '')}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               disableClearable={true}

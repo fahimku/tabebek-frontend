@@ -34,17 +34,18 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
   }, [isConfirm]);
 
   const handleEdit = () => {
+    setMenu(null);
     setShow(true);
-    console.log('row', row, row.appointment_date);
 
     setMode('Edit');
 
     setValue('appointment_date', row.appointment_date);
     setValue('patient_id', row.patient_information);
+
     setValue('speciality_id', {
-      speciality_name: row.speciality_information.name,
-      id: row.speciality_information.id,
-      sub_specialities: [row.sub_speciality_information],
+      speciality_name: row?.speciality_information?.name,
+      id: row?.speciality_information?.id,
+      sub_specialities: [row?.sub_speciality_information],
     });
     setValue('sub_speciality_id', row.sub_speciality_information);
     setValue('staff_id', row.staff_information);
@@ -64,6 +65,9 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
     setOpenDelete(true);
     setMenu(null);
   };
+  const handleCreateAppointment = () => {
+    console.log('hello');
+  };
 
   return (
     <>
@@ -72,6 +76,7 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
       </IconButton>
       {menu && (
         <DropDown ddlist={[]} ddWidth="8rem" control={menu} setcontrol={setMenu}>
+          {row.status === 'Pending' && <MenuItem onClick={() => handleCreateAppointment()}>Create Appt.</MenuItem>}
           <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
           <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
         </DropDown>

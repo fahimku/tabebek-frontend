@@ -29,8 +29,8 @@ const WaitingAppointmentSlice = createSlice({
         speciality_id: '',
         sub_speciality_id: '',
         staff_id: '',
-        priority: 'Medium',
-        type: 'Appointment',
+        priority: '',
+        type: '',
         class_recurring_id: '',
       };
     },

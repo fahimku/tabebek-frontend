@@ -13,6 +13,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import TableAction from './TableAction';
+import { handleStatus } from 'src/features/billing-new/service-orders/service-order-table';
 
 const WaitingAppointmentTable = ({
   tableData,
@@ -114,7 +115,15 @@ const WaitingAppointmentTable = ({
       minWidth: '9rem',
       selector: (row) => row?.priority || '-',
     },
-
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+      cell: (row) => handleStatus(row?.status) || '',
+      style: {
+        minWidth: '0 !important',
+      },
+    },
     {
       name: (
         <>
@@ -141,29 +150,32 @@ const WaitingAppointmentTable = ({
   };
 
   return (
-    <>
-      <DataTable
-        title={filters}
-        columns={visibleColumns}
-        data={tableData}
-        pagination
-        paginationComponent={CustomTablePagination}
-        progressPending={loading}
-        progressComponent={<LinearIndeterminate />}
-        paginationServer
-        paginationTotalRows={totalRows}
-        onChangeRowsPerPage={handlePerRowsChange}
-        onChangePage={handlePageChange}
-        direction="auto"
-        fixedHeaderScrollHeight="75vh"
-        responsive
-        subHeaderAlign="right"
-        subHeaderWrap
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        customStyles={customStyles}
-      />
+    <Box>
+      {filters}
+      <Box pt={2}>
+        <DataTable
+          title={''}
+          columns={visibleColumns}
+          data={tableData}
+          pagination
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          paginationServer
+          paginationTotalRows={totalRows}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </Box>
       <DataTableSettingModal
         open={open}
         close={() => setOpen(false)}
@@ -172,7 +184,7 @@ const WaitingAppointmentTable = ({
         preDisabled={['Date', 'Patient Name', 'Doctor', 'Speciality', 'Date', 'Status']}
         handleCheckboxChange={handleCheckboxChange}
       />
-    </>
+    </Box>
   );
 };
 

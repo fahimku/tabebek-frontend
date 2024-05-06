@@ -323,6 +323,7 @@ import AppointmentAnalytics from 'src/features/reports/components/appointment-re
 import NewApptDashboard from 'src/features/schedules/new-appointments';
 import AppointmentDashboard from 'src/features/schedules/pages/appointments/AppointmentDashboard';
 import WaitingAppointmentMain from 'src/features/schedules/waiting';
+import PatientDemographics from 'src/features/reports/components/patient-reports/patient-demographics/PatientDemographics';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -768,6 +769,9 @@ const MainRoutes = () => {
             <Route path="incentive-summary" element={<IncentiveReport />} />
             <Route path="practitioner-sale-summary" element={<PractitionerSaleReport />} />
             <Route path="patient-clinic-summary" element={<PatientClinicSummary />} />
+
+            <Route path="patient-demographics" element={<PatientDemographics />} />
+
             <Route path="Patient-registration-summary" element={<PatientRegistrationSummary />} />
             <Route path="approval-sale-summary" element={<ApprovalSaleReport />} />
             <Route path="alrajhi-summary" element={<AlrajhiReport />} />
