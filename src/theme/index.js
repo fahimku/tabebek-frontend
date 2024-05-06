@@ -169,7 +169,7 @@ export default createTheme({
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme, ownerState }) => ({
-          color: `${theme.palette.gray.main} `,
+          // color: `${theme.palette.gray.main} `,
           '& fieldset': {
             borderColor: ownerState.error
               ? `${theme.palette.gray.light} !important`

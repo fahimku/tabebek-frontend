@@ -65,14 +65,6 @@ const ApptClassTable = ({
     return <MuiChip color={color} bgColor={bgColor} label={statusValue} />;
   };
 
-  const handleSessCount = (row) => {
-    var qty1 = row?.consumed_session_count;
-    var qty2 = row?.session_count;
-    var usedQty = qty1 > qty2 ? 0 : qty2 - qty1;
-
-    return `${usedQty} / ${qty2}`;
-  };
-
   const tableColums = [
     {
       name: 'Code',
@@ -111,7 +103,7 @@ const ApptClassTable = ({
       name: 'Session Count',
       sortable: false,
       omit: false,
-      selector: (row) => handleSessCount(row) || '-',
+      selector: (row) => row?.session_count || '-',
     },
     {
       name: 'Practitioner',
@@ -172,7 +164,6 @@ const ApptClassTable = ({
         progressComponent={<LinearIndeterminate />}
         onChangeRowsPerPage={handlePerRowsChange}
         onChangePage={handlePageChange}
-        defaultSortFieldId={1}
         direction="auto"
         fixedHeaderScrollHeight="75vh"
         responsive

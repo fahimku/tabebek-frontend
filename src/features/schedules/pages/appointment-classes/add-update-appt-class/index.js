@@ -36,7 +36,6 @@ import { toast } from 'react-toastify';
 import ApptClassAvailability from './appt-class-availability';
 import { CheckAvailability } from '../../bulk-appointments/config/BulkAppointmentApi';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
-import { fTime24 } from 'src/utils/formatTime';
 
 const moment = require('moment');
 
@@ -167,7 +166,6 @@ const AddUpdateApptClass = () => {
       speciality_id: '',
       sub_speciality_id: '',
       staff_id: '',
-      duration: '15',
     },
   });
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -316,13 +314,6 @@ const AddUpdateApptClass = () => {
     }
   };
 
-  const handleDuration = (newValue) => {
-    var startTime = moment(watch('start_time')?.time, 'h:mm A');
-    var endTime = startTime.clone().add(newValue, 'minutes');
-    var endTimeStr = fTime24(endTime);
-    setValue('end_time', endTimeStr);
-  };
-
   const handleStartDate = (newValue) => {
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     setValue('staff_id', null);
@@ -344,14 +335,10 @@ const AddUpdateApptClass = () => {
     } else {
       clearErrors('start_time');
       setValue('start_time', newValue);
-      var startTime = moment(newValue?.time, 'h:mm A');
-      var endTime = startTime.clone().add(watch('duration'), 'minutes');
-      var endTimeStr = fTime24(endTime);
-      setValue('end_time', endTimeStr);
-      // if (globalServiceList?.length > 0) {
-      //   var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
-      //   setValue('end_time', toHoursAndMinutes(toSeconds(newValue?.time) + sDurSum * 60));
-      // }
+      if (globalServiceList?.length > 0) {
+        var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
+        setValue('end_time', toHoursAndMinutes(toSeconds(newValue?.time) + sDurSum * 60));
+      }
     }
   };
 
@@ -409,47 +396,46 @@ const AddUpdateApptClass = () => {
   };
 
   const handleCheckAvailability = (data) => {
-    // if (globalServiceList?.length <= 0) toast.warn('Please select atleast one service');
-    // else {
-    // }
-
-    var arr = [];
-    weekArr?.map((item) => {
-      if (item?.status) arr.push(item?.day);
-    });
-    var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
-    var dayArr = getDaysArray(data?.start_date, data?.end_date, arr);
-    setValue('session_count', dayArr?.length);
-    if (arr?.length <= 0) return toast.warn('Please select days.');
-    const body = {
-      business_unit_id: logedBuID,
-      session_per_day: 1,
-      session_interval: 'Day',
-      daysValues: arr,
-      start_date: getDateFormate(new Date(data?.start_date)),
-      end_date: getDateFormate(new Date(data?.end_date)),
-      quantity: dayArr?.length, // all week days sum like sun 2 then mon 2 ... 2+2 = 4
-      no_of_session: 1,
-      duration: watch('duration'), // calc. from service dur. plus
-      start_time: data?.start_time?.time,
-      staff_id: data?.staff_id?.id,
-      sub_specialty_id: data?.sub_speciality_id?.id,
-    };
-    // console.log(body);
-    dispatch(CheckAvailability(body))
-      .unwrap()
-      .then((response) => {
-        dispatch(
-          handleClassAvailabilityTable({
-            check: 'newList',
-            newValue: response?.data?.data,
-            startTime: data?.start_time?.time,
-            endTime: data?.end_time?.time,
-            duration: sDurSum,
-            doctor: data?.staff_id,
-          })
-        );
+    if (globalServiceList?.length <= 0) toast.warn('Please select atleast one service');
+    else {
+      var arr = [];
+      weekArr?.map((item) => {
+        if (item?.status) arr.push(item?.day);
       });
+      var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
+      var dayArr = getDaysArray(data?.start_date, data?.end_date, arr);
+      setValue('session_count', dayArr?.length);
+      if (arr?.length <= 0) return toast.warn('Please select days.');
+      const body = {
+        business_unit_id: logedBuID,
+        session_per_day: 1,
+        session_interval: 'Day',
+        daysValues: arr,
+        start_date: getDateFormate(new Date(data?.start_date)),
+        end_date: getDateFormate(new Date(data?.end_date)),
+        quantity: dayArr?.length, // all week days sum like sun 2 then mon 2 ... 2+2 = 4
+        no_of_session: 1,
+        duration: sDurSum, // calc. from service dur. plus
+        start_time: data?.start_time?.time,
+        staff_id: data?.staff_id?.id,
+        sub_specialty_id: data?.sub_speciality_id?.id,
+      };
+      // console.log(body);
+      dispatch(CheckAvailability(body))
+        .unwrap()
+        .then((response) => {
+          dispatch(
+            handleClassAvailabilityTable({
+              check: 'newList',
+              newValue: response?.data?.data,
+              startTime: data?.start_time?.time,
+              endTime: data?.end_time?.time,
+              duration: sDurSum,
+              doctor: data?.staff_id,
+            })
+          );
+        });
+    }
   };
 
   const handleAddAppClass = () => {
@@ -457,30 +443,30 @@ const AddUpdateApptClass = () => {
     var recuringArr = [];
     var daysArr = [];
     let isValidAllUsers = true;
-    // var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
-    // if (assignPatientJson?.length > Number(watch('patient_limit')))
-    //   return toast.warn('Assigned Patients should be less then patient limit.');
+    var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
+    if (assignPatientJson?.length > Number(watch('patient_limit')))
+      return toast.warn('Assigned Patients should be less then patient limit.');
     if (availabilityClassList?.length <= 0) return toast.warn('Appointments Should not be empty.');
 
-    // assignPatientJson?.forEach((item) => {
-    //   if (item?.patientData?.id) {
-    //     patientArr.push({
-    //       id: item?.patientData?.id,
-    //       type: 'New',
-    //     });
-    //   } else {
-    //     isValidAllUsers = false;
-    //   }
-    // });
-    // if (!isValidAllUsers) return toast.warn('Each user details should be full filled.');
-    // var sTime = toSeconds(watch('start_time')?.time);
-    // var eTime = toSeconds(watch('end_time'));
-    // var diffTime = (eTime - sTime) / 60;
+    assignPatientJson?.forEach((item) => {
+      if (item?.patientData?.id) {
+        patientArr.push({
+          id: item?.patientData?.id,
+          type: 'New',
+        });
+      } else {
+        isValidAllUsers = false;
+      }
+    });
+    if (!isValidAllUsers) return toast.warn('Each user details should be full filled.');
+    var sTime = toSeconds(watch('start_time')?.time);
+    var eTime = toSeconds(watch('end_time'));
+    var diffTime = (eTime - sTime) / 60;
     // console.log({ sDurSum, diffTime, sTime, eTime, sdfsd: watch('end_time') });
-    // if (sDurSum !== diffTime)
-    //   return alert(
-    //     `Your service duration is: ${sDurSum} and Time diff. is: ${diffTime}. Please adjust your time like. ${sDurSum} = ${diffTime}`
-    //   );
+    if (sDurSum !== diffTime)
+      return alert(
+        `Your service duration is: ${sDurSum} and Time diff. is: ${diffTime}. Please adjust your time like. ${sDurSum} = ${diffTime}`
+      );
 
     availabilityClassList?.map((recItem) => {
       recuringArr.push({
@@ -515,8 +501,7 @@ const AddUpdateApptClass = () => {
         speciality_id: watch('speciality_id')?.id || '',
         sub_speciality_id: watch('sub_speciality_id')?.id || '',
         patients: patientArr,
-        billing: [],
-        // billing: handleServiceArr(globalServiceList, availabilityClassList?.length),
+        billing: handleServiceArr(globalServiceList, availabilityClassList?.length),
         recurring_appointment: recuringArr,
       },
     };
@@ -739,22 +724,6 @@ const AddUpdateApptClass = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={4} lg={3}>
-            <MuiAutoComplete
-              name="duration"
-              label={t('duration')}
-              isRequired={true}
-              disableClearable={true}
-              list={[15, 30, 45, 60, 75, 90]}
-              isOptionEqualToValue={(option, value) => option === value}
-              getOptionLabel={(option) => option || ''}
-              changehandler={(newValue) => handleDuration(newValue)}
-              control={control}
-              rules={{
-                required: true,
-              }}
-            />
-          </Grid>
           <Grid
             item
             xs={12}
@@ -769,10 +738,10 @@ const AddUpdateApptClass = () => {
             <MuiTextField
               name="end_time"
               label={t('End Time')}
-              readOnly={true}
+              readOnly={false}
               control={control}
               rules={{
-                required: true,
+                required: false,
               }}
             >
               <ShowInfoIcon title="According to service duration." />
@@ -795,7 +764,7 @@ const AddUpdateApptClass = () => {
               }}
             /> */}
           </Grid>
-          {/* <Grid item xs={12}>
+          <Grid item xs={12}>
             <AssignedPatients
               formData={watch('speciality_id')}
               addPatientCount={parseFloat(watch('patient_limit'))}
@@ -804,7 +773,7 @@ const AddUpdateApptClass = () => {
           </Grid>
           <Grid item xs={12}>
             <AssignedGlobalServices viewOnly={viewOnly} />
-          </Grid> */}
+          </Grid>
           <Grid item xs={12}>
             <ApptClassAvailability watch={watch} control={control} viewOnly={viewOnly} />
           </Grid>

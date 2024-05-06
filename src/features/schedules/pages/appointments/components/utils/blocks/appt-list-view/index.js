@@ -1,12 +1,11 @@
 import React, { useEffect, useRef } from 'react';
-import { Box, CircularProgress, Grid, IconButton, MenuItem } from '@mui/material';
+import { CircularProgress, Grid, IconButton, MenuItem } from '@mui/material';
 import { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { debounceFunc } from 'src/constants/helper';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { AptDoctors, AptPatients, SearchAppointment, loadingAppts } from '../../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import SearchApptTable from '../search-appt-table/SearchApptTable';
@@ -19,7 +18,6 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import 'src/assets/ReactDatePicker.css';
-import AddUpdateAppt from 'src/features/schedules/add-update-appt';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
@@ -28,7 +26,6 @@ const ApptListView = () => {
   const { aptDoctorsList, aptPatientsList, searchAppointmentList, searchApptFilterObj } = useSelector(
     (state) => state.AppointmentSlice
   );
-  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   const { control, watch, reset } = useForm({
     defaultValues: {
       start_date: searchApptFilterObj?.start_date,
@@ -372,7 +369,6 @@ const ApptListView = () => {
           {loading && <LoadingButton loading variant="outlined" />}
         </Grid>
       </Grid>
-      {apptModal && <AddUpdateAppt />}
     </>
   );
 };

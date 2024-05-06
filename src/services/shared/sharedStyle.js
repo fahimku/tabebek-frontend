@@ -23,7 +23,6 @@ import DataTable from 'react-data-table-component';
 import { Timeline, timelineItemClasses } from '@mui/lab';
 import Tooltip, { tooltipClasses } from '@mui/material/Tooltip';
 
-
 // simple
 export const SvgIconStyle = {
   fontSize: '20px',
@@ -480,6 +479,8 @@ export const StyledTimeLine = styled(Timeline)(({ theme }) => ({
     paddingBottom: '0',
     marginTop: '-5px',
     marginBottom: '10px',
+    // color: theme?.palette.gray.light,
+    color: '#c8c7c7',
   },
   '.MuiTimelineDot-root': {
     marginTop: '0',

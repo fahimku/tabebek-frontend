@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
-import { DeleteDocBreakTime, deleteUserBreaks } from '../config/BreakTimeApi';
+import { DeleteDocBreakTime, ViewBreakTime, deleteUserBreaks } from '../config/BreakTimeApi';
 import { useDispatch } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
@@ -13,6 +13,7 @@ import { handleEditObject, handleUpdateDocBreakTime } from '../config/BreakTimeS
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { useSelector } from 'react-redux';
+import moment from 'moment';
 
 const DocBreakTimeTable = ({ selectedItem }) => {
   const tableColums = [
@@ -84,7 +85,8 @@ const BreakTimeTableAction = ({ row, fetchList, setIsEdit }) => {
   const handleEdit = () => {
     setMenu(null);
     setIsEdit(true);
-    dispatch(handleEditObject(row));
+    // dispatch(handleEditObject(row));
+    dispatch(ViewBreakTime(row?.id));
   };
   const handleDelete = () => {
     setOpenDelete(true);
@@ -122,14 +124,14 @@ const BreakTimeTable = ({ fetchList, setIsEdit, loading, totalRows, handlePerRow
     {
       name: 'Start Date',
       sortable: false,
-      cell: (row) => row?.start_date || '-',
-      selector: (row) => row?.start_date || '-',
+      cell: (row) => moment(row?.start_date).format('DD-MM-YYYY') || '-',
+      selector: (row) => moment(row?.start_date).format('DD-MM-YYYY') || '-',
     },
     {
       name: 'End Date',
       sortable: false,
-      cell: (row) => row?.end_date || '-',
-      selector: (row) => row?.end_date || '-',
+      cell: (row) => moment(row?.end_date).format('DD-MM-YYYY') || '-',
+      selector: (row) => moment(row?.end_date).format('DD-MM-YYYY') || '-',
     },
     {
       name: 'Action',

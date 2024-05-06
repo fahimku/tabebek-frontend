@@ -1,13 +1,59 @@
-import React from 'react';
-import DataTable from 'react-data-table-component';
-import { Box } from '@mui/material';
-import { StyledDataTable, dataTableStyle } from 'src/services/shared/sharedStyle';
+import React, { useEffect, useState } from 'react';
+import { Box, IconButton, Typography } from '@mui/material';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { useNavigate } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
+import DeleteIcon from '@mui/icons-material/Delete';
 import { handleAptRecurring } from '../config/AddUpdateApptSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+// import MuiModal from 'src/components/ui/MuiModal';
+// import { t } from 'i18next';
+
+const RecurringApptTableAction = ({ row, index }) => {
+  const dispatch = useDispatch();
+
+  // const [isConfirm, setIsConfirm] = useState(false);
+  // const [openDelete, setOpenDelete] = useState(false);
+
+  // useEffect(() => {
+  //   if (isConfirm) {
+  //     dispatch(
+  //       handleAptRecurring({
+  //         check: 'DELETE',
+  //         dIndex: index,
+  //       })
+  //     );
+  //     setIsConfirm(false);
+  //     setOpenDelete(false);
+  //   }
+  // }, [isConfirm]); 
+
+  return (
+    <>
+      <IconButton
+        disabled={row?.so_transaction || row?.package_transaction}
+        onClick={() => {
+          // setOpenDelete(true);
+          dispatch(
+            handleAptRecurring({
+              check: 'DELETE',
+              dIndex: index,
+            })
+          );
+        }}
+      >
+        <DeleteIcon />
+      </IconButton>
+      {/* <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center" fontSize={18}>
+          {t('delete_confirmation_msg')}
+        </Typography>
+      </MuiModal> */}
+    </>
+  );
+};
 
 const RecurringApptTable = ({ watch }) => {
   const dispatch = useDispatch();
@@ -81,32 +127,26 @@ const RecurringApptTable = ({ watch }) => {
       omit: false,
       selector: (row) => <RecurringStatus row={row} />,
     },
+    {
+      name: 'Action',
+      sortable: false,
+      omit: false,
+      selector: (row, index) => <RecurringApptTableAction row={row} index={index} />,
+    },
   ];
 
-  const handleRowSelected = React.useCallback((state) => {
-    if (state?.selectedRows?.length > 0) {
-      dispatch(
-        handleAptRecurring({
-          check: 'CHECKEDIDS',
-          list: state?.selectedRows?.map((_, index) => index),
-        })
-      );
-    } else {
-      // console.log('state.selectedRows2');
-      // var arr = [];
-      // recurringList?.map((i, index) => {
-      //   if (i?.isAvailable) arr.push(index);
-      // });
-      // dispatch(
-      //   handleAptRecurring({
-      //     check: 'CHECKEDIDS',
-      //     list: arr,
-      //   })
-      // );
-    }
-  }, []);
+  // const handleRowSelected = React.useCallback((state) => {
+  //   if (state?.selectedRows?.length > 0) {
+  //     dispatch(
+  //       handleAptRecurring({
+  //         check: 'CHECKEDIDS',
+  //         list: state?.selectedRows?.map((_, index) => index),
+  //       })
+  //     );
+  //   }
+  // }, []);
 
-  const selectedRow = React.useCallback((row) => row?.isAvailable, []);
+  // const selectedRow = React.useCallback((row) => row?.isAvailable, []);
 
   return (
     <>
@@ -122,9 +162,9 @@ const RecurringApptTable = ({ watch }) => {
         fixedHeader
         highlightOnHover
         pointerOnHover
-        selectableRowSelected={selectedRow}
-        selectableRows
-        onSelectedRowsChange={handleRowSelected}
+        // selectableRowSelected={selectedRow}
+        // selectableRows
+        // onSelectedRowsChange={handleRowSelected}
       />
     </>
   );
