@@ -166,8 +166,22 @@ const AppointmentSlice = createSlice({
     singlebillApptLockList: [],
     singlebillApptUsedList: [],
     deletedBulkItems: [],
+    appointmentReferralFilters: {
+      to_staff_id: '',
+      bill_type: '',
+      patient_id: '',
+      speciality_id: '',
+      sub_speciality_id: '',
+      status: '',
+      start_date: '',
+      end_date: '',
+      from_staff_id: '',
+    },
   },
   reducers: {
+    handleAppointmentReferralFilters: (state, { payload }) => {
+      state.appointmentReferralFilters[payload.check] = payload.value;
+    },
     handleLockServices: (state, { payload }) => {
       state.singlebillApptLockList = [];
       state.singlebillApptUsedList = [];
@@ -1119,6 +1133,7 @@ const AppointmentSlice = createSlice({
 
 export const {
   handleLockServices,
+  handleAppointmentReferralFilters,
   handlePatientApptAvailability,
   handleSearchApptFilters,
   handleApptList,

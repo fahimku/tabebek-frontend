@@ -78,6 +78,18 @@ export const ApproveDraftDeliveryNotes = createAsyncThunk('deliverynote/ApproveD
   return result;
 });
 
+export const dnAttendanceCertificate = createAsyncThunk('deliverynote/dnAttendanceCertificate', async (id) => {
+  let result = await apiInstance
+    .get(`dn-attendance-certificate/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 export const DeleteDeliveryNote = createAsyncThunk('deliverynote/DeleteDeliveryNote', async (id) => {
   let result = await apiInstance
     .get(`delete-delivery-note/${id}`)

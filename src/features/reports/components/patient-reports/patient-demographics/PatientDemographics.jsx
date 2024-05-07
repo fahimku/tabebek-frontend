@@ -201,12 +201,12 @@ const PatientDemographics = () => {
               row?.registration_date || '',
               row?.salutation || '',
               row?.patient_mrn || '',
-              ` ${row?.first_name || ''} ${row?.family_name || ''}`,
+              ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
               row?.iqama_id_no || '',
               row?.phone || '',
               row?.email || '',
               row?.id_type || '',
-              row?.iqama_id_no || '',
+
               row?.gender || '',
               row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '',
 
@@ -242,10 +242,10 @@ const PatientDemographics = () => {
               'Phone',
               'Email',
               'Id Type',
-              'Iqama Id No',
+
               'Gender',
-              'Dob',
-              'Hijri Dob',
+              'Date Of Birth',
+              'Hijri Date Of Birth',
               'Bill Type',
               'Reference MRN',
               'Nationality',
@@ -495,8 +495,6 @@ const PatientDemographics = () => {
 };
 
 export default PatientDemographics;
-
-const statusList = ['Scheduled', 'Confirmed', 'Arrived', 'Visited', 'Cancelled', 'No Show', 'Walk In'];
 
 const insuranceStyle = {
   '& .MuiAutocomplete-tag': {

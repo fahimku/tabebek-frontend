@@ -7,12 +7,11 @@ import {
   LinearIndeterminate,
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { fTimeString } from 'src/utils/formatTime';
+
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
-// import { PatientApptStatus } from '../appointment-daily-report/AppointmenDailyReportTable';
 
 const PatientDemographicsTable = ({
   tableData,
@@ -22,14 +21,13 @@ const PatientDemographicsTable = ({
   handlePerRowsChange,
   handlePageChange,
 }) => {
-  const navigate = useNavigate();
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([
     'Salutation',
     'Email',
     'Id Type',
-    'Dob',
-    'Hijri Dob',
+    'Date Of Birth',
+    'Hijri Date Of Birth',
     'Patient Category',
     'Religion',
     'Profession',
@@ -46,7 +44,7 @@ const PatientDemographicsTable = ({
     {
       name: 'Serial No',
       sortable: false,
-      minWidth: '9rem',
+      minWidth: '5rem',
       omit: false,
       selector: (row, i) => i + 1,
     },
@@ -83,7 +81,7 @@ const PatientDemographicsTable = ({
       minWidth: '8rem',
       cell: (row) => {
         const iValue = <Box>{` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}</Box>;
-        return <CustomTableCell value={iValue} />;
+        return <CustomTableCell value={iValue || '-'} />;
       },
       selector: (row) => (
         <Tooltip placement="left" title={` ${row?.first_name || ''} ${row?.family_name || ''}`}>
@@ -96,8 +94,8 @@ const PatientDemographicsTable = ({
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      minWidth: '4rem',
-      cell: (row) => <CustomTableCell value={row?.iqama_id_no} />,
+
+      cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
       selector: (row) => (
         <Tooltip placement="left" title={row?.iqama_id_no}>
           <span>{row?.iqama_id_no}</span>
@@ -114,28 +112,21 @@ const PatientDemographicsTable = ({
     },
     {
       name: 'Email',
-      sortable: true,
+      sortable: false,
       minWidth: '9rem',
       omit: false,
 
-      cell: (row) => <CustomTableCell value={row?.email} />,
+      cell: (row) => <CustomTableCell value={row?.email || '-'} />,
       selector: (row) => row?.email || '-',
     },
     {
-      name: ' Id Type',
-      sortable: false,
-      minWidth: '9rem',
-      omit: true,
-      selector: (row) => row?.id_type || '-',
-    },
-
-    {
-      name: 'Iqama Id No',
+      name: 'Id Type',
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      selector: (row) => row?.iqama_id_no || '-',
+      selector: (row) => row?.id_type || '-',
     },
+
     {
       name: 'Gender',
       sortable: false,
@@ -145,18 +136,18 @@ const PatientDemographicsTable = ({
     },
 
     {
-      name: 'Dob',
+      name: 'Date Of Birth',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
 
-      selector: (row) => (row?.dob ? moment(row?.dob).format('DD-MM-YYYY') : '-'),
+      selector: (row) => (row?.date_of_birth ? moment(row?.date_of_birth).format('DD-MM-YYYY') : '-'),
     },
     {
-      name: 'Hijri Dob',
+      name: 'Hijri Date Of Birth',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
 
       selector: (row) => row?.hijri_date_of_birth || '-',
     },
@@ -189,76 +180,76 @@ const PatientDemographicsTable = ({
       selector: (row) => row?.created_by_information?.name || '-',
     },
     {
-      name: 'Patient Category ',
+      name: 'Patient Category',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.patient_categorie || '-',
     },
     {
       name: 'Religion',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.religion || '-',
     },
     {
       name: 'Profession',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.profession || '-',
     },
     {
       name: 'Language',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.language || '-',
     },
     {
       name: 'New Born',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.new_born || '-',
     },
     {
       name: 'Address',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.address || '-',
-      cell: (row) => <CustomTableCell value={row?.address} />,
+      cell: (row) => <CustomTableCell value={row?.address || '-'} />,
     },
     {
-      name: 'Marital Status ',
+      name: 'Marital Status',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.marital_status || '-',
     },
     {
       name: 'Location',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.location || '-',
-      cell: (row) => <CustomTableCell value={row?.location} />,
+      cell: (row) => <CustomTableCell value={row?.location || '-'} />,
     },
     {
       name: 'Referred By',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.referred_by || '-',
-      cell: (row) => <CustomTableCell value={row?.referred_by} />,
+      cell: (row) => <CustomTableCell value={row?.referred_by || '-'} />,
     },
     {
       name: 'Blood Group',
       sortable: false,
       minWidth: '9rem',
-      omit: true,
+      omit: false,
       selector: (row) => row?.blood_group || '-',
     },
 
@@ -274,12 +265,14 @@ const PatientDemographicsTable = ({
           </IconButton>
         </>
       ),
-      cell: (row, index) => <></>,
+      cell: () => <></>,
       maxWidth: '0',
     },
   ];
 
-  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const visibleColumns = tableColums.filter((column) => {
+    return !omittedColumns?.includes(column?.name);
+  });
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
     setOmittedColumns((prevColumns) =>
@@ -293,7 +286,6 @@ const PatientDemographicsTable = ({
         {filters}
         <Box sx={{ pt: 4 }}>
           <DataTable
-            // title={filters}
             columns={visibleColumns}
             data={tableData}
             pagination

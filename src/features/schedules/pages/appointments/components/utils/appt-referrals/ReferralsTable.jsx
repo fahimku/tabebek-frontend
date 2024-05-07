@@ -23,6 +23,7 @@ import { fNumber } from 'src/utils/formatNumber';
 import moment from 'moment';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import RefrralTableAction from './TableAction';
+import ReferralViewModel from './ReferralViewModel';
 
 const ReferralsTable = ({
   tableData,
@@ -44,6 +45,8 @@ const ReferralsTable = ({
   const [isConfirmMD, setIsConfirmMD] = useState(false);
   const [openMD, setOpenMD] = useState(false);
   const [toggleCleared, setToggleCleared] = useState(false);
+  const [mdlOpen, setMdlOpen] = useState(false);
+  const [row, setRow] = useState(null);
 
   const { logedinBusinessunitList } = useSelector((s) => s.HeaderSlice);
   const dispatch = useDispatch();
@@ -101,8 +104,6 @@ const ReferralsTable = ({
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
   }, []);
-
-
 
   const tableColums = [
     {
@@ -171,7 +172,9 @@ const ReferralsTable = ({
           </IconButton>
         </>
       ),
-      cell: (row, index) => <RefrralTableAction index={index} selectedItem={row} />,
+      cell: (row, index) => (
+        <RefrralTableAction setRow={setRow} open={mdlOpen} setOpen={setMdlOpen} index={index} selectedItem={row} />
+      ),
       allowOverflow: true,
       button: true,
     },
@@ -215,39 +218,39 @@ const ReferralsTable = ({
     );
   };
 
-
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
     <>
-      {filters}
-      <DataTable
-        title={' '}
-        columns={visibleColumns}
-        data={tableData}
-        pagination
-        paginationServer
-        paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
-        progressPending={loading}
-        progressComponent={<LinearIndeterminate />}
-        onChangeRowsPerPage={handlePerRowsChange}
-        onChangePage={handlePageChange}
-        direction="auto"
-        responsive
-        subHeaderAlign="right"
-        subHeaderWrap
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        onSelectedRowsChange={handleRowSelected}
-        // selectableRows
-        contextActions={contextActions}
-        clearSelectedRows={toggleCleared}
-        // selectableRowsNoSelectAll={true}
-        // selectableRowSelected={selectedRows}
-        customStyles={customStyles}
-      />
+      <Box pt={1}>{filters}</Box>
+      <Box pt={2}>
+        <DataTable
+          columns={visibleColumns}
+          data={tableData}
+          pagination
+          paginationServer
+          paginationTotalRows={totalRows}
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          onSelectedRowsChange={handleRowSelected}
+          // selectableRows
+          contextActions={contextActions}
+          clearSelectedRows={toggleCleared}
+          // selectableRowsNoSelectAll={true}
+          // selectableRowSelected={selectedRows}
+          customStyles={customStyles}
+        />
+      </Box>
       <DataTableSettingModal
         open={open}
         close={() => setOpen(false)}
@@ -266,6 +269,8 @@ const ReferralsTable = ({
           <Typography align="center">{t('Are you sure you want to delete selected services ?')}</Typography>
         </MuiModal>
       )}
+
+      {mdlOpen && <ReferralViewModel open={mdlOpen} setOpen={setMdlOpen} row={row} setRow={setRow} />}
     </>
   );
 };
