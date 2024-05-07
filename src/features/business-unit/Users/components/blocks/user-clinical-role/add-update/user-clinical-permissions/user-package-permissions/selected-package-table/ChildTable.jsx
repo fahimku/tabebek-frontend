@@ -108,7 +108,6 @@ const ChildTable = ({ selectedItem }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        console.log(row?.quantity);
         return row?.quantity * (selectedItem?.quantity || 1) || '';
       },
     },

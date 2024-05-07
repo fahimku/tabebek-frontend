@@ -65,7 +65,9 @@ const ServiceOrderDetails = () => {
     },
   });
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { serviceOrderStatus, selectedItemsList, footerTotalObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { serviceOrderStatus, selectedItemsList, footerTotalObj, singleServiceOrderObj } = useSelector(
+    (state) => state.ServiceOrderSlice
+  );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     draft_service_order,
@@ -79,6 +81,7 @@ const ServiceOrderDetails = () => {
 
   const [singleObjData, setSingleObjData] = useState(null);
   const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
 
   const calcFunc = () => {
     var c_id = singleObjData?.patient_information?.country_id || watch('patient_id')?.country_id;
@@ -91,12 +94,12 @@ const ServiceOrderDetails = () => {
           })
         );
       } else {
-        dispatch(
-          handleSOSelectedItems({
-            check: 'aproveCalc',
-            c_id,
-          })
-        );
+        // dispatch(
+        //   handleSOSelectedItems({
+        //     check: 'aproveCalc',
+        //     c_id,
+        //   })
+        // );
       }
     }
   };
@@ -502,21 +505,24 @@ const ServiceOrderDetails = () => {
           // phaly asy tha abi parameter ka name change hoa h.
           // allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
           business_unit_id: logedInBUObj?.id,
-          appt_class_id: singleObjData?.appt_class_id,
+          appt_class_id: singleObjData?.appt_class_id || singleServiceOrderObj?.appt_class_id,
           type: singleObjData?.type,
         },
       };
+      setLoading(true);
       dispatch(UpdateServiceOrder(body))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
             if (type === 'Draft') {
+              setSingleObjData(null);
               handleDraftSingleApi(id);
               if (approve_service_order?.add) {
                 dispatch(handleServiceOrderStatus(false));
               } else {
                 dispatch(handleServiceOrderStatus(true));
               }
+              setLoading(false);
               // navigate('/billings/0');
             } else {
               handleStateApi(id);
@@ -563,10 +569,12 @@ const ServiceOrderDetails = () => {
           bill_services: billArr,
         },
       };
+      setLoading(true);
       dispatch(CreateServiceOrder(createBody))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            setLoading(false);
             if (approve_service_order?.add) {
               dispatch(handleServiceOrderStatus(false));
             } else {
@@ -634,12 +642,12 @@ const ServiceOrderDetails = () => {
         </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">
-            {!serviceOrderStatus && approve_service_order?.add && id ? (
+            {!serviceOrderStatus && approve_service_order?.add && id && singleServiceOrderObj?.appt_class_id ? (
               <MuiSubmitBtn
                 variant="contained"
                 width="9rem"
-                disabled={!singleObjData?.appt_class_id}
-                text="Save as approve"
+                disabled={!singleServiceOrderObj?.appt_class_id}
+                text="save as approve"
                 onClick={() => handleServiceOrder('Approved')}
               />
             ) : (
@@ -647,12 +655,12 @@ const ServiceOrderDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
+                  disabled={loading || !serviceOrderStatus}
                   text="save as draft"
                   onClick={() => handleServiceOrder('Draft')}
                 />
               )
             )}
-            {/* <MuiSubmitBtn type="submit" variant="contained" width="9rem" text="save as draft" /> */}
           </Grid>
         )}
         <Grid item xs={12}>

@@ -23,9 +23,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import {
   handleApptBulkServices,
   handleApptData,
-  handleApptStaff,
   handleBillPackageService,
-  handlePatientApptAvailability,
   handleStaffRosterBreak,
   setApptModal,
 } from '../config/AddUpdateApptSlice';
@@ -726,6 +724,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               name="speciality_id"
               label={t('Speciality')}
               isRequired={true}
+              disableClearable={true}
               list={apptSpList}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
               getOptionLabel={(option) => option?.speciality_name || ''}

@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import moment from 'moment';
-import { Table, TableBody, TableCell, TableContainer, TableRow } from '@mui/material';
+import { Box, Table, TableBody, TableCell, TableContainer, TableRow } from '@mui/material';
 import { fTimeString } from 'src/utils/formatTime';
 import { Navigate } from 'react-big-calendar';
 import { useSelector } from 'react-redux';
@@ -9,6 +9,7 @@ import { checkAptColor } from 'src/features/clinical/ClinicalMain';
 import { handleCalSlot, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
 import { useDispatch } from 'react-redux';
 import { handleAptBlockList } from '../config/ApptCalendarSlice';
+import InsertCommentIcon from '@mui/icons-material/InsertComment';
 
 const AgendaTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -24,7 +25,7 @@ const AgendaTable = ({ tableData }) => {
         })
       );
       if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
-        dispatch(handleAptBlockList({ type: 'delete', id: row?.id }));
+        dispatch(handleAptBlockList({ type: 'delete', event: row }));
       }
     }
   };
@@ -53,7 +54,7 @@ const AgendaTable = ({ tableData }) => {
                       color: row?.patient_information?.gender === 'Male' ? '#49d364' : '#f33cc7',
                     }}
                   >
-                    {row?.patient_information?.gender || ''}
+                    {` ${row?.patient_information?.gender}` || ''}
                   </span>
                 </>
               );
@@ -72,6 +73,15 @@ const AgendaTable = ({ tableData }) => {
                   </TableCell>
                   <TableCell className="textStyle" onClick={() => handleOpenAppt(row)}>
                     {row?.appointment_id ? pText : row?.class_id ? row?.title : row?.title}
+
+                    {row?.comment ? (
+                      <Box sx={msgStyle}>
+                        <InsertCommentIcon />
+                        {row?.comment}
+                      </Box>
+                    ) : (
+                      ''
+                    )}
                   </TableCell>
                 </TableRow>
               );
@@ -159,11 +169,23 @@ const agendaStyle = {
       },
     },
     '.textStyle': {
+      display: 'flex',
+      alignItems: 'center',
       cursor: 'pointer',
     },
     '.MuiTableCell-root': {
       fontSize: '14px !important',
       fontWeight: '600 !important',
     },
+  },
+};
+
+const msgStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  '.MuiSvgIcon-root': {
+    fontSize: '1rem',
+    margin: '2px',
+    fill: 'gray',
   },
 };

@@ -1,4 +1,6 @@
 import React from 'react';
+import InsertCommentIcon from '@mui/icons-material/InsertComment';
+import { Box } from '@mui/material';
 
 const ApptCard = ({ event }) => {
   // console.log(event, 'ASF');
@@ -20,7 +22,24 @@ const ApptCard = ({ event }) => {
       >
         {event?.patient_information?.gender || ''}
       </span>
+      {event?.comment ? (
+        <Box sx={msgStyle}>
+          <InsertCommentIcon />
+          {event?.comment}
+        </Box>
+      ) : (
+        ''
+      )}
     </div>
   );
 };
 export default ApptCard;
+const msgStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  '.MuiSvgIcon-root': {
+    fontSize: '10px',
+    margin: '2px',
+    fill: 'gray',
+  },
+};

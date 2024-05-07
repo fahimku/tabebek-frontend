@@ -6,11 +6,11 @@ import { fTimeString } from 'src/utils/formatTime';
 import { weekDays } from 'src/utils/mock';
 
 export const createRecurringBreak = (sDate, eDate, daysArr, slots) => {
-  const start = moment(sDate);
-  const end = moment(eDate);
+  const start = moment(moment(sDate).format('YYYY-MM-DD'));
+  const end = moment(moment(eDate).format('YYYY-MM-DD'));
   const specificDays = [];
-  for (let date = start.clone(); date.isSameOrBefore(end); date.add(1, 'day')) {
-    var findDay = daysArr?.find((i) => i?.day === moment(date).format('dddd') && i?.status);
+  for (let date = start.clone(); date <= end; date.add(1, 'day')) {
+    var findDay = daysArr?.find((i) => i?.day === date?.format('dddd') && i?.status);
     if (findDay?.status) {
       specificDays.push({
         break_date: date.clone(),
@@ -183,7 +183,7 @@ const BreakTimeSlice = createSlice({
         //     });
         //   }
         // }
-        const spDays = createRecurringBreak(payload.StartDate, payload.endDate, payload.daysArr, state.slots);
+        const spDays = createRecurringBreak(payload.startDate, payload.endDate, payload.daysArr, state.slots);
         state.recurringBreakData = spDays;
       } else if (payload.check === 'DELETEMAINITEM') {
         state.recurringBreakData.splice(payload.index, 1);

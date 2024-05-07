@@ -58,6 +58,7 @@ const DeliveryNoteDetails = () => {
     grand_total: 0,
     grand_qty: 0,
   });
+  const [loading, setLoading] = useState(false);
 
   const calcFunc = () => {
     var grandValue = 0;
@@ -259,12 +260,14 @@ const DeliveryNoteDetails = () => {
         activity_log: '',
       },
     };
+    setLoading(true);
     if (id) {
       if (type === 'Draft') {
         dispatch(UpdateDraftDeliveryNotes(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              setLoading(false);
               if (approve_invoice?.add) {
                 dispatch(handleDeliveryNoteStatus(false));
               } else {
@@ -278,6 +281,7 @@ const DeliveryNoteDetails = () => {
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
+              setLoading(false);
               dispatch(handleDeliveryNoteStatus(false));
               navigate('/billings/1');
             }
@@ -288,6 +292,7 @@ const DeliveryNoteDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
+            setLoading(false);
             if (approve_invoice?.add) {
               dispatch(handleDeliveryNoteStatus(false));
             } else {
@@ -327,6 +332,7 @@ const DeliveryNoteDetails = () => {
               <MuiSubmitBtn
                 variant="contained"
                 width="9rem"
+                disabled={loading}
                 text="Save as approve"
                 onClick={() => handleCreateDeliveryNote('Approved')}
               />
@@ -335,6 +341,7 @@ const DeliveryNoteDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
+                  disabled={loading}
                   text="save as draft"
                   onClick={() => handleCreateDeliveryNote('Draft')}
                 />

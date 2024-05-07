@@ -68,7 +68,9 @@ const CashInvoiceDetails = () => {
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { cashInvoiceStatus, ciAdvancePaymentsList, isDeliveryNote } = useSelector((state) => state.CashInvoiceSlice);
+  const { cashInvoiceStatus, ciAdvancePaymentsList, isDeliveryNote, SOInvData } = useSelector(
+    (state) => state.CashInvoiceSlice
+  );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const {
     draft_invoice,
@@ -90,6 +92,7 @@ const CashInvoiceDetails = () => {
   const [totalObj, setTotalObj] = useState(null);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [btnLoading, setBtnLoading] = useState(false);
 
   const apiBody = {
     appointment_id: state?.appointment_id || singleObjData?.appointment_information?.id,
@@ -626,10 +629,12 @@ const CashInvoiceDetails = () => {
         },
       };
       // console.log(body);
+      setBtnLoading(true);
       if (state?.appointment_id) {
         dispatch(CreateCashInvoice(body?.obj))
           .unwrap()
           .then(({ data }) => {
+            setBtnLoading(false);
             if (data?.success) {
               if (approve_invoice?.add) {
                 dispatch(handleCashInvoiceStatus(false));
@@ -646,7 +651,9 @@ const CashInvoiceDetails = () => {
           dispatch(UpdateDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {
+              setBtnLoading(false);
               if (data?.success) {
+                setSingleObjData(null);
                 if (approve_invoice?.add) {
                   dispatch(handleCashInvoiceStatus(false));
                 } else {
@@ -660,6 +667,8 @@ const CashInvoiceDetails = () => {
           dispatch(ApproveDraftCashInvoice(body))
             .unwrap()
             .then(({ data }) => {
+              setSingleObjData(null);
+              setBtnLoading(false);
               if (data?.success) {
                 handleReset();
                 navigate('/billings/2');
@@ -784,13 +793,18 @@ const CashInvoiceDetails = () => {
             handleAdded={handleAdded}
           />
         </Grid>
+        {console.log(SOInvData?.cash_invoice_information?.id)}
         {!viewOnly && (
           <Grid item xs={12} align="right">
             {!cashInvoiceStatus && approve_invoice?.add && id ? (
               <MuiSubmitBtn
                 variant="contained"
                 width="9rem"
-                disabled={!singleObjData?.cash_invoice_information?.id || !singleObjData?.id}
+                disabled={
+                  !singleObjData?.cash_invoice_information?.id ||
+                  !singleObjData?.id ||
+                  !SOInvData?.cash_invoice_information?.id
+                }
                 text="Save as approve"
                 onClick={() => handleCreateCashInvoice('Approved')}
               />
@@ -799,7 +813,7 @@ const CashInvoiceDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
-                  disabled={isDraftDisable()}
+                  disabled={btnLoading || !cashInvoiceStatus || isDraftDisable()}
                   text="save as draft"
                   onClick={() => handleCreateCashInvoice('Draft')}
                 />

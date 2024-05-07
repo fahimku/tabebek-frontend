@@ -8,7 +8,7 @@ import ApptCalendarAgenda from './components/ApptCalendarAgenda';
 import ApptCalendarToolBar from './components/ApptCalendarToolBar';
 import 'src/assets/ReactBigCalendar.css';
 import { dayPropGetter } from './utils/dayPropGetter';
-import { handleApptCalList, handleAptBlockList } from './config/ApptCalendarSlice';
+import { handleAptBlockList } from './config/ApptCalendarSlice';
 import { handleCalSlot, setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
 import { toast } from 'react-toastify';
 import { apptColor } from 'src/utils/apptColor';
@@ -16,6 +16,8 @@ import { Box } from '@mui/material';
 import { handleCleanData } from '../pages/appointment-classes/config/ApptClassSlice';
 import { handleClsObj } from '../class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from '../class-appointments/add-update-class-appointment';
+import ApptDragDropModal from './components/ApptDragDropModal';
+import { checkDragblockTime, isDisabledSlot } from './utils/disableSlots';
 
 const localizer = momentLocalizer(moment);
 const DnDCalendar = withDragAndDrop(Calendar);
@@ -24,12 +26,17 @@ const ApptDndCalendar = () => {
   const dispatch = useDispatch();
   const calendarRef = useRef(null);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { apptFilterObj, CalendarApptList, selectedDay, viewType, staffRosterObj, apptCount } = useSelector(
-    (state) => state.ApptCalendarSlice
-  );
+  const { apptFilterObj, CalendarApptList, selectedDay, viewType, staffRosterObj, apptCount, apptBlockTimeList } =
+    useSelector((state) => state.ApptCalendarSlice);
+
+  // const ptAppt =
+  //   logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.setting?.past_time_appointments?.split(' ');
+  // const ptValue = Number(ptAppt[0] || 0);
+  // const ptType = ptAppt[1]?.toLowerCase() || '';
 
   const rowLength =
     logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 60;
+
   const docTitle = (
     <Box sx={staffTitleStyle}>
       {`${apptFilterObj?.staff_id?.name} `} <span>{apptCount}</span>
@@ -46,35 +53,13 @@ const ApptDndCalendar = () => {
   const [tempAptData, setTempAptData] = useState(null);
   const [openClassAppt, setOpenClassAppt] = useState(false);
   const [selectedEvent, setSelectedEvent] = useState(null);
-
-  // Function to determine if a specific time slot should be disabled
-  const isDisabledSlot = (date) => {
-    if (staffRosterObj) {
-      if (staffRosterObj?.roster?.available_status) {
-        const s = staffRosterObj?.roster?.start_time?.split(':');
-        const e = staffRosterObj?.roster?.end_time?.split(':');
-        const disabledSTime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
-        const disabledETime = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
-        return date < disabledSTime || date >= disabledETime;
-      } else {
-        return true;
-      }
-    } else {
-      return true;
-    }
-  };
+  const [movedEvent, setMovedEvent] = useState(null);
+  const [dragShow, setDragShow] = useState(false);
 
   const handleSelectSlot = useCallback(
     (selected) => {
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
-        // console.log(selected, 'selected');
-        // console.log(selectedDay, 'selectedDay');
-        const startDate = moment(selected.start).startOf('week').toDate();
-        const endDate = moment(selected.start).endOf('week').toDate();
-        // console.log(startDate, 'startDate');
-        // console.log(endDate, 'endDate');
-
-        if (isDisabledSlot(selected?.start)) toast.warn('This time is out of schedule.');
+        if (isDisabledSlot(selected?.start, staffRosterObj)) toast.warn('This time is out of schedule.');
         else {
           dispatch(setApptModal(true));
           dispatch(
@@ -124,16 +109,21 @@ const ApptDndCalendar = () => {
 
   const moveEvent = useCallback(
     ({ event, start, end, isAllDay: droppedOnAllDaySlot = false }) => {
-      const isMove = (event?.appointment_id || event?.class_id) && (viewType === 'day' || viewType === 'agenda');
+      const isMove =
+        (event?.appointment_id || event?.class_id) &&
+        (viewType === 'day' || viewType === 'agenda' || viewType === 'week');
       if (isMove) {
         const { allDay } = event;
         if (!allDay && droppedOnAllDaySlot) {
           event.allDay = true;
         }
-
-        const existing = CalendarApptList?.find((ev) => ev.id === event.id) ?? {};
-        const filtered = CalendarApptList?.filter((ev) => ev.id !== event.id);
-        dispatch(handleApptCalList([...filtered, { ...existing, start, end, allDay }]));
+        const isBlock = checkDragblockTime(start, end, apptBlockTimeList);
+        if (isDisabledSlot(start, staffRosterObj)) toast.warn('This time is out of schedule.');
+        else if (isBlock?.reason) toast.warn(isBlock?.reason);
+        else {
+          setMovedEvent({ event, start, end, allDay });
+          setDragShow(true);
+        }
       }
     },
     [viewType, CalendarApptList]
@@ -163,7 +153,7 @@ const ApptDndCalendar = () => {
   );
 
   const slotPropGetter = (date) => {
-    if (isDisabledSlot(date)) {
+    if (isDisabledSlot(date, staffRosterObj)) {
       return {
         // className: 'disabled-slot', // Add custom CSS class for disabled slots
         style: {
@@ -261,6 +251,8 @@ const ApptDndCalendar = () => {
         />
       </div>
 
+      <ApptDragDropModal open={dragShow} close={() => setDragShow(false)} movedEvent={movedEvent} />
+
       {/* <AddUpdateAppointment
         isTempPatient={isTempPatient}
         setIsTempPatient={setIsTempPatient}
@@ -295,6 +287,13 @@ const staffTitleStyle = {
     paddingRight: '3px',
   },
 };
+
+// console.log(selected, 'selected');
+// console.log(selectedDay, 'selectedDay');
+// const startDate = moment(selected.start).startOf('week').toDate();
+// const endDate = moment(selected.start).endOf('week').toDate();
+// console.log(startDate, 'startDate');
+// console.log(endDate, 'endDate');
 
 // useEffect(() => {
 //   if (dataFetchedRef.current) return;

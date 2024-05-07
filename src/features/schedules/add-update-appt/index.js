@@ -147,7 +147,7 @@ const AddUpdateAppt = () => {
           if (aptViewFrom === 'apptList') {
             dispatch(handleStaffRosterBreak(newObj?.roster_info));
             if (newObj?.staff_id?.allow_multiple_appointments === 0) {
-              dispatch(handleStaffRosterValue({ type: 'delete', id: newObj?.id }));
+              dispatch(handleStaffRosterValue({ type: 'delete', event: newObj }));
             }
             dispatch(GetApptStaff())
               .unwrap()

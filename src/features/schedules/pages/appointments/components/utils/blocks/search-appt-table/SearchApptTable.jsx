@@ -283,6 +283,29 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     );
   };
 
+  const PractitionerCell = ({ row }) => {
+    const docComment = row?.doctor_comment?.map((i) => i?.comment);
+    return (
+      <>
+        <CustomTableCell value={row?.staff_information?.name} />
+
+        {docComment?.toString() && (
+          <Tooltip
+            arrow
+            TransitionComponent={Fade}
+            enterDelay={500}
+            leaveDelay={200}
+            title={docComment?.toString() || ''}
+          >
+            <IconButton>
+              <MessageIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+      </>
+    );
+  };
+
   const tableColums = [
     {
       name: 'Date',
@@ -366,7 +389,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       sortable: false,
       omit: false,
       grow: 3,
-      cell: (row) => <CustomTableCell value={row?.staff_information?.name} />,
+      minWidth: '10rem',
+      cell: (row) => <PractitionerCell row={row} />,
       selector: (row) => row?.staff_information?.name || '-',
     },
     {

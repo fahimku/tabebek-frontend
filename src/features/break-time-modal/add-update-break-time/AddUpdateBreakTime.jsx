@@ -140,6 +140,15 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
       });
   };
 
+  const handleStartDate = (date) => {
+    setValue('start_date', date);
+    var sDate = moment(date);
+    var eDate = moment(watch('end_date'));
+    if (sDate.isAfter(eDate)) {
+      setValue('end_date', date);
+    }
+  };
+
   const handleAddMore = () => {
     dispatch(
       handleSlots({
@@ -155,12 +164,12 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     );
   };
 
-  const handleRepeatBreakAvailability = (daysArr) => {
+  const handleRepeatBreakAvailability = (daysArr, endDate) => {
     dispatch(
       handleBreakRecurring({
         check: 'RECURRTABLE',
         startDate: watch('start_date'),
-        endDate: watch('end_date'),
+        endDate: endDate,
         daysArr,
       })
     );
@@ -180,12 +189,12 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     fObj.status = newValue;
     var arr = [...weekArr];
     arr[index] = fObj;
-    handleRepeatBreakAvailability(arr);
+    handleRepeatBreakAvailability(arr, watch('end_date'));
   };
 
   const handleTillDate = (date) => {
     setValue('end_date', date);
-    handleRepeatBreakAvailability(weekArr);
+    handleRepeatBreakAvailability(weekArr, date);
   };
 
   const handleBreakRecurrArr = (arr, apptData) => {
@@ -222,14 +231,14 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     if (slots.length === 0) {
       return toast.warn('Please enter time slot!');
     }
-    if (!data.staff_id?.id || !data.speciality_id) {
+    if (!data?.staff_id?.id || !data?.speciality_id) {
       return toast.warn('Please fill all fields!');
     }
-    if (!data.start_date) {
+    if (!data?.start_date) {
       return toast.warn('Please enter valid start date!');
     }
     const wekArr = [];
-    if (data.repeat_event) {
+    if (data?.repeat_event) {
       let weekFlag = false;
       weekFlag = false;
       for (let index = 0; index < weekArr.length; index++) {
@@ -298,10 +307,11 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
     var sDate = data?.start_date;
     var eDate = data?.end_date;
     var staffId = data?.staff_id?.id;
+    var repeatEvent = data?.repeat_event;
 
     dispatch(
       UserBookTime({
-        user_id: data?.staff_id?.id,
+        user_id: staffId,
         sub_speciality_id: subSpArr?.toString(),
         start_date: moment(sDate).format('DD-MM-YYYY'),
         end_date: moment(eDate).format('DD-MM-YYYY'),
@@ -337,10 +347,10 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
                 sub_speciality_id: subSpArr?.toString(),
                 break_time: break_time,
                 start_date: moment(sDate).format('DD-MM-YYYY'),
-                end_date: moment(eDate).format('DD-MM-YYYY'),
+                end_date: repeatEvent ? moment(eDate).format('DD-MM-YYYY') : moment(sDate).format('DD-MM-YYYY'),
                 days: wekArr?.length > 0 ? wekArr : [moment(sDate).format('dddd')],
-                repeat_event: data?.repeat_event ? 1 : 0,
-                day_event: spDays?.newArr,
+                repeat_event: repeatEvent ? 1 : 0,
+                day_event: repeatEvent ? spDays?.newArr : [],
               },
             };
 
@@ -424,9 +434,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             <DatePicker
               selected={watch('start_date')}
               // maxDate={watch('end_date')}
-              onChange={(date) => {
-                setValue('start_date', date);
-              }}
+              onChange={(date) => handleStartDate(date)}
               dateFormat="dd/MM/yyyy"
               placeholderText="DD/MM/YYYY"
             />
@@ -478,20 +486,19 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
               <CustomDatePicker label={t('Till Date')}>
                 <DatePicker
                   selected={watch('end_date')}
-                  // minDate={watch('start_date')}
+                  minDate={watch('start_date')}
                   onChange={(date) => handleTillDate(date)}
                   dateFormat="dd/MM/yyyy"
                   placeholderText="DD/MM/YYYY"
                 />
               </CustomDatePicker>
             </Grid>
+            {recurringBreakData?.length > 0 && (
+              <Grid item xs={12}>
+                <BreakRecurringTable tableData={recurringBreakData} />
+              </Grid>
+            )}
           </>
-        )}
-
-        {recurringBreakData?.length > 0 && (
-          <Grid item xs={12}>
-            <BreakRecurringTable tableData={recurringBreakData} />
-          </Grid>
         )}
 
         <Grid item xs={12} textAlign="right" marginTop={1}>
