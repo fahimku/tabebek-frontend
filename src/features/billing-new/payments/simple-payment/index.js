@@ -93,6 +93,7 @@ const AddUpdateSimplePayment = () => {
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
   const buObj = logedinBusinessunitList[0];
 
+  const [btnLoading, setBtnLoading] = useState(false);
   // console.log(state);
 
   const GetDataTypeReceive = (id) => {
@@ -434,11 +435,13 @@ const AddUpdateSimplePayment = () => {
       // console.log(body);
       // if (invArr?.length <= 0) toast.warn('Invoice is already settled.');
       // else {
+      setBtnLoading(true);
       if (id) {
         if (type === 'Draft') {
           dispatch(UpdateSimpleDraftPayment(body))
             .unwrap()
             .then(({ data }) => {
+              setBtnLoading(false);
               if (data?.success) {
                 if (billing_approve_payment?.add) {
                   dispatch(handleSOPaymentStatus(false));
@@ -454,6 +457,7 @@ const AddUpdateSimplePayment = () => {
           dispatch(ApproveSimpleDraftPayment(body))
             .unwrap()
             .then(({ data }) => {
+              setBtnLoading(false);
               if (data?.success) {
                 dispatch(handleSOPaymentStatus(false));
                 navigate('/billings/3');
@@ -464,6 +468,7 @@ const AddUpdateSimplePayment = () => {
         dispatch(DraftSimplePayment(body?.obj))
           .unwrap()
           .then(({ data }) => {
+            setBtnLoading(false);
             if (data?.success) {
               if (billing_approve_payment?.add) {
                 dispatch(handleSOPaymentStatus(false));
@@ -552,11 +557,13 @@ const AddUpdateSimplePayment = () => {
           pending_entry: pendingArr,
         },
       };
+      setBtnLoading(true);
       if (id) {
         if (type === 'Draft') {
           dispatch(RefundDraftUpdatePayment(body))
             .unwrap()
             .then(({ data }) => {
+              setBtnLoading(false);
               if (data?.success) {
                 if (billing_approve_payment?.add) {
                   dispatch(handleSOPaymentStatus(false));
@@ -571,6 +578,7 @@ const AddUpdateSimplePayment = () => {
           dispatch(RefundDraftApprovePayment(body))
             .unwrap()
             .then(({ data }) => {
+              setBtnLoading(false);
               if (data?.success) {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
@@ -583,6 +591,7 @@ const AddUpdateSimplePayment = () => {
         dispatch(RefundDraftPayment(body?.obj))
           .unwrap()
           .then(({ data }) => {
+            setBtnLoading(false);
             if (data?.success) {
               if (billing_approve_payment?.add) {
                 dispatch(handleSOPaymentStatus(false));
@@ -669,6 +678,7 @@ const AddUpdateSimplePayment = () => {
                     variant="contained"
                     width="9rem"
                     text="save as draft"
+                    disabled={btnLoading}
                     onClick={() => {
                       if (watch('payment_type') === 'Receive') {
                         handleSimplePayment('Draft');

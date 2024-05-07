@@ -118,6 +118,7 @@ const ServiceOrderSlice = createSlice({
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'aproveCalc') {
         const { newArr, footerObj } = cashApproveItemsCalc(state?.selectedItemsList, payload?.c_id);
+        console.log(footerObj);
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'remove') {
@@ -170,14 +171,53 @@ const ServiceOrderSlice = createSlice({
         state.selectedItemsList = arr;
       }
     },
+    ['serviceorder/GetRefrralServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singleServiceOrderObj = data?.data;
+        var arr = data?.data?.bill_services?.map((item) => {
+          return {
+            ...item,
+            discount: item?.implement_discount,
+            discount_amount: item?.implement_discount_amount,
+          };
+        });
+        state.selectedItemsList = arr;
+      }
+    },
     ['serviceorder/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
         state.selectedItemsList = data?.data?.bill_services;
+        var quantity = 0;
+        var grossAmount = 0;
+        var discountAmount = 0;
+        var beforeVat = 0;
+        var vat = 0;
+        var vatExemption = 0;
+        var netAmount = 0;
+        data?.data?.bill_services?.map((i) => {
+          quantity += i?.quantity;
+          grossAmount += i?.gross_amount;
+          discountAmount += i?.discount_amount;
+          beforeVat += i?.before_vat;
+          vat += i?.vat;
+          vatExemption += i?.vat_exemption;
+          netAmount += i?.net_amount;
+        });
+        state.footerTotalObj = {
+          quantity,
+          gross_amount: grossAmount,
+          discount_amount: discountAmount,
+          before_vat: beforeVat,
+          vat,
+          citizen_vat_exemption: vatExemption,
+          net_amount: netAmount,
+        };
       }
     },
-    ['serviceorder/UpdateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+    ['serviceorder/UpdateServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        state.singleServiceOrderObj = null;
         toast.success(data.message);
       }
     },

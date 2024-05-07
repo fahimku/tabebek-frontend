@@ -117,9 +117,6 @@ const ApptCalendarSlice = createSlice({
           const eTime = moment(i?.end_time, 'HH:mm');
           const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
           const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
-          // const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
-          // const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
-          // console.log(!isStart, !isEnd);
           if (isStart || isEnd) {
           } else {
             arr.push(i);
@@ -246,6 +243,11 @@ const ApptCalendarSlice = createSlice({
     ['apptCalendar/GetStaffRoster/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.staffRosterObj = data?.roster_info;
+      }
+    },
+    ['apptCalendar/ApptDragDrop/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.staffRosterObj = data?.roster_info;
       }
     },
   },

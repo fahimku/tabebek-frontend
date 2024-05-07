@@ -42,7 +42,9 @@ const MedicalRecords = () => {
     if (dataFetchedRef.current) return;
     dataFetchedRef.current = true;
     const body = {
-      appointment_id: aptId,
+      appointment_id: '',
+      // bagicha sir removed
+      // appointment_id: aptId,
       patient_id: patientId,
       start_point: 0,
       limit: 10,
@@ -102,7 +104,7 @@ const MedicalRecords = () => {
                             .then(({ data }) => {
                               if (data.success) {
                                 setPrintData(data?.data);
-                                console.log('item',item)
+                                console.log('item', item);
                                 dispatch(
                                   GetRecordSingleServiceOrderAppointment({
                                     appointment_id: aptId,

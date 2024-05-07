@@ -381,8 +381,24 @@ const AddUpdateApptSlice = createSlice({
     },
     handleStaffRosterValue: (state, { payload }) => {
       if (payload.type === 'delete') {
-        var arr = state.recentStaffBreak?.filter((i) => i?.id !== payload?.id);
+        var s1 = moment(payload.event?.start_time, 'h:mm A').clone().add(1, 'minutes');
+        var e1 = moment(payload.event?.end_time, 'h:mm A').clone().subtract(1, 'minutes');
+        const startTime = moment(s1, 'HH:mm');
+        const endTime = moment(e1, 'HH:mm');
+        var arr = [];
+        state.recentStaffBreak?.map((i) => {
+          const sTime = moment(i?.start_time, 'HH:mm');
+          const eTime = moment(i?.end_time, 'HH:mm');
+          const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+          const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+          if (isStart || isEnd) {
+          } else {
+            arr.push(i);
+          }
+        });
         state.recentStaffBreak = arr;
+        // var arr = state.recentStaffBreak?.filter((i) => i?.id !== payload?.id);
+        // state.recentStaffBreak = arr;
       }
     },
     handleAptFrom: (state, { payload }) => {

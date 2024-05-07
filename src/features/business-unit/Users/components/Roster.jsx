@@ -531,7 +531,17 @@ const Roster = () => {
               <MuiTable headlist={rosterTitles}>
                 {rosterList?.map((item) => (
                   <TableRow key={item?.id}>
-                    <TableCell>{item?.name}</TableCell>
+                    <TableCell>
+                      <Box
+                        className="styledLink"
+                        onClick={() => {
+                          handleUpdateRosterView(item?.id);
+                          setAddBtn(false);
+                        }}
+                      >
+                        {item?.name}
+                      </Box>
+                    </TableCell>
                     <TableCell>{item?.description}</TableCell>
                     <TableCell>{moment(item.start_date).format('DD-MM-yyyy')}</TableCell>
                     <TableCell>{moment(item.end_date).format('DD-MM-yyyy')}</TableCell>

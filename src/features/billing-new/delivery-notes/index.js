@@ -286,7 +286,7 @@ const DeliveryNotes = () => {
           <HeadTitle>
             {t('Delivery Notes')}
             {/* <PermissionsGate access={billing_performa_invoice?.add}> */}
-            <IconButton
+            {/* <IconButton
               sx={{
                 marginLeft: '5px',
                 ':hover': {
@@ -297,7 +297,7 @@ const DeliveryNotes = () => {
               onClick={() => handleCreateDeliveryNote()}
             >
               <AddIcon />
-            </IconButton>
+            </IconButton> */}
             {/* </PermissionsGate> */}
           </HeadTitle>
           <Wrapper>
