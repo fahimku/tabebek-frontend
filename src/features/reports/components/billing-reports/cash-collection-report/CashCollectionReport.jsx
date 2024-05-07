@@ -72,6 +72,7 @@ const CashCollectionReport = () => {
     selectedReceptionist,
     dailyCashSummaryList,
     dailyCashSummaryTotalObj,
+    paymentMethodCounts,
   } = useSelector((state) => state.ReportsSlice);
 
   const [show, setShow] = useState(false);
@@ -120,7 +121,7 @@ const CashCollectionReport = () => {
       dispatch(GetReportBUApi(userData?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          var buId = data[0]?.id;
+          var buId = data?.length > 0 ? data[0]?.id : '';
           setValue('business_unit_id', data[0]);
           dispatch(GetReportReceptionistUsers(buId));
 
@@ -135,6 +136,7 @@ const CashCollectionReport = () => {
           dispatch(GetDailyCashSummary(body))
             .unwrap()
             .then(({ data }) => {
+              setDisplayData(data?.data);
               setLoading(false);
             });
         });
@@ -257,20 +259,19 @@ const CashCollectionReport = () => {
       return amount || '-';
     };
 
-    const getPmntMethod = (row) => {
-      const method = row?.payment_method.map((v) => (v.mode ? v.mode : v.payment_method)).join(', ');
-      return method || '-';
-    };
+    // const getPmntMethod = (row) => {
+    //   const method = row?.payment_method.map((v) => (v.mode ? v.mode : v.payment_method)).join(', ');
+    //   return method || '-';
+    // };
 
-    const getPmntRefNo = (row) => {
-      const tId = row?.payment_method.map((v) => v.payment_transaction_id || '-').join(', ');
-      return tId;
-    };
+    // const getPmntRefNo = (row) => {
+    //   const tId = row?.payment_method.map((v) => v.payment_transaction_id || '-').join(', ');
+    //   return tId;
+    // };
     var flattenedArray = [];
     if (displayData?.length > 0) {
       flattenedArray = displayData?.reduce((result, row) => {
-        // Add speciality to the result array
-        result.push([
+        var staticArr1 = [
           row?.patient_mrn || '-',
           `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
           row?.iqama_id_no || '-',
@@ -281,10 +282,19 @@ const CashCollectionReport = () => {
           showDoctorString(row) || '-',
           row?.receipt_type || '-',
           getRcptAmount(row) || '-',
-          getPmntMethod(row) || '-',
-          getPmntRefNo(row) || '-',
-          row?.created_by,
-        ]);
+        ];
+        var staticArr2 = [row?.created_by];
+
+        var dynamicArr = [];
+
+        paymentMethodCounts?.map((_, i) => {
+          var modeIndex = row?.payment_method[i];
+          dynamicArr.push(modeIndex?.mode ? modeIndex?.mode : modeIndex?.payment_method || '-');
+          dynamicArr.push(modeIndex?.amount || '-');
+          dynamicArr.push(modeIndex?.payment_transaction_id || '-');
+        });
+
+        result.push([...staticArr1, ...dynamicArr, ...staticArr2]);
 
         return result;
       }, []);
@@ -293,30 +303,32 @@ const CashCollectionReport = () => {
     flattenedArray?.push([]);
 
     Object?.keys(dailyCashSummaryTotalObj)?.map((key, index) => {
-      flattenedArray?.push(['', '', '', '', '', '', '', '', '', '', '', `${key} Total`, dailyCashSummaryTotalObj[key]]);
+      flattenedArray?.push([`${key} Total`, dailyCashSummaryTotalObj[key]]);
     });
+    var mainTitles = [];
+    var titles1 = [
+      'Patient MRN',
+      'Patient Name',
+      'Patient ID',
+      'Date',
+      'Section',
+      'Receipt Number',
+      'Branch',
+      'Practitioner',
+      'Receipt Type',
+      'Receipt Amount',
+    ];
+    var titles2 = ['Create By'];
+    var dynmcTitles = [];
 
-    await handleDownloadXLSX(
-      [
-        [
-          'Patient MRN',
-          'Patient Name',
-          'Patient ID',
-          'Date',
-          'Section',
-          'Receipt Number',
-          'Branch',
-          'Practitioner',
-          'Receipt Type',
-          'Receipt Amount',
-          'Payment Method',
-          'Payment Reference Number',
-          'Create By',
-        ],
-        ...(flattenedArray || []),
-      ],
-      'CashCollectionSummary'
-    );
+    paymentMethodCounts?.map((_, index) => {
+      dynmcTitles.push(`payment method ${index + 1}`);
+      dynmcTitles.push(`Amount`);
+      dynmcTitles.push(`Payment Ref. No.`);
+    });
+    mainTitles = [...titles1, ...dynmcTitles, ...titles2];
+
+    await handleDownloadXLSX([mainTitles, ...(flattenedArray || [])], 'CashCollectionSummary');
   };
 
   const filters = (

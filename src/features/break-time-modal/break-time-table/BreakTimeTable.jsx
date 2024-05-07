@@ -14,19 +14,20 @@ import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination from 'src/components/ui/DataTablePagination';
 import { useSelector } from 'react-redux';
 import moment from 'moment';
+import { fTimeString } from 'src/utils/formatTime';
 
 const DocBreakTimeTable = ({ selectedItem }) => {
   const tableColums = [
     {
       name: 'Start Time',
       sortable: false,
-      cell: (row) => row?.start_time || '-',
+      cell: (row) => fTimeString(row?.start_time) || '-',
       selector: (row) => row?.start_time || '-',
     },
     {
       name: 'End Time',
       sortable: false,
-      cell: (row) => row?.end_time || '-',
+      cell: (row) => fTimeString(row?.end_time) || '-',
       selector: (row) => row?.end_time || '-',
     },
     {

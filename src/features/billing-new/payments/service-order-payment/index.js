@@ -55,10 +55,6 @@ const AddUpdateServiceOrderPayment = () => {
       receipt_amount: 0,
       payment_mode_id: '',
       payment_transaction_id: '',
-      split_payment_method_one: null,
-      split_payment_method_two: null,
-      split_payment_method_one_amount: null,
-      split_payment_method_two_amount: null,
       bill_type: '',
       account_paid_to: '',
       account_paid_from: '',
@@ -123,6 +119,7 @@ const AddUpdateServiceOrderPayment = () => {
           var pArr = [];
           dObj?.payment_method?.map((i) => {
             pArr.push({
+              id: i?.id,
               mode_of_payment: i?.mode_information,
               amount: Number(getFixedAmount(i?.amount)).toString(),
               trans_id: i?.payment_transaction_id,
@@ -223,6 +220,7 @@ const AddUpdateServiceOrderPayment = () => {
           var pArr = [];
           dObj?.payment_method?.map((i) => {
             pArr.push({
+              id: i?.id,
               mode_of_payment: i?.mode_information,
               amount: Number(getFixedAmount(i?.amount)).toString(),
               trans_id: i?.payment_transaction_id,
@@ -361,6 +359,7 @@ const AddUpdateServiceOrderPayment = () => {
         isFilled.push(true);
       } else {
         modeArr.push({
+          id: i?.id||"",
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,

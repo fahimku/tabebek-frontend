@@ -1,4 +1,4 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import { fNumber } from 'src/utils/formatNumber';
 import { PkgAssignmentStatus } from '../components/package-report/package-assignment/PackageAssignmentTable';
 import { getFixedAmount, getToday } from 'src/constants/helper';
@@ -305,6 +305,7 @@ const ReportsSlice = createSlice({
       end_date: getToday(),
       start_point: 0,
       limit: 10,
+      paymentMethodCounts: [],
     },
   },
   reducers: {
@@ -393,8 +394,11 @@ const ReportsSlice = createSlice({
       if (status === 200) {
         state.dailyCashSummaryList = data;
         var modeObj = {};
+        var modeCount = 0;
         var finalTotal = 0;
         data?.data?.forEach((item) => {
+          var modeLen = item?.payment_method?.length;
+          modeCount = modeLen > modeCount ? modeLen : modeCount;
           item?.payment_method.forEach(function (d) {
             var isVale = d.mode ? d?.mode : d?.payment_method;
             if (modeObj.hasOwnProperty(isVale)) {
@@ -404,6 +408,12 @@ const ReportsSlice = createSlice({
             }
           });
         });
+        var array = [];
+        for (var i = 0; i < modeCount; i++) {
+          array.push(i);
+        }
+        state.paymentMethodCounts = array;
+
         Object?.keys(modeObj).map((key, index) => {
           finalTotal += modeObj[key];
         });
