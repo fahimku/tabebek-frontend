@@ -309,7 +309,6 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
         handleSOSelectedItems({
           check: 'calc',
           c_id,
-          isDamt: true,
         })
       );
     }

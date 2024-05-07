@@ -165,6 +165,7 @@ const CashInvoiceDetails = () => {
           var pArr = [];
           newObj?.payment_method?.map((i) => {
             pArr.push({
+              id: i?.id,
               mode_of_payment: i?.mode_information,
               amount: i?.amount,
               trans_id: i?.payment_transaction_id,
@@ -176,6 +177,7 @@ const CashInvoiceDetails = () => {
               newArr: pArr,
             })
           );
+          console.log(newObj?.payment_method, pArr);
 
           // table listing
           dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
@@ -249,6 +251,7 @@ const CashInvoiceDetails = () => {
           var pArr = [];
           newObj?.payment_method?.map((i) => {
             pArr.push({
+              id: i?.id,
               mode_of_payment: i?.mode_information,
               amount: i?.amount,
               trans_id: i?.payment_transaction_id,
@@ -457,6 +460,7 @@ const CashInvoiceDetails = () => {
         isFilled.push(true);
       } else {
         modeArr.push({
+          id: i?.id || '',
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
@@ -813,7 +817,7 @@ const CashInvoiceDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
-                  disabled={btnLoading || !cashInvoiceStatus || isDraftDisable()}
+                  disabled={btnLoading || isDraftDisable()}
                   text="save as draft"
                   onClick={() => handleCreateCashInvoice('Draft')}
                 />

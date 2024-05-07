@@ -43,7 +43,7 @@ const CancelApptModal = ({ open, close }) => {
               })
             );
             // if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
-            dispatch(handleAptBlockList({ type: 'delete', id: singleApptData?.id }));
+            dispatch(handleAptBlockList({ type: 'delete', event: singleApptData }));
             // }
 
             setValue('delete_reason', { title: '' });
