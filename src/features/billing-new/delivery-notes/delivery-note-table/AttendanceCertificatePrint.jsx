@@ -229,7 +229,44 @@ export default function AttendanceCertificatePrint({ printObj, footerTotalObj })
         </View>
 
         <View style={[styles.gridContainer, { marginTop: -45 }]}>
-          <View style={[styles.col3, { marginTop: 20 }]}></View>
+          <View style={[styles.col3, { marginTop: 20 }]}>
+            <View style={[styles.gridContainer, { marginBottom: 7 }]}>
+              <View style={{ flexDirection: 'column' }}>
+                <Text style={[styles.headArabic, { lineHeight: 1 }]}>اشعار مراجعة</Text>
+              </View>
+            </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Patient Name / <Text style={styles.titleArabic1}>اسم المريض</Text>
+              </Text>
+              <Text
+                style={styles.titleArabic1}
+              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${
+                printObj?.patient_information?.family_name || ''
+              }`}</Text>
+            </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                File Number / <Text style={styles.titleArabic1}>رقم الملف</Text>
+              </Text>
+              <Text style={styles.titleArabic1}>{`${printObj?.patient_information?.patient_mrn || ''}`}</Text>
+            </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                ID Number / <Text style={styles.titleArabic1}>رقم الهوية</Text>
+              </Text>
+              <Text style={styles.titleArabic1}>{`${printObj?.patient_information?.iqama_id_no || ''}`}</Text>
+            </View>
+
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
+              </Text>
+              <Text
+                style={styles.titleArabic1}
+              >{`${printObj?.patient_information?.country_information?.name || ''}`}</Text>
+            </View>
+          </View>
           <View style={[styles.col3, { marginTop: 20 }]}></View>
           <View style={[{ marginTop: 20 }]}>
             <Text style={styles.titleEng}>{printObj?.business_unit_information?.name}</Text>
@@ -243,41 +280,6 @@ export default function AttendanceCertificatePrint({ printObj, footerTotalObj })
             </Text>
             <Text style={styles.titleArabic1}>{`${moment().format('DD-MM-YYYY') || ''}`}</Text>
           </View>
-        </View>
-
-        <View style={[styles.gridContainer, { marginBottom: 7 }]}>
-          <View style={{ flexDirection: 'column' }}>
-            <Text style={[styles.headArabic, { lineHeight: 1 }]}>اشعار مراجعة</Text>
-          </View>
-        </View>
-        <View style={styles.mtb3}>
-          <Text style={styles.titleEng1}>
-            Patient Name / <Text style={styles.titleArabic1}>اسم المريض</Text>
-          </Text>
-          <Text
-            style={styles.titleArabic1}
-          >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''} ${
-            printObj?.patient_information?.family_name || ''
-          }`}</Text>
-        </View>
-        <View style={styles.mtb3}>
-          <Text style={styles.titleEng1}>
-            File Number / <Text style={styles.titleArabic1}>رقم الملف</Text>
-          </Text>
-          <Text style={styles.titleArabic1}>{`${printObj?.patient_information?.patient_mrn || ''}`}</Text>
-        </View>
-        <View style={styles.mtb3}>
-          <Text style={styles.titleEng1}>
-            ID Number / <Text style={styles.titleArabic1}>رقم الهوية</Text>
-          </Text>
-          <Text style={styles.titleArabic1}>{`${printObj?.patient_information?.iqama_id_no || ''}`}</Text>
-        </View>
-
-        <View style={styles.mtb3}>
-          <Text style={styles.titleEng1}>
-            Nationality / <Text style={styles.titleArabic1}>الجنسية</Text>
-          </Text>
-          <Text style={styles.titleArabic1}>{`${printObj?.patient_information?.country_information?.name || ''}`}</Text>
         </View>
 
         <View style={[styles.mtb3, { textAlign: 'right' }]}>
