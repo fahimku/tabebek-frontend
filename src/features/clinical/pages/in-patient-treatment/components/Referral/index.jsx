@@ -136,7 +136,7 @@ const Referral = ({ setIsDraft }) => {
 
     return (
       <>
-        <IconButton onClick={(event) => setMenu(event.currentTarget)}>
+        <IconButton disabled={disabledStatus} onClick={(event) => setMenu(event.currentTarget)}>
           <MoreVertIcon />
         </IconButton>
 

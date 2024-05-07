@@ -12,6 +12,7 @@ import moment from 'moment';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { handleStatus } from '../../service-orders/service-order-table';
+import TableAction from './TableAction';
 
 // export const handleStatus = (status) => {
 //   var color = '';
@@ -178,7 +179,8 @@ const DeliveryNoteTable = ({
           </IconButton>
         </>
       ),
-      //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+      // cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+      cell: (row) => <TableAction row={row} />,
       allowOverflow: true,
       button: true,
     },

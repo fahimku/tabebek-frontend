@@ -4,8 +4,9 @@ import DropDown from 'src/components/ui/DropDown';
 import { IconButton, MenuItem } from '@mui/material';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { useNavigate } from 'react-router-dom';
+import ReferralViewModel from './ReferralViewModel';
 
-const RefrralTableAction = ({ selectedItem, index }) => {
+const RefrralTableAction = ({ selectedItem, index, open, setOpen, setRow }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
@@ -28,6 +29,14 @@ const RefrralTableAction = ({ selectedItem, index }) => {
       {menu && (
         <DropDown ddlist={[]} ddWidth="11rem" control={menu} setcontrol={setMenu}>
           <MenuItem onClick={() => handleRefrralServiceOrder()}>Create Service Order</MenuItem>
+          <MenuItem
+            onClick={() => {
+              setOpen(true);
+              setRow(selectedItem);
+            }}
+          >
+            view
+          </MenuItem>
         </DropDown>
       )}
     </>
