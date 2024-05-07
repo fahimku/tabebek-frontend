@@ -382,6 +382,29 @@ export const GetReportMultiInsurancePolicy = createAsyncThunk(
       .catch((error) => error.response)
 );
 
+export const patientRegistrationFileReport = createAsyncThunk(
+  'reports/patientRegistrationFileReport',
+  async (body) =>
+    await AsyncInstance.post(`patient-registration-file-report`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const getPatientRegistrationFileExport = createAsyncThunk(
+  'reports/getPatientRegistrationFileExport',
+  async (body) =>
+    await AsyncInstance.post(`patient-registration-file-export`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const getPatientRegisterUser = createAsyncThunk(
+  'reports/getPatientRegisterUser',
+  async (id) =>
+    await AsyncInstance.get(`patient-register-user`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 // receptionist users
 export const GetReportReceptionistUsers = createAsyncThunk(
   'reports/GetReportReceptionistUsers',

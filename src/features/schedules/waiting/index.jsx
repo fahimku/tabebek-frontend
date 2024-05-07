@@ -104,8 +104,8 @@ const WaitingAppointmentMain = () => {
     body.priority = WaitingAppointmentFilters.priority || '';
 
     body.staff_id =
-      WaitingAppointmentFilters.staff_id.id ||
-      (calendarStaffList && calendarStaffList.length > 0 && calendarStaffList[0].id) ||
+      (WaitingAppointmentFilters?.staff_id && WaitingAppointmentFilters?.staff_id?.id) ||
+      // (calendarStaffList && calendarStaffList.length > 0 && calendarStaffList[0].id) ||
       '';
     body.patient_id = WaitingAppointmentFilters.patient_id ? WaitingAppointmentFilters.patient_id?.id : '';
     body.type = WaitingAppointmentFilters.type;
@@ -184,26 +184,27 @@ const WaitingAppointmentMain = () => {
   const handleFilter = (args) => {
     dispatch(handleWaitingAppointmentsFilters(args));
   };
-  useEffect(() => {
-    if (WaitingAppointmentFilters.type !== 'Class') {
-      return;
-    }
-    dispatch(
-      filterClassRecurringAppt({
-        appointment_date: getDateFormate(WaitingAppointmentFilters.appointment_date),
-        staff_id: WaitingAppointmentFilters?.staff_id?.id,
-        sub_speciality_id:
-          (WaitingAppointmentFilters?.speciality_id &&
-            WaitingAppointmentFilters?.speciality_id?.sub_specialities.length > 0 &&
-            WaitingAppointmentFilters?.speciality_id?.sub_specialities[0]?.id) ||
-          '',
-      })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data.success) setClassList(data?.data);
-      });
-  }, [WaitingAppointmentFilters.type, WaitingAppointmentFilters.appointment_date]);
+  // useEffect(() => {
+  //   if (WaitingAppointmentFilters.type !== 'Class') {
+  //     return;
+  //   }
+  //   dispatch(
+  //     filterClassRecurringAppt({
+  //       appointment_date: getDateFormate(WaitingAppointmentFilters.appointment_date),
+  //       staff_id: WaitingAppointmentFilters?.staff_id?.id,
+  //       sub_speciality_id:
+  //         (WaitingAppointmentFilters?.speciality_id &&
+  //           WaitingAppointmentFilters?.speciality_id?.sub_specialities &&
+  //           WaitingAppointmentFilters?.speciality_id?.sub_specialities.length > 0 &&
+  //           WaitingAppointmentFilters?.speciality_id?.sub_specialities[0]?.id) ||
+  //         '',
+  //     })
+  //   )
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data.success) setClassList(data?.data);
+  //     });
+  // }, [WaitingAppointmentFilters.type, WaitingAppointmentFilters.appointment_date]);
 
   const filters = (
     <Grid
@@ -224,14 +225,16 @@ const WaitingAppointmentMain = () => {
           size="small"
           onChange={(_, newValue) => {
             handleFilter({ check: 'staff_id', value: newValue });
-            handleFilter({ check: 'speciality_id', value: { id: -1, speciality_name: 'All' } });
-            dispatch(
-              CalendarSpStaff({
-                date: moment().format('DD-MM-YYYY'),
-                practitioner_id: newValue?.id,
-                allow_multiple_appointments: newValue?.allow_multiple_appointments,
-              })
-            );
+            handleFilter({ check: 'speciality_id', value: newValue ? { id: -1, speciality_name: 'All' } : '' });
+            if (newValue) {
+              dispatch(
+                CalendarSpStaff({
+                  date: moment().format('DD-MM-YYYY'),
+                  practitioner_id: newValue?.id,
+                  allow_multiple_appointments: newValue?.allow_multiple_appointments,
+                })
+              );
+            }
           }}
           options={calendarStaffList || []}
           renderInput={(params) => (
@@ -335,23 +338,6 @@ const WaitingAppointmentMain = () => {
         </MuiSelect>
       </Grid>
 
-      {/* {WaitingAppointmentFilters?.type === 'Class' && (
-        <Grid item xs={6} md={3}>
-          <MuiAutoComplete
-            name="class_recurring_id"
-            label={t('Class Recurring')}
-            inputValue={WaitingAppointmentFilters.class_recurring_id}
-            getOptionLabel={(option) => option.name || ''}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            disableClearable={true}
-            changehandler={(newValue) => {
-              handleFilter({ check: 'class_recurring_id', value: newValue });
-            }}
-            list={classList || []}
-          />
-        </Grid>
-      )} */}
-
       <Grid item xs={6} md={3}>
         <CustomDatePicker label={t('Start Date')}>
           <DatePicker
@@ -383,29 +369,6 @@ const WaitingAppointmentMain = () => {
           />
         </CustomDatePicker>
       </Grid>
-
-      {/* <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          label={t('start_date')}
-          maxDate={WaitingAppointmentFilters.end_date}
-          inputFormat="dd-MM-yyyy"
-          value={WaitingAppointmentFilters.start_date}
-          handleChange={(v) => {
-            handleFilter({ check: 'start_date', value: v });
-          }}
-        />
-      </Grid>
-      <Grid item xs={6} md={3}>
-        <MuiDatePicker
-          label={t('End Date')}
-          minDate={WaitingAppointmentFilters.start_date}
-          value={WaitingAppointmentFilters.end_date}
-          inputFormat="dd-MM-yyyy"
-          handleChange={(v) => {
-            handleFilter({ check: 'end_date', value: v });
-          }}
-        />
-      </Grid> */}
 
       <Grid item xs={6} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />

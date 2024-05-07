@@ -269,6 +269,17 @@ const ReportsSlice = createSlice({
       limit: 10,
       appointment_status: '',
     },
+    filtersPatientDemographics: {
+      patient_id: '',
+      created_by_id: '',
+      gender: '',
+      start_date: '',
+      country_id: '',
+      bill_type: '',
+      end_date: '',
+      start_point: 0,
+      limit: 10,
+    },
     filtersAllAppointmentReport: {
       patient_ids: '',
       speciality_ids: [],
@@ -299,6 +310,9 @@ const ReportsSlice = createSlice({
   reducers: {
     handleSelectedInsurance: (state, { payload }) => {
       state.selectedInsurance = payload;
+    },
+    handleFiltersPatientDemographics: (state, { payload }) => {
+      state.filtersPatientDemographics[payload.check] = payload.value;
     },
     handleFiltersAppointmentDailyReport: (state, { payload }) => {
       state.filtersAppointmentDailyReport[payload.check] = payload.value;
@@ -571,6 +585,7 @@ export const {
   handleSelectedPolicy,
   handleSelectedReceptionist,
   handleFiltersAppointmentDailyReport,
+  handleFiltersPatientDemographics,
   handleFiltersAppointmentCancelationReport,
   handleFiltersAppointmentAnalytics,
   handleFiltersAllAppointmentReport,
