@@ -219,6 +219,21 @@ const AppointmenDailyReport = () => {
               row?.speciality_information?.speciality_name,
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
               fTimeString(row?.start_time),
+              row?.delivery_information?.delivery_number,
+              row?.delivery_information?.create_date
+                ? moment(row?.delivery_information?.create_date).format('DD-MM-YYYY')
+                : '-',
+              row?.invoice_information?.invoice_number,
+              (row?.invoice_information?.receipt_amount || 0) + (row?.invoice_information?.credit_applied || 0),
+              row?.invoice_information?.create_date
+                ? moment(row?.invoice_information?.create_date).format('DD-MM-YYYY')
+                : '-',
+              row?.invoice_information?.name || '',
+              row?.receipt_information?.receipt_number,
+              (row?.receipt_information?.paid_amount || 0) + (row?.receipt_information?.advance_amount || 0),
+              row?.receipt_information?.create_date
+                ? moment(row?.receipt_information?.create_date).format('DD-MM-YYYY')
+                : '-',
               row?.appointment_status,
             ]);
 
@@ -227,7 +242,24 @@ const AppointmenDailyReport = () => {
 
         await handleDownloadXLSX(
           [
-            ['Appointment ID', 'Patient Name', 'Practitioner', 'Department', 'Date', 'Time', 'Status'],
+            [
+              'Appointment ID',
+              'Patient Name',
+              'Practitioner',
+              'Department',
+              'Date',
+              'Time',
+              'Delivery Number',
+              'Delivery Date',
+              'Invoice Number',
+              'Invoice Amount',
+              'Invoice Date',
+              'Invoice Created By',
+              'Payment Number',
+              'Payment Amount',
+              'Payment Date',
+              'Status',
+            ],
             ...(flattenedArray || []),
           ],
           'AppointmentDailyReport'

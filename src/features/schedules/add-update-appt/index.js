@@ -114,6 +114,7 @@ const AddUpdateAppt = () => {
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('service_type', newObj?.service_type);
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
+          setValue('comment', newObj?.comment);
           const billBody = {
             appointment_id: newObj?.id,
             business_unit_id: userData?.default_login_business_unit_id,

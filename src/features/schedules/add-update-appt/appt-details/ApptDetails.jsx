@@ -838,26 +838,27 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               }}
             />
           </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="consent_form"
-              label={t('consent_form')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="reminder_profile"
-              label={t('reminder_profile')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
+          {/* 
+            <Grid item xs={12} md={4}>
+              <MuiTextField
+                name="consent_form"
+                label={t('consent_form')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiTextField
+                name="reminder_profile"
+                label={t('reminder_profile')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>*/}
           <Grid item xs={12}>
             <MuiTextField
               name="comment"

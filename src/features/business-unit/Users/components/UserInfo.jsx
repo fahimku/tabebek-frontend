@@ -40,7 +40,7 @@ const UserInfo = ({ newtStep }) => {
       gender: '',
       password: '',
       contractual_hour: '',
-      country_id: { code: 'SA', label: 'Saudi Arabia', phone: '966' },
+      country_id: { code: 'SA', label: 'Saudi Arabia', phone: '966', value: 191 },
       role_id: {
         id: '',
         role: '',
