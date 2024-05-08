@@ -21,6 +21,7 @@ import {
   AppointmentCancellationData,
   GetBuSpSubSpAndStaff,
   GetReportBUApi,
+  getCreatedApprovedList,
 } from '../../../config/ReportsApi';
 import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
@@ -35,6 +36,8 @@ import AppointmentCancellationTable from './AppointmenCancellationTable';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import DatePicker from 'react-datepicker';
 
 const AppointmentCancellation = () => {
   const dispatch = useDispatch();
@@ -85,6 +88,7 @@ const AppointmentCancellation = () => {
   const [speciality, setSpeciality] = useState([]);
   const [subSpeciality, setSubSpeciality] = useState([]);
   const [tableData, setTableData] = useState([]);
+  const [createdByList, setCreatedByList] = useState([]);
   const [isClear, setIsClear] = useState(false);
 
   const body = {
@@ -98,6 +102,9 @@ const AppointmentCancellation = () => {
     limit: rowsPerPage,
     start_date: getDateFormate(filtersAppointmentCancelationReport.start_date) || getDateFormate(getToday()),
     end_date: getDateFormate(filtersAppointmentCancelationReport.end_date) || getDateFormate(getToday()),
+    created_by_id:
+      (filtersAppointmentCancelationReport?.created_by_id && filtersAppointmentCancelationReport?.created_by_id?.id) ||
+      '',
   };
   const handleFilter = (args) => {
     dispatch(handleFiltersAppointmentCancelationReport(args));
@@ -122,17 +129,24 @@ const AppointmentCancellation = () => {
     body.appointment_status = 'Cancelled';
     body.start_date = getDateFormate(filtersAppointmentCancelationReport.start_date) || getDateFormate(getToday());
     body.end_date = getDateFormate(filtersAppointmentCancelationReport.end_date) || getDateFormate(getToday());
-
-    dispatch(AppointmentCancellationData(body))
-      .unwrap()
-      .then(({ data }) => {
-        setTableData(data.data);
-        setTotalRows(data?.total_rows);
-        setLoading(false);
-      });
+    (body.created_by_id =
+      (filtersAppointmentCancelationReport?.created_by_id && filtersAppointmentCancelationReport?.created_by_id?.id) ||
+      ''),
+      dispatch(AppointmentCancellationData(body))
+        .unwrap()
+        .then(({ data }) => {
+          setTableData(data.data);
+          setTotalRows(data?.total_rows);
+          setLoading(false);
+        });
   };
 
   useEffect(() => {
+    dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
+      .unwrap()
+      .then(({ data }) => {
+        setCreatedByList(data?.data);
+      });
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -169,6 +183,10 @@ const AppointmentCancellation = () => {
                     limit: filtersAppointmentCancelationReport.limit,
                     start_date: getDateFormate(filtersAppointmentCancelationReport.start_date),
                     end_date: getDateFormate(filtersAppointmentCancelationReport.end_date),
+                    created_by_id:
+                      (filtersAppointmentCancelationReport?.created_by_id &&
+                        filtersAppointmentCancelationReport?.created_by_id?.id) ||
+                      '',
                   };
 
                   dispatch(AppointmentCancellationData(body))
@@ -247,6 +265,18 @@ const AppointmentCancellation = () => {
               label={t('Branch')}
             />
           )}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Autocomplete
+          size="small"
+          options={createdByList}
+          getOptionLabel={(option) => option?.name || ''}
+          value={filtersAppointmentCancelationReport.created_by_id}
+          onChange={(event, newValue) => {
+            handleFilter({ check: 'created_by_id', value: newValue });
+          }}
+          renderInput={(params) => <TextField focused {...params} label={t('Created By')} placeholder="Select..." />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -371,27 +401,36 @@ const AppointmentCancellation = () => {
         />
       </Grid>
 
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiDatePicker
-          label={t('start_date')}
-          maxDate={filtersAppointmentCancelationReport.end_date}
-          inputFormat="dd-MM-yyyy"
-          value={filtersAppointmentCancelationReport.start_date}
-          handleChange={(v) => {
-            handleFilter({ check: 'start_date', value: v });
-          }}
-        />
+      <Grid item xs={6} md={3}>
+        <CustomDatePicker label={t('Start Date')}>
+          <DatePicker
+            selected={filtersAppointmentCancelationReport.start_date}
+            maxDate={filtersAppointmentCancelationReport?.end_date}
+            onChange={(date) => {
+              handleFilter({ check: 'start_date', value: date });
+            }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+            className="custom-date-picker"
+          />
+        </CustomDatePicker>
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiDatePicker
-          label={t('End Date')}
-          minDate={filtersAppointmentCancelationReport.start_date}
-          value={filtersAppointmentCancelationReport.end_date}
-          inputFormat="dd-MM-yyyy"
-          handleChange={(v) => {
-            handleFilter({ check: 'end_date', value: v });
-          }}
-        />
+
+      <Grid item xs={6} md={3}>
+        <CustomDatePicker label={t('End Date')}>
+          <DatePicker
+            selected={filtersAppointmentCancelationReport?.end_date}
+            minDate={filtersAppointmentCancelationReport?.start_date}
+            onChange={(date) => {
+              handleFilter({ check: 'end_date', value: date });
+            }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+            className="custom-date-picker"
+          />
+        </CustomDatePicker>
       </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
@@ -415,6 +454,10 @@ const AppointmentCancellation = () => {
       limit: 100000,
       start_date: getDateFormate(filtersAppointmentCancelationReport.start_date),
       end_date: getDateFormate(filtersAppointmentCancelationReport.end_date),
+      created_by_id:
+        (filtersAppointmentCancelationReport?.created_by_id &&
+          filtersAppointmentCancelationReport?.created_by_id?.id) ||
+        '',
     };
 
     dispatch(AppointmentCancellationData(body))
@@ -451,6 +494,7 @@ const AppointmentCancellation = () => {
 
               row?.cancellation_information?.comment || '-',
               row?.appointment_status || '-',
+              row?.created_by || '-',
             ]);
 
             return result;
@@ -473,6 +517,7 @@ const AppointmentCancellation = () => {
               'Cancelled Reason',
               'Cancelled Comment',
               'Status',
+              'Created By',
             ],
             ...(flattenedArray || []),
           ],
