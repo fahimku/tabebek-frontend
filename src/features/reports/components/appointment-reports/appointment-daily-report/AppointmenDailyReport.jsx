@@ -16,11 +16,14 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import DatePicker from 'react-datepicker';
+
 import {
   ExportAppointmentSummary,
   AppointmentCancellationData,
   GetBuSpSubSpAndStaff,
   GetReportBUApi,
+  getCreatedApprovedList,
 } from '../../../config/ReportsApi';
 import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
@@ -37,6 +40,7 @@ import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvo
 import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { check } from 'prettier';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const AppointmenDailyReport = () => {
   const dispatch = useDispatch();
@@ -71,6 +75,7 @@ const AppointmenDailyReport = () => {
   const [speciality, setSpeciality] = useState([]);
   const [subSpeciality, setSubSpeciality] = useState([]);
   const [tableData, setTableData] = useState([]);
+  const [createdByList, setCreatedByList] = useState([]);
   const [isClear, setIsClear] = useState(false);
 
   const body = {
@@ -84,6 +89,9 @@ const AppointmenDailyReport = () => {
     limit: rowsPerPage,
     start_date: getDateFormate(filtersAppointmentDailyReport.start_date) || getDateFormate(getToday()),
     end_date: getDateFormate(filtersAppointmentDailyReport.end_date) || getDateFormate(getToday()),
+
+    created_by_id:
+      (filtersAppointmentDailyReport?.created_by_id && filtersAppointmentDailyReport?.created_by_id?.id) || '',
   };
 
   const handleFilter = (args) => {
@@ -107,6 +115,8 @@ const AppointmenDailyReport = () => {
     body.appointment_status = filtersAppointmentDailyReport.appointment_status;
     body.start_date = getDateFormate(filtersAppointmentDailyReport.start_date) || getDateFormate(getToday());
     body.end_date = getDateFormate(filtersAppointmentDailyReport.end_date) || getDateFormate(getToday());
+    body.created_by_id =
+      (filtersAppointmentDailyReport?.created_by_id && filtersAppointmentDailyReport?.created_by_id?.id) || '';
 
     dispatch(AppointmentCancellationData(body))
       .unwrap()
@@ -118,6 +128,11 @@ const AppointmenDailyReport = () => {
   };
 
   useEffect(() => {
+    dispatch(getCreatedApprovedList({ type: '', module: 'appointment' }))
+      .unwrap()
+      .then(({ data }) => {
+        setCreatedByList(data?.data);
+      });
     if (userData?.id) {
       setLoading(true);
       dispatch(GetReportBUApi(userData?.id))
@@ -151,6 +166,10 @@ const AppointmenDailyReport = () => {
                     limit: filtersAppointmentDailyReport.limit,
                     start_date: getDateFormate(filtersAppointmentDailyReport.start_date),
                     end_date: getDateFormate(filtersAppointmentDailyReport.end_date),
+                    created_by_id:
+                      (filtersAppointmentDailyReport?.created_by_id &&
+                        filtersAppointmentDailyReport?.created_by_id?.id) ||
+                      '',
                   };
 
                   dispatch(AppointmentCancellationData(body))
@@ -199,6 +218,8 @@ const AppointmenDailyReport = () => {
       limit: 100000,
       start_date: getDateFormate(filtersAppointmentDailyReport.start_date),
       end_date: getDateFormate(filtersAppointmentDailyReport.end_date),
+      created_by_id:
+        (filtersAppointmentDailyReport?.created_by_id && filtersAppointmentDailyReport?.created_by_id?.id) || '',
     };
 
     dispatch(AppointmentCancellationData(body))
@@ -220,6 +241,7 @@ const AppointmenDailyReport = () => {
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
               fTimeString(row?.start_time),
               row?.appointment_status,
+              row?.created_by || '-',
             ]);
 
             return result;
@@ -227,7 +249,7 @@ const AppointmenDailyReport = () => {
 
         await handleDownloadXLSX(
           [
-            ['Appointment ID', 'Patient Name', 'Practitioner', 'Department', 'Date', 'Time', 'Status'],
+            ['Appointment ID', 'Patient Name', 'Practitioner', 'Department', 'Date', 'Time', 'Status', 'Created By'],
             ...(flattenedArray || []),
           ],
           'AppointmentDailyReport'
@@ -279,6 +301,18 @@ const AppointmenDailyReport = () => {
               label={t('Branch')}
             />
           )}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Autocomplete
+          size="small"
+          options={createdByList}
+          getOptionLabel={(option) => option?.name || ''}
+          value={filtersAppointmentDailyReport.created_by_id}
+          onChange={(event, newValue) => {
+            handleFilter({ check: 'created_by_id', value: newValue });
+          }}
+          renderInput={(params) => <TextField focused {...params} label={t('Created By')} placeholder="Select..." />}
         />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
@@ -415,27 +449,36 @@ const AppointmenDailyReport = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiDatePicker
-          label={t('start_date')}
-          maxDate={filtersAppointmentDailyReport.end_date}
-          inputFormat="dd-MM-yyyy"
-          value={filtersAppointmentDailyReport.start_date}
-          handleChange={(v) => {
-            handleFilter({ check: 'start_date', value: v });
-          }}
-        />
+      <Grid item xs={6} md={3}>
+        <CustomDatePicker label={t('Start Date')}>
+          <DatePicker
+            selected={filtersAppointmentDailyReport.start_date}
+            maxDate={filtersAppointmentDailyReport?.end_date}
+            onChange={(date) => {
+              handleFilter({ check: 'start_date', value: date });
+            }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+            className="custom-date-picker"
+          />
+        </CustomDatePicker>
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <MuiDatePicker
-          label={t('End Date')}
-          minDate={filtersAppointmentDailyReport.start_date}
-          value={filtersAppointmentDailyReport.end_date}
-          inputFormat="dd-MM-yyyy"
-          handleChange={(v) => {
-            handleFilter({ check: 'end_date', value: v });
-          }}
-        />
+
+      <Grid item xs={6} md={3}>
+        <CustomDatePicker label={t('End Date')}>
+          <DatePicker
+            selected={filtersAppointmentDailyReport?.end_date}
+            minDate={filtersAppointmentDailyReport?.start_date}
+            onChange={(date) => {
+              handleFilter({ check: 'end_date', value: date });
+            }}
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+            className="custom-date-picker"
+          />
+        </CustomDatePicker>
       </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />

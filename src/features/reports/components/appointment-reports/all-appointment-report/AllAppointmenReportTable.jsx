@@ -155,6 +155,12 @@ const AllAppointmenReportTable = ({
       omit: false,
       selector: (row) => row?.duration || '-',
     },
+    {
+      name: 'Created By',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.created_by || '-',
+    },
     // {
     //   name: 'Invoiced',
     //   sortable: false,
@@ -188,8 +194,8 @@ const AllAppointmenReportTable = ({
 
   return (
     <>
+      <Box pb={3}>{filters}</Box>
       <DataTable
-        title={filters}
         columns={visibleColumns}
         data={tableData}
         pagination

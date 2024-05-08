@@ -192,6 +192,12 @@ const AppointmentCancellationTable = ({
       cell: (row) => <PatientApptStatus row={row} />,
     },
     {
+      name: 'Created By',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.created_by || '-',
+    },
+    {
       name: (
         <>
           <IconButton
@@ -218,8 +224,9 @@ const AppointmentCancellationTable = ({
 
   return (
     <>
+      <Box pb={3}>{filters}</Box>
+
       <DataTable
-        title={filters}
         columns={visibleColumns}
         data={tableData}
         pagination
