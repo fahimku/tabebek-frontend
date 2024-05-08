@@ -21,34 +21,27 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import MuiModal from 'src/components/ui/MuiModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import SystemUpdateAltIcon from '@mui/icons-material/SystemUpdateAlt';
-import VisibilityIcon from '@mui/icons-material/Visibility';
-import { DownloadImageLink } from 'src/constants/helper';
-import ReferralForm from './ReferralForm';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import AddIcon from '@mui/icons-material/Add';
-import { set_fs } from 'xlsx';
-import moment from 'moment';
 
-const Referral = ({ setIsDraft }) => {
+import ReferralForm from './ReferralForm';
+
+import AddIcon from '@mui/icons-material/Add';
+
+const Referral = ({}) => {
   const dispatch = useDispatch();
   const dataFetchRef = useRef();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const { SingleAptClinicObj, referralObject } = useSelector((state) => state.ClinicalSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
-  const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
-  const [customerDoc, setCustomerDoc] = useState(null);
-  const [titleDocument, setTitleDocument] = useState('');
-  const [recordID, setRecordID] = useState('');
-  const { control, reset, watch } = useForm({});
+
+  const { watch } = useForm({});
 
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
   }, []);
-  console.log(watch('document'), 'isril');
 
   const tableColums = [
     {
@@ -161,47 +154,55 @@ const Referral = ({ setIsDraft }) => {
   }, []);
 
   return (
-    <Grid container spacing={2}>
-      {showForm ? (
-        <Grid item xs={12}>
-          <ReferralForm {...{ ReferralList, aptId, setShowForm }} />
+    <>
+      {userData.user_settings.allow_referral ? (
+        <Grid container spacing={2}>
+          {showForm ? (
+            <Grid item xs={12}>
+              <ReferralForm {...{ ReferralList, aptId, setShowForm }} />
+            </Grid>
+          ) : (
+            <>
+              <Grid item xs={12} display={'flex'}>
+                <Button
+                  size="small"
+                  disabled={disabledStatus}
+                  text="Referral"
+                  variant="outlined"
+                  width="6rem"
+                  type="button"
+                  startIcon={<AddIcon />}
+                  onClick={() => setShowForm(true)}
+                  sx={{ textTransform: 'capitalize', marginLeft: 'auto' }}
+                >
+                  Referral
+                </Button>
+              </Grid>
+              <Grid item xs={12}>
+                <DataTable
+                  title={''}
+                  columns={tableColums}
+                  data={referralObject?.referralList}
+                  pagination
+                  paginationComponent={CustomTablePagination}
+                  direction="auto"
+                  responsive
+                  subHeaderAlign="right"
+                  fixedHeader
+                  highlightOnHover
+                  pointerOnHover
+                  customStyles={customStyles}
+                />
+              </Grid>
+            </>
+          )}
         </Grid>
       ) : (
         <>
-          <Grid item xs={12} display={'flex'}>
-            <Button
-              size="small"
-              disabled={disabledStatus}
-              text="Referral"
-              variant="outlined"
-              width="6rem"
-              type="button"
-              startIcon={<AddIcon />}
-              onClick={() => setShowForm(true)}
-              sx={{ textTransform: 'capitalize', marginLeft: 'auto' }}
-            >
-              Referral
-            </Button>
-          </Grid>
-          <Grid item xs={12}>
-            <DataTable
-              title={''}
-              columns={tableColums}
-              data={referralObject?.referralList}
-              pagination
-              paginationComponent={CustomTablePagination}
-              direction="auto"
-              responsive
-              subHeaderAlign="right"
-              fixedHeader
-              highlightOnHover
-              pointerOnHover
-              customStyles={customStyles}
-            />
-          </Grid>
+          <Typography>You have no permission for referrals.</Typography>
         </>
       )}
-    </Grid>
+    </>
   );
 };
 
