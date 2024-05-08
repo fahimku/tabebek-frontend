@@ -104,7 +104,6 @@ const AppointmenDailyReportTable = ({
       omit: false,
       minWidth: '8rem',
       cell: (row) => {
-        console.log('row', row);
         const iValue = (
           <Box
             className="styledLink"
@@ -160,6 +159,14 @@ const AppointmenDailyReportTable = ({
       omit: false,
       minWidth: '10rem',
       selector: (row) => fTimeString(row?.start_time) || '-',
+    },
+    {
+      name: 'Services',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      cell: (row) => <CustomTableCell value={row?.services?.map((i) => i?.english_description).toString() || '-'} />,
+      selector: (row) => row?.services?.map((i) => i?.english_description).toString() || '-',
     },
     {
       name: 'Delivery Number',

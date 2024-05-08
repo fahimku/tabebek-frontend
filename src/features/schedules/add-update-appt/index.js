@@ -174,11 +174,12 @@ const AddUpdateAppt = () => {
     setValue('patient_type', apptModalDetails?.patient_type);
     setValue('staff_id', apptFilterObj?.staff_id);
     setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-    if (viewType === 'week') {
-      setValue('date', null);
-    } else {
-      setValue('date', apptModalDetails?.date);
-    }
+    // if (viewType === 'week') {
+    //   setValue('date', null);
+    // } else {
+    //   setValue('date', apptModalDetails?.date);
+    // }
+    setValue('date', apptModalDetails?.date);
     setValue('visit_type', apptModalDetails?.visit_type);
     setValue('appointment_type', apptModalDetails?.appointment_type);
     setValue('appointment_status', apptModalDetails?.appointment_status);

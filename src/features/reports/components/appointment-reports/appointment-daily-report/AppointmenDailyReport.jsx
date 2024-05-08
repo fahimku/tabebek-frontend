@@ -240,6 +240,7 @@ const AppointmenDailyReport = () => {
               row?.speciality_information?.speciality_name,
               moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
               fTimeString(row?.start_time),
+              row?.services?.map((i) => i?.english_description).toString() || '-',
               row?.delivery_information?.delivery_number,
               row?.delivery_information?.create_date
                 ? moment(row?.delivery_information?.create_date).format('DD-MM-YYYY')
@@ -271,6 +272,7 @@ const AppointmenDailyReport = () => {
               'Department',
               'Date',
               'Time',
+              'Services',
               'Delivery Number',
               'Delivery Date',
               'Invoice Number',

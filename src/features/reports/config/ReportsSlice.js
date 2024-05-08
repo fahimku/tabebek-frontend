@@ -369,7 +369,6 @@ const ReportsSlice = createSlice({
           }
         });
         state.reportSubSpecialityList = arr1;
-        console.log(arr2, 'check, newData', check, newData);
         state.reportDoctorList = arr2;
       } else if (check === 'sub') {
         // var arr = [];

@@ -3613,10 +3613,10 @@
   resolved "https://registry.npmjs.org/@types/range-parser/-/range-parser-1.2.7.tgz"
   integrity sha512-hKormJbkJqzQGhziax5PItDUTMAM9uE2XXQmM37dyd4hVM+5aVl7oVxMVUiVQn2oCQFN/LKCZdvSM0pFRqbSmQ==
 
-"@types/react-big-calendar@^1.8.9":
-  version "1.8.9"
-  resolved "https://registry.npmjs.org/@types/react-big-calendar/-/react-big-calendar-1.8.9.tgz"
-  integrity sha512-HIHLUxR3PzWHrFdZ00VnCMvDjAh5uzlL0vMC2b7tL3bKaAJsqq9T8h+x0GVeDbZfMfHAd1cs5tZBhVvourNJXQ==
+"@types/react-big-calendar@1.6.1":
+  version "1.6.1"
+  resolved "https://registry.yarnpkg.com/@types/react-big-calendar/-/react-big-calendar-1.6.1.tgz#6ad24bfa88ade48b86b18ca21f98b5d46356a927"
+  integrity sha512-i9f92f5/az8GnIGrxJY4XxmfKWxoB3/K40XUQICtYfmuHXjq2GNUeSEtniHNIuFB9bP5nff5Yxv+O3XSOJFrDg==
   dependencies:
     "@types/date-arithmetic" "*"
     "@types/prop-types" "*"
@@ -11605,10 +11605,10 @@ react-beautiful-dnd@^13.1.1:
     redux "^4.0.4"
     use-memo-one "^1.1.1"
 
-react-big-calendar@^1.11.2:
-  version "1.11.2"
-  resolved "https://registry.npmjs.org/react-big-calendar/-/react-big-calendar-1.11.2.tgz"
-  integrity sha512-OxuNUgMc2jA+SDL4nwJSwKcbtzuNa9wfLGAnDITDyAONUao29Vca6y9l+Pl581/+3/VjDJec1vJCz06MSB+PzQ==
+react-big-calendar@1.6.8:
+  version "1.6.8"
+  resolved "https://registry.yarnpkg.com/react-big-calendar/-/react-big-calendar-1.6.8.tgz#0c793527cd403ebd52e85dcb51102c1bdc90f8b5"
+  integrity sha512-uDuHoqH5/Wnk3tBxXnrXQD5w9FEofd1Ch1vMpLuv2LRBqrF2u7FcIruc80urizrkxcDWrTGxa7bsr0a9bby4Mw==
   dependencies:
     "@babel/runtime" "^7.20.7"
     clsx "^1.2.1"
