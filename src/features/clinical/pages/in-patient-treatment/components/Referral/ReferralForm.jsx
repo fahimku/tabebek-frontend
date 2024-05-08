@@ -38,6 +38,8 @@ import { SendAppointmentReferral, UpdateAppointmentReferral } from 'src/features
 import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
+import { CalendarSpStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import moment from 'moment';
 
 const ReferralForm = ({ setShowForm, ReferralList }) => {
   const dispatch = useDispatch();
@@ -96,17 +98,32 @@ const ReferralForm = ({ setShowForm, ReferralList }) => {
   }, [watch('staff_id')]);
 
   const handleSpOpen = (bData) => {
-    const body = {
-      user_id: userData?.id,
-      business_unit_id: bData && bData?.id,
-    };
-    dispatch(GetClassSpeciality(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setSpList(data?.data);
-        }
-      });
+    if (!userData.user_settings.across_specialty_referral) {
+      const body = {
+        practitioner_id: userData?.id,
+        allow_multiple_appointments: 0,
+        date: moment().format('DD-MM-YYYY'),
+      };
+      dispatch(CalendarSpStaff(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setSpList(data?.data);
+          }
+        });
+    } else {
+      const body = {
+        user_id: userData?.id,
+        business_unit_id: bData && bData?.id,
+      };
+      dispatch(GetClassSpeciality(body))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setSpList(data?.data);
+          }
+        });
+    }
   };
 
   const handleAssignServices = () => {

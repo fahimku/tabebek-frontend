@@ -14,7 +14,7 @@ import InvoiceInvestigation from './invoices/InvoiceInvestigation';
 import InvoiceNotes from './invoices/InvoiceNotes';
 
 const InpatientSideList = ({ active, handleClick, isSideBar }) => {
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     vital_sign,
     vitalSignsList,
@@ -156,7 +156,7 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
     {
       title: 'Referral',
       to: 'referral',
-      role: clinical_treatment_forms_module?.view, // change the permission
+      role: userData.user_settings.allow_referral ? true : false, // change the permission
       // print: <></>,
     },
     {
