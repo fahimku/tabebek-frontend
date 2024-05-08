@@ -54,7 +54,7 @@ const PatientDemographicsTable = ({
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      selector: (row) => row?.registration_date || '-',
+      selector: (row) => (row?.registration_date ? moment(row?.registration_date).format('DD-MM-YYYY') : '-'),
     },
 
     {

@@ -198,7 +198,7 @@ const PatientDemographics = () => {
             count = count + 1;
             result.push([
               count,
-              row?.registration_date || '',
+              row?.registration_date ? moment(row?.registration_date).format('DD-MM-YYYY') : '',
               row?.salutation || '',
               row?.patient_mrn || '',
               ` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,

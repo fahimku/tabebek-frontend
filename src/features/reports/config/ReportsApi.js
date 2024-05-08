@@ -397,6 +397,13 @@ export const getPatientRegistrationFileExport = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+export const getCreatedApprovedList = createAsyncThunk(
+  'reports/getCreatedApprovedList',
+  async (body) =>
+    await AsyncInstance.post(`created-approved-list`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
 
 export const getPatientRegisterUser = createAsyncThunk(
   'reports/getPatientRegisterUser',
