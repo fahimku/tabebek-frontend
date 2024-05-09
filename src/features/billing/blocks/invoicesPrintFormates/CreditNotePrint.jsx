@@ -193,7 +193,9 @@ export default function CreditNotePrint({ invoice, status }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم</Text>
               </Text>
-              <Text style={styles.subTitleArabic}>{`${patientInfo?.first_name || ''} ${
+              <Text
+                style={styles.subTitleArabic}
+              >{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${
                 patientInfo?.family_name || ''
               } `}</Text>
             </View>

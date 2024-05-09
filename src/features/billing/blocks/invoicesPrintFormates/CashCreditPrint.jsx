@@ -187,7 +187,9 @@ export default function CashCreditPrint({ invoice }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم </Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${invoice?.patient_information?.first_name || ''} ${
+              <Text
+                style={styles.titleArabic1}
+              >{`${invoice?.patient_information?.first_name || ''} ${invoice?.patient_information?.middle_name || ''} ${
                 invoice?.patient_information?.family_name || ''
               }`}</Text>
             </View>
