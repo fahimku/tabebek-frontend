@@ -220,7 +220,9 @@ export default function DeliveryNotePrintComplete({ printObj }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم </Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${printObj?.patient_information?.first_name || ''} ${
+              <Text
+                style={styles.titleArabic1}
+              >{`${printObj?.patient_information?.first_name || ''} ${printObj?.patient_information?.middle_name || ''}  ${
                 printObj?.patient_information?.family_name || ''
               }`}</Text>
             </View>

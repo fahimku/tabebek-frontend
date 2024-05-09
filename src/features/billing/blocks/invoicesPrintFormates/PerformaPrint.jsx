@@ -231,7 +231,9 @@ export default function PerformaPrint({ invoice }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم </Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${patientInfo?.first_name || '-'} ${
+              <Text
+                style={styles.titleArabic1}
+              >{`${patientInfo?.first_name || '-'} ${patientInfo?.middle_name || '-'} ${
                 patientInfo?.family_name || '-'
               }`}</Text>
             </View>

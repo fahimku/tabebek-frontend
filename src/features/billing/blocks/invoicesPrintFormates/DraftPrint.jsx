@@ -210,7 +210,7 @@ export default function DraftPrint({ invoice }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم </Text>
               </Text>
-              <Text style={styles.titleArabic1}>{`${patientInfo?.first_name || ''} ${
+              <Text style={styles.titleArabic1}>{`${patientInfo?.first_name || ''} ${patientInfo?.middle_name || ''} ${
                 patientInfo?.family_name || ''
               }`}</Text>
             </View>
@@ -322,8 +322,8 @@ export default function DraftPrint({ invoice }) {
                 {invType === 'Cash'
                   ? invoice?.cash_invoice_information?.pending_amount
                   : invType === 'Insurance'
-                  ? invoice?.performa_invoice_information?.net_insurance_receivable
-                  : invoice?.credit_invoice_information?.net_credit_receivable}
+                    ? invoice?.performa_invoice_information?.net_insurance_receivable
+                    : invoice?.credit_invoice_information?.net_credit_receivable}
               </Text>
             </View>
           </View>

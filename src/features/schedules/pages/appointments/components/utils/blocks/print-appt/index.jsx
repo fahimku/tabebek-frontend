@@ -192,7 +192,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
       ...(invoice?.lock_services || []),
       ...(invoice?.bulk_service || []),
     ];
-    // console.log('val ::::', servicesArr); 
+    // console.log('val ::::', servicesArr);
     const newArrSer = [];
     servicesArr?.map((val) => {
       if (val?.services && val?.services.length > 0) {
@@ -303,7 +303,7 @@ export default function PrintApt({ invoice, tableData, SingleAptClinicObj }) {
                     Name / <Text style={styles.titleArabic1}>اسم </Text>
                   </Text>
                   <Text style={styles.titleArabic1}>
-                    {`${invoice?.patient_information.first_name || ''} ${
+                    {`${invoice?.patient_information.first_name || ''} ${invoice?.patient_information.middle_name || ''} ${
                       invoice?.patient_information.family_name || ''
                     }`}
                   </Text>

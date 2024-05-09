@@ -180,7 +180,9 @@ export default function BulkPrint({ bulkData }) {
               <Text style={styles.titleEng1}>
                 Name / <Text style={styles.titleArabic1}>اسم </Text>
               </Text>
-              <Text style={styles.subTitle}>{`${bulkData?.patient_information?.first_name || ''} ${
+              <Text
+                style={styles.subTitle}
+              >{`${bulkData?.patient_information?.first_name || ''} ${bulkData?.patient_information?.middle_name || ''} ${
                 bulkData?.patient_information?.family_name || ''
               } `}</Text>
             </View>
@@ -260,8 +262,8 @@ export default function BulkPrint({ bulkData }) {
                         ? 'Service Order No-' + bulkData?.service_order_information?.order_number
                         : 'Service Order No-' + bulkData?.service_order_information?.draft_number
                       : bulkData?.invoice_information && bulkData?.invoice_information?.invoice_number
-                      ? 'Invoice No-' + bulkData?.invoice_information?.invoice_number
-                      : 'Performa No-' + bulkData?.invoice_information?.performa_number
+                        ? 'Invoice No-' + bulkData?.invoice_information?.invoice_number
+                        : 'Performa No-' + bulkData?.invoice_information?.performa_number
                   }` || '-'}
                 </Text>
               </Text>
