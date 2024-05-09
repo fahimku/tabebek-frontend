@@ -209,6 +209,7 @@ const AddUpdateAppt = () => {
   useEffect(() => {
     if (newApptFetch.current) return;
     newApptFetch.current = true;
+    console.log('entered');
     dispatch(
       handleApptStaff({
         check: 'list',

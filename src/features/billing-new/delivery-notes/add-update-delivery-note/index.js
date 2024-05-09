@@ -77,8 +77,6 @@ const AddUpdateDeliveryNote = () => {
     },
   ];
 
-  console.log('state', state);
-
   return (
     <>
       <TitleWrapper>

@@ -23,6 +23,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import {
   handleApptBulkServices,
   handleApptData,
+  handleAptFrom,
   handleBillPackageService,
   handleStaffRosterBreak,
   setApptModal,
@@ -630,7 +631,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           .then(({ data }) => {
             if (data?.success) {
               setNewApt(data?.data);
-              if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+              if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
@@ -653,6 +654,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   };
 
   const handleReset = () => {
+    dispatch(handleAptFrom(''));
     dispatch(
       handleApptData({
         check: 'reset',

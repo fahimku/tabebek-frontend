@@ -177,7 +177,6 @@ const CashInvoiceDetails = () => {
               newArr: pArr,
             })
           );
-          console.log(newObj?.payment_method, pArr);
 
           // table listing
           dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
@@ -742,7 +741,7 @@ const CashInvoiceDetails = () => {
             />
           </Grid>
         )}
-        {!viewOnly && state?.section_type !== 'Calendar' && (
+        {/* {!viewOnly && state?.section_type !== 'Calendar' && (
           <Grid item xs={12}>
             <MuiSubmitBtn
               text="Get from Delivery Notes"
@@ -753,7 +752,7 @@ const CashInvoiceDetails = () => {
               onClick={() => handleImportDeliveryNote()}
             />
           </Grid>
-        )}
+        )} */}
         {state?.section_type === 'Calendar' && singleObjData?.services[0]?.package_information?.code && (
           <Grid item xs={12}>
             <HeadTitle>

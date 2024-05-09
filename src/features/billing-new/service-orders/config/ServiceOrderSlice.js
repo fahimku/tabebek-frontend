@@ -111,7 +111,11 @@ const ServiceOrderSlice = createSlice({
 
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
-        const { newArr, footerObj } = cashItemsCalculation(state?.selectedItemsList, payload?.c_id);
+        const { newArr, footerObj } = cashItemsCalculation(
+          state?.selectedItemsList,
+          payload?.c_id,
+          payload?.isDamt || false
+        );
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'aproveCalc') {

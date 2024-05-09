@@ -135,7 +135,7 @@ const DeliveryNoteDetails = () => {
           setValue('date', newObj?.create_date);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
-          setValue('delivery_date', newObj?.create_date);
+          setValue('delivery_date', newObj?.appt_class_information?.appointment_date);
           setValue('warehouses_id', '');
           setValue('patient_id', {
             ...newObj?.patient_information,

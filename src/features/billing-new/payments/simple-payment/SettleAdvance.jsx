@@ -21,11 +21,11 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
   const handleAllocateAmt = (newValue, row, index) => {
     dispatch(handleSOPaymentStatus(true));
     const advanceAmt = parseFloat(row?.unallocated_amount);
-    const value = parseFloat(newValue);
+    const value = parseFloat(newValue) || 0;
     dispatch(
       handleAdvancePayment({
         check: 'allowAmt',
-        newValue: value <= advanceAmt ? newValue : advanceAmt,
+        newValue: value <= advanceAmt ? newValue || 0 : advanceAmt,
         index,
       })
     );
