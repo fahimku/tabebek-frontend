@@ -309,6 +309,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
         handleSOSelectedItems({
           check: 'calc',
           c_id,
+          isDamt: true,
         })
       );
     }
@@ -449,7 +450,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-              border: viewOnly || !service_order_discount?.add ? '' : '.3px solid #c5c5c5',
+              border: IsDisableDisc || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
               height: '100%',
             },
           }}
@@ -457,7 +458,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
           <MuiTextField
             inputValue={Number(getFixedAmount(row?.discount)).toString()}
             type="number"
-            disabled={IsDisableDisc}
+            disabled={IsDisableDisc || row?.type === 'Package'}
             changehandler={(newValue) => handleDiscount(newValue, row, index)}
           />
         </Box>
@@ -483,7 +484,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
               display: 'flex',
               justifyContent: 'center',
               alignItems: 'center',
-              border: viewOnly || !service_order_discount?.add ? '' : '.3px solid #c5c5c5',
+              border: IsDisableDiscAmt || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
               height: '100%',
             },
           }}
@@ -491,7 +492,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
           <MuiTextField
             inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
             type="number"
-            disabled={IsDisableDiscAmt}
+            disabled={IsDisableDiscAmt || row?.type === 'Package'}
             changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
           />
         </Box>
