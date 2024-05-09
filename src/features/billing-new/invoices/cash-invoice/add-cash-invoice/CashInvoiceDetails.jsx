@@ -797,7 +797,6 @@ const CashInvoiceDetails = () => {
             handleAdded={handleAdded}
           />
         </Grid>
-        {console.log(SOInvData?.cash_invoice_information?.id)}
         {!viewOnly && (
           <Grid item xs={12} align="right">
             {!cashInvoiceStatus && approve_invoice?.add && id ? (
