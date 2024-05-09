@@ -6,6 +6,7 @@ import { handleApptCalList, handleAptBlockList } from '../config/ApptCalendarSli
 import { useDispatch } from 'react-redux';
 import { ApptDragDrop } from '../config/ApptCalendarApi';
 import { fTime24, fTimeString } from 'src/utils/formatTime';
+import moment from 'moment';
 
 const ApptDragDropModal = ({ open, close, movedEvent }) => {
   const dispatch = useDispatch();
@@ -30,7 +31,8 @@ const ApptDragDropModal = ({ open, close, movedEvent }) => {
         ApptDragDrop({
           id: movedEvent?.event?.id,
           obj: {
-            appointment_date: movedEvent?.event?.appointment_date,
+            // appointment_date: movedEvent?.event?.appointment_date,
+            appointment_date: moment(movedEvent?.start).format('DD-MM-YYYY'),
             start_time: fTime24(movedEvent?.start),
             duration: movedEvent?.event?.duration,
             end_time: fTime24(movedEvent?.end),

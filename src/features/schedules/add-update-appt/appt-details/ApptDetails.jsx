@@ -58,7 +58,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     isRepeatAppt,
     patientApptAvailableObj,
   } = useSelector((state) => state.AddUpdateApptSlice);
-  const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay } = useSelector(
+  const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay, viewType } = useSelector(
     (state) => state.ApptCalendarSlice
   );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -600,7 +600,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               } else {
                 handleReset();
               }
-              if (date1.isSame(date2, 'day')) {
+              if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(
                   handleAptList({
                     type: 'addUpdate',
@@ -643,7 +643,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
                 handleReset();
               }
 
-              if (date1.isSame(date2, 'day')) {
+              if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
             }

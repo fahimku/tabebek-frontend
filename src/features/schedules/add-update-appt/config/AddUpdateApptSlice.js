@@ -314,7 +314,9 @@ const AddUpdateApptSlice = createSlice({
                   quantity: remQty,
                 });
               }
-              if (remQty > 0) {
+              // if (remQty > 0) {
+              if (Number(j?.quantity) - remQty === 0) {
+                // when user consume all qty's
                 arr2.push({
                   ...i,
                   quantity: remQty,
@@ -573,17 +575,21 @@ const AddUpdateApptSlice = createSlice({
                   quantity: Number(j?.quantity) - remQty,
                 });
               }
-              if (remQty > 0) {
+              // if (remQty > 0) {
+              if (Number(j?.quantity) - remQty === 0) {
+                // when user consume all qty's
                 arr2.push({
                   ...i,
                   quantity: remQty,
                 });
               }
             });
-            lsArr.push({
-              ...i,
-              services: arr1,
-            });
+            if (arr1.length > 0) {
+              lsArr.push({
+                ...i,
+                services: arr1,
+              });
+            }
             if (arr2.length > 0) {
               usArr.push({
                 ...i,

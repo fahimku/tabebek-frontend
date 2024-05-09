@@ -14,7 +14,7 @@ const handleNetAmt = (row) => {
 
   var sVatExmpt = row?.vat_exemption > 0 ? sVatAmt : 0;
   var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-  console.log(sNetAmt, sVatExmpt, sNetBeforeVat, row?.vat_exemption, sVatAmt);
+  // console.log(sNetAmt, sVatExmpt, sNetBeforeVat, row?.vat_exemption, sVatAmt);
 
   return sNetAmt;
 };

@@ -112,6 +112,7 @@ const ApptDndCalendar = () => {
       const isMove =
         (event?.appointment_id || event?.class_id) &&
         (viewType === 'day' || viewType === 'agenda' || viewType === 'week');
+      // console.log(event);
       if (isMove) {
         const { allDay } = event;
         if (!allDay && droppedOnAllDaySlot) {
