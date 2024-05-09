@@ -9,7 +9,7 @@ import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import AddQuestion from '../question-part/AddQuestion';
 import { useState } from 'react';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { Box, IconButton } from '@mui/material';
+import { Box, Button, IconButton } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import update from 'immutability-helper';
 import { useEffect } from 'react';
@@ -115,7 +115,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
       return update(prevCards, { [index]: { $merge: { sectionTitle: value } } });
     });
   };
-
+  console.log('sectionItem', sectionItem);
   return (
     <>
       <Accordion sx={style} expanded={expand}>
@@ -131,12 +131,17 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
             <IconButton ref={drag(drop(ref))} className="dragIcon">
               <DragIndicatorIcon />
             </IconButton>
-            <input
-              placeholder="What is your Section Title?"
-              className="secTitleStyle"
-              value={sectionItem?.sectionTitle}
-              onChange={(e) => handleSecTitle(e)}
-            />
+            <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+              <input
+                placeholder="What is your Section Title?"
+                className="secTitleStyle"
+                value={sectionItem?.sectionTitle}
+                onChange={(e) => handleSecTitle(e)}
+              />
+              <Button variant="text" sx={{ width: '7.5rem' }} size="small">
+                Add Description
+              </Button>
+            </Box>
             {index !== 0 && (
               <MuiSubmitBtn
                 type="button"

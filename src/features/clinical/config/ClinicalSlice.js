@@ -6,6 +6,11 @@ const ClinicalSlice = createSlice({
   name: 'clinical',
   initialState: {
     appointmentID: '',
+    filterObj: {
+      start_date: '',
+      end_date: '',
+      search: '',
+    },
     vital_sign: {
       temperature: null,
       height: '',
@@ -352,6 +357,9 @@ const ClinicalSlice = createSlice({
         const newArr = state.allergies?.filter((item) => item?.title !== title);
         state.allergies = newArr;
       }
+    },
+    handleFilterObj: (state, { payload }) => {
+      state.filterObj[payload.check] = payload.value;
     },
     handleMedicalHistory: (state, { payload }) => {
       const { name, newValue, type } = payload;
@@ -1149,6 +1157,7 @@ const ClinicalSlice = createSlice({
 
 export const {
   handleCalendarViewType,
+
   handleCalendarEvent,
   handleClinicalPatientConfirmed,
   handleClinicalReset,
@@ -1179,6 +1188,7 @@ export const {
   handleChangeDocument,
   handleReferralServicesAndPackages,
   handleReferralObject,
+  handleFilterObj,
 } = ClinicalSlice.actions;
 
 export default ClinicalSlice.reducer;

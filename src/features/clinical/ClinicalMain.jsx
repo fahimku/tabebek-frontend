@@ -22,6 +22,8 @@ import MuiTable from '../../components/ui/MuiTable';
 import NoData from '../../components/ui/NoData';
 import { ageCalculator, debounceFunc, getToday } from '../../constants/helper';
 import { dPatient, dNurse, dDoctor, dCompleteinvoice } from '../../constants/images';
+import { debounce } from 'lodash';
+
 import {
   GetAptClinic,
   // , GetBUStaff
@@ -37,10 +39,12 @@ import MuiPagination from 'src/components/form/MuiPagination';
 import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 import BodyChart from '../body-chart';
 import ClinicalDoctorCalendar from './clinical-doctor-calendar';
-import { handleClinicalPatientConfirmed, handleClinicalReset } from './config/ClinicalSlice';
+import { handleClinicalPatientConfirmed, handleClinicalReset, handleFilterObj } from './config/ClinicalSlice';
 // import ClinicalListingTable from './clinical-listing-table';
+import DatePicker from 'react-datepicker';
 import RefreshIcon from '@mui/icons-material/Refresh';
 import { ClassPatientConfirmed } from '../schedules/pages/appointment-classes/config/ApptClassApi';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 export const checkAptColor = (status) => {
   switch (status) {
@@ -106,13 +110,14 @@ const ClinicalMain = () => {
   const {
     // BUStaffList,
     aptClinicList,
+    filterObj,
   } = useSelector((state) => state.ClinicalSlice);
   const { control, watch, reset } = useForm({
     defaultValues: {
       staff_id: userData?.id,
-      start_date: getToday(),
-      end_date: getToday(),
-      search: '',
+      start_date: filterObj.start_date || '',
+      end_date: filterObj.end_date || '',
+      search: filterObj.search || '',
       start_point: 0,
       limit: 20,
     },
@@ -130,9 +135,9 @@ const ClinicalMain = () => {
     staff_id: userData?.id,
     // userData?.id,
     //  watch('staff_id')?.id || BUStaffList[2]?.id,
-    start_date: getDateFormate(watch('start_date')),
-    end_date: getDateFormate(watch('end_date')),
-    search: watch('search') || '',
+    start_date: getDateFormate(filterObj.start_date) || '',
+    end_date: getDateFormate(filterObj.end_date) || '',
+    search: filterObj.search || '',
     start_point: 0,
     limit: rowsPerPage1,
   };
@@ -149,27 +154,57 @@ const ClinicalMain = () => {
     //   });
   }, []);
 
+  const handleFilter = (args) => {
+    dispatch(handleFilterObj(args));
+  };
+
   const handleStartDate = (newValue) => {
-    body.start_date = getDateFormate(newValue);
-    body.end_date = getDateFormate(watch('end_date'));
+    body.start_date = getDateFormate(newValue) || '';
+    // body.end_date = getDateFormate(filterObj.end_date) || '';
+    handleFilter({
+      value: newValue,
+      check: 'start_date',
+    });
+    // body.start_date = getDateFormate(newValue);
+    // body.end_date = getDateFormate(watch('end_date'));
     dispatch(GetAptClinic(body));
   };
 
   const handleEndDate = (newValue) => {
-    body.start_date = getDateFormate(watch('start_date'));
-    body.end_date = getDateFormate(newValue);
+    // body.start_date = getDateFormate(watch('start_date'));
+    // body.end_date = getDateFormate(newValue);
+    body.end_date = getDateFormate(newValue) || '';
+    // body.start_date = getDateFormate(filterObj.end_date) || '';
+    handleFilter({
+      value: newValue,
+      check: 'end_date',
+    });
     dispatch(GetAptClinic(body));
   };
 
-  const handleSearch = React.useCallback(
-    debounceFunc((value) => {
-      body.search = value;
-      body.start_date = getDateFormate(watch('start_date'));
-      body.end_date = getDateFormate(watch('end_date'));
-      return dispatch(GetAptClinic(body));
-    }, 1000),
-    []
-  );
+  const handleSearch = (value) => {
+    handleFilter({
+      value: value,
+      check: 'search',
+    });
+    body.start_date = getDateFormate(filterObj.start_date) || '';
+    body.end_date = getDateFormate(filterObj.end_date) || '';
+    body.search = value || '';
+  };
+
+  useEffect(() => {
+    // Define a function to dispatch GetAptClinic with debouncing
+    const fetchAptClinicWithDebounce = debounce((searchValue) => {
+      const updatedBody = { ...body, search: searchValue };
+      dispatch(GetAptClinic(updatedBody));
+    }, 1000); // 1000ms debounce time
+
+    // Call the debounced function whenever filterObj.search changes
+    fetchAptClinicWithDebounce(filterObj.search);
+
+    // Cleanup function to cancel the debounced function if component unmounts or if filterObj.search changes again
+    return () => fetchAptClinicWithDebounce.cancel();
+  }, [filterObj.search, dispatch]);
 
   const handlePage1 = (newValue) => {
     setPage1(newValue);
@@ -238,14 +273,26 @@ const ClinicalMain = () => {
   };
 
   const handleReferesh = () => {
+    handleFilter({
+      check: 'start_date',
+      value: '',
+    });
+    handleFilter({
+      check: 'end_date',
+      value: '',
+    });
+    handleFilter({
+      check: 'search',
+      value: '',
+    });
     reset();
     setPage1(0);
     setRowsPerPage1(20);
     const body1 = {
       staff_id: userData?.id,
-      start_date: getDateFormate(getToday()),
-      end_date: getDateFormate(getToday()),
-      search: '',
+      start_date: getDateFormate(filterObj.start_date),
+      end_date: getDateFormate(filterObj.end_date),
+      search: filterObj.search,
       start_point: 0,
       limit: 20,
     };
@@ -290,38 +337,45 @@ const ClinicalMain = () => {
             </Grid>
           ))}
         </Grid>
+
         <Grid container spacing={2} marginTop>
-          <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
-            <MuiDatePicker
-              name="start_date"
-              label={t('From')}
-              inputFormat="dd-MM-yyyy"
-              maxDate={watch('end_date')}
-              handleChange={(newValue) => handleStartDate(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+          <Grid item xs={6} md={3}>
+            <CustomDatePicker label={t('Start Date')}>
+              <DatePicker
+                selected={filterObj.start_date}
+                maxDate={filterObj?.end_date}
+                onChange={(date) => {
+                  handleStartDate(date);
+                }}
+                dateFormat="dd/MM/yyyy"
+                placeholderText="DD/MM/YYYY"
+                isClearable
+                className="custom-date-picker"
+              />
+            </CustomDatePicker>
           </Grid>
-          <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
-            <MuiDatePicker
-              name="end_date"
-              label={t('To')}
-              inputFormat="dd-MM-yyyy"
-              minDate={watch('start_date')}
-              handleChange={(newValue) => handleEndDate(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+
+          <Grid item xs={6} md={3}>
+            <CustomDatePicker label={t('End Date')}>
+              <DatePicker
+                selected={filterObj?.end_date}
+                minDate={filterObj?.start_date}
+                onChange={(date) => {
+                  handleEndDate(date);
+                }}
+                dateFormat="dd/MM/yyyy"
+                placeholderText="DD/MM/YYYY"
+                isClearable
+                className="custom-date-picker"
+              />
+            </CustomDatePicker>
           </Grid>
-          <Grid item xs={12} sx={6} md={4} lg={3} xl={2}>
+          <Grid item xs={6} md={3}>
             <MuiTextField
               name="search"
               label={t('Search by name/MRN')}
               required={false}
+              inputValue={filterObj.search || ''}
               changehandler={(newValue) => handleSearch(newValue)}
               control={control}
               rules={{

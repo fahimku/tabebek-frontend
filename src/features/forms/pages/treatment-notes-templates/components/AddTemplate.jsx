@@ -25,6 +25,8 @@ import { useRef } from 'react';
 export const newTempQstObj = () => ({
   id: uuidv4(),
   questionTitle: '',
+  questionDescription: '',
+  isShowQuestionDesc: false,
   qType: 'Single-Line Input',
   isRequired: false,
   questionAns: '',
@@ -92,6 +94,8 @@ export const newTempQstObj = () => ({
 const newTempObj = () => ({
   id: uuidv4(),
   sectionTitle: '',
+  sectionDescription: '',
+  isShowSectionDesc: false,
   questionsContent: [newTempQstObj()],
 });
 
@@ -173,6 +177,7 @@ const AddTemplate = () => {
   }, []);
 
   const handleAddTemp = () => {
+    console.log('->>>>');
     setSectionContent((prevCards) => {
       return update(prevCards, {
         $push: [newTempObj()],
