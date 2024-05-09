@@ -1,4 +1,4 @@
-import { Accordion, AccordionDetails, AccordionSummary, Grid, IconButton } from '@mui/material';
+import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Grid, IconButton } from '@mui/material';
 import React from 'react';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -6,6 +6,8 @@ import { useCallback } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import PatientTNoteQuestionAccordion from './PatientTNoteQuestionAccordion';
 import { useEffect } from 'react';
+import ContentCopyIcon from '@mui/icons-material/ContentCopy';
+import { useSelector } from 'react-redux';
 
 const AddPatientTreatmentNote = ({
   // questionCards,
@@ -13,10 +15,14 @@ const AddPatientTreatmentNote = ({
   index,
   sectionCard,
   sectionContent,
+  handleCopyPrevious,
+  prevNote,
   setSectionContent,
+  setLoading,
   control,
 }) => {
   const dispatch = useDispatch();
+  const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
 
   const [questionCards, setQuestionCards] = useState(sectionCard?.questionsContent);
   const [isExpand, setIsExpand] = useState(false);
@@ -43,7 +49,7 @@ const AddPatientTreatmentNote = ({
     },
     [questionCards]
   );
-
+  const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
   return (
     <>
       <Accordion sx={sectionAccStyle} expanded={isExpand}>
@@ -58,7 +64,23 @@ const AddPatientTreatmentNote = ({
           id={`panel-${sectionCard?.id}`}
           className="summaryStyle"
         >
-          {sectionCard?.sectionTitle}
+          <Box display={'flex'} width={'100%'} justifyContent={'space-between'}>
+            <Box>{sectionCard?.sectionTitle}</Box>
+
+            {prevNote && prevNote?.id && (
+              <Button
+                size="small"
+                variant="outlined"
+                disabled={disabledStatus}
+                onClick={() => {
+                  handleCopyPrevious(index);
+                }}
+                startIcon={<ContentCopyIcon />}
+              >
+                Previous
+              </Button>
+            )}
+          </Box>
         </AccordionSummary>
         <AccordionDetails>{questionCards?.map((card, i) => renderQuestions(card, i))}</AccordionDetails>
       </Accordion>

@@ -186,9 +186,16 @@ const ClinicalTreatmentForm = ({
     formReset();
   };
 
-  const handleCopyPrevious = () => {
+  const handleCopyPrevious = (indx) => {
     setLoading(true);
-    setSelectedTemplate(prevNote?.content?.sections);
+    if (typeof indx !== 'undefined' && indx !== -1) {
+      const newArr = selectedTemplate;
+      newArr[indx] = prevNote?.content?.sections[indx];
+
+      setSelectedTemplate(newArr);
+    } else {
+      setSelectedTemplate(prevNote?.content?.sections);
+    }
     setTimeout(() => {
       setLoading(false);
     }, 1000);
@@ -207,13 +214,16 @@ const ClinicalTreatmentForm = ({
           key={card?.id}
           index={index}
           sectionCard={card}
+          setLoading={setLoading}
           sectionContent={selectedTemplate}
           setSectionContent={setSelectedTemplate}
+          prevNote={prevNote}
+          handleCopyPrevious={handleCopyPrevious}
           control={control}
         />
       );
     },
-    [selectedTemplate]
+    [selectedTemplate, prevNote, handleCopyPrevious]
   );
 
   const saveAptTmpltNote = () => {

@@ -273,7 +273,15 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
   );
 };
 export default QuestionAccordion;
-const typeList = ['Single-Line Input', 'Date', 'Long Text', 'Radio Button Group', 'Checkboxes', 'Yes/No (Boolean)'];
+const typeList = [
+  'Single-Line Input',
+  'Date',
+  'Long Text',
+  'Radio Button Group',
+  'Checkboxes',
+  'Yes/No (Boolean)',
+  'Drop Down',
+];
 
 const style = {
   border: '1px dashed gray',

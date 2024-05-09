@@ -6,6 +6,8 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import ActiveTempNoteAction from './ActiveTempNoteAction';
+import { useNavigate } from 'react-router-dom';
+import { Box } from '@mui/material';
 
 const ActiveTempNoteTable = ({
   tableData,
@@ -16,14 +18,19 @@ const ActiveTempNoteTable = ({
   handlePageChange,
   fetchList,
 }) => {
-
+  const navigate = useNavigate();
 
   const tableColums = [
     {
       name: 'Name',
       sortable: false,
       omit: false,
-      selector: (row) => row?.name || '',
+
+      selector: (row) => (
+        <Box className="styledLink" onClick={() => navigate(`/forms/update-treatement-note/${row.id}`)}>
+          {row?.name}
+        </Box>
+      ),
     },
     {
       name: 'No. of sections',
