@@ -9,11 +9,13 @@ import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
 import AddQuestion from '../question-part/AddQuestion';
 import { useState } from 'react';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { Box, Button, IconButton } from '@mui/material';
+import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import update from 'immutability-helper';
 import { useEffect } from 'react';
-import { newTempQstObj } from '../AddTemplate';
+import { newTempObj, newTempQstObj } from '../AddTemplate';
+import MuiTextField from 'src/components/form/MuiTextField';
+import SubSectionAccordion from './SubSectionAccordion';
 
 export default function SectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
   const ref = useRef(null);
@@ -109,13 +111,33 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
     });
   };
 
+  const handleAddTemp = () => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, {
+        $push: [newTempObj('section')],
+      });
+    });
+  };
+
   const handleSecTitle = (e) => {
     const { value } = e.target;
     setSectionContent((prevCards) => {
       return update(prevCards, { [index]: { $merge: { sectionTitle: value } } });
     });
   };
-  console.log('sectionItem', sectionItem);
+
+  const handleSecDesc = (value) => {
+    setSectionContent((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { sectionDescription: value } } });
+    });
+  };
+
+  const toggleSectionDescription = (value) => {
+    setSectionContent((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { isShowSectionDesc: value } } });
+    });
+  };
+  console.log('sectionItem::::', sectionItem);
   return (
     <>
       <Accordion sx={style} expanded={expand}>
@@ -138,9 +160,14 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                 value={sectionItem?.sectionTitle}
                 onChange={(e) => handleSecTitle(e)}
               />
-              <Button variant="text" sx={{ width: '7.5rem' }} size="small">
-                Add Description
-              </Button>
+              <Typography
+                variant="overline"
+                onClick={() => toggleSectionDescription(!sectionItem.isShowSectionDesc)}
+                sx={{ textDecoration: 'underline' }}
+                color={'#757575'}
+              >
+                {sectionItem.isShowSectionDesc ? 'Show' : 'Hide'} Description
+              </Typography>
             </Box>
             {index !== 0 && (
               <MuiSubmitBtn
@@ -155,6 +182,15 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
           </Box>
         </AccordionSummary>
         <AccordionDetails>
+          {sectionItem.isShowSectionDesc && (
+            <MuiTextField
+              placeholder="What is your Section Description ?"
+              className="secTitleStyle"
+              inputValue={sectionItem?.sectionDescription}
+              changehandler={(e) => handleSecDesc(e)}
+            />
+          )}
+
           <AddQuestion questionCards={questionCards} setQuestionCards={setQuestionCards} />
         </AccordionDetails>
         <AccordionDetails sx={sectionFooter}>
@@ -164,6 +200,13 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
             width="15rem"
             variant="contained"
             onClick={() => handleAddQuestion()}
+          />
+          <MuiSubmitBtn
+            type="button"
+            text="add Section"
+            width="15rem"
+            variant="contained"
+            onClick={() => handleAddTemp()}
           />
         </AccordionDetails>
       </Accordion>
