@@ -9,7 +9,7 @@ import ApptCalendarToolBar from './components/ApptCalendarToolBar';
 import 'src/assets/ReactBigCalendar.css';
 import { dayPropGetter } from './utils/dayPropGetter';
 import { handleAptBlockList } from './config/ApptCalendarSlice';
-import { handleCalSlot, setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
+import { handleCalSlot, handleStaffRosterBreak, setApptModal } from '../add-update-appt/config/AddUpdateApptSlice';
 import { toast } from 'react-toastify';
 import { apptColor } from 'src/utils/apptColor';
 import { Box } from '@mui/material';
@@ -56,11 +56,20 @@ const ApptDndCalendar = () => {
   const [movedEvent, setMovedEvent] = useState(null);
   const [dragShow, setDragShow] = useState(false);
 
+  const { defaultDate, scrollToTime } = useMemo(
+    () => ({
+      defaultDate: new Date(selectedDay),
+      scrollToTime: new Date(selectedDay),
+    }),
+    []
+  );
+
   const handleSelectSlot = useCallback(
     (selected) => {
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
         if (isDisabledSlot(selected?.start, staffRosterObj)) toast.warn('This time is out of schedule.');
         else {
+          console.log('asdf');
           dispatch(setApptModal(true));
           dispatch(
             handleCalSlot({
@@ -93,6 +102,7 @@ const ApptDndCalendar = () => {
           );
           if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
             dispatch(handleAptBlockList({ type: 'delete', event }));
+            // dispatch(handleStaffRosterBreak({ type: 'delete', event }));
           }
         } else if (event?.class_id) {
           dispatch(handleCleanData());
@@ -109,10 +119,9 @@ const ApptDndCalendar = () => {
 
   const moveEvent = useCallback(
     ({ event, start, end, isAllDay: droppedOnAllDaySlot = false }) => {
-      const isMove =
-        (event?.appointment_id || event?.class_id) &&
-        (viewType === 'day' || viewType === 'agenda' || viewType === 'week');
-      // console.log(event);
+      const isMove = event?.appointment_id && (viewType === 'day' || viewType === 'week');
+      // || event?.class_id || viewType === 'agenda'
+      // console.log({ apptBlockTimeList });
       if (isMove) {
         const { allDay } = event;
         if (!allDay && droppedOnAllDaySlot) {
@@ -127,18 +136,10 @@ const ApptDndCalendar = () => {
         }
       }
     },
-    [viewType, CalendarApptList]
+    [viewType, CalendarApptList, apptBlockTimeList]
   );
 
   const resizeEvent = useCallback(({ event, start, end }) => {}, []);
-
-  const { defaultDate, scrollToTime } = useMemo(
-    () => ({
-      defaultDate: new Date(selectedDay),
-      scrollToTime: new Date(selectedDay),
-    }),
-    []
-  );
 
   const { views, ...otherProps } = useMemo(
     () => ({
@@ -154,6 +155,7 @@ const ApptDndCalendar = () => {
   );
 
   const slotPropGetter = (date) => {
+    // console.log({ date, staffRosterObj });
     if (isDisabledSlot(date, staffRosterObj)) {
       return {
         // className: 'disabled-slot', // Add custom CSS class for disabled slots
@@ -214,8 +216,6 @@ const ApptDndCalendar = () => {
           showMultiDayTimes={true}
           defaultView={viewType}
           dayLayoutAlgorithm="no-overlap"
-          // step={rowLength}
-          // timeslots={2}
           step={rowLength % 2 === 0 ? rowLength / 2 : rowLength}
           timeslots={rowLength === 15 ? 1 : 2}
           className="custom-time-column"
@@ -239,6 +239,7 @@ const ApptDndCalendar = () => {
               : event?.class_id
                 ? '#ffa4ead9'
                 : event?.color || '#c1c1c1';
+
             return {
               style: {
                 border: `1px solid ${isClassClr}`,
@@ -252,7 +253,12 @@ const ApptDndCalendar = () => {
         />
       </div>
 
-      <ApptDragDropModal open={dragShow} close={() => setDragShow(false)} movedEvent={movedEvent} />
+      <ApptDragDropModal
+        open={dragShow}
+        close={() => setDragShow(false)}
+        movedEvent={movedEvent}
+        setMovedEvent={setMovedEvent}
+      />
 
       {/* <AddUpdateAppointment
         isTempPatient={isTempPatient}

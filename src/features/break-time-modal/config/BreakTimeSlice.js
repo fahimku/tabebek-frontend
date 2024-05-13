@@ -224,6 +224,7 @@ const BreakTimeSlice = createSlice({
       if (status === 200) {
         var newData = data?.data;
         state.singleBreakData = data?.data;
+        var dayEventArr = [];
         var newArr = newData?.break_time?.map((i) => {
           return {
             ...i,
@@ -243,24 +244,23 @@ const BreakTimeSlice = createSlice({
             }
             return obj;
           });
+          newData?.day_event?.map((i) => {
+            var innerArr = i?.date_break_time?.map((j) => {
+              return {
+                ...j,
+                duration: j?.duration,
+                start_time: fTimeString(j?.start_time),
+                end_time: fTimeString(j?.end_time),
+              };
+            });
+
+            dayEventArr.push({
+              ...i,
+              date_break_time: innerArr,
+            });
+          });
         }
 
-        var dayEventArr = [];
-        newData?.day_event?.map((i) => {
-          var innerArr = i?.date_break_time?.map((j) => {
-            return {
-              ...j,
-              duration: j?.duration,
-              start_time: fTimeString(j?.start_time),
-              end_time: fTimeString(j?.end_time),
-            };
-          });
-
-          dayEventArr.push({
-            ...i,
-            date_break_time: innerArr,
-          });
-        });
         state.slots = newArr;
         state.recurringBreakData = dayEventArr;
 

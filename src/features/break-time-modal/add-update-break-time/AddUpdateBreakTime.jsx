@@ -330,6 +330,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             ];
             var newArr = createRecurringBreak(sDate, eDate, newWeekArr, slots);
             spDays = handleBreakRecurrArr(newArr, apptData);
+            // console.log(spDays, 'spDays');
           } else {
             spDays = handleBreakRecurrArr(recurringBreakData, apptData);
           }
@@ -350,9 +351,11 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
                 end_date: repeatEvent ? moment(eDate).format('DD-MM-YYYY') : moment(sDate).format('DD-MM-YYYY'),
                 days: wekArr?.length > 0 ? wekArr : [moment(sDate).format('dddd')],
                 repeat_event: repeatEvent ? 1 : 0,
-                day_event: repeatEvent ? spDays?.newArr : [],
+                day_event: spDays?.newArr || [],
+                // day_event: repeatEvent ? spDays?.newArr : [],
               },
             };
+            // console.log({ body });
 
             dispatch(singleBreakData?.id ? updateUserBreaks(body) : addUserBreaks(body?.obj))
               .unwrap()

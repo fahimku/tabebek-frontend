@@ -1,4 +1,5 @@
 import { createSlice, current } from '@reduxjs/toolkit';
+import moment from 'moment';
 import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 import { weekDays } from 'src/utils/mock';
@@ -45,6 +46,8 @@ const ApptClassSlice = createSlice({
       staff_id: null,
       created_by_id: '',
     },
+    classPractitionerList: [],
+    classSPList: [],
   },
   reducers: {
     // israil added
@@ -282,121 +285,16 @@ const ApptClassSlice = createSlice({
       } else if (payload?.check === 'date') {
         arr[payload.index].date = payload.newValue;
       } else if (payload?.check === 'singleTableTime') {
-        arr[payload.index].start_time = payload.newValue;
-
-        var totalSeconds = toSeconds(payload.newValue?.start_time);
-        var durationSeconds = toSeconds(`00:${payload.duration}`);
-        var newSeconds = totalSeconds + durationSeconds;
-        var endTime = toHoursAndMinutes(newSeconds);
-
-        arr[payload.index].end_time = endTime;
-        arr[payload.index].status = 'Available';
-        arr[payload.index].color_code = '#168949';
+        arr[payload.index].start_time = payload?.newValue;
+        arr[payload.index].end_time = payload?.endTime;
         state.availabilityClassList = arr;
-      } else if (payload?.check === 'timeList') {
-        var newArr = [];
-        var t1 = toSeconds(payload?.doctor?.roster?.start_time);
-        var t2 = toSeconds(payload?.doctor?.roster?.end_time);
-        var minsPerRows = Number(5) * 60;
-        var checkDurationDisable = t2 - Number(payload.duration) * 60;
-
-        var mainStartTime = {
-          start_time: payload?.startTime?.start_time,
-          status: payload?.startTime?.status,
-        };
-
-        // if (!payload?.doctor?.roster?.break_time) mainStartTime.status = true;
-        // if (!payload?.doctor?.roster) mainStartTime.status = true;
-        if (!payload?.doctor?.roster?.available_status) mainStartTime.status = true;
-        else {
-          for (t1; t1 < t2; t1 = t1 + minsPerRows) {
-            var t1Time = toHoursAndMinutes(t1);
-
-            var newObj = {
-              start_time: t1Time?.slice(0, 5),
-              status: false,
-            };
-            if (t1 > checkDurationDisable) {
-              newObj.status = true;
-            }
-            payload?.doctor?.break_time?.map((breakTime) => {
-              if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
-                newObj.status = true;
-                if (t1 === toSeconds(mainStartTime?.start_time)) {
-                  mainStartTime.status = true;
-                }
-              }
-            });
-            newArr.push(newObj);
-          }
-        }
-
-        arr[payload.index].start_time = newArr[0];
-        arr[payload.index].end_time = mainStartTime.status || newArr?.length === 0 ? '' : payload?.endTime;
-        arr[payload.index].status = mainStartTime.status || newArr?.length === 0 ? 'UnAvailable' : 'Available';
-        arr[payload.index].color_code = mainStartTime.status || newArr?.length === 0 ? 'red' : '#168949';
-        arr[payload.index].timeList = newArr;
+      } else if (payload?.check === 'duration') {
+        arr[payload.index].duration = payload?.newValue;
+        arr[payload.index].end_time = payload?.endTime;
+        state.availabilityClassList = arr;
       } else if (payload?.check === 'newList') {
-        var arr = [];
-
-        payload?.newValue?.map((item) => {
-          var newArr = [];
-          var t1 = toSeconds(item?.roster_info?.roster?.start_time);
-          var t2 = toSeconds(item?.roster_info?.roster?.end_time);
-          var minsPerRows = Number(5) * 60;
-          var checkDurationDisable = t2 - Number(payload.duration) * 60;
-
-          var mainStartTime = {
-            start_time: payload?.startTime,
-            status: false,
-          };
-
-          var totalSeconds = toSeconds(payload?.startTime);
-          var durationSeconds = toSeconds(`00:${payload.duration}`);
-          var newSeconds = totalSeconds + durationSeconds;
-          var endTime = toHoursAndMinutes(newSeconds);
-
-          // if (!item?.roster_info?.break_time) mainStartTime.status = true;
-          // else if (!item?.roster_info) mainStartTime.status = true;
-          if (item?.roster_info?.roster?.available_status) {
-            for (t1; t1 < t2; t1 = t1 + minsPerRows) {
-              var t1Time = toHoursAndMinutes(t1);
-              var newObj = {
-                start_time: t1Time?.slice(0, 5),
-                status: false,
-              };
-              if (t1 > checkDurationDisable) {
-                newObj.status = true;
-              }
-              item?.roster_info?.break_time?.map((breakTime) => {
-                if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
-                  newObj.status = true;
-                  if (t1 === toSeconds(mainStartTime?.start_time)) {
-                    mainStartTime.status = true;
-                    // console.log('1');
-                  }
-                }
-              });
-              newArr.push(newObj);
-            }
-          } else {
-            mainStartTime.status = true;
-          }
-
-          arr.push({
-            selectedDoc: payload.doctor,
-            date: item?.date,
-            start_time: mainStartTime.status ? null : mainStartTime,
-            duration: payload?.duration,
-            end_time: mainStartTime.status ? '' : endTime,
-            status: mainStartTime.status ? 'UnAvailable' : 'Available',
-            color_code: mainStartTime.status ? 'red' : '#168949',
-            docList: state.apptClassDoctorList,
-            timeList: newArr,
-          });
-        });
-
-        state.availabilityClassList = arr;
+        const newArr = handleClassRecurrList(payload?.newValue, payload?.startTime, payload?.endTime, payload.duration);
+        state.availabilityClassList = newArr;
       } else if (payload?.check === 'fillViewData') {
         var arr = [];
         payload?.newValue?.map((item) => {
@@ -532,6 +430,22 @@ const ApptClassSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['apptClass/GetClassPractitioners/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.classPractitionerList = data?.data;
+      }
+    },
+    ['apptClass/GetClassStaffSp/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.classSPList = data?.data;
+      }
+    },
+    ['apptClass/GetClassRecurring/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // const newArr = handleClassRecurrList(data?.data, st, et);
+        // state.recurringList = newArr;
+      }
+    },
   },
 });
 
@@ -560,3 +474,72 @@ export const {
 } = ApptClassSlice.actions;
 
 export default ApptClassSlice.reducer;
+
+const checkClassBlockTime = (breakList, sTime, eTime) => {
+  var s1 = moment(sTime, 'h:mm A').clone().add(1, 'minutes');
+  var e1 = moment(eTime, 'h:mm A').clone().subtract(1, 'minutes');
+  const startTime = moment(s1, 'HH:mm');
+  const endTime = moment(e1, 'HH:mm');
+
+  const isBlock = breakList?.find((i) => {
+    const sTime = moment(i?.start_time, 'HH:mm');
+    const eTime = moment(i?.end_time, 'HH:mm');
+    const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+    const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+    const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
+    const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
+    return isStart || isEnd || isStart1 || isEnd1;
+  });
+  return isBlock;
+};
+
+const handleClassRecurrList = (data, startTime, endTime, duration) => {
+  var newRecurrArr = [];
+  data?.map((item) => {
+    var newList = [];
+    if (item?.roster_info) {
+      newList = [...item?.roster_info?.temp_break, ...item?.roster_info?.book_time, ...item?.roster_info?.custom_break];
+    }
+    if (item?.roster_info?.roster?.available_status) {
+      var isTrue = checkClassBlockTime(newList, startTime, endTime);
+      if (isTrue) {
+        newRecurrArr.push({
+          ...item,
+          start_time: startTime,
+          end_time: endTime,
+          duration: duration,
+          isAvailable: false,
+          selectedDoc: {
+            id: item?.practitioner_id,
+            name: item?.practitioner_name,
+          },
+        });
+      } else {
+        newRecurrArr.push({
+          ...item,
+          start_time: startTime,
+          end_time: endTime,
+          duration: duration,
+          isAvailable: true,
+          selectedDoc: {
+            id: item?.practitioner_id,
+            name: item?.practitioner_name,
+          },
+        });
+      }
+    } else {
+      newRecurrArr.push({
+        ...item,
+        start_time: startTime,
+        end_time: endTime,
+        duration: duration,
+        isAvailable: item?.so_transaction || item?.package_transaction ? true : false,
+        selectedDoc: {
+          id: item?.practitioner_id,
+          name: item?.practitioner_name,
+        },
+      });
+    }
+  });
+  return newRecurrArr;
+};

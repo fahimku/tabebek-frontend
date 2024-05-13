@@ -1,9 +1,9 @@
 import PropTypes from 'prop-types';
 import { Page, View, Text, Font, Image, Document, StyleSheet } from '@react-pdf/renderer';
-import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper';
+import { currencyFormate } from 'src/constants/helper';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
-import { cancelStamp, logoname } from 'src/constants/images';
+import moment from 'moment';
 // utils
 
 const styles = StyleSheet.create({
@@ -170,16 +170,17 @@ const tablePrintCell = (item) => {
       <View
         style={[
           styles.tableRow,
-          {
-            backgroundColor: item?.type === 'Package' && '#f5f7fa',
-          },
+          // {
+          //   backgroundColor: item?.type === 'Package' && '#f5f7fa',
+          // },
         ]}
         key={item?.id}
       >
         <View style={[styles.tableCell_3, styles.tableBorder]}>
           <Text style={styles.titleArabic1}>
-            {item?.type === 'Service' || item?.service_type === 'Service'
-              ? `SER - ${item?.code}`
+            {item?.type === 'Service'
+              ? // || item?.service_type === 'Service'
+                `SER - ${item?.code}`
               : `PKG - ${item?.code}` || '-'}
           </Text>
         </View>
@@ -208,19 +209,19 @@ const tablePrintCell = (item) => {
           <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
         </View>
       </View>
-      {item?.services?.map((sItem) => tablePrintCell(sItem))}
+      {/* {item?.services?.map((sItem) => tablePrintCell(sItem))} */}
     </>
   );
 };
 
 export default function ServiceOrderDraftPrint({ printObj, footerTotalObj }) {
-  console.log('footerTotalObj', footerTotalObj);
+  var fSODate = printObj?.create_date ? moment(printObj?.create_date).format('DD-MM-YYYY') : '-';
   return (
     <Document>
       <Page style={styles.page}>
         <View style={[styles.gridContainer, styles.mb40]}>
           <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Service Order</Text>
+            <Text style={[styles.headEng, { lineHeight: 1.2 }]}>Service Order - {printObj?.draft_number || ''}</Text>
             <Text style={styles.headArabic}>طلب الخدمة</Text>
           </View>
           <Image source={printObj?.business_unit_information?.image} style={{ height: 70 }} alt="business unit image" />
@@ -266,6 +267,12 @@ export default function ServiceOrderDraftPrint({ printObj, footerTotalObj }) {
                 Doctor Name / <Text style={styles.titleArabic1}>اسم الطبيب</Text>
               </Text>
               <Text style={styles.titleArabic1}>{`${printObj?.staff_information?.name || '-'}`}</Text>
+            </View>
+            <View style={styles.mtb3}>
+              <Text style={styles.titleEng1}>
+                Service Order Date / <Text style={styles.titleArabic1}></Text>
+              </Text>
+              <Text style={styles.titleArabic1}>{fSODate || '-'}</Text>
             </View>
             {/* <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>

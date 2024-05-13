@@ -1,6 +1,10 @@
 import React, { Suspense } from 'react';
 import ReactDom from 'react-dom/client';
 import App from './App';
+// import moment from 'moment';
+// import 'moment-timezone';
+
+// moment.tz.setDefault('Asia/Riyadh');
 
 // index scss
 import './index.scss';

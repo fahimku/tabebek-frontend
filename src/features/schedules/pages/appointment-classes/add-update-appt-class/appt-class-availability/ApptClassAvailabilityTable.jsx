@@ -1,75 +1,59 @@
-import { Box, Chip, Stack } from '@mui/material';
 import React, { useEffect } from 'react';
-import DataTable from 'react-data-table-component';
 import { useDispatch } from 'react-redux';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
-import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { getDateFormate, toSeconds } from 'src/constants/helper';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { useForm } from 'react-hook-form';
-import { BulkSingleDoctor, GetBulkDoctors } from '../../../bulk-appointments/config/BulkAppointmentApi';
-import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import { handleClassAvailabilityTable } from '../../config/ApptClassSlice';
+import { StyledDataTable } from 'src/services/shared/sharedStyle';
+import ClassAvailabilityTableAction from './ClassAvailabilityTableAction';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import moment from 'moment';
+import CustomTimePicker from 'src/components/ui/CustomTimePicker';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiChip from 'src/components/form/MuiChip';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import DatePicker from 'react-datepicker';
+import { Box } from '@mui/material';
 
-const DoctorChangeList = ({ row, index, watch, viewOnly }) => {
+const ClassRecurrStaff = ({ row, index }) => {
   const dispatch = useDispatch();
-  const { globalServiceList } = useSelector((state) => state.ApptClassSlice);
-  const { control, setValue } = useForm({
+  const { classPractitionerList } = useSelector((state) => state.ApptClassSlice);
+  const { control, setValue, watch } = useForm({
     defaultValues: {
-      bulk_table_doc: row?.selectedDoc,
+      recurr_staff_id: '',
     },
   });
 
   useEffect(() => {
-    setValue('bulk_table_doc', row?.selectedDoc);
+    setValue('recurr_staff_id', row?.selectedDoc);
   }, [row?.selectedDoc]);
 
-  const handleTablePractitioner = (newValue) => {
+  const handleSChange = (newValue) => {
+    setValue('recurr_staff_id', newValue);
     dispatch(
       handleClassAvailabilityTable({
         check: 'doc',
-        newValue,
         index,
+        newValue,
       })
     );
-    const docBody = {
-      sub_speciality_id: watch('sub_speciality_id')?.id,
-      appointment_date: getDateFormate(new Date(row?.date)),
-      practitioner_id: newValue?.id,
-    };
-
-    var sDurSum = globalServiceList?.reduce((a, c) => a + toSeconds(c?.service_duration) / 60, 0);
-    dispatch(BulkSingleDoctor(docBody))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          console.log(data?.data);
-          dispatch(
-            handleClassAvailabilityTable({
-              check: 'timeList',
-              doctor: data?.data,
-              index,
-              duration: sDurSum,
-              startTime: row?.start_time,
-              endTime: row?.end_time,
-            })
-          );
-        }
-      });
   };
-
   return (
-    <Box width="100%">
+    <Box
+      sx={{
+        width: '100%',
+      }}
+    >
       <MuiAutoComplete
-        name={`bulk_table_doc`}
+        name="recurr_staff_id"
         label=""
-        disabled={viewOnly}
+        list={classPractitionerList || []}
         disableClearable={true}
-        list={row?.docList || []}
+        // disabled={viewOnly}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.name || ''}
-        changehandler={(newValue) => handleTablePractitioner(newValue)}
+        changehandler={(newValue) => handleSChange(newValue)}
         control={control}
         rules={{
           required: false,
@@ -79,164 +63,205 @@ const DoctorChangeList = ({ row, index, watch, viewOnly }) => {
   );
 };
 
-const TimeChangeList = ({ row, index, viewOnly }) => {
+const ClassRecurrDate = ({ row, index }) => {
   const dispatch = useDispatch();
-  const { control, setValue } = useForm({
+
+  const handleDChange = (newValue) => {
+    dispatch(
+      handleClassAvailabilityTable({
+        check: 'date',
+        index,
+        newValue,
+      })
+    );
+  };
+  return (
+    <Box
+      sx={{
+        width: '100%',
+      }}
+    >
+      <CustomDatePicker label="">
+        <DatePicker
+          selected={row?.date}
+          onChange={(date) => handleDChange(date)}
+          className="custom-date-picker"
+          // disabled={viewOnly}
+          dateFormat="dd/MM/yyyy"
+          placeholderText="DD/MM/YYYY"
+          // isClearable
+        />
+      </CustomDatePicker>
+    </Box>
+  );
+};
+
+const ClassRecurrStartTime = ({ row, index }) => {
+  const dispatch = useDispatch();
+
+  const handleSTime = (newValue) => {
+    var durationMinutes = row?.duration;
+    var startTime = moment(newValue, 'h:mm A');
+    var endTime = startTime.clone().add(durationMinutes, 'minutes');
+    var endTimeStr = endTime.format('hh:mm A');
+    dispatch(
+      handleClassAvailabilityTable({
+        check: 'singleTableTime',
+        index,
+        newValue,
+        endTime: endTimeStr,
+      })
+    );
+  };
+
+  return <CustomTimePicker label="" timeValue={row?.start_time} getValue={(newValue) => handleSTime(newValue)} />;
+};
+
+const ClassRecurrDuration = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const { control, setValue, watch } = useForm({
     defaultValues: {
-      bulk_start_time: row?.start_time,
+      recurr_duration: '',
     },
   });
 
   useEffect(() => {
-    setValue('bulk_start_time', row?.start_time);
-  }, [row?.start_time]);
+    setValue('recurr_duration', row?.duration);
+  }, [row?.duration]);
 
-  const handleTimeChange = (newValue) => {
+  const handleDChange = (newValue) => {
+    var startTime = moment(row.start_time, 'h:mm A');
+    var endTime = startTime.clone().add(newValue, 'minutes');
+    var endTimeStr = endTime.format('hh:mm A');
     dispatch(
       handleClassAvailabilityTable({
-        check: 'singleTableTime',
-        newValue,
+        check: 'duration',
         index,
-        duration: row?.duration,
+        newValue,
+        endTime: endTimeStr,
       })
     );
   };
 
   return (
-    <Box width="100%">
-      <MuiAutoComplete
-        name={`bulk_start_time`}
-        label=""
-        disabled={viewOnly}
-        disableClearable={true}
-        list={row?.timeList || []}
-        getOptionDisabled={(option) => option?.status}
-        isOptionEqualToValue={(option, value) => option?.start_time === value?.start_time}
-        getOptionLabel={(option) => option?.start_time || ''}
-        changehandler={(newValue) => handleTimeChange(newValue)}
-        control={control}
-        rules={{
-          required: false,
+    <>
+      <Box
+        sx={{
+          width: '100%',
         }}
-      />
-    </Box>
+      >
+        <MuiAutoComplete
+          name="recurr_duration"
+          label=""
+          disableClearable={true}
+          list={[15, 30, 45, 60, 75, 120]}
+          isOptionEqualToValue={(option, value) => option === value}
+          getOptionLabel={(option) => option || ''}
+          changehandler={(newValue) => handleDChange(newValue)}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Box>
+    </>
   );
 };
 
+const ClassRecurrEndTime = ({ row, index }) => {
+  return (
+    <CustomTimePicker
+      label=""
+      timeValue={row.end_time}
+      disabled={true}
+      // getValue={(newValue) => {
+      //   dispatch(
+      //     handleSlots({
+      //       check: 'EDIT',
+      //       value: newValue,
+      //       index,
+      //       target: 'end_time',
+      //     })
+      //   );
+      // }}
+    />
+  );
+};
 const ApptClassAvailabilityTable = ({ data, watch, viewOnly }) => {
   const dispatch = useDispatch();
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedBuID = logedinBusinessunitList[0]?.id;
 
-  const handleTableDate = (newValue, index, row) => {
-    dispatch(
-      handleClassAvailabilityTable({
-        check: 'date',
-        newValue: newValue,
-        index,
-      })
-    );
-
-    dispatch(
-      GetBulkDoctors({
-        business_unit_id: logedBuID,
-        sub_speciality_id: watch('sub_speciality_id')?.id,
-        appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
-      })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success && data?.data?.length > 0) {
-          const docObj = data?.data?.find((i) => i?.id === row?.selectedDoc?.id);
-          dispatch(
-            handleClassAvailabilityTable({
-              check: 'doc',
-              newValue: docObj,
-              index,
-            })
-          );
-
-          dispatch(
-            handleClassAvailabilityTable({
-              check: 'timeList',
-              doctor: docObj,
-              index,
-              duration: row?.duration,
-              startTime: row?.start_time,
-              endTime: row?.end_time,
-            })
-          );
-        }
-      });
-  };
-
   const tableColums = [
     {
-      name: 'Sr#',
+      name: 'No.',
+      sortable: false,
       omit: false,
-      width: '6%',
+      grow: '0',
+      minWidth: '3.4rem',
       selector: (_, index) => `${index + 1}.`,
     },
     {
       name: 'Practitioner',
-      cell: (row, index) => <DoctorChangeList row={row} index={index} watch={watch} viewOnly={viewOnly} />,
+      sortable: false,
       omit: false,
-      width: '20%',
-      selector: (row) => row?.practitioner_name,
+      cell: (row, index) => <ClassRecurrStaff row={row} index={index} />,
+      selector: (row) => row?.practitioner_name || '-',
     },
     {
       name: 'Date',
-      cell: (row, index) => (
-        <MuiDatePicker
-          name="date"
-          label=""
-          ispast={true}
-          readOnly={true}
-          value={row?.date}
-          handleChange={(newValue) => handleTableDate(newValue, index, row)}
-          inputFormat="dd-MM-yyyy"
-        />
-      ),
       omit: false,
-      width: '20%',
-      selector: (row) => row?.date,
+      cell: (row, index) => <ClassRecurrDate row={row} index={index} />,
+      selector: (row) => moment(row?.date).format('DD-MM-YYYY') || '-',
     },
     {
-      name: 'Start time',
-      cell: (row, index) => <TimeChangeList row={row} index={index} viewOnly={viewOnly} />,
-      omit: false,
-      width: '20%',
-      selector: (row) => row?.start_time,
+      name: 'Start Time',
+      sortable: false,
+      cell: (row, index) => <ClassRecurrStartTime row={row} index={index} />,
+      selector: (row) => row?.start_time || '-',
     },
     {
       name: 'Duration',
-      cell: (row) => row?.duration,
-      omit: false,
-      width: '10%',
-      selector: (row) => row?.duration,
+      sortable: false,
+      cell: (row, index) => <ClassRecurrDuration row={row} index={index} />,
+      selector: (row) => row?.end_time || '-',
     },
     {
       name: 'End Time',
-      cell: (row) => row?.end_time,
-      omit: false,
-      width: '10%',
-      selector: (row) => row?.end_time,
+      sortable: false,
+      cell: (row, index) => <ClassRecurrEndTime row={row} index={index} />,
+      selector: (row) => row?.end_time || '-',
     },
     {
       name: 'Status',
-      cell: (row) => {
-        const bgC = row?.color_code === 'red' ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)';
-        return <MuiChip color={row?.color_code} bgColor={bgC} label={row?.status} />;
-      },
       omit: false,
-      width: '10%',
-      selector: (row) => row?.status,
+      grow: '0',
+      minWidth: '7rem',
+      cell: (row) => {
+        const bgC = !row?.isAvailable ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)';
+        return (
+          <MuiChip
+            color={row?.isAvailable ? '#00be38' : 'red'}
+            bgColor={bgC}
+            label={row?.isAvailable ? 'Available' : 'Not Available'}
+          />
+        );
+      },
+      selector: (row) => 'Available',
+    },
+    {
+      name: 'Action',
+      sortable: false,
+      omit: false,
+      grow: '0',
+      minWidth: '4.5rem',
+      selector: (row, index) => <ClassAvailabilityTableAction row={row} index={index} />,
     },
   ];
 
   return (
     <>
-      <DataTable
+      <StyledDataTable
         columns={tableColums}
         data={data}
         direction="auto"
@@ -246,7 +271,6 @@ const ApptClassAvailabilityTable = ({ data, watch, viewOnly }) => {
         fixedHeader
         highlightOnHover
         pointerOnHover
-        customStyles={customStyles}
       />
     </>
   );

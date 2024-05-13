@@ -2,15 +2,15 @@ import { Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useSelector } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
-import { handleApptCalList, handleAptBlockList } from '../config/ApptCalendarSlice';
+import { handleAptBlockList, handleAptList } from '../config/ApptCalendarSlice';
 import { useDispatch } from 'react-redux';
 import { ApptDragDrop } from '../config/ApptCalendarApi';
 import { fTime24, fTimeString } from 'src/utils/formatTime';
 import moment from 'moment';
 
-const ApptDragDropModal = ({ open, close, movedEvent }) => {
+const ApptDragDropModal = ({ open, close, movedEvent, setMovedEvent }) => {
   const dispatch = useDispatch();
-  const { CalendarApptList, apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
+  const { apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
   const [isConfirm, setIsConfirm] = useState(false);
 
   //   const fDate = moment(movedEvent?.event?.appointment_date).format('dddd, MMMM Do');
@@ -19,13 +19,19 @@ const ApptDragDropModal = ({ open, close, movedEvent }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      const existing = CalendarApptList?.find((ev) => ev.id === movedEvent?.event?.id) ?? {};
-      const filtered = CalendarApptList?.filter((ev) => ev.id !== movedEvent?.event?.id);
+      const newAptObj = {
+        ...movedEvent?.event,
+        start: movedEvent?.start,
+        end: movedEvent?.end,
+        start_time: fTime24(movedEvent?.start),
+        end_time: fTime24(movedEvent?.end),
+        allDay: movedEvent?.allDay,
+      };
       dispatch(
-        handleApptCalList([
-          ...filtered,
-          { ...existing, start: movedEvent?.start, end: movedEvent?.end, allDay: movedEvent?.allDay },
-        ])
+        handleAptList({
+          type: 'addUpdate',
+          newAptObj,
+        })
       );
       dispatch(
         ApptDragDrop({
@@ -38,11 +44,26 @@ const ApptDragDropModal = ({ open, close, movedEvent }) => {
             end_time: fTime24(movedEvent?.end),
           },
         })
-      );
-      if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
-        dispatch(handleAptBlockList({ type: 'delete', event: movedEvent?.event }));
-      }
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+              dispatch(
+                handleAptBlockList({
+                  type: 'update',
+                  eventId: movedEvent?.event?.id,
+                  newObj: {
+                    start_time: fTime24(movedEvent?.start),
+                    end_time: fTime24(movedEvent?.end),
+                  },
+                })
+              );
+            }
+          }
+        });
       setIsConfirm(false);
+      setMovedEvent(null);
       close();
     }
   }, [isConfirm]);

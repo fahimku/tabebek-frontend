@@ -1,8 +1,8 @@
 import React from 'react';
-import Tooltip from '@mui/material/Tooltip';
 import ClickAwayListener from '@mui/material/ClickAwayListener';
-import { Box, IconButton } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const ShowInfoIcon = ({ title, type }) => {
   const [open, setOpen] = React.useState(false);
@@ -19,7 +19,13 @@ const ShowInfoIcon = ({ title, type }) => {
     <>
       {type === 'hover' ? (
         <div>
-          <Tooltip title={title}>
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {title}
+              </Typography>
+            }
+          >
             <IconButton
               sx={{
                 '.MuiSvgIcon-root': {
@@ -29,21 +35,18 @@ const ShowInfoIcon = ({ title, type }) => {
             >
               <InfoOutlinedIcon />
             </IconButton>
-          </Tooltip>
+          </HtmlTooltip>
         </div>
       ) : (
         <ClickAwayListener onClickAway={handleTooltipClose}>
           <div>
-            <Tooltip
-              // PopperProps={{
-              //   disablePortal: true,
-              // }}
-              // onClose={handleTooltipClose}
+            <HtmlTooltip
               open={open}
-              // disableFocusListener
-              // disableHoverListener
-              // disableTouchListener
-              title={title}
+              title={
+                <Typography variant="caption" color="inherit">
+                  {title}
+                </Typography>
+              }
             >
               <IconButton
                 onClick={handleTooltipOpen}
@@ -55,7 +58,7 @@ const ShowInfoIcon = ({ title, type }) => {
               >
                 <InfoOutlinedIcon />
               </IconButton>
-            </Tooltip>
+            </HtmlTooltip>
           </div>
         </ClickAwayListener>
       )}

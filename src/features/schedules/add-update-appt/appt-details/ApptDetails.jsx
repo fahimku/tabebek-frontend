@@ -58,10 +58,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     recurringList,
     isRepeatAppt,
     patientApptAvailableObj,
+    apptStaffRoster,
   } = useSelector((state) => state.AddUpdateApptSlice);
-  const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay, viewType } = useSelector(
-    (state) => state.ApptCalendarSlice
-  );
+  const { apptFilterObj, calSlotObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment, draft_invoice } = roleHasPermissionList;
 
@@ -131,7 +130,12 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(handleStaffRosterBreak(data?.roster_info));
+          dispatch(
+            handleStaffRosterBreak({
+              type: 'breakArr',
+              obj: data?.roster_info,
+            })
+          );
         }
       });
     dispatch(
@@ -160,7 +164,12 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          dispatch(handleStaffRosterBreak(data?.roster_info));
+          dispatch(
+            handleStaffRosterBreak({
+              type: 'breakArr',
+              obj: data?.roster_info,
+            })
+          );
         }
       });
   };
@@ -488,20 +497,25 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     const startTime = moment(s1, 'HH:mm');
     const endTime = moment(e1, 'HH:mm');
 
-    const isRecentArr = recentStaffBreak?.length > 0 ? recentStaffBreak : apptBlockTimeList;
-
     // console.log({
-    //   recentStaffBreak,
-    //   apptBlockTimeList,
+    //   startTime,
+    //   endTime,
     // });
 
-    const isBlock = isRecentArr?.find((i) => {
+    const isBlock = recentStaffBreak?.find((i) => {
       const sTime = moment(i?.start_time, 'HH:mm');
       const eTime = moment(i?.end_time, 'HH:mm');
+      // console.log({
+      //   s: i?.start_time,
+      //   e: i?.end_time,
+      //   sTime,
+      //   eTime,
+      // });
       const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
       const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
       const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
       const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
+      // console.log({ isStart, isEnd, isStart1, isEnd1 });
       return isStart || isEnd || isStart1 || isEnd1;
     });
     return isBlock;
@@ -511,19 +525,33 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     const isBlock = checkBlockTime();
     const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
 
-    const s1 = moment(staffRosterObj?.roster?.start_time, 'h:mma');
-    const e1 = moment(staffRosterObj?.roster?.end_time, 'h:mma');
+    const s1 = moment(fTime24(apptStaffRoster?.roster?.start_time), 'h:mm A');
+    const e1 = moment(fTime24(apptStaffRoster?.roster?.end_time), 'h:mm A');
+    console.log({ apptStaffRoster });
 
-    const s2 = moment(data?.start_time, 'h:mma');
-    const e2 = moment(data?.end_time, 'h:mma');
-    // console.log(isBlock, 'isBlock');
+    const s2 = moment(fTime24(data?.start_time), 'h:mm A');
+    const e2 = moment(fTime24(data?.end_time), 'h:mm A');
+    console.log({ s1, e1, s2, e2 });
+    // const startTimeHours = s2.hours();
+    // const startTimeMinutes = s2.minutes();
 
-    if (isBlock?.reason) {
-      toast.warn(isBlock?.reason);
-    } else if (patientApptAvailableObj) return setPatientAvailable(true);
-    else if (s2.isBefore(s1) || e1.isBefore(e2)) {
+    // const endTimeHours = e2.hours() === 0 ? 23 : e2.hours();
+    // const endTimeMinutes = e2.minutes() === 0 ? 59 : e2.minutes();
+    // const isNextDate = endTimeHours * 60 + endTimeMinutes <= startTimeHours * 60 + startTimeMinutes;
+    // console.log({ endTimeHours, endTimeMinutes, startTimeHours, startTimeMinutes });
+
+    // var endTime = `${endTimeHours}:${endTimeMinutes}`;
+
+    if (s2.isBefore(s1) || e1.isBefore(e2)) {
       toast.warn('This time is out of schedule.');
-    } else if (isRecurringUnAvailable) {
+    } else if (isBlock?.reason) {
+      toast.warn(isBlock?.reason);
+    }
+    // else if (isNextDate) {
+    //   toast.warn('Midnight appointment not allowed.');
+    // }
+    else if (patientApptAvailableObj) return setPatientAvailable(true);
+    else if (isRecurringUnAvailable) {
       toast.warn('Recurring schedule is unavailable.');
     } else {
       var apptDate = moment(data?.date).format('YYYY-MM-DD');
@@ -582,14 +610,14 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           recuring_appointment: recurringObj,
         },
       };
-
+      console.log({ recentStaffBreak });
       if (singleApptData?.id) {
         dispatch(UpdateAppt(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
               setNewApt(data?.data);
-              if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+              if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
@@ -606,7 +634,6 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
                   handleAptList({
                     type: 'addUpdate',
                     newAptObj: data?.data,
-                    prevStartTime: singleApptData?.start_time,
                   })
                 );
               } else {
@@ -1110,6 +1137,20 @@ export const apptPatientStyle = {
 //       id: tempAptData?.id,
 //       status: 'Approved',
 //       type: 'update',
+//     })
+//   );
+// }
+
+// if (watch('staff_id')?.allow_multiple_appointments === 0) {
+//   console.log(data?.data);
+//   dispatch(
+//     handleAptBlockList({
+//       type: 'update',
+//       eventId: data?.data?.id,
+//       newObj: {
+//         start_time: data?.data?.start_time,
+//         end_time: data?.data?.end_time,
+//       },
 //     })
 //   );
 // }

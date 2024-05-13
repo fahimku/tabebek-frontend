@@ -25,9 +25,9 @@ const AgendaTable = ({ tableData }) => {
           sObj: row,
         })
       );
-      if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
-        dispatch(handleAptBlockList({ type: 'delete', event: row }));
-      }
+      // if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+      //   dispatch(handleAptBlockList({ type: 'update', event: row }));
+      // }
     }
   };
   return (

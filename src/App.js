@@ -1,7 +1,6 @@
 import React, { useState } from 'react';
 import { DndProvider } from 'react-dnd';
 import { HTML5Backend } from 'react-dnd-html5-backend';
-import MainRoutes from './routes/MainRoutes';
 import withRoot from './withRoot';
 import { onMessageListener } from './fireBase/FireBaseConfig';
 import { handleNotifications } from './features/header/config/HeaderSlice';
@@ -9,6 +8,7 @@ import { useEffect } from 'react';
 import { useDispatch } from 'react-redux';
 // import useTabActive from './hooks/useTabActive';
 // import { useEffect } from 'react';
+import MainRoutes from './routes/MainRoutes';
 
 const App = () => {
   const dispatch = useDispatch();
