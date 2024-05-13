@@ -241,7 +241,7 @@ const PatientProfile = () => {
     //   setType(newValue);
     //   setShow(true);
     // }
-
+    console.log('singlePatientView?.bill_type', singlePatientView?.bill_type);
     dispatch(
       handlePatientActivityLogs({
         check: 'addUpdate',

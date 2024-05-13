@@ -414,6 +414,7 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj }) 
           </View>
           <View style={styles.tableBody}>{printObj?.bill_services?.map((item) => tablePrintCell(item))}</View>
         </View>
+        {console.log('printObj?.bill_services', printObj?.bill_services)}
 
         {/* appointments */}
         {printObj?.appointments?.length > 0 && (

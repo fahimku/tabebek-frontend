@@ -97,6 +97,7 @@ const AddupdateTreatmentNoteTemp = () => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
+   
     if (id) {
       dispatch(ViewSingleTreatmentNote(id))
         .unwrap()

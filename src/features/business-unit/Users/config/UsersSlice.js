@@ -31,6 +31,7 @@ const UsersSlice = createSlice({
     userClassificationList: [],
     userSubClassificationList: [],
     selectedBU: null,
+
     selectedUserSpecialities: [],
     selectedUserSubSpecialities: [],
     selectedUserClassification: [],
@@ -61,8 +62,46 @@ const UsersSlice = createSlice({
     buSearch: '',
     userIncentivesList: [],
     roleShowForm: false,
+    clinical_activity_log: [],
+    user_info_activity_log: [],
+    quick_setting_activity_log: [],
+    userInfoOld: null,
+    clinicalRoleOld: null,
   },
   reducers: {
+    storeUserInfoOld: (state, { payload }) => {
+      state.userInfoOld = payload;
+    },
+    storeClinicalRoleOld: (state, { payload }) => {
+      state.clinicalRoleOld = payload;
+    },
+    handleClinicalActivityLogs: (state, { payload }) => {
+      const arr = [...state.clinical_activity_log];
+      if (payload.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.clinical_activity_log = addOrReplace(arr, payload);
+      } else {
+        state.clinical_activity_log = [];
+      }
+    },
+    handleUserInfoActivityLogs: (state, { payload }) => {
+      const arr = [...state.user_info_activity_log];
+      if (payload.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.user_info_activity_log = addOrReplace(arr, payload);
+      } else {
+        state.user_info_activity_log = [];
+      }
+    },
+    handleQuickSettingActivityLogs: (state, { payload }) => {
+      const arr = [...state.quick_setting_activity_log];
+      if (payload.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.quick_setting_activity_log = addOrReplace(arr, payload);
+      } else {
+        state.quick_setting_activity_log = [];
+      }
+    },
     handleAllusersList: (state, { payload }) => {
       state.allusersList = payload;
     },
@@ -764,6 +803,11 @@ export const {
   handleSelectedRoleServices,
   handleSelectedRolePackages,
   handleRosterList,
+  handleClinicalActivityLogs,
+  storeUserInfoOld,
+  storeClinicalRoleOld,
+  handleQuickSettingActivityLogs,
+  handleUserInfoActivityLogs,
   handleAllusersList,
   addRosterBreak,
   removeRosterAllBreak,

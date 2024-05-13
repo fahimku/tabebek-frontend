@@ -35,6 +35,7 @@ const PatientSlice = createSlice({
   },
   reducers: {
     handlePatientActivityLogs: (state, { payload }) => {
+      
       const arr = [...state.activityLogs];
       if (payload.check === 'addUpdate') {
         const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];

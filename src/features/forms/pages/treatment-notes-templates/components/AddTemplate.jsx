@@ -91,13 +91,16 @@ export const newTempQstObj = () => ({
   ],
 });
 
-const newTempObj = () => ({
-  id: uuidv4(),
-  sectionTitle: '',
-  sectionDescription: '',
-  isShowSectionDesc: false,
-  questionsContent: [newTempQstObj()],
-});
+export const newTempObj = (type) => {
+  return {
+    id: uuidv4(),
+    sectionTitle: '',
+    sectionDescription: '',
+    isShowSectionDesc: false,
+    type: type || 'question',
+    questionsContent: [newTempQstObj()],
+  };
+};
 
 const tempState = [newTempObj()];
 
@@ -128,6 +131,7 @@ const AddTemplate = () => {
         .unwrap()
         .then(({ data: { data } }) => {
           setSectionContent(data?.content);
+
           setValue('template_code', data?.template_code);
           setValue('template_ver', data?.version_code);
           setValue('template_name', data?.name);
@@ -177,7 +181,6 @@ const AddTemplate = () => {
   }, []);
 
   const handleAddTemp = () => {
-    console.log('->>>>');
     setSectionContent((prevCards) => {
       return update(prevCards, {
         $push: [newTempObj()],
