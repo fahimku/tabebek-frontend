@@ -11,10 +11,12 @@ import {
 } from 'src/features/business-unit/Users/config/UsersApi';
 import { useParams } from 'react-router-dom';
 import {
+  handleClinicalActivityLogs,
   handleClinicalRole,
   handleSelectedRolePackages,
   handleSelectedRoleServices,
   SetRoleShowForm,
+  storeClinicalRoleOld,
 } from 'src/features/business-unit/Users/config/UsersSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { HeadTitle, TitleWrapper, backIconStyle, insuranceStyle } from 'src/services/shared/sharedStyle';
@@ -32,6 +34,8 @@ const AddUpdateUserClinicalRole = () => {
   const dataFetchRef = useRef();
   const { id } = useParams();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       business_unit_id: null,
@@ -52,6 +56,8 @@ const AddUpdateUserClinicalRole = () => {
     userRoomList,
     singleClinicalRole,
     selectedRoleServices,
+    clinical_activity_log,
+    clinicalRoleOld,
     selectedRolePackages,
   } = useSelector((state) => state.UsersSlice);
 
@@ -59,6 +65,7 @@ const AddUpdateUserClinicalRole = () => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     if (singleClinicalRole?.id) {
+      dispatch(storeClinicalRoleOld(singleClinicalRole));
       setValue('business_unit_id', singleClinicalRole?.business_unit_id);
       setValue('permission_id', singleClinicalRole?.permission_id);
       setValue('room_id', singleClinicalRole?.room_id);
@@ -136,6 +143,7 @@ const AddUpdateUserClinicalRole = () => {
         value: newValue,
       })
     );
+
     dispatch(
       GetSpecSubspeciality({
         user_id: singleUserData?.id || id,
@@ -400,9 +408,10 @@ const AddUpdateUserClinicalRole = () => {
         allow_package: watch('allow_package'),
         service_permission: serviceArr,
         package_permission: packageArr,
+        comment: '',
+        activity_log: clinical_activity_log,
       },
     };
-    console.log(body);
 
     dispatch(UpdateUserClinicalRole(body))
       .unwrap()
@@ -438,7 +447,7 @@ const AddUpdateUserClinicalRole = () => {
               <Typography component="span" sx={backIconStyle} onClick={() => handleGoBack()}>
                 {i18n.dir() === 'ltr' ? <ArrowBackIcon /> : <ArrowForwardIcon />}
               </Typography>
-              {singleClinicalRole?.id ? t('Update Role') : t('Add Role')}
+              {singleClinicalRole?.id ? t('Update Role 132') : t('Add Role')}
             </HeadTitle>
           </TitleWrapper>
         </Grid>
@@ -451,7 +460,18 @@ const AddUpdateUserClinicalRole = () => {
             isOptionEqualToValue={(option, value) => option.id === value.id}
             list={businessUnitList}
             getOptionLabel={(option) => option.name || ''}
-            changehandler={(newValue) => handleBU(newValue)}
+            changehandler={(newValue) => {
+              handleBU(newValue);
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Business Unit`,
+                  newLog: newValue?.name,
+                  updatedBy: userData?.name,
+                  prevValue: clinicalRoleOld?.business_unit_id?.name,
+                })
+              );
+            }}
             onOpen={() => {
               dispatch(GetBusinessUnit());
             }}
@@ -471,7 +491,27 @@ const AddUpdateUserClinicalRole = () => {
             options={userSpecialitiesList}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             value={selectedUserSpecialities}
-            onChange={(_, newValue) => handleUserSpeciality(newValue)}
+            onChange={(_, newValue) => {
+              handleUserSpeciality(newValue);
+              console.log('newValue', newValue);
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Speciality`,
+                  newLog: newValue
+                    .map((v) => {
+                      return v.speciality_name;
+                    })
+                    .toString(),
+                  updatedBy: userData?.name,
+                  prevValue: clinicalRoleOld?.speciality_information
+                    .map((v) => {
+                      return v.speciality_name;
+                    })
+                    .toString(),
+                })
+              );
+            }}
             getOptionLabel={(option) => option?.speciality_name || ''}
             renderTags={(tagValue, getTagProps) =>
               tagValue?.map((option, index) => (
@@ -504,7 +544,30 @@ const AddUpdateUserClinicalRole = () => {
             options={userSubSpecialitiesList}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             value={selectedUserSubSpecialities}
-            onChange={(_, newValue) => handleUserSubSpeciality(newValue)}
+            onChange={(_, newValue) => {
+              handleUserSubSpeciality(newValue);
+              const subSpOldArr = [];
+              clinicalRoleOld?.speciality_information
+                .map((v) => {
+                  v.sub_specialities.map(({ name }) => {
+                    subSpOldArr.push(name);
+                  });
+                })
+                .toString(),
+                dispatch(
+                  handleClinicalActivityLogs({
+                    check: 'addUpdate',
+                    id: `Sub Speciality`,
+                    newLog: newValue
+                      .map((v) => {
+                        return v.name;
+                      })
+                      .toString(),
+                    updatedBy: userData?.name,
+                    prevValue: subSpOldArr.toString(),
+                  })
+                );
+            }}
             getOptionLabel={(option) => option?.name || userSubSpecialitiesList[0]?.name}
             renderTags={(tagValue, getTagProps) =>
               tagValue?.map((option, index) => (
@@ -535,6 +598,17 @@ const AddUpdateUserClinicalRole = () => {
             list={userPermissionsList}
             isOptionEqualToValue={(option, value) => option.id === value.id}
             getOptionLabel={(option) => option?.title || ''}
+            changehandler={(v) => {
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Permissions`,
+                  newLog: v.title,
+                  updatedBy: userData?.name,
+                  prevValue: clinicalRoleOld?.permission_id?.title,
+                })
+              );
+            }}
             onOpen={() => {
               if (singleUserData?.id || id) {
                 dispatch(GetUserPermissions(singleUserData?.id || id));
@@ -553,6 +627,17 @@ const AddUpdateUserClinicalRole = () => {
             disableClearable={true}
             list={userRoomList}
             isOptionEqualToValue={(option, value) => option.id === value.id}
+            changehandler={(v) => {
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Room`,
+                  newLog: v.title,
+                  updatedBy: userData?.name,
+                  prevValue: clinicalRoleOld?.room_id?.title,
+                })
+              );
+            }}
             getOptionLabel={(option) => option?.title || ''}
             onOpen={() => {
               if (singleUserData?.id || id) {
@@ -570,6 +655,17 @@ const AddUpdateUserClinicalRole = () => {
             name="default_status"
             label={t('Default Login')}
             control={control}
+            changehandler={(e) => {
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Default Login`,
+                  newLog: e.target.checked ? `active` : 'inactive',
+                  updatedBy: userData?.name,
+                  prevValue: clinicalRoleOld.default_status ? `active` : 'inactive',
+                })
+              );
+            }}
             rules={{
               required: false,
             }}
@@ -579,6 +675,17 @@ const AddUpdateUserClinicalRole = () => {
             name="allow_service"
             label={t('Allow Cash services?')}
             control={control}
+            changehandler={(e) => {
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Allow Cash services?`,
+                  newLog: e.target.checked ? `active` : 'inactive',
+                  updatedBy: userData?.name,
+                  prevValue: clinicalRoleOld.allow_service ? `active` : 'inactive',
+                })
+              );
+            }}
             rules={{
               required: false,
             }}
@@ -586,6 +693,17 @@ const AddUpdateUserClinicalRole = () => {
           <br />
           <MuiCheckBox
             name="allow_package"
+            changehandler={(e) => {
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Allow Cash packages?`,
+                  newLog: e.target.checked ? `active` : 'inactive',
+                  updatedBy: userData?.name,
+                  prevValue: clinicalRoleOld.allow_package ? `active` : 'inactive',
+                })
+              );
+            }}
             label={t('Allow Cash packages?')}
             control={control}
             rules={{

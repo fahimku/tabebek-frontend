@@ -171,7 +171,7 @@ const tablePrintCell = (item) => {
         style={[
           styles.tableRow,
           {
-            backgroundColor: item?.type === 'Package' && '#f5f7fa',
+            backgroundColor: item?.type === 'Service' || item?.service_type === 'Service' ? '#fff' : '#f5f7fa',
           },
         ]}
         key={item?.id}
@@ -433,6 +433,7 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj }) 
           </View>
           <View style={styles.tableBody}>{printObj?.bill_services?.map((item) => tablePrintCell(item))}</View>
         </View>
+        {console.log('printObj?.bill_services', printObj?.bill_services)}
 
         {/* appointments */}
         {printObj?.appointments?.length > 0 && (
@@ -477,9 +478,7 @@ export default function ServiceOrderApprovedPrint({ printObj, footerTotalObj }) 
                       <Text style={styles.titleArabic1}>{item?.appointment_status || '-'}</Text>
                     </View>
                     <View style={[styles.tableCell_2, styles.tableBorder]}>
-                      <Text style={styles.titleArabic1}>
-                        {moment(item?.appt_class_information?.appointment_date).format('DD-MM-YYYY')}
-                      </Text>
+                      <Text style={styles.titleArabic1}>{moment(item?.appointment_date).format('DD-MM-YYYY')}</Text>
                     </View>
                     <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
                       <Text style={styles.titleArabic1}>{`${item?.start_time}`}</Text>

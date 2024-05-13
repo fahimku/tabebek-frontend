@@ -14,7 +14,7 @@ import {
   UserSignatureImage,
   UserStampImage,
 } from '../config/UsersApi';
-import { UserCloneStatus } from '../config/UsersSlice';
+import { UserCloneStatus, handleUserInfoActivityLogs, storeUserInfoOld } from '../config/UsersSlice';
 import MuiCheckBox from '../../../../components/form/MuiCheckBox';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
@@ -49,9 +49,17 @@ const UserInfo = ({ newtStep }) => {
   });
   const { id } = useParams();
   const dispatch = useDispatch();
-  const { allowedPayableAccountList, consultationChargeList, userRolesList, isClone, singleUserData } = useSelector(
-    (state) => state.UsersSlice
-  );
+  const {
+    allowedPayableAccountList,
+    userInfoOld,
+    user_info_activity_log,
+    consultationChargeList,
+    userRolesList,
+    isClone,
+    singleUserData,
+  } = useSelector((state) => state.UsersSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
   // console.log(userDocs);
   // console.log(consultationChargeList);
 
@@ -73,6 +81,7 @@ const UserInfo = ({ newtStep }) => {
           // setUserImageObj(data?.image);
           // setStampImageObj(data?.stamp);
           // setSignatureImageObj(data?.signature);
+          dispatch(storeUserInfoOld(data));
           const isCode = country_list?.find((i) => i?.value === data?.country_id?.value);
           setValue('name', data?.name);
           setValue('other_name', data?.other_name);
@@ -151,6 +160,8 @@ const UserInfo = ({ newtStep }) => {
     };
 
     if (id || (isClone === null && singleUserData?.id)) {
+      body.userObj.comment = '';
+      body.userObj.activity_log = user_info_activity_log;
       dispatch(UpdateUser(body))
         .unwrap()
         .then(({ data }) => {
@@ -158,6 +169,7 @@ const UserInfo = ({ newtStep }) => {
             // newtStep(2);
             // console.log(data);
             handleImages(data?.id);
+            dispatch(handleUserInfoActivityLogs());
           }
         });
     } else {
@@ -175,6 +187,18 @@ const UserInfo = ({ newtStep }) => {
 
   const genderList = ['Male', 'Female', 'Other'];
 
+  // useEffect(() => {
+  //   dispatch(
+  //     handleUserInfoActivityLogs({
+  //       check: 'addUpdate',
+  //       id: `Stamp Image`,
+  //       newLog: ampImageObj,
+  //       updatedBy: userData?.name,
+  //       prevValue: userInfoOld.send_welcome_email ? `active` : 'inactive',
+  //     })
+  //   );
+  // }, [setStampImageObj]);
+
   return (
     <>
       <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleUser)}>
@@ -185,6 +209,17 @@ const UserInfo = ({ newtStep }) => {
                 isRequired={true}
                 name="name"
                 label={t('name')}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Name`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.name,
+                    })
+                  );
+                }}
                 control={control}
                 rules={{
                   required: true,
@@ -196,6 +231,17 @@ const UserInfo = ({ newtStep }) => {
                 name="other_name"
                 label={t('other_name')}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Other Name`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.other_name,
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -208,6 +254,17 @@ const UserInfo = ({ newtStep }) => {
                 type="number"
                 isRequired={true}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Phone`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.phone,
+                    })
+                  );
+                }}
                 rules={{
                   required: true,
                 }}
@@ -219,6 +276,17 @@ const UserInfo = ({ newtStep }) => {
                 name="email"
                 label={t('Email')}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Email`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.email,
+                    })
+                  );
+                }}
                 rules={{
                   required: true,
                   pattern: {
@@ -235,6 +303,17 @@ const UserInfo = ({ newtStep }) => {
                 label="Password"
                 type={showPassword ? 'password' : 'text'}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `password`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: '$Passw*rd$',
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -254,6 +333,17 @@ const UserInfo = ({ newtStep }) => {
                 name="country_id"
                 isRequired={!watch('country_id')?.label}
                 list={country_list}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Nationality`,
+                      newLog: v.label,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.country_id.label,
+                    })
+                  );
+                }}
                 isOptionEqualToValue={(option, value) => option.label === value.label}
                 getOptionLabel={(option) => option.label || ''}
                 renderOption={(props, option) => (
@@ -278,6 +368,17 @@ const UserInfo = ({ newtStep }) => {
                 isRequired={true}
                 label={t('Gender')}
                 name="gender"
+                changeHandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Gender`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.gender,
+                    })
+                  );
+                }}
                 control={control}
                 rules={{
                   required: true,
@@ -292,6 +393,17 @@ const UserInfo = ({ newtStep }) => {
               <MuiTextField
                 name="national_id"
                 label={t('National Id')}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `National Id`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.national_id,
+                    })
+                  );
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -306,6 +418,17 @@ const UserInfo = ({ newtStep }) => {
                 list={userRolesList}
                 getOptionLabel={(option) => option.role || ''}
                 isOptionEqualToValue={(option, value) => option.role == value.role}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Role`,
+                      newLog: v.role,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.role_id?.role,
+                    })
+                  );
+                }}
                 control={control}
                 rules={{
                   required: true,
@@ -317,6 +440,17 @@ const UserInfo = ({ newtStep }) => {
                 isRequired={true}
                 name="employee_id"
                 label={t('Employee Id')}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Employee Id`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.employee_id,
+                    })
+                  );
+                }}
                 control={control}
                 rules={{
                   required: true,
@@ -332,6 +466,15 @@ const UserInfo = ({ newtStep }) => {
                 changehandler={(newValue) => {
                   if (newValue <= 100) {
                     setValue('maximum_discount_percentage', newValue);
+                    dispatch(
+                      handleUserInfoActivityLogs({
+                        check: 'addUpdate',
+                        id: `Maximum Discount Percentage`,
+                        newLog: newValue,
+                        updatedBy: userData?.name,
+                        prevValue: userInfoOld.maximum_discount_percentage,
+                      })
+                    );
                   } else {
                     toast.warn('% less than 100');
                   }
@@ -348,6 +491,17 @@ const UserInfo = ({ newtStep }) => {
                 name="consultation_charge"
                 disabled={!id}
                 list={consultationChargeList}
+                changehandler={(newValue) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Consultation Charge`,
+                      newLog: `${newValue?.code || ''}${newValue?.english_description || ''}`,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.consultation_charge,
+                    })
+                  );
+                }}
                 getOptionLabel={(option) => {
                   var optionName = option?.code ? `${option?.code || ''}${option?.english_description || ''}` : '';
                   return optionName;
@@ -364,6 +518,17 @@ const UserInfo = ({ newtStep }) => {
                 label={t('Contractual Hour')}
                 type="number"
                 control={control}
+                changehandler={(newValue) => {
+                  // dispatch(
+                  //   handleUserInfoActivityLogs({
+                  //     check: 'addUpdate',
+                  //     id: `Contractual Hour`,
+                  //     newLog: newValue,
+                  //     updatedBy: userData?.name,
+                  //     prevValue: userInfoOld.contractual_hour,
+                  //   })
+                  // );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -374,6 +539,17 @@ const UserInfo = ({ newtStep }) => {
                 label={t('Send Welcome Email')}
                 name="send_welcome_email"
                 control={control}
+                changehandler={(e) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Send Welcome Email`,
+                      newLog: e.target.checked ? `active` : 'inactive',
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld.send_welcome_email ? `active` : 'inactive',
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -464,6 +640,17 @@ const UserInfo = ({ newtStep }) => {
                 getOptionLabel={(option) => option.title || ''}
                 isOptionEqualToValue={(option, value) => option.title === value.title}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Allowed Payable Accounts`,
+                      newLog: v.title,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.allowed_payable_accounts?.title,
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -474,6 +661,17 @@ const UserInfo = ({ newtStep }) => {
                 name="qualification"
                 label={t('Qualification')}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Qualification`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.qualification,
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -483,6 +681,17 @@ const UserInfo = ({ newtStep }) => {
               <MuiTextField
                 name="position"
                 label={t('Position')}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Position`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.position,
+                    })
+                  );
+                }}
                 control={control}
                 rules={{
                   required: false,
@@ -495,6 +704,17 @@ const UserInfo = ({ newtStep }) => {
                 name="registration_no"
                 label={t('Physician Id')}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Physician Id`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.registration_no,
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -505,6 +725,17 @@ const UserInfo = ({ newtStep }) => {
                 name="license_no"
                 label={t('License No')}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `License No`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.license_no,
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -515,6 +746,17 @@ const UserInfo = ({ newtStep }) => {
                 name="emergency_contact_person"
                 label={t('Emergency Contact Person')}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Emergency Contact Person`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.emergency_contact_person,
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -525,6 +767,17 @@ const UserInfo = ({ newtStep }) => {
                 name="emergency_mobile_no"
                 label={t('Emergency Mobile No.')}
                 control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Emergency Mobile No.`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.emergency_mobile_no,
+                    })
+                  );
+                }}
                 rules={{
                   required: false,
                 }}
@@ -544,6 +797,17 @@ const UserInfo = ({ newtStep }) => {
               <MuiTextField
                 name="address"
                 label={t('Address')}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Address`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.address,
+                    })
+                  );
+                }}
                 multiline
                 rows={3}
                 control={control}

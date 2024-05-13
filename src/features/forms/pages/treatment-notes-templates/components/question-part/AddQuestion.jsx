@@ -3,9 +3,9 @@ import { useCallback } from 'react';
 import update from 'immutability-helper';
 import { Grid } from '@mui/material';
 import QuestionAccordion from './QuestionAccordion';
+import SubSectionAccordion from '../section-part/SubSectionAccordion';
 
 const AddQuestion = ({ questionCards, setQuestionCards }) => {
-
   const moveCard = useCallback((dragIndex, hoverIndex) => {
     setQuestionCards((prevCards) => {
       return update(prevCards, {
@@ -19,7 +19,7 @@ const AddQuestion = ({ questionCards, setQuestionCards }) => {
 
   const renderCard = useCallback(
     (card, index) => {
-      return (
+      return card.type !== 'section' ? (
         <QuestionAccordion
           key={card?.id}
           index={index}
@@ -27,6 +27,16 @@ const AddQuestion = ({ questionCards, setQuestionCards }) => {
           questionCards={questionCards}
           setQuestionCards={setQuestionCards}
           questionCard={card}
+        />
+      ) : (
+        <SubSectionAccordion
+          {...{
+            index,
+            sectionItem: card,
+            sectionContent: questionCards,
+            setSectionContent: setQuestionCards,
+            moveCard,
+          }}
         />
       );
     },
