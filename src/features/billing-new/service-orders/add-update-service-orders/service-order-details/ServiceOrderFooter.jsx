@@ -143,7 +143,7 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
                     <MuiTextField
                       label="Balance Session"
                       disabled={true}
-                      inputValue={singleObjData?.quantity - parseFloat(footerCalc()?.availed_sess || 0)}
+                      inputValue={singleObjData?.quantity - parseFloat(footerCalc()?.availed_sess) || 0}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>

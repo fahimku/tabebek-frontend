@@ -1,6 +1,7 @@
 import React from 'react';
 import InsertCommentIcon from '@mui/icons-material/InsertComment';
 import { Box } from '@mui/material';
+// import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const ApptCard = ({ event }) => {
   // console.log(event, 'ASF');
@@ -22,6 +23,19 @@ const ApptCard = ({ event }) => {
       >
         {event?.patient_information?.gender || ''}
       </span>
+      {/* {event?.comment && (
+        <HtmlTooltip
+          title={
+            <Typography color="inherit" variant="caption">
+              {event?.comment}
+            </Typography>
+          }
+        >
+          <IconButton>
+            <InsertCommentIcon />
+          </IconButton>
+        </HtmlTooltip>
+      )} */}
       {event?.comment ? (
         <Box sx={msgStyle}>
           <InsertCommentIcon />
@@ -39,7 +53,7 @@ const msgStyle = {
   alignItems: 'center',
   '.MuiSvgIcon-root': {
     fontSize: '10px',
-    margin: '2px',
-    fill: 'gray',
+    margin: '3px',
+    fill: '#fff',
   },
 };

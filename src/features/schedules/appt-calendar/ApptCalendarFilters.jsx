@@ -69,9 +69,11 @@ const ApptCalendarFilters = () => {
     // toast.warn('Please select practitioner to view appointments.');
     if (!dObj?.practitioner_id) return;
     if (viewType === 'agenda') {
+      dObj.practitioner_id = dObj?.practitioner_id?.id;
       dObj.date = moment(dObj?.date).format('DD-MM-YYYY');
       dispatch(CalendarApptsListView(dObj));
     } else if (viewType === 'day') {
+      dObj.practitioner_id = dObj?.practitioner_id?.id;
       dObj.date = moment(dObj?.date).format('DD-MM-YYYY');
       dispatch(CalendarApptsDayView(dObj));
     } else if (viewType === 'week') {
@@ -82,9 +84,9 @@ const ApptCalendarFilters = () => {
         end_date: moment(newEndDate).format('DD-MM-YYYY'),
         patient_id: dObj?.patient_id,
         appointment_status: dObj?.appointment_status,
-        practitioner_id: dObj?.practitioner_id,
+        practitioner_id: dObj?.practitioner_id?.id,
         sub_speciality_id: dObj?.sub_speciality_id,
-        allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
+        allow_multiple_appointments: dObj?.practitioner_id?.allow_multiple_appointments,
       };
       dispatch(CalendarApptsWeekMonthView(body));
     }
@@ -105,7 +107,7 @@ const ApptCalendarFilters = () => {
             date: apptFilterObj?.appt_date,
             patient_id: apptFilterObj?.patient_id,
             appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
-            practitioner_id: newValue?.id,
+            practitioner_id: newValue,
             sub_speciality_id: '',
           };
           handleCalendarApi(body);
@@ -147,7 +149,7 @@ const ApptCalendarFilters = () => {
         date: apptFilterObj?.appt_date,
         patient_id: apptFilterObj?.patient_id,
         appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
-        practitioner_id: apptFilterObj?.staff_id?.id || '',
+        practitioner_id: apptFilterObj?.staff_id || '',
         sub_speciality_id: subSpValue,
       };
       handleCalendarApi(body);
@@ -182,7 +184,7 @@ const ApptCalendarFilters = () => {
       date: apptFilterObj?.appt_date,
       patient_id: newValue?.id || '',
       appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
-      practitioner_id: apptFilterObj?.staff_id?.id || '',
+      practitioner_id: apptFilterObj?.staff_id || '',
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
     handleCalendarApi(body);
@@ -199,7 +201,7 @@ const ApptCalendarFilters = () => {
       date: apptFilterObj?.appt_date,
       patient_id: apptFilterObj?.patient_id,
       appointment_status: newValue === 'All' ? '' : newValue,
-      practitioner_id: apptFilterObj?.staff_id?.id || '',
+      practitioner_id: apptFilterObj?.staff_id || '',
       sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
     };
     handleCalendarApi(body);
@@ -216,7 +218,7 @@ const ApptCalendarFilters = () => {
     dispatch(handleApptCalDate(dateValue));
     dispatch(
       GetStaffRoster({
-        practitioner_id: apptFilterObj?.staff_id?.id,
+        practitioner_id: apptFilterObj?.staff_id,
         date: moment(dateValue).format('DD-MM-YYYY'),
         allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
       })
@@ -228,7 +230,7 @@ const ApptCalendarFilters = () => {
             date: dateValue,
             patient_id: apptFilterObj?.patient_id,
             appointment_status: apptFilterObj?.appt_status === 'All' ? '' : apptFilterObj?.appt_status,
-            practitioner_id: apptFilterObj?.staff_id?.id || '',
+            practitioner_id: apptFilterObj?.staff_id || '',
             sub_speciality_id: apptFilterObj?.sub_sp_id === -1 ? '' : apptFilterObj?.sub_sp_id,
           };
           handleCalendarApi(body);

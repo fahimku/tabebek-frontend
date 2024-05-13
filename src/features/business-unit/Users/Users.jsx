@@ -106,7 +106,7 @@ const Users = () => {
             <MuiTextField
               name="search"
               label={t('')}
-              placeholder="search by Name/Phone/Email"
+              placeholder="Search by Name/Phone/Email"
               inputValue={search}
               changehandler={(newValue) => handleSearch(newValue)}
             />
@@ -278,7 +278,7 @@ const Users = () => {
         >
           Export
         </MenuItem>
-      </DropDown> 
+      </DropDown>
       {importShow && (
         <ImportFileModel
           downloadFileName={'Users'}

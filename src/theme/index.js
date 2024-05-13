@@ -183,6 +183,9 @@ export default createTheme({
           '& .Mui-disabled': {
             backgroundColor: theme.palette.gray.lighter,
           },
+          '.MuiInputBase-root-MuiOutlinedInput-root.Mui-disabled': {
+            backgroundColor: theme.palette.gray.lighter,
+          },
         }),
       },
     },

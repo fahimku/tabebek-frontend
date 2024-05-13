@@ -114,6 +114,7 @@ const AddUpdateAppt = () => {
           setValue('end_time', fTimeString(newObj?.end_time));
           setValue('service_type', newObj?.service_type);
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
+          setValue('comment', newObj?.comment);
           const billBody = {
             appointment_id: newObj?.id,
             business_unit_id: userData?.default_login_business_unit_id,
@@ -126,12 +127,12 @@ const AddUpdateAppt = () => {
           dispatch(GetBillingAppt(billBody))
             .unwrap()
             .then(({ data }) => {
-              dispatch(
-                handleApptBulkServices({
-                  check: 'list',
-                  newList: data?.data?.bulk_service,
-                })
-              );
+              // dispatch(
+              //   handleApptBulkServices({
+              //     check: 'list',
+              //     newList: data?.data?.bulk_service,
+              //   })
+              // );
               dispatch(
                 handleBillPackageService({
                   check: 'list',
@@ -173,11 +174,7 @@ const AddUpdateAppt = () => {
     setValue('patient_type', apptModalDetails?.patient_type);
     setValue('staff_id', apptFilterObj?.staff_id);
     setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-    if (viewType === 'week') {
-      setValue('date', null);
-    } else {
-      setValue('date', apptModalDetails?.date);
-    }
+    setValue('date', apptModalDetails?.date);
     setValue('visit_type', apptModalDetails?.visit_type);
     setValue('appointment_type', apptModalDetails?.appointment_type);
     setValue('appointment_status', apptModalDetails?.appointment_status);
@@ -212,6 +209,7 @@ const AddUpdateAppt = () => {
   useEffect(() => {
     if (newApptFetch.current) return;
     newApptFetch.current = true;
+    console.log('entered');
     dispatch(
       handleApptStaff({
         check: 'list',

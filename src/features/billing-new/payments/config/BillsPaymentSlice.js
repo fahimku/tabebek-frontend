@@ -94,6 +94,7 @@ const BillsPaymentSlice = createSlice({
         var totalRecvAmt = rAmt + aAmt;
         var allowAmt = 0;
         var unallowAmt = 0;
+        var diff = 0;
         if (arr?.length > 0) {
           arr?.map((item) => {
             var y = parseFloat(item?.pending_amount);
@@ -112,7 +113,36 @@ const BillsPaymentSlice = createSlice({
           state.paymentFooterCalc = {
             allowcated_amt: allowAmt,
             unAllowcated_amt: unallowAmt,
+            diff_amt: diff,
+          };
+        } else {
+          state.paymentFooterCalc = {
+            allowcated_amt: 0,
+            unAllowcated_amt: rAmt,
             diff_amt: 0,
+          };
+        }
+
+        state.paymentPendingInvoiceList = arr;
+      } else if (payload?.check === 'paymentInvDraftCalc') {
+        var arr = [...state.paymentPendingInvoiceList];
+        var rAmt = parseFloat(payload.receiptAmt);
+        var aAmt = parseFloat(state.advanceGrandTotal);
+        var totalRecvAmt = rAmt + aAmt;
+        var allowAmt = 0;
+        var unallowAmt = 0;
+        var diff = 0;
+        if (arr?.length > 0) {
+          arr?.map((item) => {
+            var y = parseFloat(item?.pending_amount);
+            if (y < item?.paid_amount) {
+              diff += item?.paid_amount - y;
+            }
+          });
+          state.paymentFooterCalc = {
+            allowcated_amt: state.paymentFooterCalc?.allowcated_amt,
+            unAllowcated_amt: state.paymentFooterCalc?.unAllowcated_amt,
+            diff_amt: diff,
           };
         } else {
           state.paymentFooterCalc = {
@@ -379,6 +409,7 @@ const BillsPaymentSlice = createSlice({
           } else {
             arr.push({
               ...i,
+              // allocate_amount: 25,
             });
           }
         });

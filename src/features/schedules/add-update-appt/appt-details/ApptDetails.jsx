@@ -23,6 +23,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import {
   handleApptBulkServices,
   handleApptData,
+  handleAptFrom,
   handleBillPackageService,
   handleStaffRosterBreak,
   setApptModal,
@@ -58,7 +59,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     isRepeatAppt,
     patientApptAvailableObj,
   } = useSelector((state) => state.AddUpdateApptSlice);
-  const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay } = useSelector(
+  const { apptFilterObj, staffRosterObj, calSlotObj, apptBlockTimeList, selectedDay, viewType } = useSelector(
     (state) => state.ApptCalendarSlice
   );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -600,7 +601,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               } else {
                 handleReset();
               }
-              if (date1.isSame(date2, 'day')) {
+              if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(
                   handleAptList({
                     type: 'addUpdate',
@@ -630,7 +631,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           .then(({ data }) => {
             if (data?.success) {
               setNewApt(data?.data);
-              if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+              if (watch('staff_id')?.allow_multiple_appointments === 0) {
                 dispatch(handleAptBlockList({ type: 'add', newAptObj: data?.data }));
               }
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
@@ -643,7 +644,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
                 handleReset();
               }
 
-              if (date1.isSame(date2, 'day')) {
+              if (date1.isSame(date2, 'day') || viewType === 'week') {
                 dispatch(handleAptList({ type: 'addUpdate', newAptObj: data?.data }));
               }
             }
@@ -653,6 +654,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   };
 
   const handleReset = () => {
+    dispatch(handleAptFrom(''));
     dispatch(
       handleApptData({
         check: 'reset',
@@ -838,26 +840,27 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               }}
             />
           </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="consent_form"
-              label={t('consent_form')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiTextField
-              name="reminder_profile"
-              label={t('reminder_profile')}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
+          {/* 
+            <Grid item xs={12} md={4}>
+              <MuiTextField
+                name="consent_form"
+                label={t('consent_form')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={4}>
+              <MuiTextField
+                name="reminder_profile"
+                label={t('reminder_profile')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>*/}
           <Grid item xs={12}>
             <MuiTextField
               name="comment"

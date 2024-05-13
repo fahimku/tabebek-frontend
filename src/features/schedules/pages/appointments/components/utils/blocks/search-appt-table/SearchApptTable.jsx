@@ -190,6 +190,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
 
   const [toggledClearRows, setToggleClearRows] = React.useState(false);
 
+  const isStatus = (row) => row?.appointment_status === 'Cancelled' || row?.appointment_status === 'Completed';
+
   const ShowSvrc = ({ row }) => {
     const fi = row?.services[0];
     const grandAmt = fi?.grand_total;
@@ -545,6 +547,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     [selectedRows, invoiceData]
   );
 
+  const isSelectedRows = React.useCallback((row) => isStatus(row), []);
+
   return (
     <>
       {invoiceData && (
@@ -562,6 +566,8 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         responsive
         contextActions={contextActions}
         selectableRows
+        // selectableRowSelected={isSelectedRows}
+        selectableRowDisabled={isSelectedRows}
         onSelectedRowsChange={handleRowSelected}
         clearSelectedRows={toggledClearRows}
         customStyles={customStyles}

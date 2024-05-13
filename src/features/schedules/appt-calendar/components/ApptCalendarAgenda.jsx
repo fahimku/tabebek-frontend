@@ -1,7 +1,7 @@
 import React from 'react';
 import PropTypes from 'prop-types';
 import moment from 'moment';
-import { Box, Table, TableBody, TableCell, TableContainer, TableRow } from '@mui/material';
+import { IconButton, Table, TableBody, TableCell, TableContainer, TableRow, Typography } from '@mui/material';
 import { fTimeString } from 'src/utils/formatTime';
 import { Navigate } from 'react-big-calendar';
 import { useSelector } from 'react-redux';
@@ -10,6 +10,7 @@ import { handleCalSlot, setApptModal } from '../../add-update-appt/config/AddUpd
 import { useDispatch } from 'react-redux';
 import { handleAptBlockList } from '../config/ApptCalendarSlice';
 import InsertCommentIcon from '@mui/icons-material/InsertComment';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const AgendaTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -73,14 +74,18 @@ const AgendaTable = ({ tableData }) => {
                   </TableCell>
                   <TableCell className="textStyle" onClick={() => handleOpenAppt(row)}>
                     {row?.appointment_id ? pText : row?.class_id ? row?.title : row?.title}
-
-                    {row?.comment ? (
-                      <Box sx={msgStyle}>
-                        <InsertCommentIcon />
-                        {row?.comment}
-                      </Box>
-                    ) : (
-                      ''
+                    {row?.comment && (
+                      <HtmlTooltip
+                        title={
+                          <Typography color="inherit" variant="caption">
+                            {row?.comment}
+                          </Typography>
+                        }
+                      >
+                        <IconButton sx={msgStyle}>
+                          <InsertCommentIcon />
+                        </IconButton>
+                      </HtmlTooltip>
                     )}
                   </TableCell>
                 </TableRow>
@@ -181,11 +186,9 @@ const agendaStyle = {
 };
 
 const msgStyle = {
-  display: 'flex',
-  alignItems: 'center',
   '.MuiSvgIcon-root': {
     fontSize: '1rem',
-    margin: '2px',
+    margin: '3px',
     fill: 'gray',
   },
 };

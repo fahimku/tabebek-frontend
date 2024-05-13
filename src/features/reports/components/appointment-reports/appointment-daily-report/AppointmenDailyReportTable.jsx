@@ -13,6 +13,7 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { useNavigate } from 'react-router-dom';
 import moment from 'moment';
 import MuiChip from 'src/components/form/MuiChip';
+import { fNumber } from 'src/utils/formatNumber';
 
 const patientAptClr = (status) => {
   switch (status) {
@@ -103,7 +104,6 @@ const AppointmenDailyReportTable = ({
       omit: false,
       minWidth: '8rem',
       cell: (row) => {
-        console.log('row', row);
         const iValue = (
           <Box
             className="styledLink"
@@ -161,11 +161,95 @@ const AppointmenDailyReportTable = ({
       selector: (row) => fTimeString(row?.start_time) || '-',
     },
     {
+      name: 'Services',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      cell: (row) => <CustomTableCell value={row?.services?.map((i) => i?.english_description).toString() || '-'} />,
+      selector: (row) => row?.services?.map((i) => i?.english_description).toString() || '-',
+    },
+    {
+      name: 'Delivery Number',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) => row?.delivery_information?.delivery_number || '-',
+    },
+    {
+      name: 'Delivery Date',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) =>
+        row?.delivery_information?.create_date
+          ? moment(row?.delivery_information?.create_date).format('DD-MM-YYYY')
+          : '-',
+    },
+    {
+      name: 'Invoice Number',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) => row?.invoice_information?.invoice_number || '-',
+    },
+    {
+      name: 'Invoice Amount',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) =>
+        fNumber((row?.invoice_information?.receipt_amount || 0) + (row?.invoice_information?.credit_applied || 0)) ||
+        '-',
+    },
+    {
+      name: 'Invoice Date',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) =>
+        row?.invoice_information?.create_date
+          ? moment(row?.invoice_information?.create_date).format('DD-MM-YYYY')
+          : '-',
+    },
+    {
+      name: 'Invoice Created By',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      cell: (row) => <CustomTableCell value={row?.invoice_information?.name} />,
+      selector: (row) => row?.invoice_information?.name || '-',
+    },
+
+    {
+      name: 'Payment Number',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) => row?.receipt_information?.receipt_number || '-',
+    },
+    {
+      name: 'Payment Amount',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) =>
+        fNumber((row?.receipt_information?.paid_amount || 0) + (row?.receipt_information?.advance_amount || 0)) || '-',
+    },
+    {
+      name: 'Payment Date',
+      sortable: false,
+      omit: false,
+      minWidth: '10rem',
+      selector: (row) =>
+        row?.receipt_information?.create_date
+          ? moment(row?.receipt_information?.create_date).format('DD-MM-YYYY')
+          : '-',
+    },
+    {
       name: 'Status',
       sortable: false,
       omit: false,
       selector: (row) => row?.appointment_status || '-',
-
       cell: (row) => <PatientApptStatus row={row} />,
     },
     {

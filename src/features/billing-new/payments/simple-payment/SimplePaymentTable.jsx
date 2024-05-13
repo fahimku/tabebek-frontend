@@ -18,13 +18,13 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
 
   const handleAllocatedAmt = (newValue, row, index) => {
     dispatch(handleSOPaymentStatus(true));
-    var x = parseFloat(newValue);
+    var x = parseFloat(newValue) || 0;
     var y = parseFloat(row?.pending_amount);
 
     dispatch(
       handlePaymentInv({
         check: 'allocatedInput',
-        newValue: x <= y ? x : row?.pending_amount,
+        newValue: x <= y ? newValue || 0 : row?.pending_amount,
         index,
       })
     );
@@ -111,7 +111,7 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
     dispatch(
       handlePaymentInv({
         check: 'paymentInvCalc',
-        receiptAmt: newValue,
+        receiptAmt: newValue || 0,
       })
     );
   };

@@ -63,10 +63,6 @@ const AddUpdateSimplePayment = () => {
       receipt_amount: 0,
       payment_mode_id: '',
       payment_transaction_id: '',
-      split_payment_method_one: null,
-      split_payment_method_two: null,
-      split_payment_method_one_amount: null,
-      split_payment_method_two_amount: null,
       bill_type: '',
       account_paid_to: '',
       account_paid_from: '',
@@ -114,6 +110,7 @@ const AddUpdateSimplePayment = () => {
           var pArr = [];
           dObj?.payment_method?.map((i) => {
             pArr.push({
+              id: i?.id,
               mode_of_payment: i?.mode_information,
               amount: i?.amount,
               trans_id: i?.payment_transaction_id,
@@ -138,29 +135,6 @@ const AddUpdateSimplePayment = () => {
             });
 
           dispatch(
-            GetAdvancePayments({
-              patient_id: dObj?.patient_information?.id,
-              branch_receipt_id: id,
-            })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                dispatch(
-                  handleAdvancePayment({
-                    check: 'advanceTotal',
-                  })
-                );
-                dispatch(
-                  handlePaymentInv({
-                    check: 'paymentInvCalc',
-                    receiptAmt: dObj?.receipt_amount,
-                  })
-                );
-              }
-            });
-
-          dispatch(
             handlePaymentInv({
               check: 'list',
               newList: dObj?.receipt_invoice,
@@ -176,6 +150,29 @@ const AddUpdateSimplePayment = () => {
               },
             })
           );
+
+          dispatch(
+            GetAdvancePayments({
+              patient_id: dObj?.patient_information?.id,
+              branch_receipt_id: id,
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(
+                  handleAdvancePayment({
+                    check: 'advanceTotal',
+                  })
+                );
+                dispatch(
+                  handlePaymentInv({
+                    check: 'paymentInvDraftCalc',
+                    receiptAmt: dObj?.receipt_amount,
+                  })
+                );
+              }
+            });
         }
       });
   };
@@ -198,6 +195,7 @@ const AddUpdateSimplePayment = () => {
           var pArr = [];
           dObj?.payment_method?.map((i) => {
             pArr.push({
+              id: i?.id,
               mode_of_payment: i?.mode_information,
               amount: i?.amount,
               trans_id: i?.payment_transaction_id,
@@ -351,7 +349,7 @@ const AddUpdateSimplePayment = () => {
   }, []);
 
   const handleSimplePayment = (type) => {
-    var rAmt = parseFloat(watch('receipt_amount'));
+    var rAmt = parseFloat(watch('receipt_amount')) || 0;
     var totalRecvAmt = rAmt + advanceGrandTotal;
     var modeArr = [];
     var isFilled = [];
@@ -362,6 +360,7 @@ const AddUpdateSimplePayment = () => {
         isFilled.push(true);
       } else {
         modeArr.push({
+          id: i?.id || '',
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
@@ -502,6 +501,7 @@ const AddUpdateSimplePayment = () => {
         isFilled.push(true);
       } else {
         modeArr.push({
+          id: i?.id || '',
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,

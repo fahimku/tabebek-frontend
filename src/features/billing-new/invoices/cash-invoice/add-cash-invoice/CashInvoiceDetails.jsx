@@ -165,6 +165,7 @@ const CashInvoiceDetails = () => {
           var pArr = [];
           newObj?.payment_method?.map((i) => {
             pArr.push({
+              id: i?.id,
               mode_of_payment: i?.mode_information,
               amount: i?.amount,
               trans_id: i?.payment_transaction_id,
@@ -249,6 +250,7 @@ const CashInvoiceDetails = () => {
           var pArr = [];
           newObj?.payment_method?.map((i) => {
             pArr.push({
+              id: i?.id,
               mode_of_payment: i?.mode_information,
               amount: i?.amount,
               trans_id: i?.payment_transaction_id,
@@ -457,6 +459,7 @@ const CashInvoiceDetails = () => {
         isFilled.push(true);
       } else {
         modeArr.push({
+          id: i?.id || '',
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
@@ -738,7 +741,7 @@ const CashInvoiceDetails = () => {
             />
           </Grid>
         )}
-        {!viewOnly && state?.section_type !== 'Calendar' && (
+        {/* {!viewOnly && state?.section_type !== 'Calendar' && (
           <Grid item xs={12}>
             <MuiSubmitBtn
               text="Get from Delivery Notes"
@@ -749,7 +752,7 @@ const CashInvoiceDetails = () => {
               onClick={() => handleImportDeliveryNote()}
             />
           </Grid>
-        )}
+        )} */}
         {state?.section_type === 'Calendar' && singleObjData?.services[0]?.package_information?.code && (
           <Grid item xs={12}>
             <HeadTitle>
@@ -793,7 +796,6 @@ const CashInvoiceDetails = () => {
             handleAdded={handleAdded}
           />
         </Grid>
-        {console.log(SOInvData?.cash_invoice_information?.id)}
         {!viewOnly && (
           <Grid item xs={12} align="right">
             {!cashInvoiceStatus && approve_invoice?.add && id ? (
@@ -813,7 +815,7 @@ const CashInvoiceDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
-                  disabled={btnLoading || !cashInvoiceStatus || isDraftDisable()}
+                  disabled={btnLoading || isDraftDisable()}
                   text="save as draft"
                   onClick={() => handleCreateCashInvoice('Draft')}
                 />

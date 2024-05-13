@@ -88,11 +88,9 @@ const ServiceOrderSlice = createSlice({
         var arr = [...state?.selectedItemsList];
         arr[payload?.index].discount_amount = payload?.value;
 
-        arr[payload.index].discount = getDiscountPercent(
-          payload.value,
-          arr[payload.index]?.quantity,
-          arr[payload.index]?.price
-        );
+        const discPercent =
+          Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
+        arr[payload.index].discount = (discPercent * 100).toFixed(6);
 
         state.selectedItemsList = arr;
       } else if (payload?.check === 'discInnerPercent') {
@@ -113,12 +111,15 @@ const ServiceOrderSlice = createSlice({
 
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
-        const { newArr, footerObj } = cashItemsCalculation(state?.selectedItemsList, payload?.c_id, payload?.isDamt);
+        const { newArr, footerObj } = cashItemsCalculation(
+          state?.selectedItemsList,
+          payload?.c_id,
+          payload?.isDamt || false
+        );
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'aproveCalc') {
         const { newArr, footerObj } = cashApproveItemsCalc(state?.selectedItemsList, payload?.c_id);
-        console.log(footerObj);
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'remove') {
