@@ -54,9 +54,6 @@ const ApptCalendarSlice = createSlice({
     handleApptCalViewType: (state, { payload }) => {
       state.viewType = payload;
     },
-    handleApptCalList: (state, { payload }) => {
-      state.CalendarApptList = payload;
-    },
     handleAptFilterBody: (state, { payload }) => {
       if (payload.check === 'staff') {
         if (payload?.newValue) {
@@ -103,77 +100,74 @@ const ApptCalendarSlice = createSlice({
             id: payload?.newAptObj?.id,
             start_time: payload?.newAptObj?.start_time,
             end_time: payload?.newAptObj?.end_time,
-            reason: 'Appointment Blocked',
+            reason: 'There is already an appointment here.',
           },
         ];
       } else if (payload.type === 'delete') {
-        var s1 = moment(payload.event?.start_time, 'h:mm A').clone().add(1, 'minutes');
-        var e1 = moment(payload.event?.end_time, 'h:mm A').clone().subtract(1, 'minutes');
-        const startTime = moment(s1, 'HH:mm');
-        const endTime = moment(e1, 'HH:mm');
-        var arr = [];
-        state.apptBlockTimeList?.map((i) => {
-          const sTime = moment(i?.start_time, 'HH:mm');
-          const eTime = moment(i?.end_time, 'HH:mm');
-          const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
-          const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
-          if (isStart || isEnd) {
-          } else {
-            arr.push(i);
-          }
-        });
+        var arr = state.apptBlockTimeList?.filter((i) => i?.id !== payload.event?.id);
         state.apptBlockTimeList = arr;
+      } else if (payload.type === 'update') {
+        const apptBreakArr = [...state.apptBlockTimeList];
+        const fIndex = apptBreakArr?.findIndex((i) => i?.id === payload?.eventId);
+        if (fIndex > -1) {
+          const newBreakObj = {
+            ...apptBreakArr[fIndex],
+            start_time: payload?.newObj?.start_time,
+            end_time: payload?.newObj?.end_time,
+          };
+          console.log({ newBreakObj });
+          apptBreakArr[fIndex] = newBreakObj;
+          state.apptBlockTimeList = apptBreakArr;
+        }
+      } else if (payload.type === 'removeSame') {
+        const apptBreakArr = [...state.apptBlockTimeList];
+        const fIndex = apptBreakArr?.findIndex((i) => i?.id === payload?.eventId);
+        if (fIndex > -1) {
+          const newBreakObj = {
+            ...apptBreakArr[fIndex],
+            start_time: payload?.newObj?.start_time,
+            end_time: payload?.newObj?.end_time,
+          };
+          apptBreakArr[fIndex] = newBreakObj;
+          state.apptBlockTimeList = apptBreakArr;
+        }
+
+        // var s1 = moment(payload.event?.start_time, 'h:mm A').clone().add(1, 'minutes');
+        // var e1 = moment(payload.event?.end_time, 'h:mm A').clone().subtract(1, 'minutes');
+        // const startTime = moment(s1, 'HH:mm');
+        // const endTime = moment(e1, 'HH:mm');
+        // var arr = [];
+        // state.apptBlockTimeList?.map((i) => {
+        //   const sTime = moment(i?.start_time, 'HH:mm');
+        //   const eTime = moment(i?.end_time, 'HH:mm');
+        //   const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+        //   const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+        //   if (isStart || isEnd) {
+        //     console.log(current(i), 'sf');
+        //   } else {
+        //     arr.push(i);
+        //   }
+        // });
       }
     },
     handleAptList: (state, { payload }) => {
       if (payload.type === 'addUpdate') {
         const apptArr = [...state.CalendarApptList];
-        // const staffID = state.apptFilterObj.staff_id;
         const findOne = apptArr?.findIndex((i) => i?.id === payload?.newAptObj?.id);
-        // console.log(payload?.newAptObj, findOne, apptArr[findOne], apptArr);
         if (findOne > -1) {
-          // const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_information?.id);
-          // const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_information?.id);
-
-          // var newBreak = [];
-          // fintStaff?.break_time?.map((bItem) => {
-          //   if (toSeconds(bItem?.start_time) !== toSeconds(payload?.prevStartTime)) {
-          //     newBreak.push(bItem);
-          //   }
-          // });
-          // fintStaff.break_time = newBreak;
-          // staffArr[staffIndex] = fintStaff;
-          // state.practitionerList = staffArr;
           apptArr[findOne] = payload?.newAptObj;
         } else {
           apptArr.push(payload?.newAptObj);
+          state.apptCount = apptArr?.length;
         }
         state.CalendarApptList = apptArr;
         state.CalendarApptListView = apptArr;
       } else if (payload.type === 'aptDelete') {
         const apptArr = [...state.CalendarApptList];
-        // const staffArr = [...state.practitionerList];
-        // const staffID = state.apptFilterObj.staff_id;
-        const findOne = apptArr?.findIndex((i) => i?.id === payload?.newAptObj?.id);
         const filterArr = apptArr?.filter((i) => i?.id !== payload?.newAptObj?.id);
-        if (findOne > -1) {
-          // const fintStaff = staffArr?.find((i) => i?.id === payload?.newAptObj?.staff_id?.id);
-          // const staffIndex = staffArr?.findIndex((i) => i?.id === payload?.newAptObj?.staff_id?.id);
-
-          // if (fintStaff) {
-          //   var newBreak = [];
-          //   fintStaff?.break_time?.map((bItem) => {
-          //     if (toSeconds(bItem?.start_time) !== toSeconds(payload?.prevStartTime)) {
-          //       newBreak.push(bItem);
-          //     }
-          //   });
-          //   fintStaff.break_time = newBreak;
-          // }
-          // staffArr[staffIndex] = fintStaff;
-          // state.practitionerList = staffArr;
-          state.CalendarApptList = filterArr;
-          state.CalendarApptListView = filterArr;
-        }
+        state.CalendarApptList = filterArr;
+        state.CalendarApptListView = filterArr;
+        state.apptCount = filterArr?.length;
       }
     },
   },
@@ -256,7 +250,6 @@ const ApptCalendarSlice = createSlice({
 export const {
   handleApptCalDate,
   handleApptCalViewType,
-  handleApptCalList,
   handleAptFilterBody,
   handleApptFilterIcons,
   handleAptBlockList,

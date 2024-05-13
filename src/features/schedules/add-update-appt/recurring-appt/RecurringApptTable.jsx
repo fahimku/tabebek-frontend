@@ -8,11 +8,14 @@ import moment from 'moment';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { handleAptRecurring } from '../config/AddUpdateApptSlice';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import MuiChip from 'src/components/form/MuiChip';
 // import MuiModal from 'src/components/ui/MuiModal';
 // import { t } from 'i18next';
 
 const RecurringApptTableAction = ({ row, index }) => {
   const dispatch = useDispatch();
+  const isDisabled = row?.so_transaction || row?.package_transaction;
+  // || row?.appointment_status === 'Cancelled';
 
   // const [isConfirm, setIsConfirm] = useState(false);
   // const [openDelete, setOpenDelete] = useState(false);
@@ -28,12 +31,12 @@ const RecurringApptTableAction = ({ row, index }) => {
   //     setIsConfirm(false);
   //     setOpenDelete(false);
   //   }
-  // }, [isConfirm]); 
+  // }, [isConfirm]);
 
   return (
     <>
       <IconButton
-        disabled={row?.so_transaction || row?.package_transaction}
+        disabled={isDisabled}
         onClick={() => {
           // setOpenDelete(true);
           dispatch(
@@ -63,20 +66,13 @@ const RecurringApptTable = ({ watch }) => {
   const { billing_service_order } = roleHasPermissionList;
 
   const RecurringStatus = ({ row }) => {
+    const bgC = !row?.isAvailable ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)';
     return (
-      <>
-        <CustomTableCell
-          value={
-            <Box
-              sx={{
-                color: row?.isAvailable ? '#00be38' : 'red',
-              }}
-            >
-              {row?.isAvailable ? 'Available' : 'Not Available' || '-'}
-            </Box>
-          }
-        />
-      </>
+      <MuiChip
+        color={row?.isAvailable ? '#00be38' : 'red'}
+        bgColor={bgC}
+        label={row?.isAvailable ? 'Available' : 'Not Available'}
+      />
     );
   };
 

@@ -21,15 +21,26 @@ export const checkDragblockTime = (start, end, arr) => {
   var e1 = moment(end, 'h:mm A').clone().subtract(1, 'minutes');
   const startTime = moment(s1, 'HH:mm');
   const endTime = moment(e1, 'HH:mm');
+  console.log({ startTime, endTime });
 
   const isBlock = arr?.find((i) => {
-    const sTime = moment(i?.start_time, 'HH:mm');
-    const eTime = moment(i?.end_time, 'HH:mm');
-    const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
-    const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
-    const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
-    const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
-    return isStart || isEnd || isStart1 || isEnd1;
+    if (i?.start_time && i?.end_time) {
+      const ss = i?.start_time?.split(':');
+      const ee = i?.end_time?.split(':');
+      const disabledSTime = new Date(start.getFullYear(), start.getMonth(), start.getDate(), ss[0], ss[1]);
+      const disabledETime = new Date(end.getFullYear(), end.getMonth(), end.getDate(), ee[0], ee[1]);
+
+      const sTime = moment(moment(disabledSTime, 'h:mm A'), 'HH:mm');
+      const eTime = moment(moment(disabledETime, 'h:mm A'), 'HH:mm');
+      console.log({ start, end });
+
+      const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+      const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+      const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
+      const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
+      // console.log({ isStart, isEnd, isStart1, isEnd1 });
+      return isStart || isEnd || isStart1 || isEnd1;
+    }
   });
   return isBlock;
 };

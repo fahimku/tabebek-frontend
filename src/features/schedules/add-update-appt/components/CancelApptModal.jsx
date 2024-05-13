@@ -39,12 +39,9 @@ const CancelApptModal = ({ open, close }) => {
               handleAptList({
                 type: 'aptDelete',
                 newAptObj: singleApptData,
-                prevStartTime: singleApptData?.start_time,
               })
             );
-            // if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
             dispatch(handleAptBlockList({ type: 'delete', event: singleApptData }));
-            // }
 
             setValue('delete_reason', { title: '' });
             setValue('delete_comments', '');

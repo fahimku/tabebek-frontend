@@ -120,3 +120,39 @@ export const ClassPatientConfirmed = createAsyncThunk('apptClass/ClassPatientCon
 
   return result;
 });
+
+export const GetClassPractitioners = createAsyncThunk('apptClass/GetClassPractitioners', async () => {
+  let result = await AsyncInstance.get(`calendar-practitioner`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetClassStaffSp = createAsyncThunk('apptClass/GetClassStaffSp', async (body) => {
+  let result = await AsyncInstance.post(`calendar-practitioner-speciality`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetClassRecurring = createAsyncThunk('apptClass/GetClassRecurring', async (body) => {
+  let result = await AsyncInstance.post(`class-availability`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

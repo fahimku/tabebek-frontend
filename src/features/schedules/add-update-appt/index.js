@@ -17,7 +17,6 @@ import {
   handleAptFrom,
   handleBillPackageService,
   handleStaffRosterBreak,
-  handleStaffRosterValue,
   setApptModal,
 } from './config/AddUpdateApptSlice';
 import { fTimeString } from 'src/utils/formatTime';
@@ -52,7 +51,7 @@ const AddUpdateAppt = () => {
   const { state } = useLocation();
   const { apptModalDetails, singleApptData, apptModal, singlePackageServicesList, calSlotObj, aptViewFrom } =
     useSelector((state) => state.AddUpdateApptSlice);
-  const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType } = useSelector(
+  const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
     (state) => state.ApptCalendarSlice
   );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -88,6 +87,8 @@ const AddUpdateAppt = () => {
     },
   });
 
+  console.log(staffRosterObj);
+
   const [select, setSelect] = useState(0);
   const [isConfirm, setIsConfirm] = useState({
     status: false,
@@ -115,6 +116,15 @@ const AddUpdateAppt = () => {
           setValue('service_type', newObj?.service_type);
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
           setValue('comment', newObj?.comment);
+          if (newObj?.recuring_appointment?.appointments?.length > 0) {
+            setValue('repeat_appt', true);
+          }
+          dispatch(
+            handleStaffRosterBreak({
+              type: 'breakArr',
+              obj: newObj?.roster_info,
+            })
+          );
           const billBody = {
             appointment_id: newObj?.id,
             business_unit_id: userData?.default_login_business_unit_id,
@@ -127,12 +137,12 @@ const AddUpdateAppt = () => {
           dispatch(GetBillingAppt(billBody))
             .unwrap()
             .then(({ data }) => {
-              // dispatch(
-              //   handleApptBulkServices({
-              //     check: 'list',
-              //     newList: data?.data?.bulk_service,
-              //   })
-              // );
+              dispatch(
+                handleApptBulkServices({
+                  check: 'list',
+                  newList: data?.data?.bulk_service,
+                })
+              );
               dispatch(
                 handleBillPackageService({
                   check: 'list',
@@ -141,14 +151,14 @@ const AddUpdateAppt = () => {
               );
             });
 
-          if (newObj?.recuring_appointment?.appointments?.length > 0) {
-            setValue('repeat_appt', true);
+          console.log(apptFilterObj?.staff_id?.id, newObj?.staff_id?.id);
+          if (apptFilterObj?.staff_id?.id === newObj?.staff_id?.id) {
+            dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
+            dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
           }
-
           if (aptViewFrom === 'apptList') {
-            dispatch(handleStaffRosterBreak(newObj?.roster_info));
             if (newObj?.staff_id?.allow_multiple_appointments === 0) {
-              dispatch(handleStaffRosterValue({ type: 'delete', event: newObj }));
+              dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
             }
             dispatch(GetApptStaff())
               .unwrap()
@@ -169,11 +179,8 @@ const AddUpdateAppt = () => {
   };
 
   const addAppApi = () => {
-    var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
     setValue('patient_id', apptModalDetails?.patient_id);
     setValue('patient_type', apptModalDetails?.patient_type);
-    setValue('staff_id', apptFilterObj?.staff_id);
-    setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
     setValue('date', apptModalDetails?.date);
     setValue('visit_type', apptModalDetails?.visit_type);
     setValue('appointment_type', apptModalDetails?.appointment_type);
@@ -199,17 +206,35 @@ const AddUpdateAppt = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   setValue('speciality_id', data?.data[0]);
+                  console.log(data);
+                  dispatch(
+                    handleStaffRosterBreak({
+                      type: 'breakArr',
+                      obj: data?.roster_info,
+                    })
+                  );
                 }
               });
           }
         });
+    } else {
+      setValue('staff_id', apptFilterObj?.staff_id);
+      var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
+      setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
+      console.log('12345678');
+      dispatch(
+        handleStaffRosterBreak({
+          type: 'list',
+          breakList: apptBlockTimeList,
+          obj: staffRosterObj,
+        })
+      );
     }
   };
 
   useEffect(() => {
     if (newApptFetch.current) return;
     newApptFetch.current = true;
-    console.log('entered');
     dispatch(
       handleApptStaff({
         check: 'list',
@@ -251,8 +276,9 @@ const AddUpdateAppt = () => {
   };
 
   const handleClose = () => {
-    if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
+    if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0 && singleApptData?.id) {
       dispatch(handleAptBlockList({ type: 'add', newAptObj: singleApptData }));
+      dispatch(handleStaffRosterBreak({ type: 'add', newAptObj: singleApptData }));
     }
     dispatch(handleAptFrom(''));
     reset();

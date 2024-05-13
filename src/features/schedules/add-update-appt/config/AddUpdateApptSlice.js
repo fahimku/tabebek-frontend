@@ -66,7 +66,6 @@ const apptInitialObj = {
   send_email: false,
   charge_consultation: false,
   patient_confirmed: false,
-  recentStaffBreak: null,
 };
 
 const AddUpdateApptSlice = createSlice({
@@ -105,6 +104,8 @@ const AddUpdateApptSlice = createSlice({
     isRepeatAppt: false,
     minTillDate: null,
     singleApptLogs: [],
+    recentStaffBreak: [],
+    apptStaffRoster: null,
   },
   reducers: {
     handleApptType: (state, { payload }) => {
@@ -159,7 +160,8 @@ const AddUpdateApptSlice = createSlice({
         state.patientApptAvailableObj = null;
         state.singlePackageServicesList = [];
         state.calSlotObj = null;
-        state.recentStaffBreak = null;
+        state.recentStaffBreak = [];
+        state.apptStaffRoster = null;
         state.apptBlockTimeList = [];
         state.recurringList = [];
         state.aptRecurringweek = recurWeek;
@@ -360,47 +362,58 @@ const AddUpdateApptSlice = createSlice({
       state.aptUniqueId = payload;
     },
     handleStaffRosterBreak: (state, { payload }) => {
-      var arr = [];
-      payload?.temp_break?.map((i) => {
-        arr.push({
-          ...i,
-          reason: i?.reason,
-        });
-      });
-      payload?.book_time?.map((i) => {
-        arr.push({
-          ...i,
-          reason: 'There is already an appointment here.',
-        });
-      });
-      payload?.custom_break?.map((i) => {
-        arr.push({
-          ...i,
-          reason: 'The Practitioner is on break.',
-        });
-      });
-      state.recentStaffBreak = arr;
-    },
-    handleStaffRosterValue: (state, { payload }) => {
-      if (payload.type === 'delete') {
-        var s1 = moment(payload.event?.start_time, 'h:mm A').clone().add(1, 'minutes');
-        var e1 = moment(payload.event?.end_time, 'h:mm A').clone().subtract(1, 'minutes');
-        const startTime = moment(s1, 'HH:mm');
-        const endTime = moment(e1, 'HH:mm');
+      if (payload.type === 'add') {
+        state.recentStaffBreak = [
+          ...state.recentStaffBreak,
+          {
+            id: payload?.newAptObj?.id,
+            start_time: payload?.newAptObj?.start_time,
+            end_time: payload?.newAptObj?.end_time,
+            reason: 'There is already an appointment here.',
+          },
+        ];
+      } else if (payload.type === 'delete') {
+        var arr = state.recentStaffBreak?.filter((i) => i?.id !== payload.event?.id);
+        console.log({ arr });
+        state.recentStaffBreak = arr;
+      } else if (payload.type === 'update') {
+        const apptBreakArr = [...state.recentStaffBreak];
+        const fIndex = apptBreakArr?.findIndex((i) => i?.id === payload?.eventId);
+        if (fIndex > -1) {
+          const newBreakObj = {
+            ...apptBreakArr[fIndex],
+            start_time: payload?.newObj?.start_time,
+            end_time: payload?.newObj?.end_time,
+          };
+          console.log({ newBreakObj });
+          apptBreakArr[fIndex] = newBreakObj;
+          state.recentStaffBreak = apptBreakArr;
+        }
+      } else if (payload.type === 'breakArr') {
         var arr = [];
-        state.recentStaffBreak?.map((i) => {
-          const sTime = moment(i?.start_time, 'HH:mm');
-          const eTime = moment(i?.end_time, 'HH:mm');
-          const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
-          const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
-          if (isStart || isEnd) {
-          } else {
-            arr.push(i);
-          }
+        payload?.obj?.temp_break?.map((i) => {
+          arr.push({
+            ...i,
+            reason: i?.reason,
+          });
+        });
+        payload?.obj?.book_time?.map((i) => {
+          arr.push({
+            ...i,
+            reason: 'There is already an appointment here.',
+          });
+        });
+        payload?.obj?.custom_break?.map((i) => {
+          arr.push({
+            ...i,
+            reason: 'The Practitioner is on break.',
+          });
         });
         state.recentStaffBreak = arr;
-        // var arr = state.recentStaffBreak?.filter((i) => i?.id !== payload?.id);
-        // state.recentStaffBreak = arr;
+        state.apptStaffRoster = payload?.obj;
+      } else if (payload.type === 'list') {
+        state.recentStaffBreak = payload.breakList;
+        state.apptStaffRoster = payload?.obj;
       }
     },
     handleAptFrom: (state, { payload }) => {
@@ -700,7 +713,6 @@ export const {
   handleStaffRosterBreak,
   handleAptFrom,
   handleAptRecurring,
-  handleStaffRosterValue,
 } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;
