@@ -160,13 +160,10 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
                 value={sectionItem?.sectionTitle}
                 onChange={(e) => handleSecTitle(e)}
               />
-              <Typography
-                variant="overline"
-                onClick={() => toggleSectionDescription(!sectionItem.isShowSectionDesc)}
-                sx={{ textDecoration: 'underline' }}
-                color={'#757575'}
-              >
-                {sectionItem.isShowSectionDesc ? 'Show' : 'Hide'} Description
+              <Typography variant="overline" sx={{ textDecoration: 'underline' }} color={'#757575'}>
+                <span onClick={() => toggleSectionDescription(!sectionItem.isShowSectionDesc)}>
+                  {!sectionItem.isShowSectionDesc ? 'Show' : 'Hide'} Description
+                </span>
               </Typography>
             </Box>
             {index !== 0 && (

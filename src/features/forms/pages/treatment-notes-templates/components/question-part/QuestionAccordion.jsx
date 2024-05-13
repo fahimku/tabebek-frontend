@@ -6,7 +6,7 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useDrag, useDrop } from 'react-dnd';
 import { useRef } from 'react';
 import DragIndicatorIcon from '@mui/icons-material/DragIndicator';
-import { Box, IconButton, MenuItem, Select } from '@mui/material';
+import { Box, IconButton, MenuItem, Select, Typography } from '@mui/material';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useState } from 'react';
@@ -20,6 +20,7 @@ import SwitchBtn from '../choosetype-components/SwitchBtn';
 import { useEffect } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import update from 'immutability-helper';
+import MuiTextField from 'src/components/form/MuiTextField';
 
 const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -120,6 +121,11 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
       return update(prevCards, { [index]: { $merge: { questionTitle: value } } });
     });
   };
+  const handleQstDes = (value) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { questionDescription: value } } });
+    });
+  };
 
   const handleRemoveQuestion = () => {
     setQuestionCards((prevCards) => {
@@ -170,6 +176,12 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
     // });
   };
 
+  const toggleQueDescription = (value) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { isShowQuestionDesc: value } } });
+    });
+  };
+
   return (
     <>
       <Accordion key={questionCard?.id} sx={style} expanded={expand}>
@@ -185,15 +197,32 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             <IconButton ref={drag(drop(ref))} className="dragIcon">
               <DragIndicatorIcon />
             </IconButton>
-            <input
-              placeholder="Enter your question here"
-              className="secTitleStyle"
-              value={questionCard?.questionTitle}
-              onChange={(e) => handleQstTitle(e)}
-            />
+
+            <Box sx={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
+              <input
+                placeholder="Enter your question here"
+                className="secTitleStyle"
+                value={questionCard?.questionTitle}
+                onChange={(e) => handleQstTitle(e)}
+              />
+              <Typography variant="overline" sx={{ textDecoration: 'underline' }} color={'#757575'}>
+                <span onClick={() => toggleQueDescription(!questionCard.isShowQuestionDesc)}>
+                  {!questionCard.isShowQuestionDesc ? 'Show' : 'Hide'} Description
+                </span>
+              </Typography>
+            </Box>
           </Box>
         </AccordionSummary>
         <AccordionDetails>
+          {questionCard?.isShowQuestionDesc && (
+            <Box pb={1}>
+              <MuiTextField
+                inputValue={questionCard?.questionDescription}
+                changehandler={handleQstDes}
+                placeholder="What is question description ?"
+              />
+            </Box>
+          )}
           {questionCard?.qType === 'Single-Line Input' ? (
             <SingleLineInput type="text" />
           ) : questionCard?.qType === 'Date' ? (

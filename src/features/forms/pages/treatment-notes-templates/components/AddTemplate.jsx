@@ -131,6 +131,7 @@ const AddTemplate = () => {
         .unwrap()
         .then(({ data: { data } }) => {
           setSectionContent(data?.content);
+
           setValue('template_code', data?.template_code);
           setValue('template_ver', data?.version_code);
           setValue('template_name', data?.name);
