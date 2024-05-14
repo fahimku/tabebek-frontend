@@ -187,17 +187,13 @@ const UserInfo = ({ newtStep }) => {
 
   const genderList = ['Male', 'Female', 'Other'];
 
-  // useEffect(() => {
-  //   dispatch(
-  //     handleUserInfoActivityLogs({
-  //       check: 'addUpdate',
-  //       id: `Stamp Image`,
-  //       newLog: ampImageObj,
-  //       updatedBy: userData?.name,
-  //       prevValue: userInfoOld.send_welcome_email ? `active` : 'inactive',
-  //     })
-  //   );
-  // }, [setStampImageObj]);
+  useEffect(() => {
+    dispatch(
+      handleUserInfoActivityLogs({
+        check: '',
+      })
+    );
+  }, []);
 
   return (
     <>
@@ -216,7 +212,7 @@ const UserInfo = ({ newtStep }) => {
                       id: `Name`,
                       newLog: v,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.name,
+                      prevValue: userInfoOld?.name,
                     })
                   );
                 }}
@@ -238,7 +234,7 @@ const UserInfo = ({ newtStep }) => {
                       id: `Other Name`,
                       newLog: v,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.other_name,
+                      prevValue: userInfoOld?.other_name,
                     })
                   );
                 }}
@@ -255,13 +251,14 @@ const UserInfo = ({ newtStep }) => {
                 isRequired={true}
                 control={control}
                 changehandler={(v) => {
+                  setValue('phone', v);
                   dispatch(
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
                       id: `Phone`,
                       newLog: v,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.phone,
+                      prevValue: userInfoOld?.phone || '',
                     })
                   );
                 }}
@@ -283,7 +280,7 @@ const UserInfo = ({ newtStep }) => {
                       id: `Email`,
                       newLog: v,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.email,
+                      prevValue: userInfoOld?.email,
                     })
                   );
                 }}
@@ -338,9 +335,9 @@ const UserInfo = ({ newtStep }) => {
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
                       id: `Nationality`,
-                      newLog: v.label,
+                      newLog: v?.label || '',
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.country_id.label,
+                      prevValue: userInfoOld?.country_id.label,
                     })
                   );
                 }}
@@ -375,7 +372,7 @@ const UserInfo = ({ newtStep }) => {
                       id: `Gender`,
                       newLog: v,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.gender,
+                      prevValue: userInfoOld?.gender,
                     })
                   );
                 }}
@@ -400,7 +397,7 @@ const UserInfo = ({ newtStep }) => {
                       id: `National Id`,
                       newLog: v,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.national_id,
+                      prevValue: userInfoOld?.national_id,
                     })
                   );
                 }}
@@ -423,9 +420,9 @@ const UserInfo = ({ newtStep }) => {
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
                       id: `Role`,
-                      newLog: v.role,
+                      newLog: v?.role,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.role_id?.role,
+                      prevValue: userInfoOld?.role_id?.role,
                     })
                   );
                 }}
@@ -447,7 +444,7 @@ const UserInfo = ({ newtStep }) => {
                       id: `Employee Id`,
                       newLog: v,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.employee_id,
+                      prevValue: userInfoOld?.employee_id,
                     })
                   );
                 }}
@@ -472,7 +469,7 @@ const UserInfo = ({ newtStep }) => {
                         id: `Maximum Discount Percentage`,
                         newLog: newValue,
                         updatedBy: userData?.name,
-                        prevValue: userInfoOld.maximum_discount_percentage,
+                        prevValue: userInfoOld?.maximum_discount_percentage,
                       })
                     );
                   } else {
@@ -498,7 +495,7 @@ const UserInfo = ({ newtStep }) => {
                       id: `Consultation Charge`,
                       newLog: `${newValue?.code || ''}${newValue?.english_description || ''}`,
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.consultation_charge,
+                      prevValue: userInfoOld?.consultation_charge,
                     })
                   );
                 }}
@@ -519,15 +516,16 @@ const UserInfo = ({ newtStep }) => {
                 type="number"
                 control={control}
                 changehandler={(newValue) => {
-                  // dispatch(
-                  //   handleUserInfoActivityLogs({
-                  //     check: 'addUpdate',
-                  //     id: `Contractual Hour`,
-                  //     newLog: newValue,
-                  //     updatedBy: userData?.name,
-                  //     prevValue: userInfoOld.contractual_hour,
-                  //   })
-                  // );
+                  setValue('contractual_hour', newValue);
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Contractual Hour`,
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.contractual_hour,
+                    })
+                  );
                 }}
                 rules={{
                   required: false,
@@ -546,7 +544,7 @@ const UserInfo = ({ newtStep }) => {
                       id: `Send Welcome Email`,
                       newLog: e.target.checked ? `active` : 'inactive',
                       updatedBy: userData?.name,
-                      prevValue: userInfoOld.send_welcome_email ? `active` : 'inactive',
+                      prevValue: userInfoOld?.send_welcome_email ? `active` : 'inactive',
                     })
                   );
                 }}
@@ -645,7 +643,7 @@ const UserInfo = ({ newtStep }) => {
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
                       id: `Allowed Payable Accounts`,
-                      newLog: v.title,
+                      newLog: v?.title,
                       updatedBy: userData?.name,
                       prevValue: userInfoOld?.allowed_payable_accounts?.title,
                     })

@@ -7,7 +7,11 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { handleClinicalRole, handleSelectedRoleServices } from 'src/features/business-unit/Users/config/UsersSlice';
+import {
+  handleClinicalActivityLogs,
+  handleClinicalRole,
+  handleSelectedRoleServices,
+} from 'src/features/business-unit/Users/config/UsersSlice';
 import { GetClassificationServices } from 'src/features/business-unit/Users/config/UsersApi';
 import { useState } from 'react';
 import DataTable from 'react-data-table-component';
@@ -25,7 +29,10 @@ const UserRoleServicesSideModal = () => {
     selectedUserSubClassification,
     classificationServicesList,
     selectedRoleServices,
+    clinicalRoleOld,
   } = useSelector((state) => state.UsersSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
   const { control, setValue, watch } = useForm({
     defaultValues: {
       search: '',
@@ -294,11 +301,14 @@ const UserRoleServicesSideModal = () => {
     const handleAssignSelected = () => {
       // const results = selectedRoleServices?.filter((i) => !selectedRows?.some((j) => j?.id === i?.id));
       // console.log(results, selectedRoleServices);
+      const serArr = [];
+      // const newSerArr = [];
 
       selectedRows?.map((i) => {
         var isP = selectedRoleServices?.find((j) => j?.code === i?.code);
 
         if (!isP) {
+          serArr.push(`${i.code} - ${i.english_description}`);
           dispatch(
             handleSelectedRoleServices({
               check: 'add',
@@ -307,6 +317,43 @@ const UserRoleServicesSideModal = () => {
           );
         }
       });
+      if (selectedRoleServices.length > 0) {
+        const newSerArr = [...selectedRoleServices, ...selectedRows];
+
+        if (newSerArr.length > 0) {
+          const uniqueCodesDescriptions = [];
+          for (let i = 0; i < newSerArr.length; i++) {
+            let code, description;
+            if (newSerArr[i]?.service_information) {
+              code = newSerArr[i]?.service_information?.code;
+              description = newSerArr[i]?.service_information?.english_description;
+            } else {
+              code = newSerArr[i]?.code;
+              description = newSerArr[i]?.english_description;
+            }
+
+            const codeDescription = `${code}-${description}`;
+
+            if (!uniqueCodesDescriptions.includes(codeDescription)) {
+              uniqueCodesDescriptions.push(codeDescription);
+            }
+          }
+          // Now uniqueCodesDescriptions contains unique code-description pairs
+          dispatch(
+            handleClinicalActivityLogs({
+              check: 'addUpdate',
+              id: `New Services Added`,
+              newLog: uniqueCodesDescriptions.toString(),
+              updatedBy: userData?.name,
+              prevValue: clinicalRoleOld.service_permission
+                .map(
+                  ({ service_information }) => `${service_information.code}-${service_information.english_description}`
+                )
+                .toString(),
+            })
+          );
+        }
+      }
 
       // selectedRows?.forEach((i) => {
       //   var isP = selectedRoleServices?.find((j) => i?.id === i?.id);

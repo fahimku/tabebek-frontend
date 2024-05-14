@@ -13,6 +13,7 @@ import { useParams } from 'react-router-dom';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { SetRoleShowForm, handleClinicalRole } from '../config/UsersSlice';
 import GeneralDocuments from 'src/components/ui/GeneralDocuments';
+import ActivityLogs from './ActivityLogs';
 
 const AddUpdateNewUser = () => {
   const dispatch = useDispatch();
@@ -75,6 +76,9 @@ const AddUpdateNewUser = () => {
           {(user_incentives?.add || user_incentives?.edit) && (
             <Tab disabled={!singleUserData?.id} label={t('documents')} value={5} />
           )}
+          {(user_incentives?.add || user_incentives?.edit) && (
+            <Tab disabled={!singleUserData?.id} label={t('Activity Logs')} value={6} />
+          )}
         </Tabs>
       </Box>
       <TabPanel value={value} index={0}>
@@ -105,6 +109,11 @@ const AddUpdateNewUser = () => {
       <TabPanel value={value} index={5}>
         <Box sx={boxWrapper}>
           <GeneralDocuments type="user_document" idFromCom={isClone || id || singleUserData?.id} />
+        </Box>
+      </TabPanel>
+      <TabPanel value={value} index={6}>
+        <Box sx={boxWrapper}>
+          <ActivityLogs />
         </Box>
       </TabPanel>
     </>

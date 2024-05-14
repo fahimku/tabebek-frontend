@@ -62,6 +62,13 @@ const AddUpdateUserClinicalRole = () => {
   } = useSelector((state) => state.UsersSlice);
 
   useEffect(() => {
+    dispatch(
+      handleClinicalActivityLogs({
+        check: '',
+      })
+    );
+  }, []);
+  useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     if (singleClinicalRole?.id) {
@@ -418,6 +425,11 @@ const AddUpdateUserClinicalRole = () => {
       .then(({ data }) => {
         if (data?.success) {
           handleReset();
+          dispatch(
+            handleClinicalActivityLogs({
+              check: '',
+            })
+          );
         }
       });
   };

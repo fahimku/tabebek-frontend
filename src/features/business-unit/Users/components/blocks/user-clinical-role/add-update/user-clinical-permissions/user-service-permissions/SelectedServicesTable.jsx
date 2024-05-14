@@ -7,7 +7,10 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import { TableTextField } from 'src/features/Inventory/styles';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { useDispatch } from 'react-redux';
-import { handleSelectedRoleServices } from 'src/features/business-unit/Users/config/UsersSlice';
+import {
+  handleClinicalActivityLogs,
+  handleSelectedRoleServices,
+} from 'src/features/business-unit/Users/config/UsersSlice';
 import { toast } from 'react-toastify';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
@@ -16,9 +19,13 @@ import { useForm } from 'react-hook-form';
 import MuiSelect from 'src/components/form/MuiSelect';
 import i18n from 'src/i18n/i18n';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { useSelector } from 'react-redux';
 
 const SelectedServicesTable = ({ tableData }) => {
   const dispatch = useDispatch();
+  const { clinicalRoleOld } = useSelector((state) => state.UsersSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
   const { control, watch, setValue } = useForm({
     defaultValues: {
       price: '',
@@ -27,68 +34,151 @@ const SelectedServicesTable = ({ tableData }) => {
     },
   });
 
-  const handlePrice = useCallback((e, index, row) => {
-    const { value } = e.target;
-    var val = parseFloat(value);
-    if (!val) {
-      val = 0;
-    }
-    dispatch(
-      handleSelectedRoleServices({
-        check: 'price',
-        index,
-        disc: row?.discount,
-        newValue: val,
-      })
-    );
-  }, []);
-
-  const handleDiscount = useCallback((e, index, row) => {
-    const { value } = e.target;
-    var val = parseFloat(value);
-    var maxDisc = row?.max_discount ? row?.max_discount : row?.service_information?.max_discount;
-
-    if (val > 100) toast.warn('Cannot exceed 100.');
-    else if (val > maxDisc) toast.warn(`Maximum discount limit is ${maxDisc}%.`);
-    else {
+  const handlePrice = useCallback(
+    (e, index, row) => {
+      const { value } = e.target;
+      var val = parseFloat(value);
+      if (!val) {
+        val = 0;
+      }
       dispatch(
         handleSelectedRoleServices({
-          check: 'disc',
+          check: 'price',
           index,
+          disc: row?.discount,
           newValue: val,
-          price: row?.price,
         })
       );
-    }
-  }, []);
+      const itemSingle = tableData[index];
 
-  const handleDiscAmount = useCallback((e, index, row) => {
-    const { value } = e.target;
-    var val = parseFloat(value);
-    var maxDisc = row?.max_discount ? row?.max_discount : row?.service_information?.max_discount;
-    var maxDiscAmt = getDiscountAmount(maxDisc, 1, row?.price);
+      clinicalRoleOld?.service_permission?.map((value) => {
+        if (value?.service_information?.code === itemSingle?.service_information?.code) {
+          dispatch(
+            handleClinicalActivityLogs({
+              check: 'addUpdate',
+              id: `Service Price Changed`,
+              newLog: val,
+              updatedBy: userData?.name,
+              prevValue: value.price,
+            })
+          );
+          // dispatch(
+          //   handleClinicalActivityLogs({
+          //     check: 'addUpdate',
+          //     id: `Service Discount Changed`,
+          //     newLog: val,
+          //     updatedBy: userData?.name,
+          //     prevValue: row.discount,
+          //   })
+          // );
+        }
+      });
+    },
+    [tableData, clinicalRoleOld]
+  );
 
-    if (val > maxDiscAmt) toast.warn(`Maximum discount amount limit is SAR.${maxDiscAmt}.`);
-    else {
+  const handleDiscount = useCallback(
+    (e, index, row) => {
+      const { value } = e.target;
+      var val = parseFloat(value);
+      var maxDisc = row?.max_discount ? row?.max_discount : row?.service_information?.max_discount;
+
+      if (val > 100) toast.warn('Cannot exceed 100.');
+      else if (val > maxDisc) toast.warn(`Maximum discount limit is ${maxDisc}%.`);
+      else {
+        dispatch(
+          handleSelectedRoleServices({
+            check: 'disc',
+            index,
+            newValue: val,
+            price: row?.price,
+          })
+        );
+
+        const itemSingle = tableData[index];
+
+        clinicalRoleOld?.service_permission?.map((value) => {
+          if (value?.service_information?.code === itemSingle?.service_information?.code) {
+            dispatch(
+              handleClinicalActivityLogs({
+                check: 'addUpdate',
+                id: `Service Discount Changed`,
+                newLog: val,
+                updatedBy: userData?.name,
+                prevValue: value.discount,
+              })
+            );
+          }
+        });
+      }
+    },
+    [tableData, clinicalRoleOld]
+  );
+
+  const handleDiscAmount = useCallback(
+    (e, index, row) => {
+      const { value } = e.target;
+      var val = parseFloat(value);
+      var maxDisc = row?.max_discount ? row?.max_discount : row?.service_information?.max_discount;
+      var maxDiscAmt = getDiscountAmount(maxDisc, 1, row?.price);
+
+      if (val > maxDiscAmt) toast.warn(`Maximum discount amount limit is SAR.${maxDiscAmt}.`);
+      else {
+        dispatch(
+          handleSelectedRoleServices({
+            check: 'discAmt',
+            index,
+            newValue: val,
+            price: row?.price,
+          })
+        );
+
+        const itemSingle = tableData[index];
+
+        clinicalRoleOld?.service_permission?.map((value) => {
+          if (value?.service_information?.code === itemSingle?.service_information?.code) {
+            dispatch(
+              handleClinicalActivityLogs({
+                check: 'addUpdate',
+                id: `Service Discount Amount Changed`,
+                newLog: val,
+                updatedBy: userData?.name,
+                prevValue: value.discount,
+              })
+            );
+          }
+        });
+      }
+    },
+    [tableData, clinicalRoleOld]
+  );
+
+  const handleDelete = useCallback(
+    (index) => {
+      const itemSingle = tableData[index];
+      clinicalRoleOld?.service_permission?.map((value) => {
+        if (value?.service_information?.code === itemSingle?.service_information?.code) {
+          dispatch(
+            handleClinicalActivityLogs({
+              check: 'addUpdate',
+              id: `Services Deleted`,
+              newLog: '',
+              updatedBy: userData?.name,
+              prevValue: value?.service_information?.code + '-' + value?.service_information?.english_description,
+            })
+          );
+        }
+      });
+
       dispatch(
         handleSelectedRoleServices({
-          check: 'discAmt',
+          check: 'delete',
           index,
-          newValue: val,
-          price: row?.price,
         })
       );
-    }
-  }, []);
-
-  const handleDelete = useCallback((index) => {
-    dispatch(
-      handleSelectedRoleServices({
-        check: 'delete',
-        index,
-      })
-    );
-  }, []);
+    },
+    [tableData]
+  );
 
   const tableColums = [
     {

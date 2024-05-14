@@ -8,12 +8,16 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { TableTextField } from 'src/features/Inventory/styles';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { handleSelectedRolePackages } from 'src/features/business-unit/Users/config/UsersSlice';
+import {
+  handleClinicalActivityLogs,
+  handleSelectedRolePackages,
+} from 'src/features/business-unit/Users/config/UsersSlice';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 
 const ChildTable = ({ selectedItem }) => {
   const dispatch = useDispatch();
-  const { checkedPackageServicesList } = useSelector((state) => state?.UsersSlice);
+  const { checkedPackageServicesList, clinicalRoleOld } = useSelector((state) => state?.UsersSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const handlePrice = useCallback((e, index, row) => {
     const { value } = e.target;
@@ -21,6 +25,27 @@ const ChildTable = ({ selectedItem }) => {
     if (!val) {
       val = 0;
     }
+
+    const itemSingle = selectedItem?.services[index];
+
+    clinicalRoleOld?.package_permission?.map((value) => {
+      if (value?.package_information?.code === selectedItem?.package_information?.code) {
+        value?.services?.map((item) => {
+          if (item?.service_information?.code === itemSingle.service_information?.code) {
+            dispatch(
+              handleClinicalActivityLogs({
+                check: 'addUpdate',
+                id: `Package Service Price Changed`,
+                newLog: val,
+                updatedBy: userData?.name,
+                prevValue: item.price,
+              })
+            );
+          }
+        });
+      }
+    });
+
     dispatch(
       handleSelectedRolePackages({
         check: 'price',
@@ -40,6 +65,26 @@ const ChildTable = ({ selectedItem }) => {
     if (val > 100) toast.warn('Cannot exceed 100.');
     else if (val > maxDisc) toast.warn(`Maximum discount limit is ${maxDisc}%.`);
     else {
+      const itemSingle = selectedItem?.services[index];
+
+      clinicalRoleOld?.package_permission?.map((value) => {
+        if (value?.package_information?.code === selectedItem?.package_information?.code) {
+          value?.services?.map((item) => {
+            if (item?.service_information?.code === itemSingle.service_information?.code) {
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Package Service Discount Changed`,
+                  newLog: val,
+                  updatedBy: userData?.name,
+                  prevValue: item.discount,
+                })
+              );
+            }
+          });
+        }
+      });
+
       dispatch(
         handleSelectedRolePackages({
           check: 'disc',
@@ -61,6 +106,26 @@ const ChildTable = ({ selectedItem }) => {
 
     if (val > maxDiscAmt) toast.warn(`Maximum discount amount limit is SAR.${maxDiscAmt}.`);
     else {
+      const itemSingle = selectedItem?.services[index];
+
+      clinicalRoleOld?.package_permission?.map((value) => {
+        if (value?.package_information?.code === selectedItem?.package_information?.code) {
+          value?.services?.map((item) => {
+            if (item?.service_information?.code === itemSingle.service_information?.code) {
+              dispatch(
+                handleClinicalActivityLogs({
+                  check: 'addUpdate',
+                  id: `Package Service Discount Amount Changed`,
+                  newLog: val,
+                  updatedBy: userData?.name,
+                  prevValue: item?.discount_amount,
+                })
+              );
+            }
+          });
+        }
+      });
+
       dispatch(
         handleSelectedRolePackages({
           check: 'discAmt',

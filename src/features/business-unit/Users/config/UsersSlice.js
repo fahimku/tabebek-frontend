@@ -67,6 +67,7 @@ const UsersSlice = createSlice({
     quick_setting_activity_log: [],
     userInfoOld: null,
     clinicalRoleOld: null,
+    quickSettingOld: null,
   },
   reducers: {
     storeUserInfoOld: (state, { payload }) => {
@@ -74,6 +75,9 @@ const UsersSlice = createSlice({
     },
     storeClinicalRoleOld: (state, { payload }) => {
       state.clinicalRoleOld = payload;
+    },
+    storeQuickSettingOld: (state, { payload }) => {
+      state.quickSettingOld = payload;
     },
     handleClinicalActivityLogs: (state, { payload }) => {
       const arr = [...state.clinical_activity_log];
@@ -797,6 +801,7 @@ export const {
   HandleServicePermissions,
   HandlePackagePermissions,
   ResetPermissions,
+  storeQuickSettingOld,
   HandleClinicalRoster,
   HandleClinicalRosterArr,
   handleSingleUser,
