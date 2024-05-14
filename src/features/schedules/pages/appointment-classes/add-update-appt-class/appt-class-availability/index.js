@@ -9,14 +9,78 @@ import { useDispatch } from 'react-redux';
 import { handleClassAvailabilityTable, handleClassDays } from '../../config/ApptClassSlice';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import DatePicker from 'react-datepicker';
+import moment from 'moment';
+import { fTime24 } from 'src/utils/formatTime';
+import { GetClassRecurring } from '../../config/ApptClassApi';
+import { getDaysArray } from '..';
 
 const ApptClassAvailability = ({ watch, control, viewOnly, setValue }) => {
   const dispatch = useDispatch();
   const { weekArr, availabilityClassList } = useSelector((state) => state?.ApptClassSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const logedBuID = logedinBusinessunitList[0]?.id;
+
+  const handleCheckAvailability = (dArr) => {
+    if (!watch('staff_id')?.id) toast.warn('Practitioner should not be empty.');
+    else if (!watch('start_date')) toast.warn('Date should not be empty.');
+    else {
+      var arr = [];
+      dArr?.map((item) => {
+        if (item?.status) arr.push(item?.day);
+      });
+      var dayArr = getDaysArray(watch('start_date'), watch('end_date'), arr);
+      if (arr?.length <= 0) return toast.warn('Please select days.');
+      const body = {
+        business_unit_id: logedBuID,
+        session_per_day: 1,
+        session_interval: 'Day',
+        daysValues: arr,
+        start_date: moment(watch('start_date')).format('DD-MM-YYYY'),
+        end_date: moment(watch('end_date') || new Date()).format('DD-MM-YYYY'),
+        quantity: dayArr?.length, // all week days sum like sun 2 then mon 2 ... 2+2 = 4
+        no_of_session: 1,
+        start_time: fTime24(watch('start_time')),
+        duration: watch('duration') || '',
+        staff_id: watch('staff_id')?.id,
+      };
+      // console.log(body);
+      dispatch(GetClassRecurring(body))
+        .unwrap()
+        .then((response) => {
+          dispatch(
+            handleClassAvailabilityTable({
+              check: 'newList',
+              newValue: response?.data?.data,
+              startTime: watch('start_time'),
+              endTime: watch('end_time'),
+              duration: watch('duration') || '',
+            })
+          );
+        });
+    }
+  };
+
+  const handleWeekDays = (newValue, index) => {
+    const findObj = weekArr[index];
+    Object.freeze(findObj);
+    var fObj = { ...findObj };
+    fObj.status = newValue;
+    var arr = [...weekArr];
+    arr[index] = fObj;
+    dispatch(
+      handleClassDays({
+        check: 'add',
+        newValue,
+        index,
+      })
+    );
+
+    handleCheckAvailability(arr);
+  };
 
   const handleEndDate = (date) => {
     setValue('end_date', date);
-    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+    handleCheckAvailability(weekArr);
   };
 
   return (
@@ -40,16 +104,7 @@ const ApptClassAvailability = ({ watch, control, viewOnly, setValue }) => {
               label={item?.day}
               disabled={viewOnly}
               value={item?.status}
-              changehandler={(newValue) => {
-                dispatch(handleClassAvailabilityTable({ check: 'empty' }));
-                dispatch(
-                  handleClassDays({
-                    check: 'add',
-                    newValue,
-                    index,
-                  })
-                );
-              }}
+              changehandler={(newValue) => handleWeekDays(newValue, index)}
             />
           ))}
         </Grid>

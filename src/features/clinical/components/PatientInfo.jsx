@@ -9,10 +9,15 @@ import { PatientBasicInfo } from '../../patients/styles';
 import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { getDateFormate } from 'src/constants/helper';
+import moment from 'moment';
 
 const PatientInfo = () => {
   const [isCollapse, setIsCollapse] = useState(false);
   const { SingleAptClinicObj } = useSelector((state) => state.ClinicalSlice);
+
+  // console.log({ SingleAptClinicObj });
+
+  const dob = SingleAptClinicObj?.date_of_birth ? moment(SingleAptClinicObj?.date_of_birth).format('DD-MM-YYYY') : '';
 
   return (
     <>
@@ -73,9 +78,7 @@ const PatientInfo = () => {
             <Grid item xs={12} sm={4} md={2}>
               <CollapseStyle>
                 <Typography className="title">{t('DOB | Age')}:</Typography>
-                <Typography className="content">
-                  {SingleAptClinicObj?.date_of_birth | SingleAptClinicObj?.age || '-'}
-                </Typography>
+                <Typography className="content">{`${dob} | ${SingleAptClinicObj?.age}`}</Typography>
               </CollapseStyle>
             </Grid>
 

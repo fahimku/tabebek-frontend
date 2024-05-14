@@ -11,6 +11,7 @@ import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { fNumber } from 'src/utils/formatNumber';
 
 export const getCompName = (row) => {
   return isInvoiceType(row?.invoice_type) === 'Cash'
@@ -164,6 +165,18 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
+    },
+    {
+      name: 'Gross Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.gross_amount) || 0,
+    },
+    {
+      name: 'Discount Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
       name: 'Net Amt.',

@@ -349,7 +349,7 @@ const ClinicalMain = () => {
                 }}
                 dateFormat="dd/MM/yyyy"
                 placeholderText="DD/MM/YYYY"
-                isClearable
+                // isClearable
                 className="custom-date-picker"
               />
             </CustomDatePicker>
@@ -365,7 +365,7 @@ const ClinicalMain = () => {
                 }}
                 dateFormat="dd/MM/yyyy"
                 placeholderText="DD/MM/YYYY"
-                isClearable
+                // isClearable
                 className="custom-date-picker"
               />
             </CustomDatePicker>

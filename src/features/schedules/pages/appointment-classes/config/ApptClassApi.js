@@ -146,7 +146,8 @@ export const GetClassStaffSp = createAsyncThunk('apptClass/GetClassStaffSp', asy
 });
 
 export const GetClassRecurring = createAsyncThunk('apptClass/GetClassRecurring', async (body) => {
-  let result = await AsyncInstance.post(`class-availability`, body)
+  let result = await apiInstance
+    .post(`class-availability`, body)
     .then((response) => {
       return response;
     })
