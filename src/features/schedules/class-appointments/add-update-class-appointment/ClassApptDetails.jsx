@@ -126,7 +126,7 @@ const ClassApptDetails = ({ id, close }) => {
           id: i?.patientData?.id,
           type: 'New',
           patient_confirmed: i?.patientData?.patient_confirmed,
-          appointment_status: i?.patientData?.appointment_status,
+          appointment_status: i?.patientData?.appointment_status || 'Scheduled',
         });
       }
     });
@@ -139,12 +139,13 @@ const ClassApptDetails = ({ id, close }) => {
         duration: classApptObj?.duration,
         end_time: data?.end_time?.time,
         staff_id: data?.staff_id?.id,
-        appointment_status: data?.appointment_status,
+        appointment_status: data?.appointment_status || '',
         class_id: classApptObj?.class_id,
         speciality_id: classApptObj?.speciality_id,
         sub_speciality_id: classApptObj?.sub_speciality_id,
         patients: pArr,
         billing: handleServiceArr(classApptObj?.billing_services, 1),
+        service_type: classApptObj?.service_type || '',
       },
     };
     dispatch(UpdateSingleClassAppt(body))

@@ -279,19 +279,9 @@ const ApptClassSlice = createSlice({
     },
     handleClassAvailabilityTable: (state, { payload }) => {
       var arr = [...state.availabilityClassList];
-      if (payload?.check === 'doc') {
-        arr[payload.index].selectedDoc = payload?.newValue;
-        state.availabilityClassList = arr;
-      } else if (payload?.check === 'date') {
-        arr[payload.index].date = payload.newValue;
-      } else if (payload?.check === 'singleTableTime') {
-        arr[payload.index].start_time = payload?.newValue;
-        arr[payload.index].end_time = payload?.endTime;
-        state.availabilityClassList = arr;
-      } else if (payload?.check === 'duration') {
-        arr[payload.index].duration = payload?.newValue;
-        arr[payload.index].end_time = payload?.endTime;
-        state.availabilityClassList = arr;
+      if (payload?.check === 'deleteItem') {
+        const newArr = arr?.filter((_, index) => index !== payload?.mIndex);
+        state.availabilityClassList = newArr;
       } else if (payload?.check === 'newList') {
         const newArr = handleClassRecurrList(payload?.newValue, payload?.startTime, payload?.endTime, payload.duration);
         state.availabilityClassList = newArr;
@@ -299,18 +289,11 @@ const ApptClassSlice = createSlice({
         var arr = [];
         payload?.newValue?.map((item) => {
           arr.push({
-            selectedDoc: item?.staff_information,
+            ...item,
             date: item?.appointment_date,
-            start_time: {
-              start_time: item?.start_time?.slice(0, 5),
-              status: true,
-            },
-            duration: item?.duration,
-            end_time: item?.end_time?.slice(0, 5),
-            status: 'Available',
-            color_code: '#168949',
-            docList: [],
-            timeList: [],
+            isAvailable: true,
+            practitioner_id: item?.staff_information?.id,
+            practitioner_name: item?.staff_information?.name,
           });
         });
         state.availabilityClassList = arr;
@@ -509,10 +492,6 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
           end_time: endTime,
           duration: duration,
           isAvailable: false,
-          selectedDoc: {
-            id: item?.practitioner_id,
-            name: item?.practitioner_name,
-          },
         });
       } else {
         newRecurrArr.push({
@@ -521,10 +500,6 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
           end_time: endTime,
           duration: duration,
           isAvailable: true,
-          selectedDoc: {
-            id: item?.practitioner_id,
-            name: item?.practitioner_name,
-          },
         });
       }
     } else {
@@ -534,12 +509,22 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
         end_time: endTime,
         duration: duration,
         isAvailable: item?.so_transaction || item?.package_transaction ? true : false,
-        selectedDoc: {
-          id: item?.practitioner_id,
-          name: item?.practitioner_name,
-        },
       });
     }
   });
   return newRecurrArr;
 };
+// if (payload?.check === 'doc') {
+//   arr[payload.index].selectedDoc = payload?.newValue;
+//   state.availabilityClassList = arr;
+// } else if (payload?.check === 'date') {
+//   arr[payload.index].date = payload.newValue;
+// } else if (payload?.check === 'singleTableTime') {
+//   arr[payload.index].start_time = payload?.newValue;
+//   arr[payload.index].end_time = payload?.endTime;
+//   state.availabilityClassList = arr;
+// } else if (payload?.check === 'duration') {
+//   arr[payload.index].duration = payload?.newValue;
+//   arr[payload.index].end_time = payload?.endTime;
+//   state.availabilityClassList = arr;
+// } else

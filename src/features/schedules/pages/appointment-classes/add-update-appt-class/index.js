@@ -15,6 +15,7 @@ import {
   AddApptClass,
   GetClassDocs,
   GetClassPractitioners,
+  GetClassRecurring,
   GetClassSpeciality,
   GetClassStaffSp,
   UpdateApptClass,
@@ -30,12 +31,11 @@ import {
 import { getDateFormate, getDiscountAmount, getGrossAmount, getToday, toSeconds } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import ApptClassAvailability from './appt-class-availability';
-import { CheckAvailability } from '../../bulk-appointments/config/BulkAppointmentApi';
 import ShowInfoIcon from 'src/components/ui/ShowInfoIcon';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
-import { fTime24 } from 'src/utils/formatTime';
+import { fTime24, fTimeString } from 'src/utils/formatTime';
 import moment from 'moment';
 
 export const getDaysArray = (start, end, selectedDays) => {
@@ -152,31 +152,16 @@ const AddUpdateApptClass = () => {
         .then(({ data }) => {
           if (data?.success) {
             const dataObj = data?.data;
-            const [sHour, sMinute] = dataObj?.start_time.split(':');
-            const [eHour, eMinute] = dataObj?.end_time.split(':');
             setValue('name', dataObj?.name);
             setValue('other_name', dataObj?.other_name);
             setValue('start_date', dataObj?.start_date);
             setValue('end_date', dataObj?.end_date);
-
             setValue('patient_limit', dataObj?.patient_count);
-
-            setValue('speciality_id', {
-              id: dataObj?.speciality_information?.id,
-              speciality_name: dataObj?.speciality_information?.name,
-            });
-            // setValue('staff_id', dataObj?.staff_information);
-
-            setValue('start_time', {
-              time: `${sHour}:${sMinute}`,
-              status: false,
-            });
-            setValue('end_time', `${eHour}:${eMinute}`);
-            // setValue('end_time', {
-            //   time: `${eHour}:${eMinute}`,
-            //   status: false,
-            // });
-
+            setValue('staff_id', dataObj?.staff_information);
+            setValue('start_time', fTimeString(dataObj?.start_time));
+            setValue('end_time', fTimeString(dataObj?.end_time));
+            setValue('service_type', dataObj?.service_type);
+            setValue('class_color', dataObj?.color);
             dispatch(
               handleClassDays({
                 check: 'list',
@@ -192,34 +177,18 @@ const AddUpdateApptClass = () => {
             );
 
             dispatch(
-              GetClassSpeciality({
-                user_id: userData?.id,
-                business_unit_id: userData?.default_login_business_unit_id,
+              GetClassStaffSp({
+                date: moment(dataObj?.start_date).format('DD-MM-YYYY'),
+                practitioner_id: dataObj?.staff_information?.id,
+                allow_multiple_appointments: dataObj?.staff_information?.allow_multiple_appointments || 0,
               })
             )
               .unwrap()
               .then(({ data }) => {
-                const subSp = data?.data.find((val) => val.id === dataObj?.speciality_information?.id);
-                dispatch(handleSubSpList(subSp?.sub_specialities));
-
-                dispatch(
-                  GetClassDocs({
-                    sub_speciality_id: dataObj?.sub_speciality_information?.id,
-                    appointment_date: dataObj?.start_date || '',
-                  })
-                )
-                  .unwrap()
-                  .then(({ data: { data } }) => {
-                    const docData = data?.find((val) => val.id === dataObj?.staff_id);
-                    setValue('staff_id', docData);
-
-                    dispatch(
-                      handleClassApptTime({
-                        check: 'docTime',
-                        doctor: docData,
-                      })
-                    );
-                  });
+                if (data?.success) {
+                  const findOne = data?.data?.find((i) => i?.id === dataObj?.speciality_information?.id);
+                  setValue('speciality_id', findOne);
+                }
               });
           }
         });
@@ -233,6 +202,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleStaffChange = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     if (newValue) {
       dispatch(
         GetClassStaffSp({
@@ -250,16 +220,6 @@ const AddUpdateApptClass = () => {
     } else {
       setValue('speciality_id', '');
     }
-    // dispatch(handleClassAvailabilityTable({ check: 'empty' }));
-    // clearErrors('staff_id');
-    // dispatch(
-    //   handleClassApptFormData({
-    //     docId: newValue?.id,
-    //     classificationId: watch('speciality_id')?.classification?.id,
-    //   })
-    // );
-    // setValue('start_time', '');
-    // setValue('end_time', '');
   };
 
   const handleSpChange = (newValue) => {
@@ -274,7 +234,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleStartDate = (newValue) => {
-    // dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     setValue('start_date', newValue);
     // need to ask
     // if (newValue) {
@@ -297,6 +257,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleStartTime = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     setValue('start_time', newValue);
     var durationMinutes = watch('duration');
     var startTime = moment(newValue, 'h:mm A');
@@ -306,6 +267,7 @@ const AddUpdateApptClass = () => {
   };
 
   const handleDuration = (newValue) => {
+    dispatch(handleClassAvailabilityTable({ check: 'empty' }));
     var startTime = moment(watch('start_time'), 'h:mm A');
     var endTime = startTime.clone().add(newValue, 'minutes');
     var endTimeStr = endTime.format('hh:mm A');
@@ -313,46 +275,46 @@ const AddUpdateApptClass = () => {
   };
 
   const handleCheckAvailability = (data) => {
-    if (!data?.start_date) return toast.warn('Date should not be empty.');
-    var arr = [];
-    weekArr?.map((item) => {
-      if (item?.status) arr.push(item?.day);
-    });
-    var dayArr = getDaysArray(data?.start_date, data?.end_date, arr);
-    if (arr?.length <= 0) return toast.warn('Please select days.');
-    const body = {
-      business_unit_id: logedBuID,
-      session_per_day: 1,
-      session_interval: 'Day',
-      daysValues: arr,
-      start_date: moment(data?.start_date).format('DD-MM-YYYY'),
-      end_date: moment(data?.end_date || new Date()).format('DD-MM-YYYY'),
-      quantity: dayArr?.length, // all week days sum like sun 2 then mon 2 ... 2+2 = 4
-      no_of_session: 1,
-      start_time: fTime24(data?.start_time),
-      duration: data?.duration || '',
-      staff_id: data?.staff_id?.id,
-      // sub_specialty_id: data?.sub_speciality_id?.id,
-    };
-    // console.log(body);
-    dispatch(CheckAvailability(body))
-      .unwrap()
-      .then((response) => {
-        dispatch(
-          handleClassAvailabilityTable({
-            check: 'newList',
-            newValue: response?.data?.data,
-            startTime: data?.start_time,
-            endTime: data?.end_time,
-            duration: data?.duration || '',
-            doctor: data?.staff_id,
-          })
-        );
+    if (!watch('staff_id')?.id) toast.warn('Practitioner should not be empty.');
+    else if (!watch('start_date')) toast.warn('Date should not be empty.');
+    else {
+      var arr = [];
+      weekArr?.map((item) => {
+        if (item?.status) arr.push(item?.day);
       });
+      var dayArr = getDaysArray(watch('start_date'), watch('end_date'), arr);
+      if (arr?.length <= 0) return toast.warn('Please select days.');
+      const body = {
+        business_unit_id: logedBuID,
+        session_per_day: 1,
+        session_interval: 'Day',
+        daysValues: arr,
+        start_date: moment(watch('start_date')).format('DD-MM-YYYY'),
+        end_date: moment(watch('end_date') || new Date()).format('DD-MM-YYYY'),
+        quantity: dayArr?.length, // all week days sum like sun 2 then mon 2 ... 2+2 = 4
+        no_of_session: 1,
+        start_time: fTime24(watch('start_time')),
+        duration: watch('duration') || '',
+        staff_id: watch('staff_id')?.id,
+      };
+      // console.log(body);
+      dispatch(GetClassRecurring(body))
+        .unwrap()
+        .then((response) => {
+          dispatch(
+            handleClassAvailabilityTable({
+              check: 'newList',
+              newValue: response?.data?.data,
+              startTime: watch('start_time'),
+              endTime: watch('end_time'),
+              duration: watch('duration') || '',
+            })
+          );
+        });
+    }
   };
 
   const handleAddAppClass = () => {
-    console.log(availabilityClassList);
     const isClassRecurr = availabilityClassList?.find((i) => !i?.isAvailable);
     if (isClassRecurr) {
       toast.warn('Please remove unavailable slots.');
@@ -367,7 +329,7 @@ const AddUpdateApptClass = () => {
           start_time: fTime24(recItem?.start_time),
           duration: recItem?.duration,
           end_time: fTime24(recItem?.end_time),
-          practitioner_id: recItem?.selectedDoc?.id,
+          practitioner_id: recItem?.practitioner_id,
           status: recItem?.isAvailable ? 'Available' : 'Not Available',
         });
       });
@@ -392,6 +354,8 @@ const AddUpdateApptClass = () => {
           staff_id: watch('staff_id')?.id || '',
           speciality_id: watch('speciality_id')?.id || '',
           sub_speciality_id: watch('speciality_id')?.sub_specialities[0]?.id || '',
+          service_type: watch('service_type'),
+          color: watch('class_color'),
           patients: [],
           billing: [],
           recurring_appointment: recuringArr,
@@ -469,6 +433,7 @@ const AddUpdateApptClass = () => {
               name="staff_id"
               label={t('Practitioner')}
               isRequired={true}
+              disableClearable={true}
               list={classPractitionerList || []}
               disabled={viewOnly}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -486,6 +451,7 @@ const AddUpdateApptClass = () => {
               name="speciality_id"
               label={t('Speciality')}
               isRequired={true}
+              disableClearable={true}
               disabled={viewOnly || !watch('staff_id')?.id}
               list={classSPList}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}

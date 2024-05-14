@@ -1,14 +1,20 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { getDiscountAmount, getDiscountPercent, toHoursAndMinutes, toSeconds } from '../../../constants/helper';
+import {
+  getDiscountAmount,
+  getDiscountPercent,
+  getToday,
+  toHoursAndMinutes,
+  toSeconds,
+} from '../../../constants/helper';
 
 const ClinicalSlice = createSlice({
   name: 'clinical',
   initialState: {
     appointmentID: '',
     filterObj: {
-      start_date: '',
-      end_date: '',
+      start_date: getToday(),
+      end_date: getToday(),
       search: '',
     },
     vital_sign: {
