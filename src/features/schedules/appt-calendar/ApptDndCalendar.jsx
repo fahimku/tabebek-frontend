@@ -100,9 +100,12 @@ const ApptDndCalendar = () => {
               sObj: event,
             })
           );
+          // console.log(apptFilterObj?.staff_id?.id, event?.resourceId);
           if (apptFilterObj?.staff_id?.allow_multiple_appointments === 0) {
-            dispatch(handleAptBlockList({ type: 'delete', event }));
-            // dispatch(handleStaffRosterBreak({ type: 'delete', event }));
+            if (apptFilterObj?.staff_id?.id === event?.resourceId) {
+              dispatch(handleAptBlockList({ type: 'delete', event }));
+            }
+            dispatch(handleStaffRosterBreak({ type: 'delete', event }));
           }
         } else if (event?.class_id) {
           dispatch(handleCleanData());
@@ -237,7 +240,7 @@ const ApptDndCalendar = () => {
             const isClassClr = event?.appointment_id
               ? apptColor(event?.appointment_status)
               : event?.class_id
-                ? '#ffa4ead9'
+                ? event?.color || '#ffa4ead9'
                 : event?.color || '#c1c1c1';
 
             return {

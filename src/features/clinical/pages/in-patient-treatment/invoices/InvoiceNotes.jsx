@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceNotes({ invoice, data, isPrintAll, index }) {
+export default function InvoiceNotes({ invoice, data, isPrintAll, index, printedName }) {
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
   const PrintView = (
@@ -205,7 +205,13 @@ export default function InvoiceNotes({ invoice, data, isPrintAll, index }) {
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'NOTE'} child={PrintView} />
+    <InvoiceCommonHeader
+      invoice={invoice}
+      titleArab={''}
+      titleEng={'NOTE'}
+      child={PrintView}
+      printedName={printedName}
+    />
   );
 }
 

@@ -310,10 +310,35 @@ export const GetPractionerSaleReport = createAsyncThunk(
 export const GetPatientClinicReport = createAsyncThunk(
   'reports/GetPatientClinicReport',
   async (body) =>
-    await AsyncInstance.post(`patient-clinical-note-report`, body)
+    // await AsyncInstance.post(`patient-clinical-note-report`, body)
+    await AsyncInstance.post(`clinical-note-created`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
+
+export const GetReportStaff = createAsyncThunk('reports/GetReportStaff', async () => {
+  let result = await AsyncInstance.get(`calendar-practitioner`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetReportStaffSp = createAsyncThunk('reports/GetReportStaffSp', async (body) => {
+  let result = await AsyncInstance.post(`calendar-practitioner-speciality`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 // report approval sale
 export const GetApprovalSaleReport = createAsyncThunk(

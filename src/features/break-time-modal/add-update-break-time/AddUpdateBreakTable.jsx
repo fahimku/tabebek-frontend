@@ -174,22 +174,24 @@ const AddUpdateBreakTable = () => {
       sortable: false,
       minWidth: '8rem',
       maxWidth: '4rem',
-      cell: (row, index) => (
-        <input
-          type="color"
-          value={row.color}
-          onChange={(e) => {
-            dispatch(
-              handleSlots({
-                check: 'EDIT',
-                value: e.target.value,
-                index,
-                target: 'color',
-              })
-            );
-          }}
-        />
-      ),
+      cell: (row, index) =>{
+        return (
+          <input
+            type="color"
+            value={row?.color || '#ff4d4dad'}
+            onChange={(e) => {
+              dispatch(
+                handleSlots({
+                  check: 'EDIT',
+                  value: e.target.value,
+                  index,
+                  target: 'color',
+                })
+              );
+            }}
+          />
+        )
+      },
     },
     {
       name: 'Action',

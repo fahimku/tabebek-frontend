@@ -307,6 +307,18 @@ const ReportsSlice = createSlice({
       limit: 10,
       paymentMethodCounts: [],
     },
+    reportStaffList: [],
+    reportStaffSpList: [],
+    filtersPatientClinicNotes: {
+      business_unit_id: '',
+      speciality_id: '',
+      sub_specialty_id: [],
+      start_date: '',
+      end_date: '',
+      created_by_id: '',
+      patient_id: '',
+      staff_id: '',
+    },
   },
   reducers: {
     handleSelectedInsurance: (state, { payload }) => {
@@ -326,6 +338,9 @@ const ReportsSlice = createSlice({
     },
     handleFiltersAllAppointmentReport: (state, { payload }) => {
       state.filtersAllAppointmentReport[payload.check] = payload.value;
+    },
+    handleFiltersPatientClinicNotes: (state, { payload }) => {
+      state.filtersPatientClinicNotes[payload.check] = payload.value;
     },
     handleCashReportTotal: (state, { payload }) => {
       if (payload.check === 'total') {
@@ -580,6 +595,16 @@ const ReportsSlice = createSlice({
         state.patientClinicReportList = data;
       }
     },
+    ['reports/GetReportStaff/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.reportStaffList = data?.data;
+      }
+    },
+    ['reports/GetReportStaffSp/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.reportStaffSpList = data?.data;
+      }
+    },
     ['reports/GetApprovalSaleReport/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.approvalSaleReportList = data;
@@ -598,6 +623,7 @@ export const {
   handleFiltersAppointmentCancelationReport,
   handleFiltersAppointmentAnalytics,
   handleFiltersAllAppointmentReport,
+  handleFiltersPatientClinicNotes,
   handleSpSubSpStaff,
 } = ReportsSlice.actions;
 

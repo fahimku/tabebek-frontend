@@ -3,7 +3,6 @@ import React from 'react';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useSelector } from 'react-redux';
 import ApptClassAvailabilityTable from './ApptClassAvailabilityTable';
-import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { t } from 'i18next';
 import { useDispatch } from 'react-redux';
 import { handleClassAvailabilityTable, handleClassDays } from '../../config/ApptClassSlice';
@@ -13,16 +12,19 @@ import moment from 'moment';
 import { fTime24 } from 'src/utils/formatTime';
 import { GetClassRecurring } from '../../config/ApptClassApi';
 import { getDaysArray } from '..';
+import { toast } from 'react-toastify';
 
 const ApptClassAvailability = ({ watch, control, viewOnly, setValue }) => {
   const dispatch = useDispatch();
-  const { weekArr, availabilityClassList } = useSelector((state) => state?.ApptClassSlice);
+  const { weekArr, availabilityClassList, classRcrrPrevList } = useSelector((state) => state?.ApptClassSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const logedBuID = logedinBusinessunitList[0]?.id;
+  // console.log(classRcrrPrevList);
 
   const handleCheckAvailability = (dArr) => {
     if (!watch('staff_id')?.id) toast.warn('Practitioner should not be empty.');
     else if (!watch('start_date')) toast.warn('Date should not be empty.');
+    else if (!watch('end_date')) toast.warn('Till date should not be empty.');
     else {
       var arr = [];
       dArr?.map((item) => {
@@ -47,10 +49,23 @@ const ApptClassAvailability = ({ watch, control, viewOnly, setValue }) => {
       dispatch(GetClassRecurring(body))
         .unwrap()
         .then((response) => {
+          const recrrNew = [];
+          if (classRcrrPrevList?.length > 0) {
+            response?.data?.data?.map((item) => {
+              const findItem = classRcrrPrevList?.find((i) => moment(i?.appointment_date).isSame(item?.date));
+              if (!findItem?.id) {
+                recrrNew.push(item);
+              }
+            });
+          }
+          var newValueeee = recrrNew?.length > 0 ? recrrNew : response?.data?.data;
+          const mixList = [...classRcrrPrevList, ...newValueeee];
+          // console.log({ recrrNew, classRcrrPrevList, mixList });
+
           dispatch(
             handleClassAvailabilityTable({
               check: 'newList',
-              newValue: response?.data?.data,
+              newValue: mixList,
               startTime: watch('start_time'),
               endTime: watch('end_time'),
               duration: watch('duration') || '',
@@ -121,9 +136,9 @@ const ApptClassAvailability = ({ watch, control, viewOnly, setValue }) => {
             />
           </CustomDatePicker>
         </Grid>
-        <Grid item xs={12} align="right">
-          {!viewOnly && <MuiSubmitBtn text={t('check availability')} width="9rem" />}
-        </Grid>
+        {/* <Grid item xs={12} align="right">
+          {!viewOnly && <MuiSubmitBtn type="button" text={t('check availability')} width="9rem" />}
+        </Grid> */}
         <Grid item xs={12}>
           <ApptClassAvailabilityTable
             data={availabilityClassList}

@@ -524,14 +524,15 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const handleAppointment = (data) => {
     const isBlock = checkBlockTime();
     const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
+    console.log(isBlock, 'isBlock');
 
     const s1 = moment(fTime24(apptStaffRoster?.roster?.start_time), 'h:mm A');
     const e1 = moment(fTime24(apptStaffRoster?.roster?.end_time), 'h:mm A');
-    console.log({ apptStaffRoster });
+    // console.log({ apptStaffRoster });
 
     const s2 = moment(fTime24(data?.start_time), 'h:mm A');
     const e2 = moment(fTime24(data?.end_time), 'h:mm A');
-    console.log({ s1, e1, s2, e2 });
+    // console.log({ s1, e1, s2, e2 });
     // const startTimeHours = s2.hours();
     // const startTimeMinutes = s2.minutes();
 
@@ -610,7 +611,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           recuring_appointment: recurringObj,
         },
       };
-      console.log({ recentStaffBreak });
+      // console.log({ recentStaffBreak });
       if (singleApptData?.id) {
         dispatch(UpdateAppt(body))
           .unwrap()

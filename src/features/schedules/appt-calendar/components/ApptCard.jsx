@@ -2,6 +2,7 @@ import React from 'react';
 import InsertCommentIcon from '@mui/icons-material/InsertComment';
 import { Box } from '@mui/material';
 // import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import Groups2Icon from '@mui/icons-material/Groups2';
 
 const ApptCard = ({ event }) => {
   // console.log(event, 'ASF');
@@ -11,7 +12,12 @@ const ApptCard = ({ event }) => {
   const lName = event?.patient_information?.family_name || '';
   const pName = `${pMRN} - ${fName} ${mName} ${lName}`;
   const sType = event?.service_type ? `Service Type: ${event?.service_type},` : '';
-  const pString = `${event?.appointment_status}: ${pName}, ${sType} `;
+  const pString = (
+    <Box sx={pStrStyle}>
+      {event?.class_relation_id && <Groups2Icon sx={genderIconStyle} />}
+      <p>{` ${event?.appointment_status}: ${pName}, ${sType} `}</p>
+    </Box>
+  );
 
   return (
     <div>
@@ -36,13 +42,11 @@ const ApptCard = ({ event }) => {
           </IconButton>
         </HtmlTooltip>
       )} */}
-      {event?.comment ? (
+      {event?.comment && (
         <Box sx={msgStyle}>
           <InsertCommentIcon />
           {event?.comment}
         </Box>
-      ) : (
-        ''
       )}
     </div>
   );
@@ -56,4 +60,14 @@ const msgStyle = {
     margin: '3px',
     fill: '#fff',
   },
+};
+const pStrStyle = {
+  display: 'flex',
+  alignItems: 'center',
+};
+const genderIconStyle = {
+  fontSize: '1rem',
+  color: '#fff !important',
+  // marginLeft: '5px',
+  marginRight: '5px',
 };

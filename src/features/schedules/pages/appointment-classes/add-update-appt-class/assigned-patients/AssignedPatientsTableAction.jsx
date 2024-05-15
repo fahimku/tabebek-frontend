@@ -15,7 +15,7 @@ const AssignedPatientsTableAction = ({ row, index, viewOnly }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
 
-  // console.log(row, classApptObj);
+  console.log(row, classApptObj);
 
   const body = {
     patient_id: row?.patientData?.patient_id,
@@ -52,9 +52,11 @@ const AssignedPatientsTableAction = ({ row, index, viewOnly }) => {
     }
   }, [isConfirm]);
 
+  const isDisabled = row?.patientData?.status === 'prev';
+
   return (
     <>
-      <IconButton disabled={viewOnly} onClick={() => setOpenDelete(true)}>
+      <IconButton disabled={viewOnly || isDisabled} onClick={() => setOpenDelete(true)}>
         <DeleteIcon />
       </IconButton>
       {openDelete && (

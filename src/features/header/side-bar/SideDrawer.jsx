@@ -235,7 +235,7 @@ export default function MiniDrawer() {
     // {
     //   name: t('Gen. Settings'),
     //   to: '/tabebek-settings',
-    //   icon: icon('ic_setting'),
+    //   icon: icon('ic_gen_setting'),
     //   role: insurance?.view,
     // },
     {

@@ -263,7 +263,7 @@ const PatientDemographics = () => {
             ],
             ...(flattenedArray || []),
           ],
-          'Patient-Demographics'
+          'Patient-By-Users'
         );
       });
   };
@@ -468,7 +468,7 @@ const PatientDemographics = () => {
         <TitleWrapper>
           <HeadTitle>
             <GoBack to="/reports" />
-            Patient Demographics
+            Patient By Users
           </HeadTitle>
           <Wrapper>
             <IconButton onClick={(event) => setShow(event.currentTarget)}>

@@ -158,7 +158,7 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
           end_time: '00:15 AM',
           duration: 15,
           reason: '',
-          color: '#ff4d4d',
+          color: '#ff4d4dad',
         },
       })
     );

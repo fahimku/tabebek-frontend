@@ -289,6 +289,7 @@ const ClinicalRecords = () => {
                   invoice={printData}
                   printData={printData}
                   servicesData={servicesData}
+                  printedName={userData?.name}
                 />
               )}
             </InvoiceToolbar>
@@ -327,7 +328,7 @@ const ClinicalRecords = () => {
       role: clinical_vital_signs_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <VitalSignsPrint invoice={appointmentData} tableData={vitalSignsList} />
+          <VitalSignsPrint invoice={appointmentData} tableData={vitalSignsList} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -337,7 +338,7 @@ const ClinicalRecords = () => {
       role: clinical_allergies_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceAllergies invoice={appointmentData} tableData={allergies} />
+          <InvoiceAllergies invoice={appointmentData} tableData={allergies} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -347,7 +348,7 @@ const ClinicalRecords = () => {
       role: clinical_medical_history_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceMedicalHistory invoice={appointmentData} data={medicalHistory} />
+          <InvoiceMedicalHistory invoice={appointmentData} data={medicalHistory} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -366,6 +367,7 @@ const ClinicalRecords = () => {
               provisional_diagnosis,
               chief_complaints,
             }}
+            printedName={userData?.name}
           />
         </InvoiceToolbar>
       ),
@@ -377,7 +379,7 @@ const ClinicalRecords = () => {
       role: clinical_final_diagnosis_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceDiagnosis invoice={appointmentData} tableData={final_diagnosis} />
+          <InvoiceDiagnosis invoice={appointmentData} tableData={final_diagnosis} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -393,7 +395,7 @@ const ClinicalRecords = () => {
       role: clinical_treatment_forms_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceSoapNotes invoice={appointmentData} data={soapNoteObj} />
+          <InvoiceSoapNotes invoice={appointmentData} data={soapNoteObj} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -403,7 +405,7 @@ const ClinicalRecords = () => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceNotes invoice={appointmentData} data={clinic_comment} />
+          <InvoiceNotes invoice={appointmentData} data={clinic_comment} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -426,7 +428,7 @@ const ClinicalRecords = () => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceComments invoice={appointmentData} data={doctor_clinic_comments} />
+          <InvoiceComments invoice={appointmentData} data={doctor_clinic_comments} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -589,7 +591,7 @@ const ClinicalRecords = () => {
                               .then(({ data }) => {
                                 if (data.success) {
                                   setPrintData(data?.data);
-                                  console.log('item', item);
+                                  // console.log('item', item);
                                   dispatch(
                                     GetRecordSingleServiceOrderAppointment({
                                       appointment_id: aptId,

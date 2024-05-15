@@ -1,4 +1,4 @@
-import { Box, Collapse, IconButton, TableCell, TableRow } from '@mui/material';
+import { Box, Collapse, IconButton, TableCell, TableRow, Typography } from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 import { useRef } from 'react';
@@ -16,6 +16,8 @@ import MedicalRecordSkeleton from '../in-patient-treatment/skeletons/MedicalReco
 import LocalPrintshopTwoToneIcon from '@mui/icons-material/LocalPrintshopTwoTone';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import InvoiceVisitSummary from '../in-patient-treatment/invoices/InvoiceVisitSummary';
+import DescriptionIcon from '@mui/icons-material/Description';
+import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
 
 const MedicalRecords = () => {
   const dispatch = useDispatch();
@@ -57,7 +59,7 @@ const MedicalRecords = () => {
 
   return (
     <>
-      <Box mt={3}>
+      <Box mt={3} sx={boxWrapper}>
         {loading ? (
           <MedicalRecordSkeleton />
         ) : caseSummaryList?.data?.length !== 0 ? (
@@ -89,7 +91,22 @@ const MedicalRecords = () => {
                       {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
                       {item?.appointment_date}
                     </TableCell>
-                    <TableCell>{item?.doctor_name}</TableCell>
+                    <TableCell>
+                      <Box sx={docStrStyle}>
+                        <p>{item?.doctor_name}</p>
+                        {item?.clincal_icon && (
+                          <HtmlTooltip
+                            title={
+                              <Typography variant="caption" color="inherit">
+                                There are clinical notes on this visit.
+                              </Typography>
+                            }
+                          >
+                            <DescriptionIcon />
+                          </HtmlTooltip>
+                        )}
+                      </Box>
+                    </TableCell>
                     <TableCell>{item?.chief_complaint}</TableCell>
                     <TableCell>{item?.temperature}</TableCell>
                     <TableCell>{item?.bp_sys_dia}</TableCell>
@@ -109,7 +126,7 @@ const MedicalRecords = () => {
                                   GetRecordSingleServiceOrderAppointment({
                                     appointment_id: aptId,
                                     business_unit_id: userData?.default_login_business_unit_id,
-                                    bill_type: item?.patient_type,
+                                    bill_type: item?.patient_type || 'Cash',
                                     practitioner_id: item?.staff_id,
                                     patient_id: item?.id,
                                     gender: item?.gender,
@@ -138,6 +155,7 @@ const MedicalRecords = () => {
                               invoice={item}
                               printData={printData}
                               servicesData={servicesData}
+                              printedName={userData?.name}
                             />
                           }
                         />
@@ -200,3 +218,12 @@ const tableHead = [
   'Medicine',
   'Print',
 ];
+
+const docStrStyle = {
+  display: 'flex',
+  alignItems: 'center',
+  '.MuiSvgIcon-root': {
+    fontSize: '1rem',
+    fill: '#a4a3a3',
+  },
+};

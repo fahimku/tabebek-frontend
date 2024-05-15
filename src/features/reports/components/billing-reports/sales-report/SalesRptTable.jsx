@@ -149,7 +149,19 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       selector: (row) => (row?.invoice_number ? row?.invoice_number : row?.performa_number || '-'),
     },
     {
-      name: 'Amount',
+      name: 'Gross Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.gross_amount) || 0,
+    },
+    {
+      name: 'Discount Amt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.discount_amount) || 0,
+    },
+    {
+      name: 'Net Before VAT',
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(row?.net_before_vat) || 0,
@@ -165,18 +177,6 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
       sortable: false,
       omit: false,
       selector: (row) => getFixedAmount(calcTotalVatExmpt(row)?.totalVatExmpt) || 0,
-    },
-    {
-      name: 'Gross Amt.',
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.gross_amount) || 0,
-    },
-    {
-      name: 'Discount Amt.',
-      sortable: false,
-      omit: false,
-      selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
       name: 'Net Amt.',

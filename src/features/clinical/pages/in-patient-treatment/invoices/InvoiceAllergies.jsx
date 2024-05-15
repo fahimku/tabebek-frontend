@@ -169,7 +169,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceAllergies({ invoice, tableData, isPrintAll, index }) {
+export default function InvoiceAllergies({ invoice, tableData, isPrintAll, index, printedName }) {
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
@@ -229,7 +229,13 @@ export default function InvoiceAllergies({ invoice, tableData, isPrintAll, index
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Allergies'} child={PrintView} />
+    <InvoiceCommonHeader
+      invoice={invoice}
+      titleArab={''}
+      titleEng={'Allergies'}
+      child={PrintView}
+      printedName={printedName}
+    />
   );
 }
 
