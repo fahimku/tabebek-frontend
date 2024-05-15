@@ -488,7 +488,7 @@ const SpecialCaseDialog = ({
         breakTimes={
           specialCaseBreakDialogOpn?.index !== -1 &&
           specialDates?.length > 0 &&
-          specialDates[Number(specialCaseBreakDialogOpn?.index)].breaks
+          specialDates[Number(specialCaseBreakDialogOpn?.index)]?.breaks
         }
         setBreakTimes={setBreakTimes}
         handleAddBreakTime={handleAddBreakTime}
