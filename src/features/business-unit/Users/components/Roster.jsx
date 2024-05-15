@@ -38,6 +38,8 @@ import {
   HandleClinicalRoster,
   initSingleClinicRoster,
   removeRosterAllBreak,
+  storeRosterOld,
+  handleRosterActivityLogs,
 } from '../config/UsersSlice';
 import { toast } from 'react-toastify';
 import moment from 'moment';
@@ -47,7 +49,7 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import MuiTable from '../../../../components/ui/MuiTable';
 import MuiDatePicker from '../../../../components/form/MuiDatePicker';
-import { getToday } from '../../../../constants/helper';
+import { getDateFormate, getToday } from '../../../../constants/helper';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import SpecialCaseDialog from './SpecialCaseDialog';
 import RosterRow from './RosterRow';
@@ -57,6 +59,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
 import { backIconStyle } from 'src/services/shared/sharedStyle';
+import ActivityLogs from './ActivityLogs';
 
 const Roster = () => {
   const { id } = useParams();
@@ -69,10 +72,13 @@ const Roster = () => {
     RosterClinicTimingList,
     singleClinicRoster,
     assistanceList,
+    roster_activity_log,
     rosterList,
     userRoomList,
     singleRoster,
+    rosterOld,
   } = useSelector((state) => state.UsersSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [rosterMode, setRosterMode] = useState(null);
   const [addBtn, setAddBtn] = useState(true);
@@ -101,6 +107,11 @@ const Roster = () => {
       // dispatch(GetUserRoom(singleUserData?.id || id));
       // dispatch(GetUserClinicalRole(body));
     }
+    dispatch(
+      handleRosterActivityLogs({
+        check: '',
+      })
+    );
   }, []);
 
   const handleStartEndDate = ({ value, name }, item) => {
@@ -116,6 +127,27 @@ const Roster = () => {
         day: item.day,
       })
     );
+
+    if (singleRoster?.id) {
+      let prevValue = '';
+      rosterOld &&
+        rosterOld?.roster.length > 0 &&
+        rosterOld?.roster?.map((val) => {
+          if (val.day === item?.day) {
+            prevValue = val && val[name];
+          }
+        });
+      dispatch(
+        handleRosterActivityLogs({
+          check: 'addUpdate',
+          id: `Change ${name === 'start_time' ? 'Start Time' : 'End Time'} For Day ${item?.day}`,
+          newLog: value,
+          updatedBy: userData?.name,
+          prevValue,
+        })
+      );
+    }
+
     // if (`${value}:00` <= clinic_timing_id?.end_time && `${value}:00` >= clinic_timing_id?.start_time) {
     //   dispatch(
     //     HandleClinicalRosterArr({
@@ -157,6 +189,7 @@ const Roster = () => {
         setStart_date(data?.clinic_timing_information.start_date);
         setEnd_date(data?.clinic_timing_information.end_date);
         dispatch(HandleClinicalRoster(data));
+        dispatch(storeRosterOld(data));
       });
     setRosterMode(selectedId);
   };
@@ -169,6 +202,11 @@ const Roster = () => {
     dispatch(GetRosters(singleUserData?.id || id));
     dispatch(HandleClinicalRoster(initSingleClinicRoster));
     setRosterMode(null);
+    dispatch(
+      handleRosterActivityLogs({
+        check: '',
+      })
+    );
   };
 
   const handleRoster = () => {
@@ -202,6 +240,9 @@ const Roster = () => {
     };
 
     if (rosterMode !== null) {
+      body.rosterObj.comment = '';
+      body.rosterObj.activity_log = roster_activity_log;
+
       return dispatch(UpdateRoster(body)).then(() => {
         handleReset();
         setAddBtn(true);
@@ -317,7 +358,9 @@ const Roster = () => {
                 getOptionLabel={(option) => option?.name || ''}
                 handleChange={(value) => {
                   setBusiness_unit_id(value);
+
                   dispatch(HandleClinicalRoster({ name: 'roster', value: [] }));
+
                   dispatch(GetRosterClinicTiming(value.id))
                     .unwrap()
                     .then(({ data: { data, success } }) => {
@@ -328,6 +371,17 @@ const Roster = () => {
                       // setStart_date(new Date(data[0]?.start_date));
                       // setEnd_date(new Date(data[0]?.end_date));
                     });
+                  if (singleRoster?.id) {
+                    dispatch(
+                      handleRosterActivityLogs({
+                        check: 'addUpdate',
+                        id: `Business Unit`,
+                        newLog: value.name,
+                        updatedBy: userData?.name,
+                        prevValue: rosterOld?.business_unit_infromation?.name,
+                      })
+                    );
+                  }
                 }}
               />
             </Grid>
@@ -371,8 +425,21 @@ const Roster = () => {
                 size="small"
                 value={clinic_timing_id}
                 onChange={(event, value) => {
+                  console.log('value', value);
                   setStart_date(value?.start_date);
                   setEnd_date(value?.end_date);
+
+                  if (singleRoster?.id) {
+                    dispatch(
+                      handleRosterActivityLogs({
+                        check: 'addUpdate',
+                        id: `Clinical Timings`,
+                        newLog: value?.description,
+                        updatedBy: userData?.name,
+                        prevValue: rosterOld?.clinic_timing_information?.description,
+                      })
+                    );
+                  }
 
                   const newArr =
                     singleRoster &&
@@ -419,6 +486,17 @@ const Roster = () => {
                     value={new Date(clinic_timing_id?.start_date)}
                     handleChange={(newValue) => {
                       setStart_date(newValue);
+                      if (singleRoster?.id) {
+                        dispatch(
+                          handleRosterActivityLogs({
+                            check: 'addUpdate',
+                            id: `Start Date`,
+                            newLog: getDateFormate(newValue),
+                            updatedBy: userData?.name,
+                            prevValue: rosterOld?.start_date,
+                          })
+                        );
+                      }
                     }}
                     // disabled
                     // readOnly={true}
@@ -433,7 +511,20 @@ const Roster = () => {
                     maxDate={clinic_timing_id?.end_date}
                     inputFormat="dd-MM-yyyy"
                     value={new Date(clinic_timing_id?.end_date)}
-                    handleChange={(newValue) => setEnd_date(newValue)}
+                    handleChange={(newValue) => {
+                      setEnd_date(newValue);
+                      if (singleRoster?.id) {
+                        dispatch(
+                          handleRosterActivityLogs({
+                            check: 'addUpdate',
+                            id: `End Date`,
+                            newLog: getDateFormate(newValue),
+                            updatedBy: userData?.name,
+                            prevValue: getDateFormate(rosterOld?.end_date),
+                          })
+                        );
+                      }
+                    }}
                   />
                 </Grid>
               </>
@@ -443,14 +534,31 @@ const Roster = () => {
               <MuiCheckBox
                 label={t('allow_appointment_in_break')}
                 name="allow_appointment_in_break"
-                changehandler={(value) => setAppointmentBreak(value)}
+                changehandler={(value) => {
+                  console.log('value:::', value);
+                  if (value) {
+                    setAppointmentBreak(value);
+
+                    if (singleRoster?.id) {
+                      dispatch(
+                        handleRosterActivityLogs({
+                          check: 'addUpdate',
+                          id: `Allow Appointment In Break`,
+                          newLog: value.target.checked ? `active` : 'inactive',
+                          updatedBy: userData?.name,
+                          prevValue: rosterOld?.allow_appt_in_break ? `active` : 'inactive',
+                        })
+                      );
+                    }
+                  }
+                }}
                 control={control}
                 rules={{
                   required: false,
                 }}
               />
             </Grid>
-            {Object.keys(clinic_timing_id).length > 0 && (
+            {clinic_timing_id && Object.keys(clinic_timing_id).length > 0 && (
               <>
                 {singleClinicRoster.roster?.length !== 0 && (
                   <Grid item xs={12} lg={2}>

@@ -8,6 +8,7 @@ import { useForm } from 'react-hook-form';
 import { t } from 'i18next';
 import { BtnWrapper } from '../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
+import { handleQuickSettingActivityLogs, storeQuickSettingOld } from '../config/UsersSlice';
 
 const QuickSettings = () => {
   const { id } = useParams();
@@ -33,7 +34,8 @@ const QuickSettings = () => {
       inactive_user: false,
     },
   });
-  const { singleUserData } = useSelector((state) => state.UsersSlice);
+  const { singleUserData, quickSettingOld, quick_setting_activity_log } = useSelector((state) => state.UsersSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const updateQuickSett = (data) => {
     setValue('see_income', data?.see_income || false);
@@ -61,6 +63,7 @@ const QuickSettings = () => {
         .then(({ data }) => {
           if (data?.success) {
             updateQuickSett(data?.data);
+            dispatch(storeQuickSettingOld(data?.data));
           }
         });
     }
@@ -85,15 +88,30 @@ const QuickSettings = () => {
       across_specialty_referral: data?.across_specialty_referral,
       send_daily_appointment_email: data?.send_daily_appointment_email,
       inactive_user: data?.inactive_user ? 'InActive' : 'Active',
+      comment: '',
+      activity_log: quick_setting_activity_log,
     };
     dispatch(AddUpdateQuickSettings(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           updateQuickSett(body);
+          dispatch(
+            handleQuickSettingActivityLogs({
+              check: '',
+            })
+          );
         }
       });
   };
+
+  useEffect(() => {
+    dispatch(
+      handleQuickSettingActivityLogs({
+        check: '',
+      })
+    );
+  }, []);
 
   return (
     <>
@@ -103,6 +121,17 @@ const QuickSettings = () => {
             <MuiCheckBox
               label={t('Can See Income?')}
               name="see_income"
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Can See Income`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.see_income ? `active` : 'inactive',
+                  })
+                );
+              }}
               control={control}
               rules={{
                 required: false,
@@ -112,6 +141,17 @@ const QuickSettings = () => {
               label={t('Allow Status Change?')}
               name="allow_status_change"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Allow Status Change`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.allow_status_change ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -120,6 +160,17 @@ const QuickSettings = () => {
               label={t('Make Dimension?')}
               name="make_dimension"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Make Dimension`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.make_dimension ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -128,11 +179,33 @@ const QuickSettings = () => {
               label={t('Is Practitioner?')}
               name="is_practitioner"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Is Practitioner`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.is_practitioner ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
             />
             <MuiCheckBox
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Is Department Director`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.is_department_director ? `active` : 'inactive',
+                  })
+                );
+              }}
               label={t('Is Department Director?')}
               name="is_department_director"
               control={control}
@@ -144,6 +217,17 @@ const QuickSettings = () => {
               label={t('Show schedule on application?')}
               name="schedule_on_app"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Show schedule on application`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.schedule_on_app ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -152,6 +236,17 @@ const QuickSettings = () => {
               label={t('Show schedule on web?')}
               name="schedule_on_web"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Show schedule on web`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.schedule_on_web ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -160,6 +255,17 @@ const QuickSettings = () => {
               label={t('Allow Tele-Health Appointments?')}
               name="is_tele_health"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Allow Tele-Health Appointments`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.is_tele_health ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -172,6 +278,17 @@ const QuickSettings = () => {
               label={t('Allow Multiple Appointments?')}
               name="allow_multiple_appointments"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Allow Multiple Appointments`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.allow_multiple_appointments ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -180,11 +297,33 @@ const QuickSettings = () => {
               label={t('Is Point of sale(POS)?')}
               name="is_pos"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Is Point of sale(POS)`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.is_pos ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
             />
             <MuiCheckBox
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Inventory Request`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.inventory_request ? `active` : 'inactive',
+                  })
+                );
+              }}
               label={t('Inventory Request?')}
               name="inventory_request"
               control={control}
@@ -196,6 +335,17 @@ const QuickSettings = () => {
               label={t('Is Medical Director?')}
               name="is_medical_director"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Is Medical Director`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.is_medical_director ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -205,6 +355,17 @@ const QuickSettings = () => {
               label={t('Allow Referral?')}
               name="allow_referral"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Allow Referral`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.allow_referral ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -213,6 +374,17 @@ const QuickSettings = () => {
               label={t('Across Specialty Referral?')}
               name="across_specialty_referral"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Across Specialty Referral`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.across_specialty_referral ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}
@@ -220,6 +392,17 @@ const QuickSettings = () => {
             <MuiCheckBox
               label={t('Send Daily Appointment Email?')}
               name="send_daily_appointment_email"
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Send Daily Appointment Email`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.send_daily_appointment_email ? `active` : 'inactive',
+                  })
+                );
+              }}
               control={control}
               rules={{
                 required: false,
@@ -229,6 +412,17 @@ const QuickSettings = () => {
               label={t('Inactive User')}
               name="inactive_user"
               control={control}
+              changehandler={(e) => {
+                dispatch(
+                  handleQuickSettingActivityLogs({
+                    check: 'addUpdate',
+                    id: `Inactive User`,
+                    newLog: e.target.checked ? `active` : 'inactive',
+                    updatedBy: userData?.name,
+                    prevValue: quickSettingOld?.inactive_user ? `active` : 'inactive',
+                  })
+                );
+              }}
               rules={{
                 required: false,
               }}

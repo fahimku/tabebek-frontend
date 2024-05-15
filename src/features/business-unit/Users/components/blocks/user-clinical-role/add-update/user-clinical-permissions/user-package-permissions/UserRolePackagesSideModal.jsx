@@ -7,7 +7,11 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { handleClinicalRole, handleSelectedRolePackages } from 'src/features/business-unit/Users/config/UsersSlice';
+import {
+  handleClinicalActivityLogs,
+  handleClinicalRole,
+  handleSelectedRolePackages,
+} from 'src/features/business-unit/Users/config/UsersSlice';
 import {
   GetClassificationPackages,
   GetClassificationServices,
@@ -34,7 +38,11 @@ const UserRolePackagesSideModal = () => {
     selectedUserClassification,
     selectedUserSubClassification,
     classificationPackagesList,
+    clinicalRoleOld,
+    selectedRolePackages,
   } = useSelector((state) => state.UsersSlice);
+
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [open, setOpen] = useState(false);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -341,6 +349,45 @@ const UserRolePackagesSideModal = () => {
             }
           });
       });
+
+      if (selectedRolePackages.length > 0) {
+        const newSerArr = [...selectedRolePackages, ...selectedRows];
+
+        if (newSerArr.length > 0) {
+          const uniqueCodesDescriptions = [];
+          for (let i = 0; i < newSerArr.length; i++) {
+            let code, description;
+            if (newSerArr[i]?.package_information) {
+              code = newSerArr[i]?.package_information?.code;
+              description = newSerArr[i]?.package_information?.english_description;
+            } else {
+              code = newSerArr[i]?.code;
+              description = newSerArr[i]?.english_description;
+            }
+
+            const codeDescription = `${code}-${description}`;
+
+            if (!uniqueCodesDescriptions.includes(codeDescription)) {
+              uniqueCodesDescriptions.push(codeDescription);
+            }
+          }
+          // Now uniqueCodesDescriptions contains unique code-description pairs
+          dispatch(
+            handleClinicalActivityLogs({
+              check: 'addUpdate',
+              id: `New Package Added`,
+              newLog: uniqueCodesDescriptions.toString(),
+              updatedBy: userData?.name,
+              prevValue: clinicalRoleOld.package_permission
+                .map(
+                  ({ package_information }) => `${package_information.code}-${package_information.english_description}`
+                )
+                .toString(),
+            })
+          );
+        }
+      }
+
       setSelectedRows([]);
     };
 

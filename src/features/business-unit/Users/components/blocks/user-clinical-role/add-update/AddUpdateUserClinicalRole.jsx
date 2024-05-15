@@ -62,6 +62,13 @@ const AddUpdateUserClinicalRole = () => {
   } = useSelector((state) => state.UsersSlice);
 
   useEffect(() => {
+    dispatch(
+      handleClinicalActivityLogs({
+        check: '',
+      })
+    );
+  }, []);
+  useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
     if (singleClinicalRole?.id) {
@@ -418,6 +425,11 @@ const AddUpdateUserClinicalRole = () => {
       .then(({ data }) => {
         if (data?.success) {
           handleReset();
+          dispatch(
+            handleClinicalActivityLogs({
+              check: '',
+            })
+          );
         }
       });
   };
@@ -662,7 +674,7 @@ const AddUpdateUserClinicalRole = () => {
                   id: `Default Login`,
                   newLog: e.target.checked ? `active` : 'inactive',
                   updatedBy: userData?.name,
-                  prevValue: clinicalRoleOld.default_status ? `active` : 'inactive',
+                  prevValue: clinicalRoleOld?.default_status ? `active` : 'inactive',
                 })
               );
             }}
@@ -682,7 +694,7 @@ const AddUpdateUserClinicalRole = () => {
                   id: `Allow Cash services?`,
                   newLog: e.target.checked ? `active` : 'inactive',
                   updatedBy: userData?.name,
-                  prevValue: clinicalRoleOld.allow_service ? `active` : 'inactive',
+                  prevValue: clinicalRoleOld?.allow_service ? `active` : 'inactive',
                 })
               );
             }}
@@ -700,7 +712,7 @@ const AddUpdateUserClinicalRole = () => {
                   id: `Allow Cash packages?`,
                   newLog: e.target.checked ? `active` : 'inactive',
                   updatedBy: userData?.name,
-                  prevValue: clinicalRoleOld.allow_package ? `active` : 'inactive',
+                  prevValue: clinicalRoleOld?.allow_package ? `active` : 'inactive',
                 })
               );
             }}

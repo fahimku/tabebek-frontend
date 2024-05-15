@@ -22,7 +22,7 @@ import { accountTableStyle } from 'src/features/accounts/styles';
 import CustomTimeField from 'src/components/form/CustomTimeField';
 import MuiButton from 'src/components/form/MuiButton';
 import { useSelector, useDispatch } from 'react-redux';
-import { addRosterSpecialBreak, removeRosterSpecialBreak } from '../config/UsersSlice';
+import { addRosterSpecialBreak, handleRosterActivityLogs, removeRosterSpecialBreak } from '../config/UsersSlice';
 import { toast } from 'react-toastify';
 
 export default function SpecialCaseBreakDialog({
@@ -41,9 +41,12 @@ export default function SpecialCaseBreakDialog({
     end_time: endTime,
   });
 
-  const breakTimes = useSelector((s) => s.UsersSlice?.singleClinicRoster?.custom_roster[index]?.break_time);
-  const dispatch = useDispatch();
+  // const breakTimes = useSelector((s) => s.UsersSlice?.singleClinicRoster?.custom_roster[index]?.break_time);
+  const { singleClinicRoster } = useSelector((s) => s.UsersSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
 
+  const dispatch = useDispatch();
+  const breakTimes = singleClinicRoster?.custom_roster[index]?.break_time;
   const handleAddBreakTime = () => {
     let isValid = true;
     for (const element of breakTimes) {
@@ -74,6 +77,18 @@ export default function SpecialCaseBreakDialog({
           },
         })
       );
+
+      if (singleClinicRoster?.id) {
+        dispatch(
+          handleRosterActivityLogs({
+            check: 'addUpdate',
+            id: `Break Added At ${singleClinicRoster?.custom_roster && singleClinicRoster?.custom_roster[index]?.roster_date} From ${inputValues.start_time || startTime} To ${inputValues.end_time || endTime}`,
+            newLog: ``,
+            updatedBy: userData?.name,
+            prevValue: '',
+          })
+        );
+      }
     } else {
       // Handle the conflict (e.g., show an error message)
       toast.warning('Please add vaild time');
@@ -153,7 +168,7 @@ export default function SpecialCaseBreakDialog({
       </Grid>
 
       <Paper sx={accountTableStyle}>
-        <TableContainer   size="small">
+        <TableContainer size="small">
           <Table stickyHeader aria-label="sticky table">
             <TableHead>
               <TableRow>
@@ -175,6 +190,17 @@ export default function SpecialCaseBreakDialog({
                       <IconButton
                         onClick={() => {
                           dispatch(removeRosterSpecialBreak({ index, i }));
+                          if (singleClinicRoster?.id) {
+                            dispatch(
+                              handleRosterActivityLogs({
+                                check: 'addUpdate',
+                                id: `Break Deleted At ${singleClinicRoster?.custom_roster && singleClinicRoster?.custom_roster[index]?.roster_date} From ${singleClinicRoster?.custom_roster && singleClinicRoster?.custom_roster[index]?.break_time[i].start_time} To ${singleClinicRoster?.custom_roster && singleClinicRoster?.custom_roster[index]?.break_time[i].end_time}`,
+                                newLog: ``,
+                                updatedBy: userData?.name,
+                                prevValue: '',
+                              })
+                            );
+                          }
                         }}
                       >
                         <DeleteIcon color="error" />

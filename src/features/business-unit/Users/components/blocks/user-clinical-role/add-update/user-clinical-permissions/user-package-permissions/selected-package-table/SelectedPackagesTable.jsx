@@ -5,7 +5,10 @@ import { Box, Grid, MenuItem } from '@mui/material';
 import DataTable from 'react-data-table-component';
 import ChildTable from './ChildTable';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import { handleSelectedRolePackages } from 'src/features/business-unit/Users/config/UsersSlice';
+import {
+  handleClinicalActivityLogs,
+  handleSelectedRolePackages,
+} from 'src/features/business-unit/Users/config/UsersSlice';
 import { useDispatch } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -17,6 +20,7 @@ import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyl
 import { getFixedAmount } from 'src/constants/helper';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import i18n from 'src/i18n/i18n';
+import { useSelector } from 'react-redux';
 
 const SelectedPackagesTable = ({ tableData }) => {
   const dispatch = useDispatch();
@@ -27,8 +31,26 @@ const SelectedPackagesTable = ({ tableData }) => {
       discountType: '%',
     },
   });
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { clinicalRoleOld, selectedRolePackages } = useSelector((state) => state.UsersSlice);
 
   const handleDelete = useCallback((id) => {
+    const itemSingle = tableData[tableData.findIndex((item) => item.id === id)];
+
+    clinicalRoleOld?.package_permission?.map((value) => {
+      if (value?.package_information?.code === itemSingle?.package_information?.code) {
+        dispatch(
+          handleClinicalActivityLogs({
+            check: 'addUpdate',
+            id: `Package Deleted`,
+            newLog: '',
+            updatedBy: userData?.name,
+            prevValue: value?.package_information?.code + '-' + value?.package_information?.english_description,
+          })
+        );
+      }
+    });
+
     dispatch(
       handleSelectedRolePackages({
         check: 'delete',

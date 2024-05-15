@@ -27,7 +27,12 @@ import { useState } from 'react';
 import MuiButton from 'src/components/form/MuiButton';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch, useSelector } from 'react-redux';
-import { HandleClinicalRoster, removeRosterSpecialDay, manageSpecialTimeArr } from '../config/UsersSlice';
+import {
+  HandleClinicalRoster,
+  removeRosterSpecialDay,
+  manageSpecialTimeArr,
+  handleRosterActivityLogs,
+} from '../config/UsersSlice';
 import { useEffect } from 'react';
 import CustomTimeField from 'src/components/form/CustomTimeField';
 import SpecialCaseBreakDialog from './SpecialCaseBreakDialog';
@@ -35,6 +40,7 @@ import SpecialCaseAllBreakDialog from './SpecialCaseAllBreakDialog';
 import { accountTableStyle } from 'src/features/accounts/styles';
 import CustomSwitch from 'src/components/form/CustomSwitch';
 import { fTimeString } from 'src/utils/formatTime';
+import { CropLandscapeOutlined } from '@mui/icons-material';
 
 const tableInputStyle = {
   width: '7rem',
@@ -82,7 +88,11 @@ const SpecialCaseDialog = ({
   const [anchorEl, setAnchorEl] = useState(null);
 
   const dispatch = useDispatch();
-  const { singleClinicRoster, RosterClinicTimingList } = useSelector((state) => state.UsersSlice);
+  const { singleClinicRoster, singleRoster, rosterOld, RosterClinicTimingList } = useSelector(
+    (state) => state.UsersSlice
+  );
+
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const specialDates = singleClinicRoster.custom_roster;
   const handleAddBreakTime = (index) => {
@@ -259,7 +269,7 @@ const SpecialCaseDialog = ({
         <Grid item xs={2}>
           <Box sx={{ marginTop: '-1.2rem', marginBottom: '0' }}>
             <MuiButton
-              disabled={!specialDatePicker.length > 0}
+              disabled={specialDatePicker.length === 0}
               onClick={() => {
                 let rdxvalues = [];
 
@@ -283,12 +293,40 @@ const SpecialCaseDialog = ({
                   let arr = Array.from(specialDates);
                   setSpecialDates(arr.concat(newSpecialDatePicker));
                 }
+
                 dispatch(
                   HandleClinicalRoster({
                     name: 'custom_roster',
                     value: [...singleClinicRoster.custom_roster, ...rdxvalues],
                   })
                 );
+
+                if (singleRoster?.id) {
+                  if (specialDatePicker.length > 0) {
+                    specialDatePicker.map((val) => {
+                      dispatch(
+                        handleRosterActivityLogs({
+                          check: 'addUpdate',
+                          id: `Special Day(s) Added ${moment(val?.roster_date).format('DD-MM-YYYY')}`,
+                          newLog: '',
+                          updatedBy: userData?.name,
+                          prevValue: '',
+                        })
+                      );
+                      val?.breaks.map((itm) => {
+                        dispatch(
+                          handleRosterActivityLogs({
+                            check: 'addUpdate',
+                            id: `Added Break in ${moment(val?.roster_date).format('DD-MM-YYYY')} From ${itm?.start_time} To ${itm?.end_time}`,
+                            newLog: '',
+                            updatedBy: userData?.name,
+                            prevValue: '',
+                          })
+                        );
+                      });
+                    });
+                  }
+                }
                 setSpecialDatePicker([]);
                 setDefaultAllBrkTime([]);
               }}
@@ -330,15 +368,52 @@ const SpecialCaseDialog = ({
                     <TableCell>
                       <CustomSwitch
                         value={breakItem.available_status}
-                        onChange={() =>
+                        onChange={() => {
                           dispatch(
                             manageSpecialTimeArr({
                               index: i,
                               data: !breakItem.available_status,
                               name: 'available_status',
                             })
-                          )
-                        }
+                          );
+
+                          if (singleRoster?.id) {
+                            // let newValue = [...singleClinicRoster.custom_roster, ...rdxvalues]
+                            // let newValue = [...rdxvalues]
+                            //   ?.map((brk) => {
+                            //     return (
+                            //       'Date ' +
+                            //       moment(brk?.roster_date).format('DD-MM-YYYY') +
+                            //       ' From ' +
+                            //       brk.start_time +
+                            //       ' To ' +
+                            //       brk.end_time +
+                            //       ' '
+                            //     );
+                            //   })
+                            //   .toString();
+
+                            let prevValue = '';
+                            rosterOld &&
+                              rosterOld?.custom_roster &&
+                              rosterOld?.custom_roster?.length > 0 &&
+                              rosterOld?.custom_roster?.map((rst) => {
+                                if (rst?.id === breakItem.id) {
+                                  prevValue = rst.available_status ? 'Active' : 'Inactive';
+                                }
+                              });
+
+                            dispatch(
+                              handleRosterActivityLogs({
+                                check: 'addUpdate',
+                                id: `Changed Status of ${breakItem.roster_date}`,
+                                newLog: !breakItem.available_status ? 'Active' : 'Inactive',
+                                updatedBy: userData?.name,
+                                prevValue,
+                              })
+                            );
+                          }
+                        }}
                       />
                     </TableCell>
                     <TableCell>
@@ -369,6 +444,18 @@ const SpecialCaseDialog = ({
                         color="error"
                         onClick={() => {
                           dispatch(removeRosterSpecialDay(i));
+
+                          if (singleRoster?.id) {
+                            dispatch(
+                              handleRosterActivityLogs({
+                                check: 'addUpdate',
+                                id: `Break Removed Of ${singleClinicRoster?.custom_roster[i]?.roster_date} From ${singleClinicRoster?.custom_roster[i]?.start_time} To ${singleClinicRoster?.custom_roster[i]?.end_time}`,
+                                newLog: '',
+                                updatedBy: userData?.name,
+                                prevValue: '',
+                              })
+                            );
+                          }
                         }}
                       />
                     </TableCell>
@@ -401,7 +488,7 @@ const SpecialCaseDialog = ({
         breakTimes={
           specialCaseBreakDialogOpn?.index !== -1 &&
           specialDates?.length > 0 &&
-          specialDates[Number(specialCaseBreakDialogOpn?.index)].breaks
+          specialDates[Number(specialCaseBreakDialogOpn?.index)]?.breaks
         }
         setBreakTimes={setBreakTimes}
         handleAddBreakTime={handleAddBreakTime}

@@ -407,6 +407,18 @@ export const GetQuickSettings = createAsyncThunk('users/GetQuickSettings', async
 
   return result;
 });
+export const GetActivityLogs = createAsyncThunk('users/GetActivityLogs', async (id) => {
+  let result = await apiInstance
+    .get(`user-log/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const AddUpdateQuickSettings = createAsyncThunk('users/AddUpdateQuickSettings', async (body) => {
   let result = await apiInstance

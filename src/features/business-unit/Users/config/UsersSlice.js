@@ -65,8 +65,11 @@ const UsersSlice = createSlice({
     clinical_activity_log: [],
     user_info_activity_log: [],
     quick_setting_activity_log: [],
+    roster_activity_log: [],
     userInfoOld: null,
     clinicalRoleOld: null,
+    quickSettingOld: null,
+    rosterOld: null,
   },
   reducers: {
     storeUserInfoOld: (state, { payload }) => {
@@ -74,6 +77,12 @@ const UsersSlice = createSlice({
     },
     storeClinicalRoleOld: (state, { payload }) => {
       state.clinicalRoleOld = payload;
+    },
+    storeQuickSettingOld: (state, { payload }) => {
+      state.quickSettingOld = payload;
+    },
+    storeRosterOld: (state, { payload }) => {
+      state.rosterOld = payload;
     },
     handleClinicalActivityLogs: (state, { payload }) => {
       const arr = [...state.clinical_activity_log];
@@ -91,6 +100,15 @@ const UsersSlice = createSlice({
         state.user_info_activity_log = addOrReplace(arr, payload);
       } else {
         state.user_info_activity_log = [];
+      }
+    },
+    handleRosterActivityLogs: (state, { payload }) => {
+      const arr = [...state.roster_activity_log];
+      if (payload.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+        state.roster_activity_log = addOrReplace(arr, payload);
+      } else {
+        state.roster_activity_log = [];
       }
     },
     handleQuickSettingActivityLogs: (state, { payload }) => {
@@ -502,7 +520,7 @@ const UsersSlice = createSlice({
     removeRosterSpecialBreak: (state, { payload }) => {
       let newArr = state.singleClinicRoster.custom_roster.map((obj, i) => {
         if (payload.index === i) {
-          obj.break_time = obj.break_time.filter((_, i) => payload.index !== i);
+          obj.break_time = obj.break_time.filter((_, i) => payload.i !== i);
           return obj;
         }
         return obj;
@@ -797,6 +815,7 @@ export const {
   HandleServicePermissions,
   HandlePackagePermissions,
   ResetPermissions,
+  storeQuickSettingOld,
   HandleClinicalRoster,
   HandleClinicalRosterArr,
   handleSingleUser,
@@ -807,6 +826,8 @@ export const {
   storeUserInfoOld,
   storeClinicalRoleOld,
   handleQuickSettingActivityLogs,
+  handleRosterActivityLogs,
+  storeRosterOld,
   handleUserInfoActivityLogs,
   handleAllusersList,
   addRosterBreak,
