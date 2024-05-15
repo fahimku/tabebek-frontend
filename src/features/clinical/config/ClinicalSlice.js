@@ -141,6 +141,7 @@ const ClinicalSlice = createSlice({
     },
     bodyCharts: [],
     viewType: 'day',
+    clinicalPList: [],
   },
   reducers: {
     handleCalendarViewType: (state, { payload }) => {
@@ -1156,6 +1157,11 @@ const ClinicalSlice = createSlice({
     ['clinical/viewAppointmentTemplateNote/fulfilled']: (state, { payload: { status, data } }) => {
       if (status === 200) {
         state.bodyCharts = data?.data?.body_chart;
+      }
+    },
+    ['clinical/SearchClinicalPatient/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.clinicalPList = data?.data;
       }
     },
   },

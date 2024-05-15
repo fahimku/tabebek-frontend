@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function VitalSignsPrint({ invoice, tableData, isPrintAll, index }) {
+export default function VitalSignsPrint({ invoice, tableData, isPrintAll, index, printedName }) {
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
@@ -266,7 +266,13 @@ export default function VitalSignsPrint({ invoice, tableData, isPrintAll, index 
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Current Vitals'} child={<>{PrintView}</>} />
+    <InvoiceCommonHeader
+      invoice={invoice}
+      titleArab={''}
+      titleEng={'Current Vitals'}
+      child={<>{PrintView}</>}
+      printedName={printedName}
+    />
   );
 }
 

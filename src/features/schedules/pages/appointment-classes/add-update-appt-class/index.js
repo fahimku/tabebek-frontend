@@ -161,6 +161,7 @@ const AddUpdateApptClass = () => {
             setValue('start_time', fTimeString(dataObj?.start_time));
             setValue('end_time', fTimeString(dataObj?.end_time));
             setValue('service_type', dataObj?.service_type);
+            setValue('duration', dataObj?.duration);
             setValue('class_color', dataObj?.color);
             dispatch(
               handleClassDays({
@@ -168,6 +169,7 @@ const AddUpdateApptClass = () => {
                 newArr: dataObj?.days_values,
               })
             );
+            console.log(dataObj?.recurring_appointment, 'dataObj?.recurring_appointment');
 
             dispatch(
               handleClassAvailabilityTable({
@@ -195,6 +197,19 @@ const AddUpdateApptClass = () => {
     }
   }, []);
 
+  const handleEmptyValue = () => {
+    setValue('end_date', '');
+    weekArr?.map((_, index) => {
+      dispatch(
+        handleClassDays({
+          check: 'add',
+          newValue: false,
+          index,
+        })
+      );
+    });
+  };
+
   const handleStaffOpen = () => {
     if (classPractitionerList?.length === 0) {
       dispatch(GetClassPractitioners());
@@ -203,6 +218,7 @@ const AddUpdateApptClass = () => {
 
   const handleStaffChange = (newValue) => {
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+    handleEmptyValue();
     if (newValue) {
       dispatch(
         GetClassStaffSp({
@@ -215,6 +231,7 @@ const AddUpdateApptClass = () => {
         .then(({ data }) => {
           if (data?.success) {
             setValue('speciality_id', data?.data[0]);
+            // setValue('end_date', newValue);
           }
         });
     } else {
@@ -235,6 +252,7 @@ const AddUpdateApptClass = () => {
 
   const handleStartDate = (newValue) => {
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+    handleEmptyValue();
     setValue('start_date', newValue);
     // need to ask
     // if (newValue) {
@@ -258,7 +276,9 @@ const AddUpdateApptClass = () => {
 
   const handleStartTime = (newValue) => {
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+    handleEmptyValue();
     setValue('start_time', newValue);
+    // setValue('end_date', watch('start_date'));
     var durationMinutes = watch('duration');
     var startTime = moment(newValue, 'h:mm A');
     var endTime = startTime.clone().add(durationMinutes, 'minutes');
@@ -268,50 +288,12 @@ const AddUpdateApptClass = () => {
 
   const handleDuration = (newValue) => {
     dispatch(handleClassAvailabilityTable({ check: 'empty' }));
+    handleEmptyValue();
+    // setValue('end_date', watch('start_date'));
     var startTime = moment(watch('start_time'), 'h:mm A');
     var endTime = startTime.clone().add(newValue, 'minutes');
     var endTimeStr = endTime.format('hh:mm A');
     setValue('end_time', endTimeStr);
-  };
-
-  const handleCheckAvailability = (data) => {
-    if (!watch('staff_id')?.id) toast.warn('Practitioner should not be empty.');
-    else if (!watch('start_date')) toast.warn('Date should not be empty.');
-    else {
-      var arr = [];
-      weekArr?.map((item) => {
-        if (item?.status) arr.push(item?.day);
-      });
-      var dayArr = getDaysArray(watch('start_date'), watch('end_date'), arr);
-      if (arr?.length <= 0) return toast.warn('Please select days.');
-      const body = {
-        business_unit_id: logedBuID,
-        session_per_day: 1,
-        session_interval: 'Day',
-        daysValues: arr,
-        start_date: moment(watch('start_date')).format('DD-MM-YYYY'),
-        end_date: moment(watch('end_date') || new Date()).format('DD-MM-YYYY'),
-        quantity: dayArr?.length, // all week days sum like sun 2 then mon 2 ... 2+2 = 4
-        no_of_session: 1,
-        start_time: fTime24(watch('start_time')),
-        duration: watch('duration') || '',
-        staff_id: watch('staff_id')?.id,
-      };
-      // console.log(body);
-      dispatch(GetClassRecurring(body))
-        .unwrap()
-        .then((response) => {
-          dispatch(
-            handleClassAvailabilityTable({
-              check: 'newList',
-              newValue: response?.data?.data,
-              startTime: watch('start_time'),
-              endTime: watch('end_time'),
-              duration: watch('duration') || '',
-            })
-          );
-        });
-    }
   };
 
   const handleAddAppClass = () => {
@@ -319,6 +301,7 @@ const AddUpdateApptClass = () => {
     if (isClassRecurr) {
       toast.warn('Please remove unavailable slots.');
     } else if (availabilityClassList?.length <= 0) toast.warn('Appointments Should not be empty.');
+    else if (!watch('service_type')) toast.warn('Service type should not be empty.');
     else {
       var recuringArr = [];
       var daysArr = [];
@@ -350,6 +333,7 @@ const AddUpdateApptClass = () => {
           start_date: moment(watch('start_date')).format('DD-MM-YYYY'),
           end_date: moment(watch('end_date')).format('DD-MM-YYYY'),
           start_time: fTime24(watch('start_time')),
+          duration: watch('duration'),
           end_time: fTime24(watch('end_time')),
           staff_id: watch('staff_id')?.id || '',
           speciality_id: watch('speciality_id')?.id || '',
@@ -392,7 +376,7 @@ const AddUpdateApptClass = () => {
           spacing={2}
           component="form"
           noValidate
-          onSubmit={handleSubmit((data) => handleCheckAvailability(data))}
+          // onSubmit={handleSubmit((data) => handleCheckAvailability(data))}
         >
           <Grid item xs={12}>
             <TitleWrapper>
@@ -407,7 +391,6 @@ const AddUpdateApptClass = () => {
               name="name"
               label={t('Name')}
               disabled={viewOnly}
-              // changehandler={() => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}
               isRequired={true}
               control={control}
               rules={{
@@ -420,7 +403,6 @@ const AddUpdateApptClass = () => {
               name="other_name"
               label={t('other_name')}
               disabled={viewOnly}
-              // changehandler={() => dispatch(handleClassAvailabilityTable({ check: 'empty' }))}
               isRequired={false}
               control={control}
               rules={{
@@ -503,11 +485,6 @@ const AddUpdateApptClass = () => {
               name="patient_limit"
               label={t('Patient Limit')}
               disabled={viewOnly}
-              // inputValue={watch('patient_limit')}
-              // changehandler={(newValue) => {
-              //   setValue('patient_limit', newValue);
-              //   dispatch(handleClassAvailabilityTable({ check: 'empty' }));
-              // }}
               type="number"
               isRequired={true}
               control={control}
@@ -543,7 +520,7 @@ const AddUpdateApptClass = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={3}>
+          {/* <Grid item xs={12} md={3}>
             <MuiCheckBox
               name="repeat_class"
               label={t('Repeat Class')}
@@ -552,7 +529,7 @@ const AddUpdateApptClass = () => {
                 required: false,
               }}
             />
-          </Grid>
+          </Grid> */}
 
           {/* {watch('repeat_class') && ( */}
           <Grid item xs={12}>
@@ -593,3 +570,42 @@ const colorStyle = {
     height: '80%',
   },
 };
+// const handleCheckAvailability = (data) => {
+//   if (!watch('staff_id')?.id) toast.warn('Practitioner should not be empty.');
+//   else if (!watch('start_date')) toast.warn('Date should not be empty.');
+//   else {
+//     var arr = [];
+//     weekArr?.map((item) => {
+//       if (item?.status) arr.push(item?.day);
+//     });
+//     var dayArr = getDaysArray(watch('start_date'), watch('end_date'), arr);
+//     if (arr?.length <= 0) return toast.warn('Please select days.');
+//     const body = {
+//       business_unit_id: logedBuID,
+//       session_per_day: 1,
+//       session_interval: 'Day',
+//       daysValues: arr,
+//       start_date: moment(watch('start_date')).format('DD-MM-YYYY'),
+//       end_date: moment(watch('end_date') || new Date()).format('DD-MM-YYYY'),
+//       quantity: dayArr?.length, // all week days sum like sun 2 then mon 2 ... 2+2 = 4
+//       no_of_session: 1,
+//       start_time: fTime24(watch('start_time')),
+//       duration: watch('duration') || '',
+//       staff_id: watch('staff_id')?.id,
+//     };
+//     // console.log(body);
+//     dispatch(GetClassRecurring(body))
+//       .unwrap()
+//       .then((response) => {
+//         dispatch(
+//           handleClassAvailabilityTable({
+//             check: 'newList',
+//             newValue: response?.data?.data,
+//             startTime: watch('start_time'),
+//             endTime: watch('end_time'),
+//             duration: watch('duration') || '',
+//           })
+//         );
+//       });
+//   }
+// };

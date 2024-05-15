@@ -205,6 +205,7 @@ export default function InvoiceCCHPI({
   chief_complaints,
   isPrintAll,
   index,
+  printedName,
 }) {
   // console.log('invoice ->', body_sites, hpi_remarks, present_illness, provisional_diagnosis, chief_complaints);
   const PrintView = (
@@ -415,7 +416,13 @@ export default function InvoiceCCHPI({
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'CCHPI'} child={PrintView} />
+    <InvoiceCommonHeader
+      invoice={invoice}
+      titleArab={''}
+      titleEng={'CCHPI'}
+      child={PrintView}
+      printedName={printedName}
+    />
   );
 }
 

@@ -8,7 +8,13 @@ import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import { GetApptClasses, GetClassDocs, GetClassSpeciality } from './config/ApptClassApi';
+import {
+  GetApptClasses,
+  GetClassDocs,
+  GetClassPractitioners,
+  GetClassSpeciality,
+  GetClassStaffSp,
+} from './config/ApptClassApi';
 import { useForm } from 'react-hook-form';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
@@ -18,6 +24,8 @@ import GoBack from 'src/components/ui/GoBack';
 import { handleClassFilters, handleClassFiltersReset, handleCleanData, handleSubSpList } from './config/ApptClassSlice';
 import moment from 'moment';
 import { getToday } from 'src/constants/helper';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import DatePicker from 'react-datepicker';
 
 const AppointmentClassesMain = () => {
   const dispatch = useDispatch();
@@ -25,9 +33,14 @@ const AppointmentClassesMain = () => {
   const fetchRef = useRef(false);
   const searchRef = useRef('');
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { apptClassSpList, apptClassSubSpList, apptClassDoctorList, apptClassesList, classFilters } = useSelector(
-    (state) => state.ApptClassSlice
-  );
+  const {
+    apptClassSpList,
+    apptClassSubSpList,
+    apptClassDoctorList,
+    apptClassesList,
+    classPractitionerList,
+    classFilters,
+  } = useSelector((state) => state.ApptClassSlice);
 
   const [loading, setLoading] = useState(false);
   const [isShowFilter, setIsShowFilter] = useState(true);
@@ -75,6 +88,12 @@ const AppointmentClassesMain = () => {
     fetchList();
   }, []);
 
+  const handleStaffOpen = () => {
+    if (classPractitionerList?.length === 0) {
+      dispatch(GetClassPractitioners());
+    }
+  };
+
   const handleSpOpen = () => {
     const body = {
       user_id: userData?.id,
@@ -83,46 +102,47 @@ const AppointmentClassesMain = () => {
     dispatch(GetClassSpeciality(body));
   };
 
+  const handleStaffChange = (newValue) => {
+    handleFilterClass({
+      check: 'staff_id',
+      value: newValue,
+    });
+    if (newValue) {
+      dispatch(
+        GetClassStaffSp({
+          date: '',
+          // date: moment(classFilters?.date || new Date()).format('DD-MM-YYYY'),
+          practitioner_id: newValue?.id,
+          allow_multiple_appointments: newValue?.allow_multiple_appointments,
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success && data?.data?.length > 0) {
+            handleSpChange(data?.data[0]);
+          }
+        });
+    } else {
+      handleSpChange(null);
+    }
+  };
+
   const handleSpChange = (newValue) => {
     handleFilterClass({
       check: 'speciality_id',
       value: newValue,
     });
-    handleSubSpChange(newValue?.sub_specialities[0]);
-    // setValue('sub_speciality_id', newValue?.sub_specialities[0]);
 
     handleFilterClass({
       check: 'sub_speciality_id',
-      value: newValue?.sub_specialities[0],
+      value: newValue?.sub_specialities?.length > 0 ? newValue?.sub_specialities[0] : null,
     });
-    handleFilterClass({
-      check: 'staff_id',
-      value: null,
-    });
-    // setValue('staff_id', '');
-    dispatch(handleSubSpList(newValue?.sub_specialities));
   };
 
-  const handleSubSpChange = (newValue) => {
-    // setValue('staff_id', null);
+  const handleDateChange = (date) => {
     handleFilterClass({
-      check: 'staff_id',
-      value: null,
-    });
-
-    const body = {
-      sub_speciality_id: newValue?.id,
-      appointment_date: classFilters.date ? moment(classFilters.date).format('DD-MM-YYYY') : getToday(),
-    };
-    if (newValue) {
-      dispatch(GetClassDocs(body));
-    }
-  };
-
-  const handleStaffChange = (newValue) => {
-    handleFilterClass({
-      check: 'staff_id',
-      value: newValue,
+      check: 'date',
+      value: date,
     });
   };
 
@@ -152,7 +172,7 @@ const AppointmentClassesMain = () => {
 
   const filters = (
     <Grid container spacing={2} marginTop marginBottom>
-      <Grid item xs={12} md={4} lg={3}>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
           innerRef={searchRef}
           label={t('Search')}
@@ -165,7 +185,22 @@ const AppointmentClassesMain = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={4} lg={3}>
+
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <Autocomplete
+          id="staff_id"
+          options={classPractitionerList || []}
+          size="small"
+          isOptionEqualToValue={(option, value) => option.id === value.id}
+          getOptionLabel={(option) => option?.name || ''}
+          value={classFilters.staff_id}
+          onChange={(event, newValue) => handleStaffChange(newValue)}
+          onOpen={() => handleStaffOpen()}
+          renderInput={(params) => <TextField focused {...params} label={t('Practitioner')} variant="outlined" />}
+        />
+      </Grid>
+
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <Autocomplete
           id="speciality-autocomplete"
           options={apptClassSpList}
@@ -177,51 +212,18 @@ const AppointmentClassesMain = () => {
           renderInput={(params) => <TextField focused {...params} label="Speciality" variant="outlined" />}
         />
       </Grid>
-      <Grid item xs={12} md={4} lg={3}>
-        <Autocomplete
-          id="sub_speciality_id"
-          options={apptClassSubSpList || []}
-          size="small"
-          isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          disabled={!classFilters.speciality_id}
-          getOptionLabel={(option) => option?.name || ''}
-          value={classFilters.sub_speciality_id}
-          onChange={(event, newValue) => handleSubSpChange(newValue)}
-          renderInput={(params) => <TextField focused {...params} label={t('Sub Speciality')} variant="outlined" />}
-        />
-      </Grid>
-      <Grid item xs={12} md={4} lg={3}>
-        <Autocomplete
-          id="staff_id"
-          options={apptClassDoctorList || []}
-          size="small"
-          isOptionEqualToValue={(option, value) => option.id === value.id}
-          disabled={!classFilters.sub_speciality_id}
-          getOptionLabel={(option) => option?.name || ''}
-          value={classFilters.staff_id}
-          onChange={(event, newValue) => handleStaffChange(newValue)}
-          renderInput={(params) => <TextField focused {...params} label={t('Practitioner')} variant="outlined" />}
-        />
-      </Grid>
-      <Grid item xs={12} md={4} lg={3}>
-        <MuiDatePicker
-          label={t('Date')}
-          inputFormat="dd-MM-yyyy"
-          value={classFilters.date}
-          handleChange={(newValue) => {
-            handleFilterClass({
-              check: 'date',
-              value: newValue,
-            });
-            const body = {
-              sub_speciality_id: classFilters?.sub_speciality_id?.id,
-              appointment_date: newValue,
-            };
-            if (newValue) {
-              dispatch(GetClassDocs(body));
-            }
-          }}
-        />
+
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <CustomDatePicker label="Date">
+          <DatePicker
+            selected={classFilters?.date}
+            onChange={(date) => handleDateChange(date)}
+            className="custom-date-picker"
+            dateFormat="dd/MM/yyyy"
+            placeholderText="DD/MM/YYYY"
+            isClearable
+          />
+        </CustomDatePicker>
       </Grid>
       <Grid item xs={12} md={6} lg={2}>
         <MuiSubmitBtn text="Filter" marginLeft="0px" onClick={() => handleFilter()} />
@@ -288,8 +290,11 @@ const AppointmentClassesMain = () => {
             </TitleWrapper>
           </Grid>
           <Grid item xs={12}>
+            {isShowFilter ? filters : ''}
+          </Grid>
+          <Grid item xs={12}>
             <ApptClassTable
-              filters={isShowFilter ? filters : ''}
+              filters=""
               tableData={apptClassesList}
               loading={loading}
               totalRows={totalRows}

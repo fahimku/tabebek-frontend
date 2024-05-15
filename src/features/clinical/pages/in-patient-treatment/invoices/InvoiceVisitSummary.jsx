@@ -176,7 +176,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceVisitSummary({ invoice, printData, servicesData, roleHasPermissionList }) {
+export default function InvoiceVisitSummary({ invoice, printData, servicesData, roleHasPermissionList, printedName }) {
   const {
     clinical_vital_signs_module,
     clinical_allergies_module,
@@ -190,12 +190,25 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
 
   const arrCmpnt = [
     {
-      component: <VitalSignsPrint invoice={invoice} tableData={printData?.vital_sign} isPrintAll={true} />,
+      component: (
+        <VitalSignsPrint
+          invoice={invoice}
+          tableData={printData?.vital_sign}
+          isPrintAll={true}
+          printedName={printedName}
+        />
+      ),
       hasAccess: clinical_vital_signs_module.view,
     },
     {
       component: (
-        <InvoiceAllergies numTitl={'2'} invoice={invoice} tableData={printData?.allergies} isPrintAll={true} />
+        <InvoiceAllergies
+          numTitl={'2'}
+          invoice={invoice}
+          tableData={printData?.allergies}
+          isPrintAll={true}
+          printedName={printedName}
+        />
       ),
       hasAccess: clinical_allergies_module.view,
     },
@@ -211,6 +224,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
             past_dental_history: printData?.medical_history?.past_dental_history?.title,
           }}
           isPrintAll={true}
+          printedName={printedName}
         />
       ),
       hasAccess: clinical_medical_history_module.view,
@@ -228,6 +242,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
             provisional_diagnosis: printData?.provisional_diagnosis,
             chief_complaints: printData?.presenting_complaint,
           }}
+          printedName={printedName}
         />
       ),
       hasAccess: clinical_cchpi_module.view,
@@ -239,12 +254,20 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
           SingleAptClinicObj={invoice}
           isPrintAll={true}
           tableData={[...(servicesData?.approved_services || []), ...(servicesData?.draft_services || [])]}
+          printedName={printedName}
         />
       ),
       hasAccess: clinical_investigation_module.view,
     },
     {
-      component: <InvoiceDiagnosis invoice={invoice} tableData={printData?.final_diagnosis} isPrintAll={true} />,
+      component: (
+        <InvoiceDiagnosis
+          invoice={invoice}
+          tableData={printData?.final_diagnosis}
+          isPrintAll={true}
+          printedName={printedName}
+        />
+      ),
       hasAccess: clinical_prescription_medicine_module.view,
     },
     {
@@ -258,6 +281,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
             subjective_soap: printData?.soap_note?.subjective_soap?.title,
           }}
           isPrintAll={true}
+          printedName={printedName}
         />
       ),
       hasAccess: clinical_final_diagnosis_module.view,
@@ -268,6 +292,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
           invoice={invoice}
           data={printData?.clinic_comment && printData?.clinic_comment.length > 0 && printData?.clinic_comment[0]}
           isPrintAll={true}
+          printedName={printedName}
         />
       ),
       hasAccess: clinical_treatment_forms_module.view,
@@ -278,6 +303,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
           invoice={invoice}
           data={printData?.comments && printData?.comments.length > 0 && printData?.comments}
           isPrintAll={true}
+          printedName={printedName}
         />
       ),
       hasAccess: clinical_treatment_forms_module.view,
@@ -288,7 +314,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
     <InvoiceCommonHeader
       invoice={invoice}
       titleArab={''}
-      titleEng={'Clinical Note'}
+      titleEng={'Clinical Notes'}
       child={
         <>
           {arrCmpnt.map(({ component, hasAccess }, index) =>
@@ -296,6 +322,8 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
           )}
         </>
       }
+      printData={printData}
+      printedName={printedName}
     />
   );
 }

@@ -19,9 +19,9 @@ import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import MuiChip from 'src/components/form/MuiChip';
 import PrintComponent from 'src/components/ui/PrintComponent';
-import MultipleApptPrint from 'src/features/schedules/pages/appointments/components/utils/blocks/print-appt/MultipleApptPrint';
 import { useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
+import PatientMultiApptPrint from './PatientMultiApptPrint';
 
 const patientAptClr = (status) => {
   switch (status) {
@@ -52,12 +52,12 @@ const patientAptClr = (status) => {
       };
     case 'No Show':
       return {
-        color: '#483D8B',
+        color: '#b592ff',
         bgColor: '#ccc3ff42',
       };
     case 'Confirmed':
       return {
-        color: '#483D8B',
+        color: '#b592ff',
         bgColor: '#b8adfb52',
       };
     case 'Arrived':
@@ -93,6 +93,7 @@ const PatientAppointmentTable = ({
   const [invoiceData, setInvoiceData] = useState(null);
   const { id: pId } = useParams();
   const { userData } = useSelector((state) => state.AuthSlice);
+  console.log({ selectedRows });
 
   const PatientApptStatus = ({ row }) => {
     return (
@@ -205,7 +206,7 @@ const PatientAppointmentTable = ({
       dispatch(
         printPatientAppointment({
           start_point: 0,
-          limit: totalRows,
+          limit: selectedRows?.length,
           staff_id: docIds || [],
           start_date: watch('start_date') ? getDateFormate(watch('start_date')) : null,
           end_date: watch('end_date') ? getDateFormate(watch('end_date')) : null,
@@ -258,7 +259,7 @@ const PatientAppointmentTable = ({
         <PrintComponent
           text={'Print Appointment'}
           onPrintOpen={() => setInvoiceData(null)}
-          child={<MultipleApptPrint invoice={{ ...invoiceData, created_by: userData.name }} />}
+          child={<PatientMultiApptPrint invoice={{ ...invoiceData, created_by: userData.name }} />}
         />
       )}
       {filters}

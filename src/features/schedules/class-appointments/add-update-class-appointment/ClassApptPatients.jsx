@@ -83,12 +83,10 @@ const ClassApptPatients = () => {
         <Button
           variant="outlined"
           disabled={
-            !selectedItem?.patientData
-              ? true
-              : selectedItem?.patientData?.status === 'prev'
-                ? false
-                : selectedItem?.patientData?.appointment_status === 'Cancelled' ||
-                  selectedItem?.patientData?.appointment_status === 'Completed'
+            !selectedItem?.patientData ||
+            // selectedItem?.patientData?.status === 'prev' ||
+            selectedItem?.patientData?.appointment_status === 'Cancelled' ||
+            selectedItem?.patientData?.appointment_status === 'Completed'
           }
           sx={{
             display: 'flex',
@@ -98,8 +96,8 @@ const ClassApptPatients = () => {
             height: '27px',
             fontSize: '11px',
             textTransform: 'capitalize',
-            color: checkAptColor(selectedItem?.patientData?.appointment_status),
-            border: `1px solid ${checkAptColor(selectedItem?.patientData?.appointment_status)}`,
+            color: `${checkAptColor(selectedItem?.patientData?.appointment_status)} !important`,
+            border: `1px solid ${checkAptColor(selectedItem?.patientData?.appointment_status)} !important`,
             '&:hover': {
               border: `1px solid ${checkAptColor(selectedItem?.patientData?.appointment_status)} !important`,
             },
@@ -113,7 +111,7 @@ const ClassApptPatients = () => {
           }}
           endIcon={<KeyboardArrowDownIcon />}
         >
-          {selectedItem?.patientData?.appointment_status}
+          {selectedItem?.patientData?.appointment_status || 'Scheduled'}
         </Button>
         <DropDown control={show1} setcontrol={setShow1} mtop="1.7rem">
           {statusArr?.map((item) => (
@@ -212,6 +210,7 @@ const ClassApptPatients = () => {
       sortable: false,
       minWidth: '8rem',
       selector: (row, index) => {
+        console.log(row);
         return (
           <Box sx={{ display: 'flex' }}>
             <Box pt={0.75}>
@@ -225,7 +224,11 @@ const ClassApptPatients = () => {
               }
             >
               <Checkbox
-                disabled={!row?.patientData}
+                disabled={
+                  !row?.patientData ||
+                  row?.patientData?.appointment_status === 'Cancelled' ||
+                  row?.patientData?.appointment_status === 'Completed'
+                }
                 size="small"
                 checked={row?.patientData?.patient_confirmed}
                 onChange={(e) => handlePatientConfirmed(e.target.checked, row, index)}

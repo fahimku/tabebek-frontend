@@ -102,7 +102,11 @@ const SummaryView = ({ apptId }) => {
             dispatch(SingleAptClinicVitalSignsViewPrint(apptId));
           }}
         >
-          <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsListViewPrint} />
+          <VitalSignsPrint
+            invoice={SingleAptClinicObj}
+            tableData={vitalSignsListViewPrint}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -116,7 +120,7 @@ const SummaryView = ({ apptId }) => {
             dispatch(GetClinicalAllergiesViewPrint(apptId));
           }}
         >
-          <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergiesViewPrint} />
+          <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergiesViewPrint} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -130,7 +134,11 @@ const SummaryView = ({ apptId }) => {
             dispatch(GetClinicalMedicalhistoryViewPrint(apptId));
           }}
         >
-          <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistoryViewPrint} />
+          <InvoiceMedicalHistory
+            invoice={SingleAptClinicObj}
+            data={medicalHistoryViewPrint}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },
@@ -154,6 +162,7 @@ const SummaryView = ({ apptId }) => {
               provisional_diagnosis: provisional_diagnosis_view_print,
               chief_complaints: chief_complaints_view_print,
             }}
+            printedName={userData?.name}
           />
         </InvoiceToolbar>
       ),
@@ -191,6 +200,7 @@ const SummaryView = ({ apptId }) => {
             invoice={SingleAptClinicObj}
             tableData={selectedServicesAndPackagesViewPrint}
             SingleAptClinicObj={SingleAptClinicObj}
+            printedName={userData?.name}
           />
         </InvoiceToolbar>
       ),
@@ -230,7 +240,7 @@ const SummaryView = ({ apptId }) => {
             dispatch(GetClinicalFinalDiagosisViewPrint(apptId));
           }}
         >
-          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -285,7 +295,7 @@ const SummaryView = ({ apptId }) => {
             dispatch(GetClinicalSoapNoteHistoryPrintView(apptId));
           }}
         >
-          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObjPrintView} />
+          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObjPrintView} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -299,7 +309,7 @@ const SummaryView = ({ apptId }) => {
             dispatch(GetClinicalAppointmentNotesViewPrint(apptId));
           }}
         >
-          <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment_view_print} />
+          <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment_view_print} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -324,7 +334,11 @@ const SummaryView = ({ apptId }) => {
             dispatch(getDoctorClinicCommentPrint(apptId));
           }}
         >
-          <InvoiceComments invoice={SingleAptClinicObj} data={doctor_clinic_comments_print} />
+          <InvoiceComments
+            invoice={SingleAptClinicObj}
+            data={doctor_clinic_comments_print}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       ),
     },

@@ -44,12 +44,12 @@ const patientAptClr = (status) => {
       };
     case 'No Show':
       return {
-        color: '#483D8B',
+        color: '#b592ff',
         bgColor: '#ccc3ff42',
       };
     case 'Confirmed':
       return {
-        color: '#483D8B',
+        color: '#b592ff',
         bgColor: '#b8adfb52',
       };
     case 'Arrived':

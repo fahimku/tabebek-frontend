@@ -1,8 +1,7 @@
 import PropTypes from 'prop-types';
 import { View, Text, Font, Image, StyleSheet, Document, Page } from '@react-pdf/renderer';
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
-
-const moment = require('moment');
+import moment from 'moment';
 
 // utils
 
@@ -209,8 +208,19 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, child }) {
-  console.log('invoice?.business_unit_information', invoice);
+export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, child, printData, printedName }) {
+  console.log('printData', printData, 'invoice', invoice);
+
+  const createdByName = invoice?.created_by_info ? invoice?.created_by_info?.name : printData?.created_by_info?.name;
+
+  const buStamp = printData?.business_unit_information
+    ? printData?.business_unit_information
+    : invoice?.business_unit_information;
+
+  const staffInfo = printData?.staff_basic_information
+    ? printData?.staff_basic_information
+    : invoice?.staff_basic_information;
+
   return (
     <Document>
       <Page style={styles.page}>
@@ -280,6 +290,12 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
                 </Text>
                 <Text style={styles.titleArabic1}>{`${invoice?.visit_id || '-'}`}</Text>
               </View>
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Created By / <Text style={styles.titleArabic1}></Text>
+                </Text>
+                <Text style={styles.titleArabic1}>{`${createdByName || '-'}`}</Text>
+              </View>
             </View>
             <View style={[{ marginTop: 20 }]}>
               {/* <Text style={styles.titleEng}>{invoice?.business_unit_information?.name}</Text> */}
@@ -298,39 +314,31 @@ export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, chil
         <>{child}</>
         <View style={[styles.tableRow1, styles.noBorder, styles.mtb3]}>
           <View style={{ flexDirection: 'row', justifyContent: 'space-evenly', width: '100%' }}>
-            {invoice?.business_unit_information?.stamp && (
+            {buStamp?.stamp && (
               <Text>
-                <Image
-                  source={invoice?.business_unit_information?.stamp}
-                  style={{ height: 70, width: 80 }}
-                  alt="stamp"
-                />
+                <Image source={buStamp?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
               </Text>
             )}
-            {invoice?.staff_basic_information && invoice?.staff_basic_information?.signature && (
+            {staffInfo && staffInfo?.signature && (
               <Text>
-                <Image
-                  source={invoice?.staff_basic_information?.signature}
-                  style={{ height: 70, width: 80 }}
-                  alt="stamp"
-                />
+                <Image source={staffInfo?.signature} style={{ height: 70, width: 80 }} alt="stamp" />
               </Text>
             )}
-            {invoice?.staff_basic_information && invoice?.staff_basic_information?.stamp && (
+            {staffInfo && staffInfo?.stamp && (
               <Text>
-                <Image source={invoice?.staff_basic_information?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
+                <Image source={staffInfo?.stamp} style={{ height: 70, width: 80 }} alt="stamp" />
               </Text>
             )}
           </View>
         </View>
         <Text style={styles.createdBy} fixed>
-          {`Created by: ${''}`}
+          {`Printed by: ${printedName || ''} | ${moment().format('lll')}`}
         </Text>
-        <Text
+        {/* <Text
           style={styles.pageNumber}
           render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`}
           fixed
-        />
+        /> */}
       </Page>
     </Document>
   );

@@ -2,6 +2,7 @@ import { createSlice, current } from '@reduxjs/toolkit';
 import moment from 'moment';
 import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
+import { fTime24, fTimeString } from 'src/utils/formatTime';
 import { weekDays } from 'src/utils/mock';
 
 const ApptClassSlice = createSlice({
@@ -38,6 +39,7 @@ const ApptClassSlice = createSlice({
     singlePatientObj: null,
     weekArr: weekDays,
     availabilityClassList: [],
+    classRcrrPrevList: [],
     classFilters: {
       search: '',
       date: null,
@@ -196,6 +198,9 @@ const ApptClassSlice = createSlice({
       } else if (payload.check === 'patientConfirm') {
         arr[payload.index].patientData.patient_confirmed = payload.newValue;
         state.assignPatientJson = arr;
+      } else if (payload.check === 'apptStatus') {
+        arr[payload.index].patientData.appointment_status = payload.newValue;
+        state.assignPatientJson = arr;
       } else if (payload.check === 'addService') {
         const findIndex = arr.findIndex((i) => i?.patientData?.id === payload?.pId);
         arr[findIndex].serviceData.push({});
@@ -292,13 +297,17 @@ const ApptClassSlice = createSlice({
             ...item,
             date: item?.appointment_date,
             isAvailable: true,
+            start_time: fTimeString(item?.start_time),
+            end_time: fTimeString(item?.end_time),
             practitioner_id: item?.staff_information?.id,
             practitioner_name: item?.staff_information?.name,
           });
         });
+        state.classRcrrPrevList = arr?.filter((i) => i?.delete_status);
         state.availabilityClassList = arr;
       } else if (payload?.check === 'empty') {
-        state.availabilityClassList = [];
+        var arr = [...state.availabilityClassList];
+        state.availabilityClassList = arr?.filter((i) => i?.delete_status);
       }
     },
     handleClassDays: (state, { payload }) => {
@@ -320,6 +329,7 @@ const ApptClassSlice = createSlice({
       state.assignPatientJson = [];
       state.globalServiceList = [];
       state.availabilityClassList = [];
+      state.classRcrrPrevList = [];
       state.weekArr = weekDays;
     },
   },
@@ -379,6 +389,7 @@ const ApptClassSlice = createSlice({
         state.assignPatientJson = mainPatientArr;
         state.globalServiceList = data?.data?.billing;
         state.availabilityClassList = data?.data?.recurring_appointment;
+        state.classRcrrPrevList = data?.data?.recurring_appointment?.filter((i) => i?.delete_status);
       }
     },
 
@@ -425,8 +436,6 @@ const ApptClassSlice = createSlice({
     },
     ['apptClass/GetClassRecurring/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // const newArr = handleClassRecurrList(data?.data, st, et);
-        // state.recurringList = newArr;
       }
     },
   },
@@ -484,8 +493,16 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
       newList = [...item?.roster_info?.temp_break, ...item?.roster_info?.book_time, ...item?.roster_info?.custom_break];
     }
     if (item?.roster_info?.roster?.available_status) {
-      var isTrue = checkClassBlockTime(newList, startTime, endTime);
-      if (isTrue) {
+      // console.log(-1);
+      const s1 = moment(fTime24(item?.roster_info?.roster?.start_time), 'h:mm A');
+      const e1 = moment(fTime24(item?.roster_info?.roster?.end_time), 'h:mm A');
+      // console.log({ apptStaffRoster });
+
+      const s2 = moment(fTime24(startTime), 'h:mm A');
+      const e2 = moment(fTime24(endTime), 'h:mm A');
+
+      if (s2.isBefore(s1) || e1.isBefore(e2)) {
+        // console.log(0);
         newRecurrArr.push({
           ...item,
           start_time: startTime,
@@ -494,21 +511,35 @@ const handleClassRecurrList = (data, startTime, endTime, duration) => {
           isAvailable: false,
         });
       } else {
-        newRecurrArr.push({
-          ...item,
-          start_time: startTime,
-          end_time: endTime,
-          duration: duration,
-          isAvailable: true,
-        });
+        // console.log(1);
+        var isTrue = checkClassBlockTime(newList, startTime, endTime);
+        if (isTrue) {
+          newRecurrArr.push({
+            ...item,
+            start_time: startTime,
+            end_time: endTime,
+            duration: duration,
+            isAvailable: item?.delete_status ? false : true,
+          });
+        } else {
+          // console.log(2);
+          newRecurrArr.push({
+            ...item,
+            start_time: startTime,
+            end_time: endTime,
+            duration: duration,
+            isAvailable: true,
+          });
+        }
       }
     } else {
+      // console.log(3);
       newRecurrArr.push({
         ...item,
         start_time: startTime,
         end_time: endTime,
         duration: duration,
-        isAvailable: item?.so_transaction || item?.package_transaction ? true : false,
+        isAvailable: false,
       });
     }
   });

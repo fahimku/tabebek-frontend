@@ -7,7 +7,7 @@ import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { getDateFormate, getToday } from 'src/constants/helper';
+import { getDateFormate, getFixedAmount, getToday } from 'src/constants/helper';
 import {
   ExportSalesSummary,
   GetDoctorsBUApi,
@@ -27,6 +27,7 @@ import InvServiceSalesRptTableFooter from '../invoice-service-sales-report/InvSe
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import moment from 'moment';
+import { fNumber } from 'src/utils/formatNumber';
 
 const SalesReport = () => {
   const dispatch = useDispatch();
@@ -231,8 +232,10 @@ const SalesReport = () => {
             isInvoiceType(row?.invoice_type),
             getCompName(row),
             row?.invoice_number ? row?.invoice_number : row?.performa_number,
+            fNumber(row?.gross_amount),
+            fNumber(row?.discount_amount),
             row?.net_before_vat,
-            row?.tax,
+            calcTotalVatExmpt(row)?.totalVatExmpt > 0 ? 0 : getFixedAmount(row?.tax),
             calcTotalVatExmpt(row)?.totalVatExmpt,
             calcTotalVatExmpt(row)?.totalNetWithVat,
             row?.invoice_status,
@@ -258,7 +261,9 @@ const SalesReport = () => {
             'Invoice Type',
             'Cash/Insurance/Creditor',
             'Invoice No.',
-            'Amount',
+            'Gross Amt.',
+            'Discount Amt.',
+            'Net Before VAT',
             'Vat',
             'Vat Exemption',
             'Net Amt.',

@@ -172,7 +172,14 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceInvestigation({ invoice, tableData, SingleAptClinicObj, index, isPrintAll }) {
+export default function InvoiceInvestigation({
+  invoice,
+  tableData,
+  SingleAptClinicObj,
+  index,
+  isPrintAll,
+  printedName,
+}) {
   const [displayData, setDisplayData] = useState([]);
 
   const handleServiceNetAmt = (row, nQty, c_id) => {
@@ -310,10 +317,10 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
                       {item?.status !== 'Approved'
                         ? 'Draft'
                         : item?.deliverd_quantities > 0
-                        ? 'Completed'
-                        : Number(item?.quantity) === Number(item?.delivery_note_quantity)
-                        ? 'Completed'
-                        : 'Pending'}
+                          ? 'Completed'
+                          : Number(item?.quantity) === Number(item?.delivery_note_quantity)
+                            ? 'Completed'
+                            : 'Pending'}
                     </Text>
                   </View>
                 </View>
@@ -327,7 +334,13 @@ export default function InvoiceInvestigation({ invoice, tableData, SingleAptClin
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Investigation'} child={PrintView} />
+    <InvoiceCommonHeader
+      invoice={invoice}
+      titleArab={''}
+      titleEng={'Investigation'}
+      child={PrintView}
+      printedName={printedName}
+    />
   );
 }
 

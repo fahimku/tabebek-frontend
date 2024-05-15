@@ -103,7 +103,10 @@ const ApptClassTable = ({
       name: 'Session Count',
       sortable: false,
       omit: false,
-      selector: (row) => row?.session_count || '-',
+      selector: (row) => {
+        const ssValue = (row?.session_count || 0) - (row?.consumed_session_count || 0);
+        return `${ssValue} / ${row?.session_count}` || '-';
+      },
     },
     {
       name: 'Practitioner',

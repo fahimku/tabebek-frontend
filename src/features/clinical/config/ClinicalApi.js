@@ -760,3 +760,15 @@ export const updateDoctorClinicComment = createAsyncThunk(
     return result;
   }
 );
+
+export const SearchClinicalPatient = createAsyncThunk('clinical/SearchClinicalPatient', async (query) => {
+  let result = await AsyncInstance.get(`find-patient?search=${query}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

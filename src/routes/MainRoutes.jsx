@@ -114,7 +114,7 @@ import WaseelIntegrationOutlet from 'src/outlet/WaseelIntegrationOutlet';
 import AddUpdateConsumableProduct from 'src/features/Inventory/pages/products/components/AddUpdateConsumableProduct';
 import AddUpdateFinishProduct from 'src/features/Inventory/pages/products/components/AddUpdateFinishProduct';
 import PractitionerSaleReport from 'src/features/reports/components/users-reports/practitioner-sale-report/PractitionerSaleReport';
-import PatientClinicSummary from 'src/features/reports/components/patient-reports/PatientClinicSummary';
+import PatientClinicNoteReport from 'src/features/reports/components/patient-reports/patient-clinic-note-report/PatientClinicNoteReport';
 import UcafMedicalForm from 'src/features/approvals/utils/UcafMedicalForm';
 import PatientRegistrationSummary from 'src/features/reports/components/patient-reports/PatientRegistrationSummary';
 import { useEffect } from 'react';
@@ -768,7 +768,7 @@ const MainRoutes = () => {
             <Route path="monthly-sales-summary" element={<MonthlySalesReport />} />
             <Route path="incentive-summary" element={<IncentiveReport />} />
             <Route path="practitioner-sale-summary" element={<PractitionerSaleReport />} />
-            <Route path="patient-clinic-summary" element={<PatientClinicSummary />} />
+            <Route path="patient-clinic-summary" element={<PatientClinicNoteReport />} />
 
             <Route path="patient-demographics" element={<PatientDemographics />} />
 

@@ -70,7 +70,7 @@ const InPatientTreatment = () => {
     allergies,
     medicalHistory,
     soapNoteObj,
-    doctor_clinic_comments, 
+    doctor_clinic_comments,
     chief_complaints,
     body_sites,
     hpi_remarks,
@@ -87,6 +87,7 @@ const InPatientTreatment = () => {
     treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  // console.log('userData', userData);
 
   const {
     clinical_vital_signs_module,
@@ -473,7 +474,7 @@ const InPatientTreatment = () => {
       role: clinical_vital_signs_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} />
+          <VitalSignsPrint invoice={SingleAptClinicObj} tableData={vitalSignsList} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -483,7 +484,7 @@ const InPatientTreatment = () => {
       role: clinical_allergies_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} />
+          <InvoiceAllergies invoice={SingleAptClinicObj} tableData={allergies} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -493,7 +494,7 @@ const InPatientTreatment = () => {
       role: clinical_medical_history_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} />
+          <InvoiceMedicalHistory invoice={SingleAptClinicObj} data={medicalHistory} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -512,6 +513,7 @@ const InPatientTreatment = () => {
               provisional_diagnosis,
               chief_complaints,
             }}
+            printedName={userData?.name}
           />
         </InvoiceToolbar>
       ),
@@ -526,6 +528,7 @@ const InPatientTreatment = () => {
             invoice={SingleAptClinicObj}
             tableData={selectedServicesAndPackages}
             SingleAptClinicObj={SingleAptClinicObj}
+            printedName={userData?.name}
           />
         </InvoiceToolbar>
       ),
@@ -541,7 +544,7 @@ const InPatientTreatment = () => {
       role: clinical_final_diagnosis_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} />
+          <InvoiceDiagnosis invoice={SingleAptClinicObj} tableData={final_diagnosis} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -557,7 +560,7 @@ const InPatientTreatment = () => {
       role: clinical_treatment_forms_module?.view,
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} />
+          <InvoiceSoapNotes invoice={SingleAptClinicObj} data={soapNoteObj} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -567,7 +570,7 @@ const InPatientTreatment = () => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} />
+          <InvoiceNotes invoice={SingleAptClinicObj} data={clinic_comment} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -590,7 +593,7 @@ const InPatientTreatment = () => {
       role: clinical_treatment_forms_module?.view, // change the permission
       print: (
         <InvoiceToolbar handleOpen={() => {}}>
-          <InvoiceComments invoice={SingleAptClinicObj} data={doctor_clinic_comments} />
+          <InvoiceComments invoice={SingleAptClinicObj} data={doctor_clinic_comments} printedName={userData?.name} />
         </InvoiceToolbar>
       ),
     },
@@ -688,13 +691,13 @@ const InPatientTreatment = () => {
                       .unwrap()
                       .then(({ data }) => {
                         if (data.success) {
-                          console.log('data', data)
+                          // console.log('data', data);
                           setPrintData(data?.data);
                           dispatch(
                             GetRecordSingleServiceOrderAppointment({
                               appointment_id: aptId,
                               business_unit_id: userData?.default_login_business_unit_id,
-                              bill_type: SingleAptClinicObj?.patient_type,
+                              bill_type: SingleAptClinicObj?.patient_type || 'Cash',
                               practitioner_id: SingleAptClinicObj?.staff_id,
                               patient_id: SingleAptClinicObj?.id,
                               gender: SingleAptClinicObj?.gender,
@@ -715,13 +718,14 @@ const InPatientTreatment = () => {
                   {printData && (
                     <PrintComponent
                       text={'Visit summary'}
-                      onPrintOpen={() => setPrintData(null)}  
+                      onPrintOpen={() => setPrintData(null)}
                       child={
                         <InvoiceVisitSummary
                           roleHasPermissionList={roleHasPermissionList}
                           invoice={SingleAptClinicObj}
                           printData={printData}
                           servicesData={servicesData}
+                          printedName={userData?.name}
                         />
                       }
                     />

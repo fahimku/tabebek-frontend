@@ -874,7 +874,7 @@ export const ageCalculator = (userinput) => {
   else if (age.years === 0 && age.months > 0 && age.days === 0) ageString = `${age.months} months old.`;
   // when current date is same as dob(date of birth)
   else {
-    toast.success("Welcome to Earth! It's first day on Earth!");
+    // toast.success("Welcome to Earth! It's first day on Earth!");
     ageString = 0;
   }
 

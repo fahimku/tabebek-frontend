@@ -87,7 +87,7 @@ const AddUpdateAppt = () => {
     },
   });
 
-  console.log(staffRosterObj);
+  // console.log(staffRosterObj);
 
   const [select, setSelect] = useState(0);
   const [isConfirm, setIsConfirm] = useState({
@@ -151,7 +151,7 @@ const AddUpdateAppt = () => {
               );
             });
 
-          console.log(apptFilterObj?.staff_id?.id, newObj?.staff_id?.id);
+          // console.log(apptFilterObj?.staff_id?.id, newObj?.staff_id?.id);
           if (apptFilterObj?.staff_id?.id === newObj?.staff_id?.id) {
             dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
             dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));

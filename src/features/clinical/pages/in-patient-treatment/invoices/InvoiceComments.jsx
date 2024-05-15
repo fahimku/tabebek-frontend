@@ -171,10 +171,10 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceComments({ invoice, data, isPrintAll, index }) {
+export default function InvoiceComments({ invoice, data, isPrintAll, index, printedName }) {
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
-  console.log('data ----', data);
+  // console.log('data ----', data);
   const PrintView = (
     <>
       <View style={{ marginTop: 10 }}>
@@ -184,7 +184,7 @@ export default function InvoiceComments({ invoice, data, isPrintAll, index }) {
         <>
           <View style={styles.tableHeader}>
             <View style={styles.tableRow}>
-              <View style={[styles.tableCell_3,styles.tableBorder]}>
+              <View style={[styles.tableCell_3, styles.tableBorder]}>
                 <Text style={styles.subtitle2}>comment </Text>
                 <Text style={styles.titleArabic1}> التاريخ</Text>
               </View>
@@ -246,6 +246,7 @@ export default function InvoiceComments({ invoice, data, isPrintAll, index }) {
       titleArab={'مذكرة ذاتية وموضوعية وتقييم وخطة'}
       titleEng={'Comments'}
       child={PrintView}
+      printedName={printedName}
     />
   );
 }

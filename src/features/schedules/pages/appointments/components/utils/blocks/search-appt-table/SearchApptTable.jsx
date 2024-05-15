@@ -83,8 +83,8 @@ const TableApptStatus = ({ selectedItem, index }) => {
           height: '27px',
           fontSize: '11px',
           textTransform: 'capitalize',
-          color: checkAptColor(selectedItem?.appointment_status),
-          border: `1px solid ${checkAptColor(selectedItem?.appointment_status)}`,
+          color: `${checkAptColor(selectedItem?.appointment_status)} !important`,
+          border: `1px solid ${checkAptColor(selectedItem?.appointment_status)} !important`,
           '&:hover': {
             border: `1px solid ${checkAptColor(selectedItem?.appointment_status)} !important`,
           },

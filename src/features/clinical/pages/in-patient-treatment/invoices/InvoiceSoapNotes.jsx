@@ -170,7 +170,7 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceSoapNotes({ invoice, data, isPrintAll, index }) {
+export default function InvoiceSoapNotes({ invoice, data, isPrintAll, index, printedName }) {
   // const invoice = JSON.parse(invoice?.invoice_information?.business_unit_info || null);
   // const aptInfo = JSON.parse(invoice?.invoice_information?.appointment_info || null);
   const PrintView = (
@@ -245,6 +245,7 @@ export default function InvoiceSoapNotes({ invoice, data, isPrintAll, index }) {
       titleArab={'مذكرة ذاتية وموضوعية وتقييم وخطة'}
       titleEng={'SOAP NOTES'}
       child={PrintView}
+      printedName={printedName}
     />
   );
 }

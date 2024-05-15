@@ -4,6 +4,7 @@ import { currencyFormate, getDateFormate, getToday } from 'src/constants/helper'
 import { pdfAbelFont, pdfTajawalMediumFont } from 'src/fonts/fonts';
 import { fNumber } from 'src/utils/formatNumber';
 import InvoiceCommonHeader from './InvoiceCommonHeader';
+import { useSelector } from 'react-redux';
 // utils
 
 const styles = StyleSheet.create({
@@ -170,8 +171,9 @@ const styles = StyleSheet.create({
 
 // ----------------------------------------------------------------------
 
-export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index }) {
-  // console.log('invoice ->', invoice, data);
+export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index, printedName }) {
+  // const { userData } = useSelector((state) => state.AuthSlice);
+  // console.log('invoice ->', userData);
   const PrintView = (
     <>
       <View style={{ marginTop: 10, marginBottom: 10 }}>
@@ -256,7 +258,13 @@ export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index
   return isPrintAll ? (
     PrintView
   ) : (
-    <InvoiceCommonHeader invoice={invoice} titleArab={''} titleEng={'Medical History'} child={PrintView} />
+    <InvoiceCommonHeader
+      invoice={invoice}
+      titleArab={''}
+      titleEng={'Medical History'}
+      child={PrintView}
+      printedName={printedName}
+    />
   );
 }
 

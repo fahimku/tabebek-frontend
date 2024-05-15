@@ -6,7 +6,7 @@ import MuiChip from 'src/components/form/MuiChip';
 import { fTimeString } from 'src/utils/formatTime';
 
 const ApptClassAvailabilityTable = ({ data }) => {
-  console.log({ data });
+  // console.log({ data });
   const tableColums = [
     {
       name: 'No.',
@@ -30,7 +30,7 @@ const ApptClassAvailabilityTable = ({ data }) => {
     {
       name: 'Start Time',
       sortable: false,
-      selector: (row) => fTimeString(row?.start_time) || '-',
+      selector: (row) => row?.start_time,
     },
     {
       name: 'Duration',
@@ -40,7 +40,7 @@ const ApptClassAvailabilityTable = ({ data }) => {
     {
       name: 'End Time',
       sortable: false,
-      selector: (row) => fTimeString(row?.end_time) || '-',
+      selector: (row) => row?.end_time || '-',
     },
     {
       name: 'Status',

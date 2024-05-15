@@ -140,6 +140,12 @@ const ReportsMain = () => {
           to: 'package-assignment',
           isShow: package_summary_report?.view,
         },
+        {
+          id: 3,
+          name: 'Packages By Doctors',
+          to: '',
+          isShow: true,
+        },
       ],
     },
     {
@@ -163,7 +169,7 @@ const ReportsMain = () => {
         },
         {
           id: 3,
-          name: 'Patient Demographics',
+          name: 'Patient By Users',
           to: 'patient-demographics',
           isShow: patient_clinic_note_summary_report?.view,
         },
