@@ -177,7 +177,7 @@ const UserInfo = ({ newtStep }) => {
         .unwrap()
         .then(({ data }) => {
           if (data?.id) {
-            newtStep(2);
+            newtStep(1);
             handleImages(data?.id);
             dispatch(UserCloneStatus(null));
           }
@@ -646,7 +646,7 @@ const UserInfo = ({ newtStep }) => {
                       newLog: v?.title,
                       updatedBy: userData?.name,
                       prevValue: userInfoOld?.allowed_payable_accounts?.title,
-                    })
+                    })  
                   );
                 }}
                 rules={{

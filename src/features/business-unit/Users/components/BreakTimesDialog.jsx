@@ -25,6 +25,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import {
   HandleClinicalCustomRosterArr,
   addRosterBreak,
+  handleRosterActivityLogs,
   handleRosterBreakBtn,
   removeRosterBreak,
 } from '../config/UsersSlice';
@@ -49,6 +50,9 @@ const tableInputStyle = {
 
 const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem, isCustom, index }) => {
   const breakTimes = useSelector((s) => s.UsersSlice.singleClinicRoster.roster[index]);
+  const { singleRoster, rosterOld, singleClinicRoster } = useSelector((s) => s.UsersSlice);
+
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [inputValues, setInputValues] = useState({
     // start_time: selectedItem.start_time,
@@ -95,8 +99,48 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
         index,
       })
     );
+
+    if (singleRoster?.id) {
+      let prevValue = '';
+      rosterOld &&
+        rosterOld?.roster.length > 0 &&
+        rosterOld?.roster?.map((val) => {
+          if (val.day === selectedItem?.day) {
+            const newBrkArr = val?.break_time.map((brk) => {
+              return 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
+            });
+
+            prevValue = newBrkArr.toString();
+          }
+        });
+
+      let newValue =
+        selectedItem &&
+        selectedItem?.break_time.length > 0 &&
+        selectedItem?.break_time
+          ?.map((brk) => {
+            const start = selectedItem?.break_time[selectedItem?.break_time.length - 1]
+              ? inputStartTime
+              : brk.start_time;
+
+            const end = selectedItem?.break_time[selectedItem?.break_time.length - 1] ? inputEndTime : brk.end_time;
+
+            return 'From ' + start + ' To ' + end + ' ';
+          })
+          .toString();
+
+      dispatch(
+        handleRosterActivityLogs({
+          check: 'addUpdate',
+          id: `Break Added For Day ${selectedItem.day}`,
+          newLog: newValue,
+          updatedBy: userData?.name,
+          prevValue,
+        })
+      );
+    }
   };
-  console.log('selectedItem.start_time', selectedItem,open);
+  // console.log('selectedItem.start_time', selectedItem,open);
   return (
     <MuiDialog
       title={'Break Times'}
@@ -183,6 +227,40 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
                         <IconButton
                           onClick={() => {
                             dispatch(removeRosterBreak({ day: selectedItem.day, index: i }));
+
+                            if (singleRoster?.id) {
+                              let prevValue = '';
+                              rosterOld &&
+                                rosterOld?.roster.length > 0 &&
+                                rosterOld?.roster?.map((val) => {
+                                  if (val.day === selectedItem?.day) {
+                                    const newBrkArr = val?.break_time.map((brk) => {
+                                      return 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
+                                    });
+
+                                    prevValue = newBrkArr.toString();
+                                  }
+                                });
+
+                              let newValue =
+                                singleClinicRoster?.roster[index] &&
+                                singleClinicRoster?.roster[index]?.break_time.length > 0 &&
+                                singleClinicRoster?.roster[index]?.break_time
+                                  ?.map((brk, j) => {
+                                    return j === i ? '' : 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
+                                  })
+                                  .toString();
+
+                              dispatch(
+                                handleRosterActivityLogs({
+                                  check: 'addUpdate',
+                                  id: `Break Removed For Day ${selectedItem.day}`,
+                                  newLog: newValue,
+                                  updatedBy: userData?.name,
+                                  prevValue,
+                                })
+                              );
+                            }
                           }}
                         >
                           <DeleteIcon color="error" />

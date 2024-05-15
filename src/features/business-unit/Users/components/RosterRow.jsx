@@ -1,6 +1,11 @@
 import React from 'react';
 import { useDispatch } from 'react-redux';
-import { HandleClinicalRosterArr, HandleClinicalRoster, HandleClinicalCustomRosterArr } from '../config/UsersSlice';
+import {
+  HandleClinicalRosterArr,
+  HandleClinicalRoster,
+  HandleClinicalCustomRosterArr,
+  handleRosterActivityLogs,
+} from '../config/UsersSlice';
 import { GetAssistance } from '../config/UsersApi';
 import { Button, TableRow, TableCell, TextField, Box, Chip } from '@mui/material';
 import MuiMultiSelect from '../../../../components/form/MuiMultiselect';
@@ -30,6 +35,7 @@ import moment from 'moment';
 import CustomTimeField from 'src/components/form/CustomTimeField';
 import { numberTimeFormat } from 'src/utils/formatTime';
 import CustomSwitch from 'src/components/form/CustomSwitch';
+import { useSelector } from 'react-redux';
 
 const tableInputStyle = {
   width: '7rem',
@@ -71,6 +77,9 @@ const RosterRow = ({
 
   const [selectedItem, setSelectedItem] = useState(item);
   const [isCustom, setIsCustom] = useState(false);
+
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const { singleRoster, rosterOld } = useSelector((state) => state.UsersSlice);
 
   useEffect(() => {
     if (isConfirmDelete) {
@@ -158,15 +167,35 @@ const RosterRow = ({
         <TableCell align="center">
           <CustomSwitch
             value={item?.available_status}
-            onChange={() =>
+            onChange={() => {
               dispatch(
                 HandleClinicalRosterArr({
                   value: !item.available_status,
                   name: 'available_status',
                   selectedItem: item,
                 })
-              )
-            }
+              );
+
+              if (singleRoster?.id) {
+                let prevValue = '';
+                rosterOld &&
+                  rosterOld?.roster.length > 0 &&
+                  rosterOld?.roster?.map((val) => {
+                    if (val.day === item?.day) {
+                      prevValue = val?.available_status ? `Present` : 'Absent';
+                    }
+                  });
+                dispatch(
+                  handleRosterActivityLogs({
+                    check: 'addUpdate',
+                    id: `Change Availability For Day ${item?.day}`,
+                    newLog: !item.available_status ? `Present` : 'Absent',
+                    updatedBy: userData?.name,
+                    prevValue,
+                  })
+                );
+              }
+            }}
           />
         </TableCell>
         <TableCell align="center">

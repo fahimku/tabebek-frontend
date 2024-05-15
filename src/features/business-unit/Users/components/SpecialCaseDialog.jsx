@@ -27,7 +27,12 @@ import { useState } from 'react';
 import MuiButton from 'src/components/form/MuiButton';
 import DeleteIcon from '@mui/icons-material/Delete';
 import { useDispatch, useSelector } from 'react-redux';
-import { HandleClinicalRoster, removeRosterSpecialDay, manageSpecialTimeArr } from '../config/UsersSlice';
+import {
+  HandleClinicalRoster,
+  removeRosterSpecialDay,
+  manageSpecialTimeArr,
+  handleRosterActivityLogs,
+} from '../config/UsersSlice';
 import { useEffect } from 'react';
 import CustomTimeField from 'src/components/form/CustomTimeField';
 import SpecialCaseBreakDialog from './SpecialCaseBreakDialog';
@@ -82,7 +87,11 @@ const SpecialCaseDialog = ({
   const [anchorEl, setAnchorEl] = useState(null);
 
   const dispatch = useDispatch();
-  const { singleClinicRoster, RosterClinicTimingList } = useSelector((state) => state.UsersSlice);
+  const { singleClinicRoster, singleRoster, rosterOld, RosterClinicTimingList } = useSelector(
+    (state) => state.UsersSlice
+  );
+
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const specialDates = singleClinicRoster.custom_roster;
   const handleAddBreakTime = (index) => {
@@ -289,6 +298,48 @@ const SpecialCaseDialog = ({
                     value: [...singleClinicRoster.custom_roster, ...rdxvalues],
                   })
                 );
+
+                if (singleRoster?.id) {
+                  let newValue = [...singleClinicRoster.custom_roster, ...rdxvalues]
+                    ?.map((brk) => {
+                      return (
+                        'Date ' +
+                        moment(brk?.roster_date).format('DD-MM-YYYY') +
+                        ' From ' +
+                        brk.start_time +
+                        ' To ' +
+                        brk.end_time +
+                        ' '
+                      );
+                    })
+                    .toString();
+
+                  dispatch(
+                    handleRosterActivityLogs({
+                      check: 'addUpdate',
+                      id: `Special Day(s) Added`,
+                      newLog: newValue,
+                      updatedBy: userData?.name,
+                      prevValue:
+                        rosterOld &&
+                        rosterOld?.custom_roster &&
+                        rosterOld?.custom_roster?.length > 0 &&
+                        rosterOld?.custom_roster
+                          ?.map((rst) => {
+                            return (
+                              'Date ' +
+                              moment(rst?.roster_date).format('DD-MM-YYYY') +
+                              ' From ' +
+                              rst?.start_time +
+                              ' To ' +
+                              rst?.end_time +
+                              ' '
+                            );
+                          })
+                          .toString(),
+                    })
+                  );
+                }
                 setSpecialDatePicker([]);
                 setDefaultAllBrkTime([]);
               }}
@@ -330,15 +381,57 @@ const SpecialCaseDialog = ({
                     <TableCell>
                       <CustomSwitch
                         value={breakItem.available_status}
-                        onChange={() =>
+                        onChange={() => {
                           dispatch(
                             manageSpecialTimeArr({
                               index: i,
                               data: !breakItem.available_status,
                               name: 'available_status',
                             })
-                          )
-                        }
+                          );
+
+                          // if (singleRoster?.id) {
+                          //   let newValue = [...singleClinicRoster.custom_roster, ...rdxvalues]
+                          //     ?.map((brk) => {
+                          //       return (
+                          //         'Date ' +
+                          //         moment(brk?.roster_date).format('DD-MM-YYYY') +
+                          //         ' From ' +
+                          //         brk.start_time +
+                          //         ' To ' +
+                          //         brk.end_time +
+                          //         ' '
+                          //       );
+                          //     })
+                          //     .toString();
+
+                          //   dispatch(
+                          //     handleRosterActivityLogs({
+                          //       check: 'addUpdate',
+                          //       id: `Changed Status of {} `,
+                          //       newLog: newValue,
+                          //       updatedBy: userData?.name,
+                          //       prevValue:
+                          //         rosterOld &&
+                          //         rosterOld?.custom_roster &&
+                          //         rosterOld?.custom_roster?.length > 0 &&
+                          //         rosterOld?.custom_roster
+                          //           ?.map((rst) => {
+                          //             return (
+                          //               'Date ' +
+                          //               moment(rst?.roster_date).format('DD-MM-YYYY') +
+                          //               ' From ' +
+                          //               rst?.start_time +
+                          //               ' To ' +
+                          //               rst?.end_time +
+                          //               ' '
+                          //             );
+                          //           })
+                          //           .toString(),
+                          //     })
+                          //   );
+                          // }
+                        }}
                       />
                     </TableCell>
                     <TableCell>

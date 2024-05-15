@@ -128,7 +128,7 @@ const QuickSettings = () => {
                     id: `Can See Income`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.see_income ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.see_income ? `active` : 'inactive',
                   })
                 );
               }}
@@ -148,7 +148,7 @@ const QuickSettings = () => {
                     id: `Allow Status Change`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.allow_status_change ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.allow_status_change ? `active` : 'inactive',
                   })
                 );
               }}
@@ -167,7 +167,7 @@ const QuickSettings = () => {
                     id: `Make Dimension`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.make_dimension ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.make_dimension ? `active` : 'inactive',
                   })
                 );
               }}
@@ -186,7 +186,7 @@ const QuickSettings = () => {
                     id: `Is Practitioner`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.is_practitioner ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.is_practitioner ? `active` : 'inactive',
                   })
                 );
               }}
@@ -202,7 +202,7 @@ const QuickSettings = () => {
                     id: `Is Department Director`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.is_department_director ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.is_department_director ? `active` : 'inactive',
                   })
                 );
               }}
@@ -224,7 +224,7 @@ const QuickSettings = () => {
                     id: `Show schedule on application`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.schedule_on_app ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.schedule_on_app ? `active` : 'inactive',
                   })
                 );
               }}
@@ -243,7 +243,7 @@ const QuickSettings = () => {
                     id: `Show schedule on web`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.schedule_on_web ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.schedule_on_web ? `active` : 'inactive',
                   })
                 );
               }}
@@ -262,7 +262,7 @@ const QuickSettings = () => {
                     id: `Allow Tele-Health Appointments`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.is_tele_health ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.is_tele_health ? `active` : 'inactive',
                   })
                 );
               }}
@@ -285,7 +285,7 @@ const QuickSettings = () => {
                     id: `Allow Multiple Appointments`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.allow_multiple_appointments ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.allow_multiple_appointments ? `active` : 'inactive',
                   })
                 );
               }}
@@ -304,7 +304,7 @@ const QuickSettings = () => {
                     id: `Is Point of sale(POS)`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.is_pos ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.is_pos ? `active` : 'inactive',
                   })
                 );
               }}
@@ -320,7 +320,7 @@ const QuickSettings = () => {
                     id: `Inventory Request`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.inventory_request ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.inventory_request ? `active` : 'inactive',
                   })
                 );
               }}
@@ -342,7 +342,7 @@ const QuickSettings = () => {
                     id: `Is Medical Director`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.is_medical_director ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.is_medical_director ? `active` : 'inactive',
                   })
                 );
               }}
@@ -362,7 +362,7 @@ const QuickSettings = () => {
                     id: `Allow Referral`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.allow_referral ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.allow_referral ? `active` : 'inactive',
                   })
                 );
               }}
@@ -381,7 +381,7 @@ const QuickSettings = () => {
                     id: `Across Specialty Referral`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.across_specialty_referral ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.across_specialty_referral ? `active` : 'inactive',
                   })
                 );
               }}
@@ -399,7 +399,7 @@ const QuickSettings = () => {
                     id: `Send Daily Appointment Email`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.send_daily_appointment_email ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.send_daily_appointment_email ? `active` : 'inactive',
                   })
                 );
               }}
@@ -419,7 +419,7 @@ const QuickSettings = () => {
                     id: `Inactive User`,
                     newLog: e.target.checked ? `active` : 'inactive',
                     updatedBy: userData?.name,
-                    prevValue: quickSettingOld.inactive_user ? `active` : 'inactive',
+                    prevValue: quickSettingOld?.inactive_user ? `active` : 'inactive',
                   })
                 );
               }}
