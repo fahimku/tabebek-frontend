@@ -520,7 +520,7 @@ const UsersSlice = createSlice({
     removeRosterSpecialBreak: (state, { payload }) => {
       let newArr = state.singleClinicRoster.custom_roster.map((obj, i) => {
         if (payload.index === i) {
-          obj.break_time = obj.break_time.filter((_, i) => payload.index !== i);
+          obj.break_time = obj.break_time.filter((_, i) => payload.i !== i);
           return obj;
         }
         return obj;

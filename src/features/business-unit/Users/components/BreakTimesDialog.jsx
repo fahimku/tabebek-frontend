@@ -101,41 +101,41 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
     );
 
     if (singleRoster?.id) {
-      let prevValue = '';
-      rosterOld &&
-        rosterOld?.roster.length > 0 &&
-        rosterOld?.roster?.map((val) => {
-          if (val.day === selectedItem?.day) {
-            const newBrkArr = val?.break_time.map((brk) => {
-              return 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
-            });
+      // let prevValue = '';
+      // rosterOld &&
+      //   rosterOld?.roster.length > 0 &&
+      //   rosterOld?.roster?.map((val) => {
+      //     if (val.day === selectedItem?.day) {
+      //       const newBrkArr = val?.break_time.map((brk) => {
+      //         return 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
+      //       });
 
-            prevValue = newBrkArr.toString();
-          }
-        });
+      //       prevValue = newBrkArr.toString();
+      //     }
+      //   });
 
-      let newValue =
-        selectedItem &&
-        selectedItem?.break_time.length > 0 &&
-        selectedItem?.break_time
-          ?.map((brk) => {
-            const start = selectedItem?.break_time[selectedItem?.break_time.length - 1]
-              ? inputStartTime
-              : brk.start_time;
+      // let newValue =
+      //   selectedItem &&
+      //   selectedItem?.break_time.length > 0 &&
+      //   selectedItem?.break_time
+      //     ?.map((brk) => {
+      //       const start = selectedItem?.break_time[selectedItem?.break_time.length - 1]
+      //         ? inputStartTime
+      //         : brk.start_time;
 
-            const end = selectedItem?.break_time[selectedItem?.break_time.length - 1] ? inputEndTime : brk.end_time;
+      //       const end = selectedItem?.break_time[selectedItem?.break_time.length - 1] ? inputEndTime : brk.end_time;
 
-            return 'From ' + start + ' To ' + end + ' ';
-          })
-          .toString();
+      //       return 'From ' + start + ' To ' + end + ' ';
+      //     })
+      //     .toString();
 
       dispatch(
         handleRosterActivityLogs({
           check: 'addUpdate',
           id: `Break Added For Day ${selectedItem.day}`,
-          newLog: newValue,
+          newLog: 'From ' + inputStartTime + ' To ' + inputEndTime + ' ',
           updatedBy: userData?.name,
-          prevValue,
+          prevValue: '',
         })
       );
     }
@@ -229,35 +229,35 @@ const BreakTimesDialog = ({ open, setOpen, isConfirm, setIsConfirm, selectedItem
                             dispatch(removeRosterBreak({ day: selectedItem.day, index: i }));
 
                             if (singleRoster?.id) {
-                              let prevValue = '';
-                              rosterOld &&
-                                rosterOld?.roster.length > 0 &&
-                                rosterOld?.roster?.map((val) => {
-                                  if (val.day === selectedItem?.day) {
-                                    const newBrkArr = val?.break_time.map((brk) => {
-                                      return 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
-                                    });
+                              // let prevValue = '';
+                              // rosterOld &&
+                              //   rosterOld?.roster.length > 0 &&
+                              //   rosterOld?.roster?.map((val) => {
+                              //     if (val.day === selectedItem?.day) {
+                              //       const newBrkArr = val?.break_time.map((brk) => {
+                              //         return 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
+                              //       });
 
-                                    prevValue = newBrkArr.toString();
-                                  }
-                                });
+                              //       prevValue = newBrkArr.toString();
+                              //     }
+                              //   });
 
-                              let newValue =
-                                singleClinicRoster?.roster[index] &&
-                                singleClinicRoster?.roster[index]?.break_time.length > 0 &&
-                                singleClinicRoster?.roster[index]?.break_time
-                                  ?.map((brk, j) => {
-                                    return j === i ? '' : 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
-                                  })
-                                  .toString();
+                              // let newValue =
+                              //   singleClinicRoster?.roster[index] &&
+                              //   singleClinicRoster?.roster[index]?.break_time.length > 0 &&
+                              //   singleClinicRoster?.roster[index]?.break_time
+                              //     ?.map((brk, j) => {
+                              //       return j === i ? '' : 'From ' + brk.start_time + ' To ' + brk.end_time + ' ';
+                              //     })
+                              //     .toString();
 
                               dispatch(
                                 handleRosterActivityLogs({
                                   check: 'addUpdate',
-                                  id: `Break Removed For Day ${selectedItem.day}`,
-                                  newLog: newValue,
+                                  id: `Break Removed For Day ${selectedItem.day} ${singleClinicRoster?.roster[index]?.break_time[i]?.start_time} - ${singleClinicRoster?.roster[index]?.break_time[i]?.end_time}`,
+                                  newLog: '',
                                   updatedBy: userData?.name,
-                                  prevValue,
+                                  prevValue: '',
                                 })
                               );
                             }

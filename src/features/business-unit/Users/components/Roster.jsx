@@ -59,6 +59,7 @@ import ArrowBackIcon from '@mui/icons-material/ArrowBack';
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward';
 import i18n from 'src/i18n/i18n';
 import { backIconStyle } from 'src/services/shared/sharedStyle';
+import ActivityLogs from './ActivityLogs';
 
 const Roster = () => {
   const { id } = useParams();
@@ -71,6 +72,7 @@ const Roster = () => {
     RosterClinicTimingList,
     singleClinicRoster,
     assistanceList,
+    roster_activity_log,
     rosterList,
     userRoomList,
     singleRoster,
@@ -105,6 +107,11 @@ const Roster = () => {
       // dispatch(GetUserRoom(singleUserData?.id || id));
       // dispatch(GetUserClinicalRole(body));
     }
+    dispatch(
+      handleRosterActivityLogs({
+        check: '',
+      })
+    );
   }, []);
 
   const handleStartEndDate = ({ value, name }, item) => {
@@ -195,6 +202,11 @@ const Roster = () => {
     dispatch(GetRosters(singleUserData?.id || id));
     dispatch(HandleClinicalRoster(initSingleClinicRoster));
     setRosterMode(null);
+    dispatch(
+      handleRosterActivityLogs({
+        check: '',
+      })
+    );
   };
 
   const handleRoster = () => {
@@ -228,6 +240,9 @@ const Roster = () => {
     };
 
     if (rosterMode !== null) {
+      body.rosterObj.comment = '';
+      body.rosterObj.activity_log = roster_activity_log;
+
       return dispatch(UpdateRoster(body)).then(() => {
         handleReset();
         setAddBtn(true);

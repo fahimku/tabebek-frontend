@@ -2,11 +2,12 @@ import React from 'react';
 import PropTypes from 'prop-types';
 import { Button } from '@mui/material';
 
-const MuiButton = ({ type, text, color, bgColor, width, height, onClick, endIcon, variant }) => (
+const MuiButton = ({ type, text, color, bgColor, width, height, onClick, endIcon, variant, disabled }) => (
   <Button
     variant={variant || 'contained'}
     type={type}
     size="medium"
+    disabled={disabled || false}
     sx={{
       width,
       height,
