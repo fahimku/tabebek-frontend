@@ -575,3 +575,16 @@ export const UpdateUserIncentives = createAsyncThunk('users/UpdateUserIncentives
 
   return result;
 });
+
+export const RemoveUserImage = createAsyncThunk('users/RemoveUserImage', async (body) => {
+  let result = await apiInstance
+    .post(`remove-image`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -270,6 +270,14 @@ const QuickSettings = () => {
                 required: false,
               }}
             />
+            <MuiCheckBox
+              label={t('Print Auto Stamp and Signs?')}
+              name="print_auto"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
           </FormGroup>
         </Grid>
         <Grid item xs={12} lg={3}>
@@ -423,6 +431,14 @@ const QuickSettings = () => {
                   })
                 );
               }}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              label={t('Print Stamp and Signs?')}
+              name="print_only_one"
+              control={control}
               rules={{
                 required: false,
               }}

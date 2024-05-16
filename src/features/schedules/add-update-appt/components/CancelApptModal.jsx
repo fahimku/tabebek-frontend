@@ -10,25 +10,38 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { CancelAppt } from '../config/AddUpdateApptApi';
 import { handleApptData, setApptModal } from '../config/AddUpdateApptSlice';
 import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/ApptCalendarSlice';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
 
 const CancelApptModal = ({ open, close }) => {
   const dispatch = useDispatch();
   const { apptFilterObj } = useSelector((state) => state.ApptCalendarSlice);
-  const { singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const { singleApptData, recurringList } = useSelector((state) => state.AddUpdateApptSlice);
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
       delete_reason: '',
       delete_comments: '',
+      is_delete_recurring: false,
     },
   });
+
+  const isRecurring = recurringList?.length > 0;
 
   const [isComment, setIsComment] = useState(false);
 
   const handleDeleteWithReason = (data) => {
+    const recurrIds = [];
+    if (isRecurring) {
+      recurringList?.map((i) => {
+        if (!i?.so_transaction && !i?.package_transaction) {
+          recurrIds.push(i?.id);
+        }
+      });
+    }
     const body = {
       appointment_id: singleApptData?.id,
       reason: data?.delete_reason?.title,
       comment: data?.delete_comments,
+      recurring_appt_id: data?.is_delete_recurring ? recurrIds : '',
     };
     if (singleApptData?.id) {
       dispatch(CancelAppt(body))
@@ -112,6 +125,19 @@ const CancelApptModal = ({ open, close }) => {
             }}
           />
         </Grid>
+        {isRecurring && (
+          <Grid item xs={12}>
+            <MuiCheckBox
+              name="is_delete_recurring"
+              label={t('Want to delete its all child Appointments?')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+        )}
+
         <Grid item xs={12} textAlign="right">
           <MuiSubmitBtn variant="contained" text="save" />
         </Grid>

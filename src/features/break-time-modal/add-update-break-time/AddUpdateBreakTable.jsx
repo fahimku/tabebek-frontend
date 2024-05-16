@@ -174,10 +174,11 @@ const AddUpdateBreakTable = () => {
       sortable: false,
       minWidth: '8rem',
       maxWidth: '4rem',
-      cell: (row, index) =>{
+      cell: (row, index) => {
         return (
           <input
             type="color"
+            id={`break_color_${index}`}
             value={row?.color || '#ff4d4dad'}
             onChange={(e) => {
               dispatch(
@@ -190,7 +191,7 @@ const AddUpdateBreakTable = () => {
               );
             }}
           />
-        )
+        );
       },
     },
     {

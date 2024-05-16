@@ -79,13 +79,13 @@ const ActivityLogs = ({ newtStep }) => {
 
               return (
                 <>
-                  <TimelineItem>
+                  {/* <TimelineItem>
                     <TimelineSeparator>
                       <TimelineDot variant="outlined" color="primary" />
                       <TimelineConnector />
                     </TimelineSeparator>
                     <TimelineContent>{`Created By: ${item?.user_information?.name}`}</TimelineContent>
-                  </TimelineItem>
+                  </TimelineItem> */}
                   <TimelineItem key={item?.id}>
                     <TimelineSeparator>
                       <TimelineDot variant="outlined" color="primary" />

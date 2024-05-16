@@ -15,7 +15,10 @@ import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
-import { handleSelectedServicesAndPackages, handleTreatmentSelectedServicesAndPackages } from 'src/features/clinical/config/ClinicalSlice';
+import {
+  handleSelectedServicesAndPackages,
+  handleTreatmentSelectedServicesAndPackages,
+} from 'src/features/clinical/config/ClinicalSlice';
 import DataTable from 'react-data-table-component';
 
 const AllPackages = ({ isAdded }) => {
@@ -82,7 +85,7 @@ const AllPackages = ({ isAdded }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          console.log('data::',data)
+          console.log('data::', data);
           dispatch(
             handleTreatmentSelectedServicesAndPackages({
               item: { type: 'Package', services: data?.data || [], ...item },
@@ -110,11 +113,14 @@ const AllPackages = ({ isAdded }) => {
       sortable: false,
       selector: (row) => row?.price || 0,
     },
-    {
-      name: 'Net Amount',
-      sortable: false,
-      selector: (row) => row?.net_amount || 0,
-    },
+    // {
+    //   name: 'Net Amount',
+    //   sortable: false,
+    //   selector: (row) => {
+    //     console.log(row);
+    //     return row?.net_amount || 0;
+    //   },
+    // },
     {
       name: 'Action',
       cell: (row) => (
