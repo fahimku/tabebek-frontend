@@ -95,8 +95,8 @@ const UsersSlice = createSlice({
     },
     handleUserInfoActivityLogs: (state, { payload }) => {
       const arr = [...state.user_info_activity_log];
-      if (payload.check === 'addUpdate') {
-        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
+      if (payload?.check === 'addUpdate') {
+        const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj?.id), { ...newObj }];
         state.user_info_activity_log = addOrReplace(arr, payload);
       } else {
         state.user_info_activity_log = [];
@@ -128,6 +128,10 @@ const UsersSlice = createSlice({
     },
     handleSingleUser: (state, action) => {
       state.singleUserData = {};
+    },
+    handleUserImage: (state, { payload }) => {
+      state.singleUserData[payload.type] = '';
+      // console.log(state.singleUserData[payload.type]);
     },
     UserCloneStatus: (state, action) => {
       state.isClone = action.payload;
@@ -804,6 +808,11 @@ const UsersSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['users/RemoveUserImage/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
@@ -819,6 +828,7 @@ export const {
   HandleClinicalRoster,
   HandleClinicalRosterArr,
   handleSingleUser,
+  handleUserImage,
   handleSelectedRoleServices,
   handleSelectedRolePackages,
   handleRosterList,

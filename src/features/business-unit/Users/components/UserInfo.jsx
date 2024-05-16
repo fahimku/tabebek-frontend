@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
 import FlipCameraAndroidIcon from '@mui/icons-material/FlipCameraAndroid';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -9,12 +9,13 @@ import {
   GetConsultationCharge,
   GetSingleUser,
   GetUserRoles,
+  RemoveUserImage,
   UpdateUser,
   UserImage,
   UserSignatureImage,
   UserStampImage,
 } from '../config/UsersApi';
-import { UserCloneStatus, handleUserInfoActivityLogs, storeUserInfoOld } from '../config/UsersSlice';
+import { UserCloneStatus, handleUserImage, handleUserInfoActivityLogs, storeUserInfoOld } from '../config/UsersSlice';
 import MuiCheckBox from '../../../../components/form/MuiCheckBox';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import MuiAutoComplete from '../../../../components/form/MuiAutoComplete';
@@ -30,6 +31,8 @@ import { toast } from 'react-toastify';
 // import { logoDiv } from '../../../comapny-profile/profile.style';
 import { Visibility, VisibilityOff } from '@mui/icons-material';
 import ReactCountryFlag from 'react-country-flag';
+import DeleteIcon from '@mui/icons-material/Delete';
+import MuiModal from 'src/components/ui/MuiModal';
 
 const UserInfo = ({ newtStep }) => {
   const dataFetchedRef = useRef();
@@ -72,6 +75,10 @@ const UserInfo = ({ newtStep }) => {
   // const [signatureImage, setSignatureImage] = useState(null);
   const [signatureImageObj, setSignatureImageObj] = useState(null);
 
+  const [actionId, setActionId] = useState(null);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
+
   useEffect(() => {
     if (isClone || id || singleUserData?.id) {
       dispatch(GetSingleUser(isClone || id || singleUserData?.id))
@@ -112,6 +119,14 @@ const UserInfo = ({ newtStep }) => {
     dispatch(GetAllowedPayableAccount());
     (isClone || id || singleUserData?.id) && dispatch(GetConsultationCharge(isClone || id || singleUserData?.id));
     dispatch(GetUserRoles());
+  }, []);
+
+  useEffect(() => {
+    dispatch(
+      handleUserInfoActivityLogs({
+        check: '',
+      })
+    );
   }, []);
 
   const handleImages = (userId) => {
@@ -186,14 +201,83 @@ const UserInfo = ({ newtStep }) => {
   };
 
   const genderList = ['Male', 'Female', 'Other'];
+  const handleDeleteImg = () => {
+    const body = {
+      id: id,
+      table: actionId?.table,
+      column: actionId?.image,
+      id_column: actionId?.id_column,
+    };
+    dispatch(RemoveUserImage(body))
+      .unwrap()
+      .then(({ data }) => {
+        // if (data?.success) {
+        setIsConfirm(false);
+        setOpenDelete(false);
+        dispatch(
+          handleUserImage({
+            type: actionId?.image,
+          })
+        );
+        setActionId(null);
+        if (actionId?.image === 'image') {
+          setUserImageObj(null);
+        } else if (actionId?.image === 'signature') {
+          setSignatureImageObj(null);
+        } else if (actionId?.image === 'stamp') {
+          setStampImageObj(null);
+        }
+        // }
+      });
+  };
 
   useEffect(() => {
-    dispatch(
-      handleUserInfoActivityLogs({
-        check: '',
-      })
-    );
-  }, []);
+    if (isConfirm) {
+      // if (actionId?.image === 'image' && userImageObj) {
+      //   setUserImageObj(null);
+      //   console.log(singleUserData);
+      //   if (singleUserData?.id) {
+      //     handleDeleteImg();
+      //   } else {
+      //     setIsConfirm(false);
+      //     setOpenDelete(false);
+      //     setActionId(null);
+      //   }
+      // } else if (actionId?.image === 'signature' && signatureImageObj) {
+      //   setSignatureImageObj(null);
+      //   if (singleUserData?.id) {
+      //     handleDeleteImg();
+      //   } else {
+      //     setIsConfirm(false);
+      //     setOpenDelete(false);
+      //     setActionId(null);
+      //   }
+      // } else if (actionId?.image === 'stamp' && stampImageObj) {
+      //   setStampImageObj(null);
+      //   if (singleUserData?.id) {
+      //     handleDeleteImg();
+      //   } else {
+      //     setIsConfirm(false);
+      //     setOpenDelete(false);
+      //     setActionId(null);
+      //   }
+      // } else {
+      //   handleDeleteImg();
+      // }
+      handleDeleteImg();
+    }
+  }, [isConfirm]);
+
+  const handleCancelImg = (table, image, id_column) => {
+    setActionId({
+      table,
+      image,
+      id_column,
+    });
+    setOpenDelete(true);
+  };
+
+  // console.log({ singleUserData });
 
   return (
     <>
@@ -336,8 +420,8 @@ const UserInfo = ({ newtStep }) => {
                       check: 'addUpdate',
                       id: `Nationality`,
                       newLog: v?.label || '',
-                      updatedBy: userData?.name,
-                      prevValue: userInfoOld?.country_id.label,
+                      updatedBy: userData?.name || '',
+                      prevValue: userInfoOld?.country_id?.label || '',
                     })
                   );
                 }}
@@ -599,27 +683,51 @@ const UserInfo = ({ newtStep }) => {
             </Box>
           </Box> */}
           <LogoDiv>
-            <UploadLogo
-              uploadText={t('user_image')}
-              // logoshow={userImage}
-              // setlogoshow={setUserImage}
-              isImage={singleUserData?.image}
-              sendLogo={setUserImageObj}
-            />
-            <UploadLogo
-              uploadText={t('digital_signature_user')}
-              // logoshow={signatureImage}
-              // setlogoshow={setSignatureImage}
-              isImage={singleUserData?.signature}
-              sendLogo={setSignatureImageObj}
-            />
-            <UploadLogo
-              uploadText={t('user_stamp')}
-              // logoshow={stampImage}
-              // setlogoshow={setStampImage}
-              isImage={singleUserData?.stamp}
-              sendLogo={setStampImageObj}
-            />
+            <Box className="imgCrossStyle">
+              {(singleUserData?.image || userImageObj) && (
+                <IconButton onClick={() => handleCancelImg('users', 'image', 'id')}>
+                  <DeleteIcon />
+                </IconButton>
+              )}
+              <UploadLogo
+                uploadText={t('user_image')}
+                // logoshow={userImage}
+                // setlogoshow={setUserImage}
+                isImage={singleUserData?.image}
+                sendLogo={setUserImageObj}
+                isDelete={isConfirm && actionId?.image === 'image'}
+              />
+            </Box>
+            <Box className="imgCrossStyle">
+              {(singleUserData?.signature || signatureImageObj) && (
+                <IconButton onClick={() => handleCancelImg('user_informations', 'signature', 'user_id')}>
+                  <DeleteIcon />
+                </IconButton>
+              )}
+              <UploadLogo
+                uploadText={t('digital_signature_user')}
+                // logoshow={signatureImage}
+                // setlogoshow={setSignatureImage}
+                isImage={singleUserData?.signature}
+                sendLogo={setSignatureImageObj}
+                isDelete={isConfirm && actionId?.image === 'signature'}
+              />
+            </Box>
+            <Box className="imgCrossStyle">
+              {(singleUserData?.stamp || stampImageObj) && (
+                <IconButton onClick={() => handleCancelImg('user_informations', 'stamp', 'user_id')}>
+                  <DeleteIcon />
+                </IconButton>
+              )}
+              <UploadLogo
+                uploadText={t('user_stamp')}
+                // logoshow={stampImage}
+                // setlogoshow={setStampImage}
+                isImage={singleUserData?.stamp}
+                sendLogo={setStampImageObj}
+                isDelete={isConfirm && actionId?.image === 'stamp'}
+              />
+            </Box>
           </LogoDiv>
         </Grid>
 
@@ -646,7 +754,7 @@ const UserInfo = ({ newtStep }) => {
                       newLog: v?.title,
                       updatedBy: userData?.name,
                       prevValue: userInfoOld?.allowed_payable_accounts?.title,
-                    })  
+                    })
                   );
                 }}
                 rules={{
@@ -827,6 +935,14 @@ const UserInfo = ({ newtStep }) => {
         </Grid>
         <Grid item xs={12} md={5}></Grid>
       </Grid> */}
+
+      {openDelete && (
+        <MuiModal size="xs" isdelete={setIsConfirm} open={openDelete} close={() => setOpenDelete(false)}>
+          <Typography align="center" fontSize={18}>
+            {t('delete_confirmation_msg')}
+          </Typography>
+        </MuiModal>
+      )}
     </>
   );
 };

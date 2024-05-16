@@ -12,18 +12,18 @@ import React, {
 // import Cropper from 'react-easy-crop';
 // import getCroppedImg from '../../../constants/helper';
 
-const UploadLogo = ({ uploadText, sendLogo, isImage }) => {
+const UploadLogo = ({ uploadText, sendLogo, isImage, isDelete }) => {
   // const [crop, setCrop] = useState({ x: 0, y: 0 });
   // const [rotation, setRotation] = useState(0);
   // const [zoom, setZoom] = useState(1);
   // const [croppedAreaPixels, setCroppedAreaPixels] = useState(null);
   const [logoshow, setlogoshow] = useState(null);
 
-  // useEffect(() => {
-  //   if (isImage) {
-  //     setlogoshow(isImage);
-  //   }
-  // }, []);
+  useEffect(() => {
+    if (isDelete) {
+      setlogoshow(null);
+    }
+  }, [isDelete]);
   // console.log(isImage);
 
   // const onCropComplete = useCallback(
@@ -94,14 +94,16 @@ const UploadLogo = ({ uploadText, sendLogo, isImage }) => {
         }}
         onChange={async (e) => {
           const [file] = e.target.files;
-          setlogoshow(URL.createObjectURL(file));
+          if (file) {
+            setlogoshow(URL.createObjectURL(file));
 
-          var reader = new FileReader();
-          reader.onloadend = () => {
-            reader.result;
-            sendLogo(reader?.result);
-          };
-          reader.readAsDataURL(file);
+            var reader = new FileReader();
+            reader.onloadend = () => {
+              reader.result;
+              sendLogo(reader?.result);
+            };
+            reader.readAsDataURL(file);
+          }
         }}
       >
         {uploadText}

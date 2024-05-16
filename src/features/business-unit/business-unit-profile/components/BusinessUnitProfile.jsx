@@ -461,6 +461,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
                 // setlogoshow={setSignatureImage}
                 isImage={singleBusinessUnitData?.signature}
                 sendLogo={setSignatureShow}
+                isDelete={false}
               />
               <UploadLogo
                 uploadText={t('Stamp')}
@@ -468,6 +469,7 @@ const BusinessUnitProfile = ({ setvalue }) => {
                 // setlogoshow={setStampImage}
                 isImage={singleBusinessUnitData?.stamp}
                 sendLogo={setStampShow}
+                isDelete={false}
               />
             </LogoDiv>
             {/* <Box sx={logoDiv}>
