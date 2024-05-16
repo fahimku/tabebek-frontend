@@ -31,6 +31,7 @@ export const newTempQstObj = () => ({
   isRequired: false,
   questionAns: '',
   isShowDetail: false,
+  details: '',
   radioBtnContent: [
     {
       id: uuidv4(),
@@ -160,7 +161,7 @@ const AddTemplate = () => {
     }
   }, []);
 
-  console.log('IGGGG',sectionContent);
+  console.log('IGGGG', sectionContent);
 
   const renderCard = useCallback(
     (card, index) => {
