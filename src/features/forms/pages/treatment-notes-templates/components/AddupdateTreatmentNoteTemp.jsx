@@ -74,6 +74,13 @@ const checkBoxContent = [
     valueAns: false,
   },
 ];
+const dropDownContent = [
+  {
+    id: uuidv4(),
+    isAdd: true,
+    value: '',
+  },
+];
 
 const AddupdateTreatmentNoteTemp = () => {
   const dispatch = useDispatch();
@@ -97,7 +104,7 @@ const AddupdateTreatmentNoteTemp = () => {
   useEffect(() => {
     if (dataFetchRef.current) return;
     dataFetchRef.current = true;
-   
+
     if (id) {
       dispatch(ViewSingleTreatmentNote(id))
         .unwrap()
@@ -227,6 +234,7 @@ const AddupdateTreatmentNoteTemp = () => {
             questionAns: null,
             radioBtnContent: radioBtnContent,
             checkBoxContent: checkBoxContent,
+            dropDownContent: dropDownContent,
           });
         } else if (chooseType === 'paragraph') {
           newquesarr.push({
@@ -237,6 +245,7 @@ const AddupdateTreatmentNoteTemp = () => {
             questionAns: null,
             radioBtnContent: radioBtnContent,
             checkBoxContent: checkBoxContent,
+            dropDownContent: dropDownContent,
           });
         } else if (chooseType === 'radiobuttons') {
           quesItem?.answer?.forEach((_, ansIndex) => {
@@ -262,6 +271,7 @@ const AddupdateTreatmentNoteTemp = () => {
             questionAns: null,
             radioBtnContent: newansarr,
             checkBoxContent: checkBoxContent,
+            dropDownContent: dropDownContent,
           });
           newansarr = [];
         } else if (chooseType === 'checkboxes') {
@@ -290,6 +300,7 @@ const AddupdateTreatmentNoteTemp = () => {
             questionAns: null,
             radioBtnContent: radioBtnContent,
             checkBoxContent: newansarr,
+            dropDownContent: dropDownContent,
           });
           newansarr = [];
         } else if (chooseType === 'date') {
@@ -301,6 +312,7 @@ const AddupdateTreatmentNoteTemp = () => {
             questionAns: null,
             radioBtnContent: radioBtnContent,
             checkBoxContent: checkBoxContent,
+            dropDownContent: dropDownContent,
           });
         }
       });

@@ -30,7 +30,7 @@ export default function SubSectionAccordion({ index, sectionItem, sectionContent
   }, [questionCards]);
 
   const [{ handlerId }, drop] = useDrop({
-    accept: 'section',
+    accept: 'sectioncard',
     collect(monitor) {
       return {
         handlerId: monitor.getHandlerId(),
@@ -76,7 +76,7 @@ export default function SubSectionAccordion({ index, sectionItem, sectionContent
   });
 
   const [{ isDragging }, drag, preview] = useDrag({
-    type: 'section',
+    type: 'sectioncard',
     item: () => {
       return { id: sectionItem?.id, index };
     },
@@ -136,9 +136,9 @@ export default function SubSectionAccordion({ index, sectionItem, sectionContent
       return update(prevCards, { [index]: { $merge: { isShowSectionDesc: value } } });
     });
   };
-  //   console.log('sectionItem', sectionItem);
+
   return (
-    <>
+    <Box sx={{ pt: 1 }}>
       <Accordion sx={style} expanded={expand}>
         <AccordionSummary
           expandIcon={toggleIcon}
@@ -199,7 +199,7 @@ export default function SubSectionAccordion({ index, sectionItem, sectionContent
           />
         </AccordionDetails>
       </Accordion>
-    </>
+    </Box>
   );
 }
 

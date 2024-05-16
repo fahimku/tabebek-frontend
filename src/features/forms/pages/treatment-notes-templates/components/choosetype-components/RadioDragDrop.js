@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import RadioBtnGroup from './RadioBtnGroup';
 import { useState } from 'react';
 import { useEffect } from 'react';
+import { Box, Checkbox, FormControlLabel } from '@mui/material';
 
 export const RadioDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
   const [radioCards, setRadioCards] = useState(questionCard?.radioBtnContent);
@@ -39,5 +40,21 @@ export const RadioDragDrop = ({ index, questionCards, setQuestionCards, question
     [radioCards]
   );
 
-  return <>{radioCards?.map((card, i) => renderCard(card, i))}</>;
+  const toggleCheckBox = (e) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { isShowDetail: e.target.checked } } });
+    });
+  };
+
+  return (
+    <>
+      {radioCards?.map((card, i) => renderCard(card, i))}
+      <Box style={{ fontSize: '.2rem' }}>
+        <FormControlLabel
+          control={<Checkbox size="small" checked={questionCards?.isShowDetail} onChange={toggleCheckBox} />}
+          label="Want to show detail?"
+        />
+      </Box>
+    </>
+  );
 };

@@ -19,7 +19,7 @@ const AddQuestion = ({ questionCards, setQuestionCards }) => {
 
   const renderCard = useCallback(
     (card, index) => {
-      return card.type !== 'section' ? (
+      return card?.type !== 'section' ? (
         <QuestionAccordion
           key={card?.id}
           index={index}
