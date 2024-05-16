@@ -497,9 +497,7 @@ const SpecialCaseDialog = ({
         startTime={specialCaseBreakDialogOpn?.startTime}
         // endTime={selectedEndTime}
         // startTime={selectedStartTime}
-        handleSubmitBrkModal={() => {
-          console.log('israil');
-        }}
+        handleSubmitBrkModal={() => {}}
       />
     </MuiDialog>
   );

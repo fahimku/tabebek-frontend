@@ -30,6 +30,7 @@ export const newTempQstObj = () => ({
   qType: 'Single-Line Input',
   isRequired: false,
   questionAns: '',
+  isShowDetail: false,
   radioBtnContent: [
     {
       id: uuidv4(),
@@ -89,6 +90,13 @@ export const newTempQstObj = () => ({
       valueAns: false,
     },
   ],
+  dropDownContent: [
+    {
+      id: uuidv4(),
+      isAdd: true,
+      value: '',
+    },
+  ],
 });
 
 export const newTempObj = (type) => {
@@ -121,7 +129,6 @@ const AddTemplate = () => {
     },
   });
   const [sectionContent, setSectionContent] = useState(tempState);
-  console.log(sectionContent);
 
   useEffect(() => {
     if (id) {
@@ -152,6 +159,8 @@ const AddTemplate = () => {
         });
     }
   }, []);
+
+  console.log('IGGGG',sectionContent);
 
   const renderCard = useCallback(
     (card, index) => {
@@ -194,7 +203,7 @@ const AddTemplate = () => {
       qCount += item?.questionsContent?.length;
     });
 
-    // console.log(sectionContent);
+    console.log('sectionContent :::', sectionContent);
 
     const body = {
       id,

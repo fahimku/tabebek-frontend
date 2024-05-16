@@ -9,6 +9,7 @@ import ParagraphTextFormate from './ParagraphTextFormate';
 import CheckBoxFormate from './CheckBoxFormate';
 import { useDispatch, useSelector } from 'react-redux';
 import { handleTreatmentNoteObj } from '../config/TreatmentNotesTemplatesSlice';
+import DropdownFormate from './DropdownFormate';
 
 const AddNewTemplateSection = ({ section, index }) => {
   const dispatch = useDispatch();
@@ -153,6 +154,7 @@ const AddNewTemplateSection = ({ section, index }) => {
                 {item?.type === 'checkboxes' && (
                   <CheckBoxFormate questionObj={item} questionIndex={index} sectionIndex={sectionIndex} />
                 )}
+               
               </Grid>
             </Grid>
             <Divider className="hLine" />

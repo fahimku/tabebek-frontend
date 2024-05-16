@@ -3,6 +3,7 @@ import { useCallback } from 'react';
 import CheckboxBtnGroup from './CheckboxBtnGroup';
 import { useState } from 'react';
 import { useEffect } from 'react';
+import { Box, Checkbox, FormControlLabel } from '@mui/material';
 
 export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
   const [checkboxCards, setCheckboxCards] = useState(questionCard?.checkBoxContent);
@@ -39,5 +40,21 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
     [checkboxCards]
   );
 
-  return <div>{checkboxCards?.map((card, i) => renderCard(card, i))}</div>;
+  const toggleCheckBox = (e) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { isShowDetail: e.target.checked } } });
+    });
+  };
+
+  return (
+    <div>
+      {checkboxCards?.map((card, i) => renderCard(card, i))}
+      <Box style={{ fontSize: '.2rem' }}>
+        <FormControlLabel
+          control={<Checkbox size="small" checked={questionCards?.isShowDetail} onChange={toggleCheckBox} />}
+          label="Want to show detail?"
+        />
+      </Box>
+    </div>
+  );
 };

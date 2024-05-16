@@ -21,6 +21,7 @@ import { useEffect } from 'react';
 import { v4 as uuidv4 } from 'uuid';
 import update from 'immutability-helper';
 import MuiTextField from 'src/components/form/MuiTextField';
+import { DropdownDragDrop } from '../choosetype-components/DropdownDragDrop';
 
 const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, questionCard }) => {
   const ref = useRef(null);
@@ -245,6 +246,13 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
             />
           ) : questionCard?.qType === 'Yes/No (Boolean)' ? (
             <SwitchBtn />
+          ) : questionCard?.qType === 'Drop Down' ? (
+            <DropdownDragDrop
+              index={index}
+              questionCards={questionCards}
+              setQuestionCards={setQuestionCards}
+              questionCard={questionCard}
+            />
           ) : (
             ''
           )}
