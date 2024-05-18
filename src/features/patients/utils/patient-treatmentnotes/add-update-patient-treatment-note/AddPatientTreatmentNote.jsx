@@ -1,4 +1,13 @@
-import { Accordion, AccordionDetails, AccordionSummary, Box, Button, Grid, IconButton, Typography } from '@mui/material';
+import {
+  Accordion,
+  AccordionDetails,
+  AccordionSummary,
+  Box,
+  Button,
+  Grid,
+  IconButton,
+  Typography,
+} from '@mui/material';
 import React from 'react';
 import { useState } from 'react';
 import { useDispatch } from 'react-redux';
@@ -8,6 +17,7 @@ import PatientTNoteQuestionAccordion from './PatientTNoteQuestionAccordion';
 import { useEffect } from 'react';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import { useSelector } from 'react-redux';
+import AddSubPatientTreatmentNote from '../add-update-sub-patient-treatment-note/AddSubPatientTreatmentNote';
 
 const AddPatientTreatmentNote = ({
   // questionCards,
@@ -36,7 +46,20 @@ const AddPatientTreatmentNote = ({
 
   const renderQuestions = useCallback(
     (card, index) => {
-      return (
+      return card?.type === 'section' ? (
+        <AddSubPatientTreatmentNote
+          {...{
+            index,
+            sectionCard: card,
+            sectionContent,
+            handleCopyPrevious,
+            prevNote,
+            setSectionContent,
+            setLoading,
+            control,
+          }}
+        />
+      ) : (
         <PatientTNoteQuestionAccordion
           key={card?.id}
           index={index}
@@ -85,7 +108,7 @@ const AddPatientTreatmentNote = ({
           </Box>
         </AccordionSummary>
         <AccordionDetails>
-          <Typography variant='caption'>{sectionCard?.sectionDescription || ''}</Typography>
+          <Typography variant="caption">{sectionCard?.sectionDescription || ''}</Typography>
           {questionCards?.map((card, i) => renderQuestions(card, i))}
         </AccordionDetails>
       </Accordion>

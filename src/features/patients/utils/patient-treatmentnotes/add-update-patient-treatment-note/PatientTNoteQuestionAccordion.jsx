@@ -5,8 +5,11 @@ import PatientTNoteDate from './PatientTNoteDate';
 import PatientTNoteRadioBtn from './PatientTNoteRadioBtn';
 import PatientTNoteCheckBox from './PatientTNoteCheckBox';
 import PatientTNoteBoolean from './PatientTNoteBoolean';
-import { Grid, Typography } from '@mui/material';
+import { Box, Grid, Typography } from '@mui/material';
 import { useState } from 'react';
+import MuiTextField from 'src/components/form/MuiTextField';
+import update from 'immutability-helper';
+import PatientTNoteDropDown from './PatientTNoteDropDown';
 
 const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
   return (
@@ -19,6 +22,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
         }}
       >
         <Typography>{`${questionCard?.questionTitle || ''}`}</Typography>
+        <Typography variant="caption">{`${questionCard?.questionDescription || ''}`}</Typography>
       </Grid>
       {questionCard?.qType === 'Single-Line Input' && (
         <PatientTNoteInputField
@@ -64,7 +68,31 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
           control={control}
         />
       )}
-      <br />
+      {questionCard?.qType === 'Drop Down' && (
+        <PatientTNoteDropDown
+          index={index}
+          questionCard={questionCard}
+          setQuestionCards={setQuestionCards}
+          control={control}
+        />
+      )}
+
+      {questionCard?.isShowDetail && (
+        <Box>
+          <MuiTextField
+            changehandler={(newValue) => {
+              setQuestionCards((prevCards) => {
+                return update(prevCards, { [index]: { $merge: { details: newValue } } });
+              });
+            }}
+            inputValue={questionCard?.details || ''}
+            name=""
+            label={'Enter Description'}
+            multiline
+            rows={2}
+          />
+        </Box>
+      )}
     </>
   );
 };
