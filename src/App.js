@@ -9,9 +9,12 @@ import { useDispatch } from 'react-redux';
 // import useTabActive from './hooks/useTabActive';
 // import { useEffect } from 'react';
 import MainRoutes from './routes/MainRoutes';
+import AddUpdateAppt from './features/schedules/add-update-appt';
+import { useSelector } from 'react-redux';
 
 const App = () => {
   const dispatch = useDispatch();
+  const { apptModal } = useSelector((state) => state.AddUpdateApptSlice);
   // State for on app notification.
   const [notificationState, setNotificationState] = useState({
     open: false,
@@ -67,6 +70,7 @@ const App = () => {
       <DndProvider backend={HTML5Backend}>
         <MainRoutes />
       </DndProvider>
+      {apptModal && <AddUpdateAppt />}
     </>
   );
 };

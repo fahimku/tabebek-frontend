@@ -105,7 +105,7 @@ const ServiceOrderDetails = () => {
   };
 
   useEffect(() => {
-    if (selectedItemsList.length > 0) {
+    if (selectedItemsList?.length > 0) {
       calcFunc(selectedItemsList);
     }
   }, [singleObjData]);

@@ -60,7 +60,7 @@ const ReferralViewModel = ({ open, setOpen, row }) => {
         }}
         // isdelete={setIsConfirm}
         text2={t('save')}
-        size="sm"
+        size="lg"
       >
         <Grid
           container

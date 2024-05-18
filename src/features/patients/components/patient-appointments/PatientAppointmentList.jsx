@@ -411,7 +411,7 @@ const PatientAppointmentList = () => {
         handlePerRowsChange={handlePerRowsChange}
       />
 
-      {apptModal && <AddUpdateAppt />}
+      {/* {apptModal && <AddUpdateAppt />} */}
     </>
   );
 };

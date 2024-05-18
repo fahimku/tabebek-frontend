@@ -26,7 +26,7 @@ const NewApptDashboard = () => {
           )}
         </Grid>
       </Grid>
-      {apptModal && <AddUpdateAppt />}
+      {/* {apptModal && <AddUpdateAppt />} */}
     </>
   );
 };
