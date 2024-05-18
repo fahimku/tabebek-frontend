@@ -10,6 +10,7 @@ import { useDispatch } from 'react-redux';
 import { handlePatientComment } from 'src/features/patients/config/PatientSlice';
 import moment from 'moment';
 import { deleteApptWaiting } from '../configs/WaitingAppointmentApi';
+import { handleAptFrom, setApptModal } from '../../add-update-appt/config/AddUpdateApptSlice';
 
 const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue }) => {
   const dispatch = useDispatch();
@@ -66,7 +67,8 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
     setMenu(null);
   };
   const handleCreateAppointment = () => {
-    console.log('hello');
+    dispatch(setApptModal(true));
+    dispatch(handleAptFrom('apptList'));
   };
 
   return (
@@ -75,10 +77,12 @@ const TableAction = ({ row, fetchList, setShow, show, setMode, mode, setValue })
         <MoreVertIcon />
       </IconButton>
       {menu && (
-        <DropDown ddlist={[]} ddWidth="8rem" control={menu} setcontrol={setMenu}>
-          {row.status === 'Pending' && <MenuItem onClick={() => handleCreateAppointment()}>Create Appt.</MenuItem>}
+        <DropDown ddlist={[]} control={menu} setcontrol={setMenu}>
           <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
           <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>
+          {row.status === 'Pending' && (
+            <MenuItem onClick={() => handleCreateAppointment()}>Create Appointment</MenuItem>
+          )}
         </DropDown>
       )}
       {openDelete && (

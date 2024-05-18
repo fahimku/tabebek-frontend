@@ -32,7 +32,7 @@ const AptReferrals = () => {
   const { calendarPatientList, calendarStaffList, calendarSpList } = useSelector((state) => state.ApptCalendarSlice);
 
   const [loading, setLoading] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [data, setData] = useState([]);
@@ -105,7 +105,6 @@ const AptReferrals = () => {
         if (data.success) {
           // handleFilter({ check: 'staff_id', value: data?.data[0] });
           fetchList();
-
         }
       });
   }, []);

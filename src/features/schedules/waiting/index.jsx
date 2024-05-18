@@ -453,14 +453,3 @@ const WaitingAppointmentMain = () => {
 };
 
 export default WaitingAppointmentMain;
-
-const insuranceStyle = {
-  '& .MuiAutocomplete-tag': {
-    height: '1.4rem',
-    fontSize: '12px !important',
-    maxWidth: '70px !important',
-    '& .MuiChip-deleteIcon': {
-      fontSize: '15px !important',
-    },
-  },
-};

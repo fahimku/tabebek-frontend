@@ -28,15 +28,16 @@ const RefrralTableAction = ({ selectedItem, index, open, setOpen, setRow }) => {
 
       {menu && (
         <DropDown ddlist={[]} ddWidth="11rem" control={menu} setcontrol={setMenu}>
-          <MenuItem onClick={() => handleRefrralServiceOrder()}>Create Service Order</MenuItem>
+          {' '}
           <MenuItem
             onClick={() => {
               setOpen(true);
               setRow(selectedItem);
             }}
           >
-            view
+            View
           </MenuItem>
+          <MenuItem onClick={() => handleRefrralServiceOrder()}>Create Service Order</MenuItem>
         </DropDown>
       )}
     </>
