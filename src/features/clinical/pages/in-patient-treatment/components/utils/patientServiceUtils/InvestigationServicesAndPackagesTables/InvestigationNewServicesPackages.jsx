@@ -199,10 +199,10 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
   };
 
   const handleConsumQty = (row) => {
-    if (!row?.credit_note_qty || !row?.delivery_note_quantity) {
-      return 0;
-    }
-    return Number(row?.delivery_note_quantity) - Number(row?.credit_note_qty);
+    // if (!row?.credit_note_qty || !row?.delivery_note_quantity) {
+    //   return 0;
+    // }
+    return Number(row?.delivery_note_quantity) - Number(row?.credit_note_qty) || 0;
   };
 
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
@@ -295,18 +295,18 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
                 disabledStatus
                   ? true
                   : row?.status === 'Approved' && Number(row?.deliverd_quantities) !== 0
-                  ? false
-                  : true
+                    ? false
+                    : true
               }
               onClick={() => handleApprovalStatus(row)}
             >
               {row?.status !== 'Approved'
                 ? 'Draft'
                 : row?.deliverd_quantities > 0
-                ? 'Completed'
-                : Number(row?.quantity) === Number(row?.delivery_note_quantity)
-                ? 'Completed'
-                : 'Pending'}
+                  ? 'Completed'
+                  : Number(row?.quantity) === Number(row?.delivery_note_quantity)
+                    ? 'Completed'
+                    : 'Pending'}
             </Button>
           </Box>
         </>

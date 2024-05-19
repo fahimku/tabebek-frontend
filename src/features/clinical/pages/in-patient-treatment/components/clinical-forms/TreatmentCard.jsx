@@ -26,12 +26,14 @@ import {
 } from 'src/features/clinical/config/ClinicalApi';
 import { useEffect } from 'react';
 import { useLocation } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit, disabledStatus }) => {
   const dispatch = useDispatch();
   const { pathname } = useLocation();
   const aptId = pathname?.split('/')[3];
   const patientId = pathname?.split('/')[4];
+  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -57,7 +59,7 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
       .then(({ data }) => {
         if (data.success) {
           setInvoiceData(data.data);
-          console.log('data.data', data.data);
+          // console.log('data.data', data.data);
         }
       });
   };
@@ -70,7 +72,7 @@ const TreatmentCard = ({ singleNote, setSelectedTemplate, setLoading, handleEdit
   const actionBtns = (
     <Box className="btnWrapper">
       <InvoiceToolbar handleOpen={handleOpen}>
-        <TreatmentNoteInvoicePDF invoice={invoiceData} />
+        <TreatmentNoteInvoicePDF invoice={invoiceData} printedName={userData?.name} />
       </InvoiceToolbar>
       {singleNote?.clinic_note_status !== 'Finalize' && (
         <IconButton onClick={() => handleEdit(singleNote)} mb={0}>

@@ -54,7 +54,7 @@ const Users = () => {
     <MuiTextField
       name="search"
       label={t('')}
-      placeholder="search by Name/Phone/Email"
+      placeholder="Search by Name/Phone/Email"
       inputValue={search}
       changehandler={(newValue) => setSearch(newValue)}
     />
@@ -138,7 +138,7 @@ const Users = () => {
 
       <DropDown ddWidth="7rem" control={show} setcontrol={setShow}>
         <MenuItem onClick={() => navigate('/users/roles')}>{t('Manage Roles')}</MenuItem>
-        <MenuItem onClick={() => setImportShow(true)}>{t('Import')}</MenuItem>
+        {/* <MenuItem onClick={() => setImportShow(true)}>{t('Import')}</MenuItem> */}
         <MenuItem onClick={() => handleExportData()}>Export</MenuItem>
       </DropDown>
       {importShow && (

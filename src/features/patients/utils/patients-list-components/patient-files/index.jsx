@@ -82,7 +82,7 @@ const PatientFiles = ({ search, setSearch }) => {
       innerRef={searchRef}
       name="search"
       label={t('')}
-      placeholder="search by Name/Mrn/Mobile Number/Email"
+      placeholder="Search by Name/Mrn/Mobile Number/Email"
       required={false}
       inputValue={search}
       changehandler={(newValue) => {

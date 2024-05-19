@@ -2,6 +2,9 @@
 .custom-date-picker-container {
   position: relative !important;
 }
+.custom-date-picker-container input {
+  font-size: 12px !important;
+}
 
 .custom-date-picker-label {
   position: absolute !important;

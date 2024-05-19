@@ -32,6 +32,8 @@ const QuickSettings = () => {
       send_daily_appointment_email: false,
       is_tele_health: false,
       inactive_user: false,
+      allow_delete_assesment_forms: false,
+      allow_edit_assesment_forms: false,
     },
   });
   const { singleUserData, quickSettingOld, quick_setting_activity_log } = useSelector((state) => state.UsersSlice);
@@ -271,8 +273,16 @@ const QuickSettings = () => {
               }}
             />
             <MuiCheckBox
-              label={t('Print Auto Stamp and Signs?')}
-              name="print_auto"
+              label={t('Allow Delete Assesment forms?')}
+              name="allow_delete_assesment_forms"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <MuiCheckBox
+              label={t('Print Stamp and Signs?')}
+              name="print_stamp_signs"
               control={control}
               rules={{
                 required: false,
@@ -435,9 +445,17 @@ const QuickSettings = () => {
                 required: false,
               }}
             />
-            <MuiCheckBox
+            {/* <MuiCheckBox
               label={t('Print Stamp and Signs?')}
               name="print_only_one"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            /> */}
+            <MuiCheckBox
+              label={t('Allow Edit Assesment forms?')}
+              name="allow_edit_assesment_forms"
               control={control}
               rules={{
                 required: false,

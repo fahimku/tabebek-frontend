@@ -5,6 +5,7 @@ import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import {
   AddUser,
+  GetAllUsers,
   GetAllowedPayableAccount,
   GetConsultationCharge,
   GetSingleUser,
@@ -33,6 +34,9 @@ import { Visibility, VisibilityOff } from '@mui/icons-material';
 import ReactCountryFlag from 'react-country-flag';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import DatePicker from 'react-datepicker';
+import moment from 'moment';
 
 const UserInfo = ({ newtStep }) => {
   const dataFetchedRef = useRef();
@@ -48,6 +52,13 @@ const UserInfo = ({ newtStep }) => {
         id: '',
         role: '',
       },
+      joining_date: '',
+      employment_type: '',
+      contract_type: '',
+      dob: '',
+      contract_end_date: '',
+      line_manager: '',
+      personal_email: '',
     },
   });
   const { id } = useParams();
@@ -60,8 +71,10 @@ const UserInfo = ({ newtStep }) => {
     userRolesList,
     isClone,
     singleUserData,
+    allusersList,
   } = useSelector((state) => state.UsersSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
+  // const lineManageList = allusersList?.filter((i) => i?.id !== id);
 
   // console.log(userDocs);
   // console.log(consultationChargeList);
@@ -112,6 +125,14 @@ const UserInfo = ({ newtStep }) => {
           setValue('role_id', data?.role_id);
           setValue('consultation_charge', data?.consultation_charge);
           setValue('allowed_payable_accounts', data?.allowed_payable_accounts);
+          setValue('joining_date', data?.joining_date);
+          setValue('employment_type', data?.employment_type);
+          setValue('contract_type', data?.contract_type);
+          setValue('dob', data?.dob);
+          setValue('contract_end_date', data?.contract_end_date);
+          setValue('personal_email', data?.personal_email);
+          var filterOne = allusersList?.find((i) => i?.id === Number(data?.line_manager));
+          setValue('line_manager', filterOne);
         });
     }
     if (dataFetchedRef.current) return;
@@ -128,6 +149,30 @@ const UserInfo = ({ newtStep }) => {
       })
     );
   }, []);
+
+  const handleOpenLineM = () => {
+    if (allusersList?.length === 0) {
+      dispatch(
+        GetAllUsers({
+          start_point: 0,
+          limit: 1000,
+          search: '',
+        })
+      );
+    }
+  };
+
+  const handleJoiningDate = (date) => {
+    setValue('joining_date', date);
+  };
+
+  const handleDobDate = (date) => {
+    setValue('dob', date);
+  };
+
+  const handleContractEndDate = (date) => {
+    setValue('contract_end_date', date);
+  };
 
   const handleImages = (userId) => {
     if (userImageObj) {
@@ -160,14 +205,16 @@ const UserInfo = ({ newtStep }) => {
   };
 
   const handleUser = (data) => {
+    var fJoinDate = watch('joining_date') ? moment(watch('joining_date')).format('DD-MM-YYYY') : '';
+    var fDob = watch('dob') ? moment(watch('dob')).format('DD-MM-YYYY') : '';
+    var fContrctDate = watch('contract_end_date') ? moment(watch('contract_end_date')).format('DD-MM-YYYY') : '';
+
+    data.joining_date = fJoinDate;
+    data.fDob = fDob;
+    data.contract_end_date = fContrctDate;
+    data.line_manager = data?.line_manager?.id || '';
     data.inactive_user = 'Active';
-    // watch('inactive_user') ? 'InActive' : 'Active';
     data.consultation_charge_id = watch('consultation_charge')?.id || '';
-    // data.country_id = {
-    //   value: data?.country_id?.value,
-    //   label: data?.country_id?.label,
-    //   phone: data?.country_id?.phone,
-    // };
 
     const body = {
       id: id || singleUserData?.id,
@@ -494,7 +541,7 @@ const UserInfo = ({ newtStep }) => {
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
                 isRequired={true}
-                label={t('Role')}
+                label="Role"
                 name="role_id"
                 list={userRolesList}
                 getOptionLabel={(option) => option.role || ''}
@@ -541,7 +588,7 @@ const UserInfo = ({ newtStep }) => {
             <Grid item xs={12} md={6}>
               <MuiTextField
                 name="maximum_discount_percentage"
-                label={t('Maximum Discount Percentage')}
+                label={t('Allowed Discount(%)')}
                 type="number"
                 inputValue={watch('maximum_discount_percentage')}
                 changehandler={(newValue) => {
@@ -568,7 +615,7 @@ const UserInfo = ({ newtStep }) => {
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiAutoComplete
-                label={t('Consultation Charge')}
+                label={t('Default Consultation')}
                 name="consultation_charge"
                 disabled={!id}
                 list={consultationChargeList}
@@ -616,6 +663,142 @@ const UserInfo = ({ newtStep }) => {
                 }}
               />
             </Grid>
+            <Grid item xs={12} md={6}>
+              <CustomDatePicker label="Date Of Birth">
+                <DatePicker
+                  selected={watch('dob')}
+                  maxDate={moment(new Date())}
+                  onChange={(date) => handleDobDate(date)}
+                  className="custom-date-picker"
+                  dateFormat="dd/MM/yyyy"
+                  placeholderText="DD/MM/YYYY"
+                  isClearable
+                />
+              </CustomDatePicker>
+            </Grid>
+
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={true}
+                name="employment_type"
+                label={t('Employment Type')}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Employment Type`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.employment_type,
+                    })
+                  );
+                }}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={true}
+                name="contract_type"
+                label={t('Contract Type')}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Contract Type`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.contract_type,
+                    })
+                  );
+                }}
+                control={control}
+                rules={{
+                  required: true,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <CustomDatePicker label="Joining Date">
+                <DatePicker
+                  selected={watch('joining_date')}
+                  onChange={(date) => handleJoiningDate(date)}
+                  className="custom-date-picker"
+                  dateFormat="dd/MM/yyyy"
+                  placeholderText="DD/MM/YYYY"
+                  isClearable
+                />
+              </CustomDatePicker>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <CustomDatePicker label="Contract End Date">
+                <DatePicker
+                  selected={watch('contract_end_date')}
+                  onChange={(date) => handleContractEndDate(date)}
+                  className="custom-date-picker"
+                  dateFormat="dd/MM/yyyy"
+                  placeholderText="DD/MM/YYYY"
+                  isClearable
+                />
+              </CustomDatePicker>
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                isRequired={false}
+                label="Line Manager"
+                name="line_manager"
+                list={allusersList}
+                getOptionLabel={(option) => option?.name || ''}
+                isOptionEqualToValue={(option, value) => option?.id == value?.id}
+                onOpen={() => handleOpenLineM()}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Line Manager`,
+                      newLog: v?.role,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.line_manager,
+                    })
+                  );
+                }}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiTextField
+                isRequired={false}
+                name="personal_email"
+                label={t('Personal Email')}
+                control={control}
+                changehandler={(v) => {
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Personal Email`,
+                      newLog: v,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.personal_email,
+                    })
+                  );
+                }}
+                rules={{
+                  required: false,
+                  pattern: {
+                    value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
+                    message: t('invalid_email'),
+                  },
+                }}
+              />
+            </Grid>
+
             <Grid item xs={12} md={6}>
               <MuiCheckBox
                 label={t('Send Welcome Email')}

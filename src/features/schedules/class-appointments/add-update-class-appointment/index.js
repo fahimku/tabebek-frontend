@@ -31,11 +31,11 @@ const AddUpdateClassAppointment = ({ open, close, id }) => {
       TabPanel: <ClassApptPatients />,
       isShow: false,
     },
-    {
-      label: 'Services',
-      TabPanel: <ClassApptServices />,
-      isShow: false,
-    },
+    // {
+    //   label: 'Services',
+    //   TabPanel: <ClassApptServices />,
+    //   isShow: false,
+    // },
     {
       label: 'Waiting Appointments',
       TabPanel: <WaitingAppointmentMain />,

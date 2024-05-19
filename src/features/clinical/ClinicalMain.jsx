@@ -39,11 +39,12 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import ClinicalPatientSearch from './utils/ClinicalPatientSearch';
 import { fTimeString } from 'src/utils/formatTime';
 import Groups2Icon from '@mui/icons-material/Groups2';
+import moment from 'moment';
 
 export const checkAptColor = (status) => {
   switch (status) {
     case 'Scheduled':
-      return '#ff4d4d';
+      return '#17a2b8';
     case 'Visited':
       return '#BC8F8F';
     case 'Cancelled':
@@ -57,7 +58,7 @@ export const checkAptColor = (status) => {
     case 'Confirmed':
       return '#b592ff';
     default:
-      return '#ff4d4d';
+      return '#17a2b8';
   }
 };
 
@@ -126,6 +127,7 @@ const ClinicalMain = () => {
     start_date: getDateFormate(filterObj.start_date) || '',
     end_date: getDateFormate(filterObj.end_date) || '',
     patient_id: filterObj.search?.id || '',
+    appointment_status: filterObj?.appointment_status === 'Total Patients' ? '' : filterObj?.appointment_status,
     start_point: 0,
     limit: rowsPerPage1,
   };
@@ -178,31 +180,36 @@ const ClinicalMain = () => {
     {
       name: 'Total Patients',
       number: aptClinicList?.new_patient || 0,
-      bgcolor: '#c6f1ff',
+      bgcolor: filterObj?.appointment_status === 'Total Patients' ? '#6cdbff' : '#c6f1ff',
+      color: filterObj?.appointment_status === 'Total Patients' ? '#fff' : '#000',
       image: dPatient,
     },
     {
       name: 'Arrived',
       number: aptClinicList?.nurse_seen || 0,
-      bgcolor: '#EBFFEB',
+      bgcolor: filterObj?.appointment_status === 'Arrived' ? '#60db60' : '#EBFFEB',
+      color: filterObj?.appointment_status === 'Arrived' ? '#fff' : '#000',
       image: dNurse,
     },
     {
       name: 'In Progress',
       number: aptClinicList?.doctor_seen || 0,
-      bgcolor: '#F5F5F4',
+      bgcolor: filterObj?.appointment_status === 'In Progress' ? '#b9b9b9' : '#F5F5F4',
+      color: filterObj?.appointment_status === 'In Progress' ? '#fff' : '#000',
       image: dDoctor,
     },
     {
       name: 'Completed',
       number: aptClinicList?.visit_complete || 0,
-      bgcolor: '#F9FFDF',
+      bgcolor: filterObj?.appointment_status === 'Completed' ? '#ebff93' : '#F9FFDF',
+      color: filterObj?.appointment_status === 'Completed' ? '#fff' : '#000',
       image: dCompleteinvoice,
     },
     {
       name: 'Cancelled',
       number: aptClinicList?.cancel_appt || 0,
-      bgcolor: '#ffd9d9',
+      bgcolor: filterObj?.appointment_status === 'Cancelled' ? '#ff7676' : '#ffd9d9',
+      color: filterObj?.appointment_status === 'Cancelled' ? '#fff' : '#000',
       image: dCompleteinvoice,
     },
   ];
@@ -235,6 +242,10 @@ const ClinicalMain = () => {
       check: 'search',
       value: '',
     });
+    handleFilter({
+      value: 'Total Patients',
+      check: 'appointment_status',
+    });
     reset();
     setPage1(0);
     setRowsPerPage1(20);
@@ -243,6 +254,7 @@ const ClinicalMain = () => {
       start_date: getDateFormate(getToday()),
       end_date: getDateFormate(getToday()),
       patient_id: '',
+      appointment_status: '',
       start_point: 0,
       limit: 20,
     };
@@ -264,6 +276,15 @@ const ClinicalMain = () => {
       });
   };
 
+  const handleCardFilter = (item) => {
+    handleFilter({
+      value: item?.name,
+      check: 'appointment_status',
+    });
+    body.appointment_status = item?.name === 'Total Patients' ? '' : item?.name;
+    dispatch(GetAptClinic(body));
+  };
+
   return (
     <>
       <Box sx={boxWrapper}>
@@ -277,7 +298,12 @@ const ClinicalMain = () => {
         <Grid container spacing={2}>
           {dashboardList?.map((item) => (
             <Grid item xs={12} md={2.4}>
-              <DoctorPatientCard bgcolor={item?.bgcolor}>
+              <DoctorPatientCard
+                bgcolor={item?.bgcolor}
+                color={item?.color}
+                isShadow={item?.name === filterObj?.appointment_status}
+                onClick={() => handleCardFilter(item)}
+              >
                 <Box>
                   <Typography className="title">{item?.name}</Typography>
                   <Typography className="number">{item?.number}</Typography>
@@ -293,7 +319,7 @@ const ClinicalMain = () => {
             <CustomDatePicker label={t('Start Date')}>
               <DatePicker
                 selected={filterObj.start_date}
-                maxDate={filterObj?.end_date}
+                // maxDate={filterObj?.end_date}
                 onChange={(date) => {
                   handleStartDate(date);
                 }}
@@ -309,7 +335,7 @@ const ClinicalMain = () => {
             <CustomDatePicker label={t('End Date')}>
               <DatePicker
                 selected={filterObj?.end_date}
-                minDate={filterObj?.start_date}
+                // minDate={filterObj?.start_date}
                 onChange={(date) => {
                   handleEndDate(date);
                 }}
@@ -343,10 +369,11 @@ const ClinicalMain = () => {
               <>
                 <MuiTable headlist={tableHead}>
                   {aptClinicList?.data?.map((item, index) => {
-                    console.log(item?.class_relation_id);
                     return (
                       <TableRow key={item?.id}>
-                        <TableCell>{item?.appointment_date}</TableCell>
+                        <TableCell>
+                          {item?.appointment_date ? moment(item?.appointment_date).format('DD-MM-YYYY') : '-'}
+                        </TableCell>
                         <TableCell
                           sx={{
                             fontSize: '14px',

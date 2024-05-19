@@ -763,11 +763,11 @@ const InPatientTreatment = () => {
         </Grid>
         <Grid item xs={12} lg={9}>
           <Box sx={reportTableWrapper}>
+            {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
             {active === 'vital-signs' && clinical_vital_signs_module?.view && <VitalSigns setIsDraft={setIsDraft} />}
             {active === 'allergies' && <AllergiesAndImmunization setIsDraft={setIsDraft} />}
             {active === 'history-and-examination' && <HistoryAndExamination setIsDraft={setIsDraft} />}
             {active === 'complaint' && <PresentingComplaint setIsDraft={setIsDraft} />}
-            {active === 'invest-proced' && <AddUpdateInventigation setIsDraft={setIsDraft} />}
             {active === 'presc-medic' && <PrescriptionMedicine setIsDraft={setIsDraft} />}
             {active === 'diagnosis' && <FinalDiagnosis setIsDraft={setIsDraft} />}
             {active === 'treatment-forms' && (

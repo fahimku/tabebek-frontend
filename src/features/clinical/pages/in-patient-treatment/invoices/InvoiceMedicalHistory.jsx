@@ -178,13 +178,13 @@ export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index
     <>
       <View style={{ marginTop: 10, marginBottom: 10 }}>
         <Text style={[styles.titleEng, styles.bgTitle]}>
-          {isPrintAll && `${index}-`} Medical History/ <Text style={styles.titleArabic1}>تاريخ </Text>
+          {isPrintAll && `${index}-`} Medical History/ <Text style={styles.titleArabic1}> </Text>
         </Text>
       </View>
       <View>
         <View style={[styles.mtb3]}>
           <Text style={styles.titleEng1}>
-            Past medical history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            Past medical history / <Text style={styles.titleArabic1}> </Text>
           </Text>
           {data?.past_medical_history ? (
             <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
@@ -198,7 +198,7 @@ export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index
         </View>
         <View style={styles.mtb3}>
           <Text style={styles.titleEng1}>
-            Past surgical history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            Past surgical history / <Text style={styles.titleArabic1}> </Text>
           </Text>
           {data?.past_surgical_history ? (
             <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
@@ -212,7 +212,7 @@ export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index
         </View>
         <View style={styles.mtb3}>
           <Text style={styles.titleEng1}>
-            Past birth history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            Past birth history / <Text style={styles.titleArabic1}> </Text>
           </Text>
           {data?.birth_history ? (
             <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
@@ -226,7 +226,7 @@ export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index
         </View>
         <View style={styles.mtb3}>
           <Text style={styles.titleEng1}>
-            Past vaccination history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            Past vaccination history / <Text style={styles.titleArabic1}> </Text>
           </Text>
           {data?.vaccination_history ? (
             <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>
@@ -240,7 +240,7 @@ export default function InvoiceMedicalHistory({ invoice, data, isPrintAll, index
         </View>
         <View style={styles.mtb3}>
           <Text style={styles.titleEng1}>
-            Past dental history / <Text style={styles.titleArabic1}>تاريخ </Text>
+            Past dental history / <Text style={styles.titleArabic1}> </Text>
           </Text>
           {data?.past_dental_history ? (
             <View style={{ border: '1px dashed #cccccc !important', width: '100%', padding: 10, marginBottom: 10 }}>

@@ -1,8 +1,9 @@
 import React from 'react';
 import InsertCommentIcon from '@mui/icons-material/InsertComment';
-import { Box } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 // import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 import Groups2Icon from '@mui/icons-material/Groups2';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const ApptCard = ({ event }) => {
   // console.log(event, 'ASF');
@@ -19,6 +20,8 @@ const ApptCard = ({ event }) => {
     </Box>
   );
 
+  console.log({ event });
+
   return (
     <div>
       {pString}
@@ -28,6 +31,19 @@ const ApptCard = ({ event }) => {
         }}
       >
         {event?.patient_information?.gender || ''}
+        {event?.comment && (
+          <HtmlTooltip
+            title={
+              <Typography color="inherit" variant="caption">
+                {event?.comment}
+              </Typography>
+            }
+          >
+            <IconButton sx={msgStyle}>
+              <InsertCommentIcon />
+            </IconButton>
+          </HtmlTooltip>
+        )}
       </span>
       {/* {event?.comment && (
         <HtmlTooltip
@@ -37,27 +53,21 @@ const ApptCard = ({ event }) => {
             </Typography>
           }
         >
-          <IconButton>
+          <Box sx={msgStyle}>
             <InsertCommentIcon />
-          </IconButton>
+          </Box>
         </HtmlTooltip>
       )} */}
-      {event?.comment && (
-        <Box sx={msgStyle}>
-          <InsertCommentIcon />
-          {event?.comment}
-        </Box>
-      )}
     </div>
   );
 };
 export default ApptCard;
 const msgStyle = {
-  display: 'flex',
-  alignItems: 'center',
+  // display: 'flex',
+  // alignItems: 'center',
   '.MuiSvgIcon-root': {
-    fontSize: '10px',
-    margin: '3px',
+    fontSize: '1rem',
+    marginLeft: '3px',
     fill: '#fff',
   },
 };

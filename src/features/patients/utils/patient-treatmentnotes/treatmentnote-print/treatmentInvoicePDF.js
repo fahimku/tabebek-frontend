@@ -77,6 +77,7 @@ const styles = StyleSheet.create({
   h4: { fontSize: 13, fontWeight: 700 },
   body1: { fontSize: 10 },
   subtitle2: { fontSize: 9, fontWeight: 700 },
+  descStyle: { fontSize: 7, fontWeight: 500 },
   alignRight: { textAlign: 'right' },
   alignCenter: { textAlign: 'center' },
   page: {
@@ -169,7 +170,7 @@ TreatmentNoteInvoicePDF.propTypes = {
   invoice: PropTypes.object.isRequired,
 };
 
-export default function TreatmentNoteInvoicePDF({ invoice }) {
+export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
   const newServices = invoice?.referral_appointment?.services.map((value) => {
     return { flag: 'SER', ...value };
   });
@@ -323,6 +324,13 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
                 </Text>
                 <Text style={styles.subTitle}>{`${invoice?.appointment_number || '-'}`}</Text>
               </View>
+
+              <View style={styles.mtb3}>
+                <Text style={styles.titleEng1}>
+                  Created by / <Text style={styles.titleArabic1}></Text>
+                </Text>
+                <Text style={styles.subTitle}>{`${invoice?.created_by_information?.name || '-'}`}</Text>
+              </View>
             </View>
           </View>
           <View style={[styles.col3, { textAlign: 'right' }]}>
@@ -346,7 +354,14 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
           const isFound = secItem?.questionsContent?.some((element) => element?.questionAns);
           return (
             <View key={secItem?.id}>
-              {isFound && <Text style={[styles.sectionTitle, styles.mb8]}>{secItem?.sectionTitle || '-----'}</Text>}
+              {isFound && (
+                <>
+                  <Text style={[styles.sectionTitle, styles.mb8]}>{secItem?.sectionTitle || '-----'}</Text>
+                  {secItem?.sectionDescription && (
+                    <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
+                  )}
+                </>
+              )}
               <View style={styles.table}>
                 {secItem?.questionsContent?.map((questItem) => {
                   const showAns =
@@ -359,6 +374,9 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
                     <View style={styles.tableRow} key={questItem?.id}>
                       <View style={styles.tableCell_2}>
                         <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
+                        {questItem?.questionDescription && (
+                          <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                        )}
                       </View>
                       <View style={styles.tableCell_3}>
                         <Text>{showAns || ''}</Text>
@@ -429,7 +447,7 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
             <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
               {invoice?.body_chart?.map((bItem) => (
                 <View style={{ margin: 1 }}>
-                  <Image source={bItem?.chart} style={{ height: 150, width: 200 }} alt="stamp" />
+                  <Image source={bItem?.chart} style={{ height: 150, width: 200 }} alt="chart" />
                 </View>
               ))}
             </View>
@@ -438,7 +456,7 @@ export default function TreatmentNoteInvoicePDF({ invoice }) {
 
         {/* page numbering */}
         <Text style={styles.createdBy} fixed>
-          {`Created by: ${invoice?.created_by_information?.name || ''}`}
+          {`Printed By: ${printedName || ''}`}
         </Text>
         <Text
           style={styles.pageNumber}

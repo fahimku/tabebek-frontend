@@ -109,7 +109,7 @@ const PatientProfile = () => {
         .then(({ data: { data, success } }) => {
           if (success) {
             setUpdatePatientData(data);
-            const isCode = country_list?.find((i) => i?.value === data?.country_id?.value);
+            const isCode = country_list?.find((i) => i?.value == data?.country_id?.value);
             dispatch(handlePatienType(data?.bill_type));
             setValue('patient_mrn', data?.patient_mrn);
             setValue('registration_date', getDateFormate(new Date(data?.registration_date)));

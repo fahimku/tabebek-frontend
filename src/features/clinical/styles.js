@@ -1,20 +1,23 @@
 import { styled } from '@mui/material/styles';
 import { Box } from '@mui/material';
 
-export const DoctorPatientCard = styled(Box)(({ theme, bgcolor }) => ({
+export const DoctorPatientCard = styled(Box)(({ theme, bgcolor, color, isShadow }) => ({
   display: 'flex',
   justifyContent: 'space-between',
   alignItems: 'center',
   padding: '1.5rem',
   borderRadius: '5px',
   backgroundColor: bgcolor,
-  color: theme.palette.common.black,
+  color: color,
   textTransform: 'capitalize',
+  cursor: 'pointer',
+  boxShadow: isShadow && '0px 0px 6px 0px #bababa',
   '& .title': {
-    color: theme.palette.gray.dark,
+    color: color,
     fontSize: '.8rem',
   },
   '& .number': {
+    color: color,
     fontSize: '1.3rem',
     fontWeight: 'bold',
   },

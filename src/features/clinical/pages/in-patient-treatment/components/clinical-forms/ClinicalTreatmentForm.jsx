@@ -323,7 +323,7 @@ const ClinicalTreatmentForm = ({
     dispatch(viewAppointmentTemplateNote(data?.id))
       .unwrap()
       .then(({ data }) => {
-        console.log('viewAppointmentTemplateNote', data);
+        // console.log('viewAppointmentTemplateNote', data);
         if (data.success) {
           setSelectedTemplate(null);
           setLoading(true);

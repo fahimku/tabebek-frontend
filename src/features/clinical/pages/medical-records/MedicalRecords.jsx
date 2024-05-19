@@ -18,6 +18,7 @@ import PrintComponent from 'src/components/ui/PrintComponent';
 import InvoiceVisitSummary from '../in-patient-treatment/invoices/InvoiceVisitSummary';
 import DescriptionIcon from '@mui/icons-material/Description';
 import { HtmlTooltip, boxWrapper } from 'src/services/shared/sharedStyle';
+import moment from 'moment';
 
 const MedicalRecords = () => {
   const dispatch = useDispatch();
@@ -57,6 +58,36 @@ const MedicalRecords = () => {
     });
   }, []);
 
+  const handlePreviousVisitPrint = (item) => {
+    setOpen(item?.id);
+    setShow(null);
+    dispatch(getPrintClinicalNote(item?.id))
+      .unwrap()
+      .then(({ data }) => {
+        if (data.success) {
+          setPrintData(data?.data);
+          // console.log('item', item);
+          dispatch(
+            GetRecordSingleServiceOrderAppointment({
+              appointment_id: item?.id,
+              business_unit_id: userData?.default_login_business_unit_id,
+              bill_type: item?.patient_type || 'Cash',
+              practitioner_id: item?.staff_id,
+              patient_id: item?.patient_id,
+              gender: item?.gender,
+              type: item?.class_relation_id ? 'Service Order' : 'Appointment',
+            })
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data.success) {
+                setServicesData(data?.data);
+              }
+            });
+        }
+      });
+  };
+
   return (
     <>
       <Box mt={3} sx={boxWrapper}>
@@ -75,10 +106,10 @@ const MedicalRecords = () => {
                         background: '#EBFFEB',
                       },
                     }}
-                    onClick={() => {
-                      setOpen(item?.id);
-                      setToggle(!toggle);
-                    }}
+                    // onClick={() => {
+                    //   setOpen(item?.id);
+                    //   setToggle(!toggle);
+                    // }}
                   >
                     <TableCell
                       sx={{
@@ -88,8 +119,15 @@ const MedicalRecords = () => {
                         height: '3rem',
                       }}
                     >
-                      {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
-                      {item?.appointment_date}
+                      <IconButton
+                        onClick={() => {
+                          setOpen(item?.id);
+                          setToggle(!toggle);
+                        }}
+                      >
+                        {open === item?.id && toggle ? <KeyboardArrowUpIcon /> : <KeyboardArrowDownIcon />}
+                      </IconButton>
+                      {item?.appointment_date ? moment(item?.appointment_date).format('DD-MM-YYYY') : '-'}
                     </TableCell>
                     <TableCell>
                       <Box sx={docStrStyle}>
@@ -107,45 +145,16 @@ const MedicalRecords = () => {
                         )}
                       </Box>
                     </TableCell>
-                    <TableCell>{item?.chief_complaint}</TableCell>
-                    <TableCell>{item?.temperature}</TableCell>
-                    <TableCell>{item?.bp_sys_dia}</TableCell>
-                    <TableCell>{item?.diagnosis}</TableCell>
-                    <TableCell>{item?.medicine}</TableCell>
+                    <TableCell>{item?.chief_complaint || '-'}</TableCell>
+                    <TableCell>{item?.temperature || '-'}</TableCell>
+                    <TableCell>{item?.bp_sys_dia || '-'}</TableCell>
+                    <TableCell>{item?.diagnosis || '-'}</TableCell>
+                    <TableCell>{item?.medicine || '-'}</TableCell>
                     <TableCell>
-                      <IconButton
-                        onClick={() => {
-                          setShow(null);
-                          dispatch(getPrintClinicalNote(aptId))
-                            .unwrap()
-                            .then(({ data }) => {
-                              if (data.success) {
-                                setPrintData(data?.data);
-                                console.log('item', item);
-                                dispatch(
-                                  GetRecordSingleServiceOrderAppointment({
-                                    appointment_id: aptId,
-                                    business_unit_id: userData?.default_login_business_unit_id,
-                                    bill_type: item?.patient_type || 'Cash',
-                                    practitioner_id: item?.staff_id,
-                                    patient_id: item?.id,
-                                    gender: item?.gender,
-                                    type: item?.class_relation_id ? 'Service Order' : 'Appointment',
-                                  })
-                                )
-                                  .unwrap()
-                                  .then(({ data }) => {
-                                    if (data.success) {
-                                      setServicesData(data?.data);
-                                    }
-                                  });
-                              }
-                            });
-                        }}
-                      >
+                      <IconButton onClick={() => handlePreviousVisitPrint(item)}>
                         <LocalPrintshopTwoToneIcon />
                       </IconButton>
-                      {printData && (
+                      {printData && open === item?.id && (
                         <PrintComponent
                           text={'Visit summary'}
                           onPrintOpen={() => setPrintData(null)}

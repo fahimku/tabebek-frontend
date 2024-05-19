@@ -183,7 +183,7 @@ const BodyChart = ({ open, setOpen }) => {
 
   const sendBase64ToServer = (base64Data) => {
     // Here you can implement the logic to send the base64 data to your server
-    console.log('Sending base64 data to server:', base64Data);
+    // console.log('Sending base64 data to server:', base64Data);
     dispatch(
       handleBodyCharts({
         check: 'add',
