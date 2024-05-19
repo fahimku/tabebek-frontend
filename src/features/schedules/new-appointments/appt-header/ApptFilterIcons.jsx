@@ -1,10 +1,11 @@
 import React, { useState } from 'react';
-import { IconButton } from '@mui/material';
+import { IconButton, Typography } from '@mui/material';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import { useDispatch } from 'react-redux';
 import { handleApptFilterIcons } from '../../appt-calendar/config/ApptCalendarSlice';
 import { useSelector } from 'react-redux';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 const ApptFilterIcons = () => {
   const dispatch = useDispatch();
@@ -19,25 +20,41 @@ const ApptFilterIcons = () => {
   };
   return (
     <>
-      <IconButton
-        sx={{
-          backgroundColor: (t) => (isShowApptFilter ? t.palette.gray.lighter : ''),
-          color: (t) => (isShowApptFilter ? t.palette.secondary.main : ''),
-        }}
-        onClick={() =>
-          dispatch(
-            handleApptFilterIcons({
-              check: 'hideShow',
-              value: !isShowApptFilter,
-            })
-          )
+      <HtmlTooltip
+        title={
+          <Typography color="inherit" variant="caption">
+            Filter
+          </Typography>
         }
       >
-        <FilterAltIcon />
-      </IconButton>
-      <IconButton onClick={() => handleReset()}>
-        <FilterAltOffIcon />
-      </IconButton>
+        <IconButton
+          sx={{
+            backgroundColor: (t) => (isShowApptFilter ? t.palette.gray.lighter : ''),
+            color: (t) => (isShowApptFilter ? t.palette.secondary.main : ''),
+          }}
+          onClick={() =>
+            dispatch(
+              handleApptFilterIcons({
+                check: 'hideShow',
+                value: !isShowApptFilter,
+              })
+            )
+          }
+        >
+          <FilterAltIcon />
+        </IconButton>
+      </HtmlTooltip>
+      <HtmlTooltip
+        title={
+          <Typography color="inherit" variant="caption">
+            Clear Filter
+          </Typography>
+        }
+      >
+        <IconButton onClick={() => handleReset()}>
+          <FilterAltOffIcon />
+        </IconButton>
+      </HtmlTooltip>
     </>
   );
 };

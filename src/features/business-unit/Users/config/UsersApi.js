@@ -9,7 +9,7 @@ const config = {
 };
 
 export const GetAllUsers = createAsyncThunk('users/GetAllUsers', async (body) => {
-  let result = await apiInstance
+  let result = await AsyncInstance
     .post(`user-list`, body)
     .then((response) => {
       return response;

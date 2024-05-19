@@ -49,6 +49,20 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
 
   const patientTreatmentList = [
     {
+      title: 'Bill Items',
+      to: 'invest-proced',
+      role: clinical_investigation_module?.view,
+      // print: (
+      //   <InvoiceToolbar handleOpen={() => {}}>
+      //     <InvoiceInvestigation
+      //       invoice={SingleAptClinicObj}
+      //       tableData={selectedServicesAndPackages}
+      //       SingleAptClinicObj={SingleAptClinicObj}
+      //     />
+      //   </InvoiceToolbar>
+      // ),
+    },
+    {
       title: 'Vital Signs',
       to: 'vital-signs',
       role: clinical_vital_signs_module?.view,
@@ -93,20 +107,6 @@ const InpatientSideList = ({ active, handleClick, isSideBar }) => {
       //         provisional_diagnosis,
       //         chief_complaints,
       //       }}
-      //     />
-      //   </InvoiceToolbar>
-      // ),
-    },
-    {
-      title: 'Bill Items',
-      to: 'invest-proced',
-      role: clinical_investigation_module?.view,
-      // print: (
-      //   <InvoiceToolbar handleOpen={() => {}}>
-      //     <InvoiceInvestigation
-      //       invoice={SingleAptClinicObj}
-      //       tableData={selectedServicesAndPackages}
-      //       SingleAptClinicObj={SingleAptClinicObj}
       //     />
       //   </InvoiceToolbar>
       // ),

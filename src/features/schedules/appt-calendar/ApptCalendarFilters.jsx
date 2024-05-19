@@ -37,6 +37,7 @@ import { debounceFunc } from 'src/constants/helper';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { toast } from 'react-toastify';
 import DatePicker from 'react-datepicker';
+import { handleSearchApptFilters } from '../pages/appointments/config/AppointmentSlice';
 
 const ApptCalendarFilters = () => {
   const dispatch = useDispatch();
@@ -60,6 +61,12 @@ const ApptCalendarFilters = () => {
         .then(({ data }) => {
           if (data?.success && data?.data?.length === 1) {
             handleDoctorChange(data?.data[0]);
+            dispatch(
+              handleSearchApptFilters({
+                check: 'staff_id',
+                value: data?.data[0],
+              })
+            );
           }
         });
     }

@@ -209,7 +209,7 @@ const styles = StyleSheet.create({
 // ----------------------------------------------------------------------
 
 export default function InvoiceCommonHeader({ invoice, titleEng, titleArab, child, printData, printedName }) {
-  console.log('printData', printData, 'invoice', invoice);
+  // console.log('printData', printData, 'invoice', invoice);
 
   const createdByName = invoice?.created_by_info ? invoice?.created_by_info?.name : printData?.created_by_info?.name;
 

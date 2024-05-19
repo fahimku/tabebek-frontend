@@ -17,7 +17,7 @@ const UsersTable = ({ tableData, setSearch }) => {
   const navigate = useNavigate();
   //   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
 
-  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState(['Other Name', 'Phone', 'Nationality', 'Reg. No.']);
   const [open, setOpen] = useState(false);
 
   const tableColums = [
@@ -52,6 +52,22 @@ const UsersTable = ({ tableData, setSearch }) => {
       selector: (row) => row?.name || '-',
     },
     {
+      name: 'Other Name',
+      sortable: false,
+      omit: false,
+      grow: 4,
+      cell: (row) => <CustomTableCell value={row?.other_name} />,
+      selector: (row) => row?.other_name || '-',
+    },
+    {
+      name: 'Phone',
+      sortable: false,
+      omit: false,
+      grow: 4,
+      cell: (row) => <CustomTableCell value={row?.phone} />,
+      selector: (row) => row?.phone || '-',
+    },
+    {
       name: 'E-mail',
       sortable: false,
       omit: false,
@@ -67,9 +83,24 @@ const UsersTable = ({ tableData, setSearch }) => {
       selector: (row) => row?.phone || '-',
     },
     {
+      name: 'Nationality',
+      sortable: false,
+      omit: false,
+      grow: 3,
+      selector: (row) => row?.national_id || '-',
+    },
+    {
+      name: 'Reg. No.',
+      sortable: false,
+      omit: false,
+      grow: 3,
+      selector: (row) => row?.registration_no || '-',
+    },
+    {
       name: 'Role',
       sortable: false,
       omit: false,
+      cell: (row) => <CustomTableCell value={row?.role} />,
       selector: (row) => row?.role || '-',
     },
     {

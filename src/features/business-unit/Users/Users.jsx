@@ -218,7 +218,9 @@ const Users = () => {
       )}
       <DropDown ddWidth="7rem" control={show} setcontrol={setShow}>
         <MenuItem onClick={() => navigate('/users/roles')}>{t('Manage Roles')}</MenuItem>
-        <MenuItem onClick={() => setImportShow(true)}>{t('Import')}</MenuItem>
+        {/* <MenuItem onClick={() => setImportShow(true)} disabled>
+          {t('Import')}
+        </MenuItem> */}  
         <MenuItem
           onClick={async () => {
             // Flatten the array

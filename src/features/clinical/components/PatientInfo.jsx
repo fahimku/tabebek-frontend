@@ -10,6 +10,7 @@ import ExpandLess from '@mui/icons-material/ExpandLess';
 import ExpandMore from '@mui/icons-material/ExpandMore';
 import { getDateFormate } from 'src/constants/helper';
 import moment from 'moment';
+import { fTimeString } from 'src/utils/formatTime';
 
 const PatientInfo = () => {
   const [isCollapse, setIsCollapse] = useState(false);
@@ -22,9 +23,15 @@ const PatientInfo = () => {
   return (
     <>
       <PatientBasicInfo justifyContent="space-between">
-        <Box className="upperPart" onClick={() => setIsCollapse(!isCollapse)}>
+        <Box
+          className="upperPart"
+          onClick={() => setIsCollapse(!isCollapse)}
+          sx={{
+            backgroundColor: 'rgb(244, 246, 248)',
+          }}
+        >
           <Grid container>
-            <Grid item xs={12} sm={4} md={2}>
+            <Grid item xs={12} sm={4} md={3}>
               <CollapseStyle>
                 <Typography className="title">{t('Name')}:</Typography>
                 <Typography
@@ -38,7 +45,7 @@ const PatientInfo = () => {
                 </Typography>
               </CollapseStyle>
             </Grid>
-            <Grid item xs={12} sm={4} md={2}>
+            <Grid item xs={12} sm={4} md={1}>
               <CollapseStyle>
                 <Typography className="title">{t('MRN')}:</Typography>
                 <Typography className="content">{SingleAptClinicObj?.patient_mrn || '-'}</Typography>
@@ -71,14 +78,21 @@ const PatientInfo = () => {
           <Grid
             container
             sx={{
-              padding: '1rem',
-              backgroundColor: 'rgb(244, 246, 248)',
+              padding: '10px',
+              // backgroundColor: 'rgb(244, 246, 248)',
             }}
           >
-            <Grid item xs={12} sm={4} md={2}>
+            <Grid item xs={12} sm={4} md={3}>
               <CollapseStyle>
                 <Typography className="title">{t('DOB | Age')}:</Typography>
                 <Typography className="content">{`${dob} | ${SingleAptClinicObj?.age}`}</Typography>
+              </CollapseStyle>
+            </Grid>
+
+            <Grid item xs={12} sm={4} md={1}>
+              <CollapseStyle>
+                <Typography className="title">{t('Visit Id')}:</Typography>
+                <Typography className="content">{SingleAptClinicObj?.visit_id || '-'}</Typography>
               </CollapseStyle>
             </Grid>
 
@@ -91,20 +105,13 @@ const PatientInfo = () => {
 
             <Grid item xs={12} sm={4} md={2}>
               <CollapseStyle>
-                <Typography className="title">{t('Visit Id')}:</Typography>
-                <Typography className="content">{SingleAptClinicObj?.visit_id || '-'}</Typography>
-              </CollapseStyle>
-            </Grid>
-
-            <Grid item xs={12} sm={4} md={2}>
-              <CollapseStyle>
                 <Typography className="title">{t('Date & Time')}:</Typography>
                 <Typography className="content">
                   {`${
                     SingleAptClinicObj?.appointment_date
-                      ? getDateFormate(new Date(SingleAptClinicObj?.appointment_date))
+                      ? moment(SingleAptClinicObj?.appointment_date).format('DD-MM-YYYY')
                       : ''
-                  } ${SingleAptClinicObj?.start_time || ''}` || '-'}
+                  } ${SingleAptClinicObj?.start_time ? fTimeString(SingleAptClinicObj?.start_time) : ''}` || '-'}
                 </Typography>
               </CollapseStyle>
             </Grid>

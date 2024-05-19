@@ -6,7 +6,7 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { debounceFunc } from 'src/constants/helper';
-import { AptDoctors, AptPatients, SearchAppointment, loadingAppts } from '../../../../config/AppointmentApi';
+import { AptPatients, SearchAppointment, loadingAppts } from '../../../../config/AppointmentApi';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import SearchApptTable from '../search-appt-table/SearchApptTable';
 import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
@@ -18,14 +18,16 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import 'src/assets/ReactDatePicker.css';
+import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const apptListRef = useRef(null);
-  const { aptDoctorsList, aptPatientsList, searchAppointmentList, searchApptFilterObj } = useSelector(
+  const { aptPatientsList, searchAppointmentList, searchApptFilterObj } = useSelector(
     (state) => state.AppointmentSlice
   );
+  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
   const { control, watch, reset } = useForm({
     defaultValues: {
       start_date: searchApptFilterObj?.start_date,
@@ -57,7 +59,13 @@ const ApptListView = () => {
 
   const fetchList = () => {
     setLoading(true);
-    // console.log(body);
+
+    var docValue = '';
+    if (!watch('staff_id')) {
+      docValue = calendarStaffList?.map((i) => i?.id);
+    } else docValue = [watch('staff_id')?.id];
+    body.staff_id = docValue;
+
     dispatch(SearchAppointment(body))
       .unwrap()
       .then(({ data }) => {
@@ -75,8 +83,8 @@ const ApptListView = () => {
   }, []);
 
   const handleDocList = () => {
-    if (aptDoctorsList?.length === 0) {
-      dispatch(AptDoctors());
+    if (calendarStaffList?.length === 0) {
+      dispatch(CalendarStaff());
     }
   };
 
@@ -198,7 +206,11 @@ const ApptListView = () => {
       setLoading(true);
 
       body.start_point = startPoint + 20;
-      // console.log(searchAppointmentList?.length, totalRows);
+      var docValue = '';
+      if (!watch('staff_id')) {
+        docValue = calendarStaffList?.map((i) => i?.id);
+      } else docValue = [watch('staff_id')?.id];
+      body.staff_id = docValue;
 
       if (searchAppointmentList?.length < totalRows) {
         dispatch(loadingAppts(body))
@@ -228,11 +240,12 @@ const ApptListView = () => {
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiAutoComplete
           name="staff_id"
-          label="Doctors"
-          list={aptDoctorsList}
-          onOpen={() => handleDocList()}
+          label="Practitioner"
+          list={calendarStaffList}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
           getOptionLabel={(option) => option?.name || ''}
           changehandler={(newValue) => handleDoctor(newValue)}
+          onOpen={() => handleDocList()}
           control={control}
           rules={{
             required: false,

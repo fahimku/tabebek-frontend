@@ -15,6 +15,7 @@ import InvoiceSoapNotes from './InvoiceSoapNotes';
 import { useSelector } from 'react-redux';
 import InvoiceNotes from './InvoiceNotes';
 import InvoiceComments from './InvoiceComments';
+import InvoiceAssessmentForm from './InvoiceAssessmentForm';
 // utils
 
 const styles = StyleSheet.create({
@@ -188,6 +189,8 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
     clinical_treatment_forms_module,
   } = roleHasPermissionList;
 
+  console.log({ printData });
+
   const arrCmpnt = [
     {
       component: (
@@ -269,6 +272,17 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
         />
       ),
       hasAccess: clinical_prescription_medicine_module.view,
+    },
+    {
+      component: (
+        <InvoiceAssessmentForm
+          invoice={invoice}
+          data={printData?.template_form || []}
+          isPrintAll={true}
+          printedName={printedName}
+        />
+      ),
+      hasAccess: true,
     },
     {
       component: (

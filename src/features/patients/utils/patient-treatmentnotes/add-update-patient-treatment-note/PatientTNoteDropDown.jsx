@@ -31,7 +31,7 @@ const PatientTNoteDropDown = ({ index, questionCard, setQuestionCards }) => {
               variant="outlined"
               fullWidth
               focused
-              placeholder="please select option"
+              placeholder="Choose"
               InputLabelProps={{
                 shrink: true,
               }}

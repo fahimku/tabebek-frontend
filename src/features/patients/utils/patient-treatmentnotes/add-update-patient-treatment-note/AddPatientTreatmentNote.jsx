@@ -74,7 +74,7 @@ const AddPatientTreatmentNote = ({
   );
   const disabledStatus = SingleAptClinicObj?.clinic_note_status === 'Finalize';
 
-  console.log('questionCard:::::s', questionCards);
+  // console.log('questionCard:::::s', questionCards);
   return (
     <>
       <Accordion sx={sectionAccStyle} expanded={isExpand}>

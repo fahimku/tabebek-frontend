@@ -124,13 +124,16 @@ export default createTheme({
     },
     MuiButton: {
       styleOverrides: {
-        root: () => ({
+        root: ({ theme }) => ({
           fontSize: '13px',
           boxShadow: 'none !important',
           outlined: {
             backgroundColor: 'red',
             textTransform: 'capitalize !important',
           },
+          // '&:hover': {
+          //   backgroundColor: theme.palette.secondary.main,
+          // },
         }),
       },
     },
