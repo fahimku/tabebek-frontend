@@ -102,7 +102,7 @@ const UserInfo = ({ newtStep }) => {
           // setStampImageObj(data?.stamp);
           // setSignatureImageObj(data?.signature);
           dispatch(storeUserInfoOld(data));
-          const isCode = country_list?.find((i) => i?.value === data?.country_id?.value);
+          const isCode = country_list?.find((i) => i?.value == data?.country_id?.value);
           setValue('name', data?.name);
           setValue('other_name', data?.other_name);
           setValue('phone', data?.phone);
@@ -125,14 +125,14 @@ const UserInfo = ({ newtStep }) => {
           setValue('role_id', data?.role_id);
           setValue('consultation_charge', data?.consultation_charge);
           setValue('allowed_payable_accounts', data?.allowed_payable_accounts);
-          setValue('joining_date', data?.joining_date);
-          setValue('employment_type', data?.employment_type);
-          setValue('contract_type', data?.contract_type);
-          setValue('dob', data?.dob);
-          setValue('contract_end_date', data?.contract_end_date);
-          setValue('personal_email', data?.personal_email);
+          setValue('joining_date', data?.joining_date || '');
+          setValue('employment_type', data?.employment_type || '');
+          setValue('contract_type', data?.contract_type || '');
+          setValue('dob', data?.dob || '');
+          setValue('contract_end_date', data?.contract_end_date || '');
+          setValue('personal_email', data?.personal_email || '');
           var filterOne = allusersList?.find((i) => i?.id === Number(data?.line_manager));
-          setValue('line_manager', filterOne);
+          setValue('line_manager', filterOne || '');
         });
     }
     if (dataFetchedRef.current) return;
@@ -164,14 +164,41 @@ const UserInfo = ({ newtStep }) => {
 
   const handleJoiningDate = (date) => {
     setValue('joining_date', date);
+    dispatch(
+      handleUserInfoActivityLogs({
+        check: 'addUpdate',
+        id: `Joining Date`,
+        newLog: date ? moment(date).format('DD-MM-YYYY') : '',
+        updatedBy: userData?.name,
+        prevValue: userInfoOld?.joining_date ? moment(userInfoOld?.joining_date).format('DD-MM-YYYY') : '',
+      })
+    );
   };
 
   const handleDobDate = (date) => {
     setValue('dob', date);
+    dispatch(
+      handleUserInfoActivityLogs({
+        check: 'addUpdate',
+        id: `Date Of Birth`,
+        newLog: date ? moment(date).format('DD-MM-YYYY') : '',
+        updatedBy: userData?.name,
+        prevValue: userInfoOld?.dob ? moment(userInfoOld?.dob).format('DD-MM-YYYY') : '',
+      })
+    );
   };
 
   const handleContractEndDate = (date) => {
     setValue('contract_end_date', date);
+    dispatch(
+      handleUserInfoActivityLogs({
+        check: 'addUpdate',
+        id: `Contract End Date`,
+        newLog: date ? moment(date).format('DD-MM-YYYY') : '',
+        updatedBy: userData?.name,
+        prevValue: userInfoOld?.contract_end_date ? moment(userInfoOld?.contract_end_date).format('DD-MM-YYYY') : '',
+      })
+    );
   };
 
   const handleImages = (userId) => {
@@ -472,7 +499,7 @@ const UserInfo = ({ newtStep }) => {
                     })
                   );
                 }}
-                isOptionEqualToValue={(option, value) => option.label === value.label}
+                isOptionEqualToValue={(option, value) => option?.value === value?.value}
                 getOptionLabel={(option) => option.label || ''}
                 renderOption={(props, option) => (
                   <li {...props}>
@@ -679,7 +706,7 @@ const UserInfo = ({ newtStep }) => {
 
             <Grid item xs={12} md={6}>
               <MuiTextField
-                isRequired={true}
+                isRequired={false}
                 name="employment_type"
                 label={t('Employment Type')}
                 changehandler={(v) => {
@@ -695,14 +722,14 @@ const UserInfo = ({ newtStep }) => {
                 }}
                 control={control}
                 rules={{
-                  required: true,
+                  required: false,
                 }}
               />
             </Grid>
 
             <Grid item xs={12} md={6}>
               <MuiTextField
-                isRequired={true}
+                isRequired={false}
                 name="contract_type"
                 label={t('Contract Type')}
                 changehandler={(v) => {
@@ -718,7 +745,7 @@ const UserInfo = ({ newtStep }) => {
                 }}
                 control={control}
                 rules={{
-                  required: true,
+                  required: false,
                 }}
               />
             </Grid>
@@ -755,12 +782,12 @@ const UserInfo = ({ newtStep }) => {
                 getOptionLabel={(option) => option?.name || ''}
                 isOptionEqualToValue={(option, value) => option?.id == value?.id}
                 onOpen={() => handleOpenLineM()}
-                changehandler={(v) => {
+                changehandler={(newValue) => {
                   dispatch(
                     handleUserInfoActivityLogs({
                       check: 'addUpdate',
                       id: `Line Manager`,
-                      newLog: v?.role,
+                      newLog: newValue?.name,
                       updatedBy: userData?.name,
                       prevValue: userInfoOld?.line_manager,
                     })
@@ -798,6 +825,58 @@ const UserInfo = ({ newtStep }) => {
                 }}
               />
             </Grid>
+            <Grid item xs={12} md={6}>
+              <MuiAutoComplete
+                label={t('Employee Discount')}
+                name="employee_discount_dropdown"
+                list={['Relative']}
+                getOptionLabel={(option) => option || ''}
+                isOptionEqualToValue={(option, value) => option === value}
+                control={control}
+                changehandler={(v) => {
+                  if (!v) setValue('employee_discount', '');
+                  dispatch(
+                    handleUserInfoActivityLogs({
+                      check: 'addUpdate',
+                      id: `Employee Discount`,
+                      newLog: v?.title,
+                      updatedBy: userData?.name,
+                      prevValue: userInfoOld?.employee_discount_dropdown,
+                    })
+                  );
+                }}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            {watch('employee_discount_dropdown') && (
+              <Grid item xs={12} md={6}>
+                <MuiTextField
+                  name="employee_discount"
+                  label={t('Discount(%)')}
+                  type="number"
+                  control={control}
+                  changehandler={(newValue) => {
+                    if (newValue <= 100) {
+                      setValue('employee_discount', newValue);
+                      dispatch(
+                        handleUserInfoActivityLogs({
+                          check: 'addUpdate',
+                          id: `Discount(%)`,
+                          newLog: newValue,
+                          updatedBy: userData?.name,
+                          prevValue: userInfoOld?.employee_discount,
+                        })
+                      );
+                    }
+                  }}
+                  rules={{
+                    required: false,
+                  }}
+                />
+              </Grid>
+            )}
 
             <Grid item xs={12} md={6}>
               <MuiCheckBox

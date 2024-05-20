@@ -9,15 +9,7 @@ import ActiveTempNoteAction from './ActiveTempNoteAction';
 import { useNavigate } from 'react-router-dom';
 import { Box } from '@mui/material';
 
-const ActiveTempNoteTable = ({
-  tableData,
-  filters,
-  loading,
-  totalRows,
-  handlePerRowsChange,
-  handlePageChange,
-  fetchList,
-}) => {
+const ActiveTempNoteTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const navigate = useNavigate();
 
   const tableColums = [
@@ -55,7 +47,7 @@ const ActiveTempNoteTable = ({
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColums}
         data={tableData}
         pagination

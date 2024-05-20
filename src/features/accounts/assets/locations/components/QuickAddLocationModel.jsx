@@ -12,7 +12,6 @@ import { AccordionDetails, AccordionSummary } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
-import { country_list } from 'src/services/shared/SharedObjects';
 
 const QuickAddLocationModel = ({ open, setOpen }) => {
   const dispatch = useDispatch();

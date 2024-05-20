@@ -9,7 +9,6 @@ import ArchiveTempNoteAction from './ArchiveTempNoteAction';
 
 const ArchiveTempNoteTable = ({
   tableData,
-  filters,
   loading,
   totalRows,
   handlePerRowsChange,
@@ -46,7 +45,7 @@ const ArchiveTempNoteTable = ({
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={tableColums}
         data={tableData}
         pagination

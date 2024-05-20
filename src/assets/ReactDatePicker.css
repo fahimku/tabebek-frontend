@@ -13,7 +13,7 @@
   transition: all 0.2s ease-out !important;
   pointer-events: none !important;
   color: #000000 !important;
-  z-index: 1000 !important;
+  z-index: 998 !important;
   background: white !important;
   padding-left: 5px !important;
   padding-right: 5px !important;

@@ -370,20 +370,37 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
                         ? 'Yes'
                         : 'No'
                       : questItem?.questionAns;
-                  return questItem?.questionAns ? (
-                    <View style={styles.tableRow} key={questItem?.id}>
-                      <View style={styles.tableCell_2}>
-                        <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
-                        {questItem?.questionDescription && (
-                          <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                        )}
-                      </View>
-                      <View style={styles.tableCell_3}>
-                        <Text>{showAns || ''}</Text>
-                      </View>
-                    </View>
-                  ) : (
-                    ''
+
+                  return (
+                    <>
+                      {questItem?.questionAns && (
+                        <View style={styles.tableRow} key={questItem?.id}>
+                          <View style={styles.tableCell_2}>
+                            <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
+                            {questItem?.questionDescription && (
+                              <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                            )}
+                          </View>
+                          <View style={styles.tableCell_3}>
+                            <Text>{showAns || ''}</Text>
+                          </View>
+                        </View>
+                      )}
+                      {questItem?.bodyCharts?.length > 0 && (
+                        <>
+                          <Text style={[styles.subtitle2, styles.mtb3]}>Body Charts</Text>
+                          <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
+                            <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
+                              {questItem?.bodyCharts?.map((bItem) => (
+                                <View style={{ margin: 1 }}>
+                                  <Image source={bItem} style={{ height: 150, width: 200 }} alt="chart" />
+                                </View>
+                              ))}
+                            </View>
+                          </View>
+                        </>
+                      )}
+                    </>
                   );
                 })}
               </View>
@@ -438,20 +455,21 @@ export default function TreatmentNoteInvoicePDF({ invoice, printedName }) {
           </View>
         )}
 
-        <View style={{ alignItems: 'right', flexDirection: 'column' }}>
-          <Text style={[styles.sectionTitle, styles.mb8]}>Body Charts</Text>
-        </View>
-
         {invoice?.body_chart?.length > 0 && (
-          <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
-            <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
-              {invoice?.body_chart?.map((bItem) => (
-                <View style={{ margin: 1 }}>
-                  <Image source={bItem?.chart} style={{ height: 150, width: 200 }} alt="chart" />
-                </View>
-              ))}
+          <>
+            <View style={{ alignItems: 'right', flexDirection: 'column' }}>
+              <Text style={[styles.sectionTitle, styles.mb8]}>Body Charts</Text>
             </View>
-          </View>
+            <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
+              <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
+                {invoice?.body_chart?.map((bItem) => (
+                  <View style={{ margin: 1 }}>
+                    <Image source={bItem?.chart} style={{ height: 150, width: 200 }} alt="chart" />
+                  </View>
+                ))}
+              </View>
+            </View>
+          </>
         )}
 
         {/* page numbering */}

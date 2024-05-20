@@ -10,7 +10,7 @@ import {
   MultiBranchSpDoc,
   TempNotePermission,
   TempNotePermissionView,
-} from '../../config/TreatmentNotesTemplatesApi';
+} from '../config/TreatmentNotesTemplatesApi';
 import { useEffect } from 'react';
 import { useRef } from 'react';
 import { HeadTitle } from 'src/services/shared/sharedStyle';

@@ -189,7 +189,7 @@ export default function InvoiceVisitSummary({ invoice, printData, servicesData, 
     clinical_treatment_forms_module,
   } = roleHasPermissionList;
 
-  console.log({ printData });
+  // console.log({ printData });
 
   const arrCmpnt = [
     {

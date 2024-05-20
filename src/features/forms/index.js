@@ -13,7 +13,7 @@ import { Link } from 'react-router-dom';
 // import FlagCircleIcon from '@mui/icons-material/FlagCircle';
 // import FlagIcon from '@mui/icons-material/Flag';
 // import AssessmentIcon from '@mui/icons-material/Assessment';
-import { HeadTitle, TitleWrapper } from '../../services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper, boxWrapper } from '../../services/shared/sharedStyle';
 // import { handleSpSubSpStaff } from "./config/ReportsSlice";
 import FormatListBulletedIcon from '@mui/icons-material/FormatListBulleted';
 // import { useDispatch } from 'react-redux';
@@ -35,7 +35,7 @@ const FormsMain = () => {
       <TitleWrapper>
         <HeadTitle>Forms Templates</HeadTitle>
       </TitleWrapper>
-      <Box sx={{ width: '100%', bgcolor: 'background.paper' }}>
+      <Box sx={boxWrapper}>
         <nav aria-label="main mailbox folders">
           <List>
             {noteList?.map((item) => (
@@ -65,18 +65,17 @@ const noteList = [
     icon: <FormatListBulletedIcon />,
     to: 'treatment-note-templates',
   },
-  {
-    id: 2,
-    name: 'Patient form templates',
-    icon: <FormatListBulletedIcon />,
-    to: '',
-    // to: 'patient-form-templates',
-  },
+  // {
+  //   id: 2,
+  //   name: 'Patient form templates',
+  //   icon: <FormatListBulletedIcon />,
+  //   to: '',
+  //   to: 'patient-form-templates',
+  // },
   {
     id: 3,
     name: 'Consent Forms',
     icon: <FormatListBulletedIcon />,
-    // to: '',
     to: 'consent-forms',
   },
 ];

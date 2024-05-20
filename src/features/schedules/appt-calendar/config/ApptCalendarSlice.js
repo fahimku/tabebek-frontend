@@ -46,6 +46,7 @@ const ApptCalendarSlice = createSlice({
     apptCount: 0,
     isFilterChanged: false,
     apptBlockTimeList: [],
+    apptListReset: false,
   },
   reducers: {
     handleApptCalDate: (state, { payload }) => {
@@ -88,6 +89,8 @@ const ApptCalendarSlice = createSlice({
     handleApptFilterIcons: (state, { payload }) => {
       if (payload.check === 'calendarRefresh') {
         state.apptFilterObj = fObj;
+      } else if (payload.check === 'apptListRefresh') {
+        state.apptListReset = payload?.value;
       } else if (payload.check === 'hideShow') {
         state.isShowApptFilter = payload?.value;
       }

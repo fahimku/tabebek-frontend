@@ -19,15 +19,16 @@ import moment from 'moment';
 import DatePicker from 'react-datepicker';
 import 'src/assets/ReactDatePicker.css';
 import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import { handleApptFilterIcons } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
 
 const ApptListView = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const apptListRef = useRef(null);
-  const { aptPatientsList, searchAppointmentList, searchApptFilterObj } = useSelector(
+  const { aptPatientsList, searchAppointmentList, searchApptFilterObj, isApptListReset } = useSelector(
     (state) => state.AppointmentSlice
   );
-  const { calendarStaffList } = useSelector((state) => state.ApptCalendarSlice);
+  const { calendarStaffList, isShowApptFilter, apptListReset } = useSelector((state) => state.ApptCalendarSlice);
   const { control, watch, reset } = useForm({
     defaultValues: {
       start_date: searchApptFilterObj?.start_date,
@@ -40,7 +41,6 @@ const ApptListView = () => {
   // console.log(searchAppointmentList);
 
   const [isPatient, setIsPatient] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(false);
   const [startPoint, setStartPoint] = useState(0);
   const [totalRows, setTotalRows] = useState(0);
@@ -81,6 +81,51 @@ const ApptListView = () => {
     fetchRef.current = true;
     fetchList();
   }, []);
+
+  const clearFilters = () => {
+    reset();
+    dispatch(
+      handleSearchApptFilters({
+        check: 'reset',
+      })
+    );
+    setStartPoint(0);
+    setLoading(true);
+    var body = {
+      start_date: '',
+      end_date: '',
+      appointment_status: '',
+      patient_id: '',
+      staff_id: '',
+      specialty_id: '',
+      sub_specialty_id: '',
+      start_point: 0,
+      limit: 20,
+    };
+    dispatch(SearchAppointment(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setTotalRows(data?.total_rows);
+        }
+        setLoading(false);
+      });
+    dispatch(
+      handleApptFilterIcons({
+        check: 'apptListRefresh',
+        value: false,
+      })
+    );
+    if (apptListRef?.current) {
+      apptListRef?.current?.scrollTo(0, 0);
+    }
+  };
+
+  useEffect(() => {
+    if (apptListReset) {
+      clearFilters();
+    }
+  }, [apptListReset]);
 
   const handleDocList = () => {
     if (calendarStaffList?.length === 0) {
@@ -157,39 +202,6 @@ const ApptListView = () => {
     setStartPoint(0);
     body.start_point = 0;
     fetchList();
-    if (apptListRef?.current) {
-      apptListRef?.current?.scrollTo(0, 0);
-    }
-  };
-
-  const clearFilters = () => {
-    reset();
-    dispatch(
-      handleSearchApptFilters({
-        check: 'reset',
-      })
-    );
-    setStartPoint(0);
-    setLoading(true);
-    var body = {
-      start_date: '',
-      end_date: '',
-      appointment_status: '',
-      patient_id: '',
-      staff_id: '',
-      specialty_id: '',
-      sub_specialty_id: '',
-      start_point: 0,
-      limit: 20,
-    };
-    dispatch(SearchAppointment(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setTotalRows(data?.total_rows);
-        }
-        setLoading(false);
-      });
     if (apptListRef?.current) {
       apptListRef?.current?.scrollTo(0, 0);
     }
@@ -335,7 +347,7 @@ const ApptListView = () => {
   return (
     <>
       <Grid container>
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>Appointments</HeadTitle>
             <Wrapper>
@@ -353,9 +365,9 @@ const ApptListView = () => {
               </IconButton>
             </Wrapper>
           </TitleWrapper>
-        </Grid>
+        </Grid> */}
         <Grid item xs={12}>
-          {isShowFilter ? filters : ''}
+          {isShowApptFilter ? filters : ''}
         </Grid>
         <Grid
           item

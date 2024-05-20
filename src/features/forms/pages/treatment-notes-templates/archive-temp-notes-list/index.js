@@ -8,7 +8,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
 import { useCallback } from 'react';
 import { invoiceWrapper } from 'src/features/billing/components/Invoices';
-import { GetArchivedTemplateNotes } from '../../config/TreatmentNotesTemplatesApi';
+import { GetArchivedTemplateNotes } from '../config/TreatmentNotesTemplatesApi';
 import ArchiveTempNoteTable from './ArchiveTempNoteTable';
 
 const ArchiveTempNoteList = () => {
@@ -93,9 +93,9 @@ const ArchiveTempNoteList = () => {
   return (
     <>
       <Box sx={invoiceWrapper}>
+        {filters}
         <ArchiveTempNoteTable
           tableData={archivedTemplateNotesList?.data}
-          filters={filters}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

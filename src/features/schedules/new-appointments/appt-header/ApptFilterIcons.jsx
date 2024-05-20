@@ -6,17 +6,37 @@ import { useDispatch } from 'react-redux';
 import { handleApptFilterIcons } from '../../appt-calendar/config/ApptCalendarSlice';
 import { useSelector } from 'react-redux';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { handleSearchApptFilters } from '../../pages/appointments/config/AppointmentSlice';
 
 const ApptFilterIcons = () => {
   const dispatch = useDispatch();
+  const { isCalendarView } = useSelector((state) => state.ApptSlice);
   const { isShowApptFilter } = useSelector((state) => state.ApptCalendarSlice);
 
-  const handleReset = () => {
+  const handleHideShow = () => {
     dispatch(
       handleApptFilterIcons({
-        check: 'calendarRefresh',
+        check: 'hideShow',
+        value: !isShowApptFilter,
       })
     );
+  };
+
+  const handleReset = () => {
+    if (!isCalendarView) {
+      dispatch(
+        handleApptFilterIcons({
+          check: 'calendarRefresh',
+        })
+      );
+    } else {
+      dispatch(
+        handleApptFilterIcons({
+          check: 'apptListRefresh',
+          value: true,
+        })
+      );
+    }
   };
   return (
     <>
@@ -32,14 +52,7 @@ const ApptFilterIcons = () => {
             backgroundColor: (t) => (isShowApptFilter ? t.palette.gray.lighter : ''),
             color: (t) => (isShowApptFilter ? t.palette.secondary.main : ''),
           }}
-          onClick={() =>
-            dispatch(
-              handleApptFilterIcons({
-                check: 'hideShow',
-                value: !isShowApptFilter,
-              })
-            )
-          }
+          onClick={() => handleHideShow()}
         >
           <FilterAltIcon />
         </IconButton>

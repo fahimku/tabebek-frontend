@@ -95,7 +95,7 @@ import AddupdateMaterialRequest from '../features/purchases/pages/purchase-order
 import AddupdateVendorQuotation from '../features/purchases/pages/purchase-orders/components/vendor-quotation/AddupdateVendorQuotation';
 import Forms from '../pages/Forms';
 import FormsOutlet from '../outlet/FormsOutlet';
-import TreatmentNotesTemplatesMain from '../features/forms/pages/treatment-notes-templates/TreatmentNotesTemplatesMain';
+import TreatmentNotesTemplatesMain from 'src/features/forms/pages/treatment-notes-templates';
 import PatientFormsTemplatesMain from '../features/forms/pages/patient-form-templates/PatientFormsTemplatesMain';
 import MyDocument from '../features/approvals/blocks/MyDocument';
 import CompletedUcaf from '../features/approvals/blocks/CompletedUcaf';
@@ -119,7 +119,7 @@ import UcafMedicalForm from 'src/features/approvals/utils/UcafMedicalForm';
 import PatientRegistrationSummary from 'src/features/reports/components/patient-reports/PatientRegistrationSummary';
 import { useEffect } from 'react';
 import ConsentFormsMain from 'src/features/forms/pages/consent-forms-templates/ConsentFormsMain';
-import AddTemplate from 'src/features/forms/pages/treatment-notes-templates/components/AddTemplate';
+import AddTemplate from 'src/features/forms/pages/treatment-notes-templates/add-update-treatment-template';
 import UpdateCashInvoice from '../features/billing/utils/UpdateCashInvoice';
 import UpdateCreditInvoice from 'src/features/billing/utils/UpdateCreditInvoice';
 import UpdateInsuranceInvoice from 'src/features/billing/utils/UpdateInsuranceInvoice';
@@ -626,12 +626,12 @@ const MainRoutes = () => {
 
         {/* @Appointments */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
-          <Route path="new-appointment" element={<AppointmentDashboard />} />
+          {/* <Route path="new-appointment" element={<AppointmentDashboard />} /> */}
           <Route path="appointment" element={<NewApptDashboard />} />
 
           <Route path="appointment" element={<Appointments />} />
           <Route path="waiting-appointments" element={<WaitingAppointmentMain />} />
-          <Route path="new-appointment" element={<NewApptDashboard />} />
+          {/* <Route path="new-appointment" element={<NewApptDashboard />} /> */}
 
           <Route path="appointment-referrals" element={<AptReferrals />} />
 
