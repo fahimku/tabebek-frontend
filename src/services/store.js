@@ -34,7 +34,6 @@ import ProductsSlice from 'src/features/Inventory/pages/products/config/Products
 import PurchasesSlice from 'src/features/purchases/pages/purchase-orders/config/PurchasesSlice';
 import ProductCategorySlice from 'src/features/Inventory/pages/product-categories/config/ProductCategorySlice';
 import ProductUnitTypeSlice from 'src/features/Inventory/pages/product-unit-types/config/ProductUnitTypeSlice';
-import FormsSlice from 'src/features/forms/config/FormsSlice';
 import DashboardSlice from 'src/features/dashboard/config/DashboardSlice';
 import TemporaryAptSlice from 'src/features/schedules/pages/temporary-appointments/config/TemporaryAptSlice';
 import ConsentFormsSlice from 'src/features/forms/pages/consent-forms-templates/config/ConsentFormsSlice';
@@ -90,7 +89,6 @@ const reducers = combineReducers({
   PurchasesSlice,
   ProductCategorySlice,
   ProductUnitTypeSlice,
-  FormsSlice,
   DashboardSlice,
   TemporaryAptSlice,
   ConsentFormsSlice,

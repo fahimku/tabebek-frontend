@@ -26,7 +26,6 @@ import { t } from 'i18next';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import { HeadTitle, StyledTimeLine, TitleWrapper } from '../../../../services/shared/sharedStyle';
 import { LogoDiv } from '../../styles';
-import { country_list } from '../../../../services/shared/SharedObjects';
 import { toast } from 'react-toastify';
 // import { logoDiv } from '../../../comapny-profile/profile.style';
 import { Visibility, VisibilityOff } from '@mui/icons-material';

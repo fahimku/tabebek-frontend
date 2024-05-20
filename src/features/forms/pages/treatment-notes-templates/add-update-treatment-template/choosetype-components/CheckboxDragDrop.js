@@ -46,13 +46,27 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
     });
   };
 
+  const toggleBodyChartCheckBox = (e) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { isAttachBodyChart: e.target.checked } } });
+    });
+  };
+
   return (
     <div>
       {checkboxCards?.map((card, i) => renderCard(card, i))}
       <Box style={{ fontSize: '.2rem' }}>
         <FormControlLabel
-          control={<Checkbox size="small" checked={questionCards?.isShowDetail} onChange={toggleCheckBox} />}
+          control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
           label="Want to show detail?"
+        />
+      </Box>
+      <Box style={{ fontSize: '.2rem' }}>
+        <FormControlLabel
+          control={
+            <Checkbox size="small" checked={questionCards[index]?.isAttachBodyChart} onChange={toggleBodyChartCheckBox} />
+          }
+          label="Want to attach body charts?"
         />
       </Box>
     </div>

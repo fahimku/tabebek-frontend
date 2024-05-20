@@ -1,5 +1,5 @@
 import React from "react";
-import FormsMain from "../features/forms/FormsMain";
+import FormsMain from "../features/forms";
 
 const Forms = () => {
   return (

@@ -30,7 +30,11 @@ const ApptMoreDropDown = () => {
 
       {/* appt more dropdown */}
       <DropDown ddlist={[]} ddWidth="13rem" control={show} setcontrol={setShow}>
-        {isApptImport?.add && <MenuItem onClick={() => setImportShow(true)}>Import</MenuItem>}
+        {isApptImport?.add && (
+          <MenuItem disabled onClick={() => setImportShow(true)}>
+            Import
+          </MenuItem>
+        )}
         {isApptExport?.view && <MenuItem onClick={() => dispatch(ExportFile('appointment'))}>Export</MenuItem>}
         <MenuItem onClick={() => navigate('/appointment-classes')}>Classes</MenuItem>
         <MenuItem onClick={() => navigate('/bulk-appointment')}>Bulk Appointments</MenuItem>
@@ -44,7 +48,7 @@ const ApptMoreDropDown = () => {
         </MenuItem>
         <MenuItem onClick={() => navigate('/waiting-appointments')}>Waiting List</MenuItem>
         <MenuItem onClick={() => navigate('/appointment-referrals')}>Referrals</MenuItem>
-        <MenuItem onClick={() => navigate('/new-appointment')}>Lite Calendar</MenuItem>
+        {/* <MenuItem onClick={() => navigate('/new-appointment')}>Lite Calendar</MenuItem> */}
       </DropDown>
       {isBreak && <BreakTimeModalNew open={isBreak} close={() => setBreak(false)} />}
     </>

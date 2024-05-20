@@ -6,10 +6,10 @@ import PatientTNoteRadioBtn from './PatientTNoteRadioBtn';
 import PatientTNoteCheckBox from './PatientTNoteCheckBox';
 import PatientTNoteBoolean from './PatientTNoteBoolean';
 import { Box, Grid, Typography } from '@mui/material';
-import { useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import update from 'immutability-helper';
 import PatientTNoteDropDown from './PatientTNoteDropDown';
+import PatientTNoteBodyChart from './PatientTNoteBodyChart';
 
 const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
   return (
@@ -78,7 +78,7 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
       )}
 
       {questionCard?.isShowDetail && (
-        <Box>
+        <Box mt="1rem">
           <MuiTextField
             changehandler={(newValue) => {
               setQuestionCards((prevCards) => {
@@ -91,6 +91,11 @@ const PatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, set
             multiline
             rows={2}
           />
+        </Box>
+      )}
+      {questionCard?.isAttachBodyChart && (
+        <Box mt="1rem">
+          <PatientTNoteBodyChart index={index} questionCard={questionCard} setQuestionCards={setQuestionCards} />
         </Box>
       )}
     </>

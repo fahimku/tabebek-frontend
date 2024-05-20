@@ -6,14 +6,16 @@ import ApptViewIcon from './ApptViewIcon';
 import ApptMoreDropDown from './ApptMoreDropDown';
 import ApptFilterIcons from './ApptFilterIcons';
 import ApptRefreshIcon from './ApptRefreshIcon';
+import { useSelector } from 'react-redux';
 
 const ApptHeader = () => {
+  const { isCalendarView } = useSelector((state) => state.ApptSlice);
   return (
     <>
       <TitleWrapper>
         <HeadTitle>{t('Schedules')}</HeadTitle>
         <Wrapper>
-          <ApptRefreshIcon />
+          {!isCalendarView && <ApptRefreshIcon />}
           <ApptFilterIcons />
           <ApptViewIcon />
           <NewApptDropdown />

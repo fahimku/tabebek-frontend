@@ -10,6 +10,7 @@ import { useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import update from 'immutability-helper';
 import SubPatientTNoteDropDown from './SubPatientTNoteDropDown';
+import SubPatientTNoteBodyChart from './SubPatientTNoteBodyChart';
 
 const SubPatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
   return (
@@ -78,7 +79,7 @@ const SubPatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, 
       )}
 
       {questionCard?.isShowDetail && (
-        <Box>
+        <Box mt="1rem">
           <MuiTextField
             changehandler={(newValue) => {
               setQuestionCards((prevCards) => {
@@ -91,6 +92,11 @@ const SubPatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, 
             multiline
             rows={2}
           />
+        </Box>
+      )}
+      {questionCard?.isAttachBodyChart && (
+        <Box mt="1rem">
+          <SubPatientTNoteBodyChart index={index} questionCard={questionCard} setQuestionCards={setQuestionCards} />
         </Box>
       )}
     </>

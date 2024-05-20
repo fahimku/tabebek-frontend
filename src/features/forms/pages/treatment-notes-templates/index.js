@@ -9,8 +9,8 @@ import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import { handleTreatmentNoteObj } from './config/TreatmentNotesTemplatesSlice';
 import { useDispatch } from 'react-redux';
-import ActiveTempNoteList from './components/active-temp-notes-list/ActiveTempNoteList';
-import ArchiveTempNoteList from './components/archive-temp-notes-list/ArchiveTempNoteList';
+import ArchiveTempNoteList from './archive-temp-notes-list';
+import ActiveTempNoteList from './active-temp-notes-list';
 
 const TreatmentNotesTemplatesMain = () => {
   const dispatch = useDispatch();
@@ -38,10 +38,18 @@ const TreatmentNotesTemplatesMain = () => {
           <GoBack to="/forms" />
           {t('treatment note templates')}
         </HeadTitle>
-        <MuiSubmitBtn text={t('add new ')} startIcon={<AddIcon />} onClick={() => handleNewTemplate()} />
+        <MuiSubmitBtn
+          text="new"
+          type="button"
+          width="5rem"
+          height="2rem"
+          textSize="16px"
+          startIcon={<AddIcon />}
+          onClick={() => handleNewTemplate()}
+        />
       </TitleWrapper>
       <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
-        <Tabs value={value} onChange={handleChange} aria-label="basic tabs example">
+        <Tabs value={value} onChange={handleChange} aria-label="treatment note templates">
           <Tab label="Active Templates" {...a11yProps(0)} />
           <Tab label="Archived Templates" {...a11yProps(1)} />
         </Tabs>

@@ -6,6 +6,7 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handleApptView } from '../config/ApptSlice';
 import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { handleApptFilterIcons } from '../../appt-calendar/config/ApptCalendarSlice';
 
 const ApptViewIcon = () => {
   const dispatch = useDispatch();
@@ -13,6 +14,12 @@ const ApptViewIcon = () => {
 
   const handleView = (type) => {
     dispatch(handleApptView(!type));
+    dispatch(
+      handleApptFilterIcons({
+        check: 'hideShow',
+        value: true,
+      })
+    );
   };
 
   const iconStyle = {

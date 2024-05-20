@@ -13,11 +13,10 @@ import { Box, Button, IconButton, TextField, Typography } from '@mui/material';
 import DeleteIcon from '@mui/icons-material/Delete';
 import update from 'immutability-helper';
 import { useEffect } from 'react';
-import { newTempObj, newTempQstObj } from '../AddTemplate';
+import { newTempObj, newTempQstObj } from '..';
 import MuiTextField from 'src/components/form/MuiTextField';
-import SubSectionAccordion from './SubSectionAccordion';
 
-export default function SectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
+export default function SubSectionAccordion({ index, sectionItem, sectionContent, setSectionContent, moveCard }) {
   const ref = useRef(null);
 
   const [expand, setExpand] = useState(true);
@@ -31,7 +30,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
   }, [questionCards]);
 
   const [{ handlerId }, drop] = useDrop({
-    accept: 'section',
+    accept: 'sectioncard',
     collect(monitor) {
       return {
         handlerId: monitor.getHandlerId(),
@@ -77,7 +76,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
   });
 
   const [{ isDragging }, drag, preview] = useDrag({
-    type: 'section',
+    type: 'sectioncard',
     item: () => {
       return { id: sectionItem?.id, index };
     },
@@ -114,7 +113,7 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
   const handleAddTemp = () => {
     setQuestionCards((prevCards) => {
       return update(prevCards, {
-        $push: [newTempObj('section')],
+        $push: [newTempObj()],
       });
     });
   };
@@ -137,9 +136,9 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
       return update(prevCards, { [index]: { $merge: { isShowSectionDesc: value } } });
     });
   };
-  console.log('sectionItem::::', sectionItem);
+
   return (
-    <>
+    <Box sx={{ pt: 1 }}>
       <Accordion sx={style} expanded={expand}>
         <AccordionSummary
           expandIcon={toggleIcon}
@@ -198,16 +197,9 @@ export default function SectionAccordion({ index, sectionItem, sectionContent, s
             variant="contained"
             onClick={() => handleAddQuestion()}
           />
-          <MuiSubmitBtn
-            type="button"
-            text="add Section"
-            width="15rem"
-            variant="contained"
-            onClick={() => handleAddTemp()}
-          />
         </AccordionDetails>
       </Accordion>
-    </>
+    </Box>
   );
 }
 

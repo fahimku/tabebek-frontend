@@ -1,34 +1,17 @@
 import React, { useEffect, useRef, useState } from 'react';
 import CanvasDraw from 'react-canvas-draw';
-import {
-  Button,
-  DialogActions,
-  DialogContent,
-  DialogTitle,
-  Grid,
-  IconButton,
-  InputAdornment,
-  TextField,
-  Typography,
-  Slide,
-  Dialog,
-  Divider,
-  Box,
-} from '@mui/material';
-import { Delete, SaveAlt, Undo, Close, ZoomIn, ZoomOut } from '@mui/icons-material';
-import AddPhotoAlternateIcon from '@mui/icons-material/AddPhotoAlternate';
+import { Button, Grid, IconButton, Typography, Slide, Dialog, Box } from '@mui/material';
+import { SaveAlt, Undo } from '@mui/icons-material';
 import RotateLeftIcon from '@mui/icons-material/RotateLeft';
 import { logoFirstLatter } from 'src/constants/icons';
 import CloseIcon from '@mui/icons-material/Close';
-import AddIcon from '@mui/icons-material/Add';
 import { useDispatch } from 'react-redux';
-import { handleBodyCharts } from '../clinical/config/ClinicalSlice';
 
 const Transition = React.forwardRef(function Transition(props, ref) {
   return <Slide direction="up" ref={ref} {...props} />;
 });
 
-const BodyChart = ({ open, setOpen }) => {
+const BodyChart = ({ open, setOpen, setBase64Img }) => {
   const dispatch = useDispatch();
   const canvasRef = useRef(null);
   const [imageUrl, setImageUrl] = useState('');
@@ -37,7 +20,7 @@ const BodyChart = ({ open, setOpen }) => {
   const [eraserMode, setEraserMode] = useState(false);
   const [brushSize, setBrushSize] = useState(1.5);
   const [windowWidth, setWindowWidth] = useState(window.innerWidth);
-  const [zoomLevel, setZoomLevel] = useState(0.5);
+  // const [zoomLevel, setZoomLevel] = useState(0.5);
   const [windowHeight, setWindowHeight] = useState(window.innerHeight);
 
   useEffect(() => {
@@ -154,6 +137,12 @@ const BodyChart = ({ open, setOpen }) => {
   const handleClose = () => {
     setOpen(false);
   };
+  // const getImgObj = async (image) => {
+  //   const response = await fetch(image);
+  //   const blob = await response.blob();
+  //   const file = new File([blob], 'image.jpg', { type: blob.type });
+  //   return file;
+  // };
 
   const saveImageBase64 = () => {
     if (canvasRef.current) {
@@ -173,10 +162,13 @@ const BodyChart = ({ open, setOpen }) => {
         mergedCanvasCtx.drawImage(drawingCanvas, 0, 0, mergedCanvas.width, mergedCanvas.height);
 
         const mergedImageUrl = mergedCanvas.toDataURL('image/png');
-
-        // Do something with the base64 representation
-        // For example, send it to the server
         sendBase64ToServer(mergedImageUrl);
+        // As a blob
+        // getImgObj(mergedCanvas).then((data) => {
+        //   const [file] = data;
+        //   console.log(file, 'data');
+        //   sendBase64ToServer(file);
+        // });
       };
     }
   };
@@ -184,15 +176,18 @@ const BodyChart = ({ open, setOpen }) => {
   const sendBase64ToServer = (base64Data) => {
     // Here you can implement the logic to send the base64 data to your server
     // console.log('Sending base64 data to server:', base64Data);
-    dispatch(
-      handleBodyCharts({
-        check: 'add',
-        imgObj: {
-          id: '',
-          chart: base64Data,
-        },
-      })
-    );
+    if (setBase64Img) {
+      setBase64Img(base64Data);
+    }
+    // dispatch(
+    //   handleBodyCharts({
+    //     check: 'add',
+    //     imgObj: {
+    //       id: '',
+    //       chart: base64Data,
+    //     },
+    //   })
+    // );
     // You can use fetch or any other method to send the data to the server
     setOpen(false);
   };
@@ -231,7 +226,7 @@ const BodyChart = ({ open, setOpen }) => {
           <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
             <Box>
               <Typography variant="h6" sx={{ cursor: 'pointer', p: 1 }}>
-                Chose a chart or create your own
+                Choose a chart or create your own
               </Typography>
             </Box>
             <Box>

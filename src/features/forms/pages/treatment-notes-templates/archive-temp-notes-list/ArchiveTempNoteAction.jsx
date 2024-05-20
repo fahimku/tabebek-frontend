@@ -3,8 +3,8 @@ import React from 'react';
 import { useState } from 'react';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { RestoreTreatmentNote } from '../../config/TreatmentNotesTemplatesApi';
-import { handleArchivedList } from '../../config/TreatmentNotesTemplatesSlice';
+import { RestoreTreatmentNote } from '../config/TreatmentNotesTemplatesApi';
+import { handleArchivedList } from '../config/TreatmentNotesTemplatesSlice';
 import { useDispatch } from 'react-redux';
 
 const ArchiveTempNoteAction = ({ selectedId }) => {

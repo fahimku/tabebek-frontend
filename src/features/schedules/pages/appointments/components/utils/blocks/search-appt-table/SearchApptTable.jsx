@@ -213,31 +213,31 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       return a + (parseFloat(o?.delivery_qty || 0) - parseFloat(o?.credit_note_qty));
     }, 0);
 
-    const invQtyStatus = () => {
-      var invQtySum = 0;
-      var paidStatus = '';
-      row?.services?.map((i) => {
-        if (i?.invoice_qty?.length > 0) {
-          i?.invoice_qty?.map((j) => {
-            invQtySum += j?.quantity;
-            paidStatus =
-              j?.paid_status === 'Partially Paid'
-                ? 'Partially Paid'
-                : j?.paid_status === 'Unpaid'
-                  ? 'Unpaid'
-                  : j?.paid_status === 'Paid'
-                    ? 'Paid'
-                    : paidStatus;
-          });
-          invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
-        }
-        if (invQtySum <= 0) paidStatus = '';
-      });
+    // const invQtyStatus = () => {
+    //   var invQtySum = 0;
+    //   var paidStatus = '';
+    //   row?.services?.map((i) => {
+    //     if (i?.invoice_qty?.length > 0) {
+    //       i?.invoice_qty?.map((j) => {
+    //         invQtySum += j?.quantity;
+    //         paidStatus =
+    //           j?.paid_status === 'Partially Paid'
+    //             ? 'Partially Paid'
+    //             : j?.paid_status === 'Unpaid'
+    //               ? 'Unpaid'
+    //               : j?.paid_status === 'Paid'
+    //                 ? 'Paid'
+    //                 : paidStatus;
+    //       });
+    //       invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
+    //     }
+    //     if (invQtySum <= 0) paidStatus = '';
+    //   });
 
-      return {
-        paidStatus,
-      };
-    };
+    //   return {
+    //     paidStatus,
+    //   };
+    // };
 
     const handleNavigate = () => {
       if (fi?.status === 'Draft') {
@@ -275,11 +275,17 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         /> */}
         <CustomTableCell value={`${row?.service_type || ''} ${row?.duration}m`} />
         {row?.comment && (
-          <Tooltip arrow TransitionComponent={Fade} enterDelay={500} leaveDelay={200} title={row?.comment || ''}>
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                {row?.comment}
+              </Typography>
+            }
+          >
             <IconButton>
               <MessageIcon />
             </IconButton>
-          </Tooltip>
+          </HtmlTooltip>
         )}
       </>
     );

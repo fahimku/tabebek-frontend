@@ -32,6 +32,8 @@ export const newTempQstObj = () => ({
   questionAns: '',
   isShowDetail: false,
   details: '',
+  isAttachBodyChart: false,
+  bodyCharts: [],
   radioBtnContent: [
     {
       id: uuidv4(),
@@ -161,7 +163,7 @@ const AddTemplate = () => {
     }
   }, []);
 
-  console.log('IGGGG', sectionContent);
+  // console.log('IGGGG', sectionContent);
 
   const renderCard = useCallback(
     (card, index) => {
@@ -204,7 +206,7 @@ const AddTemplate = () => {
       qCount += item?.questionsContent?.length;
     });
 
-    console.log('sectionContent :::', sectionContent);
+    // console.log('sectionContent :::', sectionContent);
 
     const body = {
       id,
