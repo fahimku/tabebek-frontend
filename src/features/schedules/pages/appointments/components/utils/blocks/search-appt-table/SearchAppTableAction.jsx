@@ -44,11 +44,11 @@ const SearchAppTableAction = ({ selectedItem }) => {
     );
   };
 
-  const handleViewClassAppt = () => {
-    dispatch(handleCleanData());
-    dispatch(handleClsObj());
-    setOpenClassAppt(true);
-  };
+  // const handleViewClassAppt = () => {
+  //   dispatch(handleCleanData());
+  //   dispatch(handleClsObj());
+  //   setOpenClassAppt(true);
+  // };
 
   const handleCreateInv = () => {
     if (selectedItem?.create_invoice_status) {
@@ -84,27 +84,30 @@ const SearchAppTableAction = ({ selectedItem }) => {
     });
   };
 
-  const handleDeliveryNote = () => {
-    navigate(`/add-delivery-note`, {
-      state: {
-        serviceOrderId: selectedItem?.services[0]?.service_order_id,
-        apptId: selectedItem?.id,
-        type: 'ApptList',
-        section: selectedItem?.services[0]?.section,
-      },
-    });
-  };
+  // const handleDeliveryNote = () => {
+  //   navigate(`/add-delivery-note`, {
+  //     state: {
+  //       serviceOrderId: selectedItem?.services[0]?.service_order_id,
+  //       apptId: selectedItem?.id,
+  //       type: 'ApptList',
+  //       section: selectedItem?.services[0]?.section,
+  //     },
+  //   });
+  // };
 
   const handleMenu = (event) => {
     setMenu(event?.currentTarget);
   };
 
   var invQtySum = 0;
+  var mainQtySum = 0;
   var deliveredQtySum = 0;
   var paidStatus = '';
   selectedItem?.services?.map((i) => {
     var cNote = Number(i?.delivery_note_quantity?.completed_note) || 0;
+    var tNote = Number(i?.delivery_note_quantity?.total_note) || 0;
     deliveredQtySum += cNote;
+    mainQtySum += tNote;
     if (i?.invoice_qty?.length > 0) {
       i?.invoice_qty?.map((j) => {
         invQtySum += j?.quantity;
@@ -123,8 +126,8 @@ const SearchAppTableAction = ({ selectedItem }) => {
   });
 
   const isShowInvList = invQtySum > 0;
-  const isShowCreateInv = invQtySum < deliveredQtySum;
-  const isShowThreeDot = selectedItem?.appointment_status !== 'Cancelled' || selectedItem?.class_relation_id;
+  const isShowCreateInv = deliveredQtySum < mainQtySum;
+  // const isShowThreeDot = selectedItem?.appointment_status !== 'Cancelled';
   const isShowDNote = selectedItem?.services?.find((i) => i?.delivery_note_quantity?.pending_note > 0);
   const paidStatusColor =
     paidStatus === 'Paid'
@@ -145,27 +148,44 @@ const SearchAppTableAction = ({ selectedItem }) => {
       },
     },
   };
-  const confirmIconStyle = {
-    fontWeigth: 'bold',
-    '.MuiSvgIcon-root': {
-      fill: `#49d364 !important`,
-    },
-    '&:hover': {
-      backgroundColor: '#49d364',
-      '.MuiSvgIcon-root': {
-        fill: `#fff !important`,
-      },
-    },
-  };
+  // const confirmIconStyle = {
+  //   fontWeigth: 'bold',
+  //   '.MuiSvgIcon-root': {
+  //     fill: `#49d364 !important`,
+  //   },
+  //   '&:hover': {
+  //     backgroundColor: '#49d364',
+  //     '.MuiSvgIcon-root': {
+  //       fill: `#fff !important`,
+  //     },
+  //   },
+  // };
   // console.log(paidStatus, paidStatusColor, 'color');
 
-  // console.log({ selectedItem, isShowInvList, isShowCreateInv, invQtySum, deliveredQtySum });
+  // console.log({ value: selectedItem?.services?.length, isShowInvList, isShowCreateInv, invQtySum, deliveredQtySum });
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
 
-        <Tooltip title={isShowCreateInv ? 'Create Invoice' : paidStatus}>
+        {selectedItem?.services?.length > 0 && (
+          <Tooltip title={isShowCreateInv ? 'Create Invoice' : paidStatus}>
+            <IconButton
+              onClick={() => {
+                if (isShowCreateInv) {
+                  handleCreateInv();
+                } else if (isShowInvList) {
+                  handleInvListing();
+                }
+              }}
+              sx={paidStatusStyle}
+            >
+              <AttachMoneyIcon />
+            </IconButton>
+          </Tooltip>
+        )}
+
+        {/* <Tooltip title={isShowCreateInv ? 'Create Invoice' : paidStatus}>
           <IconButton
             disabled={selectedItem?.services?.length <= 0 || (!isShowCreateInv && !isShowInvList)}
             onClick={() => {
@@ -179,10 +199,10 @@ const SearchAppTableAction = ({ selectedItem }) => {
           >
             <AttachMoneyIcon />
           </IconButton>
-        </Tooltip>
+        </Tooltip> */}
 
         {/* delivery note icon */}
-        <Tooltip title={isShowDNote?.id && deliveredQtySum < 1 ? 'Issue Delivery Note' : 'Delivery Note Issued'}>
+        {/* <Tooltip title={isShowDNote?.id && deliveredQtySum < 1 ? 'Issue Delivery Note' : 'Delivery Note Issued'}>
           <IconButton
             disabled={!selectedItem?.services?.length > 0 && !isShowDNote?.id}
             onClick={() => {
@@ -195,7 +215,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
               selectedItem?.services?.length > 0 && <AllInboxIcon />
             )}
           </IconButton>
-        </Tooltip>
+        </Tooltip> */}
 
         {/* credit note icon */}
         {selectedItem?.credit_note_qty > 0 && (
@@ -207,8 +227,8 @@ const SearchAppTableAction = ({ selectedItem }) => {
         )}
 
         {/* three dot icon */}
-        <IconButton disabled={!isShowThreeDot} onClick={(event) => handleMenu(event)}>
-          {isShowThreeDot && <MoreVertIcon />}
+        <IconButton onClick={(event) => handleMenu(event)}>
+          <MoreVertIcon />
         </IconButton>
       </Box>
 
@@ -259,9 +279,9 @@ const SearchAppTableAction = ({ selectedItem }) => {
             <MenuItem onClick={() => handleViewAppointment()}>View Appointment</MenuItem>
           )
         )} */}
-        {selectedItem?.services?.length > 0 && isShowDNote?.id && (
+        {/* {selectedItem?.services?.length > 0 && isShowDNote?.id && (
           <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>
-        )}
+        )} */}
       </DropDown>
 
       {openClassAppt && (

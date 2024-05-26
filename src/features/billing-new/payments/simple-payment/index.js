@@ -16,6 +16,7 @@ import {
   GetSingleSimplePayment,
   InvPayment,
   PaymentCustomers,
+  PaymentDateTime,
   RefundDraftApprovePayment,
   RefundDraftPayment,
   RefundDraftUpdatePayment,
@@ -41,6 +42,7 @@ import SettleAdvance from './SettleAdvance';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 import SOPaymentAccountCollapse from '../service-order-payment/SOPaymentAccountCollapse';
 import RefundPaymentTable from './RefundPaymentTable';
+import moment from 'moment';
 
 const AddUpdateSimplePayment = () => {
   const dispatch = useDispatch();
@@ -134,10 +136,18 @@ const AddUpdateSimplePayment = () => {
               }
             });
 
+          const invArr = [];
+          dObj?.receipt_invoice?.map((i) => {
+            invArr.push({
+              ...i,
+              paid_amount: i?.total_paid_amount,
+            });
+          });
+
           dispatch(
             handlePaymentInv({
               check: 'list',
-              newList: dObj?.receipt_invoice,
+              newList: invArr,
             })
           );
           dispatch(
@@ -224,6 +234,7 @@ const AddUpdateSimplePayment = () => {
             dObj?.service_order_receipt,
             dObj?.credit_note_receipt
           );
+          // console.log(mainArr, 'mainArr');
 
           dispatch(
             handlePaymentReceiveTable({
@@ -371,7 +382,8 @@ const AddUpdateSimplePayment = () => {
     });
     // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
-    if (totalRecvAmt <= 0) toast.warn('Paid amount should not be empty.');
+    if (!watch('patient_id')?.id) toast.warn('Select patient first.');
+    else if (totalRecvAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (rAmt < paymentFooterCalc?.unAllowcated_amt) toast.warn('please adjust your advance amount.');
     else if (paymentFooterCalc?.diff_amt > 0) toast.warn('Difference should be 0.');
     else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
@@ -381,17 +393,52 @@ const AddUpdateSimplePayment = () => {
     else {
       var invArr = [];
       var advanceArr = [];
+      var payAmt = advanceGrandTotal;
       paymentPendingInvoiceList?.map((item) => {
+        // console.log(item?.paid_amount, payAmt);
         if (item?.paid_amount > 0) {
-          invArr.push({
-            cash_invoice_id: item?.cash_invoice_id,
-            brach_invoice_id: item?.brach_invoice_id,
-            advance_amount: 0,
-            paid_amount: item?.paid_amount || 0,
-            patient_id: item?.patient_information?.patient_id || singlePaymentObj?.patient_information?.patient_id,
-            appointment_id: item?.appointment_id || '',
-            insurance_credit_id: '',
-          });
+          if (payAmt >= item?.paid_amount) {
+            payAmt = payAmt - item?.paid_amount;
+            // console.log(1, payAmt);
+            invArr.push({
+              cash_invoice_id: item?.cash_invoice_id,
+              brach_invoice_id: item?.brach_invoice_id,
+              advance_amount: Number(item?.paid_amount) || 0,
+              paid_amount: 0,
+              patient_id: item?.patient_information?.patient_id || singlePaymentObj?.patient_information?.patient_id,
+              appointment_id: item?.appointment_id || '',
+              insurance_credit_id: '',
+            });
+          } else {
+            // console.log(2);
+            var remAmt = item?.paid_amount - payAmt;
+            var receiAmt = 0;
+            if (rAmt >= remAmt) {
+              receiAmt = rAmt - remAmt;
+              invArr.push({
+                cash_invoice_id: item?.cash_invoice_id,
+                brach_invoice_id: item?.brach_invoice_id,
+                advance_amount: payAmt || 0,
+                paid_amount: remAmt,
+                patient_id: item?.patient_information?.patient_id || singlePaymentObj?.patient_information?.patient_id,
+                appointment_id: item?.appointment_id || '',
+                insurance_credit_id: '',
+              });
+              payAmt = 0;
+            } else {
+              // console.log(3);
+              invArr.push({
+                cash_invoice_id: item?.cash_invoice_id,
+                brach_invoice_id: item?.brach_invoice_id,
+                advance_amount: payAmt || 0,
+                paid_amount: receiAmt,
+                patient_id: item?.patient_information?.patient_id || singlePaymentObj?.patient_information?.patient_id,
+                appointment_id: item?.appointment_id || '',
+                insurance_credit_id: '',
+              });
+              payAmt = 0;
+            }
+          }
         }
       });
       advancePaymentList?.map((item) => {
@@ -431,6 +478,8 @@ const AddUpdateSimplePayment = () => {
           advance_use: advanceArr,
         },
       };
+      // console.log(invArr);
+      // return;
       // console.log(body);
       // if (invArr?.length <= 0) toast.warn('Invoice is already settled.');
       // else {
@@ -517,8 +566,8 @@ const AddUpdateSimplePayment = () => {
     // refundPaymentsList?.map(rItem=>{
 
     // })
-
-    if (rAmt <= 0) toast.warn('Pay amount should not be empty.');
+    if (!watch('patient_id')?.id) toast.warn('Select patient first.');
+    else if (rAmt <= 0) toast.warn('Pay amount should not be empty.');
     else if (isFilled?.length > 0) toast.warn('Payment mode fields should not be empty.');
     // else if (isDuplicate) toast.warn('Duplicate mode of payment.');
     else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
@@ -616,6 +665,24 @@ const AddUpdateSimplePayment = () => {
     dispatch(handleSOPaymentStatus(value));
   };
 
+  const handleApprovedSave = () => {
+    var newArr = [];
+    splitPaymentJson?.map((i) => {
+      newArr.push({
+        id: i?.id,
+        payment_transaction_id: i?.trans_id,
+      });
+    });
+    dispatch(
+      PaymentDateTime({
+        id: id,
+        payment_date: moment(watch('receipt_date')).format('DD-MM-YYYY'),
+        payment_time: watch('receipt_time'),
+        payment_trans_ids: newArr,
+      })
+    );
+  };
+
   return (
     <>
       <TitleWrapper>
@@ -689,6 +756,11 @@ const AddUpdateSimplePayment = () => {
                   />
                 )
               )}
+            </Grid>
+          )}
+          {viewOnly && (
+            <Grid item xs={12} align="right">
+              <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
             </Grid>
           )}
           <Grid item xs={12}>

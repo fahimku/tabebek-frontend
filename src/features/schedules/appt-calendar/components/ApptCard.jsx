@@ -20,8 +20,6 @@ const ApptCard = ({ event }) => {
     </Box>
   );
 
-  console.log({ event });
-
   return (
     <div>
       {pString}

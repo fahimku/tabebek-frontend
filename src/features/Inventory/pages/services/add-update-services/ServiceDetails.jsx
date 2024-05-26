@@ -82,10 +82,10 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
             setValue('cost_price', dataObj?.cost_price);
             setValue('no_of_session', dataObj?.no_of_session);
             setValue('commission', dataObj?.commission);
-            setValue('special_code', dataObj?.special_code);
+            setValue('special_code', dataObj?.special_code || '');
             setValue('classification_id', dataObj?.classification_information);
             setValue('sub_classification_id', dataObj?.sub_classification_information);
-            setValue('special_url', dataObj?.special_url);
+            setValue('special_url', dataObj?.special_url || '');
 
             dispatch(BusinessUnitTax())
               ?.unwrap()
@@ -123,10 +123,10 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
     const body = {
       id,
       data: {
-        nphies_code: data?.nphies_code,
-        english_description: data?.english_description,
-        arabic_description: data?.arabic_description,
-        service_type: data?.service_type?.title,
+        nphies_code: data?.nphies_code || '',
+        english_description: data?.english_description || '',
+        arabic_description: data?.arabic_description || '',
+        service_type: data?.service_type?.title || '',
         classification_id: data?.classification_id?.id,
         sub_classification_id: data?.sub_classification_id?.id,
         service_duration: toHoursAndMinutes(data?.service_duration * 60),
@@ -139,10 +139,10 @@ const ServiceDetails = ({ setAddedRecord, addedRecord, handleChange, setIsEnable
         net_amount: data?.net_amount,
         cost_price: data?.cost_price,
         tax_id: data?.tax_id?.id,
-        no_of_session: data?.no_of_session,
-        commission: data?.commission,
-        special_code: data?.special_code,
-        special_url: data?.special_url,
+        no_of_session: data?.no_of_session || '',
+        commission: data?.commission || '',
+        special_code: data?.special_code || '',
+        special_url: data?.special_url || '',
       },
     };
     if (id) {

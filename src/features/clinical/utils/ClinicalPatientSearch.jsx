@@ -15,10 +15,11 @@ const ClinicalPatientSearch = ({ control, setValue }) => {
   const [loading, setLoading] = useState(false);
 
   const body = {
-    staff_id: userData?.id,
+    staff_id: userData?.id || '',
     start_date: getDateFormate(filterObj.start_date) || '',
     end_date: getDateFormate(filterObj.end_date) || '',
     patient_id: filterObj.search?.id || '',
+    appointment_status: filterObj?.appointment_status === 'Total Patients' ? '' : filterObj?.appointment_status || '',
     start_point: 0,
     limit: 20,
   };
@@ -39,14 +40,14 @@ const ClinicalPatientSearch = ({ control, setValue }) => {
   const handlePatient = (newValue) => {
     setLoading(false);
 
-    setValue('patient_id', newValue);
+    setValue('patient_id', newValue || '');
     dispatch(
       handleFilterObj({
-        value: newValue,
+        value: newValue || '',
         check: 'search',
       })
     );
-    body.patient_id = newValue?.id;
+    body.patient_id = newValue?.id || '';
     dispatch(GetAptClinic(body));
   };
 

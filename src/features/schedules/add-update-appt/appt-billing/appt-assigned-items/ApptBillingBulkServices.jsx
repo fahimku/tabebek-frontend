@@ -10,7 +10,8 @@ import { handleApptBulkServices } from '../../config/AddUpdateApptSlice';
 
 const ApptBillingBulkServices = ({ billType }) => {
   const dispatch = useDispatch();
-  const { selectedBulkServices } = useSelector((state) => state.AddUpdateApptSlice);
+  const { selectedBulkServices, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
+  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
@@ -75,6 +76,7 @@ const ApptBillingBulkServices = ({ billType }) => {
         >
           <MuiTextField
             inputValue={Math.round(row?.quantity)}
+            disabled={viewOnly}
             type="number"
             changehandler={(newValue) => handleQty(newValue, row, index)}
           />
@@ -100,6 +102,7 @@ const ApptBillingBulkServices = ({ billType }) => {
       name: 'Action',
       cell: (row, index) => (
         <IconButton
+          disabled={viewOnly || Number(row?.credit_note_qty) > 0}
           onClick={() => {
             setActionId(index);
             setOpenDelete(true);

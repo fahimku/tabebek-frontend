@@ -51,20 +51,25 @@ export const RadioDragDrop = ({ index, questionCards, setQuestionCards, question
       return update(prevCards, { [index]: { $merge: { isAttachBodyChart: e.target.checked } } });
     });
   };
+  // console.log(questionCards, questionCards[index], 'radio');
 
   return (
     <>
       {radioCards?.map((card, i) => renderCard(card, i))}
       <Box style={{ fontSize: '.2rem' }}>
         <FormControlLabel
-          control={<Checkbox size="small" checked={questionCards?.isShowDetail} onChange={toggleCheckBox} />}
+          control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
           label="Want to show detail?"
         />
       </Box>
       <Box style={{ fontSize: '.2rem' }}>
         <FormControlLabel
           control={
-            <Checkbox size="small" checked={questionCards?.isAttachBodyChart} onChange={toggleBodyChartCheckBox} />
+            <Checkbox
+              size="small"
+              checked={questionCards[index]?.isAttachBodyChart}
+              onChange={toggleBodyChartCheckBox}
+            />
           }
           label="Want to attach body charts?"
         />

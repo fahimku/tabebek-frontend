@@ -8,16 +8,19 @@ import { Box, Checkbox, FormControlLabel } from '@mui/material';
 export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
   const [checkboxCards, setCheckboxCards] = useState(questionCard?.checkBoxContent);
 
-  const moveCard = useCallback((dragIndex, hoverIndex) => {
-    checkboxCards((prevCards) =>
-      update(prevCards, {
-        $splice: [
-          [dragIndex, 1],
-          [hoverIndex, 0, prevCards[dragIndex]],
-        ],
-      })
-    );
-  }, []);
+  const moveCard = useCallback(
+    (dragIndex, hoverIndex) => {
+      setCheckboxCards((prevCards) =>
+        update(prevCards, {
+          $splice: [
+            [dragIndex, 1],
+            [hoverIndex, 0, prevCards[dragIndex]],
+          ],
+        })
+      );
+    },
+    [checkboxCards]
+  );
 
   useEffect(() => {
     var newArr = questionCards?.map((item, qstIndex) =>
@@ -52,6 +55,8 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
     });
   };
 
+  // console.log(questionCards[index], 'checkboxxxx');
+
   return (
     <div>
       {checkboxCards?.map((card, i) => renderCard(card, i))}
@@ -64,7 +69,11 @@ export const CheckboxDragDrop = ({ index, questionCards, setQuestionCards, quest
       <Box style={{ fontSize: '.2rem' }}>
         <FormControlLabel
           control={
-            <Checkbox size="small" checked={questionCards[index]?.isAttachBodyChart} onChange={toggleBodyChartCheckBox} />
+            <Checkbox
+              size="small"
+              checked={questionCards[index]?.isAttachBodyChart}
+              onChange={toggleBodyChartCheckBox}
+            />
           }
           label="Want to attach body charts?"
         />

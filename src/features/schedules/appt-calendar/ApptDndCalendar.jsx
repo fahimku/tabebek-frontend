@@ -35,7 +35,7 @@ const ApptDndCalendar = () => {
   // const ptType = ptAppt[1]?.toLowerCase() || '';
 
   const rowLength =
-    logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 60;
+    logedinBusinessunitList?.length > 0 ? Number(logedinBusinessunitList[0]?.slot_info?.minutes_per_row || 0) : 15;
 
   const docTitle = (
     <Box sx={staffTitleStyle}>
@@ -69,7 +69,6 @@ const ApptDndCalendar = () => {
       if (viewType === 'day' || viewType === 'agenda' || viewType === 'week') {
         if (isDisabledSlot(selected?.start, staffRosterObj)) toast.warn('This time is out of schedule.');
         else {
-          console.log('asdf');
           dispatch(setApptModal(true));
           dispatch(
             handleCalSlot({

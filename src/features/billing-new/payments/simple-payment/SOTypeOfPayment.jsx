@@ -28,6 +28,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
 
   const handlePaymentType = (newValue) => {
     dispatch(handleSOPaymentStatus(true));
+    setValue('receipt_amount', 0);
     if (watch('patient_id')?.id) {
       if (newValue === 'Receive') {
         dispatch(
@@ -149,7 +150,6 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
           <MuiCheckBox
             name="show_time_date"
             label="Edit date and time?"
-            disabled={viewOnly}
             control={control}
             rules={{
               required: false,

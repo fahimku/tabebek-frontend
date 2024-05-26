@@ -54,6 +54,7 @@ const AddUpdateAppt = () => {
   const { apptFilterObj, calendarStaffList, SpListForPopUp, viewType, apptBlockTimeList, staffRosterObj } = useSelector(
     (state) => state.ApptCalendarSlice
   );
+  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { appointment, appointment_invoice, appointment_receipt } = roleHasPermissionList;
   const { handleSubmit, control, reset, setValue, watch, getValues, formState, setError, clearErrors } = useForm({
@@ -206,7 +207,7 @@ const AddUpdateAppt = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   setValue('speciality_id', data?.data[0]);
-                  console.log(data);
+                  // console.log(data);
                   dispatch(
                     handleStaffRosterBreak({
                       type: 'breakArr',
@@ -221,14 +222,35 @@ const AddUpdateAppt = () => {
       setValue('staff_id', apptFilterObj?.staff_id);
       var findOne = SpListForPopUp?.find((i) => i?.id !== apptFilterObj?.sp_id);
       setValue('speciality_id', findOne?.id ? findOne : SpListForPopUp[0]);
-      console.log('12345678');
-      dispatch(
-        handleStaffRosterBreak({
-          type: 'list',
-          breakList: apptBlockTimeList,
-          obj: staffRosterObj,
-        })
-      );
+      // console.log('12345678');
+      if (viewType === 'week') {
+        dispatch(
+          GetApptStaffSp({
+            date: moment(apptModalDetails?.date).format('DD-MM-YYYY'),
+            practitioner_id: apptFilterObj?.staff_id?.id,
+            allow_multiple_appointments: apptFilterObj?.staff_id?.allow_multiple_appointments,
+          })
+        )
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              dispatch(
+                handleStaffRosterBreak({
+                  type: 'breakArr',
+                  obj: data?.roster_info,
+                })
+              );
+            }
+          });
+      } else {
+        dispatch(
+          handleStaffRosterBreak({
+            type: 'list',
+            breakList: apptBlockTimeList,
+            obj: staffRosterObj,
+          })
+        );
+      }
     }
   };
 
@@ -346,9 +368,11 @@ const AddUpdateAppt = () => {
     },
   ];
 
-  const apptTitle = singleApptData?.id
-    ? `Update Appointment - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
-    : `Add Appointment`;
+  const apptTitle = viewOnly
+    ? `Appointment - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
+    : singleApptData?.id
+      ? `Update Appointment - ${singleApptData?.appointment_id ? singleApptData?.appointment_id : ''}`
+      : `Add Appointment`;
 
   return (
     <>

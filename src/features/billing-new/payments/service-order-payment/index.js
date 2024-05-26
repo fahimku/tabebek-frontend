@@ -13,6 +13,7 @@ import {
   GetDraftSOPayment,
   GetPatientAdvancePayments,
   GetSingeSOPayment,
+  PaymentDateTime,
   ServiceOrderPaymentApprove,
   ServiceOrderPaymentDraft,
   ServiceOrderPaymentUpdateDraft,
@@ -33,6 +34,7 @@ import {
 } from '../config/BillsPaymentSlice';
 import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 import SOPaymentAdvance from './SOPaymentAdvance';
+import moment from 'moment';
 
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
@@ -359,7 +361,7 @@ const AddUpdateServiceOrderPayment = () => {
         isFilled.push(true);
       } else {
         modeArr.push({
-          id: i?.id||"",
+          id: i?.id || '',
           payment_mode_id: i?.mode_of_payment?.id,
           payment_method: i?.mode_of_payment?.mode,
           payment_transaction_id: i?.trans_id,
@@ -464,6 +466,24 @@ const AddUpdateServiceOrderPayment = () => {
     dispatch(handleSOPaymentStatus(value));
   };
 
+  const handleApprovedSave = () => {
+    var newArr = [];
+    splitPaymentJson?.map((i) => {
+      newArr.push({
+        id: i?.id,
+        payment_transaction_id: i?.trans_id,
+      });
+    });
+    dispatch(
+      PaymentDateTime({
+        id: id,
+        payment_date: moment(watch('receipt_date')).format('DD-MM-YYYY'),
+        payment_time: watch('receipt_time'),
+        payment_trans_ids: newArr,
+      })
+    );
+  };
+
   return (
     <>
       <TitleWrapper>
@@ -537,6 +557,11 @@ const AddUpdateServiceOrderPayment = () => {
                   />
                 )
               )}
+            </Grid>
+          )}
+          {viewOnly && (
+            <Grid item xs={12} align="right">
+              <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
             </Grid>
           )}
           <Grid item xs={12}>

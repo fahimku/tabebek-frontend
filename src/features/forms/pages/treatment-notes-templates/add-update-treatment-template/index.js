@@ -131,12 +131,12 @@ const AddTemplate = () => {
       include_patient_reference_number: false,
     },
   });
-  const [sectionContent, setSectionContent] = useState(tempState);
+  const [sectionContent, setSectionContent] = useState([]);
 
   useEffect(() => {
     if (id) {
-      if (fetchRef.current) return;
-      fetchRef.current = true;
+      // if (fetchRef.current) return;
+      // fetchRef.current = true;
       dispatch(ViewSingleTreatmentNote(id))
         .unwrap()
         .then(({ data: { data } }) => {
@@ -160,6 +160,7 @@ const AddTemplate = () => {
           setValue('template_code', data?.code);
           setValue('template_ver', 'V1');
         });
+      setSectionContent(tempState);
     }
   }, []);
 

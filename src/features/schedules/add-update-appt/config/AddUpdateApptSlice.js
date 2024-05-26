@@ -239,8 +239,9 @@ const AddUpdateApptSlice = createSlice({
     handleApptBulkServices: (state, { payload }) => {
       const bulkArr = [...state.selectedBulkServices];
       if (payload?.check === 'addBulkService') {
-        const findOne = bulkArr?.find((i) => i?.id === payload?.item?.id);
-        // if (bulkArr?.length <= 1) {
+        const findOne = bulkArr?.find(
+          (i) => i?.id === payload?.item?.id || i?.id === payload?.item?.service_information?.id
+        );
         if (findOne?.id) {
           if (findOne.quantity < findOne.actual_quantity) {
             const index = bulkArr?.findIndex((i) => i?.id === payload?.item?.id);
@@ -258,9 +259,6 @@ const AddUpdateApptSlice = createSlice({
             actual_quantity: payload?.item?.service_information?.quantity,
           });
         }
-        // } else {
-        //   toast.warn('Only one service allowed.');
-        // }
         state.selectedBulkServices = bulkArr;
       } else if (payload?.check === 'bulkRemove') {
         var newArr = bulkArr?.filter((_, index) => index !== payload?.index);
@@ -281,7 +279,8 @@ const AddUpdateApptSlice = createSlice({
         var deleteArr = [];
         payload?.newList?.map((i) => {
           if (i?.type === 'Service') {
-            var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
+            // var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
+            var remQty = Number(i?.consume_quantity);
             if (Number(i?.quantity) - remQty > 0) {
               lsArr.push({
                 ...i,
@@ -304,7 +303,8 @@ const AddUpdateApptSlice = createSlice({
             var arr2 = [];
             var arr3 = [];
             i?.services?.map((j) => {
-              var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
+              // var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
+              var remQty = Number(j?.consume_quantity);
               if (Number(j?.quantity) - remQty > 0) {
                 arr1.push({
                   ...i,
@@ -374,7 +374,7 @@ const AddUpdateApptSlice = createSlice({
         ];
       } else if (payload.type === 'delete') {
         var arr = state.recentStaffBreak?.filter((i) => i?.id !== payload.event?.id);
-        console.log({ arr });
+        // console.log({ arr });
         state.recentStaffBreak = arr;
       } else if (payload.type === 'update') {
         const apptBreakArr = [...state.recentStaffBreak];
@@ -385,7 +385,7 @@ const AddUpdateApptSlice = createSlice({
             start_time: payload?.newObj?.start_time,
             end_time: payload?.newObj?.end_time,
           };
-          console.log({ newBreakObj });
+          // console.log({ newBreakObj });
           apptBreakArr[fIndex] = newBreakObj;
           state.recentStaffBreak = apptBreakArr;
         }
@@ -564,7 +564,8 @@ const AddUpdateApptSlice = createSlice({
         var usArr = [];
         data?.data?.lock_services?.map((i) => {
           if (i?.type === 'Service') {
-            var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
+            // var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
+            var remQty = Number(i?.consume_quantity);
             if (Number(i?.quantity) - remQty > 0) {
               lsArr.push({
                 ...i,
@@ -581,7 +582,8 @@ const AddUpdateApptSlice = createSlice({
             var arr1 = [];
             var arr2 = [];
             i?.services?.map((j) => {
-              var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
+              // var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
+              var remQty = Number(j?.consume_quantity);
               if (Number(j?.quantity) - remQty > 0) {
                 arr1.push({
                   ...i,

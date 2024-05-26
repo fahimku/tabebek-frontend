@@ -117,16 +117,25 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
 
   const handleRowSelected = useCallback((state) => {
     // console.log(state);
-
-    dispatch(handleCheckedIdsArr(state?.selectedRows?.map((i) => i?.id)));
-    dispatch(
-      handlePaymentReceiveTable({
-        check: 'paymentRecvCalc',
-        receiptAmt: watch('receipt_amount'),
-      })
-    );
+    if (state?.selectedRows?.length > 0) {
+      dispatch(handleCheckedIdsArr(state?.selectedRows?.map((i) => i?.id)));
+      dispatch(
+        handlePaymentReceiveTable({
+          check: 'paymentRecvCalc',
+          receiptAmt: watch('receipt_amount'),
+        })
+      );
+    }
   }, []);
   const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
+
+  const isSelectedRows = useCallback(
+    (row) => {
+      const isTrue = checkedIdsArr?.find((i) => i === row?.id);
+      return isTrue;
+    },
+    [checkedIdsArr]
+  );
 
   return (
     <>
@@ -155,6 +164,7 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
             fixedHeader
             pointerOnHover
             selectableRows
+            selectableRowSelected={isSelectedRows}
             onSelectedRowsChange={handleRowSelected}
             selectableRowsComponent={Checkbox}
             selectableRowsComponentProps={selectProps}

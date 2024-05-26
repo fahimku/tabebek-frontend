@@ -735,6 +735,11 @@ const BillingSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['invoice/InvoiceDateTime/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 

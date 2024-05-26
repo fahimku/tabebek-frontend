@@ -48,9 +48,10 @@ const SubPatientTNoteBodyChart = ({ index, questionCard, setQuestionCards }) => 
         setQuestionCards((prevCards) => {
           return update(prevCards, { [index]: { $merge: { bodyCharts: newArr } } });
         });
+        setBase64Img(null);
       }
     }
-  }, [base64Img]);
+  }, [questionCard, base64Img]);
 
   const handleDeleteImg = useCallback(
     (deleteIndex) => {

@@ -35,17 +35,19 @@ import TimelineSeparator from '@mui/lab/TimelineSeparator';
 import TimelineConnector from '@mui/lab/TimelineConnector';
 import TimelineContent from '@mui/lab/TimelineContent';
 import TimelineDot from '@mui/lab/TimelineDot';
-import { pWrapper } from 'src/features/patients/components/AddUpdatePatient';
 import { getDateFormate } from 'src/constants/helper';
 
 const ActivityLogs = ({ newtStep }) => {
   const { id } = useParams();
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const [logs, setLogs] = useState([]);
   const { singleUserData } = useSelector((state) => state.UsersSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
 
   useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
     dispatch(GetActivityLogs(id))
       .unwrap()
       .then(({ data }) => {
@@ -91,7 +93,7 @@ const ActivityLogs = ({ newtStep }) => {
                       <TimelineConnector />
                     </TimelineSeparator>
                     <Box>
-                      {activityLogJson?.length > 0 &&
+                      {activityLogJson?.length > 0 ? (
                         activityLogJson?.map((ai) => {
                           var userName = ai?.updatedBy || "' '";
                           var type = ai?.id || "' '";
@@ -112,7 +114,16 @@ const ActivityLogs = ({ newtStep }) => {
                               </TimelineContent>
                             )
                           );
-                        })}
+                        })
+                      ) : (
+                        <TimelineContent>
+                          <b>{item?.message} </b>
+                          by <b>{item?.user_information?.name} </b>
+                          at
+                          <b> {logDate} </b>
+                          <b> {logTime} </b>
+                        </TimelineContent>
+                      )}
                     </Box>
                   </TimelineItem>
                 </>

@@ -255,7 +255,14 @@ const BillsPaymentSlice = createSlice({
 
         state.refundPaymentsList = arr;
       } else if (payload?.check === 'recvlist') {
-        state.refundPaymentsList = payload.newList;
+        var cArr = [];
+        payload?.newList?.map((i) => {
+          if (i?.allocated_amount > 0) {
+            cArr.push(i?.id);
+          }
+        });
+        state.checkedIdsArr = cArr;
+        state.refundPaymentsList = payload?.newList;
       } else if (payload?.check === 'footerRecvCalc') {
         state.paymentFooterCalc = payload.newObj;
       } else if (payload?.check === 'empty') {
@@ -459,6 +466,11 @@ const BillsPaymentSlice = createSlice({
     ['billspayment/GetPatientAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientAdvncPaymentList = data?.data;
+      }
+    },
+    ['billspayment/PaymentDateTime/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
       }
     },
   },

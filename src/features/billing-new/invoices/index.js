@@ -355,9 +355,9 @@ const Invoices = () => {
             <ImportExportDropdown watch={watch} />
           </Wrapper>
         </TitleWrapper>
+        {isShow ? filters : ''}
         <InvoiceTable
           tableData={invoiceList?.data}
-          filters={isShow ? filters : ''}
           loading={loading}
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}

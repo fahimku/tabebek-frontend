@@ -14,7 +14,7 @@ const ApptCalendarLayout = () => {
           <ApptDndCalendar />
         ) : (
           <>
-            <Box className="spanStyle">*Please select Practitioner to view appointments.</Box>
+            <Box className="spanStyle">*Please select practitioner to view appointments.</Box>
             <Box className="vectorStyle">
               <img src="/assets/calendar_vector.png" />
             </Box>

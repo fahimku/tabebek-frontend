@@ -9,7 +9,7 @@ import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 import { useLocation } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 
-const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOnly, handleAdded }) => {
+const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOnly, handleAdded, setBtnLoading }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
@@ -23,8 +23,8 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
     if (state?.section_type === 'Calendar' || state?.section_type === 'CalendarScreen') {
       setValue('receipt_amount', newAdvance > 0 ? 0 : totalObj?.net_amount);
     }
+    setBtnLoading(false);
   }, [ciAdvancePaymentsList]);
-  // console.log(ciAdvancePaymentsList);
 
   // setValue('advance_amount', fNumber(totalObj?.net_amount));
   //     ciAdvancePaymentsList?.map((item, indx) => {

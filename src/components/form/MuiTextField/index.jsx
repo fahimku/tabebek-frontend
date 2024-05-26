@@ -86,7 +86,7 @@ const MuiTextField = (props) => {
                 '& .MuiInputAdornment-root': {
                   display: disabled ? 'none' : 'flex',
                 },
-                backgroundColor: bgColor,
+                backgroundColor: (t) => (disabled ? t.palette.gray.lighter : bgColor),
               }}
               // onKeyDown={(event) => {
               //   if (handleKeyDown) {

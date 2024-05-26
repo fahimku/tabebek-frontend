@@ -350,3 +350,15 @@ export const GetPatientAdvancePayments = createAsyncThunk('billspayment/GetPatie
 
   return result;
 });
+
+export const PaymentDateTime = createAsyncThunk('billspayment/PaymentDateTime', async (body) => {
+  let result = await AsyncInstance.post(`payment-date-time`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

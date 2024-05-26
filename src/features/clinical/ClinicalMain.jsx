@@ -123,11 +123,11 @@ const ClinicalMain = () => {
   const [selectedItem, setSelectedItem] = useState(null);
 
   const body = {
-    staff_id: userData?.id,
+    staff_id: userData?.id || '',
     start_date: getDateFormate(filterObj.start_date) || '',
     end_date: getDateFormate(filterObj.end_date) || '',
     patient_id: filterObj.search?.id || '',
-    appointment_status: filterObj?.appointment_status === 'Total Patients' ? '' : filterObj?.appointment_status,
+    appointment_status: filterObj?.appointment_status === 'Total Patients' ? '' : filterObj?.appointment_status || '',
     start_point: 0,
     limit: rowsPerPage1,
   };
@@ -250,9 +250,9 @@ const ClinicalMain = () => {
     setPage1(0);
     setRowsPerPage1(20);
     const body1 = {
-      staff_id: userData?.id,
-      start_date: getDateFormate(getToday()),
-      end_date: getDateFormate(getToday()),
+      staff_id: userData?.id || '',
+      start_date: getDateFormate(getToday()) || '',
+      end_date: getDateFormate(getToday()) || '',
       patient_id: '',
       appointment_status: '',
       start_point: 0,

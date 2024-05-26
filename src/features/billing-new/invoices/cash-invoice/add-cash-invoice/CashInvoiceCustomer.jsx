@@ -32,7 +32,7 @@ const CashInvoiceCustomer = ({ control, watch, viewOnly }) => {
         <Grid item xs={12} marginBottom="6px">
           <MuiCheckBox
             name="show_time_date"
-            disabled={viewOnly}
+            // disabled={viewOnly}
             label="Edit date and time?"
             control={control}
             rules={{
@@ -45,7 +45,7 @@ const CashInvoiceCustomer = ({ control, watch, viewOnly }) => {
           <MuiDatePicker
             name="invoice_date"
             label={t('Date')}
-            readOnly={!watch('show_time_date') || viewOnly}
+            readOnly={!watch('show_time_date') }
             handleChange={() => {
               dispatch(handleCashInvoiceStatus(true));
             }}
@@ -61,7 +61,7 @@ const CashInvoiceCustomer = ({ control, watch, viewOnly }) => {
             name="invoice_time"
             label={t('Time')}
             type="time"
-            disabled={!watch('show_time_date') || viewOnly}
+            disabled={!watch('show_time_date') }
             changehandler={() => {
               dispatch(handleCashInvoiceStatus(true));
             }}

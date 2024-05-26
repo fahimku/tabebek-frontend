@@ -33,9 +33,10 @@ import { handleCIAdvance, handleCashInvoiceStatus, handleIsDeliveryNote } from '
 import CashInvoiceAdvancePayment from './CashInvoiceAdvancePayment';
 import { toast } from 'react-toastify';
 import { BranchPaymentModes } from 'src/features/billing-new/payments/config/BillsPaymentApi';
-import { GenerateInvoicePdf } from '../../config/InvoiceApi';
+import { GenerateInvoicePdf, InvoiceDateTime } from '../../config/InvoiceApi';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
+import moment from 'moment';
 
 const CashInvoiceDetails = () => {
   const dispatch = useDispatch();
@@ -124,12 +125,14 @@ const CashInvoiceDetails = () => {
         const { newArr, footerObj } = cashItemsCalculation(arr, c_id);
         setTotalObj(footerObj);
         setServicePkgMainArr(newArr);
+        // setBtnLoading(false);
       }
     },
     [singlePackageServicesList, singleObjData]
   );
 
   useEffect(() => {
+    setBtnLoading(true);
     calcFunc(singlePackageServicesList);
   }, [singlePackageServicesList, singleObjData]);
 
@@ -287,6 +290,7 @@ const CashInvoiceDetails = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.section_type === 'Calendar') {
+      setBtnLoading(true);
       dispatch(
         handleSplitPaymentMode({
           check: 'empty',
@@ -308,7 +312,13 @@ const CashInvoiceDetails = () => {
 
             setValue('staff_id', newObj?.staff_information?.name);
             setValue('business_unit_id', newObj?.business_unit_information?.name);
-            dispatch(handleBillPackageService({ check: 'list', newList: newObj?.services }));
+            var newList = newObj?.services?.map((i) => {
+              return {
+                ...i,
+                quantity: 1,
+              };
+            });
+            dispatch(handleBillPackageService({ check: 'list', newList: newList }));
             dispatch(
               handleAppointmentData({
                 check: 'fill',
@@ -330,9 +340,9 @@ const CashInvoiceDetails = () => {
               .then(({ data }) => {
                 if (data?.success) {
                   var c_id = newObj?.patient_information?.country_id;
-                  const { newArr, footerObj } = cashItemsCalculation(newObj?.services, c_id);
+                  const { newArr, footerObj } = cashItemsCalculation(newList, c_id);
 
-                  newObj?.services?.forEach((item, index) => {
+                  newList?.forEach((item, index) => {
                     const indx = data?.data?.findIndex((i) => i?.service_order_id === item?.service_order_id);
                     if (data?.data[indx]?.service_order_id) {
                       Object.freeze(data?.data[indx]);
@@ -711,12 +721,22 @@ const CashInvoiceDetails = () => {
       });
   };
 
-  const isDraftDisable = () => {
-    return !watch('receipt_amount') >= 0 && !singleObjData?.id;
+  // const isDraftDisable = () => {
+  //   return !watch('receipt_amount') >= 0 && !singleObjData?.id;
+  // };
+  // useEffect(() => {
+  //   isDraftDisable();
+  // }, [watch('receipt_amount')]);
+
+  const handleApprovedSave = () => {
+    dispatch(
+      InvoiceDateTime({
+        invoice_id: id,
+        invoice_date: moment(watch('invoice_date')).format('DD-MM-YYYY'),
+        invoice_time: watch('invoice_time'),
+      })
+    );
   };
-  useEffect(() => {
-    isDraftDisable();
-  }, [watch('receipt_amount')]);
 
   return (
     <>
@@ -794,6 +814,7 @@ const CashInvoiceDetails = () => {
             buID={singleObjData?.business_unit_id}
             viewOnly={viewOnly}
             handleAdded={handleAdded}
+            setBtnLoading={setBtnLoading}
           />
         </Grid>
         {!viewOnly && (
@@ -815,12 +836,17 @@ const CashInvoiceDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
-                  disabled={btnLoading || isDraftDisable()}
+                  disabled={btnLoading}
                   text="save as draft"
                   onClick={() => handleCreateCashInvoice('Draft')}
                 />
               )
             )}
+          </Grid>
+        )}
+        {viewOnly && (
+          <Grid item xs={12} align="right">
+            <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
           </Grid>
         )}
         <Grid item xs={12}>

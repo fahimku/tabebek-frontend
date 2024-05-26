@@ -155,3 +155,28 @@ export const DraftInvoiceDelete = createAsyncThunk('invoice/DraftInvoiceDelete',
 
   return result;
 });
+
+export const GetMultipleInvoices = createAsyncThunk('invoice/GetMultipleInvoices', async (body) => {
+  let result = await AsyncInstance.post(`print-multi-invoice`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const InvoiceDateTime = createAsyncThunk('invoice/InvoiceDateTime', async (body) => {
+  let result = await apiInstance
+    .post(`invoice-time-date`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

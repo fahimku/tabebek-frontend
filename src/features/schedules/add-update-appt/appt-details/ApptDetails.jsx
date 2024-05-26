@@ -63,12 +63,13 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const { apptFilterObj, calSlotObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment, draft_invoice } = roleHasPermissionList;
+  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
   const [isCancelAppt, setCancelAppt] = useState(false);
   const [isServiceOrderOpen, setServiceOrderOpen] = useState(false);
   const [isApprovalOpen, setApprovalOpen] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
-  const [isConsultOpen, setConsultOpen] = useState(false);
+  // const [isConsultOpen, setConsultOpen] = useState(false);
   const [newApt, setNewApt] = useState(null);
 
   var availableBody = {
@@ -521,10 +522,12 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     return isBlock;
   };
 
+  // console.log({ apptStaffRoster });
+
   const handleAppointment = (data) => {
     const isBlock = checkBlockTime();
     const isRecurringUnAvailable = recurringList?.find((i) => !i?.isAvailable);
-    console.log(isBlock, 'isBlock');
+    // console.log(isBlock, 'isBlock');
 
     const s1 = moment(fTime24(apptStaffRoster?.roster?.start_time), 'h:mm A');
     const e1 = moment(fTime24(apptStaffRoster?.roster?.end_time), 'h:mm A');
@@ -542,8 +545,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     // console.log({ endTimeHours, endTimeMinutes, startTimeHours, startTimeMinutes });
 
     // var endTime = `${endTimeHours}:${endTimeMinutes}`;
-
-    if (s2.isBefore(s1) || e1.isBefore(e2)) {
+    if (!apptStaffRoster?.roster?.available_status) {
+      toast.warn('Practitioner not available.');
+    } else if (s2.isBefore(s1) || e1.isBefore(e2)) {
       toast.warn('This time is out of schedule.');
     } else if (isBlock?.reason) {
       toast.warn(isBlock?.reason);
@@ -624,9 +628,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
                 if (watch('patient_type') === 'Insurance') setApprovalOpen(true);
                 else if (!consultArr) setServiceOrderOpen(true);
-                else if (consultArr?.bill_services?.length > 0) {
-                  setConsultOpen(true);
-                } else handleReset();
+                // else if (consultArr?.bill_services?.length > 0) {
+                //   setConsultOpen(true);
+                // }
+                else handleReset();
               } else {
                 handleReset();
               }
@@ -665,9 +670,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               if (singlePackageServicesList?.length !== 0 && draft_invoice?.add) {
                 if (watch('patient_type') === 'Insurance') setApprovalOpen(true);
                 else if (!consultArr) setServiceOrderOpen(true);
-                else if (consultArr?.bill_services?.length > 0) {
-                  setConsultOpen(true);
-                } else handleReset();
+                // else if (consultArr?.bill_services?.length > 0) {
+                //   setConsultOpen(true);
+                // }
+                else handleReset();
               } else {
                 handleReset();
               }
@@ -738,7 +744,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               label={t('practitioner')}
               disableClearable={true}
               isRequired={true}
-              disabled={aptViewFrom !== 'apptList'}
+              disabled={aptViewFrom !== 'apptList' || viewOnly}
               list={apptStaffList}
               getOptionLabel={(option) => option?.name || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -754,6 +760,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               name="speciality_id"
               label={t('Speciality')}
               isRequired={true}
+              disabled={viewOnly}
               disableClearable={true}
               list={apptSpList}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -768,6 +775,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiDatePicker
               name="date"
               label={t('date')}
+              disabled={viewOnly}
               inputFormat="dd-MM-yyyy"
               isRequired={true}
               handleChange={(newValue) => handleApptDate(newValue)}
@@ -781,6 +789,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiAutoComplete
               name="visit_type"
               label={t('visit_type')}
+              disabled={viewOnly}
               disableClearable={true}
               placeholder="Choose"
               isOptionEqualToValue={(option, value) => option === value}
@@ -797,6 +806,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               name="appointment_type"
               label={t('appointment_type')}
               disableClearable={true}
+              disabled={viewOnly}
               placeholder="Choose"
               isOptionEqualToValue={(option, value) => option === value}
               list={appointmentTypeList}
@@ -812,6 +822,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               name="appointment_status"
               label={t('appointment_status')}
               disableClearable={true}
+              disabled={viewOnly}
               isOptionEqualToValue={(option, value) => option === value}
               list={appointmentStatusList}
               getOptionLabel={(option) => option}
@@ -822,7 +833,12 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             />
           </Grid>
           <Grid item xs={12} md={4}>
-            <CustomTimePicker label={t('From')} timeValue={watch('start_time')} getValue={handleStartTime} />
+            <CustomTimePicker
+              label={t('From')}
+              timeValue={watch('start_time')}
+              getValue={handleStartTime}
+              disabled={viewOnly}
+            />
           </Grid>
           <Grid item xs={12} md={4}>
             <MuiAutoComplete
@@ -830,6 +846,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               label={t('duration')}
               isRequired={true}
               disableClearable={true}
+              disabled={viewOnly}
               list={calSlotObj?.duration?.split(',')}
               isOptionEqualToValue={(option, value) => option === value}
               getOptionLabel={(option) => option || ''}
@@ -847,6 +864,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiTextField
               name="resource"
               label={t('resource')}
+              disabled={viewOnly}
               control={control}
               rules={{
                 required: false,
@@ -859,6 +877,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               label={t('Service Type')}
               isRequired={true}
               disableClearable={true}
+              disabled={viewOnly}
               list={serviceTypeList}
               isOptionEqualToValue={(option, value) => option === value}
               getOptionLabel={(option) => option || ''}
@@ -894,6 +913,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               name="comment"
               label={t('Notes')}
               multiline={true}
+              disabled={viewOnly}
               rows={2}
               control={control}
               rules={{
@@ -930,6 +950,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiCheckBox
               name="allow_sms"
               label={t('Send SMS')}
+              disabled={viewOnly}
               control={control}
               rules={{
                 required: false,
@@ -938,6 +959,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiCheckBox
               name="send_email"
               label={t('Send E-mail')}
+              disabled={viewOnly}
               control={control}
               rules={{
                 required: false,
@@ -946,6 +968,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiCheckBox
               name="patient_confirmed"
               label={t('Patient Confirmed')}
+              disabled={viewOnly}
               control={control}
               rules={{
                 required: false,
@@ -956,6 +979,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
                 name="charge_consultation"
                 label={t('Consultation Charge')}
                 changehandler={(e) => handleChargeConsultation(e.target.checked)}
+                disabled={viewOnly}
                 control={control}
                 rules={{
                   required: false,
@@ -965,7 +989,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             <MuiCheckBox
               name="repeat_appt"
               label={t('Repeat this Appointment')}
-              disabled={isRepeatAppt?.id}
+              disabled={isRepeatAppt?.id || viewOnly}
               // changehandler={(e) => handleChargeConsultation(e.target.checked)}
               control={control}
               rules={{
@@ -976,7 +1000,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         </Grid>
         {watch('repeat_appt') && <RecurringAppt control={control} watch={watch} />}
         <Box className="footerBtnStyle">
-          {singleApptData?.id && (
+          {singleApptData?.id && !viewOnly && (
             <Button
               variant="outlined"
               color="error"
@@ -988,7 +1012,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               Cancel
             </Button>
           )}
-          <MuiSubmitBtn type="submit" width="6rem" height="2.2rem" text="Save" />
+          {!viewOnly && <MuiSubmitBtn type="submit" width="6rem" height="2.2rem" text="Save" />}
         </Box>
         {singleApptData?.id && <ApptLogs />}
       </Box>
@@ -1003,7 +1027,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           reset={handleReset}
         />
       )}
-      {isConsultOpen && (
+      {/* {isConsultOpen && (
         <MoveToInvoiceModal
           open={isConsultOpen}
           close={() => setConsultOpen(false)}
@@ -1011,7 +1035,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           type={watch('patient_type')}
           reset={handleReset}
         />
-      )}
+      )} */}
       {isApprovalOpen && (
         <MoveToApprovalModal
           open={isApprovalOpen}

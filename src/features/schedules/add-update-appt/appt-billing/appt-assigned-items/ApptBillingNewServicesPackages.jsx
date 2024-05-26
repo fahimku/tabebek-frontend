@@ -87,8 +87,12 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
 
 const ApptBillingNewServicesPackages = ({ billType }) => {
   const dispatch = useDispatch();
-  const { singlePackageServicesList, apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
+  const { singlePackageServicesList, apptModalDetails, singleApptData } = useSelector(
+    (state) => state.AddUpdateApptSlice
+  );
   // console.log(singlePackageServicesList, 'singlePackageServicesList');
+  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
+
   const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
@@ -133,7 +137,9 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
   };
 
   const IsDisableQty = (row) =>
-    (billType === 'Insurance' && row?.approval_status === 'Completed') || row?.service_type === 'Consultation';
+    (billType === 'Insurance' && row?.approval_status === 'Completed') ||
+    row?.service_type === 'Consultation' ||
+    viewOnly;
 
   const tableColums = [
     {
@@ -207,6 +213,7 @@ const ApptBillingNewServicesPackages = ({ billType }) => {
       name: 'Action',
       cell: (row, index) => (
         <IconButton
+          disabled={viewOnly}
           onClick={() => {
             setActionId(index);
             setOpenDelete(true);

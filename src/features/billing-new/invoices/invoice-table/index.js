@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { getDateFormate } from 'src/constants/helper';
 import StatusChip from './StatusChip';
@@ -15,6 +15,10 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { GetMultipleInvoices } from '../config/InvoiceApi';
+import PrintComponent from 'src/components/ui/PrintComponent';
+import MultiInvoiceprint from '../../billing-prints/MultiInvoiceprint';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -35,21 +39,6 @@ export const checkInvoiceType = (row) => {
     case 'Credit Insurance':
       return 'Insurance';
   }
-};
-
-const LinearIndeterminxate = () => {
-  return (
-    <Box
-      sx={{
-        width: '100%',
-        '& > * + *': {
-          marginTop: '10px',
-        },
-      }}
-    >
-      <LinearProgress />
-    </Box>
-  );
 };
 
 const insuranceValue = (row) => {
@@ -111,14 +100,17 @@ const insuranceValue = (row) => {
   return { newValue, totalNet, totalDue };
 };
 
-const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
+const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { invoices_section } = roleHasPermissionList;
 
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
+  const [selectedRows, setSelectedRows] = useState([]);
+  const [invoicePrintData, setInvoicePrintData] = useState(null);
+  const [toggledClearRows, setToggleClearRows] = useState(false);
 
   const handleNavigate = (row) => {
     dispatch(handleCIAdvance());
@@ -336,12 +328,52 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
     );
   };
 
-  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+  const contextActions = React.useMemo(() => {
+    const handlePrintAppt = () => {
+      dispatch(
+        GetMultipleInvoices({
+          invoice_ids: selectedRows?.map((i) => i?.id),
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          setToggleClearRows(!toggledClearRows);
+          if (data.success) {
+            setInvoicePrintData(data?.data);
+          }
+        });
+    };
 
+    return (
+      <>
+        <Box sx={{ width: '30rem', display: 'flex', justifyContent: 'flex-end' }}>
+          <MuiSubmitBtn type="button" text="Print All" variant="outlined" onClick={() => handlePrintAppt()}>
+            Print All
+          </MuiSubmitBtn>
+        </Box>
+      </>
+    );
+  }, [tableData, selectedRows, invoicePrintData, setInvoicePrintData]);
+
+  const handleRowSelected = React.useCallback(
+    (state) => {
+      setSelectedRows(state.selectedRows);
+    },
+    [selectedRows, invoicePrintData]
+  );
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   return (
     <>
+      {invoicePrintData && (
+        <PrintComponent
+          text={'Print Invoice'}
+          onPrintOpen={() => setInvoicePrintData(null)}
+          child={<MultiInvoiceprint invoice={invoicePrintData} printedBy={userData?.name} />}
+        />
+      )}
       <DataTable
-        title={filters}
+        title={selectedRows?.length > 0 ? ' ' : ''}
         columns={visibleColumns}
         data={tableData}
         pagination
@@ -360,9 +392,15 @@ const InvoiceTable = ({ tableData, filters, loading, totalRows, handlePerRowsCha
         subHeaderWrap
         fixedHeader
         highlightOnHover
+        contextActions={contextActions}
+        selectableRows
+        // selectableRowSelected={isSelectedRows}
+        // selectableRowDisabled={isSelectedRows}
+        onSelectedRowsChange={handleRowSelected}
+        clearSelectedRows={toggledClearRows}
+        pointerOnHover
         expandableRows
         expandableRowsComponent={ExpandedComponent}
-        pointerOnHover
         customStyles={customStyles}
       />
       <DataTableSettingModal

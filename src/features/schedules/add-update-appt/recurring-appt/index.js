@@ -27,9 +27,10 @@ const RecurringWrapper = styled(Grid)(({ theme }) => ({
 const RecurringAppt = ({ control, watch }) => {
   const dispatch = useDispatch();
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { apptModalDetails, aptRecurringweek, recurringList, minTillDate } = useSelector(
+  const { apptModalDetails, aptRecurringweek, recurringList, minTillDate, singleApptData } = useSelector(
     (state) => state.AddUpdateApptSlice
   );
+  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
   const [show, setShow] = useState(false);
 
@@ -94,6 +95,7 @@ const RecurringAppt = ({ control, watch }) => {
               <MuiCheckBox
                 key={i?.id}
                 label={i?.day}
+                disabled={viewOnly}
                 value={i?.status}
                 changehandler={(newValue) => handleWeekDays(newValue, index)}
               />
@@ -108,6 +110,7 @@ const RecurringAppt = ({ control, watch }) => {
             inputFormat="dd-MM-yyyy"
             isRequired={watch('repeat_appt')}
             handleChange={(newValue) => handleTillDate(newValue)}
+            disabled={viewOnly}
             control={control}
             rules={{
               required: watch('repeat_appt'),

@@ -13,12 +13,15 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { handleSOPaymentStatus, handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
 import { getFixedAmount } from 'src/constants/helper';
+import { useLocation } from 'react-router-dom';
 
 const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
+  const location = useLocation();
   const { control, setValue, watch } = useForm();
   const { userData } = useSelector((state) => state.AuthSlice);
+  var isReceiptPath = location?.pathname?.split('/')[1];
 
   const [paymentModeList, setPaymentModeList] = useState([]);
 
@@ -144,7 +147,7 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
             <MuiTextField
               name={`trans_id${index}`}
               label=""
-              disabled={viewOnly || row?.mode_of_payment?.type === 'Cash'}
+              disabled={(isReceiptPath !== 'receipts' && viewOnly) || row?.mode_of_payment?.type === 'Cash'}
               inputValue={row?.trans_id}
               changehandler={(newValue) => handleUpdate('trans_id', newValue, index)}
               control={control}

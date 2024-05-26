@@ -44,6 +44,8 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
   //   setQuestionCards(newArr);
   // }, [checkboxCards]);
 
+  // console.log({ questionCards });
+
   const [{ handlerId }, drop] = useDrop({
     accept: 'sectioncard',
     collect(monitor) {
@@ -146,12 +148,18 @@ const QuestionAccordion = ({ index, moveCard, questionCards, setQuestionCards, q
     const dupObj = {
       id: uuidv4(),
       questionTitle: questionCard?.questionTitle,
+      questionDescription: questionCard?.questionDescription,
+      isShowQuestionDesc: questionCard?.isShowQuestionDesc,
       qType: questionCard?.qType,
       questionAns: '',
-      // questionAns: questionCard?.qType === 'Radio Button Group' ? questionCard?.radioBtnContent[0]?.value : '',
       isRequired: questionCard?.isRequired,
+      isShowDetail: questionCard?.isShowDetail,
+      details: questionCard?.details,
+      isAttachBodyChart: questionCard?.isAttachBodyChart,
+      bodyCharts: [],
       radioBtnContent: questionCard?.radioBtnContent,
       checkBoxContent: questionCard?.checkBoxContent,
+      dropDownContent: questionCard?.dropDownContent,
     };
 
     setQuestionCards((prevCards) => {

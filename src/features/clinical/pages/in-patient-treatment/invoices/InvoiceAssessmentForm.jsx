@@ -176,7 +176,68 @@ InvoiceAssessmentForm.propTypes = {
 };
 
 export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index, printedName }) {
-  console.log('data', data);
+  // console.log('data', data);
+
+  const RenderQuestion = ({ questItem, qestIndex }) => {
+    const showAns =
+      questItem?.qType === 'Yes/No (Boolean)' ? (questItem?.questionAns ? 'Yes' : 'No') : questItem?.questionAns;
+    return (
+      <>
+        <View style={styles.table}>
+          <>
+            {questItem?.questionAns && (
+              <View style={styles.tableRow} key={questItem?.id}>
+                <View style={styles.tableCell_2}>
+                  <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
+                  {questItem?.questionDescription && (
+                    <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
+                  )}
+                </View>
+                <View style={styles.tableCell_3}>
+                  <Text>{showAns || ''}</Text>
+                </View>
+              </View>
+            )}
+            {questItem?.bodyCharts && questItem?.bodyCharts?.length > 0 && (
+              <>
+                <Text style={[styles.subtitle2, styles.mtb3]}>Body Charts</Text>
+                <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
+                  <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
+                    {questItem?.bodyCharts?.map((bItem) => (
+                      <View style={{ margin: 1 }}>
+                        <Image source={bItem} style={{ height: 150, width: 200 }} alt="chart" />
+                      </View>
+                    ))}
+                  </View>
+                </View>
+              </>
+            )}
+          </>
+        </View>
+      </>
+    );
+  };
+
+  const RenderSection = ({ secItem, sIndex }) => {
+    const isFound = secItem?.questionsContent?.some((element) => element?.questionAns);
+    return (
+      <>
+        <View key={secItem?.id}>
+          {isFound && (
+            <>
+              <Text style={[styles.titleEng1, styles.mb8]}>{`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}</Text>
+              {secItem?.sectionDescription && <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>}
+            </>
+          )}
+          <View style={styles.table}>
+            {secItem?.questionsContent?.map((questItem, qestIndex) => {
+              return <RenderQuestion questItem={questItem} qestIndex={qestIndex} />;
+            })}
+          </View>
+        </View>
+      </>
+    );
+  };
 
   const PrintView = (
     <>
@@ -187,7 +248,7 @@ export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index
       {data?.length > 0 ? (
         data?.map((item, mIndex) => {
           const notesSections = JSON.parse(item?.content || null);
-          console.log(notesSections, 'notesSections');
+          // console.log(notesSections, 'notesSections');
           return (
             <>
               <View style={[styles.mtb3]}>
@@ -197,61 +258,25 @@ export default function InvoiceAssessmentForm({ invoice, data, isPrintAll, index
               {notesSections?.sections?.map((secItem, sIndex) => {
                 const isFound = secItem?.questionsContent?.some((element) => element?.questionAns);
                 return (
-                  <>
-                    <View key={secItem?.id}>
-                      {isFound && (
-                        <>
-                          <Text style={[styles.titleEng1, styles.mb8]}>
-                            {`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}
-                          </Text>
-                          {secItem?.sectionDescription && (
-                            <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
-                          )}
-                        </>
-                      )}
-                      <View style={styles.table}>
-                        {secItem?.questionsContent?.map((questItem) => {
-                          const showAns =
-                            questItem?.qType === 'Yes/No (Boolean)'
-                              ? questItem?.questionAns
-                                ? 'Yes'
-                                : 'No'
-                              : questItem?.questionAns;
-                          return (
-                            <>
-                              {questItem?.questionAns && (
-                                <View style={styles.tableRow} key={questItem?.id}>
-                                  <View style={styles.tableCell_2}>
-                                    <Text style={styles.subtitle2}>{questItem?.questionTitle || ''}</Text>
-                                    {questItem?.questionDescription && (
-                                      <Text style={styles.descStyle}>{questItem?.questionDescription || ''}</Text>
-                                    )}
-                                  </View>
-                                  <View style={styles.tableCell_3}>
-                                    <Text>{showAns || ''}</Text>
-                                  </View>
-                                </View>
-                              )}
-                              {questItem?.bodyCharts && questItem?.bodyCharts?.length > 0 && (
-                                <>
-                                  <Text style={[styles.subtitle2, styles.mtb3]}>Body Charts</Text>
-                                  <View style={[styles.tableRow, styles.noBorder, styles.mtb3]}>
-                                    <View style={{ flexDirection: 'row', justifyContent: 'flex-start', width: '100%' }}>
-                                      {questItem?.bodyCharts?.map((bItem) => (
-                                        <View style={{ margin: 1 }}>
-                                          <Image source={bItem} style={{ height: 150, width: 200 }} alt="chart" />
-                                        </View>
-                                      ))}
-                                    </View>
-                                  </View>
-                                </>
-                              )}
-                            </>
-                          );
-                        })}
-                      </View>
-                    </View>
-                  </>
+                  <View key={secItem?.id}>
+                    {isFound && (
+                      <>
+                        <Text style={[styles.titleEng1, styles.mb8]}>
+                          {`${sIndex + 1}. ${secItem?.sectionTitle}` || '-----'}
+                        </Text>
+                        {secItem?.sectionDescription && (
+                          <Text style={styles.descStyle}>{secItem?.sectionDescription || ''}</Text>
+                        )}
+                        {secItem?.questionsContent?.map((questItem, qestIndex) =>
+                          questItem?.type === 'section' ? (
+                            <RenderSection secItem={secItem} sIndex={sIndex} />
+                          ) : (
+                            <RenderQuestion questItem={questItem} qestIndex={qestIndex} />
+                          )
+                        )}
+                      </>
+                    )}
+                  </View>
                 );
               })}
 

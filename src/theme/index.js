@@ -169,6 +169,18 @@ export default createTheme({
         }),
       },
     },
+    MuiTextField: {
+      styleOverrides: {
+        root: ({ theme, ownerState }) => ({
+          '& .Mui-disabled': {
+            backgroundColor: theme.palette.gray.lighter,
+          },
+          label: {
+            backgroundColor: 'transparent !important',
+          },
+        }),
+      },
+    },
     MuiOutlinedInput: {
       styleOverrides: {
         root: ({ theme, ownerState }) => ({
@@ -179,6 +191,9 @@ export default createTheme({
               : `${theme.palette.gray.light} !important`,
             borderWidth: '1px !important',
             fontsize: '12px !important',
+          },
+          label: {
+            backgroundColor: 'transparent !important',
           },
           '& .MuiOutlinedInput-input': {
             display: 'flex',
@@ -208,6 +223,9 @@ export default createTheme({
           },
           '& .Mui-disabled': {
             backgroundColor: theme.palette.gray.lighter,
+          },
+          label: {
+            backgroundColor: 'transparent !important',
           },
         }),
       },

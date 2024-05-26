@@ -13,6 +13,7 @@ import SubPatientTNoteDropDown from './SubPatientTNoteDropDown';
 import SubPatientTNoteBodyChart from './SubPatientTNoteBodyChart';
 
 const SubPatientTNoteQuestionAccordion = ({ index, questionCard, questionCards, setQuestionCards, control }) => {
+  console.log({ questionCard });
   return (
     <>
       <Grid

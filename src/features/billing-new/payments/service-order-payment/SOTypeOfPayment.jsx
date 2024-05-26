@@ -100,7 +100,6 @@ const SOTypeOfPayment = ({ control, watch }) => {
           <MuiCheckBox
             name="show_time_date"
             label="Edit date and time?"
-            disabled={viewOnly}
             control={control}
             rules={{
               required: false,

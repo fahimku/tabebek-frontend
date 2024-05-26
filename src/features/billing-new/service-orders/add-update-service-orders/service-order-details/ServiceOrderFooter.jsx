@@ -15,16 +15,18 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
     tableData?.map((item) => {
       if (item?.type === 'Service') {
         var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-        availed_sess = Number(item?.consume_quantity || 0) - Number(singleObjData?.credit_note_qty || 0);
+        availed_sess += Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
         // availed_sess += parseFloat(item?.consume_quantity || 0);
         availed_amt += availed_sess * singlePrice;
+        console.log(availed_sess, 's');
       } else {
         item?.services?.length > 0 &&
           item?.services?.map((innerItem) => {
             var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
-            availed_sess = Number(innerItem?.consume_quantity || 0) - Number(singleObjData?.credit_note_qty || 0);
+            availed_sess += Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
             // availed_sess += parseFloat(innerItem?.consume_quantity || 0);
             availed_amt += availed_sess * singlePrice || 0;
+            console.log(availed_sess, 'p');
           });
       }
     });
@@ -40,7 +42,7 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
 
     var recPaid = pTotal + parseFloat(singleObjData?.paid_total);
     var value1 = parseFloat(singleObjData?.pending_total || 0) - pTotal;
-    var pendingTotal = pTotal >= parseFloat(singleObjData?.pending_total || 0) ? 0 : fNumber(value1);
+    var pendingTotal = recPaid >= parseFloat(singleObjData?.pending_total || 0) ? 0 : fNumber(value1);
 
     return {
       pendingTotal,
@@ -112,16 +114,21 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
               </AccordionSummary>
               <AccordionDetails>
                 <Grid container spacing={2}>
-                  <Grid item xs={12} md={12} lg={6}>
-                    <MuiTextField label="Paid Amount" disabled={true} inputValue={fNumber(singleObjData?.paid_total)} />
+                  <Grid item xs={12}>
+                    <MuiTextField
+                      label="Paid Amount"
+                      disabled={true}
+                      inputValue={fNumber(outstandingCalc()?.recPaid)}
+                      // inputValue={fNumber(singleObjData?.paid_total)}
+                    />
                   </Grid>
-                  <Grid item xs={12} md={12} lg={6}>
+                  {/* <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label="Receipt Amount"
                       disabled={true}
                       inputValue={fNumber(outstandingCalc()?.pTotal)}
                     />
-                  </Grid>
+                  </Grid> */}
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label="Outstanding Amount"

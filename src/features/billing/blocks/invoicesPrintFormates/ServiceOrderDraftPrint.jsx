@@ -167,15 +167,7 @@ const styles = StyleSheet.create({
 const tablePrintCell = (item) => {
   return (
     <>
-      <View
-        style={[
-          styles.tableRow,
-          // {
-          //   backgroundColor: item?.type === 'Package' && '#f5f7fa',
-          // },
-        ]}
-        key={item?.id}
-      >
+      <View style={styles.tableRow} key={item?.id}>
         <View style={[styles.tableCell_3, styles.tableBorder]}>
           <Text style={styles.titleArabic1}>
             {item?.type === 'Service'

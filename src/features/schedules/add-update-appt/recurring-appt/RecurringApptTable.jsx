@@ -14,8 +14,7 @@ import MuiChip from 'src/components/form/MuiChip';
 
 const RecurringApptTableAction = ({ row, index }) => {
   const dispatch = useDispatch();
-  const isDisabled = row?.so_transaction || row?.package_transaction;
-  // || row?.appointment_status === 'Cancelled';
+  const isDisabled = row?.so_transaction || row?.package_transaction || row?.appointment_status === 'Cancelled';
 
   // const [isConfirm, setIsConfirm] = useState(false);
   // const [openDelete, setOpenDelete] = useState(false);

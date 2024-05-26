@@ -24,9 +24,11 @@ const ApptBilling = ({ watch }) => {
     singlebillApptLockList,
     singlebillApptUsedList,
     apptModalDetails,
+    singleApptData,
   } = useSelector((state) => state.AddUpdateApptSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment_services, appointment_chief_complaints, appointment_diagnosis_code } = roleHasPermissionList;
+  const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
   const pType = apptModalDetails?.patient_type;
 
@@ -98,16 +100,18 @@ const ApptBilling = ({ watch }) => {
           )}
         </Grid>
         <Grid item xs={12} md={8.7} display="flex" justifyContent="flex-end" alignItems="end">
-          <MuiSubmitBtn
-            text="My Packages"
-            variant="contained"
-            type="button"
-            width="9rem"
-            height="2.3rem"
-            startIcon={<AddIcon />}
-            onClick={() => handleAddBulkSBtn()}
-          />
-          {appointment_services?.view && appointment_services?.add && (
+          {!viewOnly && (
+            <MuiSubmitBtn
+              text="My Packages"
+              variant="contained"
+              type="button"
+              width="9rem"
+              height="2.3rem"
+              startIcon={<AddIcon />}
+              onClick={() => handleAddBulkSBtn()}
+            />
+          )}
+          {appointment_services?.view && appointment_services?.add && !viewOnly && (
             <MuiSubmitBtn
               text="Add Item"
               variant="contained"
@@ -142,7 +146,7 @@ const ApptBilling = ({ watch }) => {
                 {singlebillApptLockList?.length > 0 && (
                   <>
                     <Typography component="h4" sx={{ mt: 3 }}>
-                      Lock Services
+                      SO Services
                     </Typography>
                     <ApptBillingLockServices billType={pType} />
                   </>

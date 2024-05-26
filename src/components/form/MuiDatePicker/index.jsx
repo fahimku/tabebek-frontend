@@ -75,6 +75,9 @@ const MuiDatePicker = ({
                     required={isRequired || false}
                     {...params}
                     {...rest}
+                    sx={{
+                      backgroundColor: (t) => readOnly && t.palette.gray.lighter,
+                    }}
                     error={fieldState?.error}
                   />
                 )}

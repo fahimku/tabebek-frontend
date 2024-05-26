@@ -92,8 +92,8 @@ const ApptListView = () => {
     setStartPoint(0);
     setLoading(true);
     var body = {
-      start_date: '',
-      end_date: '',
+      start_date: moment(new Date()).format('DD-MM-YYYY'),
+      end_date: moment(new Date()).format('DD-MM-YYYY'),
       appointment_status: '',
       patient_id: '',
       staff_id: '',
