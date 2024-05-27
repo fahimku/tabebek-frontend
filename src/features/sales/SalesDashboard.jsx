@@ -36,6 +36,11 @@ const SalesDashboard = () => {
               hasPermission: services?.view,
             },
             {
+              title: 'Customers Groups',
+              redirect: '/customer-groups',
+              hasPermission: services?.view,
+            },
+            {
               title: 'Quotation',
               redirect: '/sales/quotations',
               hasPermission: services?.view,
