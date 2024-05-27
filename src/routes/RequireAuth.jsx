@@ -5,8 +5,10 @@ import { Navigate, Outlet, useLocation } from 'react-router-dom';
 // import Header from "../features/header/Header";
 import MiniDrawer from '../features/header/side-bar/SideDrawer';
 import { useSelector } from 'react-redux';
+// import useAuth from '../hooks/useAuth';
 
 const RequireAuth = ({ allowedPermissions }) => {
+  // const { auth } = useAuth();
   const { userData } = useSelector((state) => state.AuthSlice);
   // const token = localStorage.getItem('bearerToken');
   const location = useLocation();

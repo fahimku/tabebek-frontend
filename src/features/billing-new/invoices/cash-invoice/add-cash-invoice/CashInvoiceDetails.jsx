@@ -2,7 +2,6 @@ import { Grid } from '@mui/material';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import AddCashInvoiceAssignedItemTable from './AddCashInvoiceAssignedItemTable';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import AddIcon from '@mui/icons-material/Add';
 import AddCashInvoiceFooter from './AddCashInvoiceFooter';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -32,7 +31,6 @@ import CashInvoiceCustomer from './CashInvoiceCustomer';
 import { handleCIAdvance, handleCashInvoiceStatus, handleIsDeliveryNote } from '../config/CashInvoiceSlice';
 import CashInvoiceAdvancePayment from './CashInvoiceAdvancePayment';
 import { toast } from 'react-toastify';
-import { BranchPaymentModes } from 'src/features/billing-new/payments/config/BillsPaymentApi';
 import { GenerateInvoicePdf, InvoiceDateTime } from '../../config/InvoiceApi';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import { HeadTitle } from 'src/services/shared/sharedStyle';
@@ -49,6 +47,7 @@ const CashInvoiceDetails = () => {
     defaultValues: {
       business_unit_id: '',
       customer_id: '',
+      show_time_date: false,
       invoice_time: currentTime(),
       invoice_date: getToday(),
       warehouses_id: '',
@@ -844,7 +843,7 @@ const CashInvoiceDetails = () => {
             )}
           </Grid>
         )}
-        {viewOnly && (
+        {viewOnly && watch('show_time_date') && (
           <Grid item xs={12} align="right">
             <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
           </Grid>

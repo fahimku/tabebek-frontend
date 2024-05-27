@@ -48,6 +48,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
           state: {
             section: row?.section,
             type: row?.type,
+            status: 'Draft',
           },
         });
       }
@@ -66,6 +67,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
             isView: true,
             section: row?.section,
             type: row?.type,
+            status: 'Approve',
           },
         });
       }

@@ -120,13 +120,13 @@ const SearchAppTableAction = ({ selectedItem }) => {
                 ? 'Paid'
                 : paidStatus;
       });
-      invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
+      // invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
     }
     if (invQtySum <= 0) paidStatus = '';
   });
 
   const isShowInvList = invQtySum > 0;
-  const isShowCreateInv = deliveredQtySum < mainQtySum;
+  const isShowCreateInv = invQtySum < mainQtySum;
   // const isShowThreeDot = selectedItem?.appointment_status !== 'Cancelled';
   const isShowDNote = selectedItem?.services?.find((i) => i?.delivery_note_quantity?.pending_note > 0);
   const paidStatusColor =

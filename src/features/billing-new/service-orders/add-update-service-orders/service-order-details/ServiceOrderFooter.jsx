@@ -18,7 +18,6 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
         availed_sess += Number(item?.consume_quantity || 0) - Number(item?.credit_note_qty || 0);
         // availed_sess += parseFloat(item?.consume_quantity || 0);
         availed_amt += availed_sess * singlePrice;
-        console.log(availed_sess, 's');
       } else {
         item?.services?.length > 0 &&
           item?.services?.map((innerItem) => {
@@ -26,7 +25,6 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
             availed_sess += Number(innerItem?.consume_quantity || 0) - Number(innerItem?.credit_note_qty || 0);
             // availed_sess += parseFloat(innerItem?.consume_quantity || 0);
             availed_amt += availed_sess * singlePrice || 0;
-            console.log(availed_sess, 'p');
           });
       }
     });

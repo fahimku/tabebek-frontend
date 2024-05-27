@@ -169,7 +169,7 @@ const PatientInfo = ({ watch, control, setValue }) => {
         <MuiTextField
           readOnly={true}
           label={t('Country')}
-          inputValue={watch('patient_id')?.country_information?.name}
+          inputValue={watch('patient_id')?.country_information?.name || watch('patient_id')?.name}
         />
       </Grid>
       {/* <Grid item xs={12} md={6} lg={4}>

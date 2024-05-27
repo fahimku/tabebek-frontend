@@ -202,23 +202,23 @@ const BillsPaymentSlice = createSlice({
         var allowAmt = 0;
         var unallowAmt = 0;
         arr?.map((item) => {
-          var findId = state.checkedIdsArr?.find((i) => i === item?.id);
-          if (findId) {
-            var y = parseFloat(item?.unallocated_amount);
-            if (rAmt >= y) {
-              item.allocated_amount = y;
-              allowAmt += y;
-              unallowAmt = rAmt - y;
-              rAmt = rAmt - y;
-            } else {
-              item.allocated_amount = rAmt;
-              allowAmt += rAmt;
-              unallowAmt = 0;
-              rAmt = 0;
-            }
+          // var findId = state.checkedIdsArr?.find((i) => i === item?.id);
+          // if (findId) {
+          var y = parseFloat(item?.unallocated_amount);
+          if (rAmt >= y) {
+            item.allocated_amount = y;
+            allowAmt += y;
+            unallowAmt = rAmt - y;
+            rAmt = rAmt - y;
           } else {
-            item.allocated_amount = 0;
+            item.allocated_amount = rAmt;
+            allowAmt += rAmt;
+            unallowAmt = 0;
+            rAmt = 0;
           }
+          // } else {
+          //   item.allocated_amount = 0;
+          // }
         });
         state.paymentFooterCalc = {
           allowcated_amt: allowAmt,
@@ -255,13 +255,13 @@ const BillsPaymentSlice = createSlice({
 
         state.refundPaymentsList = arr;
       } else if (payload?.check === 'recvlist') {
-        var cArr = [];
-        payload?.newList?.map((i) => {
-          if (i?.allocated_amount > 0) {
-            cArr.push(i?.id);
-          }
-        });
-        state.checkedIdsArr = cArr;
+        // var cArr = [];
+        // payload?.newList?.map((i) => {
+        //   if (i?.allocated_amount > 0) {
+        //     cArr.push(i?.id);
+        //   }
+        // });
+        // state.checkedIdsArr = cArr;
         state.refundPaymentsList = payload?.newList;
       } else if (payload?.check === 'footerRecvCalc') {
         state.paymentFooterCalc = payload.newObj;
@@ -473,6 +473,11 @@ const BillsPaymentSlice = createSlice({
         toast.success(data?.message);
       }
     },
+    ['billspayment/ViewPaymentTypePay/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.singlePaymentObj = data?.data;
+      }
+    },
   },
 });
 
@@ -497,7 +502,7 @@ export const handleRefundArrs = (arr1, arr2, arr3) => {
       section_number: `REC - ${item?.receipt_information?.receipt_number}`,
       section: item?.section,
       unallocated_amount: item?.unallocated_amount,
-      allocated_amount: item?.paid_amout_information?.paid_amount || 0,
+      allocated_amount: item?.paid_amout_information?.paid_amount || item?.allocated_amount || 0,
       entry_id: item?.paid_amout_information?.id || '',
     });
   });
@@ -508,7 +513,7 @@ export const handleRefundArrs = (arr1, arr2, arr3) => {
       section_number: `Order - ${item?.service_order_information?.order_number}`,
       section: item?.section,
       unallocated_amount: item?.unallocated_amount,
-      allocated_amount: item?.paid_amout_information?.paid_amount || 0,
+      allocated_amount: item?.paid_amout_information?.paid_amount || item?.allocated_amount || 0,
       entry_id: item?.paid_amout_information?.id || '',
       servicesArr: item?.serviceorderitem_information,
       delivery_note_qty: item?.deliverynoteitem_qty,
@@ -516,14 +521,51 @@ export const handleRefundArrs = (arr1, arr2, arr3) => {
   });
 
   arr3?.forEach((item) => {
+    console.log({ item });
     mainArr.push({
       id: item?.id,
       section_number: `INV - ${item?.invoice_information?.invoice_number}`,
       section: item?.section,
       unallocated_amount: item?.unallocated_amount,
-      allocated_amount: item?.paid_amout_information?.paid_amount || 0,
+      allocated_amount: item?.paid_amout_information?.paid_amount || item?.allocated_amount || 0,
       entry_id: item?.paid_amout_information?.id || '',
     });
   });
+  return { mainArr };
+};
+
+export const handleViewPaymentArrs = (arr1) => {
+  const mainArr = [];
+  arr1?.forEach((item) => {
+    if (item?.reference_section === 'Credit Note') {
+      mainArr.push({
+        id: item?.id,
+        section_number: `REC - ${item?.reference_information?.credit_number}`,
+        section: item?.reference_section,
+        unallocated_amount: item?.reference_information?.outstanding,
+        allocated_amount: item?.paid_amount || 0,
+        entry_id: item?.reference_information?.id || '',
+      });
+    } else if (item?.reference_section === 'Service Order') {
+      mainArr.push({
+        id: item?.id,
+        section_number: `REC - ${item?.reference_information?.order_number}`,
+        section: item?.reference_section,
+        unallocated_amount: item?.reference_information?.outstanding,
+        allocated_amount: item?.paid_amount || 0,
+        entry_id: item?.reference_information?.id || '',
+      });
+    } else if (item?.reference_section === 'Receipt') {
+      mainArr.push({
+        id: item?.id,
+        section_number: `REC - ${item?.reference_information?.receipt_number}`,
+        section: item?.reference_section,
+        unallocated_amount: item?.reference_information?.outstanding,
+        allocated_amount: item?.paid_amount || 0,
+        entry_id: item?.reference_information?.id || '',
+      });
+    }
+  });
+
   return { mainArr };
 };
