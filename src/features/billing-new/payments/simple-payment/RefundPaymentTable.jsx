@@ -37,13 +37,13 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
     );
   };
 
-  const allocatedDisable = useCallback(
-    (sID) => {
-      var isTrue = checkedIdsArr?.find((i) => i === sID);
-      return isTrue ? false : true;
-    },
-    [checkedIdsArr]
-  );
+  // const allocatedDisable = useCallback(
+  //   (sID) => {
+  //     var isTrue = checkedIdsArr?.find((i) => i === sID);
+  //     return isTrue ? false : true;
+  //   },
+  //   [checkedIdsArr]
+  // );
 
   const tableColums = [
     {
@@ -78,14 +78,16 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                border: viewOnly || allocatedDisable(row?.id) ? '' : '.3px solid #c5c5c5',
+                border: viewOnly ? '' : '.3px solid #c5c5c5',
+                // || allocatedDisable(row?.id)
                 height: '100%',
               },
             }}
           >
             <MuiTextField
               type="number"
-              disabled={viewOnly || allocatedDisable(row?.id)}
+              disabled={viewOnly}
+              //  || allocatedDisable(row?.id)
               inputValue={row?.allocated_amount}
               changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
             />
@@ -115,27 +117,26 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
     );
   };
 
-  const handleRowSelected = useCallback((state) => {
-    // console.log(state);
-    if (state?.selectedRows?.length > 0) {
-      dispatch(handleCheckedIdsArr(state?.selectedRows?.map((i) => i?.id)));
-      dispatch(
-        handlePaymentReceiveTable({
-          check: 'paymentRecvCalc',
-          receiptAmt: watch('receipt_amount'),
-        })
-      );
-    }
-  }, []);
-  const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
+  // const handleRowSelected = useCallback((state) => {
+  //   if (state?.selectedRows?.length > 0) {
+  //     dispatch(handleCheckedIdsArr(state?.selectedRows?.map((i) => i?.id)));
+  //     dispatch(
+  //       handlePaymentReceiveTable({
+  //         check: 'paymentRecvCalc',
+  //         receiptAmt: watch('receipt_amount'),
+  //       })
+  //     );
+  //   }
+  // }, []);
+  // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
 
-  const isSelectedRows = useCallback(
-    (row) => {
-      const isTrue = checkedIdsArr?.find((i) => i === row?.id);
-      return isTrue;
-    },
-    [checkedIdsArr]
-  );
+  // const isSelectedRows = useCallback(
+  //   (row) => {
+  //     const isTrue = checkedIdsArr?.find((i) => i === row?.id);
+  //     return isTrue;
+  //   },
+  //   [checkedIdsArr]
+  // );
 
   return (
     <>
@@ -163,11 +164,11 @@ const RefundPaymentTable = ({ control, watch, setValue }) => {
             subHeaderWrap
             fixedHeader
             pointerOnHover
-            selectableRows
-            selectableRowSelected={isSelectedRows}
-            onSelectedRowsChange={handleRowSelected}
-            selectableRowsComponent={Checkbox}
-            selectableRowsComponentProps={selectProps}
+            // selectableRows
+            // selectableRowSelected={isSelectedRows}
+            // onSelectedRowsChange={handleRowSelected}
+            // selectableRowsComponent={Checkbox}
+            // selectableRowsComponentProps={selectProps}
           />
         </Box>
       </Grid>

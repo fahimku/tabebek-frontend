@@ -22,6 +22,7 @@ import MuiButton from '../../components/form/MuiButton';
 import { useTranslation } from 'react-i18next';
 import { RoleHasPermission, UserSignIn } from './config/AuthApi';
 import { useDispatch } from 'react-redux';
+import useAuth from '../../hooks/useAuth';
 // import slide1 from "../../assets/images/randomImages/Slide1.png";
 import SideImage from '../../assets/images/sideimg.png';
 // import slideVideo from "../../assets/ERPVideoRD.mp4";
@@ -31,6 +32,7 @@ import { GetLogedinBusinessUnits } from '../header/config/HeaderApi';
 // import { toast } from 'react-toastify';
 
 const SignIn = () => {
+  // const { setAuth } = useAuth();
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { t } = useTranslation();

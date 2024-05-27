@@ -268,7 +268,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
           }}
           onClick={() => handleNavigate(row)}
         >
-          {`${upperQty} / ${qty1} `}
+          {`${upperQty < 0 ? 0 : upperQty} / ${qty1} `}
         </Box>
         {/* <CustomTableCell
           value={`${row?.services.length > 0 ? fi?.english_description : row?.service_type || ''} ${row?.duration}m`}
