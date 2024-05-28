@@ -125,6 +125,7 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
             ref={patientRef}
             name="patient_id"
             // disabled={!watch('party_name')?.id}
+            disabled={viewOnly}
             label={t('Name')}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}

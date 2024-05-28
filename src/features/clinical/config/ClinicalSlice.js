@@ -439,9 +439,9 @@ const ClinicalSlice = createSlice({
         const index = arr.findIndex((item) => item?.id?.toString() === selectedItem?.id?.toString());
         if (index === -1) {
           if (listType === 'Package') {
-            console.log('Package', state?.servicesPackagesList?.length);
+            // console.log('Package', state?.servicesPackagesList?.length);
             state?.servicesPackagesList?.map((packageItem) => {
-              console.log('packageItem', packageItem);
+              // console.log('packageItem', packageItem);
 
               const index1 = arr.findIndex((item) => item?.id === packageItem?.id);
               if (index1 === -1) {
@@ -523,16 +523,16 @@ const ClinicalSlice = createSlice({
     handleSelectedServicesAndPackages: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state?.selectedServicesAndPackages];
-        console.log('israil', arr);
+        // console.log('israil', arr);
         const sIndex = arr.findIndex(
           // (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Service'
           (item) => item?.code === payload?.item?.code && item?.type === 'Service'
         );
         if (sIndex > -1) {
-          console.log('sIndex', sIndex);
+          // console.log('sIndex', sIndex);
           arr[sIndex].quantity++;
         } else {
-          console.log('sIndex - else', sIndex);
+          // console.log('sIndex - else', sIndex);
           arr.push({
             ...payload?.item,
             quantity: 1,

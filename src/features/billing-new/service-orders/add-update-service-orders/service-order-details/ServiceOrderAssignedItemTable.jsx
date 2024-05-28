@@ -570,10 +570,10 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
     },
   ];
 
-  const handleRowSelected = useCallback((state) => {
-    // console.log(state.selectedRows);
-    // setSelectedRows(state.selectedRows);
-  }, []);
+  // const handleRowSelected = useCallback((state) => {
+  //   // console.log(state.selectedRows);
+  //   // setSelectedRows(state.selectedRows);
+  // }, []);
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
@@ -595,7 +595,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
   );
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
-  const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
+  // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
 
   return (
     <>
@@ -611,10 +611,10 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
           expandableRows
           expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
           expandableRowsComponent={ExpandedComponent}
-          onSelectedRowsChange={handleRowSelected}
-          selectableRows
-          selectableRowsComponent={Checkbox}
-          selectableRowsComponentProps={selectProps}
+          // onSelectedRowsChange={handleRowSelected}
+          // selectableRows
+          // selectableRowsComponent={Checkbox}
+          // selectableRowsComponentProps={selectProps}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

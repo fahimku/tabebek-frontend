@@ -61,7 +61,7 @@ const SelectedPatientService = ({ setIsDraft }) => {
       });
   }, [SingleAptClinicObj]);
 
-  console.log('selectedServicesAndPackages', selectedServicesAndPackages);
+  // console.log('selectedServicesAndPackages', selectedServicesAndPackages);
 
   return (
     <Box mt={3}>
