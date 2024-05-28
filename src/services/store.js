@@ -60,6 +60,7 @@ import ApptSlice from 'src/features/schedules/new-appointments/config/ApptSlice'
 import WaitingAppointmentSlice from 'src/features/schedules/waiting/configs/WaitingAppointmentSlice';
 import AddUpdateApptSlice from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import BreakTimeSlice from 'src/features/break-time-modal/config/BreakTimeSlice';
+import CustomerGroupSlice from 'src/features/sales/pages/customer-groups/config/CustomerGroupSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -120,6 +121,7 @@ const reducers = combineReducers({
   WaitingAppointmentSlice,
 
   AddUpdateApptSlice,
+  CustomerGroupSlice,
 });
 
 const persistConfig = {
