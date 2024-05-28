@@ -172,7 +172,7 @@ const ServicesPackagesSideModal = ({ setIsDraft }) => {
       });
     setOpen(true);
   };
-  console.log('123', modelData);
+  // console.log('123', modelData);
 
   return (
     <>

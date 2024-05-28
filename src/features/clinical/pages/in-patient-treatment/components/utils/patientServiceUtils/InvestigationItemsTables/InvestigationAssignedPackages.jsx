@@ -60,11 +60,11 @@ const AssignedPackages = ({ isAdded, setIsDraft }) => {
 
   const handleAdd = (listType, item) => {
     setIsDraft(true);
-    console.log('SingleAptClinicObj', SingleAptClinicObj?.staff_id);
-    console.log({
-      package_id: item?.id,
-      practitioner_id: SingleAptClinicObj?.staff_id,
-    });
+    // console.log('SingleAptClinicObj', SingleAptClinicObj?.staff_id);
+    // console.log({
+    //   package_id: item?.id,
+    //   practitioner_id: SingleAptClinicObj?.staff_id,
+    // });
     dispatch(
       GetServicesOfPackage({
         package_id: item?.id,
@@ -102,7 +102,7 @@ const AssignedPackages = ({ isAdded, setIsDraft }) => {
     {
       name: 'Desc.',
       sortable: false,
-      maxWidth: '50%',
+      maxWidth: '60%',
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
@@ -111,12 +111,12 @@ const AssignedPackages = ({ isAdded, setIsDraft }) => {
       maxWidth: '10%',
       selector: (row) => row?.price || 0,
     },
-    {
-      name: 'Net Amount',
-      sortable: false,
-      maxWidth: '10%',
-      selector: (row) => row?.net_amount || 0,
-    },
+    // {
+    //   name: 'Net Amount',
+    //   sortable: false,
+    //   maxWidth: '10%',
+    //   selector: (row) => row?.net_amount || 0,
+    // },
     {
       name: 'Action',
       cell: (row) => (

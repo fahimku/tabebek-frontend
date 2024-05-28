@@ -179,6 +179,11 @@ const BulkAppointmentSlice = createSlice({
         var arr = [];
         var checkDate = '';
         var checkEndTime = '';
+        console.log({ payload });
+        var mainStartTime = {
+          start_time: payload?.startTime,
+          status: false,
+        };
 
         payload?.newValue?.map((item) => {
           var newArr = [];
@@ -187,67 +192,60 @@ const BulkAppointmentSlice = createSlice({
           var minsPerRows = Number(5) * 60;
           var checkDurationDisable = t2 - Number(payload.duration) * 60;
 
-          var mainStartTime = {
-            start_time: payload?.startTime,
-            status: false,
-          };
           var mainEndTime = payload?.endTime;
 
-          if (!item?.roster_info?.break_time) mainStartTime.status = true;
-          else if (!item?.roster_info) mainStartTime.status = true;
-          else {
-            for (t1; t1 < t2; t1 = t1 + minsPerRows) {
-              var t1Time = toHoursAndMinutes(t1);
+          // if (!item?.roster_info?.break_time) mainStartTime.status = true;
+          // else if (!item?.roster_info) mainStartTime.status = true;
+          // else {
+          for (t1; t1 < t2; t1 = t1 + minsPerRows) {
+            var t1Time = toHoursAndMinutes(t1);
 
-              var newObj = {
-                start_time: t1Time?.slice(0, 5),
-                status: false,
-              };
+            var newObj = {
+              start_time: t1Time?.slice(0, 5),
+              status: false,
+            };
 
-              if (item?.roster_info?.roster?.available_status) {
-                if (t1 > checkDurationDisable) {
-                  newObj.status = true;
-                }
-                item?.roster_info?.break_time?.map((breakTime) => {
-                  if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
-                    newObj.status = true;
-                    if (t1 === toSeconds(mainStartTime?.start_time)) {
-                      mainStartTime.status = true;
-                      // console.log('1');
-                    }
-                  }
-                });
-              } else {
+            if (item?.roster_info?.roster?.available_status) {
+              if (t1 > checkDurationDisable) {
                 newObj.status = true;
-                mainStartTime.status = true;
               }
-              newArr.push(newObj);
-            }
-
-            if (item?.date === checkDate) {
-              var totalSeconds = toSeconds(checkEndTime);
-              var durationSeconds = toSeconds(`00:${payload.duration}`);
-              var newSeconds1 = totalSeconds + durationSeconds;
-              var newEndTime = toHoursAndMinutes(newSeconds1);
-              var timeListLastIndex = toSeconds(newArr[newArr?.length - 1]?.start_time);
-
-              if (newSeconds1 > timeListLastIndex) {
-                mainStartTime.status = true;
-                // console.log('2');
-              } else {
-                mainStartTime.start_time = checkEndTime?.slice(0, 5);
-                var checkListForStatus = newArr?.find((i) => toSeconds(i?.start_time) === totalSeconds);
-                mainStartTime.status = checkListForStatus?.status;
-                mainEndTime = newEndTime;
-                checkEndTime = newEndTime;
-                // console.log('3');
-              }
+              item?.roster_info?.break_time?.map((breakTime) => {
+                if (t1 >= toSeconds(breakTime?.start_time) && t1 < toSeconds(breakTime?.end_time)) {
+                  newObj.status = true;
+                  if (t1 === toSeconds(mainStartTime?.start_time)) {
+                    mainStartTime.status = true;
+                    // console.log('1');
+                  }
+                }
+              });
             } else {
-              checkDate = item?.date;
-              checkEndTime = payload?.endTime;
-              // console.log('4');
+              newObj.status = true;
+              mainStartTime.status = true;
             }
+            newArr.push(newObj);
           }
+
+          // if (item?.date === checkDate) {
+          //   var totalSeconds = toSeconds(checkEndTime);
+          //   var durationSeconds = toSeconds(`00:${payload.duration}`);
+          //   var newSeconds1 = totalSeconds + durationSeconds;
+          //   var newEndTime = toHoursAndMinutes(newSeconds1);
+          //   var timeListLastIndex = toSeconds(newArr[newArr?.length - 1]?.start_time);
+
+          //   if (newSeconds1 > timeListLastIndex) {
+          //     mainStartTime.status = true;
+          //   } else {
+          //     mainStartTime.start_time = checkEndTime?.slice(0, 5);
+          //     var checkListForStatus = newArr?.find((i) => toSeconds(i?.start_time) === totalSeconds);
+          //     mainStartTime.status = checkListForStatus?.status;
+          //     mainEndTime = newEndTime;
+          //     checkEndTime = newEndTime;
+          //   }
+          // } else {
+          //   checkDate = item?.date;
+          //   checkEndTime = payload?.endTime;
+          // }
+          // }
 
           arr.push({
             selectedDoc: payload.doctor,

@@ -534,7 +534,6 @@ export const UpdateAppointmentTemplateNote = createAsyncThunk(
   }
 );
 export const UploadClinicDocument = createAsyncThunk('clinical/UploadClinicDocument', async (body) => {
-  console.log('body', body);
   const config = {
     headers: {
       'content-type': 'multipart/form-data',

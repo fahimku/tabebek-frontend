@@ -19,18 +19,31 @@ import { toast } from 'react-toastify';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const handleServiceNetAmt = (row, nQty, c_id) => {
-  // var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-  const taxCountryId =
-    row?.vat_exemption && row?.vat_exemption > 0
-      ? row?.vat_exemption
-      : row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-  var sGrossAmt = getGrossAmount(nQty, row?.price);
-  var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
-  var sNetBeforeVat = sGrossAmt - sDiscAmt;
-  var sVatAmt = (sNetBeforeVat / 100) * row?.vat_exemption ? row?.vat_exemption : row?.tax_information?.precentage;
-  var sVatExmpt = taxCountryId ? sVatAmt : 0;
-  var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
-  return getFixedAmount(sNetAmt);
+  if (row?.status !== 'Approved') {
+    // var taxCountryId = row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+    const taxCountryId =
+      row?.vat_exemption && row?.vat_exemption > 0
+        ? row?.vat_exemption
+        : row?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
+    var sGrossAmt = getGrossAmount(nQty, row?.price);
+    var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
+    var sNetBeforeVat = sGrossAmt - sDiscAmt;
+    var exmpt = (sNetBeforeVat / 100) * row?.vat_exemption;
+    var vAmt = (sNetBeforeVat / 100) * row?.tax_information?.precentage;
+    var sVatAmt = exmpt ? row?.vat_exemption : vAmt;
+    var sVatExmpt = taxCountryId ? sVatAmt : 0;
+    var sNetAmt = sNetBeforeVat + sVatAmt - sVatExmpt;
+    return getFixedAmount(sNetAmt);
+  } else {
+    var sGrossAmt = getGrossAmount(nQty, row?.price);
+    var sDiscAmt = getDiscountAmount(row?.discount, nQty, row?.price);
+    var sNetBeforeVat = sGrossAmt - sDiscAmt;
+    var exmpt = (sNetBeforeVat / 100) * row?.vat_exemption;
+    var vatAmt = row?.vat / row?.actual_quantity;
+    var sVatAmt = exmpt > 0 ? 0 : vatAmt;
+    var sNetAmt = sNetBeforeVat + sVatAmt;
+    return getFixedAmount(sNetAmt);
+  }
 };
 
 const InnerPackageServices = ({ selectedItem, billType }) => {
@@ -147,6 +160,7 @@ const InvestigationNewServicesPackages = ({ billType, loading }) => {
     });
     setDisplayData(newArrSer);
   }, [selectedServicesAndPackages]);
+
   useEffect(() => {
     if (isConfirm) {
       dispatch(removeSelectedServicesAndPackages({ index: actionId }));

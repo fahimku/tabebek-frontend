@@ -92,19 +92,18 @@ const AllPackages = ({ setIsDraft }) => {
       .then((data) => {
         if (data?.data?.success) {
           dispatch(
-            dispatch(
-              handleSelectedServicesAndPackages({
-                item: { type: 'Package', services: data?.data?.data || [], ...item },
-                listType,
-                check: 'addPackage',
-              })
-            )
-            // handleServicePackageList({
-            //   type: 'add',
-            //   selectedItem: { type: 'Package', services: data?.data?.data || [], ...item },
-            //   listType,
-            // })
+            handleSelectedServicesAndPackages({
+              item: { type: 'Package', services: data?.data?.data || [], ...item },
+              listType,
+              check: 'addPackage',
+            })
           );
+
+          // handleServicePackageList({
+          //   type: 'add',
+          //   selectedItem: { type: 'Package', services: data?.data?.data || [], ...item },
+          //   listType,
+          // })
         }
       });
   };
@@ -119,7 +118,7 @@ const AllPackages = ({ setIsDraft }) => {
     {
       name: 'Desc.',
       sortable: false,
-      maxWidth: '50%',
+      maxWidth: '60%',
       selector: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
@@ -128,12 +127,12 @@ const AllPackages = ({ setIsDraft }) => {
       maxWidth: '10%',
       selector: (row) => row?.price || 0,
     },
-    {
-      name: 'Net Amount',
-      sortable: false,
-      maxWidth: '10%',
-      selector: (row) => row?.net_amount || 0,
-    },
+    // {
+    //   name: 'Net Amount',
+    //   sortable: false,
+    //   maxWidth: '10%',
+    //   selector: (row) => row?.net_amount || 0,
+    // },
     {
       name: 'Action',
       cell: (row) => (

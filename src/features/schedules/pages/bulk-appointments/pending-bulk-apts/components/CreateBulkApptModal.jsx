@@ -132,7 +132,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                console.log('data?.data[0]', data?.data[0]);
+                // console.log('data?.data[0]', data?.data[0]);
                 setValue('staff_id', data?.data[0]);
                 dispatch(
                   handleBulkTimeList({
@@ -341,6 +341,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
       dispatch(CheckAvailability(body))
         .unwrap()
         .then(({ data: { data } }) => {
+          console.log({ data }, watch('start_time'), watch('end_time'), watch('duration'), watch('staff_id'));
           dispatch(
             handleAvailability({
               check: 'newList',
@@ -378,8 +379,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
           status: item?.status,
         };
       });
-      console;
-      console.log('singlePendingBulk', singlePendingBulk, watch('specialty_id'));
+      // console.log('singlePendingBulk', singlePendingBulk, watch('specialty_id'));
       const body = {
         business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
         daysValues: arr,
@@ -419,7 +419,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
       if (availabilityList?.length === 0) toast.error('Please Check Availability.');
       else if (statusObj?.status) toast.error('Please Check Doctor Availability.');
       else {
-        console.log('AddBulkAppointment', getValues());
+        // console.log('AddBulkAppointment', getValues());
         dispatch(AddBulkAppointment(body))
           .unwrap()
           .then(({ data }) => {
@@ -470,7 +470,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                     })
                   );
 
-                  console.log('singleBulkData', singleBulkData);
+                  // console.log('singleBulkData', singleBulkData);
 
                   // func. to get doctor & time list
                   dispatch(
@@ -513,7 +513,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                       singleBulkData?.patient_information?.family_name || ''
                     }`
                   );
-                  console.log('singleBulkData?.service_duration', singleBulkData?.service_duration);
+                  // console.log('singleBulkData?.service_duration', singleBulkData?.service_duration);
                   setValue('duration', singleBulkData?.service_duration);
                   setValue('patient_mrn', singleBulkData?.patient_information?.patient_mrn);
                   setValue('patient_type', isInvoiceType(singleBulkData?.bill_type));
