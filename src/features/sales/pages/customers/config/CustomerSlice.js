@@ -1,37 +1,49 @@
-import { createSlice } from "@reduxjs/toolkit";
-import { toast } from "react-toastify";
+import { createSlice } from '@reduxjs/toolkit';
+import { toast } from 'react-toastify';
 
 const CustomerSlice = createSlice({
-  name: "customers",
+  name: 'customers',
   initialState: {
     customersList: [],
     customerPTList: [],
     singleCustomer: {},
     customerDocsList: [],
+    customerFilters: {
+      search: '',
+      customer_code: '',
+      status: '',
+      customer_status: '',
+      customer_type: '',
+      customer_group_id: '',
+    },
   },
   reducers: {
-    // handlePackageClone: (state, action) => {
-    //   state.isPackageClone = action.payload;
-    // },
+    handleCustomerFilters: (state, action) => {
+      state.customerFilters[action.payload.check] = action.payload.value;
+    },
+    resetFilters: (state) => {
+      state.customerFilters = {
+        search: '',
+        customer_code: '',
+        status: '',
+        customer_status: '',
+        customer_type: '',
+        customer_group_id: '',
+      };
+    },
   },
   extraReducers: {
-    ["customers/GetCustomers/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/GetCustomers/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.customersList = data;
       }
     },
-    ["customers/AddCustomer/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/AddCustomer/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["customers/GetPTs/fulfilled"]: (
+    ['customers/GetPTs/fulfilled']: (
       state,
       {
         payload: {
@@ -44,15 +56,12 @@ const CustomerSlice = createSlice({
         state.customerPTList = data;
       }
     },
-    ["customers/ChangeCustomerStatus/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/ChangeCustomerStatus/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["customers/ViewCustomer/fulfilled"]: (
+    ['customers/ViewCustomer/fulfilled']: (
       state,
       {
         payload: {
@@ -65,58 +74,37 @@ const CustomerSlice = createSlice({
         state.singleCustomer = data;
       }
     },
-    ["customers/UpdateCustomer/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/UpdateCustomer/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["customers/DeleteCustomer/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/DeleteCustomer/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["customers/GetCustomerDocs/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/GetCustomerDocs/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.customerDocsList = data;
       }
     },
-    ["customers/AddCustomerDoc/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/AddCustomerDoc/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["customers/UpdateCustomerDoc/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/UpdateCustomerDoc/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["customers/DeleteCustomerDoc/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/DeleteCustomerDoc/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
     },
-    ["customers/DownloadCustomerDoc/fulfilled"]: (
-      state,
-      { payload: { data, status } }
-    ) => {
+    ['customers/DownloadCustomerDoc/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -124,6 +112,6 @@ const CustomerSlice = createSlice({
   },
 });
 
-export const { handlePackageClone } = CustomerSlice.actions;
+export const { handleCustomerFilters, resetFilters } = CustomerSlice.actions;
 
 export default CustomerSlice.reducer;

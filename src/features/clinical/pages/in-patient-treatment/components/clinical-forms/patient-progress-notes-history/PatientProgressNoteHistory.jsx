@@ -295,7 +295,7 @@ const PatientProgressNoteHistory = () => {
 };
 
 export default PatientProgressNoteHistory;
-const dropDownStyle = {
+export const dropDownStyle = {
   '& .MuiAutocomplete-tag': {
     height: '1.4rem',
     fontSize: '12px !important',

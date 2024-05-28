@@ -71,6 +71,36 @@ export const AddCustomer = createAsyncThunk(
   }
 );
 
+export const SearchCustomerGroup = createAsyncThunk(
+  "customers/SearchCustomerGroup",
+  async (id) => {
+    let result = await apiInstance
+      .get(`search-customer-group`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+export const InsuranceCustomer = createAsyncThunk(
+  "customers/InsuranceCustomer",
+  async (id) => {
+    let result = await apiInstance
+      .get(`insurance-customer`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
 export const ViewCustomer = createAsyncThunk(
   "customers/ViewCustomer",
   async (id) => {

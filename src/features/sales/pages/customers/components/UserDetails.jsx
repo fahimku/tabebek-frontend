@@ -1,4 +1,4 @@
-import { Grid, MenuItem } from '@mui/material';
+import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -14,18 +14,31 @@ import GoBack from '../../../../../components/ui/GoBack';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import { country_list } from '../../../../../services/shared/SharedObjects';
 import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
-import { AddCustomer, GetPTs, UpdateCustomer, ViewCustomer } from '../config/CustomerApi';
+import {
+  AddCustomer,
+  GetPTs,
+  InsuranceCustomer,
+  SearchCustomerGroup,
+  UpdateCustomer,
+  ViewCustomer,
+} from '../config/CustomerApi';
+import { dropDownStyle } from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/patient-progress-notes-history/PatientProgressNoteHistory';
+import { toast } from 'react-toastify';
+import ReactCountryFlag from 'react-country-flag';
 
 const UserDetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { customerPTList, singleCustomer } = useSelector((state) => state.CustomerSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const [customerGroups, setCustomerGroups] = useState([]);
+  const [insuranceCustomers, setInsuranceCustomers] = useState([]);
+
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
-      shipping_country_id: {},
       status: 'Active',
-      address: '',
+      comment: '',
     },
   });
 
@@ -34,35 +47,57 @@ const UserDetails = () => {
 
   useEffect(() => {
     dispatch(GetPTs());
+    dispatch(SearchCustomerGroup())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setCustomerGroups(data?.data);
+        }
+      });
+    dispatch(InsuranceCustomer())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setInsuranceCustomers(data?.data);
+        }
+      });
 
-    if (id || singleCustomer?.id) {
+    if (id) {
       dispatch(ViewCustomer(id || singleCustomer?.id))
         .unwrap()
         .then(({ data: { data } }) => {
           // console.log(data);
           setValue('customer_code', data?.customer_code);
           setValue('customer_name', data?.name);
+          setValue('other_name', data?.other_name);
+          setValue('customer_group_id', data?.customer_group_information);
           setValue('status', data?.status);
-          setValue('primary_contact_number', data?.primary_contact_number);
-          setValue('secondary_contact_number', data?.secondary_contact_number);
-          setValue('primary_email_id', data?.primary_email_id);
-          setValue('secondary_email_id', data?.secondary_email_id);
+
           setValue('organization_name', data?.organization_name);
           setValue('website', data?.website);
-          setValue('tax_number', data?.tax_number);
+
           setValue('pos_customer', data?.pos_customer);
           setValue('credit_limit', data?.credit_limit);
-          setValue('shipping_street_name', data?.shipping_street_name);
-          setValue('shipping_city', data?.shipping_city);
-          setValue('shipping_state', data?.shipping_state);
-          setValue('shipping_postal_code', data?.shipping_postal_code);
-          setValue('bank_account_title', data?.bank_account_title);
-          setValue('bank_account_number', data?.bank_account_number);
-          setValue('bank_account_iban', data?.bank_account_iban);
-          setValue('bank_account_swift', data?.bank_account_swift);
-          setValue('shipping_country_id', data?.shipping_country_id);
-          setValue('payment_terms', data?.payment_terms);
-          setValue('address', data?.address);
+
+          setValue('ship_street_name', data?.bill_address[0]?.ship_street_name);
+          setValue('ship_city', data?.bill_address[0]?.ship_city);
+          setValue('ship_state', data?.bill_address[0]?.ship_state);
+          setValue('ship_country_id', getCountryObj(data?.bill_address[0]?.sihp_country_information?.id));
+          setValue('bill_country_id', getCountryObj(data?.bill_address[0]?.bill_country_information?.id));
+
+          setValue('ship_postal_code', data?.bill_address[0]?.ship_postal_code);
+          setValue('bill_street_name', data?.bill_address[0]?.bill_street_name);
+          setValue('bill_city', data?.bill_address[0]?.bill_city);
+          setValue('bill_state', data?.bill_address[0]?.bill_state);
+          setValue('bill_postal_code', data?.bill_address[0]?.bill_postal_code);
+
+          setValue('title', data?.bank_details[0]?.title);
+          setValue('account_number', data?.bank_details[0]?.account_number);
+          setValue('iban', data?.bank_details[0]?.iban);
+          setValue('swift_code', data?.bank_details[0]?.swift_code);
+          setValue('payment_term_id', data?.payment_term_information);
+          setValue('comment', data?.comment);
+          setValue('customer_type', data?.customer_type);
         });
     } else {
       dispatch(RandomGeneratedCode('customer_code'))
@@ -73,47 +108,80 @@ const UserDetails = () => {
     }
   }, []);
 
+  function isValidURL(url) {
+    const pattern = /^(https?|ftp):\/\/[^\s/$.?#].[^\s]*$/i;
+    return pattern.test(url);
+  }
+  const getCountryObj = (args) => {
+    return country_list?.find((value) => {
+      if (Number(args) === Number(value.value)) {
+        return value;
+      }
+    });
+  };
+
   const handleCustomer = (data) => {
+    if (!isValidURL(data?.website)) {
+      return toast.warn('Please enter valid Web URL');
+    }
     const body = {
       id,
       data: {
         customer_code: data?.customer_code || '1',
         name: data?.customer_name,
-        primary_contact_number: data?.primary_contact_number,
-        secondary_contact_number: data?.secondary_contact_number,
-        primary_email_id: data?.primary_email_id,
-        secondary_email_id: data?.secondary_email_id,
+        other_name: data?.other_name,
+        customer_group_id: data?.customer_group_id?.id,
         organization_name: data?.organization_name,
         website: data?.website,
-        tax_number: data?.tax_number,
         status: data?.status || '',
-        pos_customer: data?.pos_customer | false,
+        pos_customer: data?.pos_customer ? 1 : 0,
         credit_limit: data?.credit_limit,
-        shipping_street_name: data?.shipping_street_name,
-        shipping_city: data?.shipping_city,
-        shipping_state: data?.shipping_state,
-        shipping_postal_code: data?.shipping_postal_code,
-        billing_street_name: 'Street no. 3',
-        billing_city: 'Chandigarh',
-        billing_state: 'CHD',
-        billing_postal_code: '160062',
-        bank_account_title: data?.bank_account_title,
-        bank_account_number: data?.bank_account_number,
-        bank_account_iban: data?.bank_account_iban,
-        bank_account_swift: data?.bank_account_swift,
-        bank_account_format: 'xxx-xxx-xxx-xxx-xxx',
-        shipping_country_id: data?.shipping_country_id || {
-          value: 101,
-          label: 'India',
+        customer_type: data?.customer_type,
+        activity_log: '',
+        bill_address: {
+          ship_street_name: data?.ship_street_name,
+          ship_city: data?.ship_city,
+          ship_country_id: data?.ship_country_id?.value,
+          bill_country_id: data?.bill_country_id?.value,
+          ship_state: data?.ship_state,
+          ship_postal_code: data?.ship_postal_code,
+          bill_street_name: data?.bill_street_name,
+          bill_city: data?.bill_city,
+          bill_state: data?.bill_state,
+          bill_postal_code: data?.bill_postal_code,
         },
-        billing_country_id: {
-          value: 101,
-          label: 'India',
+        bank_details: {
+          title: data?.title,
+          account_number: data?.account_number,
+          iban: data?.iban,
+          swift_code: data?.swift_code,
+          account_format: 'xxx-xxx-xxx-xxx-xxx',
         },
-        payment_terms: data?.payment_terms || {},
-        address: data?.address,
+
+        tpa_insurance:
+          data?.customer_type !== 'TPA'
+            ? []
+            : data?.tpa_insurance.map((v) => {
+                return {
+                  ins_customer_id: v?.id,
+                  credit_limit: v?.id,
+                };
+              }) || [],
+
+        payment_term_id: data?.payment_term_id?.id || '',
+        comment: data?.comment || '',
+        // statics new prams are here
+        territory_id: '',
+        from_lead_id: '',
+        from_opportunity_id: '',
+        acc_manager_id: '',
+        customer_status: 'Approved',
+        created_by_id: userData?.id,
+        approved_by_id: userData?.id,
+        message: id ? 'Customer updated' : 'Customer created',
       },
     };
+
     if (id) {
       dispatch(UpdateCustomer(body))
         .unwrap()
@@ -181,56 +249,13 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="primary_contact_number"
-                    label={t('Primary Contact Number')}
-                    type="number"
                     isRequired={true}
+                    name="other_name"
+                    label={t('Other Name')}
                     control={control}
-                    changehandler={(value) => {
-                      setValue('primary_contact_number', value);
-                      setIsDraft(true);
-                    }}
+                    changehandler={() => setIsDraft(true)}
                     rules={{
                       required: true,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <MuiTextField
-                    name="secondary_contact_number"
-                    label={t('Primary Contact Number')}
-                    type="number"
-                    control={control}
-                    changehandler={() => setIsDraft(true)}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <MuiTextField
-                    name="primary_email_id"
-                    label={t('Primary Email Id')}
-                    isRequired={true}
-                    changehandler={() => setIsDraft(true)}
-                    control={control}
-                    rules={{
-                      required: true,
-                      pattern: {
-                        value: /^[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}$/i,
-                        message: 'Invalid email',
-                      },
-                    }}
-                  />
-                </Grid>
-                <Grid item xs={12} md={6}>
-                  <MuiTextField
-                    name="secondary_email_id"
-                    label={t('Secondary email Id')}
-                    changehandler={() => setIsDraft(true)}
-                    control={control}
-                    rules={{
-                      required: false,
                     }}
                   />
                 </Grid>
@@ -258,18 +283,7 @@ const UserDetails = () => {
                     }}
                   />
                 </Grid>
-                <Grid item xs={12} md={6}>
-                  <MuiTextField
-                    name="tax_number"
-                    label={t('Tax Number')}
-                    changehandler={() => setIsDraft(true)}
-                    isRequired={true}
-                    control={control}
-                    rules={{
-                      required: true,
-                    }}
-                  />
-                </Grid>
+
                 <Grid item xs={12} md={6}>
                   <MuiSelect
                     label={t('Status')}
@@ -289,7 +303,7 @@ const UserDetails = () => {
                   <MuiAutoComplete
                     label={t('Payment Terms')}
                     changehandler={() => setIsDraft(true)}
-                    name="payment_terms"
+                    name="payment_term_id"
                     list={customerPTList}
                     getOptionLabel={(option) => option.payment_term || ''}
                     control={control}
@@ -310,16 +324,66 @@ const UserDetails = () => {
                   />
                 </Grid>
                 <Grid item xs={12} md={6}>
-                  <MuiCheckBox
-                    label={t('POS Customer')}
-                    name="pos_customer"
-                    control={control}
+                  <MuiAutoComplete
+                    label={t('Customer Group')}
                     changehandler={() => setIsDraft(true)}
+                    name="customer_group_id"
+                    list={customerGroups || []}
+                    getOptionLabel={(option) => option.name || ''}
+                    control={control}
                     rules={{
                       required: false,
                     }}
                   />
                 </Grid>
+
+                <Grid item xs={12} md={6}>
+                  <MuiAutoComplete
+                    label={t('Customer Type')}
+                    changehandler={() => setIsDraft(true)}
+                    name="customer_type"
+                    list={['TPA', 'Credit', 'Insurance', 'Company', 'Individual', 'Proprietorship', 'Partnership']}
+                    getOptionLabel={(option) => option || ''}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+                {watch('customer_type') === 'TPA' && (
+                  <Grid item xs={12} md={6}>
+                    <Autocomplete
+                      multiple
+                      sx={dropDownStyle}
+                      limitTags={1}
+                      size="small"
+                      disableCloseOnSelect
+                      options={insuranceCustomers || []}
+                      value={watch('tpa_insurance')}
+                      onChange={(_, newValue) => setValue('tpa_insurance', newValue)}
+                      isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                      getOptionLabel={(option) => `${option.customer_code} - ${option?.name}` || ''}
+                      renderTags={(tagValue, getTagProps) =>
+                        tagValue
+                          ?.slice(0, 2)
+                          ?.map((option, index) => <Chip {...getTagProps({ index })} label={option?.name} />)
+                      }
+                      renderOption={(props, option, { selected }) => (
+                        <li {...props}>
+                          <FormControlLabel label={option?.name} control={<Checkbox size="sm" checked={selected} />} />
+                        </li>
+                      )}
+                      renderInput={(params) => (
+                        <TextField focused {...params} label={t('TPA Insurance')} placeholder="Select multiple.." />
+                      )}
+                      // onOpen={() => {
+                      //   if (buNotesList?.length === 0) {
+                      //     dispatch(GetTreatmentNoteBUApi(userData?.id));
+                      //   }
+                      // }}
+                    />
+                  </Grid>
+                )}
               </Grid>
             </Grid>
             <Grid item xs={12} lg={6}>
@@ -331,7 +395,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="shipping_street_name"
+                    name="ship_street_name"
                     label={t('Street Name')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
@@ -342,7 +406,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="shipping_city"
+                    name="ship_city"
                     label={t('City')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
@@ -353,7 +417,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="shipping_state"
+                    name="ship_state"
                     label={t('State')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
@@ -364,7 +428,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="shipping_postal_code"
+                    name="ship_postal_code"
                     label={t('Postal Code')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
@@ -373,19 +437,35 @@ const UserDetails = () => {
                     }}
                   />
                 </Grid>
+
                 <Grid item xs={12} md={6}>
                   <MuiAutoComplete
-                    name="shipping_country_id"
-                    changehandler={() => setIsDraft(true)}
-                    label={t('Select A Country')}
+                    label={t('Ship Country')}
+                    name="ship_country_id"
+                    isRequired={!watch('ship_country_id')?.label}
                     list={country_list}
+                    isOptionEqualToValue={(option, value) => option?.value === value?.value}
                     getOptionLabel={(option) => option.label || ''}
+                    renderOption={(props, option) => (
+                      <li {...props}>
+                        <Box component="span" mr={2}>
+                          <ReactCountryFlag countryCode={option.code} svg />
+                        </Box>
+                        {option.label}
+                      </li>
+                    )}
+                    endIcon={
+                      watch('ship_country_id')?.code && (
+                        <ReactCountryFlag countryCode={watch('ship_country_id')?.code || ''} svg />
+                      )
+                    }
                     control={control}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
+
                 <Grid item xs={12}>
                   <TitleWrapper>
                     <HeadTitle>{t('bank_details')}</HeadTitle>
@@ -393,7 +473,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="bank_account_title"
+                    name="title"
                     label={t('account_title')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
@@ -404,7 +484,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="bank_account_number"
+                    name="account_number"
                     label={t('account_number')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
@@ -415,7 +495,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="bank_account_iban"
+                    name="iban"
                     label={t('iban')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
@@ -426,7 +506,7 @@ const UserDetails = () => {
                 </Grid>
                 <Grid item xs={12} md={6}>
                   <MuiTextField
-                    name="bank_account_swift"
+                    name="swift_code"
                     label={t('swift')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
@@ -437,17 +517,110 @@ const UserDetails = () => {
                 </Grid>
               </Grid>
             </Grid>
+            <Grid item xs={12}>
+              <Grid container spacing={2}>
+                <Grid item xs={12}>
+                  <TitleWrapper>
+                    <HeadTitle>{t('Billing Address')}</HeadTitle>
+                  </TitleWrapper>
+                </Grid>
+                <Grid item xs={12} md={4}>
+                  <MuiTextField
+                    name="bill_street_name"
+                    label={t('Bill Street Name')}
+                    control={control}
+                    changehandler={() => setIsDraft(true)}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={4}>
+                  <MuiTextField
+                    name="bill_city"
+                    label={t('Bill City')}
+                    changehandler={() => setIsDraft(true)}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={4}>
+                  <MuiTextField
+                    name="bill_state"
+                    label={t('Bill State')}
+                    changehandler={() => setIsDraft(true)}
+                    control={control}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+                <Grid item xs={12} md={4}>
+                  <MuiTextField
+                    name="bill_postal_code"
+                    label={t('Bill Postal Code')}
+                    control={control}
+                    changehandler={() => setIsDraft(true)}
+                    rules={{
+                      required: false,
+                    }}
+                  />
+                </Grid>
+
+                <Grid item xs={12} md={4}>
+                  <MuiAutoComplete
+                    label={t('Bill Country')}
+                    name="bill_country_id"
+                    isRequired={!watch('bill_country_id')?.label}
+                    list={country_list}
+                    isOptionEqualToValue={(option, value) => option?.value === value?.value}
+                    getOptionLabel={(option) => option.label || ''}
+                    renderOption={(props, option) => (
+                      <li {...props}>
+                        <Box component="span" mr={2}>
+                          <ReactCountryFlag countryCode={option.code} svg />
+                        </Box>
+                        {option.label}
+                      </li>
+                    )}
+                    endIcon={
+                      watch('bill_country_id')?.code && (
+                        <ReactCountryFlag countryCode={watch('bill_country_id')?.code || ''} svg />
+                      )
+                    }
+                    control={control}
+                    rules={{
+                      required: true,
+                    }}
+                  />
+                </Grid>
+              </Grid>
+            </Grid>
+
+            <Grid item xs={12} md={6}>
+              <MuiCheckBox
+                label={t('POS Customer')}
+                name="pos_customer"
+                control={control}
+                changehandler={() => setIsDraft(true)}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+
             <Grid item xs={12} md={12}>
               <MuiTextField
-                name="address"
+                name="comment"
                 multiline={true}
                 changehandler={() => setIsDraft(true)}
                 rows={3}
-                label={t('address')}
-                isRequired={true}
+                label={t('comment')}
                 control={control}
                 rules={{
-                  required: true,
+                  required: false,
                 }}
               />
             </Grid>
@@ -461,13 +634,13 @@ const UserDetails = () => {
             <Grid item xs={12} lg={6}></Grid>
           </Grid>
         </Grid>
-        {id || singleCustomer?.id ? (
+        {/* {id || singleCustomer?.id ? (
           <Grid item xs={12} lg={6}>
             <GeneralDocuments type="customer_document" idFromCom={id || singleCustomer?.id} />
           </Grid>
         ) : (
           ''
-        )}
+        )} */}
       </Grid>
     </>
   );
