@@ -13,7 +13,7 @@ import { dnAttendanceCertificate } from '../config/DeliveryNoteApi';
 const TableAction = ({ row }) => {
   const dispatch = useDispatch();
 
-  const { singleServiceOrderObj, footerTotalObj, servicePkgList } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj, footerTotalObj } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
 
   const isStatus = singleServiceOrderObj?.status;

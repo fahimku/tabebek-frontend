@@ -17,7 +17,7 @@ const DeliveryNoteTableAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { state } = useLocation();
-  const { singleServiceOrderObj, footerTotalObj, servicePkgList } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj, footerTotalObj } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     billing_service_order,
@@ -108,11 +108,7 @@ const DeliveryNoteTableAction = () => {
     <Box display="flex">
       <InvoiceToolbar handleOpen={() => handleDraftPreview(singleServiceOrderObj?.id)}>
         {isDraftPrint ? (
-          <ServiceOrderDraftPrint
-            printObj={printableObj}
-            footerTotalObj={footerTotalObj}
-            servicePkgList={servicePkgList}
-          />
+          <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={footerTotalObj} />
         ) : (
           isApprovePrint && <ServiceOrderApprovedPrint printObj={printableObj} />
         )}

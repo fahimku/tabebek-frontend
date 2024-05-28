@@ -10,16 +10,16 @@ const ServiceOrderSlice = createSlice({
     singlebillAppointmentList: [],
     serviceOrderStatus: false,
     footerTotalObj: null,
-    servicePkgList: [],
     selectedItemsList: [],
     serviceOrderCustomerList: [],
     serviceOrderPatientList: [],
     singleServiceOrderObj: null,
-    serviceOrderSpList: [],
-    serviceOrderSubSpList: [],
-    serviceOrderDoctorList: [],
+    soStaffList: [],
+    soStaffSpList: [],
     fetchObj: null,
     printObjectServiceOrderView: null,
+    unallocatedPaymentList: [],
+    totalUnallocatedAmt: 0,
   },
   reducers: {
     handlePrintObjectServiceOrderView: (state, { payload }) => {
@@ -28,16 +28,18 @@ const ServiceOrderSlice = createSlice({
     handleServiceOrderStatus: (state, { payload }) => {
       state.serviceOrderStatus = payload;
     },
-    handleSOSubSpList: (state, { payload }) => {
-      if (payload) {
-        state.serviceOrderSubSpList = payload;
-      }
-    },
-    handleSODocList: (state, { payload }) => {
-      state.serviceOrderDoctorList = payload;
-    },
     handleFetchObj: (state, { payload }) => {
       state.fetchObj = payload;
+    },
+    handleSOReset: (state, { payload }) => {
+      if (payload?.check === 'sp') {
+        state.soStaffSpList = [];
+      } else if (payload?.check === 'reset') {
+        state.soStaffSpList = [];
+        state.soStaffList = [];
+        state.totalUnallocatedAmt = 0;
+        state.unallocatedPaymentList = [];
+      }
     },
     handleSOSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
@@ -135,6 +137,20 @@ const ServiceOrderSlice = createSlice({
       } else {
         console.log('something went wrong.');
       }
+    },
+    handleUnallocateAmount: (state, { payload }) => {
+      if (payload.check === 'allowAmt') {
+        var newArr = [...state.unallocatedPaymentList];
+        newArr[payload?.index].allocate_amount = payload?.newValue;
+        state.totalUnallocatedAmt = newArr.reduce((a, c) => a + parseFloat(c?.allocate_amount), 0);
+        state.unallocatedPaymentList = newArr;
+      } else if (payload.check === 'fillAllow') {
+        state.totalUnallocatedAmt = payload?.advanceAmt;
+      }
+    },
+    handleSOList: (state, { payload }) => {
+      var newArr = [...state.serviceOrderList?.data];
+      state.serviceOrderList.data = newArr?.filter((i) => i?.id !== payload);
     },
   },
 
@@ -242,14 +258,14 @@ const ServiceOrderSlice = createSlice({
         // toast.success(data.message);
       }
     },
-    ['serviceorder/GetServiceOrderSpeciality/fulfilled']: (state, { payload: { data, status } }) => {
+    ['serviceorder/GetSOStaff/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.serviceOrderSpList = data?.data;
+        state.soStaffList = data?.data;
       }
     },
-    ['serviceorder/GetServiceOrderDoctors/fulfilled']: (state, { payload: { data, status } }) => {
+    ['serviceorder/SOStaffSp/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.serviceOrderDoctorList = data?.data;
+        state.soStaffSpList = data?.data;
       }
     },
     ['serviceorder/CreateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
@@ -267,16 +283,28 @@ const ServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['serviceorder/GetUnallocatedPayments/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.unallocatedPaymentList = data?.data;
+      }
+    },
+    ['serviceorder/AmendServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        console.log(data?.data);
+        // state.unallocatedPaymentList = data?.data;
+      }
+    },
   },
 });
 
 export const {
   handleServiceOrderStatus,
   handlePrintObjectServiceOrderView,
-  handleSOSubSpList,
-  handleSODocList,
   handleFetchObj,
+  handleSOReset,
   handleSOSelectedItems,
+  handleUnallocateAmount,
+  handleSOList,
 } = ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;

@@ -208,6 +208,7 @@ const CashInvoiceDetails = () => {
                 newObj?.services?.forEach((item, index) => {
                   const indx = data?.data?.findIndex((i) => i?.service_order_id === item?.service_order_id);
                   if (data?.data[indx]?.service_order_id) {
+                    console.log([data?.data[indx]]);
                     dispatch(
                       handleCIAdvance({
                         check: 'list',

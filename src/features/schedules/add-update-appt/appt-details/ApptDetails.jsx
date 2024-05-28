@@ -40,6 +40,7 @@ import { toast } from 'react-toastify';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import RecurringAppt from '../recurring-appt';
 import ApptLogs from '../components/ApptLogs';
+import { fNumber } from 'src/utils/formatNumber';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors }) => {
   const dispatch = useDispatch();
@@ -476,10 +477,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
             : '';
 
       bArr.push({
-        service_order_id: item?.service_order_information?.id || item?.service_order_id,
-        appt_class_id: item?.service_order_information?.appt_class_id || item?.appt_class_id,
-        net_qty: item?.service_information?.net_qty || item?.net_qty,
-        reference_id: item?.reference_id,
+        service_order_id: item?.service_order_information?.id || item?.service_order_id || '',
+        appt_class_id: item?.service_order_information?.appt_class_id || item?.appt_class_id || '',
+        net_qty: item?.service_information?.net_qty || item?.net_qty || '',
+        reference_id: item?.reference_id || '',
         reference_section: rs,
         quantity: item?.quantity + Number(item?.consume_quantity || 0),
       });
@@ -934,14 +935,14 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
                       style={{
                         color: 'green',
                       }}
-                    >{`(${pAdvance - pDue})`}</span>
+                    >{`(${fNumber(pAdvance - pDue)})`}</span>
                   ) : (
                     <span
                       style={{
                         color: 'red',
                       }}
                     >
-                      {pDue - pAdvance}
+                      {fNumber(pDue - pAdvance)}
                     </span>
                   )}
                 </Typography>

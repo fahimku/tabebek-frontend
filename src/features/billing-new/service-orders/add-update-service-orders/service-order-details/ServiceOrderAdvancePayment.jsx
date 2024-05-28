@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip, Typography } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import { useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { GetUnallocatedPayments } from '../../config/ServiceOrderApi';
 import { toast } from 'react-toastify';
@@ -163,7 +163,6 @@ const SOPaymentTable = ({ tableData, viewOnly, loading }) => {
 const ServiceOrderAdvancePayment = ({ viewOnly, watch }) => {
   const dispatch = useDispatch();
   const { unallocatedPaymentList } = useSelector((state) => state.ServiceOrderSlice);
-  const { state } = useLocation();
 
   const [loading, setLoading] = useState(false);
 
@@ -187,23 +186,7 @@ const ServiceOrderAdvancePayment = ({ viewOnly, watch }) => {
     <>
       <AccordionStyle>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-          <HeadTitle>
-            Advance Payments
-            {/* <Typography
-              component="span"
-              sx={{
-                color: (t) => t.palette.gray.dark,
-                fontSize: '12px',
-                marginLeft: '.3rem',
-                fontStyle: 'oblique',
-                textTransform: 'initial',
-              }}
-            >
-              {unallocatedPaymentList?.length > 0
-                ? `(This patient have ${unallocatedPaymentList?.length} advance amounts.)`
-                : `(This patient have no advance amount.)`}
-            </Typography> */}
-          </HeadTitle>
+          <HeadTitle>Advance Payments</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
           <Grid container spacing={2}>

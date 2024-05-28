@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { t } from 'i18next';
-import { CircularProgress } from '@mui/material';
+import { CircularProgress, Snackbar } from '@mui/material';
 import { debounceFunc } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { PatientApptCheck, SearchApptPatient } from '../config/AddUpdateApptApi';
@@ -9,6 +9,7 @@ import ApptInValidPatientModal from './ApptInValidPatientModal';
 import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 import { fTime24 } from 'src/utils/formatTime';
 import moment from 'moment';
+import { toast } from 'react-toastify';
 
 const ApptPatientSearch = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
@@ -19,6 +20,7 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
   const [loading, setLoading] = useState(false);
   const [isShow, setShow] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
+  const [open, setOpen] = useState(false);
 
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
@@ -79,7 +81,20 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
       );
       setValue('charge_consultation', false);
       setValue('allow_sms', Number(newValue?.allow_sms));
+      if (newValue?.comment) {
+        setOpen(true);
+      } else {
+        setOpen(false);
+      }
     }
+  };
+
+  const handleClose = (event, reason) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+
+    setOpen(false);
   };
 
   const pName = (i) =>
@@ -111,6 +126,13 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
       />
 
       {isShow && <ApptInValidPatientModal open={isShow} close={() => setShow(false)} emptyPatientId={emptyPatientId} />}
+      <Snackbar
+        anchorOrigin={{ vertical: 'top', horizontal: 'center' }}
+        open={open}
+        autoHideDuration={5000}
+        onClose={handleClose}
+        message={watch('patient_id')?.comment}
+      />
     </>
   );
 };

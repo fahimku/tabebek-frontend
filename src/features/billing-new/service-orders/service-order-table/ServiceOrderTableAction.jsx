@@ -2,21 +2,19 @@ import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Box, IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
-import { GetApprovedServiceOrderView, SOApprovedPrint } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
 import ServiceOrderStatus from '../add-update-service-orders/service-order-details/ServiceOrderStatus';
+import { AmendServiceOrder } from '../config/ServiceOrderApi';
 
 const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { state } = useLocation();
   const { singleServiceOrderObj, footerTotalObj, selectedItemsList, printObjectServiceOrderView } = useSelector(
     (state) => state.ServiceOrderSlice
   );
@@ -44,6 +42,10 @@ const ServiceOrderTableAction = () => {
         id: singleServiceOrderObj?.id,
       },
     });
+  };
+
+  const handleSOAmend = () => {
+    // dispatch(AmendServiceOrder(body));
   };
 
   const createInvLink = () => {
@@ -90,7 +92,8 @@ const ServiceOrderTableAction = () => {
     isStatus !== 'Draft' &&
     isStatus !== 'Closed' &&
     singleServiceOrderObj?.paid_status !== 'To Deliver' &&
-    singleServiceOrderObj?.paid_status !== 'Paid';
+    singleServiceOrderObj?.paid_status !== 'Paid' &&
+    isStatus !== 'Cancelled';
 
   const isInvCreate =
     (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') &&
@@ -99,19 +102,21 @@ const ServiceOrderTableAction = () => {
     isStatus !== 'Closed' &&
     service_order_invoice?.add;
 
-  const isDelete = isStatus === 'Draft' && billing_service_order?.delete;
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;
   const isApprovePrint = approve_service_order_print?.view;
+  const isCancelSO =
+    (isStatus === 'To Bill' ||
+      isStatus === 'To Deliver' ||
+      isStatus === 'To Deliver and Bill' ||
+      isStatus === 'Complated') &&
+    billing_service_order?.delete;
+  const isAmendSO = isStatus === 'Cancelled';
 
   return (
     <Box display="flex">
       <InvoiceToolbar handleOpen={() => handleDraftPreview(singleServiceOrderObj?.id)}>
         {isDraftPrint ? (
-          <ServiceOrderDraftPrint
-            printObj={printableObj}
-            footerTotalObj={footerTotalObj}
-            servicePkgList={selectedItemsList}
-          />
+          <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={footerTotalObj} />
         ) : (
           // isApprovePrint &&
           printObjectServiceOrderView && (
@@ -121,7 +126,7 @@ const ServiceOrderTableAction = () => {
       </InvoiceToolbar>
       {isStatus !== 'Completed' && isStatus !== 'Draft' && <ServiceOrderStatus />}
 
-      {(isPaymentCreate || isInvCreate) && (
+      {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO) && (
         <IconButton onClick={(event) => handleOpen(event)}>
           <MoreVertIcon />
         </IconButton>
@@ -133,19 +138,13 @@ const ServiceOrderTableAction = () => {
           {/* {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
           {/* <MenuItem onClick={() => goToDeliveryNote()}>Create Delivery Note</MenuItem> */}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
-          {isDelete && (
-            <ServiceOrderDeleteReasonModal
+          {isCancelSO && (
+            <ServiceOrderCancelModal
               selectedId={singleServiceOrderObj?.id}
-              aptid={singleServiceOrderObj?.appointment_id}
+              billType={singleServiceOrderObj?.bill_type}
             />
           )}
-          {/* {(isStatus === 'To Deliver and Bill' || isStatus === 'To Bill' || !singleServiceOrderObj?.payment_status) &&
-            billing_service_order?.delete && (
-              <ServiceOrderCancelModal
-                selectedId={singleServiceOrderObj?.id}
-                billType={singleServiceOrderObj?.bill_type}
-              />
-            )} */}
+          {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>Amend</MenuItem>}
         </DropDown>
       )}
     </Box>

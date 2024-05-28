@@ -5,7 +5,7 @@ import { CollapseStyle } from 'src/services/shared/sharedStyle';
 // import ServiceOrderView from './ServiceOrderView';
 // import { useSelector } from 'react-redux';
 
-const ServiceOrderAccordion = ({ selectedItem, fetchList }) => {
+const ServiceOrderAccordion = ({ selectedItem }) => {
   // const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   // const { billing_service_orders } = roleHasPermissionList;
   return (
@@ -114,7 +114,7 @@ const ServiceOrderAccordion = ({ selectedItem, fetchList }) => {
           </Grid>
         )}
         {/* <Grid item xs={12}>
-          {billing_service_orders?.view && <ServiceOrderView selectedItem={selectedItem} fetchList={fetchList} />}
+          {billing_service_orders?.view && <ServiceOrderView selectedItem={selectedItem}  />}
         </Grid> */}
       </Grid>
     </>

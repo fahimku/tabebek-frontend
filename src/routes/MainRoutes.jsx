@@ -324,8 +324,6 @@ import NewApptDashboard from 'src/features/schedules/new-appointments';
 import AppointmentDashboard from 'src/features/schedules/pages/appointments/AppointmentDashboard';
 import WaitingAppointmentMain from 'src/features/schedules/waiting';
 import PatientDemographics from 'src/features/reports/components/patient-reports/patient-demographics/PatientDemographics';
-import AddUpdateCustomerGroup from 'src/features/sales/pages/customer-groups/components/AddUpdateCustomer';
-import CustomersGroupMain from 'src/features/sales/pages/customer-groups/CustomersGroupMain';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -532,9 +530,6 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.customers} />}>
           <Route path="sales" element={<Sales />} />
           <Route path="customers" element={<Customers />} />
-          <Route path="customer-groups" element={<CustomersGroupMain />} />
-          <Route path="customer-groups-add" element={<AddUpdateCustomerGroup />} />
-          <Route path="customer-groups-edit/:id" element={<AddUpdateCustomerGroup />} />
           <Route path="customers" element={<CustomersOutlet />}>
             <Route path="create" element={<AddUpdateCustomer />} />
             <Route path="update/:id" element={<AddUpdateCustomer />} />

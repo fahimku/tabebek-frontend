@@ -1,42 +1,30 @@
 import { CircularProgress, Grid } from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { handleSOSubSpList, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleSOReset, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc } from 'src/constants/helper';
-import { toast } from 'react-toastify';
-import { GetServiceOrderDoctors, GetServiceOrderSpeciality, ServiceOrderPatients } from '../../config/ServiceOrderApi';
+import { GetSOStaff, SOStaffSp, ServiceOrderPatients } from '../../config/ServiceOrderApi';
 import { useSelector } from 'react-redux';
 import moment from 'moment';
-import { handleAppointmentData } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
+import { fPatientName } from 'src/utils/formatPatientName';
+import { useParams } from 'react-router-dom';
 
 const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
   const dispatch = useDispatch();
+  const { id } = useParams();
   const patientRef = useRef('');
-  const fetchRef = useRef();
-  const { userData } = useSelector((state) => state.AuthSlice);
-  const { serviceOrderPatientList, serviceOrderSpList, serviceOrderSubSpList, serviceOrderDoctorList } = useSelector(
-    (state) => state?.ServiceOrderSlice
-  );
+  const { serviceOrderPatientList, soStaffList, soStaffSpList } = useSelector((state) => state?.ServiceOrderSlice);
 
   const [loading, setLoading] = useState(false);
+  const [staffLoading, setStaffLoading] = useState(false);
+  const [spLoading, setSpLoading] = useState(false);
   const [show2, setShow2] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
-
-  useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    dispatch(
-      GetServiceOrderSpeciality({
-        user_id: userData?.id,
-        business_unit_id: userData?.default_login_business_unit_id,
-      })
-    );
-  }, []);
 
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
@@ -51,9 +39,6 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
             }
           });
       }
-      // else {
-      //   toast.warn('Please select pary first.');
-      // }
     }, 1000),
     []
   );
@@ -61,6 +46,8 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
   const handlePatient = (newValue) => {
     if (newValue?.iqama_id_no && newValue?.country_id && newValue?.phone) {
       dispatch(handleServiceOrderStatus(true));
+      setValue('gender', newValue?.gender);
+      setValue('country', newValue?.country_information?.name);
       setValue('iqama_id_no', newValue?.iqama_id_no);
       setValue('bill_type', newValue?.bill_type);
     } else {
@@ -74,43 +61,51 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
     }
   };
 
-  const handleSpChange = (newValue) => {
-    handleSubSpChange(newValue?.sub_specialities[0]);
-    dispatch(handleSOSubSpList(newValue?.sub_specialities));
-  };
-
-  const handleSubSpChange = (newValue) => {
-    setValue('staff_id', null);
-    setValue('sub_sp', newValue);
-    const body = {
-      sub_speciality_id: newValue?.id,
-      appointment_date: moment(new Date()).format('DD-MM-YYYY'),
-    };
-    if (newValue) {
-      dispatch(GetServiceOrderDoctors(body));
+  const handleOpenStaff = () => {
+    if (soStaffList?.length === 0) {
+      setStaffLoading(true);
+      dispatch(GetSOStaff()).then(() => {
+        setStaffLoading(false);
+      });
     }
   };
 
   const handleStaffChange = (newValue) => {
-    dispatch(
-      handleAppointmentData({
-        check: 'fill',
-        newObj: {
-          specialty_id: watch('sp')?.id,
-          sub_specialty_id: watch('sub_sp')?.id,
-          staff_id: newValue || '',
-          patient_id: watch('patient_id') || '',
-        },
-      })
-    );
+    if (newValue) {
+      setSpLoading(true);
+      dispatch(
+        SOStaffSp({
+          date: '',
+          practitioner_id: newValue?.id,
+          allow_multiple_appointments: newValue?.allow_multiple_appointments || '',
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          setSpLoading(false);
+          if (data?.success && data?.data?.length > 0) {
+            handleSpChange(data?.data[0]);
+          }
+        });
+    } else {
+      dispatch(
+        handleSOReset({
+          check: 'sp',
+        })
+      );
+      handleSpChange(null);
+    }
   };
 
-  const pName = (option) =>
-    option
-      ? `${option?.patient_mrn || ''} - ${option?.first_name || ''} ${option?.middle_name || ''} ${
-          option?.family_name || ''
-        }  ${option?.iqama_id_no || ''}  ${option?.phone || ''}`
-      : '';
+  const handleSpChange = (newValue) => {
+    setValue('sp', newValue);
+    if (newValue) {
+      if (newValue?.sub_specialities?.length > 0) setValue('sub_sp', newValue?.sub_specialities[0]);
+      else setValue('sub_sp', null);
+    } else {
+      setValue('sub_sp', null);
+    }
+  };
 
   return (
     <>
@@ -124,20 +119,41 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
           <MuiAutoComplete
             ref={patientRef}
             name="patient_id"
-            // disabled={!watch('party_name')?.id}
-            disabled={viewOnly}
+            disabled={viewOnly || id}
             label={t('Name')}
             disableClearable={true}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             placeholder="Search patient by Name/ MRN/ Phone/ ID"
             list={serviceOrderPatientList || []}
-            getOptionLabel={(option) => pName(option)}
+            getOptionLabel={(option) => fPatientName(option)}
             onInputChange={(newValue) => {
               patientRef.current = newValue;
             }}
             changehandler={(newValue) => handlePatient(newValue)}
             handleKeyDown={(e) => handlePatientSearch(e)}
             endIcon={loading && <CircularProgress color="inherit" size={20} />}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="gender"
+            label={t('Gender')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="country"
+            label={t('Country')}
+            disabled={true}
             control={control}
             rules={{
               required: false,
@@ -169,47 +185,33 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
 
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
-            name="sp"
-            label={t('Speciality')}
-            isRequired={true}
-            disabled={viewOnly}
-            list={serviceOrderSpList}
-            isOptionEqualToValue={(option, value) => option.id === value.id}
-            getOptionLabel={(option) => option?.speciality_name || ''}
-            changehandler={(newValue) => handleSpChange(newValue)}
-            // onOpen={() => handleSpOpen()}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="sub_sp"
-            label={t('Sub Speciality')}
-            isRequired={true}
-            list={serviceOrderSubSpList || []}
-            disabled={!watch('sp') || viewOnly}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.name || ''}
-            changehandler={(newValue) => handleSubSpChange(newValue)}
-            control={control}
-            rules={{
-              required: true,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
             name="staff_id"
             label={t('Practitioner')}
             isRequired={true}
-            list={serviceOrderDoctorList || []}
-            disabled={!watch('sub_sp') || viewOnly}
+            list={soStaffList || []}
+            disabled={viewOnly || id}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.name || ''}
             changehandler={(newValue) => handleStaffChange(newValue)}
+            onOpen={() => handleOpenStaff()}
+            endIcon={staffLoading && <CircularProgress color="inherit" size={20} />}
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiAutoComplete
+            name="sp"
+            label={t('Speciality')}
+            isRequired={true}
+            disabled={viewOnly || id || !watch('staff_id')?.id}
+            list={soStaffSpList}
+            isOptionEqualToValue={(option, value) => option?.id === value?.id}
+            getOptionLabel={(option) => option?.speciality_name || ''}
+            changehandler={(newValue) => handleSpChange(newValue)}
+            endIcon={spLoading && <CircularProgress color="inherit" size={20} />}
             control={control}
             rules={{
               required: true,

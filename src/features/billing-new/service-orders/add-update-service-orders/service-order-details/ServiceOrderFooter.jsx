@@ -5,9 +5,11 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
+import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 
-const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
-  const { footerTotalObj } = useSelector((state) => state.ServiceOrderSlice);
+const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, handleAdded, control, setValue, watch }) => {
+  const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
+  const { footerTotalObj, totalUnallocatedAmt } = useSelector((state) => state.ServiceOrderSlice);
   const footerCalc = () => {
     var availed_amt = 0;
     var balance_amt = 0;
@@ -102,6 +104,32 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(footerTotalObj?.net_amount)} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField label="Advance Amount" disabled={true} inputValue={totalUnallocatedAmt} />
+        </Grid>
+        <Grid item xs={12} md={12} lg={6}>
+          <MuiTextField
+            name="receipt_amount"
+            label="Receipt Amount"
+            type="number"
+            disabled={viewOnly}
+            inputValue={watch('receipt_amount')}
+            changehandler={(newValue) => {
+              if (newValue <= footerTotalObj?.net_amount) {
+                setValue('receipt_amount', newValue);
+              } else {
+                setValue('receipt_amount', footerTotalObj?.net_amount);
+              }
+            }}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12}>
+          <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
         </Grid>
 
         {viewOnly && (

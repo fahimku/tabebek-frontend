@@ -6,15 +6,16 @@ import {
   CreateServiceOrder,
   GetApprovedServiceOrderView,
   GetRefrralServiceOrder,
-  GetServiceOrderDoctors,
-  GetServiceOrderSpeciality,
+  GetSOStaff,
   GetSingleServiceOrder,
+  GetUnallocatedPayments,
+  SOStaffSp,
   UpdateServiceOrder,
 } from '../../config/ServiceOrderApi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
-import { currentTime, getDateFormate, getToday } from 'src/constants/helper';
+import { currentTime } from 'src/constants/helper';
 import { t } from 'i18next';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -26,9 +27,10 @@ import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import {
   handleFetchObj,
   handlePrintObjectServiceOrderView,
+  handleSOReset,
   handleSOSelectedItems,
-  handleSOSubSpList,
   handleServiceOrderStatus,
+  handleUnallocateAmount,
 } from '../../config/ServiceOrderSlice';
 import ServiceOrderFooter from './ServiceOrderFooter';
 import CustomerDetails from './CustomerDetails';
@@ -36,6 +38,8 @@ import PatientDetails from './PatientDetails';
 import { toast } from 'react-toastify';
 import ServiceOrderSideModal from '../service-order-side-modal';
 import moment from 'moment';
+import ServiceOrderAdvancePayment from './ServiceOrderAdvancePayment';
+import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 
 const ServiceOrderDetails = () => {
   const dispatch = useDispatch();
@@ -47,14 +51,16 @@ const ServiceOrderDetails = () => {
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       customer_id: '',
-      date: getToday(),
+      date: new Date(),
       customer_purchase_order: '',
       order_type: '',
-      delivery_date: getToday(),
-      create_date: getToday(),
+      delivery_date: new Date(),
+      create_date: new Date(),
       create_time: currentTime(),
       warehouses_id: '',
       patient_id: '',
+      gender: '',
+      country: '',
       iqama_id_no: '',
       bill_type: '',
       staff_id: '',
@@ -62,12 +68,20 @@ const ServiceOrderDetails = () => {
       sub_sp: '',
       comment: '',
       cost_center_id: '',
+      advance_amount: 0,
+      receipt_amount: 0,
     },
   });
+  const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { serviceOrderStatus, selectedItemsList, footerTotalObj, singleServiceOrderObj } = useSelector(
-    (state) => state.ServiceOrderSlice
-  );
+  const {
+    serviceOrderStatus,
+    selectedItemsList,
+    footerTotalObj,
+    singleServiceOrderObj,
+    totalUnallocatedAmt,
+    unallocatedPaymentList,
+  } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
     draft_service_order,
@@ -111,6 +125,11 @@ const ServiceOrderDetails = () => {
   }, [singleObjData]);
 
   const handleStateApi = (stId) => {
+    dispatch(
+      handleSplitPaymentMode({
+        check: 'empty',
+      })
+    );
     dispatch(GetApprovedServiceOrderView(stId))
       .unwrap()
       .then(({ data }) => {
@@ -135,8 +154,8 @@ const ServiceOrderDetails = () => {
           dispatch(handlePrintObjectServiceOrderView(newObj));
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
-          // setValue('delivery_date', new Date(newObj?.delivery_date) || getToday());
-          setValue('create_date', new Date(cdate) || getToday());
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+          setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
           setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
           setValue('customer_purchase_order', '');
@@ -144,7 +163,33 @@ const ServiceOrderDetails = () => {
           setValue('warehouses_id', '');
           setValue('patient_id', newObj?.patient_information);
           setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
+          setValue('gender', newObj?.patient_information?.gender);
+          setValue('country', newObj?.patient_information?.name);
           setValue('bill_type', newObj?.bill_type);
+          setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
+          dispatch(
+            handleUnallocateAmount({
+              check: 'fillAllow',
+              advanceAmt: newObj?.cash_so_information?.credit_applied,
+            })
+          );
+
+          var pArr = [];
+          newObj?.payment_method?.map((i) => {
+            pArr.push({
+              id: i?.id,
+              mode_of_payment: i?.mode_information,
+              amount: i?.amount,
+              trans_id: i?.payment_transaction_id,
+            });
+          });
+          dispatch(
+            handleSplitPaymentMode({
+              check: 'list',
+              newArr: pArr,
+            })
+          );
+
           setValue('sp', {
             id: newObj?.speciality_information?.id,
             speciality_name: newObj?.speciality_information?.name,
@@ -156,12 +201,16 @@ const ServiceOrderDetails = () => {
   };
 
   const handleDraftSingleApi = (dId) => {
+    dispatch(
+      handleSplitPaymentMode({
+        check: 'empty',
+      })
+    );
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-
           var arr = newObj?.bill_services?.map(({ service_order_id, ...keepAttrs }) => keepAttrs);
           var changeArr = arr?.map((item) => {
             return {
@@ -189,8 +238,8 @@ const ServiceOrderDetails = () => {
 
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
-          // setValue('delivery_date', new Date(newObj?.delivery_date) || getToday());
-          setValue('create_date', new Date(cdate) || getToday());
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+          setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
 
           setValue('customer_id', newObj?.cash_customer);
@@ -199,35 +248,66 @@ const ServiceOrderDetails = () => {
           setValue('warehouses_id', '');
           setValue('patient_id', newObj?.patient_information);
           setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
+          setValue('gender', newObj?.patient_information?.gender);
+          setValue('country', newObj?.patient_information?.name);
           setValue('bill_type', newObj?.bill_type);
-
+          setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
           dispatch(
-            GetServiceOrderSpeciality({
-              user_id: userData?.id,
-              business_unit_id: userData?.default_login_business_unit_id,
+            handleUnallocateAmount({
+              check: 'fillAllow',
+              advanceAmt: newObj?.cash_so_information?.credit_applied,
             })
-          )
+          );
+
+          var pArr = [];
+          newObj?.payment_method?.map((i) => {
+            pArr.push({
+              id: i?.id,
+              mode_of_payment: i?.mode_information,
+              amount: i?.amount,
+              trans_id: i?.payment_transaction_id,
+            });
+          });
+          dispatch(
+            handleSplitPaymentMode({
+              check: 'list',
+              newArr: pArr,
+            })
+          );
+
+          const body = {
+            patient_id: newObj?.patient_information?.patient_id,
+            invoice_id: '',
+            service_order_id: id,
+          };
+          // setLoading(true);
+          dispatch(GetUnallocatedPayments(body))
+            .unwrap()
+            .then(({ data }) => {
+              console.log({ data }, 'data');
+              // setLoading(false);
+            });
+
+          dispatch(GetSOStaff())
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
-                const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
-                dispatch(handleSOSubSpList(findSp?.sub_specialities));
-
-                setValue('sp', findSp);
-                setValue('sub_sp', findSubSp);
-
-                const body = {
-                  sub_speciality_id: findSubSp?.id,
-                  appointment_date: newObj?.create_date,
-                };
-
-                dispatch(GetServiceOrderDoctors(body))
+                const findDoc = data?.data?.find((i) => i?.id === newObj?.staff_id);
+                setValue('staff_id', findDoc);
+                dispatch(
+                  SOStaffSp({
+                    date: '',
+                    practitioner_id: findDoc?.id,
+                    allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+                  })
+                )
                   .unwrap()
                   .then(({ data }) => {
-                    if (data?.success) {
-                      const findDoc = data?.data?.find((i) => i?.id === newObj?.staff_id);
-                      setValue('staff_id', findDoc);
+                    if (data?.success && data?.data?.length > 0) {
+                      const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
+                      const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
+                      setValue('sp', findSp);
+                      setValue('sub_sp', findSubSp);
                     }
                   });
               }
@@ -237,6 +317,11 @@ const ServiceOrderDetails = () => {
   };
 
   const handleRefrralApi = (rId) => {
+    dispatch(
+      handleSplitPaymentMode({
+        check: 'empty',
+      })
+    );
     dispatch(GetRefrralServiceOrder(rId))
       .unwrap()
       .then(({ data }) => {
@@ -265,43 +350,38 @@ const ServiceOrderDetails = () => {
 
           var cdate = newObj?.referral_date?.split(' ')[0];
           var ctime = newObj?.referral_date?.split(' ')[1];
-          // setValue('delivery_date', new Date(newObj?.delivery_date) || getToday());
-          setValue('create_date', new Date(cdate) || getToday());
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+          setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
 
           setValue('customer_purchase_order', '');
           setValue('warehouses_id', '');
           setValue('patient_id', newObj?.patient_information);
           setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
+          setValue('gender', newObj?.patient_information?.gender);
+          setValue('country', newObj?.patient_information?.name);
           setValue('bill_type', newObj?.bill_type);
 
-          dispatch(
-            GetServiceOrderSpeciality({
-              user_id: userData?.id,
-              business_unit_id: userData?.default_login_business_unit_id,
-            })
-          )
+          dispatch(GetSOStaff())
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                const findSp = data?.data?.find((i) => i?.id === spId);
-                const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === subSpId);
-                dispatch(handleSOSubSpList(findSp?.sub_specialities));
-
-                setValue('sp', findSp);
-                setValue('sub_sp', findSubSp);
-
-                const body = {
-                  sub_speciality_id: findSubSp?.id,
-                  appointment_date: newObj?.referral_date,
-                };
-
-                dispatch(GetServiceOrderDoctors(body))
+                const findDoc = data?.data?.find((i) => i?.id === docId);
+                setValue('staff_id', findDoc);
+                dispatch(
+                  SOStaffSp({
+                    date: '',
+                    practitioner_id: findDoc?.id,
+                    allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+                  })
+                )
                   .unwrap()
                   .then(({ data }) => {
-                    if (data?.success) {
-                      const findDoc = data?.data?.find((i) => i?.id === docId);
-                      setValue('staff_id', findDoc);
+                    if (data?.success && data?.data?.length > 0) {
+                      const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
+                      const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
+                      setValue('sp', findSp);
+                      setValue('sub_sp', findSubSp);
                     }
                   });
               }
@@ -478,113 +558,215 @@ const ServiceOrderDetails = () => {
     var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
     const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
 
-    if (id) {
-      const body = {
-        id: id,
-        obj: {
-          grand_total: footerTotalObj?.net_amount,
-          quantity: footerTotalObj?.quantity,
-          service_type: getUniqueOrderArr?.toString(),
-          customer_id: singleObjData?.cash_customer?.id || watch('cash_customer')?.id,
+    var advanceAmt = parseFloat(totalUnallocatedAmt) || 0;
+    var netAmt = parseFloat(footerTotalObj?.net_amount) || 0;
+    var receiptAmt = parseFloat(watch('receipt_amount')) || 0;
+    var diffAmt = netAmt - receiptAmt;
+    var totalReceived = receiptAmt + advanceAmt;
+    var pendingAmt = netAmt - totalReceived;
+    var paidStatus =
+      totalReceived === 0
+        ? 'Unpaid'
+        : totalReceived < netAmt
+          ? 'Partially Paid'
+          : totalReceived === netAmt
+            ? 'Paid'
+            : '';
+
+    var modeArr = [];
+    var isFilled = [];
+    var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
+
+    splitPaymentJson?.map((i) => {
+      if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
+        isFilled.push(true);
+      } else {
+        modeArr.push({
+          id: i?.id || '',
+          payment_mode_id: i?.mode_of_payment?.id,
+          payment_method: i?.mode_of_payment?.mode,
+          payment_transaction_id: i?.trans_id,
+          amount: parseFloat(i?.amount),
+        });
+      }
+      return i.mode_of_payment?.mode;
+    });
+
+    if (!watch('sp')?.id) toast.warn('please select Speciality');
+    else if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
+    else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
+    else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
+    else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
+    else {
+      var usedAdvance = [];
+      unallocatedPaymentList?.map((item) => {
+        if (Number(item?.allocate_amount) > 0) {
+          usedAdvance.push({
+            ...item,
+            allocate_amount: parseFloat(item?.allocate_amount),
+          });
+        }
+      });
+      if (id) {
+        const body = {
+          id: id,
+          obj: {
+            ins_credit_customer_id: '',
+            cash_invoice_id: singleObjData?.cash_so_information?.id || '',
+            patient_id: singleObjData?.patient_id || watch('patient_id')?.id,
+            patient_type: 'Cash',
+            specialty_id: watch('sp')?.id,
+            sub_specialty_id: watch('sub_sp')?.id,
+            staff_id: watch('staff_id')?.id,
+            bill_type: watch('bill_type'),
+            business_unit_id: logedInBUObj?.id,
+            comment: watch('comment') || '',
+            activity_log: 'llllloooooogggggg',
+            delivery_date: moment(new Date()).format('DD-MM-YYYY'),
+            create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+            create_time: watch('create_time'),
+            allow_bulk: logedInBUObj?.setting?.allow_bulk,
+            // phaly asy tha abi parameter ka name change hoa h.
+            // allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
+            customer_id: singleObjData?.cash_customer?.id || watch('cash_customer')?.id,
+            gross_amt: footerTotalObj?.gross_amount,
+            discount_amt: footerTotalObj?.discount_amount,
+            before_vat_amt: footerTotalObj?.before_vat,
+            vat_amt: footerTotalObj?.vat,
+            vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
+            grand_total: footerTotalObj?.net_amount,
+            quantity: footerTotalObj?.quantity,
+            service_type: getUniqueOrderArr?.toString(),
+            so_type: 'Cash',
+            paid_status: paidStatus,
+            pending_total: pendingAmt,
+            paid_total: totalReceived,
+            so_information: {
+              net_before_vat: footerTotalObj?.before_vat,
+              tax: footerTotalObj?.vat,
+              citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
+              net_amount: footerTotalObj?.net_amount,
+              credit_applied: advanceAmt,
+              receipt_amount: receiptAmt,
+              pending_amount: pendingAmt,
+            },
+            advance_amount: usedAdvance,
+            payment_method: modeArr,
+            bill_services: billArr,
+            status: type,
+            cost_center_id: watch('cost_center_id') || '',
+            warehouses_id: watch('warehouses_id') || '',
+            appt_class_id: singleObjData?.appt_class_id || singleServiceOrderObj?.appt_class_id || '',
+            type: singleObjData?.type || '',
+          },
+        };
+        setLoading(true);
+        dispatch(UpdateServiceOrder(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              if (type === 'Draft') {
+                setSingleObjData(null);
+                handleDraftSingleApi(id);
+                if (approve_service_order?.add) {
+                  dispatch(handleServiceOrderStatus(false));
+                } else {
+                  dispatch(handleServiceOrderStatus(true));
+                }
+                // navigate('/billings/0');
+              } else {
+                dispatch(
+                  handleSOSelectedItems({
+                    check: 'empty',
+                  })
+                );
+                dispatch(
+                  handleSplitPaymentMode({
+                    check: 'empty',
+                  })
+                );
+                dispatch(
+                  handleSOReset({
+                    check: 'reset',
+                  })
+                );
+                handleStateApi(id);
+                dispatch(handleServiceOrderStatus(false));
+                navigate(`/view-service-order`, {
+                  state: {
+                    isView: true,
+                    id: id,
+                    status: 'To Deliver and Bill',
+                  },
+                });
+              }
+            }
+            setLoading(false);
+          });
+      } else {
+        const createBody = {
+          // customer_id: singleObjData?.cash_customer?.id || watch('cash_customer')?.id,
           patient_id: singleObjData?.patient_id || watch('patient_id')?.id,
           patient_type: 'Cash',
           specialty_id: watch('sp')?.id,
           sub_specialty_id: watch('sub_sp')?.id,
           staff_id: watch('staff_id')?.id,
           bill_type: watch('bill_type'),
+          business_unit_id: logedInBUObj?.id,
           comment: watch('comment') || '',
-          activity_log: 'llllloooooogggggg',
-          status: type,
-          bill_services: billArr,
+          // activity_log: 'llllloooooogggggg',
           delivery_date: moment(new Date()).format('DD-MM-YYYY'),
           create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
           create_time: watch('create_time'),
-          cost_center_id: watch('cost_center_id') || '',
-          warehouses_id: watch('warehouses_id') || '',
-          allow_bulk: logedInBUObj?.setting?.allow_bulk,
-          // phaly asy tha abi parameter ka name change hoa h.
-          // allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
-          business_unit_id: logedInBUObj?.id,
-          appt_class_id: singleObjData?.appt_class_id || singleServiceOrderObj?.appt_class_id,
-          type: singleObjData?.type,
-        },
-      };
-      setLoading(true);
-      dispatch(UpdateServiceOrder(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            if (type === 'Draft') {
-              setSingleObjData(null);
-              handleDraftSingleApi(id);
+          // cost_center_id: watch('cost_center_id') || '',
+          // warehouses_id: watch('warehouses_id') || '',
+          allow_bulk: true,
+          gross_amt: footerTotalObj?.gross_amount,
+          discount_amt: footerTotalObj?.discount_amount,
+          before_vat_amt: footerTotalObj?.before_vat,
+          vat_amt: footerTotalObj?.vat,
+          vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
+          grand_total: footerTotalObj?.net_amount,
+          quantity: footerTotalObj?.quantity,
+          service_type: getUniqueOrderArr?.toString(),
+          so_type: 'Cash',
+          paid_status: paidStatus,
+          pending_total: pendingAmt,
+          paid_total: totalReceived,
+          so_information: {
+            net_before_vat: footerTotalObj?.before_vat,
+            tax: footerTotalObj?.vat,
+            citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
+            net_amount: footerTotalObj?.net_amount,
+            credit_applied: advanceAmt,
+            receipt_amount: receiptAmt,
+            pending_amount: pendingAmt,
+          },
+          advance_amount: usedAdvance,
+          payment_method: modeArr,
+          bill_services: billArr,
+        };
+        setLoading(true);
+        dispatch(CreateServiceOrder(createBody))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
               if (approve_service_order?.add) {
                 dispatch(handleServiceOrderStatus(false));
               } else {
                 dispatch(handleServiceOrderStatus(true));
               }
-              setLoading(false);
-              // navigate('/billings/0');
-            } else {
-              handleStateApi(id);
-              dispatch(handleServiceOrderStatus(false));
-              navigate(`/view-service-order`, {
-                state: {
-                  isView: true,
-                  id: id,
-                  status: 'To Deliver and Bill',
-                },
-              });
-              dispatch(
-                handleSOSelectedItems({
-                  check: 'empty',
-                })
-              );
+              handleDraftSingleApi(data?.data);
+              navigate(`/update-service-order/${data?.data}`);
             }
-          }
-        });
-    } else {
-      const createBody = {
-        // customer_id: singleObjData?.cash_customer?.id || watch('cash_customer')?.id,
-        patient_id: singleObjData?.patient_id || watch('patient_id')?.id,
-        patient_type: 'Cash',
-        specialty_id: watch('sp')?.id,
-        sub_specialty_id: watch('sub_sp')?.id,
-        staff_id: watch('staff_id')?.id,
-        bill_type: watch('bill_type'),
-        business_unit_id: logedInBUObj?.id,
-        // comment: watch('comment') || '',
-        // activity_log: 'llllloooooogggggg',
-        delivery_date: moment(new Date()).format('DD-MM-YYYY'),
-        create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-        create_time: watch('create_time'),
-        // cost_center_id: watch('cost_center_id') || '',
-        // warehouses_id: watch('warehouses_id') || '',
-        allow_bulk: true,
-        // appt_class_id: singleObjData?.appt_class_id,
-        // type: singleObjData?.type,
-        billing: {
-          grand_total: footerTotalObj?.net_amount,
-          quantity: footerTotalObj?.quantity,
-          service_type: getUniqueOrderArr?.toString(),
-          bill_services: billArr,
-        },
-      };
-      setLoading(true);
-      dispatch(CreateServiceOrder(createBody))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
             setLoading(false);
-            if (approve_service_order?.add) {
-              dispatch(handleServiceOrderStatus(false));
-            } else {
-              dispatch(handleServiceOrderStatus(true));
-            }
-            handleDraftSingleApi(data?.data?.id);
-            navigate(`/update-service-order/${data?.data?.id}`);
-          }
-        });
+          });
+      }
     }
+  };
+
+  const handleAdded = (value) => {
+    dispatch(handleServiceOrderStatus(value));
   };
 
   return (
@@ -596,6 +778,11 @@ const ServiceOrderDetails = () => {
         <Grid item xs={12} lg={6}>
           <CustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
         </Grid>
+        {!viewOnly && (
+          <Grid item xs={12}>
+            <ServiceOrderAdvancePayment setValue={setValue} viewOnly={viewOnly} watch={watch} />
+          </Grid>
+        )}
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>
@@ -638,15 +825,23 @@ const ServiceOrderDetails = () => {
         </Grid>
         <Grid item xs={12} md={6} lg={8}></Grid>
         <Grid item xs={12} md={6} lg={4}>
-          <ServiceOrderFooter tableData={selectedItemsList} singleObjData={singleObjData} viewOnly={viewOnly} />
+          <ServiceOrderFooter
+            tableData={selectedItemsList}
+            singleObjData={singleObjData}
+            viewOnly={viewOnly}
+            handleAdded={handleAdded}
+            control={control}
+            setValue={setValue}
+            watch={watch}
+          />
         </Grid>
         {!viewOnly && (
           <Grid item xs={12} align="right">
-            {!serviceOrderStatus && approve_service_order?.add && id && singleServiceOrderObj?.appt_class_id ? (
+            {!serviceOrderStatus && approve_service_order?.add && id && singleServiceOrderObj?.id ? (
               <MuiSubmitBtn
                 variant="contained"
                 width="9rem"
-                disabled={!singleServiceOrderObj?.appt_class_id}
+                disabled={!singleServiceOrderObj?.id}
                 text="save as approve"
                 onClick={() => handleServiceOrder('Approved')}
               />
@@ -655,7 +850,8 @@ const ServiceOrderDetails = () => {
                 <MuiSubmitBtn
                   variant="contained"
                   width="9rem"
-                  disabled={loading || !serviceOrderStatus}
+                  // disabled={loading || !serviceOrderStatus}
+                  disabled={loading}
                   text="save as draft"
                   onClick={() => handleServiceOrder('Draft')}
                 />

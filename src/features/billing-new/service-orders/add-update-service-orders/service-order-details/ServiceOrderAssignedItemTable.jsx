@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Box, Checkbox, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
@@ -10,7 +10,6 @@ import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { DeleteServiceOrder } from '../../config/ServiceOrderApi';
 import { useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -317,43 +316,23 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
 
   useEffect(() => {
     if (isConfirm && service_order_add_item?.delete) {
-      var itemType = actionId?.row?.type;
-      const body = {
-        id: itemType === 'Service' ? actionId?.row?.order_item_id : actionId?.row?.order_package_id,
-        service_order_id: id,
-        type: itemType,
-        delete_reason: '',
-        delete_comment: '',
-      };
-      if (actionId?.row?.order_item_id || actionId?.row?.order_package_id) {
-        dispatch(DeleteServiceOrder(body))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              dispatch(handleServiceOrderStatus(true));
-              dispatch(
-                handleSOSelectedItems({
-                  check: 'remove',
-                  index: actionId?.index,
-                })
-              );
-              setIsConfirm(false);
-              setOpenDelete(false);
-              setActionId(null);
-            }
-          });
-      } else {
-        dispatch(handleServiceOrderStatus(true));
-        dispatch(
-          handleSOSelectedItems({
-            check: 'remove',
-            index: actionId?.index,
-          })
-        );
-        setIsConfirm(false);
-        setOpenDelete(false);
-        setActionId(null);
-      }
+      dispatch(handleServiceOrderStatus(true));
+      dispatch(
+        handleSOSelectedItems({
+          check: 'remove',
+          index: actionId?.index,
+        })
+      );
+      setIsConfirm(false);
+      setOpenDelete(false);
+      setActionId(null);
+
+      dispatch(
+        handleSOSelectedItems({
+          check: 'calc',
+          c_id,
+        })
+      );
     }
   }, [isConfirm]);
 
@@ -635,3 +614,42 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
 };
 
 export default ServiceOrderAssignedItemTable;
+// if (isConfirm && service_order_add_item?.delete) {
+//   var itemType = actionId?.row?.type;
+//   const body = {
+//     id: itemType === 'Service' ? actionId?.row?.order_item_id : actionId?.row?.order_package_id,
+//     service_order_id: id,
+//     type: itemType,
+//     delete_reason: '',
+//     delete_comment: '',
+//   };
+//   if (actionId?.row?.order_item_id || actionId?.row?.order_package_id) {
+//     dispatch(DeleteServiceOrder(body))
+//       .unwrap()
+//       .then(({ data }) => {
+//         if (data?.success) {
+//           dispatch(handleServiceOrderStatus(true));
+//           dispatch(
+//             handleSOSelectedItems({
+//               check: 'remove',
+//               index: actionId?.index,
+//             })
+//           );
+//           setIsConfirm(false);
+//           setOpenDelete(false);
+//           setActionId(null);
+//         }
+//       });
+//   } else {
+//     dispatch(handleServiceOrderStatus(true));
+//     dispatch(
+//       handleSOSelectedItems({
+//         check: 'remove',
+//         index: actionId?.index,
+//       })
+//     );
+//     setIsConfirm(false);
+//     setOpenDelete(false);
+//     setActionId(null);
+//   }
+// }

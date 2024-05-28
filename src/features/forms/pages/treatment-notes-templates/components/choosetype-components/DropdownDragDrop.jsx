@@ -1,0 +1,63 @@
+import update from 'immutability-helper';
+import { useCallback } from 'react';
+
+import { useState } from 'react';
+import { useEffect } from 'react';
+import DropDownBtnGroup from './DropDownBtnGroup';
+import { Box, Checkbox, FormControlLabel } from '@mui/material';
+
+export const DropdownDragDrop = ({ index, questionCards, setQuestionCards, questionCard }) => {
+  const [dropDownCards, setDropDownCards] = useState(questionCard?.dropDownContent);
+
+  const toggleCheckBox = (e) => {
+    setQuestionCards((prevCards) => {
+      return update(prevCards, { [index]: { $merge: { isShowDetail: e.target.checked } } });
+    });
+  };
+
+  const moveCard = useCallback((dragIndex, hoverIndex) => {
+    setDropDownCards((prevCards) =>
+      update(prevCards, {
+        $splice: [
+          [dragIndex, 1],
+          [hoverIndex, 0, prevCards[dragIndex]],
+        ],
+      })
+    );
+  }, []);
+
+  useEffect(() => {
+    var newArr = questionCards?.map((item, qstIndex) =>
+      qstIndex === index ? { ...item, dropDownContent: dropDownCards } : item
+    );
+    setQuestionCards(newArr);
+  }, [dropDownCards]);
+
+  const renderCard = useCallback(
+    (card, index) => (
+      <DropDownBtnGroup
+        key={card.id}
+        dropDownCards={dropDownCards}
+        setDropDownCards={setDropDownCards}
+        item={card}
+        index={index}
+        moveCard={moveCard}
+      />
+    ),
+    [dropDownCards]
+  );
+
+  console.log('questionCards?.isShowDetail', questionCards);
+
+  return (
+    <div>
+      {dropDownCards?.map((card, i) => renderCard(card, i))}
+      <Box style={{ fontSize: '.2rem' }}>
+        <FormControlLabel
+          control={<Checkbox size="small" checked={questionCards[index]?.isShowDetail} onChange={toggleCheckBox} />}
+          label="Want to show detail?"
+        />
+      </Box>
+    </div>
+  );
+};

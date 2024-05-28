@@ -235,7 +235,7 @@ const tablePrintCell = (item) => {
 };
 
 export default function ServiceOrderApprovedPrint({ printObj }) {
-  // console.log({ printObj });
+  console.log({ printObj });
   var fSODate = printObj?.create_date ? moment(printObj?.create_date).format('DD-MM-YYYY') : '-';
 
   const totalOutStandingAmt = () => {
@@ -503,10 +503,10 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
         <View style={[styles.tableRow1, styles.noBorder]}>
           <View style={styles.tableCell_4}>
             {/* <Image source={invoice?.cash_barcode} style={{ marginBottom: 10 }} /> */}
-            {/* <View style={[styles.mtb3, { marginLeft: 9 }]}>
+            <View style={[styles.mtb3, { marginLeft: 9 }]}>
               <Text style={styles.titleEng1}>Created by:</Text>
               <Text style={styles.titleArabic1}>{`${printObj?.created_by_information?.name || '-'}`}</Text>
-            </View> */}
+            </View>
           </View>
           <View style={styles.tableCell_5}>
             <View style={[styles.tableRow1, styles.noBorder]}>
@@ -552,6 +552,46 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
                 <Text style={styles.titleArabic1}>{currencyFormate(footerCalc()?.balance_amt || 0)}</Text>
               </View>
             </View>
+
+            {printObj?.payment_method?.map((modeItem) => {
+              return (
+                <>
+                  <View style={[styles.tableRow1, styles.noBorder]}>
+                    <View style={styles.tableCell_3} />
+                    <View style={styles.tableCell_2}>
+                      <Text style={[styles.lowerTitle]}>
+                        Payment Mode / <Text style={styles.titleArabic1}>طريقه الدفع أ ولا</Text>
+                      </Text>
+                    </View>
+                    <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                      <Text style={styles.titleArabic1}>{modeItem?.payment_method || '-'}</Text>
+                    </View>
+                  </View>
+                  <View style={[styles.tableRow1, styles.noBorder]}>
+                    <View style={styles.tableCell_3} />
+                    <View style={styles.tableCell_2}>
+                      <Text style={[styles.lowerTitle]}>
+                        Amount / <Text style={styles.titleArabic1}>طريقه الدفع المبلغ</Text>
+                      </Text>
+                    </View>
+                    <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                      <Text style={styles.titleArabic1}>{modeItem?.amount || '-'}</Text>
+                    </View>
+                  </View>
+                  <View style={[styles.tableRow1, styles.noBorder]}>
+                    <View style={styles.tableCell_3} />
+                    <View style={styles.tableCell_2}>
+                      <Text style={[styles.lowerTitle]}>
+                        Reference ID / <Text style={styles.titleArabic1}> الرقم المرجعي</Text>
+                      </Text>
+                    </View>
+                    <View style={[styles.tableCell_4, styles.alignRight, styles.lowerTitle]}>
+                      <Text style={styles.titleArabic1}>{modeItem?.payment_transaction_id || '-'}</Text>
+                    </View>
+                  </View>
+                </>
+              );
+            })}
           </View>
         </View>
 
