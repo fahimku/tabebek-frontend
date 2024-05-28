@@ -8,11 +8,10 @@ import MuiDialog from 'src/components/form/MuiDialog';
 import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { DeleteServiceOrder } from '../config/ServiceOrderApi';
-import { useNavigate } from 'react-router-dom';
+import { handleSOList } from '../config/ServiceOrderSlice';
 
-const ServiceOrderDeleteReasonModal = ({ selectedId }) => {
+const ServiceOrderDeleteReasonModal = ({ selectedId, setAnchorEl }) => {
   const dispatch = useDispatch();
-  const navigate = useNavigate();
   const { handleSubmit, control, setValue } = useForm();
 
   const [isComment, setIsComment] = useState(false);
@@ -30,17 +29,22 @@ const ServiceOrderDeleteReasonModal = ({ selectedId }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/0');
+          dispatch(handleSOList(selectedId));
           setValue('delete_reason', { title: '' });
           setValue('delete_comment', '');
+          setAnchorEl(null);
           setShow(false);
         }
       });
   };
 
+  const handleOpen = () => {
+    setShow(true);
+  };
+
   return (
     <>
-      <MenuItem onClick={() => setShow(true)}>Delete</MenuItem>
+      <MenuItem onClick={() => handleOpen()}>Delete</MenuItem>
       <MuiDialog close={() => setShow(false)} open={show} title={t('Delete Reason')} size="xs">
         <Grid
           container

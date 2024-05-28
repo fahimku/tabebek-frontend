@@ -31,20 +31,17 @@ export const GetSingleBillingAppointment = createAsyncThunk(
   }
 );
 
-export const serviceOrderExport = createAsyncThunk(
-  'serviceorder/serviceOrderExport',
-  async (body) => {
-    let result = await AsyncInstance.post(`service-order-export`, body)
-      .then((response) => {
-        return response;
-      })
-      .catch((error) => {
-        return error.response;
-      });
+export const serviceOrderExport = createAsyncThunk('serviceorder/serviceOrderExport', async (body) => {
+  let result = await AsyncInstance.post(`service-order-export`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
-    return result;
-  }
-);
+  return result;
+});
 
 export const DeleteServiceOrder = createAsyncThunk('serviceorder/DeleteServiceOrder', async (body) => {
   let result = await apiInstance
@@ -171,8 +168,8 @@ export const ServiceOrderPatients = createAsyncThunk('serviceorder/ServiceOrderP
   return result;
 });
 
-export const GetServiceOrderSpeciality = createAsyncThunk('serviceorder/GetServiceOrderSpeciality', async (body) => {
-  let result = await AsyncInstance.post(`user-speciality-subSpeciality`, body)
+export const GetSOStaff = createAsyncThunk('serviceorder/GetSOStaff', async () => {
+  let result = await AsyncInstance.get(`calendar-practitioner`)
     .then((response) => {
       return response;
     })
@@ -183,8 +180,8 @@ export const GetServiceOrderSpeciality = createAsyncThunk('serviceorder/GetServi
   return result;
 });
 
-export const GetServiceOrderDoctors = createAsyncThunk('serviceorder/GetServiceOrderDoctors', async (body) => {
-  let result = await AsyncInstance.post(`appointment-practitioner-filter`, body)
+export const SOStaffSp = createAsyncThunk('serviceorder/SOStaffSp', async (body) => {
+  let result = await AsyncInstance.post(`calendar-practitioner-speciality`, body)
     .then((response) => {
       return response;
     })
@@ -237,6 +234,30 @@ export const ReOpenResumeServiceOrder = createAsyncThunk('serviceorder/ReOpenRes
 export const GetRefrralServiceOrder = createAsyncThunk('serviceorder/GetRefrralServiceOrder', async (id) => {
   let result = await apiInstance
     .get(`view-appointment-referral/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetUnallocatedPayments = createAsyncThunk('serviceorder/GetUnallocatedPayments', async (body) => {
+  let result = await AsyncInstance.post(`unallocate-receipt`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AmendServiceOrder = createAsyncThunk('serviceorder/AmendServiceOrder', async (body) => {
+  let result = await AsyncInstance.post(`/amend-service-order/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })

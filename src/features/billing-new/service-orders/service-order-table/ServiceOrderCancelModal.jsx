@@ -8,10 +8,12 @@ import { useDispatch } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { CancelServiceOrder } from '../config/ServiceOrderApi';
 import { useNavigate } from 'react-router-dom';
+import { useSelector } from 'react-redux';
 
 const ServiceOrderCancelModal = ({ selectedId, billType }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+  const { userData } = useSelector((state) => state.AuthSlice);
   const { handleSubmit, control, setValue } = useForm();
 
   const [show, setShow] = useState(false);
@@ -22,15 +24,16 @@ const ServiceOrderCancelModal = ({ selectedId, billType }) => {
       obj: {
         bill_type: billType,
         comment: data?.comment,
+        business_unit_id: userData?.default_login_business_unit_id,
       },
     };
     dispatch(CancelServiceOrder(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/0');
           setValue('comment', '');
           setShow(false);
+          navigate('/billings/0');
         }
       });
   };

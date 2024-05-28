@@ -20,9 +20,10 @@ import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import { handleAppointmentData } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
-import { handleSOSelectedItems } from './config/ServiceOrderSlice';
+import { handleSOReset, handleSOSelectedItems } from './config/ServiceOrderSlice';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetDoctorsBUApi } from 'src/features/reports/config/ReportsApi';
+import { handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
 
 const ServiceOrders = () => {
   const dispatch = useDispatch();
@@ -350,6 +351,16 @@ const ServiceOrders = () => {
         check: 'reset',
       })
     );
+    dispatch(
+      handleSplitPaymentMode({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleSOReset({
+        check: 'reset',
+      })
+    );
     navigate(`/add-service-order`);
   };
 
@@ -403,7 +414,6 @@ const ServiceOrders = () => {
               loading={loading}
               totalRows={totalRows}
               body={body}
-              fetchList={fetchList}
               setRowsPerPage={setRowsPerPage}
               handlePageChange={handlePageChange}
               handlePerRowsChange={handlePerRowsChange}

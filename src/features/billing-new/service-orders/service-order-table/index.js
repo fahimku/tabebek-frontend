@@ -14,6 +14,9 @@ import { useDispatch } from 'react-redux';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
+import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
+import DropDown from 'src/components/ui/DropDown';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -54,15 +57,34 @@ export const handleStatus = (status) => {
   );
 };
 
-const ServiceOrderTable = ({
-  tableData,
-  filters,
-  loading,
-  totalRows,
-  handlePageChange,
-  handlePerRowsChange,
-  fetchList,
-}) => {
+const SOTableAction = ({ row }) => {
+  const [anchorEl, setAnchorEl] = useState(null);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+
+  const isDelete = row?.status === 'Draft' && roleHasPermissionList?.billing_service_order?.delete;
+
+  const handleOpen = (event) => {
+    setAnchorEl(event.currentTarget);
+  };
+
+  return (
+    <>
+      {isDelete && (
+        <IconButton onClick={(event) => handleOpen(event)}>
+          <MoreVertIcon />
+        </IconButton>
+      )}
+
+      {anchorEl && (
+        <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
+          {isDelete && <ServiceOrderDeleteReasonModal selectedId={row?.id} setAnchorEl={setAnchorEl} />}
+        </DropDown>
+      )}
+    </>
+  );
+};
+
+const ServiceOrderTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -261,16 +283,13 @@ const ServiceOrderTable = ({
           </IconButton>
         </>
       ),
-      //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
+      cell: (row) => <SOTableAction row={row} />,
       allowOverflow: true,
       button: true,
     },
   ];
 
-  const ExpandedComponent = useCallback(
-    ({ data }) => <ServiceOrderAccordion selectedItem={data} fetchList={fetchList} />,
-    [tableData]
-  );
+  const ExpandedComponent = useCallback(({ data }) => <ServiceOrderAccordion selectedItem={data} />, [tableData]);
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
