@@ -188,7 +188,7 @@ const ActiveTempNotePermissionModal = ({ selectedId, open, close }) => {
 
   return (
     <>
-      <MuiDialog close={close} open={open} title={t('Treatment Note Permissions')} size="lg">
+      <MuiDialog close={close} open={open} title={t('Treatment Note Permissions 113')} size="lg">
         <Grid container spacing={2} marginTop>
           <Grid item xs={12} md={4}>
             <Autocomplete

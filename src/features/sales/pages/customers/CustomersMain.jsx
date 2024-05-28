@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Grid, MenuItem, Typography, Button, IconButton } from '@mui/material';
+import { Grid, MenuItem, Typography, Button, IconButton, TextField, Autocomplete } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -8,7 +8,7 @@ import MuiTextField from '../../../../components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
-import { DeleteCustomer, GetCustomers } from './config/CustomerApi';
+import { DeleteCustomer, GetCustomers, SearchCustomerGroup } from './config/CustomerApi';
 import { ExportFile } from '../../../../services/shared/SharedApi';
 import DropDown from '../../../../components/ui/DropDown';
 import ImportModal from '../../../../components/ui/ImportModal';
@@ -25,12 +25,14 @@ import TableAction from './components/TableAction';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import QuickAddCustomerModel from './components/QuickAddCustomerModel';
+import { handleCustomerFilters, resetFilters } from './config/CustomerSlice';
+import GoBack from 'src/components/ui/GoBack';
 
 const CustomersMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { customersList } = useSelector((state) => state.CustomerSlice);
+  const { customersList, customerFilters } = useSelector((state) => state.CustomerSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { customers } = roleHasPermissionList;
   // console.log(customersList);
@@ -48,15 +50,25 @@ const CustomersMain = () => {
   const [isShowFilter, setIsShowFilter] = useState(true);
   const [loading, setLoading] = useState(true);
   const [omittedColumns, setOmittedColumns] = useState([]);
+  const [customerGroups, setCustomerGroups] = useState([]);
 
   const body = {
     start_point: page1,
     limit: rowsPerPage1,
-    search: '',
+    // search: '',
   };
 
   const fetchList = () => {
-    dispatch(GetCustomers(body))
+    const args = {
+      ...body,
+      search: customerFilters?.search || '',
+      customer_code: customerFilters?.customer_code || '',
+      status: customerFilters?.status || '', // pending from rizwan bhai
+      customer_status: '', // empty for the time
+      customer_type: customerFilters?.customer_type || '',
+      customer_group_id: customerFilters?.customer_group_id?.id || '',
+    };
+    dispatch(GetCustomers(args))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {
@@ -64,8 +76,17 @@ const CustomersMain = () => {
         }
       });
   };
-
+  const handleFilter = (args) => {
+    dispatch(handleCustomerFilters(args));
+  };
   useEffect(() => {
+    dispatch(SearchCustomerGroup())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setCustomerGroups(data?.data);
+        }
+      });
     setLoading(true);
     fetchList();
   }, [page1, rowsPerPage1]);
@@ -80,10 +101,10 @@ const CustomersMain = () => {
     }
   }, [isConfirm]);
 
-  const handleFilter = (data) => {
-    body.search = data.search || '';
-    fetchList();
-  };
+  // const handleFilter = (data) => {
+  //   body.search = data.search || '';
+  //   fetchList();
+  // };
 
   const tableColums = [
     {
@@ -164,6 +185,7 @@ const CustomersMain = () => {
   return (
     <>
       <TitleWrapper>
+        <GoBack to="/sales" />
         <HeadTitle>{t('customers')}</HeadTitle>
         <Wrapper>
           {customers?.add && (
@@ -172,11 +194,29 @@ const CustomersMain = () => {
               variant="outlined"
               size="small"
               startIcon={<AddIcon />}
-              onClick={() => setOpenDlg(true)}
+              onClick={() => navigate('/customers/create')}
             >
               {t('New')}
             </Button>
           )}
+          <Box sx={{ display: 'flex', justifyContent: 'end', ml: 1 }}>
+            <IconButton
+              sx={{
+                backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
+                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
+              }}
+              onClick={() => setIsShowFilter((o) => !o)}
+            >
+              <FilterAltIcon />
+            </IconButton>
+            <IconButton
+              onClick={() => {
+                dispatch(resetFilters());
+              }}
+            >
+              <FilterAltOffIcon />
+            </IconButton>
+          </Box>
           <IconButton sx={{ ml: 0.5 }}>
             <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
           </IconButton>
@@ -190,40 +230,79 @@ const CustomersMain = () => {
 
       <PermissionsGate access={customers?.view}>
         <Box sx={boxWrapper}>
-          <Box sx={{ display: 'flex', justifyContent: 'end', mb: '.8rem' }}>
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShowFilter ? t.palette.gray.lighter : ''),
-                color: (t) => (isShowFilter ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => setIsShowFilter((o) => !o)}
-            >
-              <FilterAltIcon />
-            </IconButton>
-            <IconButton
-              onClick={() => {
-                if (watch('search') === '') {
-                  return;
-                }
-                setValue('search', '');
-                fetchList();
-              }}
-            >
-              <FilterAltOffIcon />
-            </IconButton>
-          </Box>
           {isShowFilter && (
-            <Grid container spacing={2} marginBottom component="form" noValidate onSubmit={handleSubmit(handleFilter)}>
-              <Grid item xs={6}>
+            <Grid
+              container
+              spacing={2}
+              marginTop={0}
+              marginBottom={1}
+              component="form"
+              noValidate
+              onSubmit={handleSubmit(fetchList)}
+            >
+              <Grid item xs={6} md={3}>
                 <MuiTextField
                   name="search"
                   label={t('Search')}
-                  placeholder="Code/Name/Org. Name/Email.."
-                  required={false}
-                  control={control}
-                  rules={{
-                    required: false,
+                  inputValue={customerFilters.search}
+                  changehandler={(value) => {
+                    handleFilter({ check: 'search', value });
                   }}
+                  placeholder="Code/Name/Org. Name/Email.."
+                />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <MuiTextField
+                  name="customer_code"
+                  label={t('Customer Code')}
+                  inputValue={customerFilters.customer_code}
+                  changehandler={(value) => {
+                    handleFilter({ check: 'customer_code', value });
+                  }}
+                  placeholder="Search code..."
+                />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <Autocomplete
+                  options={['Active', 'Inactive']}
+                  getOptionLabel={(option) => option || ''}
+                  fullWidth
+                  value={customerFilters?.status || ''}
+                  size="small"
+                  onChange={(_, value) => {
+                    handleFilter({ check: 'status', value });
+                  }}
+                  renderInput={(params) => <TextField {...params} label="Select Status" variant="outlined" focused />}
+                />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <Autocomplete
+                  getOptionLabel={(option) => option || ''}
+                  value={customerFilters?.customer_type || ''}
+                  options={['TPA', 'Credit', 'Insurance', 'Company', 'Individual', 'Proprietorship', 'Partnership']}
+                  fullWidth
+                  size="small"
+                  onChange={(_, value) => {
+                    handleFilter({ check: 'customer_type', value });
+                  }}
+                  renderInput={(params) => (
+                    <TextField {...params} label="Select Customer Type" variant="outlined" focused />
+                  )}
+                />
+              </Grid>
+              <Grid item xs={6} md={3}>
+                <Autocomplete
+                  getOptionLabel={(option) => option.name || ''}
+                  options={customerGroups || []}
+                  fullWidth
+                  size="small"
+                  value={customerFilters?.customer_group_id || ''}
+                  onChange={(_, value) => {
+                    handleFilter({ check: 'customer_group_id', value });
+                  }}
+                  renderInput={(params) => (
+                    <TextField {...params} label="Select Customer Group" variant="outlined" focused />
+                  )}
                 />
               </Grid>
               <Grid item xs={2}>

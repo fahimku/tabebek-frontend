@@ -43,7 +43,7 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
   };
 
   const handleEdit = () => {
-    navigate(`/customers/update/${selectedItem?.main_id}`);
+    navigate(`/customers/update/${selectedItem?.id}`);
     setMenu(null);
   };
 
