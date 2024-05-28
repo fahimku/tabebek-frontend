@@ -8,7 +8,7 @@ import MuiTextField from '../../../../components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from '../../../../components/ui/MuiModal';
 import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
-import {  GetCustomerGroups, GetCustomers } from './config/CustomerGroupApi';
+import { GetCustomerGroups, GetCustomers } from './config/CustomerGroupApi';
 import { ExportFile } from '../../../../services/shared/SharedApi';
 import DropDown from '../../../../components/ui/DropDown';
 import ImportModal from '../../../../components/ui/ImportModal';
@@ -25,6 +25,7 @@ import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
 import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import TableAction from './components/TableAction';
+import GoBack from 'src/components/ui/GoBack';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const CustomersGroupMain = () => {
@@ -150,6 +151,7 @@ const CustomersGroupMain = () => {
   return (
     <>
       <TitleWrapper>
+        <GoBack to="/sales" />
         <HeadTitle>{t('Customers Groups')}</HeadTitle>
         <Wrapper>
           {customers?.add && (
@@ -199,7 +201,7 @@ const CustomersGroupMain = () => {
             </IconButton>
           </Box> */}
 
-          <Grid container spacing={2} marginBottom>
+          <Grid container marginTop={0} spacing={2} marginBottom>
             <Grid item xs={6}>
               <MuiTextField
                 name="search"
@@ -242,7 +244,7 @@ const CustomersGroupMain = () => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Name']}
+        preDisabled={['Customer Group Name']}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

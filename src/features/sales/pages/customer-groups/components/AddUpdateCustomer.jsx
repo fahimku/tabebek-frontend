@@ -51,7 +51,18 @@ const AddUpdateCustomerGroup = () => {
       setValue('parent_id', singleCustomerGroup?.parent_information || '');
       setValue('payment_term_id', singleCustomerGroup?.payment_term_information || '');
       setValue('is_group', singleCustomerGroup?.is_group || false);
-      setCreditLimit(singleCustomerGroup?.credit_limit || []);
+      setCreditLimit(
+        (singleCustomerGroup?.credit_limit &&
+          singleCustomerGroup?.credit_limit.length > 0 &&
+          singleCustomerGroup?.credit_limit?.map((value) => {
+            return {
+              limit: value?.limit,
+              so_limit: value?.so_limit,
+              business_unit_id: { id: value?.business_unit_id, name: value?.business_unit },
+            };
+          })) ||
+          []
+      );
     }
   }, []);
 
