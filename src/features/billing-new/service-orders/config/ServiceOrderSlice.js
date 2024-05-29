@@ -20,6 +20,7 @@ const ServiceOrderSlice = createSlice({
     printObjectServiceOrderView: null,
     unallocatedPaymentList: [],
     totalUnallocatedAmt: 0,
+    amendSOId: null,
   },
   reducers: {
     handlePrintObjectServiceOrderView: (state, { payload }) => {
@@ -105,11 +106,10 @@ const ServiceOrderSlice = createSlice({
         var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
         serviceArr[payload.index].discount_amount = payload.value;
 
-        serviceArr[payload.index].discount = getDiscountPercent(
-          payload.value,
-          serviceArr[payload.index]?.quantity,
-          serviceArr[payload.index]?.price
-        );
+        const discPercent =
+          Number(payload.value || 0) /
+          (Number(serviceArr[payload.index]?.price || 0) * Number(serviceArr[payload.index]?.quantity || 0));
+        serviceArr[payload.index].discount = (discPercent * 100).toFixed(6);
 
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
@@ -139,18 +139,34 @@ const ServiceOrderSlice = createSlice({
       }
     },
     handleUnallocateAmount: (state, { payload }) => {
-      if (payload.check === 'allowAmt') {
+      if (payload?.check === 'allowAmt') {
         var newArr = [...state.unallocatedPaymentList];
         newArr[payload?.index].allocate_amount = payload?.newValue;
         state.totalUnallocatedAmt = newArr.reduce((a, c) => a + parseFloat(c?.allocate_amount), 0);
         state.unallocatedPaymentList = newArr;
-      } else if (payload.check === 'fillAllow') {
+      } else if (payload?.check === 'fillAllow') {
         state.totalUnallocatedAmt = payload?.advanceAmt;
+      } else if (payload?.check === 'empty') {
+        state.totalUnallocatedAmt = 0;
+        state.unallocatedPaymentList = [];
       }
     },
     handleSOList: (state, { payload }) => {
       var newArr = [...state.serviceOrderList?.data];
       state.serviceOrderList.data = newArr?.filter((i) => i?.id !== payload);
+    },
+    handleSOAmendObj: (state, { payload }) => {
+      if (payload?.check === 'amendObj') {
+        state.amendSOId = state.singleServiceOrderObj?.id;
+        var newObj = {
+          ...state.singleServiceOrderObj,
+          status: 'Amend',
+        };
+        // delete newObj.id;
+        state.singleServiceOrderObj = newObj;
+      } else if (payload?.check === 'reset') {
+        state.amendSOId = null;
+      }
     },
   },
 
@@ -305,6 +321,7 @@ export const {
   handleSOSelectedItems,
   handleUnallocateAmount,
   handleSOList,
+  handleSOAmendObj,
 } = ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;

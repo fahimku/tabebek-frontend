@@ -18,14 +18,14 @@ export const cashItemsCalculation = (mainArr, c_id, isDamt) => {
     var iPrice = parseFloat(i?.price || 0);
     var iQty = parseFloat(i?.quantity || 0);
     var iDisc = parseFloat(i?.discount || 0);
-    var iDiscAmt = parseFloat(i?.discount_amount);
+    var iDiscAmt = parseFloat(i?.discount_amount || 0);
     var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage);
 
     if (i?.type === 'Service') {
       var sGrossAmt = getGrossAmount(iQty, iPrice);
       const discAmt = sGrossAmt * (Number(iDisc) / 100);
       // var sDiscAmt = discAmt?.toFixed(6);
-      var sDiscAmt = isDamt ? iDiscAmt : discAmt?.toFixed(6);
+      var sDiscAmt = isDamt ? iDiscAmt : parseFloat(discAmt?.toFixed(6));
       var sNetBeforeVat = sGrossAmt - sDiscAmt;
       var sVatAmt = (sNetBeforeVat / 100) * iTax;
       var sVatExmpt = isExempt ? sVatAmt : 0;
@@ -74,12 +74,14 @@ export const cashItemsCalculation = (mainArr, c_id, isDamt) => {
         var sIPrice = parseFloat(sI?.price || 0);
         var sIQty = parseFloat(sI?.actual_quantity || 0);
         var sIDisc = parseFloat(sI?.discount || 0);
+        var sIDiscAmt = parseFloat(sI?.discount_amount || 0);
         var iTax = parseFloat(sI?.tax ? sI?.tax : sI?.tax_information?.precentage);
 
         var newQty = iQty * sIQty;
         var newGrossAmount = getGrossAmount(newQty, sIPrice);
-        var newDiscAmt = getDiscountAmount(sIDisc, newQty, sIPrice);
+        const nDiscAmt = newGrossAmount * (Number(sIDisc) / 100);
         // var newDiscAmt = iQty * sI?.discount_amount;
+        var newDiscAmt = isDamt ? sIDiscAmt : parseFloat(nDiscAmt?.toFixed(6));
         var newBeforeVat = newGrossAmount - newDiscAmt;
         var newVatAmount = (newBeforeVat / 100) * iTax;
         var newVatExmpt = isExempt ? newVatAmount : 0;

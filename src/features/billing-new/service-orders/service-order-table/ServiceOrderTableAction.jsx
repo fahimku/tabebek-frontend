@@ -11,6 +11,7 @@ import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFor
 import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
 import ServiceOrderStatus from '../add-update-service-orders/service-order-details/ServiceOrderStatus';
 import { AmendServiceOrder } from '../config/ServiceOrderApi';
+import { handleSOAmendObj, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 
 const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();
@@ -45,7 +46,14 @@ const ServiceOrderTableAction = () => {
   };
 
   const handleSOAmend = () => {
+    dispatch(handleServiceOrderStatus(true));
     // dispatch(AmendServiceOrder(body));
+    dispatch(
+      handleSOAmendObj({
+        check: 'amendObj',
+      })
+    );
+    navigate(`/update-service-order/${singleServiceOrderObj?.id}`);
   };
 
   const createInvLink = () => {
@@ -72,9 +80,13 @@ const ServiceOrderTableAction = () => {
     });
   };
 
-  const handleDraftPreview = (selectedId) => {
+  const handleDraftPreview = () => {
     if (isStatus === 'Draft') {
-      setPrintableObj(singleServiceOrderObj);
+      const obj = {
+        ...singleServiceOrderObj,
+        bill_services: selectedItemsList,
+      };
+      setPrintableObj(obj);
     } else {
       // dispatch(GetApprovedServiceOrderView(selectedId))
       //   .unwrap()

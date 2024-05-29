@@ -56,8 +56,6 @@ const AssignedPackages = ({ c_id }) => {
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     const body = {
-      // patient_id: fetchObj?.patient_id,
-      // bill_type: fetchObj?.patient_type,
       practitioner_id: fetchObj?.staff_id?.id,
       package_id: item.id,
     };
@@ -103,11 +101,6 @@ const AssignedPackages = ({ c_id }) => {
       sortable: false,
       selector: (row) => row?.price || 0,
     },
-    // {
-    //   name: 'Net Amount',
-    //   sortable: false,
-    //   selector: (row) => row?.net_amount || 0,
-    // },
     {
       name: 'Action',
       cell: (row) => (

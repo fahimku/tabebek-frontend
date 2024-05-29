@@ -6,7 +6,7 @@ import { dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ServiceOrderAccordion from './ServiceOrderAccordion';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import { handleServiceOrderStatus } from '../config/ServiceOrderSlice';
@@ -17,7 +17,6 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { RouterLink } from 'src/routes/components';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -127,36 +126,9 @@ const ServiceOrderTable = ({ tableData, filters, loading, totalRows, handlePageC
       omit: false,
       cell: (row) => {
         return (
-          <>
-            {/* <RouterLink
-              className="styledLink"
-              to={{
-                pathname: `/view-service-order`,
-                state: {
-                  isView: true,
-                  id: row?.id,
-                  status: row?.status,
-                },
-              }}
-              target="_blank" 
-              rel="noopener noreferrer"
-            >
-              Link
-            </RouterLink> */}
-            <Link
-              to={{
-                pathname: '/view-service-order',
-                state: { key: 'value' }, // Pass your state data here
-              }}
-              target="_blank" // Open in a new tab
-              rel="noopener noreferrer" // Security best practices for opening new tabs
-            >
-              Go to Destination in a New Tab
-            </Link>
-            <Box className="styledLink" onClick={() => handleNavigate(row)}>
-              {row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
-            </Box>
-          </>
+          <Box className="styledLink" onClick={() => handleNavigate(row)}>
+            {row?.order_number ? `Order - ${row?.order_number}` : `DRFT - ${row?.draft_number}` || '-'}
+          </Box>
         );
       },
       // selector: (row) => row?.draft_number || row?.order_number || '-',

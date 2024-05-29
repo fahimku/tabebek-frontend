@@ -2,7 +2,12 @@ import { CircularProgress, Grid } from '@mui/material';
 import React, { useRef, useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { handleSOReset, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import {
+  handleSOReset,
+  handleSOSelectedItems,
+  handleServiceOrderStatus,
+  handleUnallocateAmount,
+} from '../../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -51,14 +56,22 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
       setValue('iqama_id_no', newValue?.iqama_id_no);
       setValue('bill_type', newValue?.bill_type);
     } else {
-      // toast.warn('Patient file is not complete.');
-      // setSearch('');
       patientRef.current = '';
       setValue('patient_id', '');
       setEmptyPatientId(newValue?.id);
-      // toast.warn('Please complate patient file first.');
       setShow2(true);
     }
+    dispatch(
+      handleUnallocateAmount({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    setValue('receipt_amount', 0);
   };
 
   const handleOpenStaff = () => {
@@ -95,6 +108,13 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
       );
       handleSpChange(null);
     }
+
+    dispatch(
+      handleSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    setValue('receipt_amount', 0);
   };
 
   const handleSpChange = (newValue) => {
@@ -105,6 +125,12 @@ const PatientDetails = ({ control, watch, setValue, viewOnly }) => {
     } else {
       setValue('sub_sp', null);
     }
+    dispatch(
+      handleSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    setValue('receipt_amount', 0);
   };
 
   return (
