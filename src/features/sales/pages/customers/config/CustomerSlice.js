@@ -109,6 +109,16 @@ const CustomerSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['customers/StoreCustomerContact/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['customers/StoreCustomerTax/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 

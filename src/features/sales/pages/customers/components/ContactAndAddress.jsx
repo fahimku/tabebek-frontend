@@ -13,6 +13,9 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LogsComponent from './LogsComponent';
+import ReactCountryFlag from 'react-country-flag';
+import { country_list } from 'src/services/shared/SharedObjects';
+import { StoreCustomerContact, customerContact } from '../config/CustomerApi';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
@@ -24,88 +27,97 @@ const ContactAndAddress = () => {
   const cleanUp = useRef(true);
   const { id } = useParams();
 
-  const { handleSubmit, control, setValue, watch } = useForm({
+  const { handleSubmit, control, setValue, setError, watch } = useForm({
     defaultValues: {
-      customer_primary_contact: '',
-      customer_primary_address: '',
-      contact: '',
-      address: '',
-      comment: '',
+      customer_id: id,
+      mobile_number: '',
+      other_mobile_number: '',
+      email: '',
+      other_email: '',
+      person_name: '',
+      address_building_no: '',
+      address_district: '',
+      address_street: '',
+      address_city: '',
+      address_country: '',
+      address_postal_code: '',
+      other_address_building_no: '',
+      other_address_district: '',
+      other_address_street: '',
+      other_address_city: '',
+      other_address_country: '',
+      other_address_postal_code: '',
     },
   });
 
-  //   useEffect(() => {
-  //     if (id) {
-  //       dispatch(GetSingleVendor(id))
-  //         .unwrap()
-  //         .then(({ data: { data } }) => {
-  //           setValue('vendor_code', data?.vendor_code);
-  //           setValue('vendor_name', data?.vendor_name);
-  //           setValue('primary_contact_number', data?.primary_contact_number);
-  //           setValue('secondary_contact_number', data?.secondary_contact_number);
-  //           setValue('primary_email_id', data?.primary_email_id);
-  //           setValue('secondary_email_id', data?.secondary_email_id);
-  //           setValue('organization_name', data?.organization_name);
-  //           setValue('website', data?.website);
-  //           setValue('tax_number', data?.tax_number);
-  //           setValue('status', data?.status);
-  //           setValue('account_title', data?.account_title);
-  //           setValue('account_number', data?.account_number);
-  //           setValue('account_iban', data?.account_iban);
-  //           setValue('account_swift_code', data?.account_swift_code);
-  //           setValue('account_format', data?.account_format);
-  //         });
-  //     } else {
-  //       if (cleanUp.current) {
-  //         cleanUp.current = false;
-  //         dispatch(RandomGeneratedCode('purchase_vendor'))
-  //           .unwrap()
-  //           .then(({ data: { data } }) => {
-  //             setValue('vendor_code', data?.code);
-  //           });
-  //       }
-  //     }
-  //   }, []);
+  useEffect(() => {
+    if (id) {
+      dispatch(customerContact(id))
+        .unwrap()
+        .then(({ data: { data, success } }) => {
+          if (success && data) {
+            const address = JSON.parse(data?.address);
+            const otherAddress = JSON.parse(data?.other_address);
 
-  const handleAddUpdate = () => {
+            console.log('address', otherAddress?.building_no);
+            setValue('customer_id', data?.customer_id);
+            setValue('mobile_number', data?.mobile_number);
+            setValue('other_mobile_number', data?.other_mobile_number);
+            setValue('email', data?.email);
+            setValue('other_email', data?.other_email);
+            setValue('person_name', data?.person_name);
+            setValue('address_building_no', address?.building_no);
+            setValue('address_district', address?.district);
+            setValue('address_street', address?.street);
+            setValue('address_city', address?.city);
+            setValue('address_country', address?.country);
+            setValue('address_postal_code', address?.postal_code);
+            setValue('other_address_building_no', otherAddress?.building_no);
+            setValue('other_address_district', otherAddress?.district);
+            setValue('other_address_street', otherAddress?.street);
+            setValue('other_address_city', otherAddress?.city);
+            setValue('other_address_country', otherAddress?.country);
+            setValue('other_address_postal_code', otherAddress?.postal_code);
+            console.log('otherAddress', otherAddress);
+          }
+        });
+    }
+  }, []);
+
+  const handleAddUpdate = (data) => {
     const obj = {
-      id,
-      body: {
-        vendor_code: watch('vendor_code'),
-        vendor_name: watch('vendor_name'),
-        primary_contact_number: watch('primary_contact_number'),
-        secondary_contact_number: watch('secondary_contact_number'),
-        primary_email_id: watch('primary_email_id'),
-        secondary_email_id: watch('secondary_email_id'),
-        organization_name: watch('organization_name'),
-        website: watch('website'),
-        tax_number: watch('tax_number'),
-        status: watch('status'),
-        account_title: watch('account_title'),
-        account_number: watch('account_number'),
-        account_iban: watch('account_iban'),
-        account_swift_code: watch('account_swift_code'),
-        account_format: watch('account_format'),
+      customer_id: data?.customer_id,
+      mobile_number: data?.mobile_number,
+      other_mobile_number: data?.other_mobile_number,
+      email: data?.email,
+      other_email: data?.other_email,
+      person_name: data?.person_name,
+      address: {
+        building_no: data?.address_building_no,
+        district: data?.address_district,
+        street: data?.address_street,
+        city: data?.address_city,
+        country: data?.address_country,
+        postal_code: data?.address_postal_code,
+      },
+      other_address: {
+        building_no: data?.other_address_building_no,
+        district: data?.other_address_district,
+        street: data?.other_address_street,
+        city: data?.other_address_city,
+        country: data?.other_address_country,
+        postal_code: data?.other_address_postal_code,
       },
     };
-    //     if (id) {
-    //       dispatch(UpdateVendors(obj))
-    //         .unwrap()
-    //         .then(({ data }) => {
-    //           if (data?.success) {
-    //             navigate('/vendors');
-    //           }
-    //         });
-    //     } else {
-    //       dispatch(AddVendors(obj?.body))
-    //         .unwrap()
-    //         .then(({ data }) => {
-    //           console.log(data);
-    //           if (data?.success) {
-    //             navigate('/vendors');
-    //           }
-    //         });
-    //     }
+    if (id) {
+      dispatch(StoreCustomerContact(obj));
+      // .unwrap()
+      // .then(({ data }) => {
+      //   // if (data?.success) {
+      //   //   navigate('/vendors');
+      //   // }
+      // });
+    }
   };
 
   return (
@@ -116,25 +128,20 @@ const ContactAndAddress = () => {
         marginBottom
         component={'form'}
         noValidate
-        onSubmit={handleSubmit((data) => handleAddUpdate())}
+        onSubmit={handleSubmit((data) => handleAddUpdate(data))}
       >
         {/*  */}
 
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle HeadTitle>{t('Address and Contact')}</HeadTitle>
+            <HeadTitle HeadTitle>{t('Contact Details')}</HeadTitle>
           </TitleWrapper>
         </Grid>
 
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="address"
-            label={t('Address')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('address') || ''}
-            changehandler={(newValue) => setValue('address', newValue)}
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="person_name"
+            label={t('Person Name')}
             control={control}
             isRequired={true}
             rules={{
@@ -142,16 +149,60 @@ const ContactAndAddress = () => {
             }}
           />
         </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="mobile_number"
+            label={t('Mobile Number')}
+            control={control}
+            isRequired={true}
+            changehandler={(value) => {
+              let number = value.toString();
+              if (number.length > 10) {
+                number = number.slice(0, 10);
+              }
 
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="contact"
-            label={t('Contact')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('contact') || ''}
-            changehandler={(newValue) => setValue('contact', newValue)}
+              setValue('mobile_number', number);
+            }}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="other_mobile_number"
+            label={t('Other Mobile Number')}
+            type={'number'}
+            control={control}
+            isRequired={true}
+            changehandler={(value) => {
+              let number = value.toString();
+              if (number.length > 10) {
+                number = number.slice(0, 10);
+              }
+
+              setValue('other_mobile_number', number);
+            }}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="email"
+            label={t('Email')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="other_email"
+            label={t('Other Email')}
             control={control}
             isRequired={true}
             rules={{
@@ -162,72 +213,203 @@ const ContactAndAddress = () => {
 
         <Grid item xs={12}>
           <TitleWrapper>
-            <HeadTitle HeadTitle>{t('Primary Address and Contact')}</HeadTitle>
+            <HeadTitle HeadTitle>{t('Primary Address')}</HeadTitle>
           </TitleWrapper>
         </Grid>
 
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="customer_primary_address"
-            label={t('Customer Primary Address')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('customer_primary_address') || ''}
-            changehandler={(newValue) => setValue('customer_primary_address', newValue)}
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="address_building_no"
+            label={t('Building No')}
             control={control}
             isRequired={true}
             rules={{
               required: true,
             }}
           />
-          <Box>
-            {' '}
-            <Typography variant="caption">Reselect, if the chosen address is edited after save</Typography>
-          </Box>
         </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="customer_primary_contact"
-            label={t('Customer Primary Contact')}
-            list={[]}
-            //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option.name || ''}
-            value={watch('customer_primary_contact') || ''}
-            changehandler={(newValue) => setValue('customer_primary_contact', newValue)}
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="address_street"
+            label={t('Street')}
             control={control}
             isRequired={true}
             rules={{
               required: true,
             }}
           />
-          <Box>
-            {' '}
-            <Typography variant="caption">Reselect, if the chosen contact is edited after save</Typography>
-          </Box>
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="address_city"
+            label={t('City')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="address_district"
+            label={t('District')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="address_postal_code"
+            label={t('Postal Code')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            label={t('Country')}
+            name="address_country"
+            isRequired={!watch('address_country')?.label}
+            list={country_list}
+            isOptionEqualToValue={(option, value) => option?.value === value?.value}
+            getOptionLabel={(option) => option.label || ''}
+            renderOption={(props, option) => (
+              <li {...props}>
+                <Box component="span" mr={2}>
+                  <ReactCountryFlag countryCode={option.code} svg />
+                </Box>
+                {option.label}
+              </li>
+            )}
+            endIcon={
+              watch('address_country')?.code && (
+                <ReactCountryFlag countryCode={watch('address_country')?.code || ''} svg />
+              )
+            }
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
         </Grid>
 
-          <Grid item xs={12}>
-            <AccordionStyle>
-              <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-                <HeadTitle>Comments & Logs</HeadTitle>
-              </AccordionSummary>
-              <AccordionDetails>
-                <MuiTextField
-                  name="comment"
-                  label={t('Comment')}
-                  rows={3}
-                  multiline={true}
-                  control={control}
-                  rules={{
-                    required: false,
-                  }}
-                />
-                <LogsComponent />
-              </AccordionDetails>
-            </AccordionStyle>
-          </Grid>
-        
+        <Grid item xs={12}>
+          <TitleWrapper>
+            <HeadTitle HeadTitle>{t('Other Address')}</HeadTitle>
+          </TitleWrapper>
+        </Grid>
+
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="other_address_building_no"
+            label={t('Building No')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="other_address_street"
+            label={t('Street')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="other_address_city"
+            label={t('City')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="other_address_district"
+            label={t('District')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="other_address_postal_code"
+            label={t('Postal Code')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            label={t('Country')}
+            name="other_address_country"
+            isRequired={!watch('other_address_country')?.label}
+            list={country_list}
+            isOptionEqualToValue={(option, value) => option?.value === value?.value}
+            getOptionLabel={(option) => option.label || ''}
+            renderOption={(props, option) => (
+              <li {...props}>
+                <Box component="span" mr={2}>
+                  <ReactCountryFlag countryCode={option.code} svg />
+                </Box>
+                {option.label}
+              </li>
+            )}
+            endIcon={
+              watch('other_address_country')?.code && (
+                <ReactCountryFlag countryCode={watch('other_address_country')?.code || ''} svg />
+              )
+            }
+            control={control}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+
+        {/* <Grid item xs={12}>
+          <AccordionStyle>
+            <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+              <HeadTitle>Comments & Logs</HeadTitle>
+            </AccordionSummary>
+            <AccordionDetails>
+              <MuiTextField
+                name="comment"
+                label={t('Comment')}
+                rows={3}
+                multiline={true}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+              <LogsComponent />
+            </AccordionDetails>
+          </AccordionStyle>
+        </Grid> */}
+
         <Grid item xs={12} textAlign="right">
           <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
             {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
