@@ -235,7 +235,7 @@ const tablePrintCell = (item) => {
 };
 
 export default function ServiceOrderApprovedPrint({ printObj }) {
-  console.log({ printObj });
+  // console.log({ printObj });
   var fSODate = printObj?.create_date ? moment(printObj?.create_date).format('DD-MM-YYYY') : '-';
 
   const totalOutStandingAmt = () => {

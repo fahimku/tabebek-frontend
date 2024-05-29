@@ -50,8 +50,11 @@ const InnerPackageServices = ({ selectedItem, billType, isEdit, c_id }) => {
   }, []);
 
   const handleInnerDiscountAmt = useCallback((newValue, row, index) => {
-    var itemMaxDiscAmt = parseFloat(row?.max_discount_amount) || 0;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
+    // parseFloat(row?.max_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+
     if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
 
     if (parseFloat(newValue) > totalDiscAmt)
@@ -72,6 +75,7 @@ const InnerPackageServices = ({ selectedItem, billType, isEdit, c_id }) => {
         handleSOSelectedItems({
           check: 'calc',
           c_id,
+          isDamt: true,
         })
       );
     }
@@ -105,11 +109,6 @@ const InnerPackageServices = ({ selectedItem, billType, isEdit, c_id }) => {
       sortable: false,
       selector: (row) => fNumber(row?.gross_amount) || 0,
     },
-    // {
-    //   name: 'Disc.(%)',
-    //   sortable: false,
-    //   selector: (row) => fNumber(row?.discount) || 0,
-    // },
     {
       name: 'Disc.(%)',
       sortable: false,
@@ -148,34 +147,34 @@ const InnerPackageServices = ({ selectedItem, billType, isEdit, c_id }) => {
     {
       name: 'Disc. Amt.',
       sortable: false,
-      // cell: (row, index) => (
-      //   <Box
-      //     sx={{
-      //       ':hover': {
-      //         display: 'flex',
-      //         justifyContent: 'center',
-      //         alignItems: 'center',
-      //         border: isEdit ? '' : '.3px solid #c5c5c5',
-      //         height: '100%',
-      //       },
-      //     }}
-      //   >
-      //     <MuiTextField
-      //       inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-      //       type="number"
-      //       disabled={isEdit}
-      //       changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
-      //     />
-      //   </Box>
-      // ),
-      // conditionalCellStyles: [
-      //   {
-      //     when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
-      //     style: {
-      //       padding: '0',
-      //     },
-      //   },
-      // ],
+      cell: (row, index) => (
+        <Box
+          sx={{
+            ':hover': {
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              border: isEdit ? '' : '.3px solid #c5c5c5',
+              height: '100%',
+            },
+          }}
+        >
+          <MuiTextField
+            inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+            type="number"
+            disabled={isEdit}
+            changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
+          />
+        </Box>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
       selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
@@ -289,7 +288,9 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
   }, []);
 
   const handleDiscAmount = useCallback((newValue, row, index) => {
-    var itemMaxDiscAmt = parseFloat(row?.max_discount_amount) || 0;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
+    // parseFloat(row?.max_discount_amount) || 0;
     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
     if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
 

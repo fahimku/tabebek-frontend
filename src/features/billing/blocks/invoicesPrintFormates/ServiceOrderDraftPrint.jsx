@@ -183,7 +183,9 @@ const tablePrintCell = (item) => {
           <Text style={styles.titleArabic1}>{fNumber(item?.quantity)}</Text>
         </View>
         <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.price)}</Text>
+          <Text style={styles.titleArabic1}>
+            {item?.type === 'Service' ? fNumber(item?.price) : fNumber(item?.gross_amount)}
+          </Text>
         </View>
         <View style={[styles.tableCell_1, styles.alignCenter, styles.tableBorder]}>
           <Text style={styles.titleArabic1}>{fNumber(item?.gross_amount)}</Text>
@@ -192,10 +194,10 @@ const tablePrintCell = (item) => {
           <Text style={styles.titleArabic1}>{fNumber(item?.discount_amount)}</Text>
         </View>
         <View style={[styles.tableCell_6, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
+          <Text style={styles.titleArabic1}>{item?.type === 'Service' ? fNumber(item?.tax) : ''}</Text>
         </View>
         <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
-          <Text style={styles.titleArabic1}>{fNumber(item?.vat_amount)}</Text>
+          <Text style={styles.titleArabic1}>{fNumber(item?.vat)}</Text>
         </View>
         <View style={[styles.tableCell_2, styles.alignCenter, styles.tableBorder]}>
           <Text style={styles.titleArabic1}>{fNumber(item?.net_amount)}</Text>
