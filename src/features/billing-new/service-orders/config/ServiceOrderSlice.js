@@ -1,6 +1,5 @@
-import { createSlice, current } from '@reduxjs/toolkit';
+import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { getDiscountPercent } from 'src/constants/helper';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
 
 const ServiceOrderSlice = createSlice({
@@ -45,8 +44,7 @@ const ServiceOrderSlice = createSlice({
     handleSOSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state?.selectedItemsList];
-        const sIndex = arr.findIndex((item) => !item?.service_order_id && item?.code === payload?.item?.code);
-        //&& item?.type === 'Service'
+        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
         if (sIndex > -1) arr[sIndex].quantity++;
         else {
           arr.push({
@@ -59,9 +57,7 @@ const ServiceOrderSlice = createSlice({
         state.selectedItemsList = arr;
       } else if (payload?.check === 'addPackage') {
         var arr = [...state?.selectedItemsList];
-        const pIndex = arr.findIndex(
-          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
-        );
+        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
         if (pIndex > -1) {
           arr[pIndex].quantity++;
         } else {
@@ -193,7 +189,14 @@ const ServiceOrderSlice = createSlice({
     },
     ['serviceorder/GetSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.singleServiceOrderObj = data?.data;
+        if (state.singleServiceOrderObj?.status === 'Amend') {
+          state.singleServiceOrderObj = {
+            ...data?.data,
+            status: 'Amend',
+          };
+        } else {
+          state.singleServiceOrderObj = data?.data;
+        }
         var arr = data?.data?.bill_services?.map((item) => {
           return {
             ...item,
@@ -304,10 +307,9 @@ const ServiceOrderSlice = createSlice({
         state.unallocatedPaymentList = data?.data;
       }
     },
-    ['serviceorder/AmendServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+    ['serviceorder/AmendServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
-        console.log(data?.data);
-        // state.unallocatedPaymentList = data?.data;
+        toast.success(data.message);
       }
     },
   },

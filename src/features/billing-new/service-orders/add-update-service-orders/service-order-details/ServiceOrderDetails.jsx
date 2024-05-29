@@ -378,8 +378,8 @@ const ServiceOrderDetails = () => {
     fetchRef.current = true;
     if (state?.id) {
       handleStateApi(state?.id);
-    } else if (id) {
-      handleDraftSingleApi(id);
+    } else if (id || singleServiceOrderObj?.id) {
+      handleDraftSingleApi(id || singleServiceOrderObj?.id);
     } else if (state?.refrral_so_id) {
       handleRefrralApi(state?.refrral_so_id);
     }
@@ -388,7 +388,7 @@ const ServiceOrderDetails = () => {
       id: 106,
       name: 'Cash',
     });
-  }, [state]);
+  }, [state, id, singleServiceOrderObj?.id]);
 
   // const fetchData = () => {
   //   const body = {
@@ -429,7 +429,7 @@ const ServiceOrderDetails = () => {
 
     selectedItemsList?.map((i) => {
       var servicePkgObj = {
-        id: i?.id,
+        id: singleServiceOrderObj?.status === 'Amend' ? i?.service_package_id : i?.id,
         code: i?.code,
         nphies_code: i?.nphies_code,
         other_code: i?.other_code || '',
@@ -476,7 +476,7 @@ const ServiceOrderDetails = () => {
         var pkgServices = [];
         var orderTypeList = i?.services?.map((sI) => {
           var innerServiceObj = {
-            id: sI?.id,
+            id: singleServiceOrderObj?.status === 'Amend' ? sI?.service_package_id : sI?.id,
             code: sI?.code,
             order_item_id: sI?.order_item_id,
             service_order_id: sI?.service_order_id,
@@ -519,6 +519,7 @@ const ServiceOrderDetails = () => {
           return sI?.service_type;
         });
         const uniqueArray = [...new Set(orderTypeList)];
+        servicePkgObj.id = singleServiceOrderObj?.status === 'Amend' ? i?.package_id : i?.id;
         servicePkgObj.order_package_id = i?.order_package_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.price = pkgPrice;
@@ -587,119 +588,118 @@ const ServiceOrderDetails = () => {
           });
         }
       });
-      if (id) {
-        const body = {
-          id: id,
-          obj: {
-            ins_credit_customer_id: '',
-            cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-            patient_id: singleServiceOrderObj?.patient_id || watch('patient_id')?.id,
-            patient_type: 'Cash',
-            specialty_id: watch('sp')?.id,
-            sub_specialty_id: watch('sub_sp')?.id,
-            staff_id: watch('staff_id')?.id,
-            bill_type: watch('bill_type'),
-            business_unit_id: logedInBUObj?.id,
-            comment: watch('comment') || '',
-            activity_log: 'llllloooooogggggg',
-            delivery_date: moment(new Date()).format('DD-MM-YYYY'),
-            create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-            create_time: watch('create_time'),
-            allow_bulk: logedInBUObj?.setting?.allow_bulk,
-            // phaly asy tha abi parameter ka name change hoa h.
-            // allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
-            customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
-            gross_amt: footerTotalObj?.gross_amount,
-            discount_amt: footerTotalObj?.discount_amount,
-            before_vat_amt: footerTotalObj?.before_vat,
-            vat_amt: footerTotalObj?.vat,
-            vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
-            grand_total: footerTotalObj?.net_amount,
-            quantity: footerTotalObj?.quantity,
-            service_type: getUniqueOrderArr?.toString(),
-            so_type: 'Cash',
-            paid_status: paidStatus,
-            pending_total: pendingAmt,
-            paid_total: totalReceived,
-            so_information: {
-              net_before_vat: footerTotalObj?.before_vat,
-              tax: footerTotalObj?.vat,
-              citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
-              net_amount: footerTotalObj?.net_amount,
-              credit_applied: advanceAmt,
-              receipt_amount: receiptAmt,
-              pending_amount: pendingAmt,
-            },
-            advance_amount: usedAdvance,
-            payment_method: modeArr,
-            bill_services: billArr,
-            status: type,
-            cost_center_id: watch('cost_center_id') || '',
-            warehouses_id: watch('warehouses_id') || '',
-            appt_class_id: singleServiceOrderObj?.appt_class_id || singleServiceOrderObj?.appt_class_id || '',
-            type: singleServiceOrderObj?.type || '',
+      const body = {
+        id: id || singleServiceOrderObj?.id,
+        obj: {
+          ins_credit_customer_id: '',
+          cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
+          patient_id: singleServiceOrderObj?.patient_id || watch('patient_id')?.id,
+          patient_type: 'Cash',
+          specialty_id: watch('sp')?.id,
+          sub_specialty_id: watch('sub_sp')?.id,
+          staff_id: watch('staff_id')?.id,
+          bill_type: watch('bill_type'),
+          business_unit_id: logedInBUObj?.id,
+          comment: watch('comment') || '',
+          activity_log: 'llllloooooogggggg',
+          delivery_date: moment(new Date()).format('DD-MM-YYYY'),
+          create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+          create_time: watch('create_time'),
+          allow_bulk: logedInBUObj?.setting?.allow_bulk,
+          // phaly asy tha abi parameter ka name change hoa h.
+          // allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
+          customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
+          gross_amt: footerTotalObj?.gross_amount,
+          discount_amt: footerTotalObj?.discount_amount,
+          before_vat_amt: footerTotalObj?.before_vat,
+          vat_amt: footerTotalObj?.vat,
+          vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
+          grand_total: footerTotalObj?.net_amount,
+          quantity: footerTotalObj?.quantity,
+          service_type: getUniqueOrderArr?.toString(),
+          so_type: 'Cash',
+          paid_status: paidStatus,
+          pending_total: pendingAmt,
+          paid_total: totalReceived,
+          so_information: {
+            net_before_vat: footerTotalObj?.before_vat,
+            tax: footerTotalObj?.vat,
+            citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
+            net_amount: footerTotalObj?.net_amount,
+            credit_applied: advanceAmt,
+            receipt_amount: receiptAmt,
+            pending_amount: pendingAmt,
           },
-        };
-        if (singleServiceOrderObj?.status === 'Cancelled') {
-          setLoading(true);
-          dispatch(AmendServiceOrder(body))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
+          advance_amount: usedAdvance,
+          payment_method: modeArr,
+          bill_services: billArr,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: singleServiceOrderObj?.appt_class_id || singleServiceOrderObj?.appt_class_id || '',
+          type: singleServiceOrderObj?.type || '',
+        },
+      };
+      if (singleServiceOrderObj?.id && singleServiceOrderObj?.status === 'Amend') {
+        setLoading(true);
+        body.obj.master_order_id = singleServiceOrderObj?.id;
+        dispatch(AmendServiceOrder(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              if (approve_service_order?.add) {
+                dispatch(handleServiceOrderStatus(false));
+              } else {
+                dispatch(handleServiceOrderStatus(true));
+              }
+              handleDraftSingleApi(data?.data);
+              navigate(`/update-service-order/${data?.data}`);
+            }
+            setLoading(false);
+          });
+      } else if (id) {
+        setLoading(true);
+        dispatch(UpdateServiceOrder(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              if (type === 'Draft') {
+                handleDraftSingleApi(id);
                 if (approve_service_order?.add) {
                   dispatch(handleServiceOrderStatus(false));
                 } else {
                   dispatch(handleServiceOrderStatus(true));
                 }
-                handleDraftSingleApi(data?.data);
-                navigate(`/update-service-order/${data?.data}`);
+                // navigate('/billings/0');
+              } else {
+                dispatch(
+                  handleSOSelectedItems({
+                    check: 'empty',
+                  })
+                );
+                dispatch(
+                  handleSplitPaymentMode({
+                    check: 'empty',
+                  })
+                );
+                dispatch(
+                  handleSOReset({
+                    check: 'reset',
+                  })
+                );
+                handleStateApi(id);
+                dispatch(handleServiceOrderStatus(false));
+                navigate(`/view-service-order`, {
+                  state: {
+                    isView: true,
+                    id: id,
+                    status: 'To Deliver and Bill',
+                  },
+                });
               }
-              setLoading(false);
-            });
-        } else {
-          setLoading(true);
-          dispatch(UpdateServiceOrder(body))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                if (type === 'Draft') {
-                  handleDraftSingleApi(id);
-                  if (approve_service_order?.add) {
-                    dispatch(handleServiceOrderStatus(false));
-                  } else {
-                    dispatch(handleServiceOrderStatus(true));
-                  }
-                  // navigate('/billings/0');
-                } else {
-                  dispatch(
-                    handleSOSelectedItems({
-                      check: 'empty',
-                    })
-                  );
-                  dispatch(
-                    handleSplitPaymentMode({
-                      check: 'empty',
-                    })
-                  );
-                  dispatch(
-                    handleSOReset({
-                      check: 'reset',
-                    })
-                  );
-                  handleStateApi(id);
-                  dispatch(handleServiceOrderStatus(false));
-                  navigate(`/view-service-order`, {
-                    state: {
-                      isView: true,
-                      id: id,
-                      status: 'To Deliver and Bill',
-                    },
-                  });
-                }
-              }
-              setLoading(false);
-            });
-        }
+            }
+            setLoading(false);
+          });
       } else {
         const createBody = {
           // customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,

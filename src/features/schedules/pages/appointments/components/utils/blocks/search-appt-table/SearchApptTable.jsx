@@ -3,7 +3,19 @@ import { useDispatch } from 'react-redux';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTable from 'react-data-table-component';
 import SearchAppTableAction from './SearchAppTableAction';
-import { Box, Button, Checkbox, IconButton, MenuItem, Tooltip, Typography } from '@mui/material';
+import {
+  Box,
+  Button,
+  Checkbox,
+  IconButton,
+  ListItem,
+  ListItemIcon,
+  ListItemText,
+  Menu,
+  MenuItem,
+  Tooltip,
+  Typography,
+} from '@mui/material';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { checkAptColor, statusArr } from 'src/features/clinical/ClinicalMain';
 import MuiSelect from 'src/components/form/MuiSelect';
@@ -31,6 +43,8 @@ import NotSubmittedDataModel from './NotSubmittedDataModel';
 import MultipleApptPrint from '../print-appt/MultipleApptPrint';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import { getDateFormate } from 'src/constants/helper';
+import NotesIcon from '@mui/icons-material/Notes';
+import ShortTextIcon from '@mui/icons-material/ShortText';
 import { ClassPatientConfirmed } from 'src/features/schedules/pages/appointment-classes/config/ApptClassApi';
 
 const TableApptStatus = ({ selectedItem, index }) => {
@@ -314,13 +328,92 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     );
   };
 
+  const PatientCell = ({ row }) => {
+    const [anchorEl, setAnchorEl] = useState(null);
+    const iValue = (
+      <Box
+        className="styledLink"
+        onClick={() => {
+          navigate(`/patient/update/${row?.patient_id}`);
+        }}
+      >
+        {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+          row?.patient_information?.middle_name || ''
+        } ${row?.patient_information?.family_name || ''}`}
+      </Box>
+    );
+
+    const handleNotesShow = (event) => {
+      setAnchorEl(event.currentTarget);
+    };
+
+    return (
+      <Box>
+        <Tooltip title="Go to file">
+          <CustomTableCell value={iValue} />
+        </Tooltip>
+        <Typography
+          component="span"
+          sx={{
+            color: (t) => t.palette.primary.main,
+            fontWeight: 'bold',
+            fontSize: '13px',
+          }}
+        >
+          {row?.patient_information?.phone || ''}
+        </Typography>
+        {row?.patient_comment?.length > 0 && (
+          <IconButton onClick={(event) => handleNotesShow(event)}>
+            <NotesIcon
+              sx={{
+                fontSize: '14px',
+              }}
+            />
+          </IconButton>
+        )}
+        {anchorEl && (
+          <Menu
+            id="menu-appbar"
+            anchorEl={anchorEl}
+            setcontrol={setAnchorEl}
+            open={Boolean(anchorEl)}
+            onClose={() => setAnchorEl(null)}
+            PaperProps={menuPaperStyle}
+            transformOrigin={{ horizontal: 'right', vertical: 'top' }}
+            anchorOrigin={{ horizontal: 'right', vertical: 'bottom' }}
+            sx={{
+              '.MuiMenu-list': {
+                overflow: 'scroll',
+              },
+              '.MuiListItem-root': {
+                paddingTop: '0px',
+                paddingBottom: '0px',
+              },
+              '.MuiListItemIcon-root': {
+                minWidth: '25px',
+              },
+            }}
+          >
+            {row?.patient_comment?.map((cmm) => (
+              <ListItem>
+                <ListItemIcon>
+                  <ShortTextIcon fontSize="small" />
+                </ListItemIcon>
+                <ListItemText>{cmm?.comment || ''}</ListItemText>
+              </ListItem>
+            ))}
+          </Menu>
+        )}
+      </Box>
+    );
+  };
+
   const tableColums = [
     {
       name: 'Date',
       sortable: false,
       omit: false,
       grow: 0,
-      // selector: (row) => (row?.appointment_date ? getDate(new Date(row?.appointment_date)) : '-'),
       selector: (row) => moment(row?.appointment_date).format('DD-MM-YYYY') || '-',
     },
     {
@@ -339,54 +432,12 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       cell: (row) => <ShowSvrc row={row} />,
       selector: (row) => (row?.services.length > 0 && row?.services[0]?.english_description) || '-',
     },
-    // {
-    //   name: 'Payment Status',
-    //   sortable: false,
-    //   omit: false,
-    //   grow: '1',
-    //   cell: (row) =>
-    //     row?.paid_status ? (
-    //       <PaidIcon fontSize="1rem" color="secondary" />
-    //     ) : (
-    //       <PaidIcon fontSize="1rem" color="secondary" />
-    //     ),
-    //   selector: (row) => row?.services || '-',
-    // },
     {
       name: 'Patient',
       sortable: false,
       omit: false,
       grow: 4,
-      cell: (row) => {
-        const iValue = (
-          <Box
-            className="styledLink"
-            onClick={() => {
-              navigate(`/patient/update/${row?.patient_id}`);
-            }}
-          >
-            {`${row?.patient_information?.patient_mrn > 0 ? row?.patient_information?.patient_mrn : row?.patient_information?.patient_temp_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.middle_name || ''
-            } ${row?.patient_information?.family_name || ''}`}
-            <br />
-            <Typography
-              component="span"
-              sx={{
-                color: (t) => t.palette.primary.main,
-                fontWeight: 'bold',
-                fontSize: '13px',
-              }}
-            >
-              {row?.patient_information?.phone || ''}
-            </Typography>
-          </Box>
-        );
-        return (
-          <Tooltip title="Go to file">
-            <CustomTableCell value={iValue} />
-          </Tooltip>
-        );
-      },
+      cell: (row) => <PatientCell row={row} />,
       selector: (row) =>
         `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
           row?.patient_information?.middle_name || ''
@@ -606,6 +657,37 @@ const genderIconStyle = {
   marginLeft: '1rem',
   fontSize: '1.3rem',
   // color: '#49d364 !important',
+};
+
+const menuPaperStyle = {
+  elevation: 0,
+  sx: {
+    overflow: 'visible',
+    filter: 'drop-shadow(0px 2px 8px rgba(0,0,0,0.32))',
+    mt: 1.5,
+    '& .MuiAvatar-root': {
+      width: 32,
+      height: 32,
+      ml: -0.5,
+      mr: 1,
+    },
+    '&::before': {
+      content: '""',
+      display: 'block',
+      position: 'absolute',
+      top: 0,
+      right: 14,
+      width: 10,
+      height: 10,
+      bgcolor: 'background.paper',
+      transform: 'translateY(-50%) rotate(45deg)',
+      zIndex: 0,
+    },
+  },
+  // style: {
+  //   maxHeight: 48 * 4.5,
+  //   width: '20ch',
+  // },
 };
 
 // {row?.class_relation_id ? (
