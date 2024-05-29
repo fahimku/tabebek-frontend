@@ -185,7 +185,7 @@ import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOf
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
 
 // import SpecialityMain from 'src/features/specialities';
-import SpecialityMain from 'src/features/specialities';
+import SpecialityMain from 'src/features/Specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
