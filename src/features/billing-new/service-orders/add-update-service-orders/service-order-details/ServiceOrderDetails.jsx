@@ -82,20 +82,14 @@ const ServiceOrderDetails = () => {
     totalUnallocatedAmt,
     unallocatedPaymentList,
   } = useSelector((state) => state.ServiceOrderSlice);
-  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const {
-    draft_service_order,
-    approve_service_order,
-    service_order_add_item,
-    service_order_add_service,
-    service_order_add_package,
-    approve_service_order_cancel,
-  } = roleHasPermissionList;
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
 
   const [singleObjData, setSingleObjData] = useState(null);
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+  console.log(state);
 
   const calcFunc = () => {
     var c_id = singleObjData?.patient_information?.country_id || watch('patient_id')?.country_id;
