@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Grid, MenuItem, Typography, Button, IconButton, TextField, Autocomplete } from '@mui/material';
+import { Grid, MenuItem, Typography, Button, IconButton, TextField, Autocomplete, Tooltip } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -27,6 +27,8 @@ import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 import { handleCustomerFilters, resetFilters } from './config/CustomerSlice';
 import GoBack from 'src/components/ui/GoBack';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import MuiChip from 'src/components/form/MuiChip';
 
 const CustomersMain = () => {
   const dispatch = useDispatch();
@@ -106,16 +108,64 @@ const CustomersMain = () => {
   //   fetchList();
   // };
 
+  const handleTableStatus = (status) => {
+    var color = '';
+    var bgColor = '';
+
+    if (status === 'Active') {
+      color = 'rgb(17, 141, 87)';
+      bgColor = 'rgba(34, 197, 94, 0.16)';
+    } else {
+      color = 'rgb(183, 29, 24)';
+      bgColor = 'rgba(255, 86, 48, 0.16)';
+    }
+
+    return (
+      <>
+        {status ? <MuiChip color={color} bgColor={bgColor} label={status === 'Approved' ? 'Completed' : status} /> : ''}
+      </>
+    );
+  };
+
+  const TableNameField = ({ row }) => {
+    const handlePatientNavigate = () => {
+      navigate(`update/${row?.id}`);
+    };
+    const name = (
+      <Typography
+        component="p"
+        sx={{
+          fontSize: '14px',
+          fontWeight: '600',
+          ':hover': {
+            color: (t) => t.palette.primary.main,
+            cursor: 'pointer',
+          },
+        }}
+        onClick={() => handlePatientNavigate()}
+      >
+        <Tooltip placement="left" title={`${row?.name}`}>
+          <span>{`${row?.name} `}</span>
+        </Tooltip>
+      </Typography>
+    );
+    return <CustomTableCell value={name} />;
+  };
+
   const tableColums = [
     {
       name: 'Name',
       sortable: false,
       selector: (row) => row?.name || '-',
+      cell: (row, index) => <TableNameField row={row} />,
+      minWidth: '12.5rem',
     },
     {
       name: 'Organization Name',
       sortable: false,
       selector: (row) => row?.organization_name || '-',
+      cell: (row, index) => <CustomTableCell value={row?.organization_name} />,
+      minWidth: '12.5rem',
     },
     {
       name: 'Customer Code',
@@ -125,6 +175,7 @@ const CustomersMain = () => {
     {
       name: 'Email',
       sortable: false,
+      minWidth: '12.5rem',
       selector: (row) => row?.primary_email_id || '-',
     },
     {
@@ -141,6 +192,7 @@ const CustomersMain = () => {
       name: 'status',
       sortable: false,
       selector: (row) => row?.status || '-',
+      cell: (row, index) => handleTableStatus(row?.status),
     },
 
     {

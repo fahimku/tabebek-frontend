@@ -13,6 +13,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import LogsComponent from './LogsComponent';
+import { StoreCustomerTax, CustomerTax } from '../config/CustomerApi';
 
 // import { AddVendors, GetSingleVendor, UpdateVendors } from '../config/VendorApi';
 
@@ -26,100 +27,59 @@ const Tax = () => {
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
-      tax_id: '',
-      tax_category: '',
-      tax_withholding_category: '',
-      comment: '',
+      customer_id: id,
+      tax_number: '',
+      cr_number: '',
+      naphis_id: '',
+      cchi_id: '',
+      tax_category_id: '',
+      tax_withholding_id: '',
     },
   });
 
-  //   useEffect(() => {
-  //     if (id) {
-  //       dispatch(GetSingleVendor(id))
-  //         .unwrap()
-  //         .then(({ data: { data } }) => {
-  //           setValue('vendor_code', data?.vendor_code);
-  //           setValue('vendor_name', data?.vendor_name);
-  //           setValue('primary_contact_number', data?.primary_contact_number);
-  //           setValue('secondary_contact_number', data?.secondary_contact_number);
-  //           setValue('primary_email_id', data?.primary_email_id);
-  //           setValue('secondary_email_id', data?.secondary_email_id);
-  //           setValue('organization_name', data?.organization_name);
-  //           setValue('website', data?.website);
-  //           setValue('tax_number', data?.tax_number);
-  //           setValue('status', data?.status);
-  //           setValue('account_title', data?.account_title);
-  //           setValue('account_number', data?.account_number);
-  //           setValue('account_iban', data?.account_iban);
-  //           setValue('account_swift_code', data?.account_swift_code);
-  //           setValue('account_format', data?.account_format);
-  //         });
-  //     } else {
-  //       if (cleanUp.current) {
-  //         cleanUp.current = false;
-  //         dispatch(RandomGeneratedCode('purchase_vendor'))
-  //           .unwrap()
-  //           .then(({ data: { data } }) => {
-  //             setValue('vendor_code', data?.code);
-  //           });
-  //       }
-  //     }
-  //   }, []);
+  useEffect(() => {
+    if (id) {
+      dispatch(CustomerTax(id))
+        .unwrap()
+        .then(({ data: { data, success } }) => {
+          if (success && data) {
+            setValue('customer_id', data?.customer_id || '');
+            setValue('tax_number', data?.tax_number || '');
+            setValue('cr_number', data?.cr_number || '');
+            setValue('naphis_id', data?.naphis_id || '');
+            setValue('cchi_id', data?.cchi_id || '');
+            setValue('tax_category_id', data?.tax_category_id || '');
+            setValue('tax_withholding_id', data?.tax_withholding_id || '');
+          }
+        });
+    }
+  }, []);
 
-  const handleAddUpdate = () => {
+  const handleAddUpdate = (data) => {
     const obj = {
-      id,
-      body: {
-        vendor_code: watch('vendor_code'),
-        vendor_name: watch('vendor_name'),
-        primary_contact_number: watch('primary_contact_number'),
-        secondary_contact_number: watch('secondary_contact_number'),
-        primary_email_id: watch('primary_email_id'),
-        secondary_email_id: watch('secondary_email_id'),
-        organization_name: watch('organization_name'),
-        website: watch('website'),
-        tax_number: watch('tax_number'),
-        status: watch('status'),
-        account_title: watch('account_title'),
-        account_number: watch('account_number'),
-        account_iban: watch('account_iban'),
-        account_swift_code: watch('account_swift_code'),
-        account_format: watch('account_format'),
-      },
+      customer_id: data?.customer_id,
+      tax_number: data?.tax_number,
+      cr_number: data?.cr_number,
+      naphis_id: data?.naphis_id,
+      cchi_id: data?.cchi_id,
+      tax_category_id: data?.tax_category_id || '',
+      tax_withholding_id: data?.tax_withholding_id || '',
     };
-    //     if (id) {
-    //       dispatch(UpdateVendors(obj))
-    //         .unwrap()
-    //         .then(({ data }) => {
-    //           if (data?.success) {
-    //             navigate('/vendors');
-    //           }
-    //         });
-    //     } else {
-    //       dispatch(AddVendors(obj?.body))
-    //         .unwrap()
-    //         .then(({ data }) => {
-    //           console.log(data);
-    //           if (data?.success) {
-    //             navigate('/vendors');
-    //           }
-    //         });
-    //     }
+    if (id) {
+      dispatch(StoreCustomerTax(obj))
+        .unwrap()
+        .then(({ data }) => {
+          // if (data?.success) {
+          //   navigate('/vendors');
+          // }
+        });
+    }
   };
 
   return (
     <>
-      <Grid
-        container
-        spacing={2}
-        marginBottom
-        component={'form'}
-        noValidate
-        onSubmit={handleSubmit((data) => handleAddUpdate())}
-      >
-        {/*  */}
-
-
+      <Grid container spacing={2} marginBottom component={'form'} noValidate onSubmit={handleSubmit(handleAddUpdate)}>
+        {/* 
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="tax_id"
@@ -135,43 +95,87 @@ const Tax = () => {
               required: true,
             }}
           />
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="tax_number"
+            label={t('Tax Number')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="cr_number"
+            label={t('CR Number')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="naphis_id"
+            label={t('Naphis Id')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="cchi_id"
+            label={t('CCHI Id')}
+            control={control}
+            isRequired={true}
+            rules={{
+              required: true,
+            }}
+          />
+        </Grid>
+
+        {/* <Grid item xs={12} md={6}>
           <MuiAutoComplete
-            name="tax_category"
+            name="tax_category_id"
             label={t('Tax Category')}
             list={[]}
             //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option.name || ''}
-            value={watch('tax_category') || ''}
-            changehandler={(newValue) => setValue('tax_category', newValue)}
+            value={watch('tax_category_id') || ''}
+            changehandler={(newValue) => setValue('tax_category_id', newValue)}
             control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
+            // isRequired={true}
+            // rules={{
+            //   required: true,
+            // }}
           />
         </Grid>
-
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
-            name="tax_withholding_category"
-            label={t('Tax Withholding Category')}
+            name="tax_withholding_id"
+            label={t('Tax Withholding')}
             list={[]}
             //   isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option.name || ''}
-            value={watch('tax_withholding_category') || ''}
-            changehandler={(newValue) => setValue('tax_withholding_category', newValue)}
+            value={watch('tax_withholding_id') || ''}
+            changehandler={(newValue) => setValue('tax_withholding_id', newValue)}
             control={control}
-            isRequired={true}
-            rules={{
-              required: true,
-            }}
+            // isRequired={true}
+            // rules={{
+            //   required: true,
+            // }}
           />
-        </Grid>
+        </Grid> */}
 
-        <Grid item xs={12}>
+        {/* <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
               <HeadTitle>Comments & Logs</HeadTitle>
@@ -190,7 +194,7 @@ const Tax = () => {
               <LogsComponent />
             </AccordionDetails>
           </AccordionStyle>
-        </Grid>
+        </Grid> */}
 
         <Grid item xs={12} textAlign="right">
           <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">

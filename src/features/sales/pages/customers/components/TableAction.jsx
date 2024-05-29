@@ -66,9 +66,9 @@ const TableAction = ({ selectedItem, index, fetchList }) => {
 
       {menu && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-          {customers?.view && (
+          {/* {customers?.view && (
             <MenuItem onClick={() => navigate(`/customers/view/${selectedItem?.main_id}`)}>View</MenuItem>
-          )}
+          )} */}
           {customers?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
           {customers?.delete && <MenuItem onClick={() => handleDelete()}>Delete</MenuItem>}
           <MenuItem onClick={() => handleCustomerStatus(selectedItem?.main_id)}>Off User</MenuItem>
