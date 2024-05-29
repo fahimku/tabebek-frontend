@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const CustomerGroupsSlice = createSlice({
-  name: 'CustomerGroups',
+  name: 'customerGroups',
   initialState: {
     customersGroupList: [],
     customersParentGroupList: [],
@@ -21,7 +21,7 @@ const CustomerGroupsSlice = createSlice({
     },
     ['customerGroups/GetParentCustomerGroups/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.customersParentGroupList = data?.data;
+        state.customersParentGroupList = data?.data || [];
       }
     },
     ['customerGroups/GetCustomerGroups/fulfilled']: (state, { payload: { data, status } }) => {
@@ -29,12 +29,8 @@ const CustomerGroupsSlice = createSlice({
         state.customersGroupList = data?.data;
       }
     },
-    ['customerGroups/GetParentCustomerGroups/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.customersParentGroupList = data?.data;
-      }
-    },
-    ['customerGroups/AddCustomer/fulfilled']: (state, { payload: { data, status } }) => {
+
+    ['customerGroups/AddCustomerGroup/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -57,11 +53,7 @@ const CustomerGroupsSlice = createSlice({
         state.customerPTList = data;
       }
     },
-    ['customerGroups/ChangeCustomerStatus/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
+
     ['customerGroups/ViewCustomer/fulfilled']: (
       state,
       {
@@ -75,37 +67,8 @@ const CustomerGroupsSlice = createSlice({
         state.singleCustomer = data;
       }
     },
-    ['customerGroups/UpdateCustomer/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
-    ['customerGroups/DeleteCustomer/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
-    ['customerGroups/GetCustomerDocs/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.customerDocsList = data;
-      }
-    },
-    ['customerGroups/AddCustomerDoc/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
-    ['customerGroups/UpdateCustomerDoc/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
+
     ['customerGroups/DeleteCustomerGroups/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
-      }
-    },
-    ['customerGroups/DownloadCustomerDoc/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
