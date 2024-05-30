@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Grid, MenuItem, Typography, Button, IconButton, Tooltip } from '@mui/material';
+import { Grid, MenuItem, Typography, Button, IconButton } from '@mui/material';
 import i18next, { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
@@ -7,7 +7,7 @@ import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from '../../../../components/ui/MuiModal';
-import { HeadTitle, HtmlTooltip, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
 import { GetCustomerGroups, GetCustomers } from './config/CustomerGroupApi';
 import { ExportFile } from '../../../../services/shared/SharedApi';
 import DropDown from '../../../../components/ui/DropDown';
@@ -26,7 +26,6 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import TableAction from './components/TableAction';
 import GoBack from 'src/components/ui/GoBack';
-import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 // import QuickAddCustomerModel from './components/QuickAddCustomerModel';
 
 const CustomersGroupMain = () => {
@@ -106,43 +105,11 @@ const CustomersGroupMain = () => {
     [list]
   );
 
-  const TableNameField = ({ row }) => {
-    const handlePatientNavigate = () => {
-      navigate(`/customer-groups-edit/${row?.id}`);
-    };
-    const name = (
-      <Typography
-        component="p"
-        sx={{
-          fontSize: '14px',
-          fontWeight: '600',
-          ':hover': {
-            color: (t) => t.palette.primary.main,
-            cursor: 'pointer',
-          },
-        }}
-        onClick={() => handlePatientNavigate()}
-      >
-        <HtmlTooltip
-          title={
-            <Typography variant="caption" color="inherit">
-              {row?.name}
-            </Typography>
-          }
-        >
-          <span>{`${row?.name} `}</span>
-        </HtmlTooltip>
-      </Typography>
-    );
-    return <CustomTableCell value={name} />;
-  };
-
   const tableColums = [
     {
       name: 'Customer Group Name',
       sortable: false,
       selector: (row) => row?.name || '-',
-      cell: (row, index) => <TableNameField {...{ row }} />,
     },
     {
       name: 'Parent Group',

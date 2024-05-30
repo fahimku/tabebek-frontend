@@ -412,7 +412,7 @@ const ContactAndAddress = () => {
 
         <Grid item xs={12} textAlign="right">
           <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
-            Save
+            {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
           </Button>
         </Grid>
       </Grid>

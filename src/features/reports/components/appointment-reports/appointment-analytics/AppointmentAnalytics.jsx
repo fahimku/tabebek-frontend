@@ -121,7 +121,7 @@ const AppointmentAnalytics = () => {
           interval === 'weekly'
             ? `Week - ${intervalStartDate.getFullYear()}`
             : interval === 'monthly'
-              ? `Month - ${intervalStartDate.getFullYear()}`
+              ? `${moment(intervalStartDate).format('MMMM')} - ${intervalStartDate.getFullYear()}`
               : interval === 'yearly'
                 ? `Year - ${intervalStartDate.getFullYear()}`
                 : interval === 'quarterly'

@@ -1,15 +1,4 @@
-import {
-  AccordionDetails,
-  AccordionSummary,
-  Autocomplete,
-  Box,
-  Checkbox,
-  Chip,
-  FormControlLabel,
-  Grid,
-  MenuItem,
-  TextField,
-} from '@mui/material';
+import { Autocomplete, Box, Checkbox, Chip, FormControlLabel, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -20,11 +9,11 @@ import MuiCheckBox from '../../../../../components/form/MuiCheckBox';
 import MuiSelect from '../../../../../components/form/MuiSelect';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
+import GeneralDocuments from '../../../../../components/ui/GeneralDocuments';
+import GoBack from '../../../../../components/ui/GoBack';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import { country_list } from '../../../../../services/shared/SharedObjects';
-import { AccordionStyle, HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
-import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
-
+import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
 import {
   AddCustomer,
   GetPTs,
@@ -36,8 +25,6 @@ import {
 import { dropDownStyle } from 'src/features/clinical/pages/in-patient-treatment/components/clinical-forms/patient-progress-notes-history/PatientProgressNoteHistory';
 import { toast } from 'react-toastify';
 import ReactCountryFlag from 'react-country-flag';
-import CustomerActivityLogs from './CustomerActivityLogs';
-import { Height } from '@mui/icons-material';
 
 const UserDetails = () => {
   const dispatch = useDispatch();
@@ -56,7 +43,7 @@ const UserDetails = () => {
   });
 
   const [isDraft, setIsDraft] = useState(false);
-  const [activityLogs, setActivityLogs] = useState([]);
+  // console.log(customerPTList);
 
   useEffect(() => {
     dispatch(GetPTs());
@@ -109,9 +96,8 @@ const UserDetails = () => {
           setValue('iban', data?.bank_details[0]?.iban);
           setValue('swift_code', data?.bank_details[0]?.swift_code);
           setValue('payment_term_id', data?.payment_term_information);
-
+          setValue('comment', data?.comment);
           setValue('customer_type', data?.customer_type);
-          setActivityLogs(data?.customer_log);
         });
     } else {
       dispatch(RandomGeneratedCode('customer_code'))
@@ -625,35 +611,27 @@ const UserDetails = () => {
               />
             </Grid>
 
-            <Grid item xs={12}>
-              <AccordionStyle>
-                <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
-                  <HeadTitle>Comments & Logs</HeadTitle>
-                </AccordionSummary>
-                <AccordionDetails>
-                  <MuiTextField
-                    name="comment"
-                    label={t('Comment')}
-                    rows={3}
-                    multiline={true}
-                    control={control}
-                    rules={{
-                      required: false,
-                    }}
-                  />
-                  <CustomerActivityLogs customer_log={activityLogs} />
-                </AccordionDetails>
-              </AccordionStyle>
-            </Grid>
-
-            <Grid item xs={12} textAlign="right">
-              <MuiSubmitBtn
-                sx={{ height: '2.125rem !important' }}
-                width="4rem !important"
-                variant={'contained'}
-                text={'Save'}
+            <Grid item xs={12} md={12}>
+              <MuiTextField
+                name="comment"
+                multiline={true}
+                changehandler={() => setIsDraft(true)}
+                rows={3}
+                label={t('comment')}
+                control={control}
+                rules={{
+                  required: false,
+                }}
               />
             </Grid>
+            <Grid item xs={12} textAlign="right">
+              <MuiSubmitBtn
+                width="8.75rem !important"
+                variant={'contained'}
+                text={id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+              />
+            </Grid>
+            <Grid item xs={12} lg={6}></Grid>
           </Grid>
         </Grid>
         {/* {id || singleCustomer?.id ? (

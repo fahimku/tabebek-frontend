@@ -534,9 +534,6 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.customers} />}>
           <Route path="sales" element={<Sales />} />
           <Route path="customers" element={<Customers />} />
-          <Route path="customer-groups" element={<CustomersGroupMain />} />
-          <Route path="customer-groups-add" element={<AddUpdateCustomerGroup />} />
-          <Route path="customer-groups-edit/:id" element={<AddUpdateCustomerGroup />} />
           <Route path="customers" element={<CustomersOutlet />}>
             <Route path="create" element={<AddUpdateCustomer />} />
             <Route path="update/:id" element={<AddUpdateCustomer />} />

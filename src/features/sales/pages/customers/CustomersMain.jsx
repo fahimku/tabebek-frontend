@@ -7,14 +7,7 @@ import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import { useForm } from 'react-hook-form';
 import MuiModal from '../../../../components/ui/MuiModal';
-import {
-  HeadTitle,
-  HtmlTooltip,
-  MoreIcon,
-  TitleWrapper,
-  Wrapper,
-  boxWrapper,
-} from '../../../../services/shared/sharedStyle';
+import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
 import { DeleteCustomer, GetCustomers, SearchCustomerGroup } from './config/CustomerApi';
 import { ExportFile } from '../../../../services/shared/SharedApi';
 import DropDown from '../../../../components/ui/DropDown';
@@ -71,7 +64,7 @@ const CustomersMain = () => {
     const args = {
       ...body,
       search: customerFilters?.search || '',
-      customer_code: Number(customerFilters?.customer_code) || '',
+      customer_code: customerFilters?.customer_code || '',
       status: customerFilters?.status || '', // pending from rizwan bhai
       customer_status: '', // empty for the time
       customer_type: customerFilters?.customer_type || '',
@@ -151,15 +144,9 @@ const CustomersMain = () => {
         }}
         onClick={() => handlePatientNavigate()}
       >
-        <HtmlTooltip
-          title={
-            <Typography variant="caption" color="inherit">
-              {row?.name}
-            </Typography>
-          }
-        >
+        <Tooltip placement="left" title={`${row?.name}`}>
           <span>{`${row?.name} `}</span>
-        </HtmlTooltip>
+        </Tooltip>
       </Typography>
     );
     return <CustomTableCell value={name} />;
