@@ -237,7 +237,9 @@ const ApptDndCalendar = () => {
           slotPropGetter={slotPropGetter}
           eventPropGetter={(event, start, end, isSelected) => {
             const isClassClr = event?.appointment_id
-              ? apptColor(event?.appointment_status)
+              ? event?.service_type === 'Consultation'
+                ? '#fff93cf0'
+                : apptColor(event?.appointment_status)
               : event?.class_id
                 ? event?.color || '#ffa4ead9'
                 : event?.color || '#c1c1c1';
@@ -246,6 +248,7 @@ const ApptDndCalendar = () => {
               style: {
                 border: `1px solid ${isClassClr}`,
                 backgroundColor: isClassClr,
+                color: event?.service_type === 'Consultation' ? '#000' : '',
                 // left: !event?.color ? 'calc(0 + 3px) !important' : 'calc(100 + 3px) !important',
                 // width: !event?.color ? 'calc(100 + 3px) !important' : 'calc(100 + 3px) !important',
                 // zIndex: event?.color ? '0' : '10',

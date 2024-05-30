@@ -7,8 +7,8 @@ import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import {
-  ExportPatientClinicNoteSummary,
   GetPatientClinicReport,
+  GetPatientClinicalExcel,
   GetReportBUApi,
   GetReportStaff,
   GetReportStaffSp,
@@ -24,6 +24,8 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import DatePicker from 'react-datepicker';
 import SearchInvoicePatient from 'src/features/billing-new/components/SearchInvoicePatient';
 import PatientClinicNoteReportTable from './PatientClinicNoteReportTable';
+import moment from 'moment';
+import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 
 const PatientClinicNoteReport = () => {
   const dispatch = useDispatch();
@@ -120,9 +122,11 @@ const PatientClinicNoteReport = () => {
   const handleStaffOpen = () => {
     setDocLoading(true);
     if (reportStaffList?.length === 0) {
-      dispatch(GetReportStaff()).then(() => {
-        setDocLoading(false);
-      });
+      dispatch(GetReportStaff())
+        .unwrap()
+        .then(() => {
+          setDocLoading(false);
+        });
     }
   };
 
@@ -213,27 +217,6 @@ const PatientClinicNoteReport = () => {
         setTotalRows(data?.total_rows);
         setLoading(false);
       });
-  };
-
-  const downloadExcel = () => {
-    var arr = [];
-    watch('speciality_id')?.sub_specialities?.map((i) => {
-      arr.push(i?.id);
-    });
-
-    const body = {
-      business_unit_id: watch('business_unit_id')?.id || '',
-      sub_specialty_id: [],
-      patient_id: watch('patient_id')?.id,
-      staff_id: watch('staff_id')?.id,
-      created_by_id: watch('created_by_id'),
-      start_date: getDateFormate(watch('start_date')) || '',
-      end_date: getDateFormate(watch('end_date')) || '',
-      start_point: 0,
-      limit: rowsPerPage,
-    };
-
-    dispatch(ExportPatientClinicNoteSummary(body));
   };
 
   const filters = (
@@ -343,6 +326,72 @@ const PatientClinicNoteReport = () => {
       </Grid>
     </Grid>
   );
+
+  const downloadExcel = async () => {
+    var arr = [];
+    watch('speciality_id')?.sub_specialities?.map((i) => {
+      arr.push(i?.id);
+    });
+    var docId = watch('staff_id')?.id ? [watch('staff_id')?.id] : [];
+
+    const exlBody = {
+      business_unit_id: watch('business_unit_id')?.id || '',
+      speciality_id: watch('speciality_id')?.id || '',
+      sub_specialty_id: arr || [],
+      patient_id: watch('patient_id')?.id || '',
+      staff_id: docId || [],
+      created_by_id: watch('created_by_id')?.id || '',
+      start_date: getDateFormate(watch('start_date')) || '',
+      end_date: getDateFormate(watch('end_date')) || '',
+      start_point: 0,
+      limit: 1000000,
+    };
+
+    dispatch(GetPatientClinicalExcel(exlBody))
+      .unwrap()
+      .then(async ({ data }) => {
+        if (data?.success) {
+          // Flatten the array
+          var flattenedArray =
+            data?.data &&
+            data?.data?.length > 0 &&
+            data?.data?.reduce((result, row) => {
+              result.push([
+                row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-',
+                row?.patient_mrn || '-',
+                `${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''}`,
+                row?.gender || '-',
+                row?.iqama_id_no || '-',
+                row?.doctor_name || '-',
+                row?.speciality || '-',
+                row?.appointment_id || '-',
+                row?.diagnosis || '-',
+                row?.chiefcomplaint || '-',
+                (row?.template_note?.length !== 0 ? 'Yes' : 'No') || '-',
+                row?.created_by || '-',
+              ]);
+              return result;
+            }, []);
+
+          var titles = [
+            'Visit Date',
+            'Patient MRN',
+            'Patient Name',
+            'Gender',
+            'Patient ID',
+            'Practitioner Name',
+            'Speciality',
+            'Appointment No.',
+            'Diagonosis',
+            'Chief Complaints',
+            'Clinic Notes',
+            'Created By',
+          ];
+
+          await handleDownloadXLSX([titles, ...(flattenedArray || [])], 'PatientClinicalnotesSummary');
+        }
+      });
+  };
 
   return (
     <>

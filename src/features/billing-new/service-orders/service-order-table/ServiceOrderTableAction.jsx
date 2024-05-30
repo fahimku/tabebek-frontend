@@ -10,7 +10,6 @@ import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnot
 import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
 import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
 import ServiceOrderStatus from '../add-update-service-orders/service-order-details/ServiceOrderStatus';
-import { AmendServiceOrder } from '../config/ServiceOrderApi';
 import { handleSOAmendObj, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 
 const ServiceOrderTableAction = () => {
@@ -27,6 +26,8 @@ const ServiceOrderTableAction = () => {
     approve_service_order_print,
     service_order_payment,
   } = roleHasPermissionList;
+  const amendTo = singleServiceOrderObj?.ahmed_to_information;
+  // const amendFrom = singleServiceOrderObj?.ahmed_from_information;
 
   const isStatus = singleServiceOrderObj?.status;
 
@@ -47,13 +48,13 @@ const ServiceOrderTableAction = () => {
 
   const handleSOAmend = () => {
     dispatch(handleServiceOrderStatus(true));
-    // dispatch(AmendServiceOrder(body));
     dispatch(
       handleSOAmendObj({
         check: 'amendObj',
       })
     );
-    navigate(`/update-service-order/${singleServiceOrderObj?.id}`);
+    navigate(`/add-service-order`);
+    setAnchorEl(null);
   };
 
   const createInvLink = () => {
@@ -105,7 +106,8 @@ const ServiceOrderTableAction = () => {
     isStatus !== 'Closed' &&
     singleServiceOrderObj?.paid_status !== 'To Deliver' &&
     singleServiceOrderObj?.paid_status !== 'Paid' &&
-    isStatus !== 'Cancelled';
+    isStatus !== 'Cancelled' &&
+    isStatus !== 'Amend';
 
   const isInvCreate =
     (isStatus === 'To Deliver and Bill' || isStatus === 'To Bill') &&
@@ -115,28 +117,31 @@ const ServiceOrderTableAction = () => {
     service_order_invoice?.add;
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;
-  const isApprovePrint = approve_service_order_print?.view;
+  const isApprovePrint = printObjectServiceOrderView && isStatus !== 'Amend' && approve_service_order_print?.view;
+  const isHoldClose = isStatus !== 'Completed' && isStatus !== 'Draft' && isStatus !== 'Amend';
+
   const isCancelSO =
     (isStatus === 'To Bill' ||
       isStatus === 'To Deliver' ||
       isStatus === 'To Deliver and Bill' ||
       isStatus === 'Complated') &&
     billing_service_order?.delete;
-  const isAmendSO = isStatus === 'Cancelled';
+  const isAmendSO = isStatus === 'Cancelled' && !amendTo?.id;
 
   return (
     <Box display="flex">
-      <InvoiceToolbar handleOpen={() => handleDraftPreview(singleServiceOrderObj?.id)}>
-        {isDraftPrint ? (
+      {isDraftPrint && (
+        <InvoiceToolbar handleOpen={() => handleDraftPreview()}>
           <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={footerTotalObj} />
-        ) : (
-          // isApprovePrint &&
-          printObjectServiceOrderView && (
-            <ServiceOrderApprovedPrint printObj={printObjectServiceOrderView} footerTotalObj={footerTotalObj} />
-          )
-        )}
-      </InvoiceToolbar>
-      {isStatus !== 'Completed' && isStatus !== 'Draft' && <ServiceOrderStatus />}
+        </InvoiceToolbar>
+      )}
+      {isApprovePrint && (
+        <InvoiceToolbar handleOpen={() => handleDraftPreview()}>
+          <ServiceOrderApprovedPrint printObj={printObjectServiceOrderView} footerTotalObj={footerTotalObj} />
+        </InvoiceToolbar>
+      )}
+
+      {isHoldClose && <ServiceOrderStatus />}
 
       {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO) && (
         <IconButton onClick={(event) => handleOpen(event)}>

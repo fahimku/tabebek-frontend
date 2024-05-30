@@ -1,4 +1,4 @@
-import { Box, IconButton, Tooltip } from '@mui/material';
+import { Box, IconButton } from '@mui/material';
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -13,40 +13,18 @@ import SettingsIcon from '@mui/icons-material/Settings';
 
 const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const [open, setOpen] = useState(false);
-  const [omittedColumns, setOmittedColumns] = useState([
-    'Practitioner Name',
-    'Speciality',
-    'Appointment No.',
-    'Patient MRN',
-    'Patient Name',
-    'Visit Date',
-    'Claim ID',
-    'Diagonosis',
-    'Chief Complaints',
-    'Clinic Notes',
-  ]);
+  const [omittedColumns, setOmittedColumns] = useState(['Diagonosis', 'Chief Complaints']);
+  // console.log(tableData);
 
   const tableColums = [
     {
-      name: 'Practitioner Name',
-      sortable: false,
-      minWidth: '5rem',
-      omit: false,
-      selector: (row, i) => i + 1,
-    },
-    {
-      name: 'Speciality',
+      name: 'Visit Date',
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      selector: (row) => (row?.registration_date ? moment(row?.registration_date).format('DD-MM-YYYY') : '-'),
-    },
-    {
-      name: 'Appointment No.',
-      sortable: true,
-      minWidth: '9rem',
-      omit: false,
-      selector: (row) => row?.salutation || '-',
+      cell: (row) => (
+        <CustomTableCell value={row?.appointment_date ? moment(row?.appointment_date).format('DD-MM-YYYY') : '-'} />
+      ),
     },
     {
       name: 'Patient MRN',
@@ -62,49 +40,80 @@ const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePer
       omit: false,
       minWidth: '8rem',
       cell: (row) => {
-        const iValue = <Box>{` ${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}</Box>;
+        const iValue = <Box>{`${row?.first_name || ''} ${row?.middle_name || ''} ${row?.family_name || ''} `}</Box>;
         return <CustomTableCell value={iValue || '-'} />;
       },
-      selector: (row) => (
-        <Tooltip placement="left" title={` ${row?.first_name || ''} ${row?.family_name || ''}`}>
-          <span>{` ${row?.first_name || ''} ${row?.family_name || ''}`}</span>
-        </Tooltip>
-      ),
     },
     {
-      name: 'Visit Date',
+      name: 'Gender',
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
+      selector: (row) => row?.gender || '-',
     },
     {
-      name: 'Claim ID',
+      name: 'Patient ID',
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
+      selector: (row) => row?.iqama_id_no || '-',
     },
+    {
+      name: 'Practitioner Name',
+      sortable: false,
+      minWidth: '5rem',
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.doctor_name || '-'} />,
+      selector: (row) => row?.doctor_name || '',
+    },
+    {
+      name: 'Speciality',
+      sortable: false,
+      minWidth: '9rem',
+      omit: false,
+      selector: (row) => row?.speciality || '-',
+    },
+    {
+      name: 'Appointment No.',
+      sortable: true,
+      minWidth: '9rem',
+      omit: false,
+      selector: (row) => row?.appointment_id || '-',
+    },
+    // {
+    //   name: 'Claim ID',
+    //   sortable: false,
+    //   minWidth: '9rem',
+    //   omit: false,
+    //   cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
+    // },
     {
       name: 'Diagonosis',
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
+      cell: (row) => row?.diagnosis || '-',
     },
     {
       name: 'Chief Complaints',
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
+      cell: (row) => <CustomTableCell value={row?.chiefcomplaint || '-'} />,
     },
     {
       name: 'Clinic Notes',
       sortable: false,
       minWidth: '9rem',
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.iqama_id_no || '-'} />,
+      cell: (row) => (row?.template_note?.length !== 0 ? 'Yes' : 'No'),
+    },
+    {
+      name: 'Created By',
+      sortable: false,
+      minWidth: '9rem',
+      omit: false,
+      cell: (row) => row?.created_by || '-',
     },
     {
       name: (
@@ -165,7 +174,14 @@ const PatientClinicNoteReportTable = ({ tableData, loading, totalRows, handlePer
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Practitioner Name', 'Speciality', 'Appointment No.', 'Patient MRN', 'Patient Name']}
+        preDisabled={[
+          'Visit Date',
+          'Practitioner Name',
+          'Speciality',
+          'Appointment No.',
+          'Patient MRN',
+          'Patient Name',
+        ]}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

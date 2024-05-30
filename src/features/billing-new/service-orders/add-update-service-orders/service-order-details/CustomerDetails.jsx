@@ -15,7 +15,9 @@ import MuiCheckBox from 'src/components/form/MuiCheckBox';
 const CustomerDetails = ({ control, viewOnly, watch }) => {
   const dispatch = useDispatch();
   const fetchData = useRef(false);
-  const { serviceOrderCustomerList } = useSelector((state) => state.ServiceOrderSlice);
+  const { serviceOrderCustomerList, singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const amendTo = singleServiceOrderObj?.ahmed_to_information;
+  const amendFrom = singleServiceOrderObj?.ahmed_from_information;
 
   useEffect(() => {
     if (fetchData.current) return;
@@ -140,6 +142,33 @@ const CustomerDetails = ({ control, viewOnly, watch }) => {
             ))}
           </MuiSelect>
         </Grid>
+        {amendTo?.id && (
+          <Grid item xs={12} lg={6}>
+            {/* <Link to={amendTo?.order_number ? `/order` : `/asfsad`}>
+            {amendTo?.order_number ? `Order - ${amendTo?.order_number}` : `DRFT - ${amendTo?.draft_number}`}
+          </Link> */}
+            <MuiTextField
+              name="amend_to"
+              label={t('Amended To')}
+              inputValue={
+                amendTo?.order_number ? `Order - ${amendTo?.order_number}` : `DRFT - ${amendTo?.draft_number}`
+              }
+              disabled={true}
+            />
+          </Grid>
+        )}
+        {amendFrom?.id && (
+          <Grid item xs={12} lg={6}>
+            <MuiTextField
+              name="amend_from"
+              label={t('Amended From')}
+              inputValue={
+                amendFrom?.order_number ? `Order - ${amendFrom?.order_number}` : `DRFT - ${amendFrom?.draft_number}`
+              }
+              disabled={true}
+            />
+          </Grid>
+        )}
       </Grid>
     </>
   );
