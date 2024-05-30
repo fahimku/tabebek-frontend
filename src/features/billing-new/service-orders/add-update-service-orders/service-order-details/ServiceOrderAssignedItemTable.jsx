@@ -571,7 +571,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, c_id, billType, viewOnly }) 
         c_id={c_id}
       />
     ),
-    []
+    [viewOnly, service_order_discount?.add]
   );
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
