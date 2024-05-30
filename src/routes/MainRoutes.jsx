@@ -218,7 +218,7 @@ import Invoices from 'src/features/billing-new/invoices';
 import Receipts from 'src/features/billing/components/Receipts';
 import CreditNotes from 'src/features/billing/components/CreditNotes';
 import PricingInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice';
-import InsuranceMain from 'src/features/insurance/pages/insurance/InsuranceMain';
+import InsuranceMain from 'src/features/insurance/pages/insurance/PayerMain';
 import AddUpdatePurchaseInvoice from 'src/features/purchases/pages/purchase-orders/purchase-invoice/components/AddUpdatePurchaseInvoice';
 import BuyingSettings from 'src/features/purchases/pages/Settings/BuyingSettings';
 import PurchasesChargesAndTaxesTemplate from 'src/features/purchases/pages/Settings/PurchasesChargesAndTaxesTemplate';
@@ -326,6 +326,8 @@ import WaitingAppointmentMain from 'src/features/schedules/waiting';
 import PatientDemographics from 'src/features/reports/components/patient-reports/patient-demographics/PatientDemographics';
 import CustomersGroupMain from 'src/features/sales/pages/customer-groups/CustomersGroupMain';
 import AddUpdateCustomerGroup from 'src/features/sales/pages/customer-groups/components/AddUpdateCustomer';
+import AddUpdatePayer from 'src/features/insurance/pages/insurance/new/AddUpdatePayer';
+import PayerMain from 'src/features/insurance/pages/insurance/PayerMain';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -602,7 +604,9 @@ const MainRoutes = () => {
         {/* @insurance */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.insurance} />}>
           <Route path="insurance-dashboard" element={<Insurance />} />
-          <Route path="insurance" element={<InsuranceMain />} />
+          <Route path="payers" element={<PayerMain />} />
+          <Route path="payers-add" element={<AddUpdatePayer />} />
+          <Route path="payers-edit/:id" element={<AddUpdatePayer />} />
           <Route path="insurance" element={<InsuranceOutlet />}>
             <Route path="create" element={<AddUpdateInsurance />} />
             <Route path="update/:id" element={<AddUpdateInsurance />} />

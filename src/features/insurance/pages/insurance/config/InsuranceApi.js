@@ -3,6 +3,57 @@ import apiInstance from '../../../../../config/AxiosInstance';
 import { baseUrl } from '../../../../../config/baseUrl';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
+// ISRAIL GULZAR ADDED
+export const InsTpaList = createAsyncThunk('insurance/InsTpaList', async () => {
+  let result = await apiInstance
+    .get(`ins-tpa-list`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const TpaInsurances = createAsyncThunk('insurance/TpaInsurances', async (id) => {
+  let result = await apiInstance
+    .get(`tpa-insurances/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+export const GetInsuranceCompany = createAsyncThunk('insurance/GetInsuranceCompany', async (body) => {
+  let result = await AsyncInstance.post(`get-insuarnce-company`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const AddInsuranceCompany = createAsyncThunk('insurance/AddInsuranceCompany', async (body) => {
+  let result = await apiInstance
+    .post(`add-insuarnce-company`, body)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+// ---------
 export const GetInsuranceCompanies = createAsyncThunk('insurance/GetInsuranceCompanies', async (body) => {
   let result = await AsyncInstance.post(`get-insuarnce-company`, body)
     .then(function (response) {
@@ -58,18 +109,6 @@ export const SharedServiceTableBU = createAsyncThunk('insurance/SharedServiceTab
     .post(`branch-services/${id}`, body)
     .then((response) => response)
     .catch((error) => error.response);
-
-  return result;
-});
-export const AddInsuranceCompany = createAsyncThunk('insurance/AddInsuranceCompany', async (body) => {
-  let result = await apiInstance
-    .post(`add-insuarnce-company`, body)
-    .then(function (response) {
-      return response;
-    })
-    .catch(function (error) {
-      return error.response;
-    });
 
   return result;
 });

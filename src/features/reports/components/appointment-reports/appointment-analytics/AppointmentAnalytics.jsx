@@ -119,13 +119,13 @@ const AppointmentAnalytics = () => {
       intervals.push({
         title:
           interval === 'weekly'
-            ? 'Week'
+            ? `Week - ${intervalStartDate.getFullYear()}`
             : interval === 'monthly'
-              ? 'Month'
+              ? `Month - ${intervalStartDate.getFullYear()}`
               : interval === 'yearly'
-                ? 'Year'
+                ? `Year - ${intervalStartDate.getFullYear()}`
                 : interval === 'quarterly'
-                  ? 'Quarter'
+                  ? `Quarter - ${intervalStartDate.getFullYear()}`
                   : '' + ' ' + (intervals.length + 1) + ' ' + intervalStartDate.getFullYear(),
         start_date: formatDate(intervalStartDate),
         end_date: formatDate(intervalEndDate),
@@ -308,7 +308,7 @@ const AppointmentAnalytics = () => {
       noValidate
       onSubmit={handleSubmit((data) => handleFilters(data))}
     >
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <Autocomplete
           disableClearable={true}
           size="small"
@@ -363,7 +363,7 @@ const AppointmentAnalytics = () => {
           )}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <FormControl sx={{ minWidth: '100%' }}>
           <InputLabel>Type</InputLabel>
           <InputLabel htmlFor="type-select">Type</InputLabel>
@@ -379,7 +379,7 @@ const AppointmentAnalytics = () => {
           </Select>
         </FormControl>
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <Autocomplete
           multiple
           limitTags={1}
@@ -485,7 +485,7 @@ const AppointmentAnalytics = () => {
           )}
         />
       </Grid> */}
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <Autocomplete
           multiple
           sx={insuranceStyle}
@@ -546,7 +546,7 @@ const AppointmentAnalytics = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <FormControl sx={{ minWidth: '100%' }}>
           <InputLabel htmlFor="interval-select">Interval</InputLabel>
           <Select
@@ -565,7 +565,7 @@ const AppointmentAnalytics = () => {
           </Select>
         </FormControl>
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <MuiDatePicker
           label={t('start_date')}
           maxDate={filtersAppointmentAnalytics.end_date}
@@ -576,7 +576,7 @@ const AppointmentAnalytics = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      <Grid item xs={6} md={3}>
         <MuiDatePicker
           label={t('End Date')}
           minDate={filtersAppointmentAnalytics.start_date}
@@ -592,6 +592,7 @@ const AppointmentAnalytics = () => {
       </Grid>
     </Grid>
   );
+  console.log('tableData', tableData);
 
   return (
     <>
@@ -645,7 +646,7 @@ export const appointmentStatusList = [
   'Arrived',
   'In Progress',
   'Completed',
-  'Canceled',
+  'Cancelled',
 ];
 const serviceTypeList = [
   'Consultation',

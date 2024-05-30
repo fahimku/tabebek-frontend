@@ -226,12 +226,12 @@ export default function MiniDrawer() {
       icon: icon('ic_clinic'),
       role: clinical_module?.view,
     },
-    // {
-    //   name: t('insurance'),
-    //   to: '/insurance-dashboard',
-    //   icon: icon('ic_gen_setting'),
-    //   role: insurance?.view,
-    // },
+    {
+      name: t('Payers'),
+      to: '/payers',
+      icon: icon('ic_gen_setting'),
+      role: insurance?.view,
+    },
     // {
     //   name: t('Gen. Settings'),
     //   to: '/tabebek-settings',

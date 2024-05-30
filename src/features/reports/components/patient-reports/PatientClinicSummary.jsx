@@ -74,7 +74,7 @@ const PatientClinicSummary = () => {
                 })
               );
               const body = {
-                business_unit_id: buId,
+                business_unit_id: buId || '',
                 speciality_id: data[0]?.id,
                 sub_speciality_id: data[0]?.sub_specialities[0]?.id,
                 starff_ids: [],
@@ -93,7 +93,7 @@ const PatientClinicSummary = () => {
       });
 
       const body = {
-        business_unit_id: watch('branch') || reportBUList[0]?.id,
+        business_unit_id: watch('branch') || reportBUList[0]?.id || '',
         speciality_id: watch('speciality_id')?.id || reportSpecialityList[0]?.id,
         sub_speciality_id: watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id,
         starff_ids: arr,
@@ -123,7 +123,7 @@ const PatientClinicSummary = () => {
     });
 
     const body = {
-      business_unit_id: data?.branch?.id || reportBUList[0]?.id,
+      business_unit_id: data?.branch?.id || reportBUList[0]?.id || '',
       speciality_id: watch('speciality_id')?.id || reportSpecialityList[0]?.id,
       sub_speciality_id: watch('sub_speciality_id')?.id || reportSubSpecialityList[0]?.id,
       starff_ids: arr,
@@ -132,7 +132,7 @@ const PatientClinicSummary = () => {
       start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
       end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
     };
-    // console.log(body);
+
     dispatch(GetPatientClinicReport(body));
   };
 

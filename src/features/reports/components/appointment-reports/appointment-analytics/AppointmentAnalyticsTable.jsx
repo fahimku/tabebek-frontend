@@ -15,7 +15,8 @@ const AppointmentAnalyticsTable = ({ tableData, filters, loading }) => {
       let total = [];
       const columnArr = tableData[0]?.analytics_report.map(({ title }, index) => {
         return {
-          name: title + ' ' + (index + 1),
+          // name: title + ' ' + (index + 1),
+          name: title,
           sortable: false,
           selector: (row) => {
             const report = (row?.analytics_report[index] && row?.analytics_report[index]?.count) || 0;
@@ -40,6 +41,7 @@ const AppointmentAnalyticsTable = ({ tableData, filters, loading }) => {
         // },
       ];
 
+      console.log('copyArr', copyArr);
       setTableColumns(copyArr);
     }
   }, [tableData]);

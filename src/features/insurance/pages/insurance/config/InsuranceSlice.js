@@ -16,8 +16,19 @@ const InsuranceSlice = createSlice({
     insuranceActiveServicesList: [],
     insuranceArchivedServicesList: [],
     insuranceDashboardObj: {},
+
+    payersFilters: {
+      customer_id: '',
+      tpa_id: '',
+      code: '',
+      status: '',
+      company_type: '',
+    },
   },
   reducers: {
+    handlePayersFilters: (state, action) => {
+      state.payersFilters[action.payload.check] = action.payload.value;
+    },
     GetSingleCustomer: (state, action) => {
       state.viewSingleCustomer = action.payload;
     },
@@ -63,6 +74,14 @@ const InsuranceSlice = createSlice({
     },
   },
   extraReducers: {
+    // israil gulzar added
+
+    ['insurance/GetInsuranceCompany/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    // --------------
     ['insurance/AssignInsuranceCreditorServices/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
@@ -187,6 +206,7 @@ export const {
   HandleInsuranceActiveServicesList,
   HandleInsuranceArchivedServicesList,
   handleViewSingleInsurance,
+  handlePayersFilters,
 } = InsuranceSlice.actions;
 
 export default InsuranceSlice.reducer;
