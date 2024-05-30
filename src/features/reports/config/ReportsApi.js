@@ -310,8 +310,16 @@ export const GetPractionerSaleReport = createAsyncThunk(
 export const GetPatientClinicReport = createAsyncThunk(
   'reports/GetPatientClinicReport',
   async (body) =>
-    // await AsyncInstance.post(`patient-clinical-note-report`, body)
-    await AsyncInstance.post(`clinical-note-created`, body)
+    await AsyncInstance.post(`patient-clinical-note-report`, body)
+      // await AsyncInstance.post(`clinical-note-created`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetPatientClinicalExcel = createAsyncThunk(
+  'reports/GetPatientClinicalExcel',
+  async (body) =>
+    await AsyncInstance.post(`patient-clinical-note-report`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
