@@ -178,8 +178,9 @@ export const ViewInsuranceCompany = createAsyncThunk('insurance/ViewInsuranceCom
 // classes Apis
 
 export const GetInsuranceClasses = createAsyncThunk('insurance/GetInsuranceClasses', async (body) => {
+  console.log('body',body)
   let result = await apiInstance
-    .post(`get-insuarnce-company-classes`, body)
+    .get(`get-insuarnce-company-classes/${body.insurance_company_id}`)
     .then((response) => response)
     .catch((error) => error.response);
 

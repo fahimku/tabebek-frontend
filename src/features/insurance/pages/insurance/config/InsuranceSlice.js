@@ -30,6 +30,15 @@ const InsuranceSlice = createSlice({
     handlePayersFilters: (state, action) => {
       state.payersFilters[action.payload.check] = action.payload.value;
     },
+    handleResetFilters: (state) => {
+      state.payersFilters = {
+        customer_id: '',
+        tpa_id: '',
+        code: '',
+        status: '',
+        company_type: '',
+      };
+    },
     handleSinglePayerObject: (state, action) => {
       state.singlePayerObject = action.payload;
     },
@@ -211,6 +220,7 @@ export const {
   HandleInsuranceArchivedServicesList,
   handleViewSingleInsurance,
   handlePayersFilters,
+  handleResetFilters,
   handleSinglePayerObject,
 } = InsuranceSlice.actions;
 

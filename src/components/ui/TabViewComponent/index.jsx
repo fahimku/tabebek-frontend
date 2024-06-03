@@ -5,7 +5,7 @@ import Tab from '@mui/material/Tab';
 import IconButton from '@mui/material/IconButton';
 import Typography from '@mui/material/Typography';
 import { NavigateNext, NavigateBefore } from '@mui/icons-material';
-import { boxWrapper } from 'src/services/shared/sharedStyle';
+import { boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 
 const TabViewComponent = ({
   contentArr,
@@ -24,55 +24,28 @@ const TabViewComponent = ({
     }
   };
   return (
-    <Box className="mainWrapper" sx={boxWrapper}>
-      <Box sx={{ display: 'flex', alignItems: 'center', flexWrap: 'wrap-reverse' }}>
+    <>
+      <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange}>
           {contentArr.map((itm, index) => (
             <Tab key={index} disabled={itm.isDisabled} label={itm.label} {...tabProps} />
           ))}
         </Tabs>
-
-        {!isHidePageChanger && (
-          <Box sx={{ marginLeft: 'auto', color: '#4fb6bb' }}>
-            <IconButton variant={'outlined'} sx={{ color: '#4fb6bb', mr: 0.5 }}>
-              {' '}
-              <NavigateBefore
-                onClick={() => {
-                  if (handlePreviousPage) {
-                    handlePreviousPage();
-                  }
-                }}
-                sx={{ cursor: 'pointer' }}
-              />
-            </IconButton>
-            Page
-            <IconButton variant={'outlined'} sx={{ ml: 0.5, color: '#4fb6bb' }}>
-              {' '}
-              <NavigateNext
-                onClick={() => {
-                  if (handleNextPage) {
-                    handleNextPage();
-                  }
-                }}
-                sx={{ cursor: 'pointer' }}
-              />
-            </IconButton>
-          </Box>
-        )}
       </Box>
-
-      {contentArr.map((itm, index) => (
-        <TabPanel
-          id={`singleTabPanel_${index}`}
-          className={`singleTabPanel singleTabPanel_${index}`}
-          key={index}
-          value={value}
-          index={index}
-        >
-          {itm.component}
-        </TabPanel>
-      ))}
-    </Box>
+      <Box className="mainWrapper" sx={boxWrapper}>
+        {contentArr.map((itm, index) => (
+          <TabPanel
+            id={`singleTabPanel_${index}`}
+            className={`singleTabPanel singleTabPanel_${index}`}
+            key={index}
+            value={value}
+            index={index}
+          >
+            {itm.component}
+          </TabPanel>
+        ))}
+      </Box>
+    </>
   );
 };
 

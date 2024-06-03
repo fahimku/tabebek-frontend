@@ -15,7 +15,7 @@ import { GetInsuranceCompanies, InsTpaList, TpaInsurances } from '../config/Insu
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { handlePayersFilters } from '../config/InsuranceSlice';
 
-const InsuranceTable = () => {
+const InsuranceTable = ({ isShow }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
 
@@ -24,7 +24,6 @@ const InsuranceTable = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { insurance_companies } = roleHasPermissionList;
 
-  const [isShow, setIsShow] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [loading, setLoading] = useState(0);
@@ -169,7 +168,7 @@ const InsuranceTable = () => {
           renderInput={(params) => <TextField {...params} label="TPA" variant="outlined" focused />}
         />
       </Grid>
-      <Grid item xs={2}>
+      <Grid item xs={3}>
         <MuiSubmitBtn text={t('filter')} />
       </Grid>
     </Grid>
@@ -252,24 +251,6 @@ const InsuranceTable = () => {
       <Box sx={boxWrapper}>
         <PermissionsGate access={insurance_companies?.view}>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <Wrapper>
-                  <IconButton
-                    sx={{
-                      backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-                      color: (t) => (isShow ? t.palette.secondary.main : ''),
-                    }}
-                    onClick={() => setIsShow(!isShow)}
-                  >
-                    <FilterAltIcon />
-                  </IconButton>
-                  <IconButton onClick={() => clearFilters()}>
-                    <FilterAltOffIcon />
-                  </IconButton>
-                </Wrapper>
-              </TitleWrapper>
-            </Grid>
             <Grid item xs={12}>
               {isShow ? filters : ''}
             </Grid>
