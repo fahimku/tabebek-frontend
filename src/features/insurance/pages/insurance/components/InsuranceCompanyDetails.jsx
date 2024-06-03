@@ -111,7 +111,7 @@ const InsuranceCompanyDetails = () => {
         dispatch(handleViewSingleInsurance({}));
       });
     } else {
-      dispatch(AddInsuranceCompany(body.insuranceObj));
+      dispatch(AddPayersCompany(body.insuranceObj));
       // .then(() => {
       //   dispatch(handleViewSingleInsurance({}));
       // });
