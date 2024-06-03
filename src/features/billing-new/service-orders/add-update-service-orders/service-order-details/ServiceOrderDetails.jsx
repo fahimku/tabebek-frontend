@@ -376,6 +376,7 @@ const ServiceOrderDetails = () => {
     }
     if (fetchRef.current) return;
     fetchRef.current = true;
+    reset();
     if (state?.id) {
       handleStateApi(state?.id);
     } else if (id || singleServiceOrderObj?.id) {
@@ -573,7 +574,7 @@ const ServiceOrderDetails = () => {
       return i.mode_of_payment?.mode;
     });
 
-    if (!watch('sp')?.id) toast.warn('please select Speciality');
+    if (!watch('sp')?.id) toast.warn('please select speciality');
     else if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
@@ -742,6 +743,7 @@ const ServiceOrderDetails = () => {
           advance_amount: usedAdvance,
           payment_method: modeArr,
           bill_services: billArr,
+          is_so: true,
         };
         setLoading(true);
         dispatch(CreateServiceOrder(createBody))

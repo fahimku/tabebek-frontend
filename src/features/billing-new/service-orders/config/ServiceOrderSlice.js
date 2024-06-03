@@ -39,6 +39,10 @@ const ServiceOrderSlice = createSlice({
         state.soStaffList = [];
         state.totalUnallocatedAmt = 0;
         state.unallocatedPaymentList = [];
+        state.amendSOId = null;
+        state.singleServiceOrderObj = null;
+        state.selectedItemsList = [];
+        state.footerTotalObj = null;
       }
     },
     handleSOSelectedItems: (state, { payload }) => {

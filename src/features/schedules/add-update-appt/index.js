@@ -102,10 +102,15 @@ const AddUpdateAppt = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
+          const spData = {
+            id: newObj?.speciality_information?.id,
+            speciality_name: newObj?.speciality_information?.speciality_name,
+            sub_specialities: [newObj?.sub_specialty_id],
+          };
           setValue('patient_id', newObj?.patient_information);
           setValue('patient_type', newObj?.patient_type);
           setValue('staff_id', newObj?.staff_id);
-          setValue('speciality_id', newObj?.speciality_information);
+          setValue('speciality_id', spData);
           setValue('date', newObj?.appointment_date);
           setValue('till_date', newObj?.recuring_appointment?.end_date);
           setValue('visit_type', newObj?.visit_type);

@@ -570,11 +570,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         recurringObj = watch('repeat_appt') ? handleRecurringArr() : null;
       }
 
-      const subSpValue = singleApptData?.id
-        ? singleApptData?.sub_specialty_id?.id
-        : data?.speciality_id?.sub_specialities?.length > 0
-          ? data?.speciality_id?.sub_specialities[0]?.id
-          : '';
+      const subSpValue =
+        data?.speciality_id?.sub_specialities?.length > 0 ? data?.speciality_id?.sub_specialities[0]?.id : '';
 
       const body = {
         id: singleApptData?.id,
