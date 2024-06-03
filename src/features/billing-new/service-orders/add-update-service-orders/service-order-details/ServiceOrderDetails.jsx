@@ -41,6 +41,7 @@ import ServiceOrderSideModal from '../service-order-side-modal';
 import moment from 'moment';
 import ServiceOrderAdvancePayment from './ServiceOrderAdvancePayment';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import ServiceOrderAssignQtyModal from './ServiceOrderAssignQtyModal';
 
 const ServiceOrderDetails = () => {
   const dispatch = useDispatch();
@@ -88,7 +89,9 @@ const ServiceOrderDetails = () => {
   const logedInBUObj = logedinBusinessunitList[0];
 
   const [show, setShow] = useState(false);
+  const [bulkServiceModal, setBulkServiceModal] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [isCheckedApptQty, setCheckedApptQty] = useState(false);
 
   const calcFunc = () => {
     var c_id = singleServiceOrderObj?.patient_information?.country_id || watch('patient_id')?.country_id;
@@ -423,11 +426,9 @@ const ServiceOrderDetails = () => {
     else setShow(true);
   };
 
-  const handleServiceOrder = (type) => {
-    if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
+  const handleSelectedItems = () => {
     var billArr = [];
     var Apptdate = new Date(singleServiceOrderObj?.appt_class_information?.appointment_date) > new Date('2012-01-01');
-
     selectedItemsList?.map((i) => {
       var servicePkgObj = {
         id: singleServiceOrderObj?.status === 'Amend' ? i?.service_package_id : i?.id,
@@ -453,19 +454,24 @@ const ServiceOrderDetails = () => {
         quantity: i?.quantity,
         type: i?.type,
         approval: 'No',
-        allow_bulk:
-          id && Apptdate
-            ? i?.quantity <= 1
-              ? false
-              : singleServiceOrderObj?.type === 'Class'
-                ? false
-                : i?.inventory_setting_information?.allow_bulk || false
-            : true,
+        allow_bulk: false,
       };
       if (i?.type === 'Service') {
+        var bulkStatus = false;
+        if (id && Apptdate) {
+          if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
+            bulkStatus = false;
+          } else {
+            bulkStatus = i?.inventory_setting_information?.allow_bulk;
+          }
+        } else {
+          bulkStatus = i?.inventory_setting_information?.allow_bulk;
+        }
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
         servicePkgObj.service_type = i?.service_type;
+        servicePkgObj.allow_bulk = bulkStatus;
+        servicePkgObj.appt_qty = i?.appt_qty || 0;
       } else {
         var pkgPrice = 0;
         var pkgNetAmt = 0;
@@ -476,6 +482,16 @@ const ServiceOrderDetails = () => {
         var pkgVatAmt = 0;
         var pkgServices = [];
         var orderTypeList = i?.services?.map((sI) => {
+          var bStatus = false;
+          if (id && Apptdate) {
+            if (sI?.quantity === sI?.appt_qty || sI?.quantity <= 1) {
+              bStatus = false;
+            } else {
+              bStatus = sI?.inventory_setting_information?.allow_bulk;
+            }
+          } else {
+            bStatus = sI?.inventory_setting_information?.allow_bulk;
+          }
           var innerServiceObj = {
             id: singleServiceOrderObj?.status === 'Amend' ? sI?.service_package_id : sI?.id,
             code: sI?.code,
@@ -502,9 +518,9 @@ const ServiceOrderDetails = () => {
             quantity: sI?.quantity,
             type: sI?.type,
             approval: 'No',
-            allow_bulk:
-              singleServiceOrderObj?.type === 'Class' ? false : sI?.inventory_setting_information?.allow_bulk || false,
+            allow_bulk: bStatus,
             service_type: sI?.service_type,
+            appt_qty: sI?.appt_qty || 0,
           };
 
           pkgServices.push(innerServiceObj);
@@ -540,6 +556,11 @@ const ServiceOrderDetails = () => {
     var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
     const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
 
+    return { billArr, getUniqueOrderArr };
+  };
+
+  const handleServiceOrder = (type) => {
+    if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
     var advanceAmt = parseFloat(totalUnallocatedAmt) || 0;
     var netAmt = parseFloat(footerTotalObj?.net_amount) || 0;
     var receiptAmt = parseFloat(watch('receipt_amount')) || 0;
@@ -558,6 +579,12 @@ const ServiceOrderDetails = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
+    var isBulkService = null;
+    if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
+      isBulkService = selectedItemsList?.find(
+        (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
+      );
+    }
 
     splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
@@ -579,7 +606,11 @@ const ServiceOrderDetails = () => {
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
     else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
-    else {
+    else if (isBulkService?.id) {
+      setBulkServiceModal(true);
+      setCheckedApptQty(true);
+    } else {
+      var { billArr, getUniqueOrderArr } = handleSelectedItems();
       var usedAdvance = [];
       unallocatedPaymentList?.map((item) => {
         if (Number(item?.allocate_amount) > 0) {
@@ -607,8 +638,6 @@ const ServiceOrderDetails = () => {
           create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
           create_time: watch('create_time'),
           allow_bulk: logedInBUObj?.setting?.allow_bulk,
-          // phaly asy tha abi parameter ka name change hoa h.
-          // allow_bulk: logedInBUObj?.setting?.allow_bulk_with_or_without_payment,
           customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
           gross_amt: footerTotalObj?.gross_amount,
           discount_amt: footerTotalObj?.discount_amount,
@@ -637,7 +666,7 @@ const ServiceOrderDetails = () => {
           status: type,
           cost_center_id: watch('cost_center_id') || '',
           warehouses_id: watch('warehouses_id') || '',
-          appt_class_id: singleServiceOrderObj?.appt_class_id || singleServiceOrderObj?.appt_class_id || '',
+          appt_class_id: singleServiceOrderObj?.appt_class_id || '',
           type: singleServiceOrderObj?.type || '',
         },
       };
@@ -671,7 +700,6 @@ const ServiceOrderDetails = () => {
                 } else {
                   dispatch(handleServiceOrderStatus(true));
                 }
-                // navigate('/billings/0');
               } else {
                 dispatch(
                   handleSOSelectedItems({
@@ -703,7 +731,6 @@ const ServiceOrderDetails = () => {
           });
       } else {
         const createBody = {
-          // customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
           patient_id: singleServiceOrderObj?.patient_id || watch('patient_id')?.id,
           patient_type: 'Cash',
           specialty_id: watch('sp')?.id,
@@ -712,12 +739,9 @@ const ServiceOrderDetails = () => {
           bill_type: watch('bill_type'),
           business_unit_id: logedInBUObj?.id,
           comment: watch('comment') || '',
-          // activity_log: 'llllloooooogggggg',
           delivery_date: moment(new Date()).format('DD-MM-YYYY'),
           create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
           create_time: watch('create_time'),
-          // cost_center_id: watch('cost_center_id') || '',
-          // warehouses_id: watch('warehouses_id') || '',
           allow_bulk: true,
           gross_amt: footerTotalObj?.gross_amount,
           discount_amt: footerTotalObj?.discount_amount,
@@ -899,6 +923,13 @@ const ServiceOrderDetails = () => {
           close={() => setShow(false)}
           c_id={singleServiceOrderObj?.patient_information?.country_id || watch('patient_id')?.country_id}
           pType={singleServiceOrderObj?.bill_type || watch('patient_id')?.bill_type}
+        />
+      )}
+      {bulkServiceModal && (
+        <ServiceOrderAssignQtyModal
+          open={bulkServiceModal}
+          close={() => setBulkServiceModal(false)}
+          tableData={selectedItemsList}
         />
       )}
     </>

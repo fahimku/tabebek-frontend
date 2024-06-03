@@ -85,6 +85,7 @@ const ApptBilling = ({ watch }) => {
   const handleAdded = (value) => {
     console.log(value);
   };
+  console.log({ selectedBulkServices, appointment_services });
 
   return (
     <>
