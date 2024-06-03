@@ -55,6 +55,7 @@ const ServiceOrderSlice = createSlice({
             ...payload?.item,
             quantity: 1,
             actual_quantity: 1,
+            appt_qty: 0,
             type: 'Service',
           });
         }
@@ -67,7 +68,7 @@ const ServiceOrderSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0 });
           });
           arr.push({
             ...payload?.item,
@@ -82,6 +83,17 @@ const ServiceOrderSlice = createSlice({
         var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
 
         arr[payload?.index].quantity = qtyValue;
+        state.selectedItemsList = arr;
+      } else if (payload?.check === 'appQty') {
+        var arr = [...state?.selectedItemsList];
+        var mainQty = arr[payload?.index].quantity;
+        var qtyValue = parseFloat(payload?.value);
+        if (qtyValue > 0 && qtyValue <= mainQty) {
+          arr[payload?.index].appt_qty = qtyValue;
+        } else {
+          arr[payload?.index].appt_qty = mainQty;
+        }
+
         state.selectedItemsList = arr;
       } else if (payload?.check === 'discPercent') {
         var arr = [...state?.selectedItemsList];
@@ -111,6 +123,17 @@ const ServiceOrderSlice = createSlice({
           (Number(serviceArr[payload.index]?.price || 0) * Number(serviceArr[payload.index]?.quantity || 0));
         serviceArr[payload.index].discount = (discPercent * 100).toFixed(6);
 
+        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
+      } else if (payload?.check === 'innerQty') {
+        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
+
+        var mainQty = serviceArr[payload?.index].quantity;
+        var qtyValue = parseFloat(payload?.value);
+        if (qtyValue > 0 && qtyValue <= mainQty) {
+          serviceArr[payload?.index].appt_qty = qtyValue;
+        } else {
+          serviceArr[payload?.index].appt_qty = mainQty;
+        }
         state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
         const { newArr, footerObj } = cashItemsCalculation(
@@ -206,6 +229,7 @@ const ServiceOrderSlice = createSlice({
             ...item,
             discount: item?.implement_discount,
             discount_amount: item?.implement_discount_amount,
+            appt_qty: 0,
           };
         });
         state.selectedItemsList = arr;

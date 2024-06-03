@@ -64,7 +64,7 @@ const ActiveTempNotePermissionModal = ({ selectedId, open, close }) => {
                     if (data?.success) {
                       setMultiSpList(data?.data);
                       data?.data?.some((item) => {
-                        if (spStr.includes(String(item?.speciality_id))) {
+                        if (spStr.includes(String(item?.id))) {
                           item?.doctorInfo.map((sItem) => docList.push(sItem));
                           // console.log(item);
                           newSps.push(item);
@@ -107,7 +107,7 @@ const ActiveTempNotePermissionModal = ({ selectedId, open, close }) => {
             let newDocs = [];
 
             spSelected?.map((item) => {
-              const index = spData?.findIndex((sp) => sp?.speciality_id === item?.speciality_id);
+              const index = spData?.findIndex((sp) => sp?.id === item?.id);
               if (index !== -1) {
                 newSps.push(item);
                 docSelected?.map((docItem) => {
@@ -153,7 +153,7 @@ const ActiveTempNotePermissionModal = ({ selectedId, open, close }) => {
   };
 
   const handleSpDelete = (selectedId) => {
-    handleSpChange(spSelected?.filter((item) => item?.speciality_id !== selectedId));
+    handleSpChange(spSelected?.filter((item) => item?.id !== selectedId));
   };
 
   const handleDocDelete = (selectedId) => {
@@ -162,7 +162,7 @@ const ActiveTempNotePermissionModal = ({ selectedId, open, close }) => {
 
   const handleSubmitPermission = () => {
     let buIds = buSelected.map((a) => a.id);
-    let spIds = spSelected.map((a) => a.speciality_id);
+    let spIds = spSelected.map((a) => a.id);
     let docIds = docSelected.map((a) => a.id);
     const body = {
       id: selectedId,
@@ -188,7 +188,7 @@ const ActiveTempNotePermissionModal = ({ selectedId, open, close }) => {
 
   return (
     <>
-      <MuiDialog close={close} open={open} title={t('Treatment Note Permissions 113')} size="lg">
+      <MuiDialog close={close} open={open} title={t('Treatment Note Permissions')} size="lg">
         <Grid container spacing={2} marginTop>
           <Grid item xs={12} md={4}>
             <Autocomplete
@@ -231,7 +231,7 @@ const ActiveTempNotePermissionModal = ({ selectedId, open, close }) => {
               value={spSelected}
               onChange={(_, newValue) => handleSpChange(newValue)}
               getOptionLabel={(option) => option?.speciality_name || ''}
-              isOptionEqualToValue={(option, value) => option?.speciality_id === value?.speciality_id}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
               renderTags={(tagValue, getTagProps) =>
                 tagValue
                   ?.slice(0, 2)
@@ -289,9 +289,9 @@ const ActiveTempNotePermissionModal = ({ selectedId, open, close }) => {
               {spSelected?.map((item) => (
                 <Chip
                   size="small"
-                  key={item?.speciality_id}
+                  key={item?.id}
                   label={item?.speciality_name}
-                  onDelete={() => handleSpDelete(item?.speciality_id)}
+                  onDelete={() => handleSpDelete(item?.id)}
                 />
               ))}
             </Stack>
