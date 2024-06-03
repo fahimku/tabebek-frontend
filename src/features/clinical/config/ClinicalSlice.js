@@ -1165,6 +1165,16 @@ const ClinicalSlice = createSlice({
         state.clinicalPList = data?.data;
       }
     },
+    ['clinical/GetMdRptSoapNoteHistory/fulfilled']: (state, { payload: { status, data } }) => {
+      if (status === 200) {
+        state.soapNoteObj = {
+          subjective_soap: data?.data?.subjective_soap?.title,
+          objective_soap: data?.data?.objective_soap?.title,
+          assessment_soap: data?.data?.assessment_soap?.title,
+          plan_soap: data?.data?.plan_soap?.title,
+        };
+      }
+    },
   },
 });
 

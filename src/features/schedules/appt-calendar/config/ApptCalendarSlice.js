@@ -300,6 +300,22 @@ const handleBreakSlots = (rosterObj, resourceId, calDate) => {
       reason: 'There is already an appointment here.',
     });
   });
+  rosterObj?.class_time?.map((i) => {
+    const s = i?.start_time?.split(':');
+    const e = i?.end_time?.split(':');
+    const slotStart = new Date(date.getFullYear(), date.getMonth(), date.getDate(), s[0], s[1], s[2]);
+    const slotEnd = new Date(date.getFullYear(), date.getMonth(), date.getDate(), e[0], e[1], e[2]);
+    arr2.push({
+      start: slotStart,
+      end: slotEnd,
+      title: 'There is already a class here.',
+      resourceId,
+    });
+    arr4.push({
+      ...i,
+      reason: 'There is already a class here.',
+    });
+  });
   rosterObj?.custom_break?.map((i) => {
     const s = i?.start_time?.split(':');
     const e = i?.end_time?.split(':');

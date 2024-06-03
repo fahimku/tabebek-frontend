@@ -403,6 +403,12 @@ const AddUpdateApptSlice = createSlice({
             reason: 'There is already an appointment here.',
           });
         });
+        payload?.obj?.class_time?.map((i) => {
+          arr.push({
+            ...i,
+            reason: 'There is already a class here.',
+          });
+        });
         payload?.obj?.custom_break?.map((i) => {
           arr.push({
             ...i,
@@ -742,7 +748,12 @@ const handleRecurringData = (data, startTime, endTime) => {
   data?.map((item) => {
     var newList = [];
     if (item?.roster_info) {
-      newList = [...item?.roster_info?.temp_break, ...item?.roster_info?.book_time, ...item?.roster_info?.custom_break];
+      newList = [
+        ...item?.roster_info?.temp_break,
+        ...item?.roster_info?.book_time,
+        ...item?.roster_info?.custom_break,
+        ...item?.roster_info?.class_time,
+      ];
     }
     if (item?.roster_info?.roster?.available_status) {
       var isTrue = checkBlockTime(newList, startTime, endTime);

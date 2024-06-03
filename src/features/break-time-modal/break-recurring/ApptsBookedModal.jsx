@@ -8,7 +8,7 @@ import { fTimeString } from 'src/utils/formatTime';
 const ApptsBookedModal = ({ open, close, tableData }) => {
   return (
     <>
-      <MuiDialog open={open} title="You have appointments on these slots:" size="xs">
+      <MuiDialog open={open} title="You have Booked slots:" size="xs">
         <Grid container>
           <Grid item xs={12}>
             <List sx={checkListStyle}>
