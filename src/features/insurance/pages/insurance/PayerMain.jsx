@@ -13,7 +13,10 @@ import AddIcon from '@mui/icons-material/Add';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import InsuranceTable from './insurance-table';
 import GoBack from 'src/components/ui/GoBack';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
 import InsuranceArchivedTab from './insurance-archived-table';
+import { handleResetFilters } from './config/InsuranceSlice';
 
 const PayerMain = () => {
   const dispatch = useDispatch();
@@ -23,6 +26,7 @@ const PayerMain = () => {
   const { insurance_companies, insurance_policies } = roleHasPermissionList;
 
   const [show1, setShow1] = useState(false);
+  const [isShow, setIsShow] = useState(false);
   const [menu1, setMenu1] = useState(null);
 
   return (
@@ -45,12 +49,24 @@ const PayerMain = () => {
               onClick={() => navigate('/payers-add')}
             />
           )}
+          <IconButton
+            sx={{
+              backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+              color: (t) => (isShow ? t.palette.secondary.main : ''),
+            }}
+            onClick={() => setIsShow(!isShow)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton onClick={() => dispatch(handleResetFilters())}>
+            <FilterAltOffIcon />
+          </IconButton>
           <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
             <MoreVertIcon />
           </IconButton>
         </Wrapper>
       </TitleWrapper>
-      <InsuranceTable />
+      <InsuranceTable isShow={isShow} setIsShow={setIsShow} />
       {show1 && <ImportModal open={show1} close={() => setShow1(false)} name="insurance" type="insurance" />}
       {menu1 && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu1} setcontrol={setMenu1}>

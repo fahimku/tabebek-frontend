@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, Typography } from '@mui/material';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
 import { HtmlTooltip, dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -38,7 +38,7 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
 
   const TableNameField = ({ row }) => {
     const handlePatientNavigate = () => {
-      navigate(`payers-edit/${row?.id}`);
+      navigate(`/payers-edit/${row?.id}`);
     };
     const name = (
       <Typography
@@ -53,16 +53,8 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
         }}
         onClick={() => handlePatientNavigate()}
       >
-        <HtmlTooltip
-          title={
-            <Typography variant="caption" color="inherit">
-              {`${`INS - ${row?.code}` || '-'} `}
-            </Typography>
-          }
-        >
-          <Typography variant="caption" color="inherit">
-            {`${`INS - ${row?.code}` || '-'} `}
-          </Typography>
+        <HtmlTooltip title={<Typography> {`${`INS - ${row?.code}` || '-'}`} </Typography>}>
+          <span>{`${`INS - ${row?.code}` || '-'} `}</span>
         </HtmlTooltip>
       </Typography>
     );

@@ -602,8 +602,8 @@ const MainRoutes = () => {
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.insurance} />}>
           <Route path="insurance-dashboard" element={<Insurance />} />
           <Route path="payers" element={<PayerMain />} />
-          <Route path="payers-add" element={<AddUpdatePayer />} />
-          <Route path="payers-edit/:id" element={<AddUpdatePayer />} />
+          <Route path="payers-add" element={<AddUpdateInsurance />} />
+          <Route path="payers-edit/:id" element={<AddUpdateInsurance />} />
           <Route path="insurance" element={<InsuranceOutlet />}>
             <Route path="create" element={<AddUpdateInsurance />} />
             <Route path="update/:id" element={<AddUpdateInsurance />} />
