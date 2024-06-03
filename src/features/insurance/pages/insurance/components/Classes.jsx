@@ -23,6 +23,10 @@ import {
 } from '../config/InsuranceApi';
 import MuiModal from '../../../../../components/ui/MuiModal';
 import GoBack from 'src/components/ui/GoBack';
+import DataTable from 'react-data-table-component';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import ClassTableActions from './ClassTableActions';
 
 const Classes = () => {
   const dispatch = useDispatch();
@@ -84,16 +88,34 @@ const Classes = () => {
     reset();
   };
 
+  const tableColums = [
+    {
+      name: 'Class',
+      sortable: false,
+      selector: (row) => row?.class || '',
+    },
+
+    {
+      name: 'Action',
+      cell: (row) => (
+        <ClassTableActions
+          selectedItem={row}
+          setValue={setValue}
+          setActionId={setActionId}
+          handleReset={() => {
+            handleReset();
+            dispatch(GetInsuranceClasses(body));
+          }}
+        />
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
   const titles = [t('class'), t('action')];
   return (
     <>
       <Grid container spacing={3} component="form" noValidate onSubmit={handleSubmit(handleClass)}>
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <GoBack to="/insurance" />
-            <HeadTitle>{t('classes')}</HeadTitle>
-          </TitleWrapper>
-        </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
             isRequired={true}
@@ -108,50 +130,22 @@ const Classes = () => {
         <Grid item xs={12} md={6}>
           <MuiSubmitBtn text={actionId ? t('update') : t('save')} />
         </Grid>
+
         <Grid item xs={12}>
-          {insuranceClassesList?.total_rows !== 0 ? (
-            <>
-              <MuiTable headlist={titles}>
-                {insuranceClassesList?.data?.map((item) => (
-                  <TableRow key={item.id}>
-                    <TableCell>{item.class}</TableCell>
-                    <TableCell align="center">
-                      <MuiIcon
-                        statusImage={
-                          <BorderColorIcon
-                            onClick={() => {
-                              setValue('class', item.class);
-                              setActionId(item?.id);
-                            }}
-                          />
-                        }
-                      />
-                      <MuiIcon
-                        statusImage={
-                          <DeleteIcon
-                            onClick={() => {
-                              setActionId(item?.id);
-                              setOpenDelete(true);
-                            }}
-                          />
-                        }
-                      />
-                    </TableCell>
-                  </TableRow>
-                ))}
-              </MuiTable>
-              <MuiPagination
-                page={page1}
-                rowsPerPage={rowsPerPage1}
-                setPage={setPage1}
-                setRowsPerPage={setRowsPerPage1}
-                label={t('classes_per_page')}
-                count={insuranceClassesList?.total_rows}
-              />
-            </>
-          ) : (
-            <NoData value="classes" />
-          )}
+          <DataTable
+            title={''}
+            columns={tableColums}
+            data={(insuranceClassesList && insuranceClassesList?.data) || []}
+            pagination
+            paginationComponent={CustomTablePagination}
+            direction="auto"
+            responsive
+            subHeaderAlign="right"
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+          />
         </Grid>
       </Grid>
       <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

@@ -24,10 +24,23 @@ const InsuranceSlice = createSlice({
       status: '',
       company_type: '',
     },
+    singlePayerObject: null,
   },
   reducers: {
     handlePayersFilters: (state, action) => {
       state.payersFilters[action.payload.check] = action.payload.value;
+    },
+    handleResetFilters: (state) => {
+      state.payersFilters = {
+        customer_id: '',
+        tpa_id: '',
+        code: '',
+        status: '',
+        company_type: '',
+      };
+    },
+    handleSinglePayerObject: (state, action) => {
+      state.singlePayerObject = action.payload;
     },
     GetSingleCustomer: (state, action) => {
       state.viewSingleCustomer = action.payload;
@@ -102,7 +115,7 @@ const InsuranceSlice = createSlice({
         state.tpaList = data?.data;
       }
     },
-    ['insurance/AddInsuranceCompany/fulfilled']: (state, { payload: { data, status } }) => {
+    ['insurance/AddPayersCompany/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.viewSingleInsuranceCompany = data;
         toast.success(data?.message);
@@ -207,6 +220,8 @@ export const {
   HandleInsuranceArchivedServicesList,
   handleViewSingleInsurance,
   handlePayersFilters,
+  handleResetFilters,
+  handleSinglePayerObject,
 } = InsuranceSlice.actions;
 
 export default InsuranceSlice.reducer;

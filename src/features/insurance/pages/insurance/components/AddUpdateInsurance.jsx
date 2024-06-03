@@ -6,6 +6,8 @@ import { useParams } from 'react-router-dom';
 import { Box } from '@mui/system';
 import MuiToggle from '../../../../../components/ui/MuiToggle';
 import InsuranceServices from './InsuranceServices';
+import { Tabs, Tab, Typography } from '@mui/material';
+
 import Classes from './Classes';
 import CustomerDetail from './CustomerDetail';
 import InsuranceCompanyDetails from './InsuranceCompanyDetails';
@@ -23,17 +25,20 @@ const AddUpdateInsurance = () => {
   const { id } = useParams();
   const { viewSingleInsuranceCompany } = useSelector((state) => state.InsuranceSlice);
 
+  const handleTabChange = (event, newValue) => {
+    setCheck(newValue);
+  };
   const contentArr = [
     {
       label: 'Details',
       component: (
         <Grid container spacing={3}>
-          <Grid item xs={12} lg={7}>
+          <Grid item xs={12}>
             <InsuranceCompanyDetails />
           </Grid>
-          <Grid item xs={12} lg={5}>
+          {/* <Grid item xs={12} lg={5}>
             <CustomerDetail />
-          </Grid>
+          </Grid> */}
         </Grid>
       ),
     },
@@ -43,36 +48,20 @@ const AddUpdateInsurance = () => {
       component:
         id || viewSingleInsuranceCompany?.id ? (
           <>
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <GoBack to="/insurance" />
-                <HeadTitle>{t('services')}</HeadTitle>
-              </TitleWrapper>
+            <Grid container spacing={0}>
+              <Grid item xs={12}>
+                <Tabs value={check} onChange={handleTabChange}>
+                  <Tab label={`${t('services')}`} />
+                  <Tab label={`${t('packages')}`} />
+                  <Tab label={`${t('medicines')}`} />
+                  <Tab label={`${t('others')}`} />
+                </Tabs>
+                {check === 0 && <InsuranceServices />}
+                {check === 1 && <InsurancePackages />}
+                {check === 2 && <InsuranceMedicines />}
+                {check === 3 && <InsuranceOthers />}
+              </Grid>
             </Grid>
-            <Box mt={3}>
-              <MuiToggle>
-                <ToggleButton value="active" onClick={() => setCheck(0)}>
-                  {t('services')}
-                  {/* <sub>{`(${servicesList?.total_active_service})`}</sub> */}
-                </ToggleButton>
-                <ToggleButton value="packages" onClick={() => setCheck(1)}>
-                  {t('packages')}
-                  {/* <sub>{`(${servicesList?.total_archived_service})`}</sub> */}
-                </ToggleButton>
-                <ToggleButton value="medicines" onClick={() => setCheck(2)}>
-                  {t('medicines')}
-                  {/* <sub>{`(${servicesList?.total_active_service})`}</sub> */}
-                </ToggleButton>
-                <ToggleButton value="others" onClick={() => setCheck(3)}>
-                  {t('others')}
-                  {/* <sub>{`(${servicesList?.total_archived_service})`}</sub> */}
-                </ToggleButton>
-              </MuiToggle>
-              {check === 0 ? <InsuranceServices /> : null}
-              {check === 1 ? <InsurancePackages /> : null}
-              {check === 2 ? <InsuranceMedicines /> : null}
-              {check === 3 ? <InsuranceOthers /> : null}
-            </Box>
           </>
         ) : (
           <></>
@@ -90,7 +79,20 @@ const AddUpdateInsurance = () => {
     },
   ];
 
-  return <TabViewComponent {...{ contentArr, value, setValue }} />;
+  return (
+    <Box>
+      <Box item xs={12}>
+        <TitleWrapper>
+          <HeadTitle>
+            <GoBack to="/payers" />
+            {t(id ? 'Update Payer' : 'Add Payer')}
+          </HeadTitle>
+        </TitleWrapper>
+      </Box>
+
+      <TabViewComponent {...{ contentArr, value, setValue }} />
+    </Box>
+  );
 };
 
 export default AddUpdateInsurance;

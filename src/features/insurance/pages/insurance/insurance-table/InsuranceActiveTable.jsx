@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton } from '@mui/material';
-import { dataTableStyle } from 'src/services/shared/sharedStyle';
+import { Box, IconButton, Tooltip, Typography } from '@mui/material';
+import { HtmlTooltip, dataTableStyle } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { useNavigate } from 'react-router-dom';
@@ -9,6 +9,7 @@ import { useDispatch } from 'react-redux';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import InsuranceActiveTableAction from './InsuranceActiveTableAction';
+import MuiChip from 'src/components/form/MuiChip';
 
 const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
@@ -18,12 +19,54 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
   const [omittedColumns, setOmittedColumns] = useState([]);
   const [open, setOpen] = useState(false);
 
+  const handleStatusPayers = (status) => {
+    var color = '';
+    var bgColor = '';
+    if (status === 'Approved') {
+      color = 'rgb(17, 141, 87)';
+      bgColor = 'rgba(34, 197, 94, 0.16)';
+    } else if (status === 'Draft') {
+      color = 'rgb(99, 115, 129)';
+      bgColor = 'rgba(145, 158, 171, 0.16)';
+    } else if (status === 'Cancelled') {
+      color = 'rgb(183, 29, 24)';
+      bgColor = 'rgba(255, 86, 48, 0.16)';
+    }
+
+    return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
+  };
+
+  const TableNameField = ({ row }) => {
+    const handlePatientNavigate = () => {
+      navigate(`/payers-edit/${row?.id}`);
+    };
+    const name = (
+      <Typography
+        component="p"
+        sx={{
+          fontSize: '14px',
+          fontWeight: '600',
+          ':hover': {
+            color: (t) => t.palette.primary.main,
+            cursor: 'pointer',
+          },
+        }}
+        onClick={() => handlePatientNavigate()}
+      >
+        <HtmlTooltip title={<Typography> {`${`INS - ${row?.code}` || '-'}`} </Typography>}>
+          <span>{`${`INS - ${row?.code}` || '-'} `}</span>
+        </HtmlTooltip>
+      </Typography>
+    );
+    return <CustomTableCell value={name} />;
+  };
+
   const tableColums = [
     {
       name: 'Code',
       sortable: false,
       omit: false,
-      cell: (row) => `INS - ${row?.code}` || '-',
+      cell: (row) => <TableNameField row={row} />,
       selector: (row) => `INS - ${row?.code}` || '-',
     },
     {
@@ -72,11 +115,8 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
       name: 'Status',
       sortable: false,
       omit: false,
-      cell: (row) => row?.status || '',
-      style: {
-        minWidth: '0 !important',
-        color: 'green',
-      },
+
+      cell: (row) => handleStatusPayers(row?.status),
     },
     {
       name: (

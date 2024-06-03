@@ -18,7 +18,7 @@ const Insurance = () => {
       data: [
         {
           label: 'Payers',
-          redirect: '/insurance',
+          redirect: '/payers',
           hasPermission: services?.view,
         },
         {
@@ -42,7 +42,7 @@ const Insurance = () => {
           child: [
             {
               title: 'Payers',
-              redirect: '/insurance',
+              redirect: '/payers',
               hasPermission: services?.view,
             },
             {

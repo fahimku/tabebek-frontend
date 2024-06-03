@@ -9,6 +9,7 @@ import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from 'src/services/shared
 import { TabPanel } from 'src/components/ui/TabPanel';
 
 import CompanyDetails from './CompanyDetails';
+import { useParams } from 'react-router-dom';
 // import UserAccountSettings from './UserAccountSettings';
 // import ContactAndAddress from './ContactAndAddress';
 // import Tax from './Tax';
@@ -18,6 +19,7 @@ import CompanyDetails from './CompanyDetails';
 const AddUpdatePayer = () => {
   const [value, setValue] = useState(0);
 
+  const { id } = useParams();
   const tabs = [
     {
       Tab: <Tab label="Details" value={0} />,

@@ -3,20 +3,13 @@ import { AccordionDetails, AccordionSummary, FormControlLabel, Grid, MenuItem, R
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
 import MuiRadioBtn from '../../../../../components/form/MuiRadioBtn';
 import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
-import {
-  AddInsuranceCompany,
-  GetBUPaymentTerms,
-  GetSearchCustomer,
-  GetTpa,
-  UpdateInsuranceCompany,
-  ViewInsuranceCompany,
-} from '../config/InsuranceApi';
+import { AddPayersCompany, InsTpaList, TpaInsurances, UpdateInsuranceCompany } from '../config/InsuranceApi';
 import { GetSingleCustomer, handleViewSingleInsurance } from '../config/InsuranceSlice';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import GoBack from '../../../../../components/ui/GoBack';
@@ -28,8 +21,11 @@ import PayerLogsComponent from './PayerLogsComponent';
 const CompanyDetails = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const navigate = useNavigate();
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const [customersInsurance, setCustomersInsurance] = useState([]);
+  const [tpaInsurances, setTpaInsurances] = useState([]);
 
   const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
@@ -68,7 +64,7 @@ const CompanyDetails = () => {
   //           setCustomer(data?.customer_id?.name);
   //           setCompanyOption(data?.company_type);
   //           dispatch(GetSingleCustomer(data?.customer_id));
-  //           setValue('code', data?.code);
+  //           setValue('code', data?.customer_code);
   //           setValue('customer_id', data?.customer_id);
   //           setValue('company_type', data?.company_type);
   //           setValue('provider_id', data?.provider_id);
@@ -90,17 +86,29 @@ const CompanyDetails = () => {
   //       dispatch(RandomGeneratedCode('insurance'))
   //         .unwrap()
   //         .then(({ data: { data } }) => {
-  //           // console.log(data?.code);
-  //           setValue('code', data?.code);
+  //           // console.log(data?.customer_code);
+  //           setValue('code', data?.customer_code);
   //         });
   //     }
   //   }, []);
 
+  useEffect(() => {
+    dispatch(InsTpaList())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.data) {
+          setCustomersInsurance(data?.data);
+        }
+      });
+  }, []);
+
   const handleSubmitCompanyDetails = (data) => {
     const body = {
-      customer_id: data?.customer_id || '',
-      tpa_id: data?.tpa_id?.id || '',
-      company_type: data?.company_type || '',
+      customer_id: data?.customer_id?.id || '',
+      tpa_id: data?.customer_id?.customer_type === 'TPA' ? data?.tpa_id?.ins_customer_id : '',
+      // company_type:
+      //   data?.customer_id?.customer_type === 'TPA' ? data?.tpa_id?.customer_type : data?.customer_id?.customer_type,
+      company_type: data?.customer_id?.customer_type || '',
       provider_id: data?.provider_id || '',
       payer_id: data?.payer_id || '',
       free_folowup_days: data?.free_folowup_days || '',
@@ -111,17 +119,21 @@ const CompanyDetails = () => {
       activity_log: '',
       created_by_id: data?.created_by_id,
       approved_by_id: data?.approved_by_id,
-      business_unit_id: data?.data?.created_by_id?.id || '', //
+      business_unit_id: data?.business_unit_id?.id || '', //
       comment: '', // as we do yesterday
       activity_log: '', //for theime blank//for theime blank
     };
 
     if (id || viewSingleInsuranceCompany?.id) {
-      dispatch(UpdateInsuranceCompany(body)).then(() => {
-        dispatch(handleViewSingleInsurance({}));
-      });
+      dispatch(UpdateInsuranceCompany(body)).then(() => {});
     } else {
-      dispatch(AddInsuranceCompany(body)).then(() => {});
+      dispatch(AddPayersCompany(body))
+        .unwrap()
+        .then(({ success }) => {
+          if (success) {
+            navigate('/payers');
+          }
+        });
     }
   };
 
@@ -195,7 +207,6 @@ const CompanyDetails = () => {
           label={t('Business Unit')}
           list={logedinBusinessunitList}
           getOptionLabel={(option) => option.name || ''}
-          inputValue={customer}
           control={control}
           isRequired={true}
           rules={{
@@ -203,34 +214,51 @@ const CompanyDetails = () => {
           }}
         />
       </Grid>
+
       <Grid item xs={12} md={4}>
         <MuiAutoComplete
-          label={t('Customer Type')}
-          name="customer_type"
-          list={['TPA', 'Credit', 'Insurance', 'Company', 'Individual', 'Proprietorship', 'Partnership']}
-          getOptionLabel={(option) => option || ''}
+          name="customer_id"
+          label={t('Customer')}
+          list={customersInsurance || []}
+          getOptionLabel={(option) =>
+            `${option?.customer_code ? option?.customer_code + ' - ' : ''}${option?.name || ''}` || ''
+          }
           control={control}
-          //   isRequired={true}
-          //   rules={{
-          //     required: true,
-          //   }}
+          changehandler={(value) => {
+            if (value?.customer_type === 'TPA')
+              dispatch(TpaInsurances(value?.id))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data?.data) {
+                    setTpaInsurances(data?.data);
+                  }
+                });
+          }}
+          isRequired={true}
+          rules={{
+            required: true,
+          }}
         />
       </Grid>
-      <Grid item xs={12} md={4}>
-        <MuiAutoComplete
-          name="tpa_id"
-          label={t('TPA')}
-          defaultValue={customer}
-          list={searchCustomerList}
-          getOptionLabel={(option) => option.name || customer}
-          inputValue={customer}
-          control={control}
-          //   isRequired={true}
-          //   rules={{
-          //     required: true,
-          //   }}
-        />
-      </Grid>
+
+      {watch('customer_id')?.customer_type === 'TPA' && (
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            name="tpa_id"
+            label={t('TPA')}
+            list={tpaInsurances || ''}
+            getOptionLabel={(option) =>
+              `${option?.insurance_information?.customer_code ? option?.insurance_information?.customer_code + ' - ' : ''}${option?.insurance_information?.name || ''}` ||
+              ''
+            }
+            control={control}
+            isRequired={watch('customer_id')?.customer_type === 'TPA'}
+            rules={{
+              required: watch('customer_id')?.customer_type === 'TPA',
+            }}
+          />
+        </Grid>
+      )}
 
       <Grid item xs={12}>
         <AccordionStyle>

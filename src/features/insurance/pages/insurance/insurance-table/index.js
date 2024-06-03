@@ -15,7 +15,7 @@ import { GetInsuranceCompanies, InsTpaList, TpaInsurances } from '../config/Insu
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { handlePayersFilters } from '../config/InsuranceSlice';
 
-const InsuranceTable = () => {
+const InsuranceTable = ({ isShow }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
 
@@ -24,7 +24,6 @@ const InsuranceTable = () => {
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { insurance_companies } = roleHasPermissionList;
 
-  const [isShow, setIsShow] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
   const [loading, setLoading] = useState(0);
@@ -45,7 +44,19 @@ const InsuranceTable = () => {
 
   const fetchList = () => {
     setLoading(true);
-    dispatch(GetInsuranceCompanies(body))
+    dispatch(
+      GetInsuranceCompanies({
+        ...body,
+        ...{
+          company_type:
+            payersFilters?.customer_id?.customer_type === 'TPA' ? payersFilters?.customer_id?.customer_type : '',
+          status: payersFilters?.status || '',
+          code: payersFilters?.code || '',
+          tpa_id: payersFilters?.tpa_id?.id || '',
+          customer_id: payersFilters?.customer_id?.id || '',
+        },
+      })
+    )
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -63,13 +74,15 @@ const InsuranceTable = () => {
           setCustomersInsurance(data?.data);
         }
       });
-    // dispatch(TpaInsurances())
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.data) {
-    //       setTpaInsurances(data?.data);
-    //     }
-    //   });
+    if (payersFilters?.customer_id?.id) {
+      dispatch(TpaInsurances(payersFilters?.customer_id?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.data) {
+            setTpaInsurances(data?.data);
+          }
+        });
+    }
 
     if (fetchRef.current) return;
     fetchRef.current = true;
@@ -91,17 +104,6 @@ const InsuranceTable = () => {
       noValidate
       onSubmit={handleSubmit(fetchList)}
     >
-      <Grid item xs={6} md={3}>
-        <MuiTextField
-          name="search"
-          label={t('Search')}
-          inputValue={payersFilters.search}
-          changehandler={(value) => {
-            handleFilter({ check: 'search', value });
-          }}
-          placeholder="Code/Name/Org. Name/Email.."
-        />
-      </Grid>
       <Grid item xs={6} md={3}>
         <MuiTextField
           name="code"
@@ -154,6 +156,7 @@ const InsuranceTable = () => {
       </Grid>
       <Grid item xs={6} md={3}>
         <Autocomplete
+          disabled={payersFilters?.customer_id?.customer_type !== 'TPA'}
           getOptionLabel={(option) => option.name || ''}
           options={tpaInsurances || []}
           fullWidth
@@ -165,7 +168,7 @@ const InsuranceTable = () => {
           renderInput={(params) => <TextField {...params} label="TPA" variant="outlined" focused />}
         />
       </Grid>
-      <Grid item xs={2}>
+      <Grid item xs={3}>
         <MuiSubmitBtn text={t('filter')} />
       </Grid>
     </Grid>
@@ -248,24 +251,6 @@ const InsuranceTable = () => {
       <Box sx={boxWrapper}>
         <PermissionsGate access={insurance_companies?.view}>
           <Grid container spacing={2}>
-            <Grid item xs={12}>
-              <TitleWrapper>
-                <Wrapper>
-                  <IconButton
-                    sx={{
-                      backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-                      color: (t) => (isShow ? t.palette.secondary.main : ''),
-                    }}
-                    onClick={() => setIsShow(!isShow)}
-                  >
-                    <FilterAltIcon />
-                  </IconButton>
-                  <IconButton onClick={() => clearFilters()}>
-                    <FilterAltOffIcon />
-                  </IconButton>
-                </Wrapper>
-              </TitleWrapper>
-            </Grid>
             <Grid item xs={12}>
               {isShow ? filters : ''}
             </Grid>

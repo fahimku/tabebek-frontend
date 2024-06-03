@@ -7,6 +7,7 @@ import DropDown from 'src/components/ui/DropDown';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 import { DeleteInsuranceCompany, GetInsuranceCompanies } from '../config/InsuranceApi';
+import { handleSinglePayerObject } from '../config/InsuranceSlice';
 
 const InsuranceActiveTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -46,7 +47,8 @@ const InsuranceActiveTableAction = ({ selectedItem }) => {
   };
 
   const handleUpdateInsurance = () => {
-    navigate(`/insurance/update/${selectedItem?.id}`);
+    dispatch(handleSinglePayerObject(selectedItem));
+    navigate(`/payers-edit/${selectedItem?.id}`);
   };
 
   const handleDeleteInsurance = () => {

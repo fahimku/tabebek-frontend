@@ -5,8 +5,7 @@ import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 // ISRAIL GULZAR ADDED
 export const InsTpaList = createAsyncThunk('insurance/InsTpaList', async () => {
-  let result = await apiInstance
-    .get(`ins-tpa-list`)
+  let result = await AsyncInstance.get(`ins-tpa-list`)
     .then(function (response) {
       return response;
     })
@@ -18,8 +17,7 @@ export const InsTpaList = createAsyncThunk('insurance/InsTpaList', async () => {
 });
 
 export const TpaInsurances = createAsyncThunk('insurance/TpaInsurances', async (id) => {
-  let result = await apiInstance
-    .get(`tpa-insurances/${id}`)
+  let result = await AsyncInstance.get(`tpa-insurances/${id}`)
     .then(function (response) {
       return response;
     })
@@ -41,7 +39,7 @@ export const GetInsuranceCompany = createAsyncThunk('insurance/GetInsuranceCompa
   return result;
 });
 
-export const AddInsuranceCompany = createAsyncThunk('insurance/AddInsuranceCompany', async (body) => {
+export const AddPayersCompany = createAsyncThunk('insurance/AddPayersCompany', async (body) => {
   let result = await apiInstance
     .post(`add-insuarnce-company`, body)
     .then(function (response) {
@@ -180,8 +178,9 @@ export const ViewInsuranceCompany = createAsyncThunk('insurance/ViewInsuranceCom
 // classes Apis
 
 export const GetInsuranceClasses = createAsyncThunk('insurance/GetInsuranceClasses', async (body) => {
+  console.log('body',body)
   let result = await apiInstance
-    .post(`get-insuarnce-company-classes`, body)
+    .get(`get-insuarnce-company-classes/${body.insurance_company_id}`)
     .then((response) => response)
     .catch((error) => error.response);
 
