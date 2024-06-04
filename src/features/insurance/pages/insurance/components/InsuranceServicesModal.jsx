@@ -334,9 +334,8 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
       }
     }
 
-
-    formikTable.setFieldValue('rows', [...formikTable?.values?.rows, ...rowsToAdd]);
-
+    console.log(' [...formikTable?.values?.rows, ...rowsToAdd]', formikTable?.values?.rows, rowsToAdd);
+    formikTable.setFieldValue('rows', [...(formikTable?.values?.rows || []), ...(rowsToAdd || [])]);
   };
 
   const contextActions = useMemo(

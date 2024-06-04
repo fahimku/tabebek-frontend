@@ -26,7 +26,7 @@ const PayerMain = () => {
   const { insurance_companies, insurance_policies } = roleHasPermissionList;
 
   const [show1, setShow1] = useState(false);
-  const [isShow, setIsShow] = useState(false);
+  const [isShow, setIsShow] = useState(true);
   const [menu1, setMenu1] = useState(null);
 
   return (
@@ -38,17 +38,6 @@ const PayerMain = () => {
           {t('Payers')}
         </HeadTitle>
         <Wrapper>
-          {insurance_companies?.add && (
-            <MuiSubmitBtn
-              text={t('new')}
-              type="button"
-              width="5rem"
-              height="2rem"
-              textSize="16px"
-              startIcon={<AddIcon />}
-              onClick={() => navigate('/payers-add')}
-            />
-          )}
           <IconButton
             sx={{
               backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
@@ -61,6 +50,17 @@ const PayerMain = () => {
           <IconButton onClick={() => dispatch(handleResetFilters())}>
             <FilterAltOffIcon />
           </IconButton>
+          {insurance_companies?.add && (
+            <MuiSubmitBtn
+              text={t('new')}
+              type="button"
+              width="5rem"
+              height="2rem"
+              textSize="16px"
+              startIcon={<AddIcon />}
+              onClick={() => navigate('/payers-add')}
+            />
+          )}
           <IconButton onClick={(e) => setMenu1(e.currentTarget)}>
             <MoreVertIcon />
           </IconButton>
