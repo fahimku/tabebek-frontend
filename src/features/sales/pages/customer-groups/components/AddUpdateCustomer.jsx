@@ -21,6 +21,7 @@ const AddUpdateCustomerGroup = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
+
   const { customerPTList } = useSelector((state) => state.CustomerSlice);
   const { customersParentGroupList, singleCustomerGroup } = useSelector((state) => state.CustomerGroupSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);

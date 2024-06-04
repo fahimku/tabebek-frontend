@@ -74,25 +74,11 @@ const InsuranceTable = ({ isShow }) => {
           setCustomersInsurance(data?.data);
         }
       });
-    if (payersFilters?.customer_id?.id) {
-      dispatch(TpaInsurances(payersFilters?.customer_id?.id))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.data) {
-            setTpaInsurances(data?.data);
-          }
-        });
-    }
 
     if (fetchRef.current) return;
     fetchRef.current = true;
     fetchList();
   }, []);
-
-  const clearFilters = () => {
-    reset();
-    fetchList();
-  };
 
   const filters = (
     <Grid
@@ -150,6 +136,15 @@ const InsuranceTable = ({ isShow }) => {
           value={payersFilters?.customer_id || ''}
           onChange={(_, value) => {
             handleFilter({ check: 'customer_id', value });
+
+            if (value?.customer_type === 'TPA')
+              dispatch(TpaInsurances(value?.id))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data?.data) {
+                    setTpaInsurances(data?.data);
+                  }
+                });
           }}
           renderInput={(params) => <TextField {...params} label="Customers" variant="outlined" focused />}
         />
@@ -157,7 +152,9 @@ const InsuranceTable = ({ isShow }) => {
       <Grid item xs={6} md={3}>
         <Autocomplete
           disabled={payersFilters?.customer_id?.customer_type !== 'TPA'}
-          getOptionLabel={(option) => option.name || ''}
+          getOptionLabel={(option) =>
+            `${option?.insurance_information?.customer_code ? option?.insurance_information?.customer_code + ' - ' : ''} ${option?.insurance_information?.name || ''}`
+          }
           options={tpaInsurances || []}
           fullWidth
           size="small"

@@ -3,7 +3,7 @@ import { AccordionDetails, AccordionSummary, FormControlLabel, Grid, MenuItem, R
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
-import { useParams } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
 import { AccordionStyle, HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
@@ -32,6 +32,7 @@ import PayerLogsComponent from '../new/PayerLogsComponent';
 const InsuranceCompanyDetails = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const navigate = useNavigate();
   const { userData } = useSelector((state) => state.AuthSlice);
   const [tpaInsurances, setTpaInsurances] = useState([]);
   const [customersInsurance, setCustomersInsurance] = useState([]);
@@ -121,9 +122,12 @@ const InsuranceCompanyDetails = () => {
         dispatch(handleViewSingleInsurance({}));
       });
     } else {
-      dispatch(AddPayersCompany(body.insuranceObj)).then(() => {
-        dispatch(handleViewSingleInsurance({}));
-      });
+      dispatch(AddPayersCompany(body.insuranceObj))
+        .unwrap()
+        .then(({ data }) => {
+          dispatch(handleViewSingleInsurance({}));
+          navigate(`/payers-edit/${data?.data?.id}`, { replace: true });
+        });
     }
   };
 

@@ -2,6 +2,7 @@ import { Grid, Tab, Tabs, Box } from '@mui/material';
 import { t } from 'i18next';
 import React, { useState } from 'react';
 
+import { useParams } from 'react-router-dom';
 import GoBack from '../../../../../components/ui/GoBack';
 
 import { HeadTitle, TitleWrapper, boxWrapper, tabBox } from '../../../../../services/shared/sharedStyle';
@@ -17,6 +18,7 @@ import Settings from './Settings';
 
 const AddUpdateCustomer = () => {
   const [value, setValue] = useState(0);
+  const { id } = useParams();
 
   const tabs = [
     {
@@ -24,27 +26,26 @@ const AddUpdateCustomer = () => {
       TabPanel: <UserDetails />,
     },
     {
-      Tab: <Tab label="Account Settings" value={1} />,
+      Tab: <Tab label="Account Settings" disabled={!id} value={1} />,
       TabPanel: <UserAccountSettings />,
     },
     {
-      Tab: <Tab label="Contact And Address" value={2} />,
+      Tab: <Tab label="Contact And Address" disabled={!id} value={2} />,
       TabPanel: <ContactAndAddress />,
     },
     {
-      Tab: <Tab label="Tax" value={3} />,
+      Tab: <Tab label="Tax" value={3} disabled={!id} />,
       TabPanel: <Tax />,
     },
-    
+
     {
-      Tab: <Tab label="Sales Team" value={4} />,
+      Tab: <Tab label="Sales Team" value={4} disabled={!id} />,
       TabPanel: <SalesTeam />,
     },
     {
-      Tab: <Tab label="Settings" value={5} />,
+      Tab: <Tab label="Settings" value={5} disabled={!id} />,
       TabPanel: <Settings />,
     },
-    
   ];
 
   const handleChange = (_, newValue) => {
