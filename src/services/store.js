@@ -47,8 +47,8 @@ import InventoryUnitTypesSlice from 'src/features/Inventory/pages/unite-type/con
 import InventoryProductsSlice from 'src/features/Inventory/pages/product/configs/ProductCategorySlice';
 import DocBreakTimeSlice from 'src/features/schedules/pages/appointments/components/utils/blocks/break-time-modal/config/DocBreakTimeSlice';
 import ClassificationSlice from 'src/features/Classifications/config/ClassificationSlice';
-import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
-// import SpecialitiesSlice from 'src/features/Specialities/config/SpecialitiesSlice';
+// import SpecialitiesSlice from 'src/features/specialities/config/SpecialitiesSlice';
+import SpecialitiesSlice from 'src/features/Specialities/config/SpecialitiesSlice';
 import ModeOfPaymentSlice from 'src/features/accounts/pages/mode-of-payment/config/ModeOfPaymentSlice';
 import BillsPaymentSlice from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import CCItemsSlice from 'src/features/clinical/pages/current-Items/config/CCItemsSlice';
@@ -60,7 +60,7 @@ import ApptSlice from 'src/features/schedules/new-appointments/config/ApptSlice'
 import WaitingAppointmentSlice from 'src/features/schedules/waiting/configs/WaitingAppointmentSlice';
 import AddUpdateApptSlice from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import BreakTimeSlice from 'src/features/break-time-modal/config/BreakTimeSlice';
-import CustomerGroupsSlice from 'src/features/sales/pages/customer-groups/config/CustomerGroupSlice';
+import CustomerGroupSlice from 'src/features/sales/pages/customer-groups/config/CustomerGroupSlice'
 
 const reducers = combineReducers({
   SharedSlice,
@@ -117,7 +117,7 @@ const reducers = combineReducers({
   InventoryWhereHouseSlice,
   ClinicalCalendarSlice,
   ApptSlice,
-  CustomerGroupsSlice,
+  CustomerGroupSlice,
 
   WaitingAppointmentSlice,
 

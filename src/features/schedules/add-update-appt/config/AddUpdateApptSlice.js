@@ -263,8 +263,8 @@ const AddUpdateApptSlice = createSlice({
       } else if (payload?.check === 'bulkRemove') {
         var newArr = bulkArr?.filter((_, index) => index !== payload?.index);
         var obj1 = bulkArr?.find((_, index) => index === payload?.index);
-        if (obj1?.consume_quantity > 0) {
-          const newObj = { ...obj1, quantity: obj1?.consume_quantity };
+        if (obj1?.inv_qty > 0) {
+          const newObj = { ...obj1, quantity: obj1?.inv_qty };
           state.deletedBulkItems = [...state.deletedBulkItems, newObj];
         }
         state.selectedBulkServices = newArr;
@@ -280,7 +280,8 @@ const AddUpdateApptSlice = createSlice({
         payload?.newList?.map((i) => {
           if (i?.type === 'Service') {
             // var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
-            var remQty = Number(i?.consume_quantity);
+            // consume_quantity ab inv_qty h replace krna h inshAllah
+            var remQty = Number(i?.inv_qty);
             if (Number(i?.quantity) - remQty > 0) {
               lsArr.push({
                 ...i,
@@ -304,7 +305,7 @@ const AddUpdateApptSlice = createSlice({
             var arr3 = [];
             i?.services?.map((j) => {
               // var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
-              var remQty = Number(j?.consume_quantity);
+              var remQty = Number(j?.inv_qty);
               if (Number(j?.quantity) - remQty > 0) {
                 arr1.push({
                   ...i,
@@ -571,7 +572,7 @@ const AddUpdateApptSlice = createSlice({
         data?.data?.lock_services?.map((i) => {
           if (i?.type === 'Service') {
             // var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
-            var remQty = Number(i?.consume_quantity);
+            var remQty = Number(i?.inv_qty);
             if (Number(i?.quantity) - remQty > 0) {
               lsArr.push({
                 ...i,
@@ -589,7 +590,7 @@ const AddUpdateApptSlice = createSlice({
             var arr2 = [];
             i?.services?.map((j) => {
               // var remQty = Number(j?.consume_quantity) - Number(j?.credit_note_qty);
-              var remQty = Number(j?.consume_quantity);
+              var remQty = Number(j?.inv_qty);
               if (Number(j?.quantity) - remQty > 0) {
                 arr1.push({
                   ...i,
