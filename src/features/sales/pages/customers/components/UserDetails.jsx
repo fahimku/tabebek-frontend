@@ -187,8 +187,8 @@ const UserDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success === true) {
-            navigate('/customers');
-            reset();
+            // navigate('/customers');
+            // reset();
           }
         });
     } else {
@@ -196,8 +196,9 @@ const UserDetails = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success === true) {
-            navigate('/customers');
-            reset();
+            // navigate('/customers');
+            navigate(`/customers/update/${data?.data?.id}`, { replace: true });
+            // reset();
           }
         });
     }

@@ -2,7 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 
 const CustomerGroupsSlice = createSlice({
-  name: 'CustomerGroups',
+  name: 'customerGroups',
   initialState: {
     customersGroupList: [],
     customersParentGroupList: [],
@@ -21,6 +21,7 @@ const CustomerGroupsSlice = createSlice({
     },
     ['customerGroups/GetParentCustomerGroups/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        console.log('data?.data', data?.data)
         state.customersParentGroupList = data?.data;
       }
     },
@@ -29,11 +30,11 @@ const CustomerGroupsSlice = createSlice({
         state.customersGroupList = data?.data;
       }
     },
-    ['customerGroups/GetParentCustomerGroups/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.customersParentGroupList = data?.data;
-      }
-    },
+    // ['customerGroups/GetParentCustomerGroups/fulfilled']: (state, { payload: { data, status } }) => {
+    //   if (status === 200) {
+    //     state.customersParentGroupList = data?.data;
+    //   }
+    // },
     ['customerGroups/AddCustomer/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
