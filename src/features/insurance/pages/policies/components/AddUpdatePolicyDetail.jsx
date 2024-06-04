@@ -1,26 +1,24 @@
-import React, { useEffect, useState } from "react";
-import { Grid } from "@mui/material";
-import { t } from "i18next";
-import { Controller, useForm } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
-import { useNavigate, useParams } from "react-router-dom";
-import MuiSubmitBtn from "../../../../../components/form/MuiSubmitBtn";
-import MuiTextField from "../../../../../components/form/MuiTextField";
-import {
-  HeadTitle,
-  TitleWrapper,
-} from "../../../../../services/shared/sharedStyle";
-import MuiAutoComplete from "../../../../../components/form/MuiAutoComplete";
+import React, { useEffect, useState } from 'react';
+import { Grid } from '@mui/material';
+import { t } from 'i18next';
+import { Controller, useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { useNavigate, useParams } from 'react-router-dom';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import MuiTextField from '../../../../../components/form/MuiTextField';
+import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 import {
   AddPolicy,
+  FindInsurance,
   GetCreditorCompanies,
   GetInsuranceCompanies,
   UpdatePolicy,
   ViewSinglePolicy,
-} from "../config/PolicyApi";
-import MuiDatePicker from "../../../../../components/form/MuiDatePicker";
-import GoBack from "../../../../../components/ui/GoBack";
-import { RandomGeneratedCode } from "../../../../../services/shared/SharedApi";
+} from '../config/PolicyApi';
+import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
+import GoBack from '../../../../../components/ui/GoBack';
+import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 
 let today = new Date().toLocaleDateString();
 
@@ -28,29 +26,35 @@ const AddUpdatePolicyDetail = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
+  const [insuranceList, setInsuranceList] = useState([]);
+
+  const { userData } = useSelector((state) => state.AuthSlice);
+
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
-      code: "1",
-      policy_holder_name: "",
-      policy_number: "",
+      code: '1',
+      policy_holder_name: '',
+      policy_number: '',
       start_date: today,
       expiry_date: today,
-      certificate_number: "",
-      free_folowup_days: "",
-      free_folowup_days_dental: "",
-      contact_persion: "",
-      credit_limit: "",
-      address: "",
-      insurance_company_id: "",
-      coinsurance_by_id: "",
-      deductible_by_id: "",
+      certificate_number: '',
+      free_folowup_days: '',
+      free_folowup_days_dental: '',
+      contact_persion: '',
+      credit_limit: '',
+      address: '',
+      insurance_id: '',
+      coinsurance_by_id: '',
+      deductible_by_id: '',
+      network_id: '',
+      coverage_type: '',
+      insurance_id: '',
     },
   });
-  const { insuranceCompaniesList, creditorCompaniesList, singlePolicy } =
-    useSelector((state) => state.PolicySlice);
+  const { insuranceCompaniesList, creditorCompaniesList, singlePolicy } = useSelector((state) => state.PolicySlice);
   //   console.log(creditorCompaniesList);
 
-  const [companyOption, setCompanyOption] = useState(watch("company_type"));
+  const [companyOption, setCompanyOption] = useState(watch('company_type'));
 
   useEffect(() => {
     dispatch(GetInsuranceCompanies());
@@ -60,35 +64,48 @@ const AddUpdatePolicyDetail = () => {
         .unwrap()
         .then(({ data: { data } }) => {
           console.log(data);
-          setValue("code", data?.code);
-          setValue("policy_holder_name", data?.policy_holder_name);
-          setValue("policy_number", data?.policy_number);
-          setValue("start_date", data?.start_date);
-          setValue("expiry_date", data?.expiry_date);
-          setValue("certificate_number", data?.certificate_number);
-          setValue("free_folowup_days", data?.free_folowup_days);
-          setValue("free_folowup_days_dental", data?.free_folowup_days_dental);
-          setValue("contact_persion", data?.contact_persion);
-          setValue("credit_limit", data?.credit_limit);
-          setValue("address", data?.address);
-          setValue("insurance_company_id", data?.insurance_company_id);
-          setValue("coinsurance_by_id", data?.coinsurance_by_id);
-          setValue("deductible_by_id", data?.deductible_by_id);
+          setValue('code', data?.code);
+          setValue('policy_holder_name', data?.policy_holder_name);
+          setValue('policy_number', data?.policy_number);
+          setValue('start_date', data?.start_date);
+          setValue('expiry_date', data?.expiry_date);
+          setValue('certificate_number', data?.certificate_number);
+          setValue('free_folowup_days', data?.free_folowup_days);
+          setValue('free_folowup_days_dental', data?.free_folowup_days_dental);
+          setValue('contact_persion', data?.contact_persion);
+          setValue('credit_limit', data?.credit_limit);
+          setValue('address', data?.address);
+          setValue('insurance_id', data?.insurance_id);
+          setValue('coinsurance_by_id', data?.coinsurance_by_id);
+          setValue('deductible_by_id', data?.deductible_by_id);
+          setValue('network_id', data?.network_id || '');
+          setValue('coverage_type', data?.coverage_type || '');
+          setValue('insurance_id', data?.insurance_information || '');
         });
     } else {
-      dispatch(RandomGeneratedCode("policy_code"))
+      dispatch(RandomGeneratedCode('policy_code'))
         .unwrap()
         .then(({ data: { data } }) => {
-          setValue("code", data?.code);
+          setValue('code', data?.code);
         });
     }
   }, []);
 
-  const handleCreateUpdatePolicy = (data) => {
+  const handleCreateUpdatePolicy = ({ insurance_id, ...data }) => {
     // console.log(data);
     const body = {
       id: id || singlePolicy?.id,
-      policyObj: data,
+      policyObj: {
+        ...data,
+        insurance_id: insurance_id?.id,
+        status: 'Active',
+        business_unit_id: userData?.default_login_business_unit_id,
+        created_by_id: userData?.id,
+        approved_by_id: userData?.id,
+        message: id ? 'Updated Successfully' : 'Create Successfully',
+        comment: '',
+        activity_log: '',
+      },
     };
     if (id || singlePolicy?.id) {
       dispatch(UpdatePolicy(body));
@@ -97,41 +114,39 @@ const AddUpdatePolicyDetail = () => {
     }
   };
 
+  useEffect(() => {
+    if (userData?.default_login_business_unit_id) {
+      dispatch(FindInsurance(userData?.default_login_business_unit_id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setInsuranceList(data?.data);
+          }
+        });
+    }
+  }, []);
+
   return (
-    <Grid
-      container
-      spacing={2}
-      component="form"
-      noValidate
-      onSubmit={handleSubmit(handleCreateUpdatePolicy)}
-    >
-      <Grid item xs={12}>
-        <TitleWrapper>
-          <HeadTitle>
-            <GoBack to="/insurance/policy" />
-            {id ? t("update_policy") : t("new_policy")}
-          </HeadTitle>
-        </TitleWrapper>
-      </Grid>
-      <Grid item xs={12} md={2}>
+    <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleCreateUpdatePolicy)}>
+      <Grid item xs={12} md={4}>
         <MuiAutoComplete
           isRequired={true}
-          name="insurance_company_id"
+          name="insurance_id"
           disableClearable={true}
           disabled={id || singlePolicy?.id ? true : false}
-          label={t("insurance_company")}
+          label={t('insurance_company')}
           list={insuranceCompaniesList}
-          getOptionLabel={(option) => option.name || ""}
+          getOptionLabel={(option) => option.name || ''}
           control={control}
           rules={{
             required: true,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           name="code"
-          label={t("code")}
+          label={t('code')}
           control={control}
           disabled={true}
           rules={{
@@ -139,33 +154,33 @@ const AddUpdatePolicyDetail = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={true}
           name="policy_holder_name"
-          label={t("policy_holder_name")}
+          label={t('policy_holder_name')}
           control={control}
           rules={{
             required: true,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={true}
           name="policy_number"
-          label={t("policy_number")}
+          label={t('policy_number')}
           control={control}
           rules={{
             required: true,
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={6} md={4}>
         <MuiDatePicker
           name="start_date"
-          label={t("start_date")}
-          maxDate={watch("expiry_date")}
+          label={t('start_date')}
+          maxDate={watch('expiry_date')}
           inputFormat="dd-MM-yyyy"
           control={control}
           rules={{
@@ -173,11 +188,11 @@ const AddUpdatePolicyDetail = () => {
           }}
         />
       </Grid>
-      <Grid item xs={6} md={2}>
+      <Grid item xs={6} md={4}>
         <MuiDatePicker
           name="expiry_date"
-          label={t("expiry_date")}
-          minDate={watch("start_date")}
+          label={t('expiry_date')}
+          minDate={watch('start_date')}
           inputFormat="dd-MM-yyyy"
           isRequired={false}
           control={control}
@@ -186,91 +201,113 @@ const AddUpdatePolicyDetail = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="certificate_number"
-          label={t("certificate_number")}
+          label={t('certificate_number')}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="free_folowup_days"
-          label={t("free_followup_days")}
+          label={t('free_followup_days')}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="free_folowup_days_dental"
-          label={t("free_followup_days_dental")}
+          label={t('free_followup_days_dental')}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="contact_persion"
-          label={t("contact_person")}
+          label={t('contact_person')}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="credit_limit"
-          label={t("credit_limit")}
+          label={t('credit_limit')}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
+        <MuiTextField
+          isRequired={false}
+          name="network_id"
+          label={t('Network Id')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={4}>
+        <MuiTextField
+          isRequired={false}
+          name="coverage_type"
+          label={t('Coverage Type')}
+          control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid>
+      <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="address"
-          label={t("address")}
+          label={t('address')}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiAutoComplete
           name="coinsurance_by_id"
-          label={t("co_insurance_by")}
+          label={t('co_insurance_by')}
           list={creditorCompaniesList}
-          getOptionLabel={(option) => option.name || ""}
+          getOptionLabel={(option) => option.name || ''}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={2}>
+      <Grid item xs={12} md={4}>
         <MuiAutoComplete
           name="deductible_by_id"
           disableClearable={true}
-          label={t("deductable_by")}
+          label={t('deductable_by')}
           list={creditorCompaniesList}
-          getOptionLabel={(option) => option.name || ""}
+          getOptionLabel={(option) => option.name || ''}
           control={control}
           rules={{
             required: false,
@@ -278,9 +315,7 @@ const AddUpdatePolicyDetail = () => {
         />
       </Grid>
       <Grid item xs={12} align="right">
-        <MuiSubmitBtn
-          text={id || singlePolicy?.id ? t("update") : t("create")}
-        />
+        <MuiSubmitBtn text={id || singlePolicy?.id ? t('update') : t('create')} />
       </Grid>
     </Grid>
   );

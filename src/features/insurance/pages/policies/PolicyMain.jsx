@@ -121,19 +121,6 @@ const PolicyMain = () => {
 
   const filters = (
     <Grid container spacing={2} component="form" marginTop noValidate onSubmit={handleSubmit((data) => fetchList())}>
-      {/* <Grid item xs={12} sm={6} md={3}>
-        <Autocomplete
-          size="small"
-          options={createdByList}
-          getOptionLabel={(option) => option?.name || ''}
-          value={filtersAppointmentDailyReport.created_by_id}
-          onChange={(event, newValue) => {
-            handleFilter({ check: 'created_by_id', value: newValue });
-          }}
-          renderInput={(params) => <TextField focused {...params} label={t('Created By')} placeholder="Select..." />}
-        />
-      </Grid> */}
-
       <Grid item xs={12} sm={6} md={3}>
         <Autocomplete
           id="business_unit_id"
