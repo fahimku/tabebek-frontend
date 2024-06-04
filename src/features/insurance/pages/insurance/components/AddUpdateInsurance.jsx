@@ -31,6 +31,7 @@ const AddUpdateInsurance = () => {
   const contentArr = [
     {
       label: 'Details',
+      isDisabled: false,
       component: (
         <Grid container spacing={3}>
           <Grid item xs={12}>
@@ -42,20 +43,23 @@ const AddUpdateInsurance = () => {
         </Grid>
       ),
     },
-    { label: 'Classes', component: (id || viewSingleInsuranceCompany?.id) && <Classes /> },
+    { label: 'Classes', isDisabled: !id, component: (id || viewSingleInsuranceCompany?.id) && <Classes /> },
     {
       label: 'Services',
+      isDisabled: !id,
       component:
         id || viewSingleInsuranceCompany?.id ? (
           <>
             <Grid container spacing={0}>
               <Grid item xs={12}>
-                <Tabs value={check} onChange={handleTabChange}>
-                  <Tab label={`${t('services')}`} />
-                  <Tab label={`${t('packages')}`} />
-                  <Tab label={`${t('medicines')}`} />
-                  <Tab label={`${t('others')}`} />
-                </Tabs>
+                <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+                  <Tabs value={check} onChange={handleTabChange}>
+                    <Tab label={`${t('services')}`} />
+                    <Tab label={`${t('packages')}`} />
+                    <Tab label={`${t('medicines')}`} />
+                    <Tab label={`${t('others')}`} />
+                  </Tabs>
+                </Box>
                 {check === 0 && <InsuranceServices />}
                 {check === 1 && <InsurancePackages />}
                 {check === 2 && <InsuranceMedicines />}
@@ -69,6 +73,7 @@ const AddUpdateInsurance = () => {
     },
     {
       label: 'General Documents',
+      isDisabled: !id,
       component: (id || viewSingleInsuranceCompany?.id) && (
         <GeneralDocuments
           type="insurance_creditor_company_document"

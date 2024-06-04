@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box } from '@mui/material';
+import { Box, Grid } from '@mui/material';
 import Tab from '@mui/material/Tab';
 import TabContext from '@mui/lab/TabContext';
 import TabList from '@mui/lab/TabList';
@@ -116,21 +116,20 @@ const InsuranceServices = () => {
 
   return (
     <>
-      <TitleWrapper>
+      {/* <TitleWrapper>
         <HeadTitle>{t('')}</HeadTitle>
-        <Wrapper>
-          <MuiSubmitBtn text={t('select_services')} onClick={() => setOpenselectService(true)} />
+        <Wrapper> */}
 
-          {/* for the time we comment this more button icon for future use */}
-          {/* <MuiIcon statusImage={<MoreIcon onClick={(e) => setInsuranceMenu(e.currentTarget)} />} /> */}
+      {/* for the time we comment this more button icon for future use */}
+      {/* <MuiIcon statusImage={<MoreIcon onClick={(e) => setInsuranceMenu(e.currentTarget)} />} /> */}
 
-          {/* <DropDown control={insuranceMenu} setcontrol={setInsuranceMenu}>
+      {/* <DropDown control={insuranceMenu} setcontrol={setInsuranceMenu}>
             <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
             <MenuItem onClick={() => dispatch(ExportInsuranceCreditorServices(id))}>export</MenuItem>
           </DropDown> */}
-          {/* for the time we comment this more button icon for future use */}
-        </Wrapper>
-      </TitleWrapper>
+      {/* for the time we comment this more button icon for future use */}
+      {/* </Wrapper>
+      </TitleWrapper> */}
       {/* <Grid
         container
         spacing={2}
@@ -166,39 +165,49 @@ const InsuranceServices = () => {
           <MuiSubmitBtn text={t("filter")} />
         </Grid> 
       </Grid>*/}
-      <Box marginY={3}>
-        <TabContext value={insuranceType}>
-          <TabList onChange={(_, value) => setInsuranceType(value)} aria-label="lab API tabs example">
-            <Tab
-              label={
-                <span>
-                  {' '}
-                  {t('active')}
-                  {` (${
-                    formik?.values?.rows && formik?.values?.rows?.length > 0
-                      ? formik?.values?.rows.filter((v) => v.status === 'Active').length
-                      : 0
-                  })`}
-                </span>
-              }
-              value="Active"
-            />
+      <Grid container spacing={2}>
+        <Grid item xs={12} width={'100%'} display={'flex'}>
+          <TabContext value={insuranceType}>
+            <TabList
+              sx={{ borderBottom: 1, borderColor: 'divider', width: 'calc(100% - 10rem)' }}
+              onChange={(_, value) => setInsuranceType(value)}
+              aria-label="lab API tabs example"
+            >
+              <Tab
+                label={
+                  <span>
+                    {' '}
+                    {t('active')}
+                    {` (${
+                      formik?.values?.rows && formik?.values?.rows?.length > 0
+                        ? formik?.values?.rows.filter((v) => v.status === 'Active').length
+                        : 0
+                    })`}
+                  </span>
+                }
+                value="Active"
+              />
 
-            <Tab
-              label={
-                <span>
-                  {t('archived')}
-                  {` (${
-                    formik?.values?.rows && formik?.values?.rows?.length > 0
-                      ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
-                      : 0
-                  })`}
-                </span>
-              }
-              value="Archived"
-            />
-          </TabList>
-        </TabContext>
+              <Tab
+                label={
+                  <span>
+                    {t('archived')}
+                    {` (${
+                      formik?.values?.rows && formik?.values?.rows?.length > 0
+                        ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
+                        : 0
+                    })`}
+                  </span>
+                }
+                value="Archived"
+              />
+            </TabList>
+          </TabContext>
+          <Box ml={'auto'} mt={2}>
+            <MuiSubmitBtn text={t('select_services')} onClick={() => setOpenselectService(true)} />
+          </Box>
+        </Grid>
+
         {/* <ToggleButton value="active">
           {t('active')}
           <sub>{`(${
@@ -216,12 +225,14 @@ const InsuranceServices = () => {
           })`}</sub>
         </ToggleButton> */}
 
-        {insuranceType === 'Active' ? (
-          <InsuranceServiceActiveTable type={insuranceType} formik={formik} />
-        ) : (
-          <InsuranceServiceArchivedTable type={insuranceType} formik={formik} />
-        )}
-      </Box>
+        <Grid item xs={12}>
+          {insuranceType === 'Active' ? (
+            <InsuranceServiceActiveTable type={insuranceType} formik={formik} />
+          ) : (
+            <InsuranceServiceArchivedTable type={insuranceType} formik={formik} />
+          )}
+        </Grid>
+      </Grid>
 
       <Box textAlign="right">
         <MuiSubmitBtn onClick={() => formik.handleSubmit()} text={t('save')} />

@@ -107,7 +107,7 @@ const InsuranceCompanyDetails = () => {
         free_folowup_days: data?.free_folowup_days || '',
         pharmacy_discount: data?.pharmacy_discount || '',
         status: 'Approved', // static approved
-        message: id ? 'Insurance Created' : 'Insurance Updated',
+        message: id ?  'Insurance Updated' :'Insurance Created',
         comment: data?.comment || '', // as we do yesterday
         activity_log: '',
         created_by_id: data?.created_by_id,
@@ -126,7 +126,7 @@ const InsuranceCompanyDetails = () => {
         .unwrap()
         .then(({ data }) => {
           dispatch(handleViewSingleInsurance({}));
-          navigate(`/payers-edit/${data?.data?.id}`, { replace: true });
+          navigate(`/payers-edit/${data?.id}`, { replace: true });
         });
     }
   };

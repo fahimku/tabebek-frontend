@@ -11,7 +11,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import InsuranceActiveTableAction from './InsuranceActiveTableAction';
 import MuiChip from 'src/components/form/MuiChip';
 
-const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
+const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange, fetchList, handlePerRowsChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   //   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -130,7 +130,7 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
           </IconButton>
         </>
       ),
-      cell: (row) => <InsuranceActiveTableAction selectedItem={row} />,
+      cell: (row) => <InsuranceActiveTableAction fetchList={fetchList} selectedItem={row} />,
       allowOverflow: true,
       button: true,
     },
