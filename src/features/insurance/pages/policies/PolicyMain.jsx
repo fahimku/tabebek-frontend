@@ -233,7 +233,7 @@ const PolicyMain = () => {
 
   const TableNameField = ({ row }) => {
     const handlePatientNavigate = () => {
-      navigate(`/payers-edit/${row?.id}`);
+      navigate(`/insurance/policy/update/${row?.id}`);
     };
     const name = (
       <Typography

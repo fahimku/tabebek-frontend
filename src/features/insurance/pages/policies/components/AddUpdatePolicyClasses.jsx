@@ -1,25 +1,15 @@
-import React, { useEffect, useState } from "react";
-import {
-  Box,
-  Grid,
-  TableCell,
-  TableRow,
-  ToggleButton,
-  Typography,
-} from "@mui/material";
-import { t } from "i18next";
-import { useForm } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
-import MuiSubmitBtn from "../../../../../components/form/MuiSubmitBtn";
-import MuiTextField from "../../../../../components/form/MuiTextField";
-import {
-  HeadTitle,
-  TitleWrapper,
-} from "../../../../../services/shared/sharedStyle";
-import MuiAutoComplete from "../../../../../components/form/MuiAutoComplete";
+import React, { useEffect, useState } from 'react';
+import { Box, Grid, Tab, TableCell, TableRow, Tabs, ToggleButton, Typography } from '@mui/material';
+import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import MuiTextField from '../../../../../components/form/MuiTextField';
+import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
 
-import MuiToggle from "../../../../../components/ui/MuiToggle";
+import MuiToggle from '../../../../../components/ui/MuiToggle';
 import {
   AddPolicyClass,
   DeletePolicyClass,
@@ -27,41 +17,42 @@ import {
   GetPolicyclasses,
   UpdatePolicyClass,
   ViewPolicyClass,
-} from "../config/PolicyApi";
-import PolicyServices from "./PolicyServices";
-import PolicyPackages from "./PolicyPackages";
-import MuiPagination from "../../../../../components/form/MuiPagination";
-import MuiTable from "../../../../../components/ui/MuiTable";
-import NoData from "../../../../../components/ui/NoData";
-import MuiIcon from "../../../../../components/ui/MuiIcon";
-import DeleteIcon from "@mui/icons-material/Delete";
-import BorderColorIcon from "@mui/icons-material/BorderColor";
-import MuiModal from "../../../../../components/ui/MuiModal";
-import { toast } from "react-toastify";
-import {
-  HandlePolicyPaclages,
-  HandlePolicyServices,
-} from "../config/PolicySlice";
+} from '../config/PolicyApi';
+import PolicyServices from './PolicyServices';
+import PolicyPackages from './PolicyPackages';
+import MuiPagination from '../../../../../components/form/MuiPagination';
+import MuiTable from '../../../../../components/ui/MuiTable';
+import NoData from '../../../../../components/ui/NoData';
+import MuiIcon from '../../../../../components/ui/MuiIcon';
+import DeleteIcon from '@mui/icons-material/Delete';
+import BorderColorIcon from '@mui/icons-material/BorderColor';
+import MuiModal from '../../../../../components/ui/MuiModal';
+import { toast } from 'react-toastify';
+import { HandlePolicyPaclages, HandlePolicyServices } from '../config/PolicySlice';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import DataTable from 'react-data-table-component';
+import ClassTableActions from './ClassTableActions';
 
 const AddUpdatePolicyClasses = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
-      code: "",
-      policy_holder_name: "",
-      policy_number: "",
-      start_date: "",
-      expiry_date: "",
-      certificate_number: "",
-      free_folowup_days: "",
-      free_folowup_days_dental: "",
-      contact_persion: "",
-      credit_limit: "",
-      address: "",
-      insurance_company_id: "",
-      coinsurance_by_id: "",
-      deductible_by_id: "",
+      code: '',
+      policy_holder_name: '',
+      policy_number: '',
+      start_date: '',
+      expiry_date: '',
+      certificate_number: '',
+      free_folowup_days: '',
+      free_folowup_days_dental: '',
+      contact_persion: '',
+      credit_limit: '',
+      address: '',
+      insurance_company_id: '',
+      coinsurance_by_id: '',
+      deductible_by_id: '',
     },
   });
   const {
@@ -75,9 +66,9 @@ const AddUpdatePolicyClasses = () => {
   // console.log(insuranceClassesList);
 
   const [page1, setPage1] = useState(0);
-  const [rowsPerPage1, setRowsPerPage1] = useState(10);
+  const [rowsPerPage1, setRowsPerPage1] = useState(10000);
   const [check, setCheck] = useState(0);
-  const [actionId, setActionId] = useState("");
+  const [actionId, setActionId] = useState('');
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
 
@@ -93,8 +84,8 @@ const AddUpdatePolicyClasses = () => {
   }, [page1, rowsPerPage1]);
 
   useEffect(() => {
-    dispatch(HandlePolicyServices({ check: "empty" }));
-    dispatch(HandlePolicyPaclages({ check: "empty" }));
+    dispatch(HandlePolicyServices({ check: 'empty' }));
+    dispatch(HandlePolicyPaclages({ check: 'empty' }));
     if (id || singlePolicy?.id) {
       dispatch(GetInsuranceClasses(id || singlePolicy?.id));
     }
@@ -111,22 +102,20 @@ const AddUpdatePolicyClasses = () => {
   }, [isConfirm]);
 
   const handleEditClass = (selectedClass) => {
+    setActionId(selectedClass);
     dispatch(ViewPolicyClass(selectedClass))
       .unwrap()
       .then(({ data: { data } }) => {
         // console.log(data);
-        setValue("class_id", data?.class_id);
-        setValue("approval_limit", data?.approval_limit);
-        setValue("coinsurance_patient_share", data?.coinsurance_patient_share);
-        setValue(
-          "pharmacy_coinsurance_maximum",
-          data?.pharmacy_coinsurance_maximum
-        );
-        setValue("coinsurance_maximum", data?.coinsurance_maximum);
-        setValue("pharmacy_approval_limit", data?.pharmacy_approval_limit);
-        setValue("pharmacy_co_insurance", data?.pharmacy_coinsurance);
-        setValue("coinsurance_by_id", data?.coinsurance_by_id);
-        setValue("deductible_by_id", data?.deductible_by_id);
+        setValue('class_id', data?.class_id);
+        setValue('approval_limit', data?.approval_limit);
+        setValue('coinsurance_patient_share', data?.coinsurance_patient_share);
+        setValue('pharmacy_coinsurance_maximum', data?.pharmacy_coinsurance_maximum);
+        setValue('coinsurance_maximum', data?.coinsurance_maximum);
+        setValue('pharmacy_approval_limit', data?.pharmacy_approval_limit);
+        setValue('pharmacy_co_insurance', data?.pharmacy_coinsurance);
+        setValue('coinsurance_by_id', data?.coinsurance_by_id);
+        setValue('deductible_by_id', data?.deductible_by_id);
       });
   };
 
@@ -176,9 +165,9 @@ const AddUpdatePolicyClasses = () => {
   };
 
   const handleReset = () => {
-    dispatch(HandlePolicyServices({ check: "empty" }));
-    dispatch(HandlePolicyPaclages({ check: "empty" }));
-    setActionId("");
+    dispatch(HandlePolicyServices({ check: 'empty' }));
+    dispatch(HandlePolicyPaclages({ check: 'empty' }));
+    setActionId('');
     reset();
     const body1 = {
       start_point: page1,
@@ -188,6 +177,31 @@ const AddUpdatePolicyClasses = () => {
     dispatch(GetPolicyclasses(body1));
   };
 
+  const tableColums = [
+    {
+      name: 'Class',
+      sortable: false,
+      selector: (row) => row?.class || '',
+    },
+
+    {
+      name: 'Action',
+      cell: (row) => (
+        <ClassTableActions
+          selectedItem={row}
+          handleEdit={() => {
+            handleEditClass(row?.id);
+          }}
+          fetchList={() => {
+            dispatch(GetPolicyclasses(body));
+          }}
+        />
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
   return (
     <>
       <Box
@@ -196,29 +210,24 @@ const AddUpdatePolicyClasses = () => {
         onSubmit={handleSubmit(handleAddUpdatePolicyClass)}
         onReset={() => handleReset()}
       >
-        <Grid container spacing={2} marginTop>
+        <Grid container spacing={2}>
           <Grid item xs={12} md={8}>
             <Grid container spacing={2}>
-              <Grid item xs={12}>
-                <TitleWrapper>
-                  <HeadTitle>{t("benefits_of_classes")}</HeadTitle>
-                </TitleWrapper>
-              </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={4}>
                 <MuiAutoComplete
                   name="class_id"
-                  label={t("class")}
+                  label={t('class')}
                   disableClearable={true}
                   isRequired={true}
                   list={insuranceClassesList}
-                  getOptionLabel={(option) => option.class || ""}
+                  getOptionLabel={(option) => option.class || ''}
                   control={control}
                   rules={{
                     required: true,
                   }}
                 />
               </Grid>
-              {/* <Grid item xs={12} md={3}>
+              {/* <Grid item xs={12} md={4}>
                 <MuiTextField
                   name="policy_code"
                   label={t("policy_code")}
@@ -228,28 +237,28 @@ const AddUpdatePolicyClasses = () => {
                   }}
                 />
               </Grid> */}
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={4}>
                 <MuiTextField
                   name="approval_limit"
-                  label={t("approval_limit")}
+                  label={t('approval_limit')}
                   control={control}
                   rules={{
                     required: false,
                   }}
                 />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={4}>
                 <MuiTextField
                   name="coinsurance_patient_share"
-                  label={t("co_insurance_patient_share(%)")}
+                  label={t('co_insurance_patient_share(%)')}
                   isRequired={true}
                   type="number"
                   changehandler={(newValue) => {
                     if (newValue >= 0 && newValue <= 100) {
-                      setValue("coinsurance_patient_share", newValue);
+                      setValue('coinsurance_patient_share', newValue);
                     } else {
-                      setValue("");
-                      toast.warn("please add upto 100");
+                      setValue('');
+                      toast.warn('please add upto 100');
                     }
                   }}
                   control={control}
@@ -258,11 +267,11 @@ const AddUpdatePolicyClasses = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={4}>
                 <MuiTextField
                   isRequired={true}
                   name="coinsurance_maximum"
-                  label={t("co_insurance_max")}
+                  label={t('co_insurance_max')}
                   type="number"
                   control={control}
                   rules={{
@@ -270,10 +279,10 @@ const AddUpdatePolicyClasses = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={4}>
                 <MuiTextField
                   name="pharmacy_approval_limit"
-                  label={t("pharmacy_approval_limit")}
+                  label={t('pharmacy_approval_limit')}
                   type="number"
                   control={control}
                   rules={{
@@ -281,18 +290,18 @@ const AddUpdatePolicyClasses = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={4}>
                 <MuiTextField
                   name="pharmacy_co_insurance"
-                  label={t("pharmacy_co_insurance(%)")}
+                  label={t('pharmacy_co_insurance(%)')}
                   isRequired={false}
                   type="number"
                   changehandler={(newValue) => {
                     if (newValue >= 0 && newValue <= 100) {
-                      setValue("pharmacy_co_insurance", newValue);
+                      setValue('pharmacy_co_insurance', newValue);
                     } else {
-                      setValue("pharmacy_co_insurance", "");
-                      toast.warn("please add upto 100");
+                      setValue('pharmacy_co_insurance', '');
+                      toast.warn('please add upto 100');
                     }
                   }}
                   control={control}
@@ -301,10 +310,10 @@ const AddUpdatePolicyClasses = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={4}>
                 <MuiTextField
                   name="pharmacy_coinsurance_maximum"
-                  label={t("pharmacy_co_insurance_max")}
+                  label={t('pharmacy_co_insurance_max')}
                   type="number"
                   control={control}
                   rules={{
@@ -312,13 +321,13 @@ const AddUpdatePolicyClasses = () => {
                   }}
                 />
               </Grid>
-              <Grid item xs={12} md={3}>
+              <Grid item xs={12} md={4}>
                 <MuiAutoComplete
                   name="coinsurance_by_id"
-                  label={t("co_insurance_by")}
+                  label={t('co_insurance_by')}
                   disableClearable={true}
                   list={creditorCompaniesList}
-                  getOptionLabel={(option) => option.name || ""}
+                  getOptionLabel={(option) => option.name || ''}
                   control={control}
                   rules={{
                     required: false,
@@ -328,82 +337,62 @@ const AddUpdatePolicyClasses = () => {
             </Grid>
           </Grid>
           <Grid item xs={12} md={4}>
-            {policyClassList?.total_rows !== 0 ? (
-              <>
-                <MuiTable headlist={tableHeadList}>
-                  {policyClassList?.data?.map((item) => (
-                    <TableRow key={item?.id}>
-                      <TableCell>{item?.class}</TableCell>
-                      <TableCell align="center">
-                        <MuiIcon
-                          statusImage={
-                            <BorderColorIcon
-                              onClick={() => {
-                                setActionId(item?.id);
-                                handleEditClass(item?.id);
-                              }}
-                            />
-                          }
-                        />
-                        <MuiIcon
-                          statusImage={
-                            <DeleteIcon
-                              onClick={() => {
-                                setActionId(item?.id);
-                                setOpenDelete(true);
-                              }}
-                            />
-                          }
-                        />
-                      </TableCell>
-                    </TableRow>
-                  ))}
-                </MuiTable>
-                <MuiPagination
-                  page={page1}
-                  rowsPerPage={rowsPerPage1}
-                  setPage={setPage1}
-                  setRowsPerPage={setRowsPerPage1}
-                  label={t("classes per page")}
-                  count={policyClassList?.total_rows}
-                />
-              </>
-            ) : (
-              <NoData value={t("classes")} />
-            )}
+            <DataTable
+              title={''}
+              columns={tableColums}
+              data={policyClassList?.data || []}
+              pagination
+              paginationComponent={CustomTablePagination}
+              direction="auto"
+              responsive
+              subHeaderAlign="right"
+              fixedHeader
+              highlightOnHover
+              pointerOnHover
+              customStyles={customStyles}
+            />
           </Grid>
         </Grid>
         <Box marginY={3}>
-          <MuiToggle>
+          {/* <MuiToggle>
             <ToggleButton value="active" onClick={() => setCheck(0)}>
-              {t("services")}
+              {t('services')}
               <sub>{`(${selectedPolicyServicesList?.length})`}</sub>
             </ToggleButton>
             <ToggleButton value="packages" onClick={() => setCheck(1)}>
-              {t("packages")}
+              {t('packages')}
               <sub>{`(0)`}</sub>
             </ToggleButton>
             <ToggleButton value="medicines" onClick={() => setCheck(2)}>
-              {t("medicines")}
+              {t('medicines')}
               <sub>{`(0)`}</sub>
             </ToggleButton>
-          </MuiToggle>
-          {check === 0 ? <PolicyServices /> : null}
-          {check === 1 ? <PolicyPackages /> : null}
-          {check === 2 ? <>medicine</> : null}
+          </MuiToggle> */}
+
+          <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
+            <Tabs value={check}>
+              <Tab
+                onClick={() => setCheck(0)}
+                label={`${t('services ' + `(${selectedPolicyServicesList?.length})`)}`}
+              />
+              <Tab onClick={() => setCheck(1)} label={`${t('packages ' + `(${0})`)}`} />
+              <Tab onClick={() => setCheck(2)} label={`${t('medicines ' + `(${0})`)}`} />
+            </Tabs>
+          </Box>
+
+          <Box>
+            {check === 0 ? <PolicyServices /> : null}
+            {check === 1 ? <PolicyPackages /> : null}
+            {check === 2 ? <>medicine</> : null}
+          </Box>
         </Box>
         <Box textAlign="right">
-          <MuiSubmitBtn text={actionId ? t("update_class") : t("add_class")} />
-          <MuiSubmitBtn type="reset" text={t("reset")} bgColor="#FF706F" />
+          <MuiSubmitBtn variant="contained" text={actionId ? t('Update') : t('Save')} />
+          {/* <MuiSubmitBtn type="reset" text={t('reset')} bgColor="#FF706F" /> */}
         </Box>
       </Box>
-      <MuiModal
-        size="xs"
-        open={openDelete}
-        close={() => setOpenDelete(false)}
-        isdelete={setIsConfirm}
-      >
-        <Typography align="center">{t("delete_confirmation_msg")}</Typography>
+      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
       </MuiModal>
     </>
   );
@@ -411,4 +400,4 @@ const AddUpdatePolicyClasses = () => {
 
 export default AddUpdatePolicyClasses;
 
-const tableHeadList = ["class", "action"];
+const tableHeadList = ['class', 'action'];

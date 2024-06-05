@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react';
-import { Grid } from '@mui/material';
+import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
 import { t } from 'i18next';
 import { Controller, useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../../components/form/MuiTextField';
-import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import { AccordionStyle, HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
 import MuiAutoComplete from '../../../../../components/form/MuiAutoComplete';
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+
 import {
   AddPolicy,
   FindInsurance,
@@ -19,6 +21,7 @@ import {
 import MuiDatePicker from '../../../../../components/form/MuiDatePicker';
 import GoBack from '../../../../../components/ui/GoBack';
 import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
+import PolicyLogsComponent from './PolicyLogsComponent';
 
 let today = new Date().toLocaleDateString();
 
@@ -32,23 +35,24 @@ const AddUpdatePolicyDetail = () => {
 
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
-      code: '1',
+      code: '',
       policy_holder_name: '',
       policy_number: '',
       start_date: today,
       expiry_date: today,
-      certificate_number: '',
+      // certificate_number: '',
       free_folowup_days: '',
       free_folowup_days_dental: '',
-      contact_persion: '',
-      credit_limit: '',
-      address: '',
+      // contact_persion: '',
+      // credit_limit: '',
+      // address: '',
       insurance_id: '',
       coinsurance_by_id: '',
       deductible_by_id: '',
       network_id: '',
       coverage_type: '',
-      insurance_id: '',
+      status: 'Active',
+      comment: '',
     },
   });
   const { insuranceCompaniesList, creditorCompaniesList, singlePolicy } = useSelector((state) => state.PolicySlice);
@@ -69,26 +73,26 @@ const AddUpdatePolicyDetail = () => {
           setValue('policy_number', data?.policy_number);
           setValue('start_date', data?.start_date);
           setValue('expiry_date', data?.expiry_date);
-          setValue('certificate_number', data?.certificate_number);
           setValue('free_folowup_days', data?.free_folowup_days);
           setValue('free_folowup_days_dental', data?.free_folowup_days_dental);
-          setValue('contact_persion', data?.contact_persion);
-          setValue('credit_limit', data?.credit_limit);
-          setValue('address', data?.address);
-          setValue('insurance_id', data?.insurance_id);
+          // setValue('certificate_number', data?.certificate_number);
+          // setValue('address', data?.address);
+          // setValue('contact_persion', data?.contact_persion);
+          // setValue('credit_limit', data?.credit_limit);
           setValue('coinsurance_by_id', data?.coinsurance_by_id);
-          setValue('deductible_by_id', data?.deductible_by_id);
+          setValue('deductible_by_id', data?.deductible_by_id || '');
           setValue('network_id', data?.network_id || '');
           setValue('coverage_type', data?.coverage_type || '');
           setValue('insurance_id', data?.insurance_information || '');
         });
-    } else {
-      dispatch(RandomGeneratedCode('policy_code'))
-        .unwrap()
-        .then(({ data: { data } }) => {
-          setValue('code', data?.code);
-        });
     }
+    // else {
+    //   // dispatch(RandomGeneratedCode('policy_code'))
+    //   //   .unwrap()
+    //   //   .then(({ data: { data } }) => {
+    //   //     setValue('code', data?.code);
+    //   //   });
+    // }
   }, []);
 
   const handleCreateUpdatePolicy = ({ insurance_id, ...data }) => {
@@ -98,19 +102,24 @@ const AddUpdatePolicyDetail = () => {
       policyObj: {
         ...data,
         insurance_id: insurance_id?.id,
-        status: 'Active',
+        deductible_by_id: '', // sending static blank for now
         business_unit_id: userData?.default_login_business_unit_id,
         created_by_id: userData?.id,
         approved_by_id: userData?.id,
         message: id ? 'Updated Successfully' : 'Create Successfully',
-        comment: '',
         activity_log: '',
       },
     };
     if (id || singlePolicy?.id) {
       dispatch(UpdatePolicy(body));
     } else {
-      dispatch(AddPolicy(body.policyObj));
+      dispatch(AddPolicy(body.policyObj))
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            navigate(`/insurance/policy/update/${data?.id}`, { replace: true });
+          }
+        });
     }
   };
 
@@ -135,25 +144,28 @@ const AddUpdatePolicyDetail = () => {
           disableClearable={true}
           disabled={id || singlePolicy?.id ? true : false}
           label={t('insurance_company')}
-          list={insuranceCompaniesList}
-          getOptionLabel={(option) => option.name || ''}
+          // list={insuranceCompaniesList}
+          list={insuranceList || []}
+          getOptionLabel={(option) => `${option.code ? option?.code + ' - ' : ''} ${option?.name || ''}`}
           control={control}
           rules={{
             required: true,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={4}>
-        <MuiTextField
-          name="code"
-          label={t('code')}
-          control={control}
-          disabled={true}
-          rules={{
-            required: false,
-          }}
-        />
-      </Grid>
+      {id && (
+        <Grid item xs={12} md={4}>
+          <MuiTextField
+            name="code"
+            label={t('code')}
+            control={control}
+            disabled={true}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+      )}
       <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={true}
@@ -201,7 +213,7 @@ const AddUpdatePolicyDetail = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={4}>
+      {/* <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="certificate_number"
@@ -211,7 +223,7 @@ const AddUpdatePolicyDetail = () => {
             required: false,
           }}
         />
-      </Grid>
+      </Grid> */}
       <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
@@ -234,7 +246,7 @@ const AddUpdatePolicyDetail = () => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={4}>
+      {/* <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="contact_persion"
@@ -244,8 +256,8 @@ const AddUpdatePolicyDetail = () => {
             required: false,
           }}
         />
-      </Grid>
-      <Grid item xs={12} md={4}>
+      </Grid> */}
+      {/* <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="credit_limit"
@@ -255,7 +267,7 @@ const AddUpdatePolicyDetail = () => {
             required: false,
           }}
         />
-      </Grid>
+      </Grid> */}
       <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
@@ -268,22 +280,38 @@ const AddUpdatePolicyDetail = () => {
         />
       </Grid>
       <Grid item xs={12} md={4}>
-        <MuiTextField
-          isRequired={false}
+        <MuiAutoComplete
+          isRequired={true}
           name="coverage_type"
           label={t('Coverage Type')}
+          list={['extended healthcare', 'health spending account', 'dental care policy', 'disease specific policy']}
+          getOptionLabel={(option) => option || ''}
           control={control}
           rules={{
             required: false,
           }}
         />
       </Grid>
-      <Grid item xs={12} md={4}>
+      {/* <Grid item xs={12} md={4}>
         <MuiTextField
           isRequired={false}
           name="address"
           label={t('address')}
           control={control}
+          rules={{
+            required: false,
+          }}
+        />
+      </Grid> */}
+      <Grid item xs={12} md={4}>
+        <MuiAutoComplete
+          name="status"
+          label={t('Status')}
+          disableClearable={true}
+          list={['Active', 'InActive']}
+          getOptionLabel={(option) => option || ''}
+          control={control}
+          required={true}
           rules={{
             required: false,
           }}
@@ -315,7 +343,28 @@ const AddUpdatePolicyDetail = () => {
         />
       </Grid>
       <Grid item xs={12} align="right">
-        <MuiSubmitBtn text={id || singlePolicy?.id ? t('update') : t('create')} />
+        <MuiSubmitBtn variant="contained" text={id || singlePolicy?.id ? t('update') : t('Save')} />
+      </Grid>
+
+      <Grid item xs={12}>
+        <AccordionStyle>
+          <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
+            <HeadTitle>Comments & Logs</HeadTitle>
+          </AccordionSummary>
+          <AccordionDetails>
+            <MuiTextField
+              name="comment"
+              label={t('Comment')}
+              rows={3}
+              multiline={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <PolicyLogsComponent logsArr={[]} />
+          </AccordionDetails>
+        </AccordionStyle>
       </Grid>
     </Grid>
   );

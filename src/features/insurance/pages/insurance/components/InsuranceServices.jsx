@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Box, Grid } from '@mui/material';
+import { Autocomplete, Box, Grid, TextField } from '@mui/material';
 import Tab from '@mui/material/Tab';
 import TabContext from '@mui/lab/TabContext';
 import TabList from '@mui/lab/TabList';
@@ -19,6 +19,7 @@ import {
 import InsuranceServiceActiveTable from './utils/InsuranceServiceActiveTable';
 import InsuranceServiceArchivedTable from './utils/InsuranceServiceArchivedTable';
 import ImportModal from '../../../../../components/ui/ImportModal';
+import AddIcon from '@mui/icons-material/Add';
 
 const InsuranceServices = () => {
   const dispatch = useDispatch();
@@ -114,116 +115,33 @@ const InsuranceServices = () => {
     },
   });
 
+  const options = [
+    {
+      label: `${t('Active')} (${(formik?.values?.rows && formik?.values?.rows.length > 0 && formik.values.rows?.filter((v) => v?.status === 'Active').length) || 0})`,
+      value: 'Active',
+    },
+    {
+      label: `${t('Archived')} (${(formik?.values?.rows && formik?.values?.rows.length > 0 && formik.values.rows?.filter((v) => v?.status !== 'Active').length) || 0})`,
+      value: 'Archived',
+    },
+  ];
+
   return (
     <>
-      {/* <TitleWrapper>
-        <HeadTitle>{t('')}</HeadTitle>
-        <Wrapper> */}
-
-      {/* for the time we comment this more button icon for future use */}
-      {/* <MuiIcon statusImage={<MoreIcon onClick={(e) => setInsuranceMenu(e.currentTarget)} />} /> */}
-
-      {/* <DropDown control={insuranceMenu} setcontrol={setInsuranceMenu}>
-            <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportInsuranceCreditorServices(id))}>export</MenuItem>
-          </DropDown> */}
-      {/* for the time we comment this more button icon for future use */}
-      {/* </Wrapper>
-      </TitleWrapper> */}
-      {/* <Grid
-        container
-        spacing={2}
-        marginTop
-        marginBottom
-        component="form"
-        noValidate
-        onSubmit={handleSubmit(handleFilter)}
-      >
-         <Grid item xs={6} md={4}>
-          <MuiTextField
-            name="search"
-            label={t("search")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={4}>
-          <MuiTextField
-            name="search"
-            label={t("corporate_type")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={2}>
-          <MuiSubmitBtn text={t("filter")} />
-        </Grid> 
-      </Grid>*/}
       <Grid container spacing={2}>
-        <Grid item xs={12} width={'100%'} display={'flex'}>
-          <TabContext value={insuranceType}>
-            <TabList
-              sx={{ borderBottom: 1, borderColor: 'divider', width: 'calc(100% - 10rem)' }}
-              onChange={(_, value) => setInsuranceType(value)}
-              aria-label="lab API tabs example"
-            >
-              <Tab
-                label={
-                  <span>
-                    {' '}
-                    {t('active')}
-                    {` (${
-                      formik?.values?.rows && formik?.values?.rows?.length > 0
-                        ? formik?.values?.rows.filter((v) => v.status === 'Active').length
-                        : 0
-                    })`}
-                  </span>
-                }
-                value="Active"
-              />
-
-              <Tab
-                label={
-                  <span>
-                    {t('archived')}
-                    {` (${
-                      formik?.values?.rows && formik?.values?.rows?.length > 0
-                        ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
-                        : 0
-                    })`}
-                  </span>
-                }
-                value="Archived"
-              />
-            </TabList>
-          </TabContext>
-          <Box ml={'auto'} mt={2}>
-            <MuiSubmitBtn text={t('select_services')} onClick={() => setOpenselectService(true)} />
-          </Box>
+        <Grid item xs={6} md={3}>
+          <Autocomplete
+            options={options}
+            disableClearable
+            size="small"
+            fullWidth
+            sx={{ mt: 2 }}
+            getOptionLabel={(option) => option.label}
+            value={options.find((option) => option.value === insuranceType)}
+            onChange={(_, { value }) => setInsuranceType(value)}
+            renderInput={(params) => <TextField size="small" focused {...params} label="" variant="outlined" />}
+          />
         </Grid>
-
-        {/* <ToggleButton value="active">
-          {t('active')}
-          <sub>{`(${
-            formik?.values?.rows && formik?.values?.rows?.length > 0
-              ? formik?.values?.rows.filter((v) => v.status === 'Active').length
-              : 0
-          })`}</sub>
-        </ToggleButton>
-        <ToggleButton value="archived">
-          {t('archived')}
-          <sub>{`(${
-            formik?.values?.rows && formik?.values?.rows?.length > 0
-              ? formik?.values?.rows.filter((v) => v.status !== 'Active').length
-              : 0
-          })`}</sub>
-        </ToggleButton> */}
 
         <Grid item xs={12}>
           {insuranceType === 'Active' ? (
@@ -234,8 +152,18 @@ const InsuranceServices = () => {
         </Grid>
       </Grid>
 
-      <Box textAlign="right">
-        <MuiSubmitBtn onClick={() => formik.handleSubmit()} text={t('save')} />
+      <Box display={'flex'} justifyContent={'space-between'}>
+        <MuiSubmitBtn
+          variant="outlined"
+          textSize="1rem"
+          marginLeft="0px"
+          width="8rem"
+          type="button"
+          startIcon={<AddIcon />}
+          text={t('Item')}
+          onClick={() => setOpenselectService(true)}
+        />
+        <MuiSubmitBtn onClick={() => formik.handleSubmit()} variant="contained" text={t('save')} />
       </Box>
       {openselectService && (
         <InsuranceServicesModal

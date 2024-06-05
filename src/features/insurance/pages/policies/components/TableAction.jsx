@@ -25,11 +25,15 @@ const TableAction = ({ selectedItem, fetchList }) => {
           id: selectedItem?.id,
           type: selectedItem?.status === 'Active' ? 'delete' : 'forceDelete',
         })
-      ).then(() => {
-        fetchList();
-        setIsConfirm(false);
-        setOpenDelete(false);
-      });
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (success) {
+            fetchList();
+            setIsConfirm(false);
+            setOpenDelete(false);
+          }
+        });
     }
   }, [isConfirm]);
 

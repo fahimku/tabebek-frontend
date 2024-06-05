@@ -75,12 +75,7 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
       omit: false,
       grow: 4,
       cell: (row) => {
-        const iValue = (
-          <Box className="styledLink" onClick={() => navigate(`/insurance/update/${row?.id}`)}>
-            {row?.name}
-          </Box>
-        );
-        return <CustomTableCell value={iValue} />;
+        return <CustomTableCell value={row?.insurance_information?.name || ''} />;
       },
       selector: (row) => row?.name || '-',
     },
@@ -89,8 +84,8 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
       sortable: false,
       omit: false,
       grow: 4,
-      cell: (row) => <CustomTableCell value={row?.provider_code} />,
-      selector: (row) => row?.email || '-',
+      cell: (row) => <CustomTableCell value={row?.provider_id || '-'} />,
+      selector: (row) => row?.provider_id || '-',
     },
     {
       name: 'Corporate type',
@@ -103,13 +98,13 @@ const InsuranceActiveTable = ({ tableData, loading, totalRows, handlePageChange,
       name: 'Policy count',
       sortable: false,
       omit: false,
-      selector: (row) => row?.policy_count || '-',
+      selector: (row) => row?.policy_count,
     },
     {
       name: 'User count',
       sortable: false,
       omit: false,
-      selector: (row) => row?.user_count || '-',
+      selector: (row) => row?.user_count,
     },
     {
       name: 'Status',

@@ -112,7 +112,7 @@ const Classes = () => {
       button: true,
     },
   ];
-  const titles = [t('class'), t('action')];
+  
   return (
     <>
       <Grid container spacing={3} component="form" noValidate onSubmit={handleSubmit(handleClass)}>
