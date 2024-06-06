@@ -428,6 +428,7 @@ export const GetPrevTreatmentNote = createAsyncThunk('clinical/GetPrevTreatmentN
 // israil gulzar added
 
 export const GetAllPackages = createAsyncThunk('clinical/GetAllPackages', async (body) => {
+  console.log('body', `branch-packages/${body?.buId}`);
   let result = await apiInstance
     .post(`branch-packages/${body?.buId}`, body?.obj)
     .then((response) => {

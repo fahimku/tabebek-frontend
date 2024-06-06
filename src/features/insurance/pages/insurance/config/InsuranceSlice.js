@@ -15,6 +15,8 @@ const InsuranceSlice = createSlice({
     viewSingleInsuranceClass: {},
     insuranceActiveServicesList: [],
     insuranceArchivedServicesList: [],
+    insuranceActivePackagesList: [],
+    insuranceArchivedPackagesList: [],
     insuranceDashboardObj: {},
 
     payersFilters: {
@@ -47,6 +49,29 @@ const InsuranceSlice = createSlice({
     },
     handleViewSingleInsurance: (state, { payload }) => {
       state.viewSingleInsuranceCompany = payload;
+    },
+    HandleInsuranceActivePackagesList: (state, { payload }) => {
+      let active = [...state.insuranceActivePackagesList];
+      if (payload.check === 'add') {
+        const index = active.findIndex((item) => item.id === payload.item.id);
+        if (index === -1) {
+          active.push(payload.item);
+        } else {
+          active[index].quantity++;
+        }
+        state.insuranceActivePackagesList = active;
+      } else if (payload.check === 'delete') {
+        let filteredList = active?.filter((item) => item.id !== payload.actionId);
+        active?.map((item) => {
+          if (item.id === payload.actionId) {
+            state.insuranceArchivedPackagesList.push(item);
+          }
+        });
+        state.insuranceActivePackagesList = filteredList;
+      } else {
+        active[payload.index][payload.check] = payload.newValue;
+        state.insuranceActivePackagesList = active;
+      }
     },
     HandleInsuranceActiveServicesList: (state, { payload }) => {
       let active = [...state.insuranceActiveServicesList];
@@ -221,6 +246,7 @@ export const {
   handleViewSingleInsurance,
   handlePayersFilters,
   handleResetFilters,
+  HandleInsuranceActivePackagesList,
   handleSinglePayerObject,
 } = InsuranceSlice.actions;
 
