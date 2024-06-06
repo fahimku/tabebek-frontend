@@ -112,7 +112,6 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
   const { id } = useParams();
   //   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
-  const { isDeliveryNote } = useSelector((state) => state.CashInvoiceSlice);
   const {
     draft_invoice,
     approve_invoice,
@@ -198,10 +197,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
   }, [isConfirm]);
 
   const IsDisableQty = (row) =>
-    (billType === 'Insurance' && row?.approval_status === 'Completed') ||
-    viewOnly ||
-    !invoice_service_qty?.add ||
-    isDeliveryNote;
+    (billType === 'Insurance' && row?.approval_status === 'Completed') || viewOnly || !invoice_service_qty?.add;
 
   const tableColums = [
     {
@@ -236,7 +232,7 @@ const AddCashInvoiceAssignedItemTable = ({ tableData, calcFunc, billType, viewOn
                 display: 'flex',
                 justifyContent: 'center',
                 alignItems: 'center',
-                border: viewOnly || isDeliveryNote || !invoice_service_qty?.add ? '' : '.3px solid #c5c5c5',
+                border: viewOnly || !invoice_service_qty?.add ? '' : '.3px solid #c5c5c5',
                 height: '100%',
               },
             }}

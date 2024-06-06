@@ -62,7 +62,8 @@ const ServiceOrderTableAction = () => {
     dispatch(handleCashInvoiceStatus(false));
     navigate(`/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
       state: {
-        appointment_id: singleServiceOrderObj?.appt_class_information?.id,
+        soId: singleServiceOrderObj?.id,
+        appointment_id: singleServiceOrderObj?.appointment_information?.id,
         business_unit_id: userData?.default_login_business_unit_id,
         bill_type: singleServiceOrderObj?.bill_type,
         practitioner_id: singleServiceOrderObj?.staff_id,
@@ -114,6 +115,7 @@ const ServiceOrderTableAction = () => {
     isStatus !== 'Draft' &&
     isStatus !== 'On Hold' &&
     isStatus !== 'Closed' &&
+    isStatus !== 'Amend' &&
     service_order_invoice?.add;
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;
@@ -152,7 +154,7 @@ const ServiceOrderTableAction = () => {
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
-          {/* {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>} */}
+          {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
           {/* <MenuItem onClick={() => goToDeliveryNote()}>Create Delivery Note</MenuItem> */}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
           {isCancelSO && (
