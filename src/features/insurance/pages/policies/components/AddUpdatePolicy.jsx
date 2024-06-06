@@ -4,6 +4,9 @@ import { useParams } from 'react-router-dom';
 import AddUpdatePolicyClasses from './AddUpdatePolicyClasses';
 import AddUpdatePolicyDetail from './AddUpdatePolicyDetail';
 import TabViewComponent from 'src/components/ui/TabViewComponent';
+import { Box } from '@mui/material';
+import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
+import GoBack from 'src/components/ui/GoBack';
 
 const AddUpdatePolicy = () => {
   const { id } = useParams();
@@ -14,7 +17,17 @@ const AddUpdatePolicy = () => {
     { label: 'Details', component: <AddUpdatePolicyDetail /> },
     { label: 'Benefits Of Classes', component: <AddUpdatePolicyClasses />, isDisabled: !(id || singlePolicy?.id) },
   ];
-  return <TabViewComponent {...{ contentArr, value, setValue, isHidePageChanger: true }} />;
+  return (
+    <Box>
+      <TitleWrapper>
+        <HeadTitle>
+          <GoBack to="/insurance/policy" />
+          {id ? 'Update Policy' : 'Add Policy'}
+        </HeadTitle>
+      </TitleWrapper>
+      <TabViewComponent {...{ contentArr, value, setValue, isHidePageChanger: true }} />{' '}
+    </Box>
+  );
 };
 
 export default AddUpdatePolicy;

@@ -185,19 +185,14 @@ const UserDetails = () => {
     if (id) {
       dispatch(UpdateCustomer(body))
         .unwrap()
-        .then(({ data }) => {
-          if (data?.success === true) {
-            // navigate('/customers');
-            // reset();
-          }
-        });
+        .then(({ data }) => {});
     } else {
       dispatch(AddCustomer(body.data))
         .unwrap()
         .then(({ data }) => {
           if (data?.success === true) {
             // navigate('/customers');
-            navigate(`/customers/update/${data?.data?.id}`, { replace: true });
+            navigate(`/customers/update/${data?.id}`, { replace: true });
             // reset();
           }
         });

@@ -1,6 +1,7 @@
 import { List, ListItem, ListItemText } from '@mui/material';
 import React from 'react';
 import { useSelector } from 'react-redux';
+import { useMediaQuery } from '@mui/material';
 
 import { ListSideBarStyle, ListSimpleStyle } from 'src/features/tabebek-settings/styles';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
@@ -14,6 +15,8 @@ import InvoiceSoapNotes from 'src/features/clinical/pages/in-patient-treatment/i
 import InvoiceNotes from 'src/features/clinical/pages/in-patient-treatment/invoices/InvoiceNotes';
 
 const ViewSidebar = ({ active, handleClick, isSideBar, SingleAptClinicObj }) => {
+  const mq1200 = useMediaQuery('max-width:1200');
+
   const {
     vital_sign,
     vitalSignsList,
@@ -183,12 +186,20 @@ const ViewSidebar = ({ active, handleClick, isSideBar, SingleAptClinicObj }) => 
                 }}
               >
                 {isSideBar ? (
-                  <ListSideBarStyle selected={to === active} onClick={() => handleClick(to)}>
+                  <ListSideBarStyle
+                    sx={{ borderRadius: !mq1200 ? '1.875rem' : '', pl: 1 }}
+                    selected={to === active}
+                    onClick={() => handleClick(to)}
+                  >
                     <ListItemText primary={title} />
                     {/* {print} */}
                   </ListSideBarStyle>
                 ) : (
-                  <ListSimpleStyle selected={to === active} onClick={() => handleClick(to)}>
+                  <ListSimpleStyle
+                    selected={to === active}
+                    sx={{ borderLeft: '0.125rem solid #4fb6bb !important' }}
+                    onClick={() => handleClick(to)}
+                  >
                     <ListItemText primary={title} />
                     {/* {print} */}
                   </ListSimpleStyle>

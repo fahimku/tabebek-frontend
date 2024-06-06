@@ -119,7 +119,7 @@ const ClinicalRecords = () => {
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
-
+console.log('appointmentData', appointmentData)
   // useEffect(() => {
   //   if (dataFetchedRef.current) return;
   //   dataFetchedRef.current = true;

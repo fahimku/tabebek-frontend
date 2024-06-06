@@ -598,11 +598,13 @@ const InsuranceServiceActiveTable = ({ type, formik }) => {
         </TableContainer>
       </Paper>
 
-      {formik?.values?.rows &&
-        formik?.values?.rows?.length > 0 &&
-        formik?.values?.rows.filter(({ status }) => status === 'Active').length === 0 && (
-          <NoData value={t('active_insurance_services')} />
-        )}
+      {!formik?.values?.rows ||
+        formik?.values?.rows?.length === 0 ||
+        (formik?.values?.rows.filter(({ status }) => status === 'Active').length === 0 && (
+          <Box pb={1}>
+            <NoData value={t('active_insurance_services')} />
+          </Box>
+        ))}
 
       {open && (
         <CustomTableColumnsDialog

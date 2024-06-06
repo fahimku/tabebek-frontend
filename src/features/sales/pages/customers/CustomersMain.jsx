@@ -240,17 +240,6 @@ const CustomersMain = () => {
         <GoBack to="/sales" />
         <HeadTitle>{t('customers')}</HeadTitle>
         <Wrapper>
-          {customers?.add && (
-            <Button
-              sx={{ textTransform: 'capitalize' }}
-              variant="outlined"
-              size="small"
-              startIcon={<AddIcon />}
-              onClick={() => navigate('/customers/create')}
-            >
-              {t('New')}
-            </Button>
-          )}
           <Box sx={{ display: 'flex', justifyContent: 'end', ml: 1 }}>
             <IconButton
               sx={{
@@ -262,12 +251,26 @@ const CustomersMain = () => {
               <FilterAltIcon />
             </IconButton>
             <IconButton
+              sx={{
+                mx: 0.5,
+              }}
               onClick={() => {
                 dispatch(resetFilters());
               }}
             >
               <FilterAltOffIcon />
             </IconButton>
+            {customers?.add && (
+              <Button
+                sx={{ textTransform: 'capitalize' }}
+                variant="outlined"
+                size="small"
+                startIcon={<AddIcon />}
+                onClick={() => navigate('/customers/create')}
+              >
+                {t('New')}
+              </Button>
+            )}
           </Box>
           <IconButton sx={{ ml: 0.5 }}>
             <MoreIcon onClick={(e) => setMenu1(e.currentTarget)} />
@@ -358,7 +361,7 @@ const CustomersMain = () => {
                 />
               </Grid>
               <Grid item xs={2}>
-                <MuiSubmitBtn text={t('filter')} />
+                <MuiSubmitBtn marginLeft={'0rem'} text={t('filter')} />
               </Grid>
             </Grid>
           )}

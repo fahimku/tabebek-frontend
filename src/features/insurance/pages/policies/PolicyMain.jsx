@@ -1,5 +1,15 @@
-import React, { useEffect, useState } from 'react';
-import { Box, Grid, MenuItem, TableCell, TableRow, ToggleButton, Typography } from '@mui/material';
+import React, { useCallback, useEffect, useState } from 'react';
+import {
+  Autocomplete,
+  Box,
+  Grid,
+  MenuItem,
+  TableCell,
+  TableRow,
+  TextField,
+  ToggleButton,
+  Typography,
+} from '@mui/material';
 import TabContext from '@mui/lab/TabContext';
 import Tab from '@mui/material/Tab';
 import TabList from '@mui/lab/TabList';
@@ -9,10 +19,20 @@ import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
+import AddIcon from '@mui/icons-material/Add';
+
 import BorderColorIcon from '@mui/icons-material/BorderColor';
 import DeleteIcon from '@mui/icons-material/Delete';
 import SettingsBackupRestoreIcon from '@mui/icons-material/SettingsBackupRestore';
-import { HeadTitle, MoreIcon, TitleWrapper, Wrapper, boxWrapper } from '../../../../services/shared/sharedStyle';
+import {
+  HeadTitle,
+  HtmlTooltip,
+  MoreIcon,
+  TitleWrapper,
+  Wrapper,
+  boxWrapper,
+  dataTableStyle,
+} from '../../../../services/shared/sharedStyle';
 import MuiSubmitBtn from '../../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../../components/form/MuiTextField';
 import MuiIcon from '../../../../components/ui/MuiIcon';
@@ -21,17 +41,32 @@ import MuiPagination from '../../../../components/form/MuiPagination';
 import NoData from '../../../../components/ui/NoData';
 import MuiModal from '../../../../components/ui/MuiModal';
 import MuiToggle from '../../../../components/ui/MuiToggle';
-import { DeletePolicy, GetPolicies, RestorePolicy } from './config/PolicyApi';
+import { DeletePolicy, FindInsurance, GetPolicies, RestorePolicy } from './config/PolicyApi';
 import ImportModal from '../../../../components/ui/ImportModal';
 import { ExportFile } from '../../../../services/shared/SharedApi';
 import DropDown from '../../../../components/ui/DropDown';
 import GoBack from '../../../../components/ui/GoBack';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { IconButton } from '@mui/material';
+import FilterAltIcon from '@mui/icons-material/FilterAlt';
+import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { handlePolicyFilters } from './config/PolicySlice';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTable from 'react-data-table-component';
+import MuiChip from 'src/components/form/MuiChip';
+import SettingsIcon from '@mui/icons-material/Settings';
+import moment from 'moment';
+import TableAction from './components/TableAction';
 
 const PolicyMain = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
+
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { policiesList } = useSelector((state) => state.PolicySlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { policiesList, policyFilters } = useSelector((state) => state.PolicySlice);
   // console.log(policiesList);
 
   const [show, setShow] = useState(false);
@@ -41,19 +76,23 @@ const PolicyMain = () => {
   const [actionId, setActionId] = useState('');
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
+  const [isShow, setIsShow] = useState(true);
   const [policyType, setPolicyType] = useState('Active');
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [insuranceList, setInsuranceList] = useState([]);
+  const [open, setOpen] = useState(false);
+  const [loading, setLoading] = useState(false);
+  const [totalRows, setTotalRows] = useState(0);
 
   const body = {
     start_point: page1,
     limit: rowsPerPage1,
     type: policyType,
-    search: '',
-    corporate_type: '',
   };
 
-  useEffect(() => {
-    dispatch(GetPolicies(body));
-  }, [page1, rowsPerPage1, policyType]);
+  // useEffect(() => {
+  //   dispatch(GetPolicies(body));
+  // }, [page1, rowsPerPage1, policyType]);
 
   useEffect(() => {
     if (isConfirm) {
@@ -71,9 +110,7 @@ const PolicyMain = () => {
   }, [isConfirm]);
 
   const handleFilter = (data) => {
-    body.corporate_type = data.corporate_type;
-    body.search = data.search;
-    dispatch(GetPolicies(body));
+    dispatch(handlePolicyFilters(data));
   };
 
   //   const handleCustomerStatus = (statusId) => {
@@ -82,155 +119,336 @@ const PolicyMain = () => {
   //     });
   //   };
 
+  const filters = (
+    <Grid container spacing={2} component="form" marginTop noValidate onSubmit={handleSubmit((data) => fetchList())}>
+      <Grid item xs={12} sm={6} md={3}>
+        <Autocomplete
+          id="business_unit_id"
+          name="business_unit_id"
+          size={'small'}
+          options={logedinBusinessunitList}
+          getOptionLabel={(option) => option.name || ''}
+          value={policyFilters?.business_unit_id}
+          onChange={(_, value) => {
+            handleFilter({ check: 'business_unit_id', value });
+            if (value) {
+              dispatch(FindInsurance(value?.id))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data?.success) {
+                    setInsuranceList(data?.data);
+                  }
+                });
+            }
+          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="Business Unit"
+              variant="outlined"
+              focused
+              InputLabelProps={{
+                shrink: true,
+              }}
+            />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3}>
+        <Autocomplete
+          disabled={!policyFilters?.business_unit_id?.id}
+          id="insruance_id"
+          name="insruance_id"
+          size={'small'}
+          options={insuranceList || []}
+          getOptionLabel={(option) => option.name || ''}
+          value={policyFilters?.insruance_id}
+          onChange={(_, value) => {
+            handleFilter({ check: 'insruance_id', value });
+          }}
+          renderInput={(params) => (
+            <TextField
+              {...params}
+              label="Insurance"
+              variant="outlined"
+              focused
+              InputLabelProps={{
+                shrink: true,
+              }}
+            />
+          )}
+        />
+      </Grid>
+
+      <Grid item xs={12} sm={6} md={3}>
+        <MuiTextField
+          inputValue={policyFilters?.code || ''}
+          changehandler={(value) => {
+            handleFilter({ check: 'code', value });
+          }}
+          label="Code"
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3}>
+        <MuiTextField
+          inputValue={policyFilters?.search || ''}
+          changehandler={(value) => {
+            handleFilter({ check: 'search', value });
+          }}
+          label="Search"
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3}>
+        <Autocomplete
+          size="small"
+          options={['Active', 'Archived']}
+          getOptionLabel={(option) => option || ''}
+          value={policyFilters?.status}
+          onChange={(event, newValue) => {
+            handleFilter({ check: 'status', value: newValue });
+          }}
+          renderInput={(params) => <TextField focused {...params} label={t('Status')} placeholder="" />}
+        />
+      </Grid>
+
+      <Grid item xs={12} md={2}>
+        <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
+      </Grid>
+    </Grid>
+  );
+
+  const handleStatusPayers = (status) => {
+    var color = '';
+    var bgColor = '';
+    if (status === 'Active') {
+      color = 'rgb(17, 141, 87)';
+      bgColor = 'rgba(34, 197, 94, 0.16)';
+    } else {
+      color = 'rgb(183, 29, 24)';
+      bgColor = 'rgba(255, 86, 48, 0.16)';
+    }
+
+    return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
+  };
+
+  const TableNameField = ({ row }) => {
+    const handlePatientNavigate = () => {
+      navigate(`/insurance/policy/update/${row?.id}`);
+    };
+    const name = (
+      <Typography
+        component="p"
+        sx={{
+          fontSize: '14px',
+          fontWeight: '600',
+          ':hover': {
+            color: (t) => t.palette.primary.main,
+            cursor: 'pointer',
+          },
+        }}
+        onClick={() => handlePatientNavigate()}
+      >
+        <HtmlTooltip title={<Typography> {`${`${row?.policy_number}` || '-'}`} </Typography>}>
+          <span>{`${`${row?.policy_number}` || '-'} `}</span>
+        </HtmlTooltip>
+      </Typography>
+    );
+    return <CustomTableCell value={name} />;
+  };
+
+  const tableColums = [
+    {
+      name: 'Policy Code',
+      sortable: false,
+      omit: false,
+      cell: (row) => <TableNameField row={row} />,
+      selector: (row) => `${row?.policy_number}` || '-',
+    },
+    {
+      name: 'Policy Name',
+      sortable: false,
+      omit: false,
+      grow: 4,
+      cell: (row) => <CustomTableCell value={row?.policy_holder_name || ''} />,
+      selector: (row) => row?.name || '-',
+    },
+    {
+      name: 'Insurance Company',
+      sortable: false,
+      omit: false,
+      grow: 4,
+      cell: (row) => <CustomTableCell value={row?.name} />,
+      selector: (row) => row?.name || '-',
+    },
+    {
+      name: 'Expiry Date',
+      sortable: false,
+      omit: false,
+      grow: 3,
+      selector: (row) => (row?.expiry_date ? moment(row?.expiry_date).format('DD-MM-YYYY') : '-'),
+    },
+
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
+
+      cell: (row) => handleStatusPayers(row?.status),
+    },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
+          >
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+      cell: (row) => <TableAction fetchList={fetchList} selectedItem={row} />,
+
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const handlePageChange = useCallback((page) => {
+    body.start_point = page - 1;
+    fetchList();
+  }, []);
+
+  const handlePerRowsChange = useCallback((newPerPage, page) => {
+    page = 0;
+    body.start_point = 0;
+    body.limit = newPerPage;
+    setRowsPerPage1(newPerPage);
+    fetchList();
+  }, []);
+
+  const fetchList = () => {
+    setLoading(true);
+
+    const body = {
+      status: policyFilters?.status || '',
+      search: policyFilters?.search || '',
+      code: policyFilters?.code || '',
+      type: policyFilters?.type || '',
+      insruance_id: policyFilters?.business_unit_id?.id ? policyFilters?.insruance_id?.id : '',
+      business_unit_id: policyFilters?.business_unit_id?.id || '',
+      sort_column: policyFilters?.sort_column || '',
+      sort_type: policyFilters?.sort_type || '',
+
+      limit: rowsPerPage1,
+      start_point: page1,
+    };
+
+    dispatch(GetPolicies(body))
+      .unwrap()
+      .then(({ data }) => {
+        setTotalRows(data?.total_rows);
+        setLoading(false);
+      });
+  };
+
+  const handleCheckboxChange = (columnName) => {
+    // Toggle the visibility of the column
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+  useEffect(() => {
+    if (policyFilters?.business_unit_id?.id) {
+      dispatch(FindInsurance(policyFilters?.business_unit_id?.id))
+        .unwrap()
+        .then(({ data }) => {
+          if (data?.success) {
+            setInsuranceList(data?.data);
+          }
+        });
+    }
+  }, []);
+
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
+
   return (
     <Box sx={boxWrapper}>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/insurance" />
+          <GoBack to="/insurance-dashboard" />
           {t('policies')}
         </HeadTitle>
         <Wrapper>
-          <MuiSubmitBtn text={t('add_new')} onClick={() => navigate('/insurance/policy/create')} />
-          <MoreIcon onClick={(event) => setShow(event.currentTarget)} />
-          {/* menu */}
-          <DropDown ddlist={[]} control={show} setcontrol={setShow}>
-            <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('insurance_policy'))}>export</MenuItem>
-          </DropDown>
+          <IconButton
+            sx={{
+              backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
+              color: (t) => (isShow ? t.palette.secondary.main : ''),
+            }}
+            onClick={() => setIsShow(!isShow)}
+          >
+            <FilterAltIcon />
+          </IconButton>
+          <IconButton onClick={() => dispatch(handleResetFilters())}>
+            <FilterAltOffIcon />
+          </IconButton>
+
+          <MuiSubmitBtn
+            text={t('new')}
+            type="button"
+            width="5rem"
+            height="2rem"
+            textSize="16px"
+            startIcon={<AddIcon />}
+            onClick={() => navigate('/insurance/policy/create')}
+          />
+
+          <IconButton onClick={(e) => setShow(e.currentTarget)}>
+            <MoreVertIcon />
+          </IconButton>
         </Wrapper>
       </TitleWrapper>
-      <Grid
-        container
-        spacing={2}
-        marginTop
-        marginBottom
-        component="form"
-        noValidate
-        onSubmit={handleSubmit(handleFilter)}
-      >
-        <Grid item xs={6} md={3}>
-          <MuiTextField
-            name="search"
-            label={t('search')}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        {/* <Grid item xs={12} md={6}>
-          <MuiSelect
-            label={t("corporate_type")}
-            name="corporate_type"
-            control={control}
-            rules={{
-              required: true,
-            }}
-          >
-            {corporateTypeList?.map((item) => (
-              <MenuItem align="center" value={item?.title}>
-                {item.title}
-              </MenuItem>
-            ))}
-          </MuiSelect>
-        </Grid> */}
-        <Grid item xs={2}>
-          <MuiSubmitBtn text={t('filter')} />
-        </Grid>
-      </Grid>
-      <Box mt={3}>
-        <TabContext value={policyType}>
-          <TabList sx={{ mb: 2 }} onChange={(_, value) => setPolicyType(value)} aria-label="lab API tabs example">
-            <Tab
-              label={
-                <span>
-                  {' '}
-                  {t('active')}
-                  {` (${policiesList?.total_active_policy || 0})`}
-                </span>
-              }
-              value="Active"
-            />
 
-            <Tab
-              label={
-                <span>
-                  {' '}
-                  {t('archived')}
-                  {` (${policiesList?.total_archived_policy || 0})`}
-                </span>
-              }
-              value="Archived"
-            />
-          </TabList>
-        </TabContext>
+      {/* menu */}
+      <DropDown ddlist={[]} control={show} setcontrol={setShow}>
+        <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
+        <MenuItem onClick={() => dispatch(ExportFile('insurance_policy'))}>export</MenuItem>
+      </DropDown>
 
-        {policiesList?.total_rows !== 0 ? (
-          <>
-            <MuiTable headlist={Titles}>
-              {policiesList?.data?.map((item) => (
-                <TableRow key={item?.id}>
-                  <TableCell>{item?.policy_number}</TableCell>
-                  <TableCell>{item?.policy_holder_name}</TableCell>
-                  <TableCell>{item?.name}</TableCell>
-                  <TableCell>{item?.expiry_date}</TableCell>
-                  <TableCell
-                    sx={{
-                      color: (t) => (item?.status === 'Active' ? t.palette.success.light : t.palette.error.main),
-                    }}
-                  >
-                    {item?.status}
-                  </TableCell>
-                  <TableCell align="center">
-                    <MuiIcon
-                      statusImage={<BorderColorIcon onClick={() => navigate(`/insurance/policy/update/${item?.id}`)} />}
-                    />
-                    <MuiIcon
-                      statusImage={
-                        <DeleteIcon
-                          onClick={() => {
-                            setActionId(item?.id);
-                            setOpenDelete(true);
-                          }}
-                        />
-                      }
-                    />
-                    {/* {policyType === "Archived" ? (
-                      <MuiIcon
-                        statusImage={
-                          <SettingsBackupRestoreIcon
-                            onClick={() =>
-                              dispatch(RestorePolicy(item?.id)).then(() => {
-                                dispatch(GetPolicies(body));
-                              })
-                            }
-                          />
-                        }
-                      />
-                    ) : (
-                      ""
-                    )} */}
-                  </TableCell>
-                </TableRow>
-              ))}
-            </MuiTable>
-            <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-              label={t('policies per page')}
-              count={policiesList?.total_rows}
-            />
-          </>
-        ) : (
-          <NoData value={policyType === 'Active' ? t('active policies companies') : t('archived policies companies')} />
-        )}
+      {isShow && filters}
+      <Box pt={2}>
+        <DataTable
+          title=""
+          columns={visibleColumns}
+          data={policiesList?.data}
+          pagination
+          progressPending={loading}
+          paginationComponent={DataTablePagination}
+          progressComponent={<LinearIndeterminate />}
+          paginationServer
+          paginationTotalRows={totalRows}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={dataTableStyle}
+        />
+        <DataTableSettingModal
+          open={open}
+          close={() => setOpen(false)}
+          tableColums={tableColums}
+          omittedColumns={omittedColumns}
+          preDisabled={['Policy Code']}
+          handleCheckboxChange={handleCheckboxChange}
+        />
       </Box>
-      <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
-        <Typography align="center">{t('delete_confirmation_msg')}</Typography>
-      </MuiModal>
+
       <ImportModal open={show1} close={() => setShow1(false)} name="policy" type="insurance_policy" />
     </Box>
   );
@@ -238,4 +456,99 @@ const PolicyMain = () => {
 
 export default PolicyMain;
 
-const Titles = ['policy code', 'policy name', 'insurance company', 'expiry date', 'status', 'action'];
+// const Titles = ['policy code', 'policy name', 'insurance company', 'expiry date', 'status', 'action'];
+
+{
+  /* <Box mt={3}>
+<TabContext value={policyType}>
+  <TabList sx={{ mb: 2 }} onChange={(_, value) => setPolicyType(value)} aria-label="lab API tabs example">
+    <Tab
+      label={
+        <span>
+          {' '}
+          {t('active')}
+          {` (${policiesList?.total_active_policy || 0})`}
+        </span>
+      }
+      value="Active"
+    />
+
+    <Tab
+      label={
+        <span>
+          {' '}
+          {t('archived')}
+          {` (${policiesList?.total_archived_policy || 0})`}
+        </span>
+      }
+      value="Archived"
+    />
+  </TabList>
+</TabContext>
+
+{policiesList?.total_rows !== 0 ? (
+  <>
+    <MuiTable headlist={Titles}>
+      {policiesList?.data?.map((item) => (
+        <TableRow key={item?.id}>
+          <TableCell>{item?.policy_number}</TableCell>
+          <TableCell>{item?.policy_holder_name}</TableCell>
+          <TableCell>{item?.name}</TableCell>
+          <TableCell>{item?.expiry_date}</TableCell>
+          <TableCell
+            sx={{
+              color: (t) => (item?.status === 'Active' ? t.palette.success.light : t.palette.error.main),
+            }}
+          >
+            {item?.status}
+          </TableCell>
+          <TableCell align="center">
+            <MuiIcon
+              statusImage={<BorderColorIcon onClick={() => navigate(`/insurance/policy/update/${item?.id}`)} />}
+            />
+            <MuiIcon
+              statusImage={
+                <DeleteIcon
+                  onClick={() => {
+                    setActionId(item?.id);
+                    setOpenDelete(true);
+                  }}
+                />
+              }
+            />
+            {/* {policyType === "Archived" ? (
+              <MuiIcon
+                statusImage={
+                  <SettingsBackupRestoreIcon
+                    onClick={() =>
+                      dispatch(RestorePolicy(item?.id)).then(() => {
+                        dispatch(GetPolicies(body));
+                      })
+                    }
+                  />
+                }
+              />
+            ) : (
+              ""
+            )} */
+}
+//       </TableCell>
+//     </TableRow>
+//   ))}
+// </MuiTable>
+// <MuiPagination
+//   page={page1}
+//   rowsPerPage={rowsPerPage1}
+//   setPage={setPage1}
+//   setRowsPerPage={setRowsPerPage1}
+//   label={t('policies per page')}
+//   count={policiesList?.total_rows}
+// />
+// </>
+// ) : ( */}
+//   <NoData value={policyType === 'Active' ? t('active policies companies') : t('archived policies companies')} />
+// )}
+// </Box>
+// <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+// <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+// </MuiModal>

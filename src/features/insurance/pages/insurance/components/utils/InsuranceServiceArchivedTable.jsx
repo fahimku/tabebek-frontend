@@ -32,7 +32,7 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
 
   useEffect(() => {
     if (isConfirm) {
-      const updatedRows = [...formik.values.rows];
+      const updatedRows = [...formik?.values?.rows];
 
       updatedRows[actionIndex].status = 'Active';
       formik.setFieldValue('rows', updatedRows);
@@ -60,6 +60,8 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
     { titleTable: 'Price', title: 'Price', value: 'price' },
     { titleTable: 'Discount', title: 'Discount Percentage', value: 'discount' },
     { titleTable: 'Discount Amount', title: 'Discount Amount', value: 'discount_amount' },
+    { titleTable: 'Max Discount', title: 'Max Discount', value: 'max_discount' },
+    { titleTable: 'Max Discount Amount', title: 'Max Discount Amount', value: 'max_discount_amount' },
     { titleTable: 'Net Amount', title: 'Net Amount', value: 'net_amount' },
     { titleTable: 'Service Duration', title: 'Service Duration', value: 'service_duration' },
     { titleTable: 'Approval', title: 'Approval', value: 'approval' },
@@ -388,11 +390,13 @@ const InsuranceServiceArchivedTable = ({ type, formik }) => {
         </TableContainer>
       </Paper>
 
-      {formik?.values?.rows &&
-        formik?.values?.rows?.length > 0 &&
-        formik?.values?.rows.filter(({ status }) => status !== 'Active').length === 0 && (
-          <NoData value={t('archive_insurance_services')} />
-        )}
+      {!formik?.values?.rows ||
+        formik?.values?.rows?.length === 0 ||
+        (formik?.values?.rows.filter(({ status }) => status !== 'Active').length === 0 && (
+          <Box pb={1}>
+            <NoData value={t('archive_insurance_services')} />
+          </Box>
+        ))}
 
       {open && (
         <CustomTableColumnsDialog
