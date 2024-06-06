@@ -8,7 +8,8 @@ import { getRecordSingleAppointmentTemplateNote } from 'src/features/clinical/co
 import TreatmentNoteInvoicePDF from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print/treatmentInvoicePDF';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 
-const TreatmentFormsView = ({ aptId }) => {
+const TreatmentFormsView = ({ apptId }) => {
+
   const dispatch = useDispatch();
   const { pathname } = useLocation();
 
@@ -48,7 +49,8 @@ const TreatmentFormsView = ({ aptId }) => {
   ];
 
   useEffect(() => {
-    dispatch(getRecordSingleAppointmentTemplateNote(aptId))
+    console.log('apptId', apptId)
+    dispatch(getRecordSingleAppointmentTemplateNote(apptId))
       .unwrap()
       .then(({ data }) => {
         if (data.success) {

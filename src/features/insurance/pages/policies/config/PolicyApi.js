@@ -39,6 +39,17 @@ export const GetCreditorCompanies = createAsyncThunk('policy/GetCreditorCompanie
   return result;
 });
 
+export const FindInsurance = createAsyncThunk('policy/FindInsurance', async (id) => {
+  let result = await AsyncInstance.get(`find-insuarnce/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
 export const GetInsuranceClasses = createAsyncThunk('policy/GetInsuranceClasses', async (id) => {
   let result = await apiInstance
     .get(`search-insuarnce-company-classes/${id}/policy`)

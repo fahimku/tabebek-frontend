@@ -1,30 +1,26 @@
-import React, { useState } from "react";
-import { Grid, TableCell, TableRow } from "@mui/material";
-import { t } from "i18next";
-import { useForm } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
-import MuiSubmitBtn from "../../../../../components/form/MuiSubmitBtn";
-import MuiTextField from "../../../../../components/form/MuiTextField";
-import NoData from "../../../../../components/ui/NoData";
-import DeleteIcon from "@mui/icons-material/Delete";
-import {
-  HeadTitle,
-  TitleWrapper,
-} from "../../../../../services/shared/sharedStyle";
-import PolicyServicesModal from "./utils/PolicyServicesModal";
-import MuiTable from "../../../../../components/ui/MuiTable";
-import { HandlePolicyServices } from "../config/PolicySlice";
-import MuiIcon from "../../../../../components/ui/MuiIcon";
-import { PolicyAllServices } from "../config/PolicyApi";
+import React, { useState } from 'react';
+import { Box, Grid, TableCell, TableRow } from '@mui/material';
+import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import MuiTextField from '../../../../../components/form/MuiTextField';
+import NoData from '../../../../../components/ui/NoData';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import PolicyServicesModal from './utils/PolicyServicesModal';
+import MuiTable from '../../../../../components/ui/MuiTable';
+import { HandlePolicyServices } from '../config/PolicySlice';
+import MuiIcon from '../../../../../components/ui/MuiIcon';
+import { PolicyAllServices } from '../config/PolicyApi';
+import AddIcon from '@mui/icons-material/Add';
 
 const PolicyServices = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { selectedPolicyServicesList, singlePolicy } = useSelector(
-    (state) => state.PolicySlice
-  );
+  const { selectedPolicyServicesList, singlePolicy } = useSelector((state) => state.PolicySlice);
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -35,7 +31,7 @@ const PolicyServices = () => {
     obj: {
       classification_id: {},
       sub_classification_id: {},
-      search: "",
+      search: '',
       start_point: page1,
       limit: rowsPerPage1,
       service_type_id: {},
@@ -45,22 +41,7 @@ const PolicyServices = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>{t("")}</HeadTitle>
-        <MuiSubmitBtn
-          type="button"
-          text={t("select_service")}
-          onClick={() => {
-            if (id || singlePolicy?.id) {
-              dispatch(PolicyAllServices(body));
-            }
-            setOpen(true);
-          }}
-        />
-        <PolicyServicesModal
-          title="select_services"
-          open={open}
-          close={() => setOpen(false)}
-        />
+        <PolicyServicesModal title="Select Services" open={open} close={() => setOpen(false)} />
       </TitleWrapper>
       {/* <Grid
         container
@@ -114,7 +95,7 @@ const PolicyServices = () => {
                         onClick={() => {
                           dispatch(
                             HandlePolicyServices({
-                              check: "delete",
+                              check: 'delete',
                               actionId: item?.id,
                             })
                           );
@@ -136,8 +117,25 @@ const PolicyServices = () => {
             /> */}
         </>
       ) : (
-        <NoData value={t("active_insurance_services")} />
+        <NoData value={t('active_insurance_services')} />
       )}
+      <Box pt={1}>
+        <MuiSubmitBtn
+          variant="outlined"
+          textSize="1rem"
+          marginLeft="0px"
+          width="7rem"
+          type="button"
+          startIcon={<AddIcon />}
+          text={t('Item')}
+          onClick={() => {
+            if (id || singlePolicy?.id) {
+              dispatch(PolicyAllServices(body));
+            }
+            setOpen(true);
+          }}
+        />
+      </Box>
     </>
   );
 };
@@ -145,14 +143,14 @@ const PolicyServices = () => {
 export default PolicyServices;
 
 const Titles = [
-  "service_code",
-  "other_code",
-  "service_description",
-  "service_type",
-  "classification",
-  "price",
-  "discount_amount",
-  "discoun%",
-  "approval",
-  "action",
+  'service_code',
+  'other_code',
+  'service_description',
+  'service_type',
+  'classification',
+  'price',
+  'discount_amount',
+  'discoun%',
+  'approval',
+  'action',
 ];

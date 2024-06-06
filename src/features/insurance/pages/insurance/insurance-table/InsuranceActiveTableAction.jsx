@@ -9,7 +9,7 @@ import { t } from 'i18next';
 import { DeleteInsuranceCompany, GetInsuranceCompanies } from '../config/InsuranceApi';
 import { handleSinglePayerObject } from '../config/InsuranceSlice';
 
-const InsuranceActiveTableAction = ({ selectedItem }) => {
+const InsuranceActiveTableAction = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
@@ -35,7 +35,7 @@ const InsuranceActiveTableAction = ({ selectedItem }) => {
           type: 'delete',
         })
       ).then(() => {
-        dispatch(GetInsuranceCompanies(body));
+        fetchList();
         setIsConfirm(false);
         setOpenDelete(false);
       });

@@ -166,7 +166,7 @@ const InsuranceTable = ({ isShow }) => {
         />
       </Grid>
       <Grid item xs={3}>
-        <MuiSubmitBtn text={t('filter')} />
+        <MuiSubmitBtn marginLeft={'0rem'} text={t('filter')} />
       </Grid>
     </Grid>
   );
@@ -258,6 +258,7 @@ const InsuranceTable = ({ isShow }) => {
                 tableData={insuranceCompaniesList?.data}
                 handlePageChange={handlePageChange}
                 handlePerRowsChange={handlePerRowsChange}
+                fetchList={fetchList}
               />
             </Grid>
           </Grid>

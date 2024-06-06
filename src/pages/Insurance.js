@@ -26,11 +26,11 @@ const Insurance = () => {
           redirect: '/insurance/policy',
           hasPermission: packages?.view,
         },
-        {
-          label: 'Classes',
-          redirect: '/products',
-          hasPermission: services?.view,
-        },
+        // {
+        //   label: 'Classes',
+        //   redirect: '/products',
+        //   hasPermission: services?.view,
+        // },
       ],
     },
     reportsAndMasters: {
@@ -50,11 +50,11 @@ const Insurance = () => {
               redirect: '/insurance/policy',
               hasPermission: packages?.view,
             },
-            {
-              title: 'Classes',
-              redirect: '/products',
-              hasPermission: services?.view,
-            },
+            // {
+            //   title: 'Classes',
+            //   redirect: '/products',
+            //   hasPermission: services?.view,
+            // },
           ],
         },
       ],

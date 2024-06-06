@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import MuiSideModal from '../../../../../../components/ui/MuiSideModal';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import { Grid, TableCell, TableRow } from '@mui/material';
-import { t } from 'i18next';
+import i18next, { t } from 'i18next';
 import MuiTextField from '../../../../../../components/form/MuiTextField';
 import MuiAutoComplete from '../../../../../../components/form/MuiAutoComplete';
 import { useDispatch, useSelector } from 'react-redux';
@@ -188,7 +188,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
           <AddBoxIcon
             sx={SvgIconStyle}
             onClick={() => {
-              handleAddFields([row]);
+              dispatch(HandlePolicyServices({ check: 'add', item: row }));
             }}
           />
         </>
@@ -212,7 +212,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
 
   useEffect(() => {
     if (open) {
-      dispatch(PolicyAllServicesSelect(default_login_business_unit_id)).then((data) => {
+      dispatch(PolicyAllServicesSelect(singlePolicy?.data?.insurance_company_id)).then((data) => {
         if (data.payload.data.success) {
           const newData = data.payload.data.data;
           setOriginalData(newData);
@@ -224,7 +224,17 @@ const PolicyServicesModal = ({ title, open, close }) => {
 
   const contextActions = useMemo(
     () => (
-      <Button variant="outlined" onClick={() => console.log('')} sx={{ textTransform: 'none', mr: '.5rem' }}>
+      <Button
+        variant="outlined"
+        onClick={() => {
+          const arr = selectedRows;
+          arr.map((row) => {
+            dispatch(HandlePolicyServices({ check: 'add', item: row }));
+          });
+          setSelectedRows([]);
+        }}
+        sx={{ textTransform: 'none', mr: '.5rem' }}
+      >
         Assign All ({selectedRows.length || 0})
       </Button>
     ),
