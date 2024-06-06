@@ -76,8 +76,8 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
         <Grid item xs={12} md={6} lg={4}>
           <MuiTextField
             name="draft_number"
-            label={t('Draft Payment No.')}
-            readOnly={true}
+            label={t('Payment No.')}
+            disabled={true}
             control={control}
             rules={{
               required: false,
@@ -88,7 +88,6 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
           <MuiSelect
             name="payment_type"
             label={t('Payment Type')}
-            // readOnly={viewOnly}
             disabled={viewOnly || id}
             // defaultValue="Receive"
             changeHandler={(newValue) => handlePaymentType(newValue)}
@@ -108,7 +107,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
             name="business_unit_id"
             label={t('Branch')}
             inputValue={buObj?.name}
-            readOnly={true}
+            disabled={true}
             control={control}
             rules={{
               required: false,
@@ -119,7 +118,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
           <MuiDatePicker
             name="receipt_date"
             label={t('Payment Date')}
-            readOnly={!watch('show_time_date')}
+            disabled={!watch('show_time_date')}
             inputFormat="dd-MM-yyyy"
             handleChange={() => {
               dispatch(handleSOPaymentStatus(true));
@@ -135,7 +134,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
             name="receipt_time"
             label={t('Payment Time')}
             type="time"
-            readOnly={!watch('show_time_date')}
+            disabled={!watch('show_time_date')}
             required={false}
             changehandler={() => {
               dispatch(handleSOPaymentStatus(true));

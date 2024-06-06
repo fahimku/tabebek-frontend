@@ -201,7 +201,7 @@ const AddUpdateServiceOrderPayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           const dObj = data?.data;
-          setValue('draft_number', dObj?.draft_number);
+          setValue('draft_number', dObj?.receipt_number);
           // setValue('payment_mode_id', dObj?.payment_mode_information);
           setValue('payment_transaction_id', dObj?.payment_transaction_id);
           setValue('receipt_date', dObj?.create_date);

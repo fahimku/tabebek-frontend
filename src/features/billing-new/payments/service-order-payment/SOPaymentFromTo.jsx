@@ -63,7 +63,7 @@ const SOPaymentFromTo = ({ control, watch }) => {
         </Grid>
         <Grid item xs={12} md={6} lg={4}>
           <MuiTextField
-            readOnly={true}
+            disabled={true}
             inputValue={`${watch('patient_id')?.patient_mrn || ''} - ${watch('patient_id')?.first_name || ''} ${
               watch('patient_id')?.middle_name || ''
             } ${watch('patient_id')?.family_name || ''} `}
@@ -71,24 +71,24 @@ const SOPaymentFromTo = ({ control, watch }) => {
           />
         </Grid>
         <Grid item xs={12} md={6} lg={4}>
-          <MuiTextField readOnly={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
+          <MuiTextField disabled={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
         </Grid>
         <Grid item xs={12} md={6} lg={4}>
-          <MuiTextField readOnly={true} label={t('Country')} inputValue={watch('patient_id')?.name} />
+          <MuiTextField disabled={true} label={t('Country')} inputValue={watch('patient_id')?.name} />
         </Grid>
         {/* <Grid item xs={12} md={6} lg={4}>
-          <MuiTextField readOnly={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
+          <MuiTextField disabled={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
         </Grid> */}
         <Grid item xs={12} md={6} lg={4}>
           <MuiTextField
-            readOnly={true}
+            disabled={true}
             inputValue={watch('patient_id')?.advance_amount || 0}
             label={t('Advance Amount')}
           />
         </Grid>
         <Grid item xs={12} md={6} lg={4}>
           <MuiTextField
-            readOnly={true}
+            disabled={true}
             inputValue={fNumber(watch('patient_id')?.due_amount) || 0}
             label={t('Due Amount')}
           />

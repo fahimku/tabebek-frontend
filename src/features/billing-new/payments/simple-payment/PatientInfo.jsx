@@ -21,10 +21,13 @@ import {
   handleSOPaymentStatus,
   handleSplitPaymentMode,
 } from '../config/BillsPaymentSlice';
+import { useLocation } from 'react-router-dom';
 
 const PatientInfo = ({ watch, control, setValue }) => {
   const dispatch = useDispatch();
   const patientRef = useRef();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { singleSOPaymentObj, paymentPatientList } = useSelector((state) => state?.BillsPaymentSlice);
 
   const [loading, setLoading] = useState(false);
@@ -144,6 +147,7 @@ const PatientInfo = ({ watch, control, setValue }) => {
           ref={patientRef}
           name="patient_id"
           // disabled={!watch('party_name')?.id}
+          disabled={viewOnly}
           label={t('patient_name')}
           disableClearable={true}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -163,23 +167,23 @@ const PatientInfo = ({ watch, control, setValue }) => {
         />
       </Grid>
       <Grid item xs={12} md={6} lg={4}>
-        <MuiTextField readOnly={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
+        <MuiTextField disabled={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
       </Grid>
       <Grid item xs={12} md={6} lg={4}>
         <MuiTextField
-          readOnly={true}
+          disabled={true}
           label={t('Country')}
           inputValue={watch('patient_id')?.country_information?.name || watch('patient_id')?.name}
         />
       </Grid>
       {/* <Grid item xs={12} md={6} lg={4}>
-        <MuiTextField readOnly={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
+        <MuiTextField disabled={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
       </Grid> */}
       <Grid item xs={12} md={6} lg={4}>
-        <MuiTextField readOnly={true} inputValue={watch('patient_id')?.advance_amount} label={t('Advance Amount')} />
+        <MuiTextField disabled={true} inputValue={watch('patient_id')?.advance_amount} label={t('Advance Amount')} />
       </Grid>
       <Grid item xs={12} md={6} lg={4}>
-        <MuiTextField readOnly={true} inputValue={watch('patient_id')?.due_amount} label={t('Due Amount')} />
+        <MuiTextField disabled={true} inputValue={watch('patient_id')?.due_amount} label={t('Due Amount')} />
       </Grid>
     </>
   );

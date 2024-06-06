@@ -347,7 +347,7 @@ const AddUpdateSimplePayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           const dObj = data?.data;
-          setValue('draft_number', dObj?.draft_number);
+          setValue('draft_number', dObj?.receipt_number);
           setValue('receipt_date', dObj?.create_date);
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('receipt_amount', dObj?.receipt_amount);
@@ -450,7 +450,7 @@ const AddUpdateSimplePayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           const dObj = data?.data;
-          setValue('draft_number', dObj?.draft_number);
+          setValue('draft_number', dObj?.receipt_number);
           setValue('receipt_date', dObj?.create_date);
           setValue('business_unit_id', dObj?.business_unit_information?.name);
           setValue('receipt_amount', dObj?.receipt_amount);
