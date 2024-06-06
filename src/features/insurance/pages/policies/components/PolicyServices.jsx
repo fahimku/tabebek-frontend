@@ -41,7 +41,7 @@ const PolicyServices = () => {
   return (
     <>
       <TitleWrapper>
-        <PolicyServicesModal title="select_services" open={open} close={() => setOpen(false)} />
+        <PolicyServicesModal title="Select Services" open={open} close={() => setOpen(false)} />
       </TitleWrapper>
       {/* <Grid
         container

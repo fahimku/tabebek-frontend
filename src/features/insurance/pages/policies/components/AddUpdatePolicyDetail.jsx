@@ -67,7 +67,6 @@ const AddUpdatePolicyDetail = () => {
       dispatch(ViewSinglePolicy(id || singlePolicy?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          console.log(data);
           setValue('code', data?.code);
           setValue('policy_holder_name', data?.policy_holder_name);
           setValue('policy_number', data?.policy_number);
