@@ -309,12 +309,12 @@ const AddUpdateAppt = () => {
     }
     dispatch(handleAptFrom(''));
     reset();
-    dispatch(setApptModal(false));
     dispatch(
       handleApptData({
         check: 'reset',
       })
     );
+    dispatch(setApptModal(false));
   };
 
   const handleChange = (_, newValue) => {

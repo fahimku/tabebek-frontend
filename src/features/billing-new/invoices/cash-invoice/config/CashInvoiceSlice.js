@@ -7,14 +7,10 @@ const CashInvoiceSlice = createSlice({
     SOInvData: null,
     cashInvoiceStatus: false,
     ciAdvancePaymentsList: [],
-    isDeliveryNote: false,
   },
   reducers: {
     handleCashInvoiceStatus: (state, { payload }) => {
       state.cashInvoiceStatus = payload;
-    },
-    handleIsDeliveryNote: (state, { payload }) => {
-      state.isDeliveryNote = payload;
     },
     handleCIAdvance: (state, { payload }) => {
       var arr = [...state.ciAdvancePaymentsList];
@@ -33,7 +29,7 @@ const CashInvoiceSlice = createSlice({
   extraReducers: {
     ['cashInvoice/GetServiceOrderInvData/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.SOInvData = data?.data;
+        // state.SOInvData = data?.data;
       }
     },
     ['cashInvoice/CreateCashInvoice/fulfilled']: (_, { payload: { data, status } }) => {
@@ -64,6 +60,6 @@ const CashInvoiceSlice = createSlice({
   },
 });
 
-export const { handleCashInvoiceStatus, handleIsDeliveryNote, handleCIAdvance } = CashInvoiceSlice.actions;
+export const { handleCashInvoiceStatus, handleCIAdvance } = CashInvoiceSlice.actions;
 
 export default CashInvoiceSlice.reducer;
