@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
-import { Box, Grid, TableCell, TableRow } from '@mui/material';
-import { t } from 'i18next';
+import React, { useEffect, useState } from 'react';
+import { Box, Grid, IconButton, TableCell, TableRow, Typography } from '@mui/material';
+import i18next, { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
@@ -15,6 +15,10 @@ import { HandlePolicyServices } from '../config/PolicySlice';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
 import { PolicyAllServices } from '../config/PolicyApi';
 import AddIcon from '@mui/icons-material/Add';
+import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import DataTable from 'react-data-table-component';
+import MuiModal from 'src/components/ui/MuiModal';
 
 const PolicyServices = () => {
   const dispatch = useDispatch();
@@ -25,6 +29,8 @@ const PolicyServices = () => {
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [open, setOpen] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+  const [isConfirm, setIsConfirm] = useState(false);
 
   const body = {
     id: id || singlePolicy?.id,
@@ -37,6 +43,118 @@ const PolicyServices = () => {
       service_type_id: {},
     },
   };
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(
+        HandlePolicyServices({
+          check: 'delete',
+          actionId: row?.id,
+        })
+      );
+
+      setIsConfirm(false);
+      setOpenDelete(false);
+    }
+  }, [isConfirm]);
+
+  const tableColumns = [
+    {
+      name: 'Code',
+      hideShowValue: 'code',
+      sortable: false,
+
+      cell: (row) => row?.code || '-',
+      width: 20,
+    },
+    {
+      name: 'Nphies Code',
+      hideShowValue: 'nphies_code',
+      sortable: false,
+
+      cell: (row) => row?.nphies_code || '-',
+    },
+    {
+      name: 'Description',
+      hideShowValue: 'description',
+      sortable: false,
+
+      cell: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+    },
+    {
+      name: 'Classification',
+      hideShowValue: 'classification',
+      sortable: false,
+
+      cell: (row) => (row?.classification_information && row?.classification_information?.name) || '-',
+    },
+    {
+      name: 'sub Classification',
+      hideShowValue: 'sub_classification',
+      sortable: false,
+
+      cell: (row) => (row?.sub_classification_information && row?.sub_classification_information?.name) || '-',
+    },
+    {
+      name: 'Price',
+      hideShowValue: 'price',
+      sortable: false,
+      // omit: !isShowColumn('price'),
+      cell: (row) => (row?.price && row?.price?.toString()?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) || '-',
+    },
+    {
+      name: 'Max Discount',
+      hideShowValue: 'max_discount',
+      sortable: false,
+
+      cell: (row) => row?.max_discount || '0',
+    },
+    {
+      name: 'Max Discount Amount',
+      hideShowValue: 'max_discount_amount',
+      sortable: false,
+
+      cell: (row) => row?.max_discount_amount || '0',
+    },
+    {
+      name: 'Net amount',
+      hideShowValue: 'net_amount',
+      sortable: false,
+
+      cell: (row) =>
+        (row?.net_amount && row?.net_amount?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) || '-',
+    },
+    // {
+    //   name: 'Service Type',
+    //   hideShowValue: 'service_type',
+    //   sortable: false,
+
+    //   cell: (row) => row?.service_type || '-',
+    // },
+    {
+      name: 'Service Duration',
+      hideShowValue: 'service_duration',
+      sortable: false,
+
+      cell: (row) => row?.service_duration || '-',
+    },
+    {
+      name: 'Action',
+      cell: (row) => (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpenDelete(true);
+            }}
+          >
+            <DeleteIcon />
+          </IconButton>
+        </>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
 
   return (
     <>
@@ -74,51 +192,22 @@ const PolicyServices = () => {
           <MuiSubmitBtn type="button" text={t("filter")} />
         </Grid>
       </Grid> */}
-      {selectedPolicyServicesList?.length !== 0 ? (
-        <>
-          <MuiTable headlist={Titles}>
-            {selectedPolicyServicesList?.map((item, index) => (
-              <TableRow key={item?.id}>
-                <TableCell>{item?.service_code}</TableCell>
-                <TableCell>{item?.other_code}</TableCell>
-                <TableCell>{item?.service_description_english}</TableCell>
-                <TableCell>{item?.service_type}</TableCell>
-                <TableCell>{item?.classification}</TableCell>
-                <TableCell>{item?.net_amount}</TableCell>
-                <TableCell>{item?.discount_amount}</TableCell>
-                <TableCell>{item?.discount}</TableCell>
-                <TableCell>Yes</TableCell>
-                <TableCell align="center">
-                  <MuiIcon
-                    statusImage={
-                      <DeleteIcon
-                        onClick={() => {
-                          dispatch(
-                            HandlePolicyServices({
-                              check: 'delete',
-                              actionId: item?.id,
-                            })
-                          );
-                        }}
-                      />
-                    }
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </MuiTable>
-          {/* <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-              label={t("services_per_page")}
-              count={selectedPolicyServicesList?.length}
-            /> */}
-        </>
-      ) : (
-        <NoData value={t('active_insurance_services')} />
-      )}
+
+      <DataTable
+        title={''}
+        columns={tableColumns}
+        data={selectedPolicyServicesList || []}
+        pagination
+        paginationComponent={CustomTablePagination}
+        direction="auto"
+        responsive
+        subHeaderAlign="right"
+        fixedHeader
+        highlightOnHover
+        pointerOnHover
+        customStyles={customStyles}
+      />
+
       <Box pt={1}>
         <MuiSubmitBtn
           variant="outlined"
@@ -136,6 +225,11 @@ const PolicyServices = () => {
           }}
         />
       </Box>
+      {openDelete && (
+        <MuiModal size="xs" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">{t('delete_confirmation_msg')}</Typography>
+        </MuiModal>
+      )}
     </>
   );
 };
