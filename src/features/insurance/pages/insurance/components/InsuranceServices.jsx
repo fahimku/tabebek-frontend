@@ -153,16 +153,18 @@ const InsuranceServices = () => {
       </Grid>
 
       <Box display={'flex'} justifyContent={'space-between'}>
-        <MuiSubmitBtn
-          variant="outlined"
-          textSize="1rem"
-          marginLeft="0px"
-          width="8rem"
-          type="button"
-          startIcon={<AddIcon />}
-          text={t('Item')}
-          onClick={() => setOpenselectService(true)}
-        />
+        {insuranceType === 'Active' && (
+          <MuiSubmitBtn
+            variant="outlined"
+            textSize="1rem"
+            marginLeft="0px"
+            width="8rem"
+            type="button"
+            startIcon={<AddIcon />}
+            text={t('Item')}
+            onClick={() => setOpenselectService(true)}
+          />
+        )}
         <MuiSubmitBtn onClick={() => formik.handleSubmit()} variant="contained" text={t('save')} />
       </Box>
       {openselectService && (

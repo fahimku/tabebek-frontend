@@ -28,7 +28,7 @@ const TableAction = ({ selectedItem, fetchList }) => {
       )
         .unwrap()
         .then(({ data }) => {
-          if (success) {
+          if (data.success) {
             fetchList();
             setIsConfirm(false);
             setOpenDelete(false);

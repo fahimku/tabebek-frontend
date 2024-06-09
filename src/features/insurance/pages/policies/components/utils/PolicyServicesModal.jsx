@@ -198,18 +198,6 @@ const PolicyServicesModal = ({ title, open, close }) => {
     },
   ];
 
-  const body = {
-    id: id || singlePolicy?.id,
-    obj: {
-      classification_id: classification,
-      sub_classification_id: subClassification,
-      search: search,
-      start_point: page,
-      limit: rowsPerPage,
-      service_type_id: {},
-    },
-  };
-
   useEffect(() => {
     if (open) {
       dispatch(PolicyAllServicesSelect(singlePolicy?.data?.insurance_company_id)).then((data) => {

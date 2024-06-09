@@ -50,7 +50,7 @@ import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { IconButton } from '@mui/material';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
-import { handlePolicyFilters } from './config/PolicySlice';
+import { handlePolicyFilters, resetPolicyFilters } from './config/PolicySlice';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -389,7 +389,7 @@ const PolicyMain = () => {
           >
             <FilterAltIcon />
           </IconButton>
-          <IconButton onClick={() => dispatch(handleResetFilters())}>
+          <IconButton onClick={() => dispatch(resetPolicyFilters())}>
             <FilterAltOffIcon />
           </IconButton>
 

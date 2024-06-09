@@ -107,7 +107,7 @@ const InsuranceCompanyDetails = () => {
         free_folowup_days: data?.free_folowup_days || '',
         pharmacy_discount: data?.pharmacy_discount || '',
         status: 'Approved', // static approved
-        message: id ?  'Insurance Updated' :'Insurance Created',
+        message: id ? 'Insurance Updated' : 'Insurance Created',
         comment: data?.comment || '', // as we do yesterday
         activity_log: '',
         created_by_id: data?.created_by_id,
@@ -143,6 +143,53 @@ const InsuranceCompanyDetails = () => {
 
   return (
     <Grid container spacing={2} component="form" noValidate onSubmit={handleSubmit(handleSubmitCompanyDetails)}>
+      <Grid item xs={12} md={4}>
+        <MuiAutoComplete
+          name="customer_id"
+          label={t('Customer')}
+          list={customersInsurance || []}
+          getOptionLabel={(option) =>
+            `${option?.customer_code ? option?.customer_code + ' - ' : ''}${option?.name || ''}` || ''
+          }
+          control={control}
+          changehandler={(value) => {
+            if (value?.customer_type === 'TPA')
+              dispatch(TpaInsurances(value?.id))
+                .unwrap()
+                .then(({ data }) => {
+                  if (data?.data) {
+                    setTpaInsurances(data?.data);
+                  }
+                });
+          }}
+          isRequired={true}
+          rules={{
+            required: true,
+          }}
+        />
+      </Grid>
+
+      {watch('customer_id')?.customer_type === 'TPA' ? (
+        <Grid item xs={12} md={4}>
+          <MuiAutoComplete
+            name="tpa_id"
+            label={t('TPA')}
+            list={tpaInsurances || ''}
+            // disableClearable={true}
+            getOptionLabel={(option) =>
+              `${option?.insurance_information?.customer_code ? option?.insurance_information?.customer_code + ' - ' : ''}${option?.insurance_information?.name || ''}` ||
+              ''
+            }
+            control={control}
+            isRequired={watch('customer_id')?.customer_type === 'TPA'}
+            rules={{
+              required: watch('customer_id')?.customer_type === 'TPA',
+            }}
+          />
+        </Grid>
+      ) : (
+        <></>
+      )}
       <Grid item xs={12} md={4}>
         <MuiTextField
           name="provider_id"
@@ -205,54 +252,6 @@ const InsuranceCompanyDetails = () => {
         />
       </Grid>
 
-      <Grid item xs={12} md={4}>
-        <MuiAutoComplete
-          name="customer_id"
-          label={t('Customer')}
-          list={customersInsurance || []}
-          getOptionLabel={(option) =>
-            `${option?.customer_code ? option?.customer_code + ' - ' : ''}${option?.name || ''}` || ''
-          }
-          control={control}
-          changehandler={(value) => {
-            if (value?.customer_type === 'TPA')
-              dispatch(TpaInsurances(value?.id))
-                .unwrap()
-                .then(({ data }) => {
-                  if (data?.data) {
-                    setTpaInsurances(data?.data);
-                  }
-                });
-          }}
-          isRequired={true}
-          rules={{
-            required: true,
-          }}
-        />
-      </Grid>
-
-      {watch('customer_id')?.customer_type === 'TPA' ? (
-        <Grid item xs={12} md={4}>
-          <MuiAutoComplete
-            name="tpa_id"
-            label={t('TPA')}
-            list={tpaInsurances || ''}
-            // disableClearable={true}
-            getOptionLabel={(option) =>
-              `${option?.insurance_information?.customer_code ? option?.insurance_information?.customer_code + ' - ' : ''}${option?.insurance_information?.name || ''}` ||
-              ''
-            }
-            control={control}
-            isRequired={watch('customer_id')?.customer_type === 'TPA'}
-            rules={{
-              required: watch('customer_id')?.customer_type === 'TPA',
-            }}
-          />
-        </Grid>
-      ) : (
-        <></>
-      )}
-
       <Grid item xs={12} align="right">
         <MuiSubmitBtn variant="contained" text={t('Save')} />
       </Grid>
@@ -281,22 +280,3 @@ const InsuranceCompanyDetails = () => {
 };
 
 export default InsuranceCompanyDetails;
-
-const expiryLimitList = [
-  {
-    name: '3 Month',
-    value: 90,
-  },
-  {
-    name: '6 Month',
-    value: 180,
-  },
-  {
-    name: '9 Month',
-    value: 270,
-  },
-  {
-    name: '1 Year',
-    value: 3600,
-  },
-];
