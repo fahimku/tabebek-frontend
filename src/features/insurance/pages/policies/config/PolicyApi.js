@@ -233,3 +233,17 @@ export const ViewPolicyClass = createAsyncThunk('policy/ViewPolicyClass', async 
 
   return result;
 });
+export const GetInsurancePackages = createAsyncThunk('policy/GetInsurancePackages', async (id) => {
+  let result = await apiInstance
+    .get(`insurance-packages/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
+

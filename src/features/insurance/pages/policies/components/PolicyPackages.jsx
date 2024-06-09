@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Grid, TableCell, TableRow } from '@mui/material';
+import { Box, Grid, IconButton, TableCell, TableRow } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
@@ -13,7 +13,13 @@ import MuiTable from '../../../../../components/ui/MuiTable';
 import { HandlePolicyPaclages } from '../config/PolicySlice';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
 import PolicyPackagesModal from './utils/PolicyPackagesModal';
-import { PolicyAllPackages } from '../config/PolicyApi';
+import AddIcon from '@mui/icons-material/Add';
+
+import { GetInsurancePackages, PolicyAllPackages } from '../config/PolicyApi';
+import DataTable from 'react-data-table-component';
+import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { customStyles } from 'src/features/billing-new/invoices/invoice-table';
+import i18n from 'src/i18n/i18n';
 
 const PolicyPackages = () => {
   const dispatch = useDispatch();
@@ -22,36 +28,96 @@ const PolicyPackages = () => {
   const { selectedPolicyPackagesList, singlePolicy } = useSelector((state) => state.PolicySlice);
 
   const [open, setOpen] = useState(false);
-  const [page1, setPage1] = useState(0);
-  const [rowsPerPage1, setRowsPerPage1] = useState(10);
 
-  const body = {
-    id: id || singlePolicy?.data?.insurance_information?.id,
-    obj: {
-      classification_id: {},
-      sub_classification_id: {},
-      search: '',
-      start_point: page1,
-      limit: 100000,
-      service_type_id: {},
+  const tableColums = [
+    {
+      name: 'Code',
+      sortable: false,
+      omit: false,
+      grow: 0,
+      maxWidth: '10%',
+      selector: (row) => row?.code,
     },
-  };
+    {
+      name: 'Nphies Code',
+      sortable: false,
+      omit: false,
+      grow: 2,
+      maxWidth: '10%',
+      selector: (row) => row?.nphies_code,
+    },
+
+    {
+      name: 'Desc.',
+      sortable: false,
+      omit: false,
+      grow: 2,
+      selector: (row) => row?.english_description || '-',
+      cell: (row) => (
+        <CustomTableCell value={i18n.dir() === 'rtl' ? row?.english_description : row?.english_description} />
+      ),
+    },
+    {
+      name: 'Classification',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.classification_information?.name} />,
+      selector: (row) => row?.classification_information?.name || '-',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      omit: false,
+      maxWidth: '10%',
+      selector: (row) => row?.price || 0,
+    },
+    {
+      name: 'Discount',
+      sortable: false,
+      omit: false,
+      maxWidth: '10%',
+      selector: (row) => row?.discount || 0,
+    },
+    {
+      name: 'Discount Amount',
+      sortable: false,
+      omit: false,
+      maxWidth: '10%',
+      selector: (row) => row?.discount_amount || 0,
+    },
+    {
+      name: 'Net Amount',
+      sortable: false,
+      omit: false,
+      maxWidth: '10%',
+      selector: (row) => row?.net_amount || 0,
+    },
+
+    {
+      name: 'Action',
+      cell: (row) => (
+        <IconButton>
+          <DeleteIcon
+            onClick={() => {
+              dispatch(
+                HandlePolicyPaclages({
+                  check: 'delete',
+                  actionId: row?.id,
+                })
+              );
+            }}
+          />
+        </IconButton>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
 
   return (
     <>
-      <TitleWrapper>
-        <HeadTitle>{t('')}</HeadTitle>
-        <MuiSubmitBtn
-          text={t('select_package')}
-          onClick={() => {
-            if (id || singlePolicy?.id) {
-              dispatch(PolicyAllPackages(body));
-            }
-            setOpen(true);
-          }}
-        />
-        <PolicyPackagesModal title="Select Packages" open={open} close={() => setOpen(false)} />
-      </TitleWrapper>
+      {open && <PolicyPackagesModal title="Select Packages" open={open} close={() => setOpen(false)} />}
+
       {/* <Grid
         container
         spacing={2}
@@ -88,67 +154,43 @@ const PolicyPackages = () => {
         </Grid>
       </Grid> */}
 
-
-
-      {selectedPolicyPackagesList?.length !== 0 ? (
-        <>
-          <MuiTable headlist={Titles}>
-            {selectedPolicyPackagesList?.map((item, index) => (
-              <TableRow key={item?.id}>
-                <TableCell>{item?.service_code}</TableCell>
-                <TableCell>{item?.other_code}</TableCell>
-                <TableCell>{item?.service_description_english}</TableCell>
-                <TableCell>{item?.service_type}</TableCell>
-                <TableCell>{item?.classification}</TableCell>
-                <TableCell>{item?.net_amount}</TableCell>
-                <TableCell>{item?.discount_amount}</TableCell>
-                <TableCell>{item?.discount}</TableCell>
-                <TableCell>{item?.approval}</TableCell>
-                <TableCell align="center">
-                  <MuiIcon
-                    statusImage={
-                      <DeleteIcon
-                        onClick={() => {
-                          dispatch(
-                            HandlePolicyPaclages({
-                              check: 'delete',
-                              actionId: item?.id,
-                            })
-                          );
-                        }}
-                      />
-                    }
-                  />
-                </TableCell>
-              </TableRow>
-            ))}
-          </MuiTable>
-          {/* <MuiPagination
-              page={page1}
-              rowsPerPage={rowsPerPage1}
-              setPage={setPage1}
-              setRowsPerPage={setRowsPerPage1}
-              label={t("services_per_page")}
-              count={selectedPolicyPackagesList?.length}
-            /> */}
-        </>
-      ) : (
-        <NoData value={t('active_insurance_services')} />
-      )}
+      <Box>
+        <DataTable
+          title={<></>}
+          columns={tableColums}
+          data={selectedPolicyPackagesList || []}
+          pagination
+          paginationComponent={DataTablePagination}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </Box>
+      <Box mt={1}>
+        <MuiSubmitBtn
+          text="Item"
+          variant="outlined"
+          type="button"
+          marginLeft={'0rem'}
+          width="7rem"
+          height="2.3rem"
+          startIcon={<AddIcon />}
+          onClick={() => {
+            if (id || singlePolicy?.data?.id) {
+              dispatch(GetInsurancePackages(singlePolicy?.data?.insurance_company_id));
+            }
+            setOpen(true);
+          }}
+        />
+      </Box>
     </>
   );
 };
 
 export default PolicyPackages;
-const Titles = [
-  'service_code',
-  'other_code',
-  'service_description',
-  'service_type',
-  'classification',
-  'price',
-  'discount_amount',
-  'discoun%',
-  'approval',
-  'action',
-];

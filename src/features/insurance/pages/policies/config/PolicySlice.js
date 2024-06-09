@@ -119,9 +119,14 @@ const PolicySlice = createSlice({
         state.creditorCompaniesList = data;
       }
     },
-    ['policy/AddPolicy/fulfilled']: (state, { payload: { data, status } }) => {
+    ['policy/AddPolicy/fulfilled']: (state, { payload: { data, status }, meta: { arg } }) => {
       if (status === 200) {
-        state.singlePolicy = data;
+        let resp = data;
+
+        if (!resp.data) {
+          resp.data = { insurance_company_id: arg.insurance_id };
+        }
+        state.singlePolicy = resp;
         toast.success(data.message);
       }
     },
@@ -145,7 +150,12 @@ const PolicySlice = createSlice({
         state.allServicesList = data;
       }
     },
-    ['policy/PolicyAllPackages/fulfilled']: (state, { payload: { data, status } }) => {
+    // ['policy/PolicyAllPackages/fulfilled']: (state, { payload: { data, status } }) => {
+    //   if (status === 200) {
+    //     state.allPackagesList = data;
+    //   }
+    // },
+    ['policy/GetInsurancePackages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.allPackagesList = data;
       }

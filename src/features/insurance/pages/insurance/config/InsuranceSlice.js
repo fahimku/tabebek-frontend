@@ -174,6 +174,106 @@ const InsuranceSlice = createSlice({
       }
     },
 
+    handlePayersSelectedServices: (state, { payload }) => {
+      var arr = [...state.insuranceActiveServicesList];
+      if (payload.check === 'add') {
+        arr.push({
+          ...payload.selectedItem,
+          id: '',
+          service_id: payload.selectedItem?.id,
+        });
+        state.insuranceActiveServicesList = arr;
+      } else if (payload?.check === 'price') {
+        arr[payload.index].price = payload.newValue;
+        var newDiscountAmt = getDiscountAmount(payload?.disc, 1, payload.newValue);
+        arr[payload.index].discount_amount = newDiscountAmt;
+        arr[payload.index].net_amount = Number(payload.newValue) - (newDiscountAmt || 0);
+        state.insuranceActiveServicesList = arr;
+      } else if (payload?.check === 'disc') {
+        arr[payload.index].discount = payload.newValue;
+        var newDiscountAmt = getDiscountAmount(payload?.newValue, 1, payload.price);
+        arr[payload.index].discount_amount = newDiscountAmt;
+        arr[payload.index].net_amount = payload.price - (newDiscountAmt || 0);
+
+        state.insuranceActiveServicesList = arr;
+      } else if (payload?.check === 'discAmt') {
+        arr[payload.index].discount_amount = payload.newValue;
+        var newDiscount = getDiscountPercent(payload?.newValue, 1, payload.price);
+        arr[payload.index].discount = newDiscount;
+        arr[payload.index].net_amount = payload.price - (payload.newValue || 0);
+
+        state.insuranceActiveServicesList = arr;
+      } else if (payload?.check === 'delete') {
+        state.insuranceActiveServicesList = arr.filter((_, i) => i !== payload.index);
+      } else if (payload?.check === 'checkedList') {
+        state.checkedServicesList = payload.newList;
+      } else if (payload?.check === 'updateList') {
+        state.insuranceActiveServicesList = payload.newList;
+      } else if (payload?.check === 'applyFilter') {
+        var checkedArr = [...state.checkedServicesList];
+        checkedArr?.map((item) => {
+          var maxDisc = item?.max_discount || item?.service_information?.max_discount;
+          var index = arr.findIndex((i) => i?.id === item?.id);
+          if (index !== -1) {
+            if (payload.fieldType === '%') {
+              var discAmtValue = getDiscountAmount(payload.discFieldValue, 1, item?.price);
+              if (payload.discFieldValue <= maxDisc) {
+                arr[index].net_amount = item?.price - (discAmtValue || 0);
+                arr[index].discount = payload.discFieldValue;
+                arr[index].discount_amount = discAmtValue;
+              }
+            } else {
+              var discValue = getDiscountPercent(payload.discFieldValue, 1, item?.price);
+              if (payload.discFieldValue <= item?.max_discount_amount) {
+                arr[index].net_amount = item?.price - payload.discFieldValue;
+                arr[index].discount = discValue;
+                arr[index].discount_amount = payload.discFieldValue;
+              }
+
+              // if (payload.newPrice > 0) {
+              //   if (payload.fieldType === '%') {
+              //     var discAmtValue = getDiscountAmount(payload.discFieldValue, 1, payload.newPrice);
+
+              //     if (payload.discFieldValue <= maxDisc) {
+              //       arr[index].price = payload.newPrice;
+              //       arr[index].discount = payload.discFieldValue;
+              //       arr[index].discount_amount = discAmtValue;
+              //     }
+              //   } else {
+              //     var discValue = getDiscountPercent(payload.discFieldValue, 1, payload.newPrice);
+              //     console.log(payload.newPrice, discValue, payload.discFieldValue);
+
+              //     if (payload.discFieldValue <= item?.max_discount_amount) {
+              //       arr[index].price = payload.newPrice;
+              //       arr[index].discount = discValue;
+              //       arr[index].discount_amount = payload.discFieldValue;
+              //     }
+              //   }
+              // } else {
+              //   if (payload.fieldType === '%') {
+              //     var discAmtValue = getDiscountAmount(payload.discFieldValue, 1, item?.price);
+
+              //     if (payload.discFieldValue <= maxDisc) {
+              //       arr[index].price = item?.price;
+              //       arr[index].discount = payload.discFieldValue;
+              //       arr[index].discount_amount = discAmtValue;
+              //     }
+              //   } else {
+              //     var discValue = getDiscountPercent(payload.discFieldValue, 1, item?.price);
+
+              //     if (payload.discFieldValue <= item?.max_discount_amount) {
+              //       arr[index].price = item?.price;
+              //       arr[index].discount = discValue;
+              //       arr[index].discount_amount = payload.discFieldValue;
+              //     }
+              //   }
+              // }
+            }
+          }
+        });
+        state.insuranceActiveServicesList = arr;
+      }
+    },
     HandleInsuranceActivePackagesList: (state, { payload }) => {
       let active = [...state.insuranceActivePackagesList];
       if (payload.check === 'add') {
@@ -376,6 +476,7 @@ const InsuranceSlice = createSlice({
             return v;
           }
         });
+        console.log('archived', archived, 'active', active);
         state.insuranceArchivedPackagesList = archived;
         state.insuranceActivePackagesList = active;
       }

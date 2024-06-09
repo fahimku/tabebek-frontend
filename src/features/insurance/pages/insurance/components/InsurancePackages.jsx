@@ -69,72 +69,8 @@ const InsurancePackages = () => {
     }
   }, [isConfirm]);
 
-  const handleFilter = (data) => {
-    //   body.organization_name = data.organization_name;
-    //   body.name = data.name;
-    //   dispatch(GetCustomers(body)).then(() => {
-    //     reset();
-    //   });
-  };
-
   return (
     <>
-
-      {/* <TitleWrapper>
-        <HeadTitle>{t('')}</HeadTitle>
-        <Wrapper>
-          <MuiSubmitBtn
-            text={t('create_package')}
-            onClick={() => {
-              setUpdateId(null);
-              setOpenselectPackage(true);
-            }}
-          />
-          <MuiIcon statusImage={<MoreIcon onClick={(e) => setInsuranceMenu(e.currentTarget)} />} />
-
-          <DropDown control={insuranceMenu} setcontrol={setInsuranceMenu}>
-            <MenuItem onClick={() => setShow1(true)}>import</MenuItem>
-            <MenuItem onClick={() => dispatch(ExportFile('insurance_service'))}>export</MenuItem>
-          </DropDown>
-        </Wrapper>
-      </TitleWrapper> */}
-
-      {/* <Grid
-        container
-        spacing={2}
-        marginTop
-        marginBottom
-        component="form"
-        noValidate
-        onSubmit={handleSubmit(handleFilter)}
-      >
-        <Grid item xs={6} md={4}>
-          <MuiTextField
-            name="search"
-            label={t("search")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={6} md={4}>
-          <MuiTextField
-            name="search"
-            label={t("corporate_type")}
-            required={false}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={2}>
-          <MuiSubmitBtn text={t("filter")} />
-        </Grid>
-      </Grid> */}
-
       <Box mt={3}>
         <PayerPackagesMain />
         {/* <MuiToggle>
