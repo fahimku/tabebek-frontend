@@ -178,7 +178,7 @@ export const ViewInsuranceCompany = createAsyncThunk('insurance/ViewInsuranceCom
 // classes Apis
 
 export const GetInsuranceClasses = createAsyncThunk('insurance/GetInsuranceClasses', async (body) => {
-  console.log('body',body)
+  console.log('body', body);
   let result = await apiInstance
     .get(`get-insuarnce-company-classes/${body.insurance_company_id}`)
     .then((response) => response)
@@ -294,3 +294,27 @@ export const InsuranceDashboardApi = createAsyncThunk('insurance/InsuranceDashbo
 
   return result;
 });
+export const InsuranceCreditorPackages = createAsyncThunk('insurance/InsuranceCreditorPackages', async (id) => {
+  let result = await apiInstance
+    .get(`insurance-creditor-packages/${id}`)
+    .then((response) => response)
+    .catch((error) => error.response);
+
+  return result;
+});
+
+export const AssignInsuranceCreditorPackages = createAsyncThunk(
+  'insurance/AssignInsuranceCreditorPackages',
+  async (body) => {
+    let result = await apiInstance
+      .post(`assign-insurance-creditor-packages`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);

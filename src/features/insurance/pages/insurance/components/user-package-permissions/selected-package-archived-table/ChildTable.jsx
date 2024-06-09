@@ -13,6 +13,7 @@ import {
   handleSelectedRolePackages,
 } from 'src/features/business-unit/Users/config/UsersSlice';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { HandleChangeInsuranceActiveServicesOfPackages } from '../../../config/InsuranceSlice';
 
 const ChildTable = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -26,28 +27,8 @@ const ChildTable = ({ selectedItem }) => {
       val = 0;
     }
 
-    const itemSingle = selectedItem?.services[index];
-
-    clinicalRoleOld?.package_permission?.map((value) => {
-      if (value?.package_information?.code === selectedItem?.package_information?.code) {
-        value?.services?.map((item) => {
-          if (item?.service_information?.code === itemSingle.service_information?.code) {
-            dispatch(
-              handleClinicalActivityLogs({
-                check: 'addUpdate',
-                id: `Package Service Price Changed`,
-                newLog: val,
-                updatedBy: userData?.name,
-                prevValue: item.price,
-              })
-            );
-          }
-        });
-      }
-    });
-
     dispatch(
-      handleSelectedRolePackages({
+      HandleChangeInsuranceActiveServicesOfPackages({
         check: 'price',
         index,
         disc: row?.discount,
@@ -65,28 +46,28 @@ const ChildTable = ({ selectedItem }) => {
     if (val > 100) toast.warn('Cannot exceed 100.');
     else if (val > maxDisc) toast.warn(`Maximum discount limit is ${maxDisc}%.`);
     else {
-      const itemSingle = selectedItem?.services[index];
+      // const itemSingle = selectedItem?.services[index];
 
-      clinicalRoleOld?.package_permission?.map((value) => {
-        if (value?.package_information?.code === selectedItem?.package_information?.code) {
-          value?.services?.map((item) => {
-            if (item?.service_information?.code === itemSingle.service_information?.code) {
-              dispatch(
-                handleClinicalActivityLogs({
-                  check: 'addUpdate',
-                  id: `Package Service Discount Changed`,
-                  newLog: val,
-                  updatedBy: userData?.name,
-                  prevValue: item.discount,
-                })
-              );
-            }
-          });
-        }
-      });
+      // clinicalRoleOld?.package_permission?.map((value) => {
+      //   if (value?.package_information?.code === selectedItem?.package_information?.code) {
+      //     value?.services?.map((item) => {
+      //       if (item?.service_information?.code === itemSingle.service_information?.code) {
+      //         dispatch(
+      //           handleClinicalActivityLogs({
+      //             check: 'addUpdate',
+      //             id: `Package Service Discount Changed`,
+      //             newLog: val,
+      //             updatedBy: userData?.name,
+      //             prevValue: item.discount,
+      //           })
+      //         );
+      //       }
+      //     });
+      //   }
+      // });
 
       dispatch(
-        handleSelectedRolePackages({
+        HandleChangeInsuranceActiveServicesOfPackages({
           check: 'disc',
           index,
           newValue: val,
@@ -106,28 +87,8 @@ const ChildTable = ({ selectedItem }) => {
 
     if (val > maxDiscAmt) toast.warn(`Maximum discount amount limit is SAR.${maxDiscAmt}.`);
     else {
-      const itemSingle = selectedItem?.services[index];
-
-      clinicalRoleOld?.package_permission?.map((value) => {
-        if (value?.package_information?.code === selectedItem?.package_information?.code) {
-          value?.services?.map((item) => {
-            if (item?.service_information?.code === itemSingle.service_information?.code) {
-              dispatch(
-                handleClinicalActivityLogs({
-                  check: 'addUpdate',
-                  id: `Package Service Discount Amount Changed`,
-                  newLog: val,
-                  updatedBy: userData?.name,
-                  prevValue: item?.discount_amount,
-                })
-              );
-            }
-          });
-        }
-      });
-
       dispatch(
-        handleSelectedRolePackages({
+        HandleChangeInsuranceActiveServicesOfPackages({
           check: 'discAmt',
           index,
           newValue: val,
@@ -182,13 +143,14 @@ const ChildTable = ({ selectedItem }) => {
       omit: false,
       cell: (row, index) => (
         <TableTextField
+          disabled
           size="small"
           type="number"
           value={Number(getFixedAmount(row?.price)).toString()}
           onChange={(e) => handlePrice(e, index, row)}
         />
       ),
-      // selector: (row) => row?.price * selectedItem?.quantity || 0,
+      selector: (row) => Number(getFixedAmount(row?.price)).toString() || 0,
     },
     {
       name: 'Max. Discount',
@@ -209,6 +171,7 @@ const ChildTable = ({ selectedItem }) => {
       cell: (row, index) => (
         <Box sx={tableInputStyle}>
           <MuiTextField
+            disabled
             size="small"
             type="number"
             inputValue={Number(getFixedAmount(row?.discount)).toString()}
@@ -227,6 +190,7 @@ const ChildTable = ({ selectedItem }) => {
           <MuiTextField
             size="small"
             type="number"
+            disabled
             inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
             changehandler={(newValue) => handleDiscAmount(newValue, index, row)}
           />
