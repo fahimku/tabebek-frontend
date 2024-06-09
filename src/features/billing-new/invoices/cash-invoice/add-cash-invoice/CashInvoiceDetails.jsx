@@ -67,9 +67,7 @@ const CashInvoiceDetails = () => {
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { singlePackageServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { cashInvoiceStatus, ciAdvancePaymentsList, SOInvData } = useSelector(
-    (state) => state.CashInvoiceSlice
-  );
+  const { cashInvoiceStatus, ciAdvancePaymentsList, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_invoice, approve_invoice } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList[0];
@@ -476,12 +474,13 @@ const CashInvoiceDetails = () => {
       });
 
       ciAdvancePaymentsList?.map((item) => {
-        if (Number(item?.allocate_amount) > 0) {
+        var allocateAmt = Number(item?.allocate_amount || 0);
+        if (allocateAmt > 0) {
           usedAdvance.push({
             id: item?.id,
             branch_receipt_id: item?.branch_receipt_id || '',
             brach_invoice_id: item?.brach_invoice_id || '',
-            allocate_amount: parseFloat(item?.allocate_amount),
+            allocate_amount: allocateAmt,
             section: item?.section,
           });
         }
@@ -518,7 +517,7 @@ const CashInvoiceDetails = () => {
             credit_applied: advanceAmt,
             credit_by_id: null,
           },
-          comment: watch('comment'),
+          comment: watch('comment') || '',
           payment_method: modeArr,
           activity_log: '',
           status: type,
@@ -529,22 +528,7 @@ const CashInvoiceDetails = () => {
       };
       // console.log(body);
       setBtnLoading(true);
-      if (state?.appointment_id) {
-        dispatch(CreateCashInvoice(body?.obj))
-          .unwrap()
-          .then(({ data }) => {
-            setBtnLoading(false);
-            if (data?.success) {
-              if (approve_invoice?.add) {
-                dispatch(handleCashInvoiceStatus(false));
-              } else {
-                dispatch(handleCashInvoiceStatus(true));
-              }
-              GetSingleDrftInv(data?.data?.id);
-              navigate(`/invoice/cash-invoice/${data?.data?.id}`);
-            }
-          });
-      } else {
+      if (id) {
         if (type === 'Draft') {
           body.obj.appointment_id = singleObjData?.appointment_information?.id || '';
           dispatch(UpdateDraftCashInvoice(body))
@@ -574,6 +558,21 @@ const CashInvoiceDetails = () => {
               }
             });
         }
+      } else {
+        dispatch(CreateCashInvoice(body?.obj))
+          .unwrap()
+          .then(({ data }) => {
+            setBtnLoading(false);
+            if (data?.success) {
+              if (approve_invoice?.add) {
+                dispatch(handleCashInvoiceStatus(false));
+              } else {
+                dispatch(handleCashInvoiceStatus(true));
+              }
+              GetSingleDrftInv(data?.data?.id);
+              navigate(`/invoice/cash-invoice/${data?.data?.id}`);
+            }
+          });
       }
     }
   };

@@ -160,6 +160,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
 };
 
 const CashInvoiceAdvancePayment = ({ viewOnly, pId }) => {
+  const dispatch = useDispatch();
   const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
   const { id } = useParams();
 

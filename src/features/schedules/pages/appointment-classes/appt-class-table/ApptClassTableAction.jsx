@@ -29,9 +29,9 @@ const ApptClassTableAction = ({ row }) => {
                 id: row?.id,
               })
             );
-            setIsConfirm(false);
             setOpenDelete(false);
           }
+          setIsConfirm(false);
         });
     }
   }, [isConfirm]);

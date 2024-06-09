@@ -1,6 +1,5 @@
 import { Box, IconButton, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
-import { useCallback } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import { DraftPDF, GenerateInvoicePdf } from 'src/features/billing/config/BillingApi';
@@ -15,14 +14,24 @@ const CashInvoiceActions = () => {
   const navigate = useNavigate();
   const { id } = useParams();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
-  const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { approve_invoice, draft_invoice, invoice_print, billing_draft_payment, invoice_credit_note } =
     roleHasPermissionList;
 
   const [printAbleInvoice, setPrintAbleInvoice] = useState({});
   const [menu, setMenu] = useState(null);
 
-  const handleOpenPreview = () => {
+  const handleDraftPreview = (selectedId) => {
+    dispatch(DraftPDF(selectedId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setPrintAbleInvoice(data?.data);
+        }
+      });
+  };
+
+  const handleApprovePreview = () => {
     const body = {
       invoiceid: id,
       apiType: 'print-branch-invoice',
@@ -36,22 +45,6 @@ const CashInvoiceActions = () => {
       });
   };
 
-  const handleDraftPreview = useCallback((selectedId) => {
-    dispatch(DraftPDF(selectedId))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setPrintAbleInvoice(data?.data);
-        }
-      });
-  }, []);
-
-  const handleMenu = (event) => {
-    if (SOInvData?.invoice_status !== 'Approved' || invoice_print?.view || draft_invoice?.delete) {
-      setMenu(event.currentTarget);
-    }
-  };
-
   const handleMoveToPayment = () => {
     if (SOInvData?.id) {
       navigate(`/receipts/simple-payment`, {
@@ -60,12 +53,6 @@ const CashInvoiceActions = () => {
         },
       });
     }
-    // navigate('/receipts/create-receipts', {
-    //   state: {
-    //     isInvoiceReceipt: true,
-    //     invId: SOInvData?.id,
-    //   },
-    // });
     setMenu(null);
   };
 
@@ -81,14 +68,14 @@ const CashInvoiceActions = () => {
     setMenu(null);
   };
 
-  const isDraftPrint = SOInvData?.invoice_status === 'Draft';
+  const isDraftPrint = SOInvData?.status === 'Draft';
+
   const isApprovePrint =
-    SOInvData?.invoice_status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
+    SOInvData?.status === 'Approved' && (approve_invoice?.add || approve_invoice?.edit || draft_invoice?.edit);
+
   const isPayment =
-    SOInvData?.id &&
-    SOInvData?.invoice_status !== 'Draft' &&
-    SOInvData?.paid_status !== 'Paid' &&
-    billing_draft_payment?.add;
+    SOInvData?.id && SOInvData?.status !== 'Draft' && SOInvData?.paid_status !== 'Paid' && billing_draft_payment?.add;
+
   const isCreditNote = Number(SOInvData?.invoice_qty) > Number(SOInvData?.credit_note_qty) && invoice_credit_note?.add;
 
   return (
@@ -106,13 +93,13 @@ const CashInvoiceActions = () => {
           </InvoiceToolbar>
         )}
         {isApprovePrint && (
-          <InvoiceToolbar handleOpen={() => handleOpenPreview(SOInvData?.id)}>
+          <InvoiceToolbar handleOpen={() => handleApprovePreview(SOInvData?.id)}>
             <CashPrint invoice={printAbleInvoice} />
           </InvoiceToolbar>
         )}
 
         {(isPayment || isCreditNote) && (
-          <IconButton onClick={(event) => handleMenu(event)}>
+          <IconButton onClick={(event) => setMenu(event.currentTarget)}>
             <MoreVertIcon />
           </IconButton>
         )}
@@ -127,3 +114,6 @@ const CashInvoiceActions = () => {
   );
 };
 export default CashInvoiceActions;
+
+// if (SOInvData?.status !== 'Approved' || invoice_print?.view || draft_invoice?.delete) {
+// }
