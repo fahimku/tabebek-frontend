@@ -7,7 +7,7 @@ import { Autocomplete, Box, Grid, TextField } from '@mui/material';
 import { use } from 'i18next';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { AssignInsuranceCreditorPackages } from 'src/features/Inventory/pages/packages/config/PackagesApi';
+import { AssignInsuranceCreditorPackages } from '../../config/InsuranceApi';
 import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -79,7 +79,7 @@ const PayerPackagesMain = () => {
         </Grid>
         <Grid item xs={12}>
           {insurancePackageType === 'Active' ? <SelectedActivePackagesTable /> : <SelectedArchivedPackagesTable />}
-          <UserRolePackagesSideModal />
+          <UserRolePackagesSideModal isShowButton={insurancePackageType === 'Active'} />
           <Box display={'flex'} justifyContent={'flex-end'}>
             <MuiSubmitBtn marginLeft={'0px'} variant="contained" text={t('save')} />
           </Box>

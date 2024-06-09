@@ -28,7 +28,7 @@ import { HandlePolicyPaclages } from '../../../policies/config/PolicySlice';
 import { HandleInsuranceActivePackagesList } from '../../config/InsuranceSlice';
 // import MuiPagination from 'src/components/form/MuiPagination';
 
-const UserRolePackagesSideModal = () => {
+const UserRolePackagesSideModal = ({ isShowButton }) => {
   const dispatch = useDispatch();
   const { control, setValue, watch } = useForm({
     defaultValues: {
@@ -351,7 +351,7 @@ const UserRolePackagesSideModal = () => {
                   return {
                     ...j,
                     defaultDisc: j?.discount,
-                    other_code: j.nphies_code,
+                    other_code: '',
                     status: 'Active',
                     approval_status: 'Yes',
                   };
@@ -410,7 +410,11 @@ const UserRolePackagesSideModal = () => {
 
     return (
       <>
-        <MuiSubmitBtn text="Assign Selected" type="button" onClick={() => handleAssignSelected()} />
+        <MuiSubmitBtn
+          text={`Assign Items ${selectedRows.length || 0}`}
+          type="button"
+          onClick={() => handleAssignSelected()}
+        />
       </>
     );
   }, [classificationPackagesList, selectedRows, setSelectedRows]);
@@ -477,16 +481,18 @@ const UserRolePackagesSideModal = () => {
           />
         </Box>
       </MuiSideModal>
-      <Box marginTop={1} marginBottom={1}>
-        <MuiSubmitBtn
-          variant="outlined"
-          type="button"
-          marginLeft="0"
-          startIcon={<AddIcon />}
-          text={t('Item')}
-          onClick={() => handleAssignPackage()}
-        />
-      </Box>
+      {isShowButton && (
+        <Box marginTop={1} marginBottom={1}>
+          <MuiSubmitBtn
+            variant="outlined"
+            type="button"
+            marginLeft="0"
+            startIcon={<AddIcon />}
+            text={t('Item')}
+            onClick={() => handleAssignPackage()}
+          />
+        </Box>
+      )}
     </>
   );
 };

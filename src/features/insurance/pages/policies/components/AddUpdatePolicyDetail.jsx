@@ -283,7 +283,7 @@ const AddUpdatePolicyDetail = () => {
           isRequired={true}
           name="coverage_type"
           label={t('Coverage Type')}
-          list={['extended healthcare', 'health spending account', 'dental care policy', 'disease specific policy']}
+          list={['Extended Healthcare', 'Health Spending Account', 'Dental Care Policy', 'Disease Specific Policy']}
           getOptionLabel={(option) => option || ''}
           control={control}
           rules={{

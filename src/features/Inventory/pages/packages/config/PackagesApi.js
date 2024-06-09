@@ -319,6 +319,7 @@ export const ImportInventoryPackages = createAsyncThunk('services/ImportInventor
 export const AssignInsuranceCreditorPackages = createAsyncThunk(
   'services/AssignInsuranceCreditorPackages',
   async (body) => {
+    console.log('calling mer');
     let result = await apiInstance
       .post(`assign-insurance-creditor-packages`, body)
       .then((response) => {

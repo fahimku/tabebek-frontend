@@ -61,6 +61,7 @@ const AddUpdatePolicyClasses = () => {
     insuranceClassesList,
     selectedPolicyServicesList,
     selectedPolicyPackagesList,
+
     policyClassList,
   } = useSelector((state) => state.PolicySlice);
   // console.log(insuranceClassesList);
@@ -375,7 +376,10 @@ const AddUpdatePolicyClasses = () => {
                 onClick={() => setCheck(0)}
                 label={`${t('services ' + `(${selectedPolicyServicesList?.length})`)}`}
               />
-              <Tab onClick={() => setCheck(1)} label={`${t('packages ' + `(${0})`)}`} />
+              <Tab
+                onClick={() => setCheck(1)}
+                label={`${t('packages ' + `(${selectedPolicyPackagesList?.length})`)}`}
+              />
               <Tab onClick={() => setCheck(2)} label={`${t('medicines ' + `(${0})`)}`} />
             </Tabs>
           </Box>
