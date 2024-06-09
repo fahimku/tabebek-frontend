@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
+import { getDiscountAmount, getDiscountPercent } from 'src/constants/helper';
 
 const InsuranceSlice = createSlice({
   name: 'insurance',
@@ -50,6 +51,129 @@ const InsuranceSlice = createSlice({
     handleViewSingleInsurance: (state, { payload }) => {
       state.viewSingleInsuranceCompany = payload;
     },
+    // HandleChangeInsuranceActiveServicesOfPackages: (state, { payload }) => {
+    //   let active = [...state.insuranceActivePackagesList];
+    //   active[payload.index][payload.check] = payload.value;
+    //   state.insuranceActivePackagesList = active;
+    // },
+
+    handlePackageAction: (state, { payload }) => {
+      if (payload.check === 'Active') {
+        const newArr = [...state.insuranceActivePackagesList];
+
+        if (payload.index >= 0 && payload.index < newArr.length) {
+          const addItem = newArr[payload.index];
+          newArr.splice(payload.index, 1);
+
+          state.insuranceActivePackagesList = newArr;
+          state.insuranceArchivedPackagesList = [...(state.insuranceArchivedPackagesList || []), addItem];
+        }
+      } else {
+        const newArr = [...state.insuranceArchivedPackagesList];
+
+        if (payload.index >= 0 && payload.index < newArr.length) {
+          const addItem = newArr[payload.index];
+          newArr.splice(payload.index, 1);
+
+          state.insuranceArchivedPackagesList = newArr;
+          state.insuranceActivePackagesList = [...(state.insuranceActivePackagesList || []), addItem];
+        }
+      }
+    },
+    HandleChangeInsuranceActiveServicesOfPackages: (state, { payload }) => {
+      var arr = [...state.insuranceActivePackagesList];
+      const pkgIndex = arr?.findIndex((item) => item?.id === payload.pkgId);
+
+      if (payload.check === 'add') {
+        const newObj = { ...payload.selectedItem, quantity: 1 };
+        arr.push(newObj);
+        state.insuranceActivePackagesList = arr;
+      } else if (payload?.check === 'price') {
+        var serviceArr = [...state.insuranceActivePackagesList[pkgIndex].services];
+        serviceArr[payload.index].price = payload.newValue;
+        var newDiscountAmt = getDiscountAmount(payload?.disc, 1, payload.newValue);
+        serviceArr[payload.index].discount_amount = newDiscountAmt;
+        serviceArr[payload.index].net_amount =
+          payload.newValue * serviceArr[payload.index].quantity - newDiscountAmt || 0;
+
+        let pakNetAmt = 0;
+        serviceArr.forEach(({ net_amount }) => {
+          pakNetAmt += Number(net_amount);
+        });
+
+        state.insuranceActivePackagesList[pkgIndex].price = pakNetAmt;
+        state.insuranceActivePackagesList[pkgIndex].services = serviceArr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state.insuranceActivePackagesList];
+        var qtyValue = payload?.newValue > 0 ? Number(payload?.newValue) : 1;
+        var newNet = 0;
+        arr[payload?.index].services?.map((i) => {
+          newNet += qtyValue * i.net_amount;
+        });
+        arr[payload?.index].quantity = qtyValue;
+        arr[payload?.index].price = newNet;
+        state.insuranceActivePackagesList = arr;
+      } else if (payload?.check === 'disc') {
+        var serviceArr = [...state.insuranceActivePackagesList[pkgIndex].services];
+        serviceArr[payload.index].discount = payload.newValue;
+        var newDiscountAmt = getDiscountAmount(payload?.newValue, payload.quantity, payload.price);
+        serviceArr[payload.index].discount_amount = newDiscountAmt;
+        serviceArr[payload.index].net_amount = payload.quantity * payload.price - (newDiscountAmt || 0);
+        // console.log(payload.price, newDiscountAmt);
+
+        let pakNetAmt = 0;
+        serviceArr.forEach(({ net_amount }) => {
+          pakNetAmt += Number(net_amount);
+        });
+
+        state.insuranceActivePackagesList[pkgIndex].price = pakNetAmt;
+        state.insuranceActivePackagesList[pkgIndex].services = serviceArr;
+      } else if (payload?.check === 'discAmt') {
+        var serviceArr = [...state.insuranceActivePackagesList[pkgIndex].services];
+        serviceArr[payload.index].discount_amount = payload.newValue;
+        var newDiscount = getDiscountPercent(payload?.newValue, payload.quantity, payload.price);
+        serviceArr[payload.index].discount = newDiscount;
+        serviceArr[payload.index].net_amount = payload.quantity * payload.price - (payload.newValue || 0);
+        let pakNetAmt = 0;
+        serviceArr.forEach(({ net_amount }) => {
+          pakNetAmt += Number(net_amount);
+        });
+
+        state.insuranceActivePackagesList[pkgIndex].price = pakNetAmt;
+        state.insuranceActivePackagesList[pkgIndex].services = serviceArr;
+      } else if (payload?.check === 'updateList') {
+        state.insuranceActivePackagesList = payload.newList;
+      } else if (payload?.check === 'delete') {
+        state.insuranceActivePackagesList = arr.filter((item) => item?.id !== payload.id);
+      } else if (payload?.check === 'checkedList') {
+        state.checkedPackageServicesList = payload.newList;
+      } else if (payload?.check === 'applyPkgFilter') {
+        var checkedArr = [...state.checkedPackageServicesList];
+        checkedArr?.map((item) => {
+          var maxDisc = item?.max_discount || item?.service_information?.max_discount;
+          var index = arr.findIndex((i) => i?.id === item?.id);
+          if (index !== -1) {
+            if (payload.fieldType === '%') {
+              var discAmtValue = getDiscountAmount(payload.discFieldValue, 1, item?.price);
+              if (payload.discFieldValue <= maxDisc) {
+                arr[index].net_amount = item?.price - (discAmtValue || 0);
+                arr[index].discount = payload.discFieldValue;
+                arr[index].discount_amount = discAmtValue;
+              }
+            } else {
+              var discValue = getDiscountPercent(payload.discFieldValue, 1, item?.price);
+              if (payload.discFieldValue <= item?.max_discount_amount) {
+                arr[index].net_amount = item?.price - payload.discFieldValue;
+                arr[index].discount = discValue;
+                arr[index].discount_amount = payload.discFieldValue;
+              }
+            }
+          }
+        });
+        state.selectedRoleServices = arr;
+      }
+    },
+
     HandleInsuranceActivePackagesList: (state, { payload }) => {
       let active = [...state.insuranceActivePackagesList];
       if (payload.check === 'add') {
@@ -69,6 +193,7 @@ const InsuranceSlice = createSlice({
         });
         state.insuranceActivePackagesList = filteredList;
       } else {
+        // console.log('approval_status', approval_status)
         active[payload.index][payload.check] = payload.newValue;
         state.insuranceActivePackagesList = active;
       }
@@ -193,9 +318,14 @@ const InsuranceSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['insurance/ViewSingleInsuranceClasses/fulfilled']: (state, { payload: { data, status } }) => {
+    ['insurance/DeleteInsuranceClasses/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.viewSingleInsuranceClass = data;
+        toast.success(data.message);
+      }
+    },
+    ['insurance/AssignInsuranceCreditorPackages/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
     // insurance company services slices
@@ -236,6 +366,20 @@ const InsuranceSlice = createSlice({
         state.insuranceDashboardObj = data?.data;
       }
     },
+    ['insurance/InsuranceCreditorPackages/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        const active = [];
+        const archived = data.data.filter((v) => {
+          if (v.status !== 'Archived') {
+            active.push(v);
+          } else {
+            return v;
+          }
+        });
+        state.insuranceArchivedPackagesList = archived;
+        state.insuranceActivePackagesList = active;
+      }
+    },
   },
 });
 
@@ -243,10 +387,12 @@ export const {
   GetSingleCustomer,
   HandleInsuranceActiveServicesList,
   HandleInsuranceArchivedServicesList,
+  handlePackageAction,
   handleViewSingleInsurance,
   handlePayersFilters,
   handleResetFilters,
   HandleInsuranceActivePackagesList,
+  HandleChangeInsuranceActiveServicesOfPackages,
   handleSinglePayerObject,
 } = InsuranceSlice.actions;
 

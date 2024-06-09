@@ -50,9 +50,9 @@ const InsurancePackages = () => {
     insurance_credit_id: id || viewSingleInsuranceCompany?.id,
   };
 
-  useEffect(() => {
-    dispatch(GetPackages(body));
-  }, [packageType, openselectPackage]);
+  // useEffect(() => {
+  //   dispatch(GetPackages(body));
+  // }, [packageType, openselectPackage]);
 
   useEffect(() => {
     if (isConfirm) {
