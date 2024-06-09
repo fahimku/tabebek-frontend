@@ -328,6 +328,7 @@ import CustomersGroupMain from 'src/features/sales/pages/customer-groups/Custome
 import AddUpdateCustomerGroup from 'src/features/sales/pages/customer-groups/components/AddUpdateCustomer';
 import AddUpdatePayer from 'src/features/insurance/pages/insurance/new/AddUpdatePayer';
 import PayerMain from 'src/features/insurance/pages/insurance/PayerMain';
+import PackageRefundReport from 'src/features/reports/components/package-report/package-refund-summary/PackageRefundReport';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -753,6 +754,7 @@ const MainRoutes = () => {
             <Route path="daily-cash-collection-summary" element={<CashCollectionReport />} />
             <Route path="package-summary" element={<PackageReport />} />
             <Route path="package-assignment" element={<PackageAssignment />} />
+            <Route path="package-refund-summary" element={<PackageRefundReport />} />
             <Route path="credit-company-invoice-summary" element={<CreditInvoiceReport />} />
             <Route path="scheduled-booked-summary" element={<ScheduledBookedReport />} />
             <Route path="appointment-summary" element={<AppointmentReport />} />

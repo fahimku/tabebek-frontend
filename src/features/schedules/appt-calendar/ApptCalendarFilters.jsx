@@ -38,14 +38,22 @@ import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { toast } from 'react-toastify';
 import DatePicker from 'react-datepicker';
 import { handleSearchApptFilters } from '../pages/appointments/config/AppointmentSlice';
+import MuiTextField from 'src/components/form/MuiTextField';
 
 const ApptCalendarFilters = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
   const patientRef = useRef('');
-  const { apptFilterObj, calendarStaffList, calendarSpList, calendarSubSpList, calendarPatientList, viewType } =
-    useSelector((state) => state.ApptCalendarSlice);
+  const {
+    apptFilterObj,
+    calendarStaffList,
+    calendarSpList,
+    calendarSubSpList,
+    calendarPatientList,
+    viewType,
+    waitingApptCount,
+  } = useSelector((state) => state.ApptCalendarSlice);
 
   const [isShow, setIsShow] = useState(true);
   const [staff, setStaff] = useState('');
@@ -367,6 +375,9 @@ const ApptCalendarFilters = () => {
             );
           }}
         />
+      </Grid>
+      <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+        <MuiTextField label="" disabled={true} inputValue={`Waiting Appointments: ${waitingApptCount || 0}`} />
       </Grid>
     </>
   );

@@ -207,6 +207,7 @@ const ReportsSlice = createSlice({
     dailyCashSummaryTotalObj: {},
     packageSummaryList: [],
     packageAssignmentList: [],
+    pkgRefundSummaryList: [],
     creditCompanySummaryList: [],
     scheduledBookedSummaryList: [],
     appointmentSummaryList: [],
@@ -443,6 +444,11 @@ const ReportsSlice = createSlice({
       if (status === 200) {
         const newArr = handlePkgRptData(data?.data);
         state.packageAssignmentList = { ...data, data: newArr };
+      }
+    },
+    ['reports/GetPackageRefundSummary/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.pkgRefundSummaryList = data;
       }
     },
     ['reports/GetCreditCompanySummary/fulfilled']: (state, { payload: { data, status } }) => {

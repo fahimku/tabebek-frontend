@@ -63,12 +63,6 @@ const ServiceOrderTableAction = () => {
     navigate(`/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
       state: {
         soId: singleServiceOrderObj?.id,
-        appointment_id: singleServiceOrderObj?.appointment_information?.id,
-        business_unit_id: userData?.default_login_business_unit_id,
-        bill_type: singleServiceOrderObj?.bill_type,
-        practitioner_id: singleServiceOrderObj?.staff_id,
-        patient_id: singleServiceOrderObj?.patient_id,
-        gender: singleServiceOrderObj?.patient_information?.gender,
         aptType: singleServiceOrderObj?.type,
       },
     });

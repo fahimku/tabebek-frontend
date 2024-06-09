@@ -49,7 +49,8 @@ const InnerPackageServices = ({ selectedItem, billType }) => {
       sortable: false,
       selector: (row) => {
         const nQty = row?.quantity * selectedItem?.quantity;
-        return handleServiceNetAmt(row, nQty, apptModalDetails?.patient_id?.country_id);
+        var netValue = handleServiceNetAmt(row, nQty, apptModalDetails?.patient_id?.country_id);
+        return getFixedAmount(netValue);
       },
     },
     {
