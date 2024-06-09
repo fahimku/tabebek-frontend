@@ -98,7 +98,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
       name: 'Code',
       hideShowValue: 'code',
       sortable: false,
-      omit: !isShowColumn('code'),
+
       cell: (row) => row?.code || '-',
       width: 20,
     },
@@ -106,56 +106,56 @@ const PolicyServicesModal = ({ title, open, close }) => {
       name: 'Nphies Code',
       hideShowValue: 'nphies_code',
       sortable: false,
-      omit: !isShowColumn('nphies_code'),
+
       cell: (row) => row?.nphies_code || '-',
     },
     {
       name: 'Description',
       hideShowValue: 'description',
       sortable: false,
-      omit: !isShowColumn('description'),
+
       cell: (row) => row[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
     },
     {
       name: 'Classification',
       hideShowValue: 'classification',
       sortable: false,
-      omit: !isShowColumn('classification'),
+
       cell: (row) => (row?.classification_information && row?.classification_information?.name) || '-',
     },
     {
       name: 'sub Classification',
       hideShowValue: 'sub_classification',
       sortable: false,
-      omit: !isShowColumn('sub_classification'),
+
       cell: (row) => (row?.sub_classification_information && row?.sub_classification_information?.name) || '-',
     },
     {
       name: 'Price',
       hideShowValue: 'price',
       sortable: false,
-      omit: !isShowColumn('price'),
+
       cell: (row) => (row?.price && row?.price?.toString()?.replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) || '-',
     },
     {
       name: 'Max Discount',
       hideShowValue: 'max_discount',
       sortable: false,
-      omit: !isShowColumn('max_discount'),
+
       cell: (row) => row?.max_discount || '0',
     },
     {
       name: 'Max Discount Amount',
       hideShowValue: 'max_discount_amount',
       sortable: false,
-      omit: !isShowColumn('max_discount_amount'),
+
       cell: (row) => row?.max_discount_amount || '0',
     },
     {
       name: 'Net amount',
       hideShowValue: 'net_amount',
       sortable: false,
-      omit: !isShowColumn('net_amount'),
+
       cell: (row) =>
         (row?.net_amount && row?.net_amount?.toString().replace(/(?<=\d)(?=(\d{3})+(\.\d+)?$)/g, ',')) || '-',
     },
@@ -163,26 +163,26 @@ const PolicyServicesModal = ({ title, open, close }) => {
       name: 'Service Type',
       hideShowValue: 'service_type',
       sortable: false,
-      omit: !isShowColumn('service_type'),
+
       cell: (row) => row?.service_type || '-',
     },
     {
       name: 'Service Duration',
       hideShowValue: 'service_duration',
       sortable: false,
-      omit: !isShowColumn('service_duration'),
       cell: (row) => row?.service_duration || '-',
     },
     {
-      name: (
-        <IconButton
-          onClick={() => {
-            setHideShowOpen(!hideShowOpen);
-          }}
-        >
-          <SettingsIcon />
-        </IconButton>
-      ),
+      // name: (
+      //   <IconButton
+      //     onClick={() => {
+      //       setHideShowOpen(!hideShowOpen);
+      //     }}
+      //   >
+      //     <SettingsIcon />
+      //   </IconButton>
+      // ),
+      name: 'Action',
       cell: (row) => (
         <>
           <AddBoxIcon

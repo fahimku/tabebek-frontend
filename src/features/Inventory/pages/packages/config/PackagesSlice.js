@@ -237,13 +237,18 @@ const PackagesSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['packages/assignMultipleInventoryPackages/fulfilled']: (state, { payload: { data, status } }) => {
+    ['packages/assignMultipleInventoryPackages/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data?.message);
       }
     },
     ['packages/ImportInventoryPackages/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['packages/AssignInsuranceCreditorPackages/fulfilled']: (_, { payload: { data, success } }) => {
+      if (success) {
         toast.success(data?.message);
       }
     },

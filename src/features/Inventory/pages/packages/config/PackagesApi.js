@@ -316,3 +316,18 @@ export const ImportInventoryPackages = createAsyncThunk('services/ImportInventor
 
   return result;
 });
+export const AssignInsuranceCreditorPackages = createAsyncThunk(
+  'services/AssignInsuranceCreditorPackages',
+  async (body) => {
+    let result = await apiInstance
+      .post(`assign-insurance-creditor-packages`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);

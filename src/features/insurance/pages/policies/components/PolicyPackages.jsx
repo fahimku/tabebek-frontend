@@ -1,43 +1,38 @@
-import React, { useState } from "react";
-import { Grid, TableCell, TableRow } from "@mui/material";
-import { t } from "i18next";
-import { useForm } from "react-hook-form";
-import { useDispatch, useSelector } from "react-redux";
-import { useParams } from "react-router-dom";
-import MuiSubmitBtn from "../../../../../components/form/MuiSubmitBtn";
-import MuiTextField from "../../../../../components/form/MuiTextField";
-import NoData from "../../../../../components/ui/NoData";
-import DeleteIcon from "@mui/icons-material/Delete";
-import {
-  HeadTitle,
-  TitleWrapper,
-} from "../../../../../services/shared/sharedStyle";
-import MuiTable from "../../../../../components/ui/MuiTable";
-import { HandlePolicyPaclages } from "../config/PolicySlice";
-import MuiIcon from "../../../../../components/ui/MuiIcon";
-import PolicyPackagesModal from "./utils/PolicyPackagesModal";
-import { PolicyAllPackages } from "../config/PolicyApi";
+import React, { useState } from 'react';
+import { Grid, TableCell, TableRow } from '@mui/material';
+import { t } from 'i18next';
+import { useForm } from 'react-hook-form';
+import { useDispatch, useSelector } from 'react-redux';
+import { useParams } from 'react-router-dom';
+import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
+import MuiTextField from '../../../../../components/form/MuiTextField';
+import NoData from '../../../../../components/ui/NoData';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { HeadTitle, TitleWrapper } from '../../../../../services/shared/sharedStyle';
+import MuiTable from '../../../../../components/ui/MuiTable';
+import { HandlePolicyPaclages } from '../config/PolicySlice';
+import MuiIcon from '../../../../../components/ui/MuiIcon';
+import PolicyPackagesModal from './utils/PolicyPackagesModal';
+import { PolicyAllPackages } from '../config/PolicyApi';
 
 const PolicyPackages = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { handleSubmit, control, reset, setValue, watch } = useForm();
-  const { selectedPolicyPackagesList, singlePolicy } = useSelector(
-    (state) => state.PolicySlice
-  );
+  const { selectedPolicyPackagesList, singlePolicy } = useSelector((state) => state.PolicySlice);
 
   const [open, setOpen] = useState(false);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
 
   const body = {
-    id: id || singlePolicy?.id,
+    id: id || singlePolicy?.data?.insurance_information?.id,
     obj: {
       classification_id: {},
       sub_classification_id: {},
-      search: "",
+      search: '',
       start_point: page1,
-      limit: rowsPerPage1,
+      limit: 100000,
       service_type_id: {},
     },
   };
@@ -45,9 +40,9 @@ const PolicyPackages = () => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>{t("")}</HeadTitle>
+        <HeadTitle>{t('')}</HeadTitle>
         <MuiSubmitBtn
-          text={t("select_package")}
+          text={t('select_package')}
           onClick={() => {
             if (id || singlePolicy?.id) {
               dispatch(PolicyAllPackages(body));
@@ -55,13 +50,9 @@ const PolicyPackages = () => {
             setOpen(true);
           }}
         />
-        <PolicyPackagesModal
-          title="select_packages"
-          open={open}
-          close={() => setOpen(false)}
-        />
+        <PolicyPackagesModal title="Select Packages" open={open} close={() => setOpen(false)} />
       </TitleWrapper>
-      <Grid
+      {/* <Grid
         container
         spacing={2}
         marginTop
@@ -73,7 +64,7 @@ const PolicyPackages = () => {
         <Grid item xs={6} md={4}>
           <MuiTextField
             name="search"
-            label={t("search")}
+            label={t('search')}
             required={false}
             control={control}
             rules={{
@@ -84,7 +75,7 @@ const PolicyPackages = () => {
         <Grid item xs={6} md={4}>
           <MuiTextField
             name="search"
-            label={t("corporate_type")}
+            label={t('corporate_type')}
             required={false}
             control={control}
             rules={{
@@ -93,9 +84,12 @@ const PolicyPackages = () => {
           />
         </Grid>
         <Grid item xs={2}>
-          <MuiSubmitBtn text={t("filter")} />
+          <MuiSubmitBtn text={t('filter')} />
         </Grid>
-      </Grid>
+      </Grid> */}
+
+
+
       {selectedPolicyPackagesList?.length !== 0 ? (
         <>
           <MuiTable headlist={Titles}>
@@ -117,7 +111,7 @@ const PolicyPackages = () => {
                         onClick={() => {
                           dispatch(
                             HandlePolicyPaclages({
-                              check: "delete",
+                              check: 'delete',
                               actionId: item?.id,
                             })
                           );
@@ -139,7 +133,7 @@ const PolicyPackages = () => {
             /> */}
         </>
       ) : (
-        <NoData value={t("active_insurance_services")} />
+        <NoData value={t('active_insurance_services')} />
       )}
     </>
   );
@@ -147,14 +141,14 @@ const PolicyPackages = () => {
 
 export default PolicyPackages;
 const Titles = [
-  "service_code",
-  "other_code",
-  "service_description",
-  "service_type",
-  "classification",
-  "price",
-  "discount_amount",
-  "discoun%",
-  "approval",
-  "action",
+  'service_code',
+  'other_code',
+  'service_description',
+  'service_type',
+  'classification',
+  'price',
+  'discount_amount',
+  'discoun%',
+  'approval',
+  'action',
 ];

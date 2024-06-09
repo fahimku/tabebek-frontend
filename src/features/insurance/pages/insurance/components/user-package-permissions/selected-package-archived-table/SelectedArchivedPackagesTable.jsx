@@ -25,9 +25,11 @@ import { useEffect } from 'react';
 import { GetAllPackages } from 'src/features/clinical/config/ClinicalApi';
 import { HandlePolicyPaclages } from 'src/features/insurance/pages/policies/config/PolicySlice';
 import MuiModal from 'src/components/ui/MuiModal';
-import { HandleInsuranceActivePackagesList } from '../../../config/InsuranceSlice';
+import { HandleInsuranceActivePackagesList, handlePackageAction } from '../../../config/InsuranceSlice';
+import RefreshIcon from '@mui/icons-material/Refresh';
+import CustomSwitch from 'src/components/form/CustomSwitch';
 
-const SelectedPackagesTable = () => {
+const SelectedArchivedPackagesTable = () => {
   const dispatch = useDispatch();
 
   const { control, watch, setValue } = useForm({
@@ -40,7 +42,7 @@ const SelectedPackagesTable = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const { clinicalRoleOld, selectedRolePackages } = useSelector((state) => state.UsersSlice);
-  const { insuranceActivePackagesList: tableData } = useSelector((state) => state.InsuranceSlice);
+  const { insuranceArchivedPackagesList: tableData } = useSelector((state) => state.InsuranceSlice);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [actionId, setActionId] = useState('');
@@ -93,17 +95,7 @@ const SelectedPackagesTable = () => {
       sortable: false,
       omit: false,
       grow: 3,
-      cell: (row, index) => (
-        <Box sx={tableInputStyle}>
-          <MuiTextField
-            size="small"
-            inputValue={row?.other_code}
-            changehandler={(value) =>
-              dispatch(HandleInsuranceActivePackagesList({ value, check: 'other_code', index, row }))
-            }
-          />
-        </Box>
-      ),
+
       selector: (row) => row?.other_code || '-',
     },
     {
@@ -111,17 +103,7 @@ const SelectedPackagesTable = () => {
       sortable: false,
       omit: false,
       grow: 3,
-      cell: (row, index) => (
-        <Box sx={tableInputStyle}>
-          <MuiTextField
-            size="small"
-            inputValue={row?.english_description}
-            changehandler={(value) =>
-              dispatch(HandleInsuranceActivePackagesList({ value, check: 'english_description', index, row }))
-            }
-          />
-        </Box>
-      ),
+
       selector: (row) => row?.english_description || '-',
     },
     {
@@ -129,17 +111,7 @@ const SelectedPackagesTable = () => {
       sortable: false,
       omit: false,
       grow: 3,
-      cell: (row, index) => (
-        <Box sx={tableInputStyle}>
-          <MuiTextField
-            size="small"
-            inputValue={row?.arabic_description}
-            changehandler={(value) =>
-              dispatch(HandleInsuranceActivePackagesList({ value, check: 'arabic_description', index, row }))
-            }
-          />
-        </Box>
-      ),
+
       selector: (row) => row?.arabic_description || '-',
     },
     // {
@@ -161,7 +133,10 @@ const SelectedPackagesTable = () => {
       name: 'Classification',
       sortable: false,
       omit: false,
+      grow: 3,
+
       selector: (row) => row?.classification_information?.name || '-',
+      cell: (row, index) => <CustomTableCell value={row?.classification_information?.name} />,
     },
     {
       name: 'Price',
@@ -170,15 +145,24 @@ const SelectedPackagesTable = () => {
       selector: (row) => row?.price,
     },
     {
+      name: 'Approval',
+      sortable: false,
+      omit: false,
+
+      selector: (row) => row?.approval_status || '-',
+      cell: (row, index) => (
+        <CustomSwitch disabled value={row?.approval_status === 'Yes' ? true : false} onChange={() => {}} />
+      ),
+    },
+    {
       name: 'Action',
-      cell: (row) => (
+      cell: (row, index) => (
         <IconButton
           onClick={() => {
-            setActionId(row?.id);
-            setOpenDelete(true);
+            dispatch(handlePackageAction({ check: 'Archived', index }));
           }}
         >
-          <DeleteIcon />
+          <RefreshIcon />
         </IconButton>
       ),
       allowOverflow: true,
@@ -300,4 +284,4 @@ const SelectedPackagesTable = () => {
   );
 };
 
-export default SelectedPackagesTable;
+export default SelectedArchivedPackagesTable;
