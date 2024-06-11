@@ -460,7 +460,7 @@ const InsuranceSlice = createSlice({
           }
         });
         state.insuranceActiveServicesList = activeS;
-        state.insuranceArchivedServicesList = activeS;
+        state.insuranceArchivedServicesList = archivedS;
       }
     },
     ['insurance/GetInsuranceArchivedServices/fulfilled']: (

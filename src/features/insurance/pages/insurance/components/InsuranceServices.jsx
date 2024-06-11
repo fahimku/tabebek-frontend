@@ -52,9 +52,19 @@ const InsuranceServices = () => {
         AssignInsuranceCreditorServices({
           insurance_credit_id: id,
           services: [...insuranceArchivedServicesList, ...insuranceActiveServicesList].map((value) => {
-            const obj = { ...value };
-            obj.classification = value?.classification_id?.id || '';
-            obj.sub_classification_information = value?.sub_classification_information_id?.id || '';
+            return {
+              id: value?.id,
+              other_code: value?.other_code,
+              english_description: value?.english_description,
+              arabic_description: value?.arabic_description,
+              price: value?.price,
+              discount: value?.discount,
+              discount_amount: value?.discount_amount,
+              net_amount: value?.net_amount,
+              service_duration: value?.service_duration,
+              approval_status: value?.approval_status,
+              status: value?.status,
+            };
 
             return obj;
           }),
