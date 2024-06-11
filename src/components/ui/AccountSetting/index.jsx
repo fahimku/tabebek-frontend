@@ -2,8 +2,10 @@ import Autocomplete from '@mui/material/Autocomplete';
 import TextField from '@mui/material/TextField';
 import Grid from '@mui/material/Grid';
 import Button from '@mui/material/Button';
+import { useParams } from 'react-router-dom';
 
 const AccountSettingDynamicFields = ({ formik, data, dropDownData }) => {
+  const { id } = useParams();
   return (
     <form noValidate onSubmit={formik.handleSubmit}>
       <Grid container spacing={3} rowSpacing={3} sx={{ mt: '.25rem' }}>
@@ -43,8 +45,8 @@ const AccountSettingDynamicFields = ({ formik, data, dropDownData }) => {
             </Grid>
           ))}
         <Grid item xs={12} md={12} sx={{ display: 'flex' }}>
-          <Button sx={{ ml: 'auto' }} type="submit" variant="contained" disabled={formik.isSubmitting}>
-            Submit
+          <Button sx={{ ml: 'auto', textTransform:'normal' }} type="submit" variant="contained" disabled={formik.isSubmitting}>
+            {!id ? 'Save' : 'Update'}
           </Button>
         </Grid>
       </Grid>

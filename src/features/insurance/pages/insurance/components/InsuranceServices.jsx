@@ -30,98 +30,46 @@ const InsuranceServices = () => {
 
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(200);
-  const [insuranceMenu, setInsuranceMenu] = useState(null);
+
   const [insuranceType, setInsuranceType] = useState('Active');
   const [openselectService, setOpenselectService] = useState(false);
   const [show1, setShow1] = useState(false);
 
-  const body1 = {
-    start_point: page1,
-    limit: rowsPerPage1,
-    insurance_credit_id: id || viewSingleInsuranceCompany?.id,
-    type: 'Active',
-  };
-  const body2 = {
-    start_point: page1,
-    limit: rowsPerPage1,
-    insurance_credit_id: id || viewSingleInsuranceCompany?.id,
-    type: 'Archived',
-  };
-
   useEffect(() => {
     if (id || viewSingleInsuranceCompany?.id) {
       dispatch(GetInsuranceActiveServices(id || viewSingleInsuranceCompany?.id));
-      dispatch(GetInsuranceArchivedServices(body2));
     }
   }, []);
-
-  // const handleFilter = (data) => {
-  //   body.organization_name = data.organization_name;
-  //   body.name = data.name;
-  //   dispatch(GetInsuranceActiveServices(body)).then(() => {
-  //     reset();
-  //   });
-  // };
-
-  const handleInsuranceAddSerices = () => {
-    // const body = {
-    //   insurance_credit_id: id || viewSingleInsuranceCompany?.id,
-    //   services: insuranceActiveServicesList,
-    //   archived_services: insuranceArchivedServicesList,
-    // };
-    // dispatch(InsuranceServiceActiveTable(formik.values));
-  };
 
   const formik = useFormik({
     initialValues: {
       rows: [],
     },
-    validationSchema: Yup.object({
-      rows: Yup.array().of(
-        Yup.object().shape({
-          code: Yup.string().required('Code is required'),
-          nafis_code: Yup.string().required('Nafis Code is required'),
-          other_code: Yup.string().required('Other Code is required'),
-          english_description: Yup.string().required('Description (English) is required'),
-          arabic_description: Yup.string().required('Arabic Description is required'),
-          // service_type: Yup.string().required('Service Type is required ji'),
-          service_type: Yup.string(),
-          classification_id: Yup.object().required('Classification is required'),
-          price: Yup.number().required('Price is required'),
-          discount: Yup.number()
-            .required('Discount Percentage is required')
-            .test('maxDiscount', 'Discount cannot be greater than Max Discount', function (value) {
-              const maxDiscount = Number(this.parent.max_discount.toString()) || 0; // Accessing max_discount from the parent object
-              return value <= maxDiscount;
-            }),
 
-          discount_amount: Yup.number()
-            .required('Discount Amount is required')
-            .test('maxDiscountAmount', 'Discount Amount cannot be greater than Max Discount Amount', function (value) {
-              const maxDiscountAmount = Number(this.parent.max_discount_amount.toString()) || 0; // Accessing max_discount_amount from the parent object
-              return value <= maxDiscountAmount;
-            }),
-          service_duration: Yup.string().required('Service Duration is required'),
-          net_amount: Yup.string().required('Net Amount is required'),
-          approval_status: Yup.string().required('Approval Status  is required'),
-          status: Yup.string().required('status is required'),
-          max_discount: Yup.string().required('max_discount is required'),
-          max_discount_amount: Yup.string().required('max_discount_amount is required'),
-        })
-      ),
-    }),
     onSubmit: (values) => {
-      dispatch(AssignInsuranceCreditorServices({ insurance_credit_id: id, services: values.rows }));
+      console.log('id', id);
+      dispatch(
+        AssignInsuranceCreditorServices({
+          insurance_credit_id: id,
+          services: [...insuranceArchivedServicesList, ...insuranceActiveServicesList].map((value) => {
+            const obj = { ...value };
+            obj.classification = value?.classification_id?.id || '';
+            obj.sub_classification_information = value?.sub_classification_information_id?.id || '';
+
+            return obj;
+          }),
+        })
+      );
     },
   });
 
   const options = [
     {
-      label: `${t('Active')} (${(formik?.values?.rows && formik?.values?.rows.length > 0 && formik.values.rows?.filter((v) => v?.status === 'Active').length) || 0})`,
+      label: `${t('Active')} (${(insuranceActiveServicesList && insuranceActiveServicesList.length) || 0})`,
       value: 'Active',
     },
     {
-      label: `${t('Archived')} (${(formik?.values?.rows && formik?.values?.rows.length > 0 && formik.values.rows?.filter((v) => v?.status !== 'Active').length) || 0})`,
+      label: `${t('Archived')} (${(insuranceArchivedServicesList && insuranceArchivedServicesList.length) || 0})`,
       value: 'Archived',
     },
   ];
@@ -152,7 +100,7 @@ const InsuranceServices = () => {
         </Grid>
       </Grid>
 
-      <Box display={'flex'} justifyContent={'space-between'}>
+      <Box display={'flex'} mt={1} justifyContent={insuranceType === 'Active' ? 'space-between' : 'flex-end'}>
         {insuranceType === 'Active' && (
           <MuiSubmitBtn
             variant="outlined"

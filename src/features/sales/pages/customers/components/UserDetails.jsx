@@ -395,8 +395,9 @@ const UserDetails = () => {
                     label={t('Street Name')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -406,8 +407,9 @@ const UserDetails = () => {
                     label={t('City')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -417,8 +419,9 @@ const UserDetails = () => {
                     label={t('State')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -428,8 +431,9 @@ const UserDetails = () => {
                     label={t('Postal Code')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -484,8 +488,9 @@ const UserDetails = () => {
                     label={t('account_number')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -495,8 +500,9 @@ const UserDetails = () => {
                     label={t('iban')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -506,8 +512,9 @@ const UserDetails = () => {
                     label={t('swift')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -526,8 +533,9 @@ const UserDetails = () => {
                     label={t('Bill Street Name')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -537,8 +545,9 @@ const UserDetails = () => {
                     label={t('Bill City')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -548,8 +557,9 @@ const UserDetails = () => {
                     label={t('Bill State')}
                     changehandler={() => setIsDraft(true)}
                     control={control}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -559,8 +569,9 @@ const UserDetails = () => {
                     label={t('Bill Postal Code')}
                     control={control}
                     changehandler={() => setIsDraft(true)}
+                    isRequired={true}
                     rules={{
-                      required: false,
+                      required: true,
                     }}
                   />
                 </Grid>
@@ -601,8 +612,9 @@ const UserDetails = () => {
                 name="pos_customer"
                 control={control}
                 changehandler={() => setIsDraft(true)}
+                isRequired={true}
                 rules={{
-                  required: false,
+                  required: true,
                 }}
               />
             </Grid>
@@ -615,16 +627,14 @@ const UserDetails = () => {
                 rows={3}
                 label={t('comment')}
                 control={control}
-                rules={{
-                  required: false,
-                }}
               />
             </Grid>
             <Grid item xs={12} textAlign="right">
               <MuiSubmitBtn
                 width="8.75rem !important"
                 variant={'contained'}
-                text={id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+                // text={id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
+                text={id ? 'Update' : 'Save'}
               />
             </Grid>
             <Grid item xs={12} lg={6}></Grid>

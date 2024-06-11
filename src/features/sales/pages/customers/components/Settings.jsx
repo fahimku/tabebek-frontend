@@ -142,7 +142,6 @@ const Settings = () => {
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiCheckBox
-            
             name="without_delivery_note"
             label="Allow Sales Invoice Creation Without Delivery Note"
             control={control}
@@ -162,6 +161,12 @@ const Settings = () => {
           />
         </Grid>
 
+        <Grid item xs={12} textAlign="right">
+          <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
+            {/* {id && !isDraft ? 'Save as Approved' : 'Save as Draft'} */}
+            {id ? 'Update' : 'Save'}
+          </Button>
+        </Grid>
         <Grid item xs={12}>
           <AccordionStyle>
             <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
@@ -181,12 +186,6 @@ const Settings = () => {
               <LogsComponent />
             </AccordionDetails>
           </AccordionStyle>
-        </Grid>
-
-        <Grid item xs={12} textAlign="right">
-          <Button type="submit" sx={{ textTransform: 'capitalize' }} variant="contained">
-            {id && !isDraft ? 'Save as Approved' : 'Save as Draft'}
-          </Button>
         </Grid>
       </Grid>
     </>

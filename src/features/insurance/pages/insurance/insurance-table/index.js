@@ -90,7 +90,7 @@ const InsuranceTable = ({ isShow }) => {
       noValidate
       onSubmit={handleSubmit(fetchList)}
     >
-      <Grid item xs={6} md={3}>
+      <Grid item xs={6} md={3} lg={2}>
         <MuiTextField
           name="code"
           label={t('Code')}
@@ -101,7 +101,7 @@ const InsuranceTable = ({ isShow }) => {
           placeholder="Search code..."
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={6} md={3} lg={2}>
         <Autocomplete
           options={['Active', 'Archived']}
           getOptionLabel={(option) => option || ''}
@@ -127,7 +127,7 @@ const InsuranceTable = ({ isShow }) => {
           renderInput={(params) => <TextField {...params} label="Customer Type" variant="outlined" focused />}
         />
       </Grid> */}
-      <Grid item xs={6} md={3}>
+      <Grid item xs={6} md={3} lg={2}>
         <Autocomplete
           getOptionLabel={(option) => option.name || ''}
           options={customersInsurance || []}
@@ -149,7 +149,7 @@ const InsuranceTable = ({ isShow }) => {
           renderInput={(params) => <TextField {...params} label="Customers" variant="outlined" focused />}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={6} md={3} lg={2}>
         <Autocomplete
           disabled={payersFilters?.customer_id?.customer_type !== 'TPA'}
           getOptionLabel={(option) =>
@@ -165,7 +165,7 @@ const InsuranceTable = ({ isShow }) => {
           renderInput={(params) => <TextField {...params} label="TPA" variant="outlined" focused />}
         />
       </Grid>
-      <Grid item xs={3}>
+      <Grid item xs={2}>
         <MuiSubmitBtn marginLeft={'0rem'} text={t('filter')} />
       </Grid>
     </Grid>

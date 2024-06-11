@@ -1,36 +1,25 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import MuiSideModal from '../../../../../../components/ui/MuiSideModal';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import { Grid, TableCell, TableRow } from '@mui/material';
+import { Grid } from '@mui/material';
 import i18next, { t } from 'i18next';
-import MuiTextField from '../../../../../../components/form/MuiTextField';
-import MuiAutoComplete from '../../../../../../components/form/MuiAutoComplete';
+
 import { useDispatch, useSelector } from 'react-redux';
-import { BUServiceSubClassification } from '../../../../../Inventory/pages/services/config/ServicesApi';
-import MuiSubmitBtn from '../../../../../../components/form/MuiSubmitBtn';
-import NoData from '../../../../../../components/ui/NoData';
-import MuiPagination from '../../../../../../components/form/MuiPagination';
-import MuiTable from '../../../../../../components/ui/MuiTable';
+
 import { SvgIconStyle } from '../../../../../../services/shared/sharedStyle';
 import { HandlePolicyServices } from '../../config/PolicySlice';
 import { useParams } from 'react-router-dom';
-import { PolicyAllServices, PolicyAllServicesSelect } from '../../config/PolicyApi';
+import { PolicyAllServicesSelect } from '../../config/PolicyApi';
 import CustomTablePagination from 'src/features/billing-new/invoices/invoice-table/CustomTablePagination';
 
 import DataTable from 'react-data-table-component';
-import { Autocomplete, Button, TextField, IconButton } from '@mui/material';
-import { toast } from 'react-toastify';
+import { Autocomplete, Button, TextField } from '@mui/material';
+
 import { useFormik } from 'formik';
 import * as Yup from 'yup';
-// import AddBoxIcon from '@mui/icons-material/AddBox';
-// import { BUServiceClassification } from '../../../../Inventory/pages/services/config/ServicesApi';
-// import { SvgIconStyle } from '../../../../../services/shared/sharedStyle';
-// import { SharedServiceTableBU, GetClassificationList } from '../config/InsuranceApi';
-// import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
-// import MuiSideModal from '../../../../../components/ui/MuiSideModal';
+
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
-import CustomTableColumnsDialog, { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
-import SettingsIcon from '@mui/icons-material/Settings';
+
 import { GetClassificationList } from '../../../insurance/config/InsuranceApi';
 
 const PolicyServicesModal = ({ title, open, close }) => {
@@ -53,6 +42,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
   const [classificationName, setClassificationName] = useState('');
   const [subClassificationName, setsubClassificationName] = useState('');
   const [serviceClassificationList, setServiceClassificationList] = useState([]);
+  const [clearSelectedRows, setClearSelectedRows] = useState(false);
 
   const { default_login_business_unit_id } = useSelector((state) => state.AuthSlice.userData);
 
@@ -219,6 +209,9 @@ const PolicyServicesModal = ({ title, open, close }) => {
           arr.map((row) => {
             dispatch(HandlePolicyServices({ check: 'add', item: row }));
           });
+
+          // Reset selected rows
+          setClearSelectedRows(!clearSelectedRows);
           setSelectedRows([]);
         }}
         sx={{ textTransform: 'none', mr: '.5rem' }}
@@ -358,6 +351,7 @@ const PolicyServicesModal = ({ title, open, close }) => {
         selectableRows
         contextActions={contextActions}
         customStyles={customStyles}
+        clearSelectedRows={clearSelectedRows}
       />
     </MuiSideModal>
   );
