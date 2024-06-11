@@ -32,7 +32,7 @@ import { fTime24 } from 'src/utils/formatTime';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import CancelApptModal from '../components/CancelApptModal';
 import MoveToServiceOrderModal from '../components/MoveToServiceOrderModal';
-import MoveToInvoiceModal from '../components/MoveToInvoiceModal';
+// import MoveToInvoiceModal from '../components/MoveToInvoiceModal';
 import MoveToApprovalModal from '../components/MoveToApprovalModal';
 import PatientAvailabilityModal from '../components/PatientAvailabilityModal';
 import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/ApptCalendarSlice';
@@ -1103,8 +1103,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 
 export default ApptDetails;
 
-const pTypeList = ['Cash'];
-// 'Insurance',, 'Credit'
+const pTypeList = ['Cash', 'Insurance', , 'Credit'];
 
 const serviceTypeList = [
   'Consultation',
