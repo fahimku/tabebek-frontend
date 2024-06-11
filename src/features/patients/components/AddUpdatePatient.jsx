@@ -1,14 +1,12 @@
-import { Tab, Tabs, Typography } from '@mui/material';
+import { Tab, Tabs } from '@mui/material';
 import { Box } from '@mui/system';
 import { t } from 'i18next';
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import PatientFinancialInfo from './PatientFinancialInfo';
 import PatientInsuranceInfo from './PatientInsuranceInfo';
 import PatientProfile from './PatientProfile';
 import { useParams } from 'react-router-dom';
-import NoData from 'src/components/ui/NoData';
-import PatientTreatmentNotes from './PatientTreatmentNotes';
 import { HeadTitle, TitleWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import SinglePatientView from './SinglePatientView';
@@ -25,6 +23,8 @@ import ClinicalRecords from './medical-history/ClinicalRecords';
 import PatientComments from './patient-comments';
 
 import { TabPanel } from 'src/components/ui/TabPanel';
+import { SinglePatientInsurance } from '../config/PatientApi';
+import PatientCreditInfo from './PatientCreditInfo';
 
 const AddUpdatePatient = () => {
   const dispatch = useDispatch();
@@ -53,7 +53,10 @@ const AddUpdatePatient = () => {
       })
     );
     setValue(newValue);
-    // if (newValue === 5 && isCash === 'Cash') {
+    if (isCash === 'Insurance') {
+      dispatch(SinglePatientInsurance(id));
+    }
+    // if (newValue === 6 && isCash === 'Cash') {
     //   toast.warn('plase change bill type');
     // } else {
     //   setValue(newValue);
@@ -62,7 +65,7 @@ const AddUpdatePatient = () => {
 
   const tabs = [
     {
-      label: 'summary',
+      label: 'Summary',
       TabPanel: <SinglePatientView />,
       isShow: patient_basic_Information?.view,
     },
@@ -82,20 +85,29 @@ const AddUpdatePatient = () => {
       isShow: patient_financial_Information?.view,
     },
     {
-      label: 'documents',
+      label: 'Documents',
       TabPanel: <PatientDocuments />,
       isShow: patient_document_Information?.view,
     },
     {
-      label: 'packages',
+      label: 'Packages',
       TabPanel: <PatientPackages />,
       isShow: patient_document_Information?.view,
     },
-    // {
-    //   label: 'credit info or insurance info',
-    //   TabPanel: <CreditNotes />,
-    //   isShow: billing_credit_notes?.view,
-    // },
+    {
+      label: isCash,
+      TabPanel: (
+        <Box sx={pWrapper}>
+          <PatientInsuranceInfo pId={id || singlePatientView?.id} />
+        </Box>
+      ),
+      isShow: isCash === 'Insurance' && patient_insurance_Information?.view,
+    },
+    {
+      label: isCash,
+      TabPanel: <PatientCreditInfo />,
+      isShow: isCash === 'Credit',
+    },
     {
       label: 'Appointments',
       TabPanel: <PatientAppointments />,

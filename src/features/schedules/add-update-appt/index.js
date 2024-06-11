@@ -22,6 +22,8 @@ import {
 import { fTimeString } from 'src/utils/formatTime';
 import { GetApptStaff, GetApptStaffSp, GetBillingAppt, ViewSingleAppt } from './config/AddUpdateApptApi';
 import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
+import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
+import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 
 const BillOkayStatusModal = ({ open, close, pType }) => {
   return (
@@ -317,6 +319,13 @@ const AddUpdateAppt = () => {
     dispatch(setApptModal(false));
   };
 
+  const handleInsCreditTab = (newValue) => {
+    setSelect(newValue);
+    if (watch('patient_type') === 'Insurance') {
+      dispatch(SinglePatientInsurance(watch('patient_id')?.id));
+    }
+  };
+
   const handleChange = (_, newValue) => {
     switch (newValue) {
       case 0:
@@ -326,7 +335,7 @@ const AddUpdateAppt = () => {
         handleBillTab(newValue);
         break;
       case 2:
-        setSelect(2);
+        handleInsCreditTab(newValue);
         break;
       case 3:
         setSelect(3);
@@ -355,6 +364,11 @@ const AddUpdateAppt = () => {
       label: 'Billing',
       TabPanel: <ApptBilling watch={watch} />,
       isShow: watch('patient_id')?.id,
+    },
+    {
+      label: watch('patient_type'),
+      TabPanel: <PatientInsuranceInfo pId={watch('patient_id')?.id} />,
+      isShow: watch('patient_type') === 'Insurance',
     },
     {
       label: 'Invoices',
