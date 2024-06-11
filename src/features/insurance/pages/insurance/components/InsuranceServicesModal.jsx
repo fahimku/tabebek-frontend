@@ -15,12 +15,14 @@ import MuiSideModal from '../../../../../components/ui/MuiSideModal';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTableColumnsDialog, { useForceUpdate } from 'src/components/ui/CustomTableColumnsDialog';
 import SettingsIcon from '@mui/icons-material/Settings';
+import { handlePayersSelectedServices } from '../config/InsuranceSlice';
 
 const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable }) => {
   const [forceUpdate, setForceUpdate] = useState(1);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [hideShowOpen, setHideShowOpen] = useState(false);
+  const [clearSelectedRows, setClearSelectedRows] = useState(false);
   const [originalData, setOriginalData] = useState([]);
   const [displayedData, setDisplayedData] = useState([]);
   const [selectedRows, setSelectedRows] = useState([]);
@@ -30,6 +32,9 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
 
   const { default_login_business_unit_id } = useSelector(
     (state) => state.AuthSlice.userData //sharedServiceTableList
+  );
+  const { insuranceActiveServicesList, insuranceArchivedServicesList } = useSelector(
+    (state) => state.InsuranceSlice //sharedServiceTableList
   );
   const validationSchema = Yup.object().shape({
     search: Yup.string().optional(),
@@ -301,20 +306,20 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
 
   const handleAddFields = (data = []) => {
     const rowsToAdd = [];
+    const addedServices = [...(insuranceActiveServicesList || []), ...(insuranceArchivedServicesList || [])];
 
     for (const item of data && data.length > 0 ? data : selectedRows) {
-      const existingRow =
-        formikTable?.values?.rows.length > 0 && formikTable?.values?.rows?.find((row) => row.code === item.code);
+      const existingRow = addedServices.length > 0 && addedServices?.find((row) => row.code === item.code);
 
       if (existingRow) {
         toast.warning(`Selected rows with Code :- ${item.code} already exist.`);
       } else {
-        console.log('item', item, item?.approval_status);
         const newRow = {
           id: item?.id,
           code: item.code,
           nafis_code: item?.nphies_code,
-          other_code: item?.nphies_code,
+          // other_code: item?.nphies_code,
+          other_code: '',
           english_description: item?.english_description,
           arabic_description: item?.arabic_description,
           service_type: item?.service_type,
@@ -330,12 +335,17 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           max_discount: item?.max_discount,
           max_discount_amount: item?.max_discount_amount,
         };
-        rowsToAdd.push(newRow);
+        // rowsToAdd.push(item);
+        dispatch(
+          handlePayersSelectedServices({
+            check: 'add',
+            selectedItem: newRow,
+          })
+        );
       }
     }
-
-    console.log(' [...formikTable?.values?.rows, ...rowsToAdd]', formikTable?.values?.rows, rowsToAdd);
-    formikTable.setFieldValue('rows', [...(formikTable?.values?.rows || []), ...(rowsToAdd || [])]);
+    // selectedRows([]);
+    setClearSelectedRows(!clearSelectedRows);
   };
 
   const contextActions = useMemo(
@@ -346,8 +356,6 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
     ),
     [selectedRows]
   );
-
-  console.log('formik', formik);
 
   return (
     <>
@@ -433,6 +441,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
           onSelectedRowsChange={handleRowSelected}
           selectableRows
           contextActions={contextActions}
+          clearSelectedRows={clearSelectedRows}
           customStyles={customStyles}
         />
       </MuiSideModal>

@@ -37,6 +37,7 @@ const PolicyPackagesModal = ({ type, title, open, close }) => {
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [selectedRows, setSelectedRows] = useState([]);
+  const [clearSelectedRows, setClearSelectedRows] = useState(false);
 
   const handleFilter = (data) => {
     // const body = {
@@ -118,7 +119,9 @@ const PolicyPackagesModal = ({ type, title, open, close }) => {
         );
       });
 
-      handleRowSelected({ selectedRows: [] });
+      // Reset selected rows
+      setClearSelectedRows(!clearSelectedRows);
+      setSelectedRows([]);
     };
 
     return (
@@ -267,6 +270,7 @@ const PolicyPackagesModal = ({ type, title, open, close }) => {
             selectableRowDisabled={isSelectedRows}
             contextActions={contextActions}
             customStyles={customStyles}
+            clearSelectedRows={clearSelectedRows}
           />
         </Grid>
       </Grid>

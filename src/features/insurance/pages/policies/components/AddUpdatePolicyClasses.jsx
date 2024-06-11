@@ -45,13 +45,16 @@ const AddUpdatePolicyClasses = () => {
       start_date: '',
       expiry_date: '',
       certificate_number: '',
+      coinsurance_maximum: '',
       free_folowup_days: '',
       free_folowup_days_dental: '',
       contact_persion: '',
       credit_limit: '',
+      class_id: '',
       address: '',
       insurance_company_id: '',
       coinsurance_by_id: '',
+      coinsurance_patient_share:'',
       deductible_by_id: '',
     },
   });
@@ -133,19 +136,19 @@ const AddUpdatePolicyClasses = () => {
       id: actionId,
       classObj: {
         policy_id: id || singlePolicy?.id,
-        approval_limit: data?.approval_limit,
-        coinsurance_patient_share: data?.coinsurance_patient_share,
-        coinsurance_maximum: data?.coinsurance_maximum,
-        pharmacy_approval_limit: data?.pharmacy_approval_limit,
-        pharmacy_coinsurance: data?.pharmacy_co_insurance,
-        pharmacy_coinsurance_maximum: data?.pharmacy_coinsurance_maximum,
-        class_id: data?.class_id,
-        coinsurance_by_id: data?.coinsurance_by_id,
-        services: arr1,
-        packages: arr2,
+        approval_limit: data?.approval_limit || '',
+        coinsurance_patient_share: data?.coinsurance_patient_share || '',
+        coinsurance_maximum: data?.coinsurance_maximum || '',
+        pharmacy_approval_limit: data?.pharmacy_approval_limit || '',
+        pharmacy_coinsurance: data?.pharmacy_co_insurance || '',
+        pharmacy_coinsurance_maximum: data?.pharmacy_coinsurance_maximum || '',
+        class_id: data?.class_id || '',
+        coinsurance_by_id: data?.coinsurance_by_id || '',
+        services: arr1 || [],
+        packages: arr2 || [],
       },
     };
-    // console.log(body)
+    console.log(body);
     if (actionId) {
       dispatch(UpdatePolicyClass(body))
         .unwrap()
@@ -209,7 +212,7 @@ const AddUpdatePolicyClasses = () => {
         component="form"
         noValidate
         onSubmit={handleSubmit(handleAddUpdatePolicyClass)}
-        onReset={() => handleReset()}
+        // onReset={() => handleReset()}
       >
         <Grid container spacing={2}>
           <Grid item xs={12} md={8}>

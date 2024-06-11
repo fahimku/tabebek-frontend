@@ -186,7 +186,7 @@ const AddUpdateCustomerGroup = () => {
       ),
     },
     {
-      name: 'limit',
+      name: 'Credit Limit Check',
       sortable: false,
       cell: (row, i) => (
         <Checkbox

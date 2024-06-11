@@ -154,39 +154,32 @@ const CustomersMain = () => {
 
   const tableColums = [
     {
+      name: 'Code',
+      sortable: false,
+      selector: (row) => row?.customer_code || '-',
+    },
+    {
       name: 'Name',
       sortable: false,
       selector: (row) => row?.name || '-',
       cell: (row, index) => <TableNameField row={row} />,
       minWidth: '12.5rem',
     },
+
     {
-      name: 'Organization Name',
+      name: 'Customer Type',
       sortable: false,
-      selector: (row) => row?.organization_name || '-',
-      cell: (row, index) => <CustomTableCell value={row?.organization_name} />,
-      minWidth: '12.5rem',
-    },
-    {
-      name: 'Customer Code',
-      sortable: false,
-      selector: (row) => row?.customer_code || '-',
-    },
-    {
-      name: 'Email',
-      sortable: false,
-      minWidth: '12.5rem',
-      selector: (row) => row?.primary_email_id || '-',
+      selector: (row) => row?.customer_type, // static for the time baghicha ji
     },
     {
       name: 'Performa Balance',
       sortable: false,
-      selector: (row) => row?.balance || '-',
+      selector: (row) => '0', // static for the time baghicha ji
     },
     {
       name: 'Invoice Balance',
       sortable: false,
-      selector: (row) => row?.code || '-',
+      selector: (row) => '0', // static for the time baghicha ji
     },
     {
       name: 'status',
@@ -400,7 +393,7 @@ const CustomersMain = () => {
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Name']}
+        preDisabled={['Code','Name']}
         handleCheckboxChange={handleCheckboxChange}
       />
       {openDlg && <QuickAddCustomerModel setOpen={setOpenDlg} open={openDlg} />}

@@ -179,7 +179,7 @@ const InsuranceSlice = createSlice({
       if (payload.check === 'add') {
         arr.push({
           ...payload.selectedItem,
-          id: '',
+
           service_id: payload.selectedItem?.id,
         });
         state.insuranceActiveServicesList = arr;
@@ -204,13 +204,21 @@ const InsuranceSlice = createSlice({
 
         state.insuranceActiveServicesList = arr;
       } else if (payload?.check === 'delete') {
-        state.insuranceActiveServicesList = arr.filter((_, i) => i !== payload.index);
+        state.insuranceArchivedServicesList.push(arr[payload.index]);
+        state.insuranceActiveServicesList = arr.filter((_, i) => {
+          return i !== payload.index;
+        });
+      } else if (payload?.check === 'restore') {
+        state.insuranceActiveServicesList.push(arr[payload.index]);
+        state.insuranceArchivedServicesList = arr.filter((_, i) => {
+          return i !== payload.index;
+        });
       } else if (payload?.check === 'checkedList') {
-        state.checkedServicesList = payload.newList;
+        state.insuranceActiveServicesList = payload.newList;
       } else if (payload?.check === 'updateList') {
         state.insuranceActiveServicesList = payload.newList;
       } else if (payload?.check === 'applyFilter') {
-        var checkedArr = [...state.checkedServicesList];
+        var checkedArr = [...state.insuranceActiveServicesList];
         checkedArr?.map((item) => {
           var maxDisc = item?.max_discount || item?.service_information?.max_discount;
           var index = arr.findIndex((i) => i?.id === item?.id);
@@ -271,6 +279,9 @@ const InsuranceSlice = createSlice({
             }
           }
         });
+        state.insuranceActiveServicesList = arr;
+      } else {
+        arr[payload.index][payload.check] = payload.newValue;
         state.insuranceActiveServicesList = arr;
       }
     },
@@ -440,7 +451,16 @@ const InsuranceSlice = createSlice({
       }
     ) => {
       if (status === 200) {
-        state.insuranceActiveServicesList = data;
+        const archivedS = [];
+        const activeS = data.map((value) => {
+          if (value.status === 'Active') {
+            return value;
+          } else {
+            archivedS.push(value);
+          }
+        });
+        state.insuranceActiveServicesList = activeS;
+        state.insuranceArchivedServicesList = archivedS;
       }
     },
     ['insurance/GetInsuranceArchivedServices/fulfilled']: (
@@ -494,6 +514,7 @@ export const {
   handleResetFilters,
   HandleInsuranceActivePackagesList,
   HandleChangeInsuranceActiveServicesOfPackages,
+  handlePayersSelectedServices,
   handleSinglePayerObject,
 } = InsuranceSlice.actions;
 
