@@ -53,8 +53,8 @@ const CreditTable = ({ tableData, loading, totalRows, handlePageChange, fetchLis
         }}
         onClick={() => handlePatientNavigate()}
       >
-        <HtmlTooltip title={<Typography> {`${`${row?.name}` || '-'}`} </Typography>}>
-          <span>{`${`${row?.name}` || '-'} `}</span>
+        <HtmlTooltip title={<Typography> {`${` ${row?.code}` || '-'}`} </Typography>}>
+          <span>{`${`${row?.code}` || '-'} `}</span>
         </HtmlTooltip>
       </Typography>
     );
@@ -63,30 +63,56 @@ const CreditTable = ({ tableData, loading, totalRows, handlePageChange, fetchLis
 
   const tableColums = [
     {
-      name: 'Name',
+      name: 'Code',
       sortable: false,
       omit: false,
       cell: (row) => <TableNameField row={row} />,
-      selector: (row) => `${row?.name}` || '-',
+      selector: (row) => `${row?.code}` || '-',
     },
     {
-      name: 'Other Name',
+      name: 'Name',
       sortable: false,
       omit: false,
       grow: 4,
       cell: (row) => {
-        return <CustomTableCell value={row?.other_name || ''} />;
+        return <CustomTableCell value={row?.insurance_information?.name || ''} />;
       },
       selector: (row) => row?.name || '-',
     },
+    {
+      name: 'Provider Code',
+      sortable: false,
+      omit: false,
+      grow: 4,
+      cell: (row) => <CustomTableCell value={row?.provider_id || '-'} />,
+      selector: (row) => row?.provider_id || '-',
+    },
+    {
+      name: 'Corporate type',
+      sortable: false,
+      omit: false,
+      grow: 3,
+      selector: (row) => row?.company_type || '-',
+    },
+    {
+      name: 'Policy count',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.policy_count,
+    },
+    {
+      name: 'User count',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.user_count,
+    },
+    {
+      name: 'Status',
+      sortable: false,
+      omit: false,
 
-    // {
-    //   name: 'Status',
-    //   sortable: false,
-    //   omit: false,
-
-    //   cell: (row) => handleStatusPayers(row?.status),
-    // },
+      cell: (row) => handleStatusPayers(row?.status),
+    },
     {
       name: (
         <>
