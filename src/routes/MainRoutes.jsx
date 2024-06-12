@@ -326,8 +326,10 @@ import WaitingAppointmentMain from 'src/features/schedules/waiting';
 import PatientDemographics from 'src/features/reports/components/patient-reports/patient-demographics/PatientDemographics';
 import CustomersGroupMain from 'src/features/sales/pages/customer-groups/CustomersGroupMain';
 import AddUpdateCustomerGroup from 'src/features/sales/pages/customer-groups/components/AddUpdateCustomer';
-import AddUpdatePayer from 'src/features/insurance/pages/insurance/new/AddUpdatePayer';
+
 import PayerMain from 'src/features/insurance/pages/insurance/PayerMain';
+import CreditMain from 'src/features/insurance/pages/credits/CreditMain';
+import AddUpdateCredit from 'src/features/insurance/pages/credits/components/AddUpdateCredit';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -605,6 +607,9 @@ const MainRoutes = () => {
         {/* @insurance */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.insurance} />}>
           <Route path="insurance-dashboard" element={<Insurance />} />
+          <Route path="credits" element={<CreditMain />} />
+          <Route path="credit-add" element={<AddUpdateCredit />} />
+          <Route path="credit-edit/:id" element={<AddUpdateCredit />} />
           <Route path="payers" element={<PayerMain />} />
           <Route path="payers-add" element={<AddUpdateInsurance />} />
           <Route path="payers-edit/:id" element={<AddUpdateInsurance />} />

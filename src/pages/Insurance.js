@@ -50,6 +50,11 @@ const Insurance = () => {
               redirect: '/insurance/policy',
               hasPermission: packages?.view,
             },
+            {
+              title: 'Credit',
+              redirect: '/credits',
+              hasPermission: packages?.view,
+            },
             // {
             //   title: 'Classes',
             //   redirect: '/products',

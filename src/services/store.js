@@ -14,6 +14,7 @@ import ServiceSlice from '../features/Inventory/pages/services/config/ServiceSli
 import PackagesSlice from '../features/Inventory/pages/packages/config/PackagesSlice';
 import CustomerSlice from '../features/sales/pages/customers/config/CustomerSlice';
 import InsuranceSlice from 'src/features/insurance/pages/insurance/config/InsuranceSlice';
+import CreditSlice from 'src/features/insurance/pages/credits/config/CreditSlice';
 import PolicySlice from '../features/insurance/pages/policies/config/PolicySlice';
 import PatientSlice from '../features/patients/config/PatientSlice';
 import AppointmentSlice from '../features/schedules/pages/appointments/config/AppointmentSlice';
@@ -60,7 +61,7 @@ import ApptSlice from 'src/features/schedules/new-appointments/config/ApptSlice'
 import WaitingAppointmentSlice from 'src/features/schedules/waiting/configs/WaitingAppointmentSlice';
 import AddUpdateApptSlice from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import BreakTimeSlice from 'src/features/break-time-modal/config/BreakTimeSlice';
-import CustomerGroupSlice from 'src/features/sales/pages/customer-groups/config/CustomerGroupSlice'
+import CustomerGroupSlice from 'src/features/sales/pages/customer-groups/config/CustomerGroupSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -74,6 +75,7 @@ const reducers = combineReducers({
   PackagesSlice,
   CustomerSlice,
   InsuranceSlice,
+  CreditSlice,
   PolicySlice,
   PatientSlice,
   AppointmentSlice,
