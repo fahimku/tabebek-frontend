@@ -1,21 +1,14 @@
 import React, { useEffect, useState } from 'react';
 import { Autocomplete, Box, Grid, TextField } from '@mui/material';
-import Tab from '@mui/material/Tab';
-import TabContext from '@mui/lab/TabContext';
-import TabList from '@mui/lab/TabList';
+
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useFormik } from 'formik';
-import * as Yup from 'yup';
-import { HeadTitle, TitleWrapper, Wrapper } from '../../../../../services/shared/sharedStyle';
+
 import MuiSubmitBtn from '../../../../../components/form/MuiSubmitBtn';
-import InsuranceServicesModal from './InsuranceServicesModal';
-import {
-  AssignInsuranceCreditorServices,
-  GetInsuranceActiveServices,
-  GetInsuranceArchivedServices,
-} from '../config/CreditApi';
+import CreditServicesModal from './CreditServicesModal';
+import { AssignInsuranceCreditorServices, GetInsuranceActiveServices } from '../config/CreditApi';
 import InsuranceServiceActiveTable from './utils/InsuranceServiceActiveTable';
 import InsuranceServiceArchivedTable from './utils/InsuranceServiceArchivedTable';
 import ImportModal from '../../../../../components/ui/ImportModal';
@@ -24,20 +17,17 @@ import AddIcon from '@mui/icons-material/Add';
 const InsuranceServices = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { insuranceActiveServicesList, insuranceArchivedServicesList, viewSingleInsuranceCompany } = useSelector(
-    (state) => state.InsuranceSlice
+  const { creditActiveServicesList, creditArchivedServicesList, viewSingleCustomer } = useSelector(
+    (state) => state.CreditSlice
   );
-
-  const [page1, setPage1] = useState(0);
-  const [rowsPerPage1, setRowsPerPage1] = useState(200);
 
   const [insuranceType, setInsuranceType] = useState('Active');
   const [openselectService, setOpenselectService] = useState(false);
   const [show1, setShow1] = useState(false);
 
   useEffect(() => {
-    if (id || viewSingleInsuranceCompany?.id) {
-      dispatch(GetInsuranceActiveServices(id || viewSingleInsuranceCompany?.id));
+    if (id || viewSingleCustomer?.id) {
+      dispatch(GetInsuranceActiveServices(id || viewSingleCustomer?.id));
     }
   }, []);
 
@@ -47,11 +37,10 @@ const InsuranceServices = () => {
     },
 
     onSubmit: (values) => {
-      console.log('id', id);
       dispatch(
         AssignInsuranceCreditorServices({
           insurance_credit_id: id,
-          services: [...insuranceArchivedServicesList, ...insuranceActiveServicesList].map((value) => {
+          services: [...creditArchivedServicesList, ...creditActiveServicesList].map((value) => {
             return {
               id: value?.id,
               other_code: value?.other_code,
@@ -65,8 +54,6 @@ const InsuranceServices = () => {
               approval_status: value?.approval_status,
               status: value?.status,
             };
-
-            return obj;
           }),
         })
       );
@@ -75,11 +62,11 @@ const InsuranceServices = () => {
 
   const options = [
     {
-      label: `${t('Active')} (${(insuranceActiveServicesList && insuranceActiveServicesList.length) || 0})`,
+      label: `${t('Active')} (${(creditActiveServicesList && creditActiveServicesList.length) || 0})`,
       value: 'Active',
     },
     {
-      label: `${t('Archived')} (${(insuranceArchivedServicesList && insuranceArchivedServicesList.length) || 0})`,
+      label: `${t('Archived')} (${(creditArchivedServicesList && creditArchivedServicesList.length) || 0})`,
       value: 'Archived',
     },
   ];
@@ -126,7 +113,7 @@ const InsuranceServices = () => {
         <MuiSubmitBtn onClick={() => formik.handleSubmit()} variant="contained" text={t('save')} />
       </Box>
       {openselectService && (
-        <InsuranceServicesModal
+        <CreditServicesModal
           type="service"
           title="select services"
           open={openselectService}

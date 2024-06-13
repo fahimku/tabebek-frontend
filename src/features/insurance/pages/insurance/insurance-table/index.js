@@ -103,7 +103,7 @@ const InsuranceTable = ({ isShow }) => {
       </Grid>
       <Grid item xs={6} md={3} lg={2}>
         <Autocomplete
-          options={['Active', 'Archived']}
+          options={['Draft', 'Approved']}
           getOptionLabel={(option) => option || ''}
           fullWidth
           value={payersFilters?.status || ''}
@@ -146,7 +146,7 @@ const InsuranceTable = ({ isShow }) => {
                   }
                 });
           }}
-          renderInput={(params) => <TextField {...params} label="Customers" variant="outlined" focused />}
+          renderInput={(params) => <TextField {...params} label="Payers" variant="outlined" focused />}
         />
       </Grid>
       <Grid item xs={6} md={3} lg={2}>

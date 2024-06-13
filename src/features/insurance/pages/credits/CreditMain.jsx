@@ -107,7 +107,7 @@ const CreditMain = () => {
       </Grid>
       <Grid item xs={6} md={3}>
         <Autocomplete
-          options={['Active', 'Archived']}
+          options={['Draft', 'Approved']}
           getOptionLabel={(option) => option || ''}
           fullWidth
           value={creditFilters?.status || ''}
@@ -219,11 +219,11 @@ const CreditMain = () => {
         </Grid>
       </Box>
       {show1 && <ImportModal open={show1} close={() => setShow1(false)} name="insurance" type="insurance" />}
-      {menu1 && (
+      {/* {menu1 && ( */}
+      {!1 && (
         <DropDown ddlist={[]} ddWidth="7rem" control={menu1} setcontrol={setMenu1}>
-          {insurance_policies?.view && (
-            <MenuItem onClick={() => navigate('/insurance/policy')}>{t('Policies')}</MenuItem>
-          )}
+          <MenuItem onClick={() => navigate('/insurance/policy')}>{t('Policies')}</MenuItem>
+
           {/* <MenuItem onClick={() => setShow1(true)}>classes</MenuItem>
         <MenuItem onClick={() => setShow1(true)}>share</MenuItem> */}
           <MenuItem onClick={() => setShow1(true)}>Import</MenuItem>
