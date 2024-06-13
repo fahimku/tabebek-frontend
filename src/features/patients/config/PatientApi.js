@@ -91,8 +91,20 @@ export const ViewPatient = createAsyncThunk('patient/ViewPatient', async (id) =>
   return result;
 });
 
+export const GetPatientInsurances = createAsyncThunk('patient/GetPatientInsurances', async (id) => {
+  let result = await AsyncInstance.get(`find-insuarnce/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
+
 export const PolicyWithInsuranceId = createAsyncThunk('patient/PolicyWithInsuranceId', async (id) => {
-  let result = await apiInstance
+  let result = await AsyncInstance
     .get(`insuarnce-policy/${id}`)
     .then(function (response) {
       return response;
@@ -105,7 +117,7 @@ export const PolicyWithInsuranceId = createAsyncThunk('patient/PolicyWithInsuran
 });
 
 export const SinglePatientInsurance = createAsyncThunk('patient/SinglePatientInsurance', async (id) => {
-  let result = await AsyncInstance.get(`get-patient-insurance/${id}`)
+  let result = await AsyncInstance.get(`patient-insurance/${id}`)
     .then(function (response) {
       return response;
     })

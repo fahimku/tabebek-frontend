@@ -1,12 +1,11 @@
 import React, { useEffect, useState } from 'react';
-import { Box, FormControl, Grid, InputAdornment, InputLabel, MenuItem, OutlinedInput } from '@mui/material';
+import { Box, FormControl, Grid, InputLabel, MenuItem, OutlinedInput } from '@mui/material';
 import { t } from 'i18next';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate, useParams } from 'react-router-dom';
 import MuiAutoComplete from '../../../components/form/MuiAutoComplete';
 import MuiCheckBox from '../../../components/form/MuiCheckBox';
-import MuiDatePicker from '../../../components/form/MuiDatePicker';
 import MuiSelect from '../../../components/form/MuiSelect';
 import MuiSubmitBtn from '../../../components/form/MuiSubmitBtn';
 import MuiTextField from '../../../components/form/MuiTextField';
@@ -14,15 +13,22 @@ import MuiTextField from '../../../components/form/MuiTextField';
 import { ageCalculator, getDateFormate, getToday } from '../../../constants/helper';
 import PermissionsGate from '../../../routes/permissions/PermissionsGate';
 import { RandomGeneratedCode } from '../../../services/shared/SharedApi';
-import { HeadTitle, TitleWrapper, boxWrapper } from '../../../services/shared/sharedStyle';
+import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
 // import { LogoDiv } from "../../business-unit/styles";
-import { AddPatient, GetCreditCompanies, UpdatePatient, UpdateTempPatient, ViewPatient } from '../config/PatientApi';
+import {
+  AddPatient,
+  GetCreditCompanies,
+  SinglePatientInsurance,
+  UpdatePatient,
+  UpdateTempPatient,
+  ViewPatient,
+} from '../config/PatientApi';
 import { handlePatientActivityLogs, handlePatientInsuranceObj, handlePatienType } from '../config/PatientSlice';
 import PatientInsuranceModal from './PatientInsuranceModal';
 import { toast } from 'react-toastify';
 import { SearchPatient } from '../../schedules/pages/appointments/config/AppointmentApi';
 import { handleAppointmentData } from '../../schedules/pages/appointments/config/AppointmentSlice';
-import { country_list, patient_country_list } from '../../../services/shared/SharedObjects';
+import { country_list } from '../../../services/shared/SharedObjects';
 import { useRef } from 'react';
 import hijriDate from 'hijri-date';
 import { pWrapper } from './AddUpdatePatient';
@@ -32,6 +38,7 @@ import ReactCountryFlag from 'react-country-flag';
 
 import DatePicker from 'react-datepicker';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import PatientCreditModal from './PatientCreditModal';
 
 const PatientProfile = () => {
   const dispatch = useDispatch();
@@ -96,6 +103,7 @@ const PatientProfile = () => {
   // const [logoShow, setLogoShow] = useState(null);
   // const [logoObj, setLogoObj] = useState(null);
   const [show, setShow] = useState(false);
+  const [showCredit, setShowCredit] = useState(false);
   const [type, setType] = useState('');
   const [updatePatientData, setUpdatePatientData] = useState();
 
@@ -237,11 +245,6 @@ const PatientProfile = () => {
 
   const handleBillType = (newValue) => {
     dispatch(handlePatienType(newValue));
-    // if (newValue !== 'Cash') {
-    //   setType(newValue);
-    //   setShow(true);
-    // }
-    console.log('singlePatientView?.bill_type', singlePatientView?.bill_type);
     dispatch(
       handlePatientActivityLogs({
         check: 'addUpdate',
@@ -251,6 +254,16 @@ const PatientProfile = () => {
         prevValue: singlePatientView?.bill_type,
       })
     );
+    if (newValue === 'Insurance') {
+      dispatch(SinglePatientInsurance(id));
+      setType(newValue);
+      setShow(true);
+    }
+    if (newValue === 'Credit') {
+      // dispatch(SinglePatientInsurance(id));
+      setType(newValue);
+      setShowCredit(true);
+    }
   };
 
   const handlePatientTitle = (newValue) => {
@@ -1380,6 +1393,7 @@ const PatientProfile = () => {
         </Grid>
       </Grid>
       {show && <PatientInsuranceModal open={show} close={() => setShow(false)} type={type} />}
+      {showCredit && <PatientCreditModal open={showCredit} close={() => setShowCredit(false)} type={type} />}
     </>
   );
 };
@@ -1394,8 +1408,7 @@ const marriedList = ['Married', 'Unmarried'];
 
 const religionList = ['Muslim', 'non-Muslim'];
 
-const billTypeList = ['Cash'];
-// , 'Insurance'  'Credit'
+const billTypeList = ['Cash', 'Insurance', 'Credit'];
 
 const bloodGroupList = ['O-', 'O+', 'A-', 'A+', 'B-', 'B+', 'AB-', 'AB+'];
 

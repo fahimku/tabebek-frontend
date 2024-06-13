@@ -32,10 +32,10 @@ const PatientSlice = createSlice({
     pCommentCreatorsList: [],
     isAddComment: false,
     UpdateCommentobj: null,
+    patientInsuranceList: [],
   },
   reducers: {
     handlePatientActivityLogs: (state, { payload }) => {
-      
       const arr = [...state.activityLogs];
       if (payload.check === 'addUpdate') {
         const addOrReplace = (arr, newObj) => [...arr.filter((o) => o.id !== newObj.id), { ...newObj }];
@@ -132,6 +132,11 @@ const PatientSlice = createSlice({
         state.singlePatientView = data?.data;
       }
     },
+    ['patient/GetPatientInsurances/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.patientInsuranceList = data?.data;
+      }
+    },
     ['patient/PolicyWithInsuranceId/fulfilled']: (
       state,
       {
@@ -145,17 +150,9 @@ const PatientSlice = createSlice({
         state.selectedPolicyList = data;
       }
     },
-    ['patient/SinglePatientInsurance/fulfilled']: (
-      state,
-      {
-        payload: {
-          data: { data },
-          status,
-        },
-      }
-    ) => {
+    ['patient/SinglePatientInsurance/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.selectedPatientInsurance = data;
+        state.selectedPatientInsurance = data?.data;
       }
     },
     ['patient/AddUpdatePatientInsurance/fulfilled']: (_, { payload: { data, status } }) => {

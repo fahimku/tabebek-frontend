@@ -184,8 +184,8 @@ import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
 
-import SpecialityMain from 'src/features/specialities';
-// import SpecialityMain from 'src/features/Specialities';
+// import SpecialityMain from 'src/features/specialities';
+import SpecialityMain from 'src/features/Specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
@@ -328,8 +328,12 @@ import CustomersGroupMain from 'src/features/sales/pages/customer-groups/Custome
 import AddUpdateCustomerGroup from 'src/features/sales/pages/customer-groups/components/AddUpdateCustomer';
 
 import PayerMain from 'src/features/insurance/pages/insurance/PayerMain';
+
 import CreditMain from 'src/features/insurance/pages/credits/CreditMain';
 import AddUpdateCredit from 'src/features/insurance/pages/credits/components/AddUpdateCredit';
+
+import PackageRefundReport from 'src/features/reports/components/package-report/package-refund-summary/PackageRefundReport';
+
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -758,6 +762,7 @@ const MainRoutes = () => {
             <Route path="daily-cash-collection-summary" element={<CashCollectionReport />} />
             <Route path="package-summary" element={<PackageReport />} />
             <Route path="package-assignment" element={<PackageAssignment />} />
+            <Route path="package-refund-summary" element={<PackageRefundReport />} />
             <Route path="credit-company-invoice-summary" element={<CreditInvoiceReport />} />
             <Route path="scheduled-booked-summary" element={<ScheduledBookedReport />} />
             <Route path="appointment-summary" element={<AppointmentReport />} />

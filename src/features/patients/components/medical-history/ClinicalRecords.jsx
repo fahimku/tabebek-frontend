@@ -119,7 +119,7 @@ const ClinicalRecords = () => {
     selectedServicesAndPackages,
     treatmentSelectedServicesAndPackages,
   } = useSelector((state) => state.ClinicalSlice);
-console.log('appointmentData', appointmentData)
+  console.log('appointmentData', appointmentData);
   // useEffect(() => {
   //   if (dataFetchedRef.current) return;
   //   dataFetchedRef.current = true;
@@ -512,19 +512,19 @@ console.log('appointmentData', appointmentData)
             </Grid>
             <Grid item xs={12} lg={9}>
               <Box sx={reportTableWrapper}>
-                {active === 'vital-signs' && <VitalSignView apptId={appointmentData.id} />}
-                {active === 'allergies' && <AllergyView apptId={appointmentData.id} />}
-                {active === 'history-and-examination' && <MedicalHistoryView apptId={appointmentData.id} />}
-                {active === 'complaint' && <PresentingComplaint apptId={appointmentData.id} />}
-                {active === 'invest-proced' && <AddUpdateInventigation apptId={appointmentData.id} />}
-                {active === 'presc-medic' && <PrescriptionMedicine apptId={appointmentData.id} />}
-                {active === 'diagnosis' && <FinalDiagnosis apptId={appointmentData.id} />}
-                {active === 'treatment-forms' && <TreatmentFormsView apptId={appointmentData.id} />}
-                {active === 'soap-notes' && <SoapFormsView apptId={appointmentData.id} />}
-                {active === 'notes' && <NoteFormView apptId={appointmentData.id} />}
-                {active === 'documents' && <DocumentView apptId={appointmentData.id} />}
-                {active === 'referral' && <ReferralView apptId={appointmentData.id} />}
-                {active === 'comments' && <CommentTableView apptId={appointmentData.id} />}
+                {active === 'vital-signs' && <VitalSignView apptId={appointmentData?.id} />}
+                {active === 'allergies' && <AllergyView apptId={appointmentData?.id} />}
+                {active === 'history-and-examination' && <MedicalHistoryView apptId={appointmentData?.id} />}
+                {active === 'complaint' && <PresentingComplaint apptId={appointmentData?.id} />}
+                {active === 'invest-proced' && <AddUpdateInventigation apptId={appointmentData?.id} />}
+                {active === 'presc-medic' && <PrescriptionMedicine apptId={appointmentData?.id} />}
+                {active === 'diagnosis' && <FinalDiagnosis apptId={appointmentData?.id} />}
+                {active === 'treatment-forms' && <TreatmentFormsView apptId={appointmentData?.id} />}
+                {active === 'soap-notes' && <SoapFormsView apptId={appointmentData?.id} />}
+                {active === 'notes' && <NoteFormView apptId={appointmentData?.id} />}
+                {active === 'documents' && <DocumentView apptId={appointmentData?.id} />}
+                {active === 'referral' && <ReferralView apptId={appointmentData?.id} />}
+                {active === 'comments' && <CommentTableView apptId={appointmentData?.id} />}
               </Box>
             </Grid>
           </Grid>

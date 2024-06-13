@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { AccordionDetails, AccordionSummary, Box, Grid, Tooltip, Typography } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -8,8 +8,9 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
+import { GetCIAdvancePayments } from '../config/CashInvoiceApi';
 
 const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   const dispatch = useDispatch();
@@ -158,9 +159,23 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   );
 };
 
-const CashInvoiceAdvancePayment = ({ viewOnly, handleCIAdvnaceAmt, loading, pId }) => {
+const CashInvoiceAdvancePayment = ({ viewOnly, pId }) => {
+  const dispatch = useDispatch();
   const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
-  const { state } = useLocation();
+  const { id } = useParams();
+
+  const [loading, setLoading] = useState(false);
+
+  const handleCIAdvnaceAmt = () => {
+    const body = {
+      patient_id: pId,
+      invoice_id: id || '',
+    };
+    setLoading(true);
+    dispatch(GetCIAdvancePayments(body)).then(() => {
+      setLoading(false);
+    });
+  };
 
   return (
     <>
