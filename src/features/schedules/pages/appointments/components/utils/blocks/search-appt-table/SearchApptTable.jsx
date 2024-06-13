@@ -212,7 +212,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     const paidAmt = fi?.paid_total;
 
     var receiptAmt = row?.services?.reduce((a, o) => {
-      return a + Number(o?.receipt_amount);
+      return a + parseFloat(o?.receipt_amount);
     }, 0);
     var sumTotal = paidAmt + receiptAmt;
 
@@ -220,11 +220,11 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
       sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
 
     const qty1 = row?.services?.reduce((a, o) => {
-      return a + Number(o?.actual_quantity);
+      return a + parseFloat(o?.actual_quantity || 0);
     }, 0);
 
     const qty2 = row?.services?.reduce((a, o) => {
-      return a + (parseFloat(o?.delivery_qty || 0) - parseFloat(o?.credit_note_qty));
+      return a + (parseFloat(o?.delivery_qty || 0) - parseFloat(o?.credit_note_qty || 0));
     }, 0);
 
     // const invQtyStatus = () => {

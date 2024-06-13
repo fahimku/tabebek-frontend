@@ -7,13 +7,13 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
-import AllInboxIcon from '@mui/icons-material/AllInbox';
-import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
-import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
+// import AllInboxIcon from '@mui/icons-material/AllInbox';
+// import { handleCleanData } from 'src/features/schedules/pages/appointment-classes/config/ApptClassSlice';
+// import { handleClsObj } from 'src/features/schedules/class-appointments/config/ClassApptSlice';
 import AddUpdateClassAppointment from 'src/features/schedules/class-appointments/add-update-class-appointment';
 import PrintApt from '../print-appt';
 import PaymentsIcon from '@mui/icons-material/Payments';
-import LowPriorityIcon from '@mui/icons-material/LowPriority';
+// import LowPriorityIcon from '@mui/icons-material/LowPriority';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import {
   handleAptFrom,
@@ -24,8 +24,6 @@ import {
 const SearchAppTableAction = ({ selectedItem }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-
-  const { userData } = useSelector((state) => state.AuthSlice);
 
   const [menu, setMenu] = useState(null);
   const [invoiceData, setInvoiceData] = useState(null);
@@ -54,13 +52,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
     if (selectedItem?.create_invoice_status) {
       navigate(`/invoice/cash-invoice`, {
         state: {
-          // appointment_id: selectedItem?.invoice_appt_id,
           appointment_id: selectedItem?.id,
-          business_unit_id: userData?.default_login_business_unit_id,
-          bill_type: 'Cash',
-          practitioner_id: selectedItem?.staff_id,
-          patient_id: selectedItem?.patient_id,
-          gender: 'Male',
           aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',
           section_type: selectedItem?.invoice_section === 'Parent' ? '' : 'Calendar',
         },
@@ -77,7 +69,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const handleInvListing = () => {
     navigate(`/billings/2`, {
       state: {
-        // appointment_id: selectedItem?.invoice_appt_id,
         appointment_id: selectedItem?.id,
         invoice_number: selectedItem?.services[0]?.invoice_qty[0]?.invoice_number,
       },
@@ -238,7 +229,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
         <MenuItem
           onClick={() => {
             setMenu(null);
-
             dispatch(ViewSingleAppointmentPrint(selectedItem.id))
               .unwrap()
               .then(({ data }) => {

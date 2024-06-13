@@ -47,6 +47,7 @@ const ApptCalendarSlice = createSlice({
     isFilterChanged: false,
     apptBlockTimeList: [],
     apptListReset: false,
+    waitingApptCount: 0,
   },
   reducers: {
     handleApptCalDate: (state, { payload }) => {
@@ -188,6 +189,7 @@ const ApptCalendarSlice = createSlice({
         state.apptFilterObj.sp_id = spAllObj?.id;
         state.apptFilterObj.sub_sp_id = subSpAllObj?.id;
         state.staffRosterObj = data?.roster_info;
+        state.waitingApptCount = data?.waiting_appt || 0;
       }
     },
     ['apptCalendar/CalendarPatient/fulfilled']: (state, { payload: { data, status } }) => {

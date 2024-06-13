@@ -4,6 +4,7 @@ import { useSelector } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
 import DataTable from 'react-data-table-component';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import { getFixedAmount } from 'src/constants/helper';
 
 const InnerPackageServices = ({ selectedItem }) => {
   const { apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
@@ -31,7 +32,7 @@ const InnerPackageServices = ({ selectedItem }) => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => row?.net_amount || 0,
+      selector: (row) => getFixedAmount(row?.net_amount),
     },
     {
       name: 'Status',
@@ -95,7 +96,7 @@ const ApptBillingLockServices = () => {
     {
       name: 'Net Amt.',
       sortable: false,
-      selector: (row) => row?.net_amount || 0,
+      selector: (row) => getFixedAmount(row?.net_amount),
     },
     {
       name: 'Status',

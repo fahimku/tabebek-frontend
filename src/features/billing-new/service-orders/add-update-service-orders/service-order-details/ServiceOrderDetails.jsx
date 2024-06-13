@@ -462,10 +462,10 @@ const ServiceOrderDetails = () => {
           if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
             bulkStatus = false;
           } else {
-            bulkStatus = i?.inventory_setting_information?.allow_bulk;
+            bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
           }
         } else {
-          bulkStatus = i?.inventory_setting_information?.allow_bulk;
+          bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
         }
         servicePkgObj.order_item_id = i?.order_item_id;
         servicePkgObj.service_order_id = i?.service_order_id;
@@ -487,10 +487,10 @@ const ServiceOrderDetails = () => {
             if (sI?.quantity === sI?.appt_qty || sI?.quantity <= 1) {
               bStatus = false;
             } else {
-              bStatus = sI?.inventory_setting_information?.allow_bulk;
+              bStatus = sI?.inventory_setting_information?.allow_bulk || false;
             }
           } else {
-            bStatus = sI?.inventory_setting_information?.allow_bulk;
+            bStatus = sI?.inventory_setting_information?.allow_bulk || false;
           }
           var innerServiceObj = {
             id: singleServiceOrderObj?.status === 'Amend' ? sI?.service_package_id : sI?.id,
@@ -601,8 +601,8 @@ const ServiceOrderDetails = () => {
       return i.mode_of_payment?.mode;
     });
 
-    if (!watch('sp')?.id) toast.warn('please select speciality');
-    else if (diffAmt < advanceAmt) toast.warn('please adjust your advance amount');
+    if (!watch('sp')?.id) toast.warn('Please select speciality');
+    else if (diffAmt < advanceAmt) toast.warn('Please adjust your advance amount');
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
     else if (modeAmtSum !== receiptAmt && receiptAmt > 0) toast.warn('Payment mode amount incorrect.');
@@ -763,6 +763,19 @@ const ServiceOrderDetails = () => {
             credit_applied: advanceAmt,
             receipt_amount: receiptAmt,
             pending_amount: pendingAmt,
+            // ins obj empty
+            insurance_credit_receivable: 0,
+            vat_on_insurance_credit_receivable: 0,
+            net_insurance_credit_receivable: 0,
+            coInsurance: 0,
+            policy_id: '',
+            coInsuranceMax: 0,
+            class_id: '',
+            insurance_id: '',
+            credit_by_id: '',
+            credit_company_id: '',
+            credit_id: '',
+            ins_credit_vat_exempt: '',
           },
           advance_amount: usedAdvance,
           payment_method: modeArr,

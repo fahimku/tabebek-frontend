@@ -32,7 +32,7 @@ import { fTime24 } from 'src/utils/formatTime';
 import { getDiscountAmount, getGrossAmount } from 'src/constants/helper';
 import CancelApptModal from '../components/CancelApptModal';
 import MoveToServiceOrderModal from '../components/MoveToServiceOrderModal';
-import MoveToInvoiceModal from '../components/MoveToInvoiceModal';
+// import MoveToInvoiceModal from '../components/MoveToInvoiceModal';
 import MoveToApprovalModal from '../components/MoveToApprovalModal';
 import PatientAvailabilityModal from '../components/PatientAvailabilityModal';
 import { handleAptBlockList, handleAptList } from '../../appt-calendar/config/ApptCalendarSlice';
@@ -70,6 +70,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const [isServiceOrderOpen, setServiceOrderOpen] = useState(false);
   const [isApprovalOpen, setApprovalOpen] = useState(false);
   const [isPatientAvailable, setPatientAvailable] = useState(false);
+  const [btnLoading, setBtnLoading] = useState(false);
   // const [isConsultOpen, setConsultOpen] = useState(false);
   const [newApt, setNewApt] = useState(null);
 
@@ -109,6 +110,17 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   };
 
   const handleApptPractitioner = (newValue) => {
+    setBtnLoading(true);
+    dispatch(
+      handleBillPackageService({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleApptBulkServices({
+        check: 'empty',
+      })
+    );
     dispatch(
       GetApptStaffSp({
         date: moment(watch('date')).format('DD-MM-YYYY'),
@@ -120,39 +132,43 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       .then(({ data }) => {
         if (data?.success && data?.data?.length > 0) {
           setValue('speciality_id', data?.data[0]);
-        }
-      });
-    dispatch(
-      StaffRosterBreaks({
-        practitioner_id: newValue?.id,
-        date: moment(watch('date')).format('DD-MM-YYYY'),
-        allow_multiple_appointments: newValue?.allow_multiple_appointments,
-      })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
+
           dispatch(
-            handleStaffRosterBreak({
-              type: 'breakArr',
-              obj: data?.roster_info,
+            StaffRosterBreaks({
+              practitioner_id: newValue?.id,
+              date: moment(watch('date')).format('DD-MM-YYYY'),
+              allow_multiple_appointments: newValue?.allow_multiple_appointments,
             })
-          );
+          )
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                dispatch(
+                  handleStaffRosterBreak({
+                    type: 'breakArr',
+                    obj: data?.roster_info,
+                  })
+                );
+                const newObj = {
+                  id: singleApptData?.id,
+                };
+                if (newValue?.allow_multiple_appointments === 0 && singleApptData?.id) {
+                  dispatch(handleAptBlockList({ type: 'delete', event: newObj }));
+                  dispatch(handleStaffRosterBreak({ type: 'delete', event: newObj }));
+                }
+                setBtnLoading(false);
+              } else {
+                toast.warn('something went wrong.');
+              }
+            });
+        } else {
+          toast.warn('something went wrong.');
         }
       });
-    dispatch(
-      handleBillPackageService({
-        check: 'empty',
-      })
-    );
-    dispatch(
-      handleApptBulkServices({
-        check: 'empty',
-      })
-    );
   };
 
   const handleApptDate = (newValue) => {
+    setBtnLoading(true);
     availableBody.appointment_date = moment(newValue).format('DD-MM-YYYY');
     isPatientavailed();
 
@@ -172,7 +188,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               obj: data?.roster_info,
             })
           );
+        } else {
+          toast.warn('something went wrong.');
         }
+        setBtnLoading(false);
       });
   };
 
@@ -774,7 +793,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               label={t('practitioner')}
               disableClearable={true}
               isRequired={true}
-              disabled={aptViewFrom !== 'apptList' || viewOnly}
+              disabled={viewOnly}
+              //aptViewFrom !== 'apptList' ||
               list={apptStaffList}
               getOptionLabel={(option) => option?.name || ''}
               isOptionEqualToValue={(option, value) => option?.id === value?.id}
@@ -1042,7 +1062,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
               Cancel
             </Button>
           )}
-          {!viewOnly && <MuiSubmitBtn type="submit" width="6rem" height="2.2rem" text="Save" />}
+          {!viewOnly && <MuiSubmitBtn disabled={btnLoading} type="submit" width="6rem" height="2.2rem" text="Save" />}
         </Box>
         {singleApptData?.id && <ApptLogs />}
       </Box>
@@ -1083,8 +1103,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 
 export default ApptDetails;
 
-const pTypeList = ['Cash'];
-// 'Insurance',, 'Credit'
+const pTypeList = ['Cash', 'Insurance', , 'Credit'];
 
 const serviceTypeList = [
   'Consultation',

@@ -2,23 +2,22 @@ import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import Tabs from '@mui/material/Tabs';
 import Tab from '@mui/material/Tab';
-import { useLocation, useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import Box from '@mui/material/Box';
 import { HeadTitle, TitleWrapper, Wrapper, boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { t } from 'i18next';
 import GoBack from 'src/components/ui/GoBack';
 import CashInvoiceDetails from './CashInvoiceDetails';
-import InvoiceTableAction from '../../invoice-table/InvoiceTableAction';
 import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import StatusChip from '../../invoice-table/StatusChip';
 import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
+import CashInvoiceActions from './CashInvoiceActions';
 
 const AddCashInvoice = () => {
   const { id } = useParams();
   const { SOInvData } = useSelector((state) => state.CashInvoiceSlice);
-  const navigate = useNavigate();
   const dispatch = useDispatch();
   const { state } = useLocation();
   const viewOnly = state?.isView;
@@ -32,15 +31,6 @@ const AddCashInvoice = () => {
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
-
-  //   const handleSOPayment = () => {
-  //     navigate();
-  //     navigate(`/receipts/service-order-payment`, {
-  //       state: {
-  //         id,
-  //       },
-  //     });
-  //   };
 
   const tabs = [
     {
@@ -89,41 +79,12 @@ const AddCashInvoice = () => {
     <>
       <TitleWrapper>
         <GoBack to="/billings/2" />
-
         <HeadTitle>
           <Box marginRight={1}>{t(viewOnly ? 'View Cash Invoice' : id ? 'Update Cash Invoice' : 'Cash Invoice')}</Box>
           {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label="New" />}
         </HeadTitle>
         <Wrapper>
-          {/* <IconButton
-            sx={{
-              '.MuiSvgIcon-root': {
-                fontSize: '1rem',
-              },
-            }}
-          >
-            <ArrowBackIosNewIcon />
-          </IconButton>
-          <IconButton
-            sx={{
-              '.MuiSvgIcon-root': {
-                fontSize: '1rem',
-              },
-            }}
-          >
-            <ArrowForwardIosIcon />
-          </IconButton> */}
-          {/* <MuiSubmitBtn
-            text="new Payment"
-            type="button"
-            height="2rem"
-            textSize="16px"
-            onClick={() => handleSOPayment()}
-          /> */}
-          <InvoiceTableAction />
-          {/* <IconButton>
-            <MoreVertIcon />
-          </IconButton> */}
+          <CashInvoiceActions />
         </Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>

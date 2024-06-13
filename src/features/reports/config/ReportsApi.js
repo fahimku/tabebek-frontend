@@ -45,6 +45,7 @@ export const GetPackageSummary = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+
 // package-assignment
 export const GetPackageAssignment = createAsyncThunk(
   'reports/GetPackageAssignment',
@@ -53,6 +54,17 @@ export const GetPackageAssignment = createAsyncThunk(
       .then((response) => response)
       .catch((error) => error.response)
 );
+
+// package-assignment
+export const GetPackageRefundSummary = createAsyncThunk(
+  'reports/GetPackageRefundSummary',
+  async (body) =>
+    await AsyncInstance.post(`refund-package-assignment`, body)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+
 export const ExportPackageAssignment = createAsyncThunk(
   'reports/ExportPackageAssignment',
   async (body) =>

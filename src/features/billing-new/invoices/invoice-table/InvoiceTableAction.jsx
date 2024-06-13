@@ -7,10 +7,8 @@ import { DraftPDF, GenerateInvoicePdf, ViewPerformaTaxInvoice } from 'src/featur
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import DraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/DraftPrint';
 import CreditCompanyModal from './CreditCompanyModal';
-import DraftDeleteReasonModal from './DraftDeleteReasonModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
-import { checkInvoiceType } from '.';
 import InsurancePrint from 'src/features/billing/blocks/invoicesPrintFormates/InsurancePrint';
 import CreditPrint from 'src/features/billing/blocks/invoicesPrintFormates/CreditPrint';
 import CashInsurancePrint from 'src/features/billing/blocks/invoicesPrintFormates/CashInsurancePrint';
