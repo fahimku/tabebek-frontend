@@ -88,7 +88,7 @@ const ImportExportDropdown = ({ watch }) => {
       draft_number: watch('draft_number'),
       created_by_id: watch('created_by_id'),
       approved_by_id: watch('approved_by_id'),
-      invoice_status: '',
+      invoice_status: watch('invoice_status'),
     };
     dispatch(invoiceExport(body))
       .unwrap()
@@ -134,7 +134,7 @@ const ImportExportDropdown = ({ watch }) => {
             ],
             ...(flattenedArray || []),
           ],
-          'DeliveryNotes'
+          'Invoices'
         );
       });
   };

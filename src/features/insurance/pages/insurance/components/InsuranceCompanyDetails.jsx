@@ -27,7 +27,7 @@ import { RandomGeneratedCode } from '../../../../../services/shared/SharedApi';
 import GoBack from '../../../../../components/ui/GoBack';
 import MuiCheckBox from '../../../../../components/form/MuiCheckBox';
 import MuiSelect from '../../../../../components/form/MuiSelect';
-import PayerLogsComponent from '../new/PayerLogsComponent';
+// import PayerLogsComponent from '../new/PayerLogsComponent';
 
 const InsuranceCompanyDetails = () => {
   const dispatch = useDispatch();
@@ -271,7 +271,7 @@ const InsuranceCompanyDetails = () => {
                 required: false,
               }}
             />
-            <PayerLogsComponent logsArr={[]} />
+            {/* <PayerLogsComponent logsArr={[]} /> */}
           </AccordionDetails>
         </AccordionStyle>
       </Grid>
