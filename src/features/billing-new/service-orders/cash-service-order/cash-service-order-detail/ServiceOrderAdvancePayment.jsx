@@ -160,17 +160,17 @@ const SOPaymentTable = ({ tableData, viewOnly, loading }) => {
   );
 };
 
-const ServiceOrderAdvancePayment = ({ viewOnly, watch }) => {
+const ServiceOrderAdvancePayment = ({ viewOnly }) => {
   const dispatch = useDispatch();
-  const { unallocatedPaymentList } = useSelector((state) => state.ServiceOrderSlice);
+  const { fetchObj, unallocatedPaymentList } = useSelector((state) => state.ServiceOrderSlice);
 
   const [loading, setLoading] = useState(false);
 
   const handleAdvanceAmt = () => {
-    if (!watch('patient_id')?.id) toast.warn('Please select patient first');
+    if (!fetchObj?.patient_id?.id) toast.warn('Please select patient first');
     else {
       const body = {
-        patient_id: watch('patient_id')?.id,
+        patient_id: fetchObj?.patient_id?.id,
         invoice_id: '',
       };
       setLoading(true);

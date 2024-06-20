@@ -81,9 +81,9 @@ const PatientInsuranceInfo = ({ pId }) => {
   }, [selectedPatientInsurance]);
 
   const handleOpenInsurance = () => {
-    // if (patientInsuranceList?.length === 0) {
-    dispatch(GetPatientInsurances(logedInBUObj?.id));
-    // }
+    if (patientInsuranceList?.length === 0) {
+      dispatch(GetPatientInsurances(logedInBUObj?.id));
+    }
   };
 
   const handleInsuranceCompany = (newValue) => {

@@ -6,6 +6,7 @@ import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
 const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, handleAdded, control, setValue, watch }) => {
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
@@ -121,6 +122,7 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, handleAdded, c
               } else {
                 setValue('receipt_amount', footerTotalObj?.net_amount);
               }
+              dispatch(handleServiceOrderStatus(true));
             }}
             control={control}
             rules={{

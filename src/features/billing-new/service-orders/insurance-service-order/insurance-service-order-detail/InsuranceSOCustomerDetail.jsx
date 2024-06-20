@@ -1,5 +1,5 @@
 import { Grid, MenuItem } from '@mui/material';
-import React, { useEffect, useRef } from 'react';
+import React from 'react';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
@@ -7,23 +7,16 @@ import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiSelect from 'src/components/form/MuiSelect';
-import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useSelector } from 'react-redux';
-import { ServiceOrderCustomers } from '../../config/ServiceOrderApi';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 
-const CustomerDetails = ({ control, viewOnly, watch }) => {
+const InsuranceSOCustomerDetail = ({ control, viewOnly, watch }) => {
   const dispatch = useDispatch();
-  const fetchData = useRef(false);
-  const { serviceOrderCustomerList, singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  // const {  } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const amendTo = singleServiceOrderObj?.ahmed_to_information;
   const amendFrom = singleServiceOrderObj?.ahmed_from_information;
-
-  useEffect(() => {
-    if (fetchData.current) return;
-    fetchData.current = true;
-    dispatch(ServiceOrderCustomers());
-  }, []);
 
   return (
     <>
@@ -34,21 +27,11 @@ const CustomerDetails = ({ control, viewOnly, watch }) => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiAutoComplete
+          <MuiTextField
             name="customer_id"
             label={t('Name')}
-            disableClearable={true}
-            disabled={viewOnly}
-            list={serviceOrderCustomerList}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.name || ''}
-            changehandler={(newValue) => {
-              dispatch(handleServiceOrderStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
+            disabled={true}
+            inputValue={selectedPatientInsurance?.insurance_name}
           />
         </Grid>
         <Grid item xs={12} md={6}>
@@ -174,6 +157,6 @@ const CustomerDetails = ({ control, viewOnly, watch }) => {
   );
 };
 
-export default CustomerDetails;
+export default InsuranceSOCustomerDetail;
 
 const orderTypeList = ['Sales'];

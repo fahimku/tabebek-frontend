@@ -5,7 +5,7 @@ import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import DropDown from 'src/components/ui/DropDown';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import ServiceOrderStatusCommentModal from './ServiceOrderStatusCommentModal';
+import ServiceOrderStatusCommentModal from '../cash-service-order-detail/ServiceOrderStatusCommentModal';
 import { ReOpenResumeServiceOrder } from '../../config/ServiceOrderApi';
 import { useNavigate } from 'react-router-dom';
 

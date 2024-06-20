@@ -15,7 +15,7 @@ import {
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
-const AssignedPackages = ({ c_id }) => {
+const AssignedPackages = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const { control, setValue } = useForm({
@@ -30,8 +30,8 @@ const AssignedPackages = ({ c_id }) => {
 
   const body = {
     gender: fetchObj?.patient_id?.gender || '',
-    specialty_id: fetchObj?.specialty_id,
-    sub_specialty_id: fetchObj?.sub_specialty_id,
+    specialty_id: fetchObj?.specialty_id?.id,
+    sub_specialty_id: fetchObj?.sub_specialty_id?.id,
     practitioner_id: fetchObj?.staff_id?.id,
     unique_id: '',
   };
@@ -75,7 +75,7 @@ const AssignedPackages = ({ c_id }) => {
           dispatch(
             handleSOSelectedItems({
               check: 'calc',
-              c_id,
+              c_id: fetchObj?.patient_id?.country_id,
             })
           );
         }
