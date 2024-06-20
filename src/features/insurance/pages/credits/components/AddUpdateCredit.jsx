@@ -24,7 +24,7 @@ const AddUpdateCredit = () => {
   const [value, setValue] = useState(0);
   const [check, setCheck] = useState(0);
   const { id } = useParams();
-  const { viewSingleInsuranceCompany } = useSelector((state) => state.InsuranceSlice);
+  const { viewSingleCredit } = useSelector((state) => state.CreditSlice);
 
   const handleTabChange = (event, newValue) => {
     setCheck(newValue);
@@ -41,12 +41,12 @@ const AddUpdateCredit = () => {
         </Grid>
       ),
     },
-    // { label: 'Classes', isDisabled: !id, component: (id || viewSingleInsuranceCompany?.id) && <Classes /> },
+    // { label: 'Classes', isDisabled: !id, component: (id || viewSingleCredit?.id) && <Classes /> },
     {
       label: 'Services',
       isDisabled: !id,
       component:
-        id || viewSingleInsuranceCompany?.id ? (
+        id || viewSingleCredit?.id ? (  
           <>
             <Grid container spacing={0}>
               <Grid item xs={12}>
@@ -68,10 +68,10 @@ const AddUpdateCredit = () => {
     // {
     //   label: 'General Documents',
     //   isDisabled: !id,
-    //   component: (id || viewSingleInsuranceCompany?.id) && (
+    //   component: (id || viewSingleCredit?.id) && (
     //     <GeneralDocuments
     //       type="insurance_creditor_company_document"
-    //       idFromCom={id || viewSingleInsuranceCompany?.id}
+    //       idFromCom={id || viewSingleCredit?.id}
     //       compType="insurance"
     //     />
     //   ),

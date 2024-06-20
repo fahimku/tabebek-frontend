@@ -26,7 +26,7 @@ import MuiSelect from '../../../../../components/form/MuiSelect';
 import { DatePicker, LocalizationProvider } from '@mui/x-date-pickers';
 import { AdapterDayjs } from '@mui/x-date-pickers/AdapterDayjs';
 import MuiIcon from '../../../../../components/ui/MuiIcon';
-import InsuranceServicesModal from './InsuranceServicesModal';
+import InsuranceServicesModal from './CreditServicesModal';
 import MuiModal from '../../../../../components/ui/MuiModal';
 import { TableTextField } from '../../../../Inventory/styles';
 import MuiDialog from '../../../../../components/form/MuiDialog';

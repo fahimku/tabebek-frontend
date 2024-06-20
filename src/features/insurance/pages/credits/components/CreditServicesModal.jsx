@@ -17,7 +17,7 @@ import CustomTableColumnsDialog, { useForceUpdate } from 'src/components/ui/Cust
 import SettingsIcon from '@mui/icons-material/Settings';
 import { handlePayersSelectedServices } from '../config/CreditSlice';
 
-const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable }) => {
+const CreditServicesModal = ({ type, title, open, close, formik: formikTable }) => {
   const [forceUpdate, setForceUpdate] = useState(1);
   const [page1, setPage1] = useState(0);
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
@@ -33,8 +33,8 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   const { default_login_business_unit_id } = useSelector(
     (state) => state.AuthSlice.userData //sharedServiceTableList
   );
-  const { insuranceActiveServicesList, insuranceArchivedServicesList } = useSelector(
-    (state) => state.InsuranceSlice //sharedServiceTableList
+  const { creditActiveServicesList, creditArchivedServicesList } = useSelector(
+    (state) => state.CreditSlice //sharedServiceTableList
   );
   const validationSchema = Yup.object().shape({
     search: Yup.string().optional(),
@@ -305,8 +305,7 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   }, [formik?.values?.classification_id]);
 
   const handleAddFields = (data = []) => {
-    const rowsToAdd = [];
-    const addedServices = [...(insuranceActiveServicesList || []), ...(insuranceArchivedServicesList || [])];
+    const addedServices = [...(creditActiveServicesList || []), ...(creditArchivedServicesList || [])];
 
     for (const item of data && data.length > 0 ? data : selectedRows) {
       const existingRow = addedServices.length > 0 && addedServices?.find((row) => row.code === item.code);
@@ -317,8 +316,9 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
         const newRow = {
           id: item?.id,
           code: item.code,
-          nafis_code: item?.nphies_code,
+          // nafis_code: item?.nphies_code,
           // other_code: item?.nphies_code,
+          nafis_code: '',
           other_code: '',
           english_description: item?.english_description,
           arabic_description: item?.arabic_description,
@@ -460,4 +460,4 @@ const InsuranceServicesModal = ({ type, title, open, close, formik: formikTable 
   );
 };
 
-export default InsuranceServicesModal;
+export default CreditServicesModal;
