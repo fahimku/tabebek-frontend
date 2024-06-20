@@ -27,6 +27,7 @@ const PolicyServices = () => {
   const { selectedPolicyServicesList, singlePolicy } = useSelector((state) => state.PolicySlice);
 
   const [page1, setPage1] = useState(0);
+  const [actionId, setActionId] = useState('');
   const [rowsPerPage1, setRowsPerPage1] = useState(10);
   const [open, setOpen] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
@@ -49,12 +50,13 @@ const PolicyServices = () => {
       dispatch(
         HandlePolicyServices({
           check: 'delete',
-          actionId: row?.id,
+          actionId,
         })
       );
 
       setIsConfirm(false);
       setOpenDelete(false);
+      setActionId('');
     }
   }, [isConfirm]);
 
@@ -145,6 +147,7 @@ const PolicyServices = () => {
           <IconButton
             onClick={() => {
               setOpenDelete(true);
+              setActionId(row?.id);
             }}
           >
             <DeleteIcon />
