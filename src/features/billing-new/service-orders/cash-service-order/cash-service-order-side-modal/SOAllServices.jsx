@@ -12,26 +12,23 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
-import {
-  ApptPackages,
-  SingleBillingPackageServices,
-} from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 
-const AllPackages = ({ c_id }) => {
+const AllServices = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const { handleSubmit, control, setValue } = useForm({
+  const { handleSubmit, control, setValue, watch } = useForm({
     defaultValues: {
       search: '',
       classification_id: '',
       sub_classification_id: '',
     },
   });
-  const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { billAllServicesList } = useSelector((state) => state.AppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  // console.log(billAllPackagesList);
+  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  // console.log();
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -44,7 +41,6 @@ const AllPackages = ({ c_id }) => {
       classification_id: '',
       sub_classification_id: '',
       practitioner_id: fetchObj?.staff_id?.id,
-      gender: fetchObj?.patient_id?.gender || '',
       unique_id: '',
     },
   };
@@ -60,7 +56,7 @@ const AllPackages = ({ c_id }) => {
           setClassff(data?.data);
         }
       });
-    dispatch(ApptPackages(body))
+    dispatch(ApptServices(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -72,31 +68,18 @@ const AllPackages = ({ c_id }) => {
 
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
-    const body = {
-      practitioner_id: fetchObj?.staff_id?.id,
-      package_id: item.id,
-    };
-    dispatch(SingleBillingPackageServices(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (!data?.success) console.log('something went wrong');
-        else {
-          dispatch(
-            handleSOSelectedItems({
-              check: 'addPackage',
-              item,
-              packageServices: data?.data,
-            })
-          );
-
-          dispatch(
-            handleSOSelectedItems({
-              check: 'calc',
-              c_id,
-            })
-          );
-        }
-      });
+    dispatch(
+      handleSOSelectedItems({
+        check: 'addService',
+        item,
+      })
+    );
+    dispatch(
+      handleSOSelectedItems({
+        check: 'calc',
+        c_id: fetchObj?.patient_id?.country_id,
+      })
+    );
   };
 
   const tableColums = [
@@ -104,7 +87,7 @@ const AllPackages = ({ c_id }) => {
       name: 'Code',
       sortable: false,
       grow: '0',
-      selector: (row) => `PKG - ${row?.code}` || '',
+      selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Desc.',
@@ -118,11 +101,11 @@ const AllPackages = ({ c_id }) => {
       sortable: false,
       selector: (row) => row?.price || 0,
     },
-    // {
-    //   name: 'Net Amount',
-    //   sortable: false,
-    //   selector: (row) => row?.price || 0,
-    // },
+    {
+      name: 'Net Amount',
+      sortable: false,
+      selector: (row) => row?.net_amount || 0,
+    },
     {
       name: 'Action',
       cell: (row) => (
@@ -137,7 +120,7 @@ const AllPackages = ({ c_id }) => {
 
   const handleFilter = useCallback(
     (data) => {
-      const newArr = billAllPackagesList?.data?.filter((item) => {
+      const newArr = billAllServicesList?.data?.filter((item) => {
         var isSearchCode = item?.code?.toString()?.toLowerCase().includes(data?.search?.toString()?.toLowerCase());
         var isSearchDesc = item?.english_description
           ?.toString()
@@ -224,23 +207,21 @@ const AllPackages = ({ c_id }) => {
   );
 
   return (
-    <>
-      <DataTable
-        title={filters}
-        columns={tableColums}
-        data={list}
-        pagination
-        paginationComponent={CustomTablePagination}
-        direction="auto"
-        responsive
-        subHeaderAlign="right"
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        customStyles={customStyles}
-      />
-    </>
+    <DataTable
+      title={filters}
+      columns={tableColums}
+      data={list}
+      pagination
+      paginationComponent={CustomTablePagination}
+      direction="auto"
+      responsive
+      subHeaderAlign="right"
+      fixedHeader
+      highlightOnHover
+      pointerOnHover
+      customStyles={customStyles}
+    />
   );
 };
 
-export default AllPackages;
+export default AllServices;

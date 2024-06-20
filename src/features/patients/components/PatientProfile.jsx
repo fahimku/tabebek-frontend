@@ -308,7 +308,7 @@ const PatientProfile = () => {
     }
     if (type === 'Credit') {
       const { selectedCredit } = patientInsuranceObj;
-      data.credit_company_id = selectedCredit || [];
+      data.credit_company_id = selectedCredit || null;
     }
     if (id) {
       if (singlePatientView?.register_type === 'Temporary') {

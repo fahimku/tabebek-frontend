@@ -291,7 +291,7 @@ export default function ServiceOrderApprovedPrint({ printObj }) {
     var recPaid = pTotal + parseFloat(printObj?.paid_total);
     var value1 = parseFloat(printObj?.pending_total || 0) - pTotal;
     var pendingTotal = recPaid >= parseFloat(printObj?.pending_total || 0) ? 0 : fNumber(value1);
-    console.log(printObj, 'printObj');
+    // console.log(printObj, 'printObj');
 
     return {
       pendingTotal,

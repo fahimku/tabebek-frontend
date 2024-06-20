@@ -21,7 +21,6 @@ import { t } from 'i18next';
 import AddIcon from '@mui/icons-material/Add';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { useSelector } from 'react-redux';
 import ServiceOrderActivityLogs from './ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
@@ -35,15 +34,15 @@ import {
 } from '../../config/ServiceOrderSlice';
 import ServiceOrderFooter from './ServiceOrderFooter';
 import CustomerDetails from './CustomerDetails';
-import PatientDetails from './PatientDetails';
 import { toast } from 'react-toastify';
-import ServiceOrderSideModal from '../service-order-side-modal';
+import ServiceOrderSideModal from '../cash-service-order-side-modal';
 import moment from 'moment';
 import ServiceOrderAdvancePayment from './ServiceOrderAdvancePayment';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import ServiceOrderAssignQtyModal from './ServiceOrderAssignQtyModal';
+import SOPatientDetail from '../../components/SOPatientDetail';
 
-const ServiceOrderDetails = () => {
+const CashSODetails = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const fetchRef = useRef(false);
@@ -60,14 +59,6 @@ const ServiceOrderDetails = () => {
       create_date: new Date(),
       create_time: currentTime(),
       warehouses_id: '',
-      patient_id: '',
-      gender: '',
-      country: '',
-      iqama_id_no: '',
-      bill_type: '',
-      staff_id: '',
-      sp: '',
-      sub_sp: '',
       comment: '',
       cost_center_id: '',
       advance_amount: 0,
@@ -83,6 +74,7 @@ const ServiceOrderDetails = () => {
     singleServiceOrderObj,
     totalUnallocatedAmt,
     unallocatedPaymentList,
+    fetchObj,
   } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
@@ -92,33 +84,6 @@ const ServiceOrderDetails = () => {
   const [bulkServiceModal, setBulkServiceModal] = useState(false);
   const [loading, setLoading] = useState(false);
   const [isCheckedApptQty, setCheckedApptQty] = useState(false);
-
-  const calcFunc = () => {
-    var c_id = singleServiceOrderObj?.patient_information?.country_id || watch('patient_id')?.country_id;
-    if (c_id) {
-      if (!viewOnly) {
-        // dispatch(
-        //   handleSOSelectedItems({
-        //     check: 'calc',
-        //     c_id,
-        //   })
-        // );
-      } else {
-        // dispatch(
-        //   handleSOSelectedItems({
-        //     check: 'aproveCalc',
-        //     c_id,
-        //   })
-        // );
-      }
-    }
-  };
-
-  // useEffect(() => {
-  //   if (selectedItemsList?.length > 0) {
-  //     calcFunc(selectedItemsList);
-  //   }
-  // }, [singleServiceOrderObj]);
 
   const handleStateApi = (stId) => {
     dispatch(
@@ -137,14 +102,6 @@ const ServiceOrderDetails = () => {
               c_id: newObj?.patient_information?.country_id,
             })
           );
-          dispatch(
-            handleFetchObj({
-              specialty_id: newObj?.specialty_id,
-              sub_specialty_id: newObj?.sub_specialty_id,
-              staff_id: newObj?.staff_information || '',
-              patient_id: newObj?.patient_information || '',
-            })
-          );
           dispatch(handlePrintObjectServiceOrderView(newObj));
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
@@ -155,16 +112,26 @@ const ServiceOrderDetails = () => {
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
-          setValue('patient_id', newObj?.patient_information);
-          setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
-          setValue('gender', newObj?.patient_information?.gender);
-          setValue('country', newObj?.patient_information?.name);
-          setValue('bill_type', newObj?.bill_type);
           setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
           dispatch(
             handleUnallocateAmount({
               check: 'fillAllow',
               advanceAmt: newObj?.cash_so_information?.credit_applied,
+            })
+          );
+
+          const spObj = {
+            id: newObj?.speciality_information?.id,
+            speciality_name: newObj?.speciality_information?.name,
+          };
+
+          dispatch(
+            handleFetchObj({
+              check: 'replaceObj',
+              specialty_id: spObj,
+              sub_specialty_id: newObj?.sub_speciality_information,
+              staff_id: newObj?.staff_information || '',
+              patient_id: { ...newObj?.patient_information, bill_type: newObj?.bill_type } || '',
             })
           );
 
@@ -183,13 +150,6 @@ const ServiceOrderDetails = () => {
               newArr: pArr,
             })
           );
-
-          setValue('sp', {
-            id: newObj?.speciality_information?.id,
-            speciality_name: newObj?.speciality_information?.name,
-          });
-          setValue('sub_sp', newObj?.sub_speciality_information);
-          setValue('staff_id', newObj?.staff_information);
         }
       });
   };
@@ -212,14 +172,6 @@ const ServiceOrderDetails = () => {
               c_id: newObj?.patient_information?.country_id,
             })
           );
-          dispatch(
-            handleFetchObj({
-              specialty_id: newObj?.specialty_id,
-              sub_specialty_id: newObj?.sub_specialty_id,
-              staff_id: newObj?.staff_information || '',
-              patient_id: newObj?.patient_information || '',
-            })
-          );
 
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
@@ -231,11 +183,6 @@ const ServiceOrderDetails = () => {
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
-          setValue('patient_id', newObj?.patient_information);
-          setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
-          setValue('gender', newObj?.patient_information?.gender);
-          setValue('country', newObj?.patient_information?.name);
-          setValue('bill_type', newObj?.bill_type);
           setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
           dispatch(
             handleUnallocateAmount({
@@ -278,7 +225,6 @@ const ServiceOrderDetails = () => {
             .then(({ data }) => {
               if (data?.success) {
                 const findDoc = data?.data?.find((i) => i?.id === newObj?.staff_id);
-                setValue('staff_id', findDoc);
                 dispatch(
                   SOStaffSp({
                     date: '',
@@ -291,8 +237,16 @@ const ServiceOrderDetails = () => {
                     if (data?.success && data?.data?.length > 0) {
                       const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
                       const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
-                      setValue('sp', findSp);
-                      setValue('sub_sp', findSubSp);
+
+                      dispatch(
+                        handleFetchObj({
+                          check: 'replaceObj',
+                          specialty_id: findSp,
+                          sub_specialty_id: findSubSp,
+                          staff_id: findDoc || '',
+                          patient_id: newObj?.patient_information || '',
+                        })
+                      );
                     }
                   });
               }
@@ -312,22 +266,12 @@ const ServiceOrderDetails = () => {
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
-          var spId = newObj?.speciality_information?.id;
-          var subSpId = newObj?.sub_speciality_information?.id;
           var docId = newObj?.to_staff_information?.id;
           const mergedArr = [...newObj?.services, ...newObj?.packages];
           dispatch(
             handleSOSelectedItems({
               check: 'list',
               newList: mergedArr,
-            })
-          );
-          dispatch(
-            handleFetchObj({
-              specialty_id: spId,
-              sub_specialty_id: subSpId,
-              staff_id: newObj?.to_staff_information || '',
-              patient_id: newObj?.patient_information || '',
             })
           );
 
@@ -339,18 +283,12 @@ const ServiceOrderDetails = () => {
 
           setValue('customer_purchase_order', '');
           setValue('warehouses_id', '');
-          setValue('patient_id', newObj?.patient_information);
-          setValue('iqama_id_no', newObj?.patient_information?.iqama_id_no);
-          setValue('gender', newObj?.patient_information?.gender);
-          setValue('country', newObj?.patient_information?.name);
-          setValue('bill_type', newObj?.bill_type);
 
           dispatch(GetSOStaff())
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
                 const findDoc = data?.data?.find((i) => i?.id === docId);
-                setValue('staff_id', findDoc);
                 dispatch(
                   SOStaffSp({
                     date: '',
@@ -363,8 +301,16 @@ const ServiceOrderDetails = () => {
                     if (data?.success && data?.data?.length > 0) {
                       const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
                       const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
-                      setValue('sp', findSp);
-                      setValue('sub_sp', findSubSp);
+
+                      dispatch(
+                        handleFetchObj({
+                          check: 'replaceObj',
+                          specialty_id: findSp,
+                          sub_specialty_id: findSubSp,
+                          staff_id: findDoc || '',
+                          patient_id: newObj?.patient_information || '',
+                        })
+                      );
                     }
                   });
               }
@@ -394,35 +340,9 @@ const ServiceOrderDetails = () => {
     });
   }, [state, id, singleServiceOrderObj?.id]);
 
-  // const fetchData = () => {
-  //   const body = {
-  //     specialty_id: singleServiceOrderObj?.specialty_id || watch('sp')?.id,
-  //     sub_specialty_id: singleServiceOrderObj?.sub_specialty_id || watch('sub_sp')?.id,
-  //     practitioner_id: singleServiceOrderObj?.staff_id || watch('staff_id')?.id,
-  //   };
-  //   dispatch(ApptAssignedServices(body))
-  //     .unwrap()
-  //     .then(({ data }) => {
-  //       if (data?.success) {
-  //         setShow(true);
-  //       }
-  //     });
-  // };
-
   const handleAddserviceBtn = () => {
-    dispatch(
-      handleFetchObj({
-        specialty_id: watch('sp')?.id,
-        sub_specialty_id: watch('sub_sp')?.id,
-        staff_id: {
-          id: watch('staff_id'),
-        },
-        patient_id: watch('patient_id') || '',
-      })
-    );
-    if (!watch('patient_id')?.id) return toast.warn('Please select patient first.');
-    else if (!watch('staff_id')?.id) return toast.warn('Please select doctor first.');
-    // else if (singleServiceOrderObj?.bill_type !== 'Cash') fetchData(); // need in insurance section
+    if (!fetchObj?.patient_id?.id) return toast.warn('Please select patient first.');
+    else if (!fetchObj?.staff_id?.id) return toast.warn('Please select doctor first.');
     else setShow(true);
   };
 
@@ -455,6 +375,7 @@ const ServiceOrderDetails = () => {
         type: i?.type,
         approval: 'No',
         allow_bulk: false,
+        ins_credit_vat_exempt: '',
       };
       if (i?.type === 'Service') {
         var bulkStatus = false;
@@ -601,7 +522,7 @@ const ServiceOrderDetails = () => {
       return i.mode_of_payment?.mode;
     });
 
-    if (!watch('sp')?.id) toast.warn('Please select speciality');
+    if (!fetchObj?.specialty_id?.id) toast.warn('Please select speciality');
     else if (diffAmt < advanceAmt) toast.warn('Please adjust your advance amount');
     else if (isFilled?.length > 0 && receiptAmt > 0) toast.warn('Payment mode fields should not be empty.');
     else if (modeAmtSum > 0 && receiptAmt <= 0) toast.warn('Payment mode amount incorrect.');
@@ -625,12 +546,12 @@ const ServiceOrderDetails = () => {
         obj: {
           ins_credit_customer_id: '',
           cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-          patient_id: singleServiceOrderObj?.patient_id || watch('patient_id')?.id,
+          patient_id: singleServiceOrderObj?.patient_id || fetchObj?.patient_id?.id,
           patient_type: 'Cash',
-          specialty_id: watch('sp')?.id,
-          sub_specialty_id: watch('sub_sp')?.id,
-          staff_id: watch('staff_id')?.id,
-          bill_type: watch('bill_type'),
+          specialty_id: fetchObj?.specialty_id?.id,
+          sub_specialty_id: fetchObj?.sub_specialty_id?.id,
+          staff_id: fetchObj?.staff_id?.id,
+          bill_type: 'Cash',
           business_unit_id: logedInBUObj?.id,
           comment: watch('comment') || '',
           activity_log: 'llllloooooogggggg',
@@ -659,6 +580,18 @@ const ServiceOrderDetails = () => {
             credit_applied: advanceAmt,
             receipt_amount: receiptAmt,
             pending_amount: pendingAmt,
+            // ins obj empty
+            insurance_credit_receivable: 0,
+            vat_on_insurance_credit_receivable: 0,
+            net_insurance_credit_receivable: 0,
+            coInsurance: 0,
+            policy_id: '',
+            coInsuranceMax: 0,
+            class_id: '',
+            insurance_id: '',
+            credit_by_id: '',
+            credit_company_id: '',
+            credit_id: '',
           },
           advance_amount: usedAdvance,
           payment_method: modeArr,
@@ -731,12 +664,12 @@ const ServiceOrderDetails = () => {
           });
       } else {
         const createBody = {
-          patient_id: singleServiceOrderObj?.patient_id || watch('patient_id')?.id,
+          patient_id: singleServiceOrderObj?.patient_id || fetchObj?.patient_id?.id,
           patient_type: 'Cash',
-          specialty_id: watch('sp')?.id,
-          sub_specialty_id: watch('sub_sp')?.id,
-          staff_id: watch('staff_id')?.id,
-          bill_type: watch('bill_type'),
+          specialty_id: fetchObj?.specialty_id?.id,
+          sub_specialty_id: fetchObj?.sub_specialty_id?.id,
+          staff_id: fetchObj?.staff_id?.id,
+          bill_type: 'Cash',
           business_unit_id: logedInBUObj?.id,
           comment: watch('comment') || '',
           delivery_date: moment(new Date()).format('DD-MM-YYYY'),
@@ -775,7 +708,6 @@ const ServiceOrderDetails = () => {
             credit_by_id: '',
             credit_company_id: '',
             credit_id: '',
-            ins_credit_vat_exempt: '',
           },
           advance_amount: usedAdvance,
           payment_method: modeArr,
@@ -809,14 +741,14 @@ const ServiceOrderDetails = () => {
     <>
       <Grid container marginTop spacing={2}>
         <Grid item xs={12} lg={6}>
-          <PatientDetails control={control} setValue={setValue} watch={watch} viewOnly={viewOnly} />
+          <SOPatientDetail setValue={setValue} viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12} lg={6}>
           <CustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
         </Grid>
         {!viewOnly && (
           <Grid item xs={12}>
-            <ServiceOrderAdvancePayment setValue={setValue} viewOnly={viewOnly} watch={watch} />
+            <ServiceOrderAdvancePayment setValue={setValue} viewOnly={viewOnly} />
           </Grid>
         )}
         <Grid item xs={12}>
@@ -839,12 +771,7 @@ const ServiceOrderDetails = () => {
           />
         </Grid>
         <Grid item xs={12}>
-          <ServiceOrderAssignedItemTable
-            tableData={selectedItemsList}
-            c_id={singleServiceOrderObj?.patient_information?.country_id || watch('patient_id')?.country_id}
-            billType={singleServiceOrderObj?.bill_type}
-            viewOnly={viewOnly}
-          />
+          <ServiceOrderAssignedItemTable tableData={selectedItemsList} viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12}>
           {!viewOnly && service_order_add_item?.add && (
@@ -930,14 +857,7 @@ const ServiceOrderDetails = () => {
           </AccordionStyle>
         </Grid>
       </Grid>
-      {show && (
-        <ServiceOrderSideModal
-          open={show}
-          close={() => setShow(false)}
-          c_id={singleServiceOrderObj?.patient_information?.country_id || watch('patient_id')?.country_id}
-          pType={singleServiceOrderObj?.bill_type || watch('patient_id')?.bill_type}
-        />
-      )}
+      {show && <ServiceOrderSideModal open={show} close={() => setShow(false)} />}
       {bulkServiceModal && (
         <ServiceOrderAssignQtyModal
           open={bulkServiceModal}
@@ -948,4 +868,4 @@ const ServiceOrderDetails = () => {
     </>
   );
 };
-export default ServiceOrderDetails;
+export default CashSODetails;

@@ -12,7 +12,7 @@ import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/Se
 import MuiTextField from 'src/components/form/MuiTextField';
 import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 
-const AssignedServices = ({ c_id }) => {
+const AssignedServices = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -27,8 +27,8 @@ const AssignedServices = ({ c_id }) => {
   // console.log(fetchObj);
 
   const body = {
-    specialty_id: fetchObj?.specialty_id,
-    sub_specialty_id: fetchObj?.sub_specialty_id,
+    specialty_id: fetchObj?.specialty_id?.id,
+    sub_specialty_id: fetchObj?.sub_specialty_id?.id,
     practitioner_id: fetchObj?.staff_id?.id,
     unique_id: '',
   };
@@ -61,7 +61,7 @@ const AssignedServices = ({ c_id }) => {
     dispatch(
       handleSOSelectedItems({
         check: 'calc',
-        c_id,
+        c_id: fetchObj?.patient_id?.country_id,
       })
     );
   };

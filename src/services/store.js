@@ -62,6 +62,7 @@ import WaitingAppointmentSlice from 'src/features/schedules/waiting/configs/Wait
 import AddUpdateApptSlice from 'src/features/schedules/add-update-appt/config/AddUpdateApptSlice';
 import BreakTimeSlice from 'src/features/break-time-modal/config/BreakTimeSlice';
 import CustomerGroupSlice from 'src/features/sales/pages/customer-groups/config/CustomerGroupSlice';
+import ServiceOrderInsuranceSlice from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -120,10 +121,9 @@ const reducers = combineReducers({
   ClinicalCalendarSlice,
   ApptSlice,
   CustomerGroupSlice,
-
   WaitingAppointmentSlice,
-
   AddUpdateApptSlice,
+  ServiceOrderInsuranceSlice,
 });
 
 const persistConfig = {

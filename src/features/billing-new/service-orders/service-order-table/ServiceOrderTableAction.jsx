@@ -9,8 +9,8 @@ import { handleCIAdvance, handleCashInvoiceStatus } from '../../invoices/cash-in
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
 import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
-import ServiceOrderStatus from '../add-update-service-orders/service-order-details/ServiceOrderStatus';
 import { handleSOAmendObj, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
+import ServiceOrderStatus from '../cash-service-order/cash-service-order-header/ServiceOrderStatus';
 
 const ServiceOrderTableAction = () => {
   const dispatch = useDispatch();

@@ -15,7 +15,12 @@ const ServiceOrderSlice = createSlice({
     singleServiceOrderObj: null,
     soStaffList: [],
     soStaffSpList: [],
-    fetchObj: null,
+    fetchObj: {
+      specialty_id: null,
+      sub_specialty_id: null,
+      staff_id: null,
+      patient_id: null,
+    },
     printObjectServiceOrderView: null,
     unallocatedPaymentList: [],
     totalUnallocatedAmt: 0,
@@ -29,7 +34,11 @@ const ServiceOrderSlice = createSlice({
       state.serviceOrderStatus = payload;
     },
     handleFetchObj: (state, { payload }) => {
-      state.fetchObj = payload;
+      if (payload?.check === 'changeValue') {
+        state.fetchObj[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.fetchObj = payload;
+      }
     },
     handleSOReset: (state, { payload }) => {
       if (payload?.check === 'sp') {

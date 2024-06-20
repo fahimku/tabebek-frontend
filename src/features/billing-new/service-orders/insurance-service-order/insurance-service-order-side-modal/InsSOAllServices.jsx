@@ -12,10 +12,11 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { GetSOInsuranceServices } from '../config/ServiceOrderInsuranceApi';
+import { handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
 
-const AllServices = ({ c_id }) => {
+const InsSOAllServices = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -25,24 +26,19 @@ const AllServices = ({ c_id }) => {
       sub_classification_id: '',
     },
   });
-  const { billAllServicesList } = useSelector((state) => state.AppointmentSlice);
+  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
-  // console.log();
+  const { soInsuranceServices } = useSelector((state) => state.ServiceOrderInsuranceSlice);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
   const [subClassff, setSubClassff] = useState([]);
 
   const body = {
-    buId: userData?.default_login_business_unit_id,
-    obj: {
-      search: '',
-      classification_id: '',
-      sub_classification_id: '',
-      practitioner_id: fetchObj?.staff_id?.id,
-      unique_id: '',
-    },
+    insurance_id: selectedPatientInsurance?.insurance_id || '',
+    policy_id: selectedPatientInsurance?.insurance_id || '',
+    class_id: selectedPatientInsurance?.insurance_id || '',
   };
 
   useEffect(() => {
@@ -56,7 +52,7 @@ const AllServices = ({ c_id }) => {
           setClassff(data?.data);
         }
       });
-    dispatch(ApptServices(body))
+    dispatch(GetSOInsuranceServices(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -69,17 +65,17 @@ const AllServices = ({ c_id }) => {
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     dispatch(
-      handleSOSelectedItems({
+      handleInsSOSelectedItems({
         check: 'addService',
         item,
       })
     );
-    dispatch(
-      handleSOSelectedItems({
-        check: 'calc',
-        c_id,
-      })
-    );
+    // dispatch(
+    //   handleSOSelectedItems({
+    //     check: 'calc',
+    //     c_id: fetchObj?.patient_id?.country_id,
+    //   })
+    // );
   };
 
   const tableColums = [
@@ -120,7 +116,7 @@ const AllServices = ({ c_id }) => {
 
   const handleFilter = useCallback(
     (data) => {
-      const newArr = billAllServicesList?.data?.filter((item) => {
+      const newArr = soInsuranceServices?.data?.filter((item) => {
         var isSearchCode = item?.code?.toString()?.toLowerCase().includes(data?.search?.toString()?.toLowerCase());
         var isSearchDesc = item?.english_description
           ?.toString()
@@ -166,7 +162,7 @@ const AllServices = ({ c_id }) => {
         <MuiAutoComplete
           name="classification_id"
           label={t('Classification')}
-          control={control}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
           list={Classff}
           getOptionLabel={(option) => option?.classification_information?.name || ''}
           changehandler={(data) => {
@@ -183,6 +179,7 @@ const AllServices = ({ c_id }) => {
           //       }
           //     });
           // }}
+          control={control}
           rules={{
             required: false,
           }}
@@ -192,9 +189,10 @@ const AllServices = ({ c_id }) => {
         <MuiAutoComplete
           name="sub_classification_id"
           label={t('Sub Classification')}
-          control={control}
+          isOptionEqualToValue={(option, value) => option?.id === value?.id}
           list={subClassff}
           getOptionLabel={(option) => option.name || ''}
+          control={control}
           rules={{
             required: false,
           }}
@@ -224,4 +222,4 @@ const AllServices = ({ c_id }) => {
   );
 };
 
-export default AllServices;
+export default InsSOAllServices;
