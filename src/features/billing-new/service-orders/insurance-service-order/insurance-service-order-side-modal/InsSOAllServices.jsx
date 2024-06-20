@@ -70,12 +70,14 @@ const InsSOAllServices = () => {
         item,
       })
     );
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'calc',
-    //     c_id: fetchObj?.patient_id?.country_id,
-    //   })
-    // );
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'calc',
+        c_id: fetchObj?.patient_id?.country_id,
+        coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+        coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+      })
+    );
   };
 
   const tableColums = [
