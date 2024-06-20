@@ -11,6 +11,8 @@ const AddUpdateServiceOrder = () => {
 
   return (
     <>
+      {/* <CreditServiceOrder /> */}
+
       {fetchObj?.patient_id?.bill_type === 'Insurance' ? (
         <InsuranceServiceOrder />
       ) : fetchObj?.patient_id?.bill_type === 'Credit' ? (
@@ -18,7 +20,8 @@ const AddUpdateServiceOrder = () => {
       ) : fetchObj?.patient_id?.bill_type === 'Cash' ? (
         <CashServiceOrder />
       ) : (
-        <CashServiceOrder />
+        // <CreditServiceOrder />
+        <InsuranceServiceOrder />
       )}
     </>
   );
