@@ -15,6 +15,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import InsuranceSOSideModal from '../insurance-service-order-side-modal';
 import { toast } from 'react-toastify';
+import InsuranceSOFooterCalc from './InsuranceSOFooterCalc';
 // import ServiceOrderAdvancePayment from '../../cash-service-order/cash-service-order-detail/ServiceOrderAdvancePayment';
 
 const InsuranceSODetails = () => {
@@ -40,6 +41,10 @@ const InsuranceSODetails = () => {
     if (!fetchObj?.patient_id?.id) return toast.warn('Please select patient first.');
     else if (!fetchObj?.staff_id?.id) return toast.warn('Please select doctor first.');
     else setShow(true);
+  };
+
+  const handleAdded = (value) => {
+    dispatch(handleServiceOrderStatus(value));
   };
 
   return (
@@ -91,7 +96,13 @@ const InsuranceSODetails = () => {
             />
           )}
         </Grid>
-        <Grid item xs={12} md={6} lg={8}></Grid>
+        <InsuranceSOFooterCalc
+          viewOnly={viewOnly}
+          handleAdded={handleAdded}
+          control={control}
+          setValue={setValue}
+          watch={watch}
+        />
       </Grid>
       {show && <InsuranceSOSideModal open={show} close={() => setShow(false)} />}
     </>
