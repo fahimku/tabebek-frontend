@@ -13,8 +13,9 @@ import { GetClassification } from 'src/features/business-unit/business-unit-prof
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { GetSOCreditServices, GetSOInsuranceServices } from '../config/CreditServiceOrderApi';
+import { GetSOCreditServices } from '../config/CreditServiceOrderApi';
 import { handleInsSOSelectedItems } from '../../insurance-service-order/config/ServiceOrderInsuranceSlice';
+import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
 const CreditSOAllServices = () => {
   const dispatch = useDispatch();
@@ -29,7 +30,8 @@ const CreditSOAllServices = () => {
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
-  const { soInsuranceServices } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+
+  const { soCreditServices } = useSelector((state) => state.CreditServiceOrderSlice);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -63,17 +65,19 @@ const CreditSOAllServices = () => {
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     dispatch(
-      handleInsSOSelectedItems({
+      handleCreditSOSelectedItems({
         check: 'addService',
         item,
       })
     );
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'calc',
-    //     c_id: fetchObj?.patient_id?.country_id,
-    //   })
-    // );
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'calc',
+        c_id: fetchObj?.patient_id?.country_id,
+        coInsMax: selectedPatientCredit?.maximum_payable,
+        coInsPatientShare: selectedPatientCredit?.patient_share,
+      })
+    );
   };
 
   const tableColums = [
@@ -114,7 +118,7 @@ const CreditSOAllServices = () => {
 
   const handleFilter = useCallback(
     (data) => {
-      const newArr = soInsuranceServices?.data?.filter((item) => {
+      const newArr = soCreditServices?.data?.filter((item) => {
         var isSearchCode = item?.code?.toString()?.toLowerCase().includes(data?.search?.toString()?.toLowerCase());
         var isSearchDesc = item?.english_description
           ?.toString()

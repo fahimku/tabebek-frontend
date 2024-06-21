@@ -16,9 +16,12 @@ import AddIcon from '@mui/icons-material/Add';
 import { toast } from 'react-toastify';
 import ServiceOrderSideModal from '../../cash-service-order/cash-service-order-side-modal';
 import CreditSOSideModal from '../credit-service-order-side-modal';
+import CreditSOFooterCalc from './CreditSOFooterCalc';
+import { useDispatch } from 'react-redux';
 
 const CreditServiceOrderMain = () => {
   const { state } = useLocation();
+  const dispatch = useDispatch();
   const viewOnly = state?.isView;
   const { creditSelectedItems } = useSelector((state) => state.CreditServiceOrderSlice);
   const { fetchObj } = useSelector((state) => state?.ServiceOrderSlice);
@@ -37,6 +40,10 @@ const CreditServiceOrderMain = () => {
     if (!fetchObj?.patient_id?.id) return toast.warn('Please select patient first.');
     else if (!fetchObj?.staff_id?.id) return toast.warn('Please select doctor first.');
     else setShow(true);
+  };
+
+  const handleAdded = (value) => {
+    dispatch(handleServiceOrderStatus(value));
   };
 
   return (
@@ -84,9 +91,17 @@ const CreditServiceOrderMain = () => {
             />
           )}
         </Grid>
-        <Grid item xs={12} md={6} lg={8}></Grid>
+
+        <CreditSOFooterCalc
+          viewOnly={viewOnly}
+          handleAdded={handleAdded}
+          control={control}
+          setValue={setValue}
+          watch={watch}
+        />
       </Grid>
       {show && <CreditSOSideModal open={show} close={() => setShow(false)} />}
+
       {/* {bulkServiceModal && (
         <ServiceOrderAssignQtyModal
           open={bulkServiceModal}

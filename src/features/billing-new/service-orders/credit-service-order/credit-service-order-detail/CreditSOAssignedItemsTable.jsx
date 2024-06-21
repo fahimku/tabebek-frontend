@@ -9,7 +9,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
-import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
@@ -33,7 +33,7 @@ import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 //       var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
 //       dispatch(handleServiceOrderStatus(true));
 //       dispatch(
-//         handleSOSelectedItems({
+//         handleCreditSOSelectedItems({
 //           check: 'discInnerPercent',
 //           value: newValue,
 //           index,
@@ -42,7 +42,7 @@ import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 //       );
 
 //       dispatch(
-//         handleSOSelectedItems({
+//         handleCreditSOSelectedItems({
 //           check: 'calc',
 //           c_id: fetchObj?.patient_id?.country_id,
 //         })
@@ -64,7 +64,7 @@ import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 //       var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
 //       dispatch(handleServiceOrderStatus(true));
 //       dispatch(
-//         handleSOSelectedItems({
+//         handleCreditSOSelectedItems({
 //           check: 'discInnerAmt',
 //           value: parseFloat(newValue),
 //           index,
@@ -73,7 +73,7 @@ import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 //       );
 
 //       dispatch(
-//         handleSOSelectedItems({
+//         handleCreditSOSelectedItems({
 //           check: 'calc',
 //           c_id: fetchObj?.patient_id?.country_id,
 //           isDamt: true,
@@ -226,11 +226,12 @@ import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 //   );
 // };
 
-const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
+const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
@@ -243,7 +244,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   const handleQty = useCallback((newValue, index) => {
     dispatch(handleServiceOrderStatus(true));
     dispatch(
-      handleSOSelectedItems({
+      handleCreditSOSelectedItems({
         check: 'qty',
         value: newValue,
         index,
@@ -251,9 +252,11 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     );
 
     dispatch(
-      handleSOSelectedItems({
+      handleCreditSOSelectedItems({
         check: 'calc',
         c_id: fetchObj?.patient_id?.country_id,
+        coInsMax: selectedPatientCredit?.maximum_payable,
+        coInsPatientShare: selectedPatientCredit?.patient_share,
       })
     );
   }, []);
@@ -267,7 +270,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleSOSelectedItems({
+        handleCreditSOSelectedItems({
           check: 'discPercent',
           value: newValue,
           index,
@@ -275,9 +278,11 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       );
 
       dispatch(
-        handleSOSelectedItems({
+        handleCreditSOSelectedItems({
           check: 'calc',
           c_id: fetchObj?.patient_id?.country_id,
+          coInsMax: selectedPatientCredit?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
         })
       );
     }
@@ -294,7 +299,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleSOSelectedItems({
+        handleCreditSOSelectedItems({
           check: 'discAmt',
           value: newValue,
           index,
@@ -302,10 +307,11 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       );
 
       dispatch(
-        handleSOSelectedItems({
+        handleCreditSOSelectedItems({
           check: 'calc',
           c_id: fetchObj?.patient_id?.country_id,
-          isDamt: true,
+          coInsMax: selectedPatientCredit?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
         })
       );
     }
@@ -324,12 +330,14 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       setOpenDelete(false);
       setActionId(null);
 
-      // dispatch(
-      //   handleSOSelectedItems({
-      //     check: 'calc',
-      //     c_id: fetchObj?.patient_id?.country_id,
-      //   })
-      // );
+      dispatch(
+        handleCreditSOSelectedItems({
+          check: 'calc',
+          c_id: fetchObj?.patient_id?.country_id,
+          coInsMax: selectedPatientCredit?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
+        })
+      );
     }
   }, [isConfirm]);
 
@@ -593,4 +601,4 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   );
 };
 
-export default InsuranceSOAssignedItemsTable;
+export default CreditSOAssignedItemsTable;
