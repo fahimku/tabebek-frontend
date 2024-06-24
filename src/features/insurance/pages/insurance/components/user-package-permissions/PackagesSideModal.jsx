@@ -9,26 +9,17 @@ import MuiSideModal from 'src/components/ui/MuiSideModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import AddIcon from '@mui/icons-material/Add';
 
-import {
-  handleClinicalActivityLogs,
-  handleClinicalRole,
-  handleSelectedRolePackages,
-} from 'src/features/business-unit/Users/config/UsersSlice';
-import {
-  GetClassificationPackages,
-  GetClassificationServices,
-  SinglePackageServices,
-} from 'src/features/business-unit/Users/config/UsersApi';
+import { handleClinicalRole } from 'src/features/business-unit/Users/config/UsersSlice';
+import { GetClassificationPackages, SinglePackageServices } from 'src/features/business-unit/Users/config/UsersApi';
 import { useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import i18n from 'src/i18n/i18n';
-import { HandlePolicyPaclages } from '../../../policies/config/PolicySlice';
-import { HandleInsuranceActivePackagesList } from '../../config/InsuranceSlice';
-// import MuiPagination from 'src/components/form/MuiPagination';
 
-const UserRolePackagesSideModal = ({ isShowButton }) => {
+import { HandleInsuranceActivePackagesList } from '../../config/InsuranceSlice';
+
+const PackagesSideModal = ({ isShowButton }) => {
   const dispatch = useDispatch();
   const { control, setValue, watch } = useForm({
     defaultValues: {
@@ -36,14 +27,11 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
     },
   });
   const {
-    selectedBU,
     userClassificationList,
     userSubClassificationList,
     selectedUserClassification,
     selectedUserSubClassification,
     classificationPackagesList,
-    clinicalRoleOld,
-    selectedRolePackages,
   } = useSelector((state) => state.UsersSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -52,28 +40,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [tableData, setTableData] = useState([]);
-
-  const handlePackagePermission = () => {
-    var arr1 = selectedUserClassification?.map((item) => item?.parent_classifiction_id);
-    var arr2 = selectedUserSubClassification?.map((item) => item?.id);
-    const body = {
-      buId: selectedBU?.id,
-      obj: {
-        search: watch('search'),
-        classification_id: arr1,
-        sub_classification_id: arr2,
-        gender: '',
-        practitioner_id: '',
-      },
-    };
-    dispatch(GetClassificationServices(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setOpen(true);
-        }
-      });
-  };
+  const [clearSelectedRows, setClearSelectedRows] = useState(false);
 
   const handleAssignPackage = () => {
     dispatch(
@@ -122,12 +89,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
       maxWidth: '10%',
       selector: (row) => row?.code,
     },
-    // {
-    //   name: 'Nphies Code',
-    //   sortable: false,
-    //   omit: false,
-    //   selector: (row) => row?.nphies_code || '-',
-    // },
+
     {
       name: 'Desc.',
       sortable: false,
@@ -151,12 +113,6 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
       maxWidth: '10%',
       selector: (row) => row?.price || 0,
     },
-    // {
-    //   name: 'Action',
-    //   cell: (row) => <AddDelete item={row} />,
-    //   allowOverflow: true,
-    //   button: true,
-    // },
   ];
 
   useEffect(() => {
@@ -367,45 +323,8 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
           });
       });
 
-      // if (selectedRolePackages.length > 0) {
-      //   const newSerArr = [...selectedRolePackages, ...selectedRows];
-
-      //   if (newSerArr.length > 0) {
-      //     const uniqueCodesDescriptions = [];
-      //     for (let i = 0; i < newSerArr.length; i++) {
-      //       let code, description;
-      //       if (newSerArr[i]?.package_information) {
-      //         code = newSerArr[i]?.package_information?.code;
-      //         description = newSerArr[i]?.package_information?.english_description;
-      //       } else {
-      //         code = newSerArr[i]?.code;
-      //         description = newSerArr[i]?.english_description;
-      //       }
-
-      //       const codeDescription = `${code}-${description}`;
-
-      //       if (!uniqueCodesDescriptions.includes(codeDescription)) {
-      //         uniqueCodesDescriptions.push(codeDescription);
-      //       }
-      //     }
-      //     // Now uniqueCodesDescriptions contains unique code-description pairs
-      //     // dispatch(
-      //     //   handleClinicalActivityLogs({
-      //     //     check: 'addUpdate',
-      //     //     id: `New Package Added`,
-      //     //     newLog: uniqueCodesDescriptions.toString(),
-      //     //     updatedBy: userData?.name,
-      //     //     prevValue: clinicalRoleOld.package_permission
-      //     //       .map(
-      //     //         ({ package_information }) => `${package_information.code}-${package_information.english_description}`
-      //     //       )
-      //     //       .toString(),
-      //     //   })
-      //     // );
-      //   }
-      // }
-
       handleRowSelected({ selectedRows: [] });
+      setClearSelectedRows(!clearSelectedRows);
     };
 
     return (
@@ -459,12 +378,9 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
           <DataTable
             title={filters}
             columns={tableColums}
-            // data={classificationPackagesList}
             data={filteredData}
             pagination
             paginationComponent={DataTablePagination}
-            // progressPending={loading}
-            // progressComponent={<LinearIndeterminate />}
             direction="auto"
             fixedHeaderScrollHeight="75vh"
             responsive
@@ -478,6 +394,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
             selectableRowDisabled={isSelectedRows}
             contextActions={contextActions}
             customStyles={customStyles}
+            clearSelectedRows={clearSelectedRows}
           />
         </Box>
       </MuiSideModal>
@@ -497,4 +414,4 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
   );
 };
 
-export default UserRolePackagesSideModal;
+export default PackagesSideModal;

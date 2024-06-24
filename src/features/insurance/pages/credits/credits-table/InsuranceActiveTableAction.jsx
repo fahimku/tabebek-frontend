@@ -7,7 +7,7 @@ import DropDown from 'src/components/ui/DropDown';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 import { DeleteInsuranceCompany, GetInsuranceCompanies } from '../config/CreditApi';
-import { handleSinglePayerObject } from '../config/CreditSlice';
+import { handleSingleCreditObject } from '../config/CreditSlice';
 
 const InsuranceActiveTableAction = ({ selectedItem, fetchList }) => {
   const dispatch = useDispatch();
@@ -39,7 +39,7 @@ const InsuranceActiveTableAction = ({ selectedItem, fetchList }) => {
   };
 
   const handleUpdateInsurance = () => {
-    dispatch(handleSinglePayerObject(selectedItem));
+    dispatch(handleSingleCreditObject(selectedItem));
     navigate(`/credit-edit/${selectedItem?.id}`);
   };
 

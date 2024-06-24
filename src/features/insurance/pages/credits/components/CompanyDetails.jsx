@@ -23,6 +23,7 @@ import {
   TpaInsurances,
   UpdateCreditCompany,
   UpdateInsuranceCompany,
+  ViewCreditCompany,
   ViewInsuranceCompany,
 } from '../config/CreditApi';
 import { GetSingleCustomer, handleViewSingleInsurance } from '../config/CreditSlice';
@@ -55,14 +56,14 @@ const CompanyDetails = () => {
       activity_log: '', //for theime blank
     },
   });
-  const { viewSingleInsuranceCompany, searchCustomerList, tpaList, buPaymentTermsList } = useSelector(
-    (state) => state.InsuranceSlice
+  const { viewSingleCredit, searchCustomerList, tpaList, buPaymentTermsList } = useSelector(
+    (state) => state.CreditSlice
   );
   // console.log(tpaList);
 
   useEffect(() => {
     if (id) {
-      dispatch(ViewInsuranceCompany(id || viewSingleInsuranceCompany?.id))
+      dispatch(ViewCreditCompany(id || viewSingleCredit?.id))
         .unwrap()
         .then(({ data: { data } }) => {
           if (data?.tpa_information) {
@@ -75,7 +76,7 @@ const CompanyDetails = () => {
               });
           }
 
-          setValue('customer_id', data?.insurance_information);
+          setValue('customer_id', data?.credit_information);
           // setValue('company_type', data?.company_type);
           setValue('pharmacy_discount', data?.pharmacy_discount);
           setValue('paid_by_cash', data?.paid_by_cash);
@@ -85,7 +86,7 @@ const CompanyDetails = () => {
 
   const handleSubmitCompanyDetails = (data) => {
     const body = {
-      id: id || viewSingleInsuranceCompany?.id,
+      id: id || viewSingleCredit?.id,
       insuranceObj: {
         customer_id: data?.customer_id?.id || '',
         pharmacy_discount: data?.pharmacy_discount || '',
@@ -102,7 +103,7 @@ const CompanyDetails = () => {
         activity_log: data?.activity_log || '', //
       },
     };
-    if (id || viewSingleInsuranceCompany?.id) {
+    if (id || viewSingleCredit?.id) {
       dispatch(UpdateCreditCompany(body)).then(() => {
         dispatch(handleViewSingleInsurance({}));
       });
@@ -110,8 +111,10 @@ const CompanyDetails = () => {
       dispatch(AddCreditCompany(body.insuranceObj))
         .unwrap()
         .then(({ data }) => {
-          dispatch(handleViewSingleInsurance({}));
-          navigate(`/credit-edit/${data?.id}`, { replace: true });
+          if (data.success) {
+            dispatch(handleViewSingleInsurance({}));
+            navigate(`/credit-edit/${data?.id}`, { replace: true });
+          }
         });
     }
   };
@@ -175,8 +178,8 @@ const CompanyDetails = () => {
       </Grid>
       <Grid item xs={12} sm={6}>
         <MuiCheckBox
-          name="edit_posting_date_and_time"
-          label={t('Edit Posting Date and Time')}
+          name="paid_by_cash"
+          label={t('Paid By Cash')}
           control={control}
           rules={{
             required: false,

@@ -127,6 +127,17 @@ export const SinglePatientInsurance = createAsyncThunk('patient/SinglePatientIns
 
   return result;
 });
+export const PatientCredit = createAsyncThunk('patient/PatientCredit', async (id) => {
+  let result = await AsyncInstance.get(`patient-credit/${id}`)
+    .then(function (response) {
+      return response;
+    })
+    .catch(function (error) {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const AddUpdatePatientInsurance = createAsyncThunk('patient/AddUpdatePatientInsurance', async (body) => {
   let result = await apiInstance

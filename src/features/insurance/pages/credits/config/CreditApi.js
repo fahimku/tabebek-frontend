@@ -162,9 +162,9 @@ export const GetBUPaymentTerms = createAsyncThunk('credit/GetBUPaymentTerms', as
   return result;
 });
 
-export const ViewInsuranceCompany = createAsyncThunk('credit/ViewInsuranceCompany', async (id) => {
+export const ViewCreditCompany = createAsyncThunk('credit/ViewCreditCompany', async (id) => {
   let result = await apiInstance
-    .get(`view-insuarnce-company/${id}`)
+    .get(`view-credit-company/${id}`)
     .then(function (response) {
       return response;
     })

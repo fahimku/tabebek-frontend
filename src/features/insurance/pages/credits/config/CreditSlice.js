@@ -39,7 +39,7 @@ const CreditSlice = createSlice({
         company_type: '',
       };
     },
-    handleSinglePayerObject: (state, action) => {
+    handleSingleCreditObject: (state, action) => {
       state.singlePayerObject = action.payload;
     },
     GetSingleCustomer: (state, action) => {
@@ -201,12 +201,17 @@ const CreditSlice = createSlice({
 
         state.creditActiveServicesList = arr;
       } else if (payload?.check === 'delete') {
-        state.creditArchivedServicesList.push(arr[payload.index]);
+        const newItem = arr[payload.index];
+        newItem.status = 'Archived';
+        state.creditArchivedServicesList.push(newItem);
         state.creditActiveServicesList = arr.filter((_, i) => {
           return i !== payload.index;
         });
       } else if (payload?.check === 'restore') {
-        state.creditActiveServicesList.push(arr[payload.index]);
+        const arr = [...state.creditArchivedServicesList];
+        const newItem = arr[payload.index];
+        newItem.status = 'Active';
+        state.creditActiveServicesList.push(newItem);
         state.creditArchivedServicesList = arr.filter((_, i) => {
           return i !== payload.index;
         });
@@ -234,45 +239,6 @@ const CreditSlice = createSlice({
                 arr[index].discount = discValue;
                 arr[index].discount_amount = payload.discFieldValue;
               }
-
-              // if (payload.newPrice > 0) {
-              //   if (payload.fieldType === '%') {
-              //     var discAmtValue = getDiscountAmount(payload.discFieldValue, 1, payload.newPrice);
-
-              //     if (payload.discFieldValue <= maxDisc) {
-              //       arr[index].price = payload.newPrice;
-              //       arr[index].discount = payload.discFieldValue;
-              //       arr[index].discount_amount = discAmtValue;
-              //     }
-              //   } else {
-              //     var discValue = getDiscountPercent(payload.discFieldValue, 1, payload.newPrice);
-              //     console.log(payload.newPrice, discValue, payload.discFieldValue);
-
-              //     if (payload.discFieldValue <= item?.max_discount_amount) {
-              //       arr[index].price = payload.newPrice;
-              //       arr[index].discount = discValue;
-              //       arr[index].discount_amount = payload.discFieldValue;
-              //     }
-              //   }
-              // } else {
-              //   if (payload.fieldType === '%') {
-              //     var discAmtValue = getDiscountAmount(payload.discFieldValue, 1, item?.price);
-
-              //     if (payload.discFieldValue <= maxDisc) {
-              //       arr[index].price = item?.price;
-              //       arr[index].discount = payload.discFieldValue;
-              //       arr[index].discount_amount = discAmtValue;
-              //     }
-              //   } else {
-              //     var discValue = getDiscountPercent(payload.discFieldValue, 1, item?.price);
-
-              //     if (payload.discFieldValue <= item?.max_discount_amount) {
-              //       arr[index].price = item?.price;
-              //       arr[index].discount = discValue;
-              //       arr[index].discount_amount = payload.discFieldValue;
-              //     }
-              //   }
-              // }
             }
           }
         });
@@ -398,13 +364,14 @@ const CreditSlice = createSlice({
     ) => {
       if (status === 200) {
         const archivedS = [];
-        const activeS = data.map((value) => {
+        const activeS = data.filter((value) => {
           if (value.status === 'Active') {
             return value;
           } else {
             archivedS.push(value);
           }
         });
+
         state.creditActiveServicesList = activeS;
         state.creditArchivedServicesList = archivedS;
       }
@@ -445,7 +412,8 @@ export const {
   HandleInsuranceActivePackagesList,
   HandleChangeInsuranceActiveServicesOfPackages,
   handlePayersSelectedServices,
-  handleSinglePayerObject,
+
+  handleSingleCreditObject,
 } = CreditSlice.actions;
 
 export default CreditSlice.reducer;

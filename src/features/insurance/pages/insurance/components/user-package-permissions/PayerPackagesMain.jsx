@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import UserRolePackagesSideModal from './UserRolePackagesSideModal';
+import PackagesSideModal from './PackagesSideModal';
 import SelectedActivePackagesTable from './selected-package-active-table/SelectedActivePackagesTable';
 import SelectedArchivedPackagesTable from './selected-package-archived-table/SelectedArchivedPackagesTable';
 import { useSelector } from 'react-redux';
@@ -79,7 +79,7 @@ const PayerPackagesMain = () => {
         </Grid>
         <Grid item xs={12}>
           {insurancePackageType === 'Active' ? <SelectedActivePackagesTable /> : <SelectedArchivedPackagesTable />}
-          <UserRolePackagesSideModal isShowButton={insurancePackageType === 'Active'} />
+          <PackagesSideModal isShowButton={insurancePackageType === 'Active'} />
           <Box display={'flex'} justifyContent={'flex-end'}>
             <MuiSubmitBtn marginLeft={'0px'} variant="contained" text={t('save')} />
           </Box>

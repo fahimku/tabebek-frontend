@@ -18,7 +18,7 @@ import { useSelector } from 'react-redux';
 import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 import { fPatientName } from 'src/utils/formatPatientName';
 import { useParams } from 'react-router-dom';
-import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 
 const SOPatientDetail = ({ setValue, viewOnly }) => {
   const dispatch = useDispatch();
@@ -70,6 +70,8 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
           dispatch(ServiceOrderCustomers());
         } else if (newValue?.bill_type === 'Insurance') {
           dispatch(SinglePatientInsurance(newValue?.id));
+        } else if (newValue?.bill_type === 'Credit') {
+          dispatch(PatientCredit(newValue?.id));
         }
       } else {
         setEmptyPatientId(newValue?.id);

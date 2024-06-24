@@ -204,12 +204,18 @@ const InsuranceSlice = createSlice({
 
         state.insuranceActiveServicesList = arr;
       } else if (payload?.check === 'delete') {
-        state.insuranceArchivedServicesList.push(arr[payload.index]);
+        const newItem = arr[payload.index];
+        newItem.status = 'Archived';
+        state.insuranceArchivedServicesList.push(newItem);
+
         state.insuranceActiveServicesList = arr.filter((_, i) => {
           return i !== payload.index;
         });
       } else if (payload?.check === 'restore') {
-        state.insuranceActiveServicesList.push(arr[payload.index]);
+        const arr = [...state.insuranceArchivedServicesList];
+        const newItem = arr[payload.index];
+        newItem.status = 'Active';
+        state.insuranceActiveServicesList.push(newItem);
         state.insuranceArchivedServicesList = arr.filter((_, i) => {
           return i !== payload.index;
         });
@@ -452,7 +458,7 @@ const InsuranceSlice = createSlice({
     ) => {
       if (status === 200) {
         const archivedS = [];
-        const activeS = data.map((value) => {
+        const activeS = data.filter((value) => {
           if (value.status === 'Active') {
             return value;
           } else {

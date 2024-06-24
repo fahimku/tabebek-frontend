@@ -180,8 +180,10 @@ const InsuranceServiceActiveTable = () => {
       omit: false,
       grow: 3,
 
-      selector: (row) => row?.classification_id?.name || '-',
-      cell: (row, index) => <CustomTableCell value={row?.classification_id?.name} />,
+      selector: (row) => row?.classification_id?.name || row?.classification_information?.name || '-',
+      cell: (row, index) => (
+        <CustomTableCell value={row?.classification_id?.name || row?.classification_information?.name || '-'} />
+      ),
     },
     {
       name: 'Price',

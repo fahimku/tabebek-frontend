@@ -52,28 +52,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
   const [selectedRows, setSelectedRows] = useState([]);
   const [filteredData, setFilteredData] = useState([]);
   const [tableData, setTableData] = useState([]);
-
-  const handlePackagePermission = () => {
-    var arr1 = selectedUserClassification?.map((item) => item?.parent_classifiction_id);
-    var arr2 = selectedUserSubClassification?.map((item) => item?.id);
-    const body = {
-      buId: selectedBU?.id,
-      obj: {
-        search: watch('search'),
-        classification_id: arr1,
-        sub_classification_id: arr2,
-        gender: '',
-        practitioner_id: '',
-      },
-    };
-    dispatch(GetClassificationServices(body))
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          setOpen(true);
-        }
-      });
-  };
+  const [clearSelectedRows, setClearSelectedRows] = useState(false);
 
   const handleAssignPackage = () => {
     dispatch(
@@ -157,7 +136,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
     //   allowOverflow: true,
     //   button: true,
     // },
-  ];
+  ]; 
 
   useEffect(() => {
     setFilteredData(classificationPackagesList);
@@ -406,6 +385,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
       // }
 
       handleRowSelected({ selectedRows: [] });
+      setClearSelectedRows(!clearSelectedRows);
     };
 
     return (
@@ -478,6 +458,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
             selectableRowDisabled={isSelectedRows}
             contextActions={contextActions}
             customStyles={customStyles}
+            clearSelectedRows={clearSelectedRows}
           />
         </Box>
       </MuiSideModal>

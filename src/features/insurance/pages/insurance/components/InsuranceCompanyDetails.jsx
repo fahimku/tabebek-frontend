@@ -173,7 +173,7 @@ const InsuranceCompanyDetails = () => {
         <Grid item xs={12} md={4}>
           <MuiAutoComplete
             name="tpa_id"
-            label={t('TPA')}
+            label={t('Insurance')}
             list={tpaInsurances || ''}
             // disableClearable={true}
             getOptionLabel={(option) =>

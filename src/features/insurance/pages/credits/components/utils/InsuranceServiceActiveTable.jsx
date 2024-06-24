@@ -39,7 +39,7 @@ const InsuranceServiceActiveTable = () => {
   const [open, setOpen] = useState(false);
 
   const forceUpdate = useForceUpdate();
-  const { insuranceActiveServicesList } = useSelector((state) => state.InsuranceSlice);
+  const { creditActiveServicesList } = useSelector((state) => state.CreditSlice);
   const dispatch = useDispatch();
 
   useEffect(() => {
@@ -58,52 +58,6 @@ const InsuranceServiceActiveTable = () => {
     setOpenDelete(true);
   };
 
-  const columns = [
-    { titleTable: 'Code', title: 'Code', value: 'code' },
-    { titleTable: 'Naphis Code', title: 'Naphis Code', value: 'nafis_code' },
-    { titleTable: 'Other Code', title: 'Other Code', value: 'other_code' },
-    { titleTable: 'English Description', title: 'English Description', value: 'english_description' },
-    { titleTable: 'Arabic Description', title: 'Arabic Description', value: 'arabic_description' },
-    { titleTable: 'Service Type', title: 'Service Type', value: 'service_type' },
-    { titleTable: 'Classification', title: 'Classification', value: 'classification' },
-    { titleTable: 'Price', title: 'Price', value: 'price' },
-    { titleTable: 'Discount', title: 'Discount Percentage', value: 'discount' },
-    { titleTable: 'Discount Amount', title: 'Discount Amont', value: 'discount_amount' },
-    { titleTable: 'Max Discount', title: 'Max Discount', value: 'max_discount' },
-    { titleTable: 'Max Discount Amount', title: 'Max Discount Amount', value: 'max_discount_amount' },
-    { titleTable: 'Net Amount', title: 'Net Amount', value: 'net_amount' },
-    { titleTable: 'Service Duration', title: 'Service Duration', value: 'service_duration' },
-    { titleTable: 'Approval', title: 'Approval', value: 'approval' },
-  ];
-
-  if (!localStorage.getItem('insuranceServiceActiveTable')) {
-    localStorage.setItem(
-      'insuranceServiceActiveTable',
-      JSON.stringify({
-        code: true,
-        nafis_code: true,
-        other_code: true,
-        english_description: true,
-        arabic_description: true,
-        service_type: true,
-        classification: true,
-        price: true,
-        discount: true,
-        discount_amount: true,
-        service_duration: true,
-        approval: true,
-        net_amount: true,
-        max_discount: true,
-        max_discount_amount: true,
-      })
-    );
-  }
-
-  const isShowColumn = (val) => {
-    const obj = JSON.parse(localStorage.getItem('insuranceServiceActiveTable'));
-    return obj[val];
-  };
-
   const tableColums = [
     {
       name: 'Code',
@@ -112,31 +66,7 @@ const InsuranceServiceActiveTable = () => {
       grow: 0,
       selector: (row) => row?.code || row?.package_information?.code || '-',
     },
-    {
-      name: 'Naphis code',
-      sortable: false,
-      omit: false,
-      grow: 0,
-      selector: (row) => row?.nafis_code || '-',
-    },
-    {
-      name: 'Other Code',
-      sortable: false,
-      omit: false,
-      grow: 3,
-      cell: (row, index) => (
-        <Box sx={tableInputStyle}>
-          <MuiTextField
-            size="small"
-            inputValue={row?.other_code}
-            changehandler={(value) =>
-              dispatch(handlePayersSelectedServices({ newValue: value, check: 'other_code', index, row }))
-            }
-          />
-        </Box>
-      ),
-      selector: (row) => row?.other_code || '-',
-    },
+
     {
       name: 'Desc.',
       sortable: false,
@@ -180,8 +110,10 @@ const InsuranceServiceActiveTable = () => {
       omit: false,
       grow: 3,
 
-      selector: (row) => row?.classification_id?.name || '-',
-      cell: (row, index) => <CustomTableCell value={row?.classification_id?.name} />,
+      selector: (row) => row?.classification_id?.name || row?.classification_information?.name || '-',
+      cell: (row, index) => (
+        <CustomTableCell value={row?.classification_id?.name || row?.classification_information?.name || '-'} />
+      ),
     },
     {
       name: 'Price',
@@ -366,22 +298,11 @@ const InsuranceServiceActiveTable = () => {
 
   return (
     <>
-      {open && (
-        <CustomTableColumnsDialog
-          {...{
-            columns,
-            setOpen,
-            open,
-            localStorageTblName: 'insuranceServiceActiveTable',
-            handleColumn: () => forceUpdate(),
-          }}
-        />
-      )}
-
       <Box>
         <StyledDataTable
           columns={tableColums}
-          data={insuranceActiveServicesList || []}
+          // data={creditActiveServicesList || []}
+          data={creditActiveServicesList || []}
           direction="auto"
           responsive
           subHeaderAlign="right"
