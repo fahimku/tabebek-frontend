@@ -10,7 +10,8 @@ import GoBack from 'src/components/ui/GoBack';
 import ServiceOrderTableAction from '../service-order-table/ServiceOrderTableAction';
 import { useSelector } from 'react-redux';
 import { handleStatus } from '../service-order-table';
-import CreditSODetails from './credit-service-order-detail/CreditSODetails';
+
+import CreditServiceOrderMain from './credit-service-order-detail';
 
 const CreditServiceOrder = () => {
   const { id } = useParams();
@@ -27,7 +28,7 @@ const CreditServiceOrder = () => {
   const tabs = [
     {
       label: 'Details',
-      TabPanel: <CreditSODetails />,
+      TabPanel: <CreditServiceOrderMain />,
       isShow: true,
     },
     {

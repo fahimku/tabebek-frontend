@@ -14,6 +14,7 @@ const PatientSlice = createSlice({
     selectedClassList: [],
     patientInsuranceObj: {},
     selectedPatientInsurance: {},
+    selectedPatientCredit: {},
     isCash: false,
     patientCreditCompanyObj: {},
     PatientDetailObj: {},
@@ -153,6 +154,11 @@ const PatientSlice = createSlice({
     ['patient/SinglePatientInsurance/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.selectedPatientInsurance = data?.data;
+      }
+    },
+    ['patient/PatientCredit/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.selectedPatientCredit = data?.data;
       }
     },
     ['patient/AddUpdatePatientInsurance/fulfilled']: (_, { payload: { data, status } }) => {
