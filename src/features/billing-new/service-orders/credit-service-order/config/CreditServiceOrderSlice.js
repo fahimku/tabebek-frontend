@@ -2,6 +2,7 @@ import { createSlice } from '@reduxjs/toolkit';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
 import { serviceOrderInsCalc } from '../../insurance-service-order/utils';
 import { invoiceCreditServicesCalc } from '../credit-service-order-detail/utils';
+import { toast } from 'react-toastify';
 
 const CreditServiceOrderSlice = createSlice({
   name: 'CreditServiceOrder',
@@ -233,6 +234,16 @@ const CreditServiceOrderSlice = createSlice({
     ['CreditServiceOrder/GetSOCreditServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.soCreditServices = data;
+      }
+    },
+    ['CreditServiceOrder/CreateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['CreditServiceOrder/CreditUpdateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
   },

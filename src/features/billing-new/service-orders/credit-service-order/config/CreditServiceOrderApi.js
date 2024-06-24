@@ -27,3 +27,26 @@ export const GetSOCreditServices = createAsyncThunk('CreditServiceOrder/GetSOCre
 
   return result;
 });
+export const CreateServiceOrder = createAsyncThunk('CreditServiceOrder/CreateServiceOrder', async (body) => {
+  let result = await AsyncInstance.post(`create-service-order`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const CreditUpdateServiceOrder = createAsyncThunk('CreditServiceOrder/CreditUpdateServiceOrder', async (body) => {
+  let result = await apiInstance
+    .post(`update-service-order/${body.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
