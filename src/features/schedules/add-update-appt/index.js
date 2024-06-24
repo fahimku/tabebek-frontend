@@ -124,6 +124,9 @@ const AddUpdateAppt = () => {
           setValue('service_type', newObj?.service_type);
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
           setValue('comment', newObj?.comment);
+
+          dispatch(SinglePatientInsurance(newObj?.patient_information?.id));
+
           if (newObj?.recuring_appointment?.appointments?.length > 0) {
             setValue('repeat_appt', true);
           }

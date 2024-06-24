@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, Grid, Tab, Tabs, Typography } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { toast } from 'react-toastify';
@@ -6,16 +6,20 @@ import AddIcon from '@mui/icons-material/Add';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { ApptAssignedServices } from '../config/AddUpdateApptApi';
+import { GetCodeAndComplaints } from '../config/AddUpdateApptApi';
 import BillingServicesPackagesModal from './appt-items-side-modal';
 import BulkServicesModal from './my-items-modal';
 import ApptBillingBulkServices from './appt-assigned-items/ApptBillingBulkServices';
 import ApptBillingNewServicesPackages from './appt-assigned-items/ApptBillingNewServicesPackages';
 import ApptBillingUsedServicesPackages from './appt-assigned-items/ApptBillingUsedServicesPackages';
 import ApptBillingLockServices from './appt-assigned-items/ApptBillingLockServices';
+import BillingCheifComplaint from './BillingCheifComplaint';
+import BillingDiagnosisCode from './BillingDiagnosisCode';
+import InsApptSideModal from './insurance-appt-side-modal';
 
 const ApptBilling = ({ watch }) => {
   const dispatch = useDispatch();
+  const fetchRef = useRef(false);
   const {
     singlePackageServicesList,
     cheifComplaintList,
@@ -35,39 +39,33 @@ const ApptBilling = ({ watch }) => {
   // console.log(singlePackageServicesList);
   const [value, setValue] = useState(0);
   const [show, setShow] = useState(false);
+  const [insShow, setInsShow] = useState(false);
+  const [creditShow, setCreditShow] = useState(false);
   const [show1, setShow1] = useState(false);
   const [loading, setLoading] = useState(false);
 
-  const fetchData = () => {
-    if (pType !== 'Cash') {
-      var spId = apptModalDetails?.speciality_id?.sub_specialities;
-      const body = {
-        specialty_id: apptModalDetails?.speciality_id,
-        sub_specialty_id: spId?.length > 0 ? spId[0]?.id : '',
-        practitioner_id: apptModalDetails?.staff_id?.id,
-      };
-      dispatch(ApptAssignedServices(body))
-        .unwrap()
-        .then(({ data }) => {
-          if (data?.success) {
-            setShow(true);
-          } else {
-            toast.warn(data?.message);
-          }
-        });
+  useEffect(() => {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if (singleApptData?.id && cheifComplaintList?.length === 0 && icdCodeList?.length === 0) {
+      // setLoading(true);
+      dispatch(GetCodeAndComplaints(singleApptData?.id));
+      // .then(() => {
+      //   setLoading(false);
+      // });
     }
-  };
+  }, []);
 
   const handleAddserviceBtn = () => {
     if (pType === 'Insurance') {
       if (cheifComplaintList?.length !== 0 && icdCodeList?.length !== 0) {
-        fetchData();
+        setInsShow(true);
       } else {
         toast.warn('Please first fill above data...!');
       }
     } else {
       if (pType === 'Credit') {
-        fetchData();
+        setCreditShow(true);
       } else {
         setShow(true);
       }
@@ -88,7 +86,13 @@ const ApptBilling = ({ watch }) => {
 
   return (
     <>
-      <Grid container spacing={2} marginTop={2} marginBottom={2}>
+      <Grid container spacing={2} marginBottom={2}>
+        <Grid item xs={12} md={6}>
+          {appointment_chief_complaints?.view && <BillingCheifComplaint dataloading={loading} />}
+        </Grid>
+        <Grid item xs={12} md={6}>
+          {appointment_diagnosis_code?.view && <BillingDiagnosisCode dataloading={loading} />}
+        </Grid>
         <Grid item xs={12} md={3.3}>
           {appointment_services?.view && (
             <Box sx={tabBox}>
@@ -162,6 +166,9 @@ const ApptBilling = ({ watch }) => {
       {show1 && <BulkServicesModal open={show1} close={() => setShow1(false)} pType={pType} />}
       {show && (
         <BillingServicesPackagesModal open={show} close={() => setShow(false)} pType={pType} isAdded={handleAdded} />
+      )}
+      {insShow && (
+        <InsApptSideModal open={insShow} close={() => setInsShow(false)} pType={pType} isAdded={handleAdded} />
       )}
     </>
   );

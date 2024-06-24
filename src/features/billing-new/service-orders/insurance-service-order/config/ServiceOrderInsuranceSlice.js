@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { serviceOrderInsCalc } from '../utils';
+import { toast } from 'react-toastify';
 
 const ServiceOrderInsuranceSlice = createSlice({
   name: 'SOInsurance',
@@ -8,6 +9,7 @@ const ServiceOrderInsuranceSlice = createSlice({
     insSelectedItems: [],
     soInsuranceServices: [],
     insSOFooterObj: null,
+    insSOObj: null,
   },
   reducers: {
     handleInsSOSelectedItems: (state, { payload }) => {
@@ -22,21 +24,35 @@ const ServiceOrderInsuranceSlice = createSlice({
             actual_quantity: 1,
             appt_qty: 0,
             type: 'Service',
+            vat_exemption: 0,
+            before_vat: 0,
           });
         }
+        state.insSelectedItems = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.insSelectedItems];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+
+        arr[payload?.index].quantity = qtyValue;
+        state.insSelectedItems = arr;
+      } else if (payload?.check === 'discPercent') {
+        var arr = [...state?.insSelectedItems];
+        arr[payload?.index].discount = payload?.value;
+        state.insSelectedItems = arr;
+      } else if (payload?.check === 'discAmt') {
+        var arr = [...state?.insSelectedItems];
+        arr[payload?.index].discount_amount = payload?.value;
+
+        const discPercent =
+          Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
+        arr[payload.index].discount = (discPercent * 100).toFixed(6);
+
         state.insSelectedItems = arr;
       } else if (payload?.check === 'calc') {
         const arr = [...state.insSelectedItems];
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
-        console.log({ arr, c_id, coInsMax, coInsPatientShare });
-
-        var coInsWithVat = 0;
-        var netAmount = 0;
-        var insurance_receivable = 0;
-        var vaton_insurance_receivable = 0;
-        var net_insurance_receivable = 0;
 
         const {
           newArr,
@@ -45,20 +61,17 @@ const ServiceOrderInsuranceSlice = createSlice({
           totalBeforeVat,
           totalVatAmount,
           totalVatExmpt,
+          totalQty,
 
-          totalInsuranceBeforeVat,
-          totalInsuranceVatAmount,
           totalPatientShare,
           totalPatientVat,
           totalInsuranceReceivable,
           totalInsuranceReceivableVat,
         } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
 
-        coInsWithVat = totalPatientShare + totalPatientVat;
-        netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
-        insurance_receivable = totalInsuranceBeforeVat - totalPatientShare;
-        vaton_insurance_receivable = totalInsuranceVatAmount - totalPatientVat;
-        net_insurance_receivable = insurance_receivable + vaton_insurance_receivable;
+        var coInsWithVat = totalPatientShare + totalPatientVat;
+        var netAmt = coInsWithVat - totalPatientVat;
+        var netInsReceivable = totalInsuranceReceivable + totalInsuranceReceivableVat;
 
         state.insSOFooterObj = {
           ...state.insSOFooterObj,
@@ -66,10 +79,11 @@ const ServiceOrderInsuranceSlice = createSlice({
           discount_amount: parseFloat(totalDiscountAmount),
           net_before_vat: parseFloat(totalBeforeVat),
           tax: parseFloat(totalVatAmount),
-          // cash_invoice_information
+          // ..................
           citizen_vat_exemption: parseFloat(totalVatExmpt),
-          net_amount: parseFloat(netAmount),
-          receipt_amount: parseFloat(netAmount),
+          net_amount: parseFloat(netAmt),
+          quantity: totalQty,
+          receipt_amount: parseFloat(netAmt),
           co_insurance_with_vat: parseFloat(coInsWithVat),
           co_insurance: parseFloat(totalPatientShare),
           vat_on_co_insurance: parseFloat(totalPatientVat),
@@ -79,7 +93,7 @@ const ServiceOrderInsuranceSlice = createSlice({
           use_credit: 0,
           insurance_receivable: parseFloat(totalInsuranceReceivable),
           vat_on_insurance_receivable: parseFloat(totalInsuranceReceivableVat),
-          net_insurance_receivable: parseFloat(net_insurance_receivable),
+          net_insurance_receivable: parseFloat(netInsReceivable),
           coinsurance_patient_share: coInsPatientShare || '',
           coinsurance_maximum: coInsMax || '',
         };
@@ -89,9 +103,18 @@ const ServiceOrderInsuranceSlice = createSlice({
         var newArr = arr?.filter((_, index) => index !== payload?.index);
 
         state.insSelectedItems = newArr;
+      } else if (payload?.check === 'empty') {
+        state.insSOFooterObj = null;
+        state.insSelectedItems = [];
+      } else if (payload?.check === 'list') {
+        state.insSelectedItems = payload?.newList;
       } else {
         console.log('something went wrong.');
       }
+    },
+    handleInsSOReset: (state, { payload }) => {
+      state.insSOFooterObj = null;
+      state.insSelectedItems = [];
     },
   },
 
@@ -106,9 +129,42 @@ const ServiceOrderInsuranceSlice = createSlice({
         state.soInsuranceServices = data;
       }
     },
+    ['SOInsurance/CreateInsSO/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['SOInsurance/UpdateInsSO/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.insSOObj = null;
+        toast.success(data.message);
+      }
+    },
+    ['SOInsurance/GetInsServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.insSOObj = data?.data;
+        // if (state.singleServiceOrderObj?.status === 'Amend') {
+        //   state.singleServiceOrderObj = {
+        //     ...data?.data,
+        //     status: 'Amend',
+        //   };
+        // } else {
+        //   state.singleServiceOrderObj = data?.data;
+        // }
+        var arr = data?.data?.bill_services?.map((item) => {
+          return {
+            ...item,
+            discount: item?.implement_discount,
+            discount_amount: item?.implement_discount_amount,
+            appt_qty: 0,
+          };
+        });
+        state.insSelectedItems = arr;
+      }
+    },
   },
 });
 
-export const { handleInsSOSelectedItems } = ServiceOrderInsuranceSlice.actions;
+export const { handleInsSOSelectedItems, handleInsSOReset } = ServiceOrderInsuranceSlice.actions;
 
 export default ServiceOrderInsuranceSlice.reducer;

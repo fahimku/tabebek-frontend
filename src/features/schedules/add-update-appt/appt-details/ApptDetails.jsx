@@ -41,6 +41,7 @@ import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import RecurringAppt from '../recurring-appt';
 import ApptLogs from '../components/ApptLogs';
 import { fNumber } from 'src/utils/formatNumber';
+import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors }) => {
   const dispatch = useDispatch();
@@ -60,7 +61,10 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     isRepeatAppt,
     patientApptAvailableObj,
     apptStaffRoster,
+    cheifComplaintList,
+    icdCodeList,
   } = useSelector((state) => state.AddUpdateApptSlice);
+  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { apptFilterObj, calSlotObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment, draft_invoice } = roleHasPermissionList;
@@ -90,14 +94,19 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
 
   const handleTypeOfPatient = (newValue) => {
     // insurance case
-    // var current_date = new Date(watch('date')).getTime();
-    // var exp_date = new Date(watch('patient_id')?.expiry_date).getTime();
-    // if (current_date > exp_date && newValue === 'Insurance') {
-    //   setValue('patient_type', 'Cash');
-    //   toast.warn('Insurance expired.');
-    // } else {
-    //   setValue('patient_type', newValue);
-    // }
+    var current_date = new Date(watch('date')).getTime();
+    var exp_date = new Date(watch('patient_id')?.expiry_date).getTime();
+    if (newValue === 'Insurance') {
+      if (current_date > exp_date) {
+        setValue('patient_type', 'Cash');
+        toast.warn('Insurance expired.');
+      } else {
+        setValue('patient_type', newValue);
+        dispatch(SinglePatientInsurance(watch('patient_id')?.id));
+      }
+    } else {
+      setValue('patient_type', newValue);
+    }
 
     setValue('patient_type', newValue);
     dispatch(
@@ -318,8 +327,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           no_of_session: i?.no_of_session || '',
           quantity: i?.quantity,
           type: i?.type || '',
-          approval: 'No',
+          approval: i?.approval_status || 'NO',
           allow_bulk: i?.quantity <= 1 ? false : i?.inventory_setting_information?.allow_bulk || false,
+          ins_credit_vat_exempt: '',
         };
         if (i?.type === 'Service') {
           servicePkgObj.service_type = i?.service_type;
@@ -431,12 +441,27 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       vat_exempt_amt: vatExmptAmtTotal,
       grand_total: grandTotal,
       service_type: getUniqueOrderArr?.toString(),
-      so_type: 'Cash',
+      so_type: watch('patient_type'),
       so_information: {
         net_before_vat: beforeVatAmtTotal,
         tax: vatAmtTotal,
         citizen_vat_exemption: vatExmptAmtTotal,
         net_amount: grandTotal,
+        credit_applied: 0,
+        receipt_amount: 0,
+        pending_amount: 0,
+        // ins obj
+        insurance_credit_receivable: 0,
+        vat_on_insurance_credit_receivable: 0,
+        net_insurance_credit_receivable: 0,
+        coInsurance: 0,
+        coInsuranceMax: 0,
+        insurance_id: selectedPatientInsurance?.insurance_id || '',
+        policy_id: selectedPatientInsurance?.policy_id || '',
+        class_id: selectedPatientInsurance?.class_id || '',
+        credit_by_id: '',
+        credit_company_id: '',
+        credit_id: '',
       },
       bill_services: sArr,
     };
@@ -648,8 +673,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           staff_id: data?.staff_id?.id || '',
           specialty_id: data?.speciality_id?.id || '',
           sub_specialty_id: subSpValue,
-          chief_complaints: [],
-          diagnosis: [],
+          chief_complaints: cheifComplaintList,
+          diagnosis: icdCodeList,
           comment: data?.comment || '',
           visit_id: data?.visit_id || '',
           allow_sms: data?.allow_sms || false,

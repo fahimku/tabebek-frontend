@@ -8,10 +8,10 @@ import {
   useSelector,
 } from 'react-redux';
 import { TabPanel } from '../../components/ui/TabPanel';
-import CompleteApprovals from './components/CompleteApprovals';
-import InProcessApprovals from './components/InProcessApprovals';
-import PendingApprovals from './components/PendingApprovals';
-import ReviewedApprovals from './components/ReviewedApprovals';
+import PendingApproval from './pending-approval';
+import InProcessApproval from './in-process-approval';
+import ReviewedApproval from './reviewed-approval';
+import CompletedApproval from './completed-approval';
 // import { GetReviewApr } from './config/ApprovalApi';
 // import { getDateFormate, getToday } from 'src/constants/helper';
 
@@ -54,22 +54,22 @@ const ApprovalsMain = () => {
       </Box>
       {pending_approval?.view && (
         <TabPanel value={value} index={0}>
-          <PendingApprovals />
+          <PendingApproval />
         </TabPanel>
       )}
       {in_process_approval?.view && (
         <TabPanel value={value} index={1}>
-          <InProcessApprovals />
+          <InProcessApproval />
         </TabPanel>
       )}
       {reviewed_approval?.view && (
         <TabPanel value={value} index={2}>
-          <ReviewedApprovals />
+          <ReviewedApproval />
         </TabPanel>
       )}
       {completed_approval?.view && (
         <TabPanel value={value} index={3}>
-          <CompleteApprovals />
+          <CompletedApproval />
         </TabPanel>
       )}
     </>
@@ -77,14 +77,3 @@ const ApprovalsMain = () => {
 };
 
 export default ApprovalsMain;
-
-// {reviewed_approval?.view && (
-//   <Tab
-//     label={
-//       <Badge badgeContent={4} color="primary">
-//         Reviewed Approval
-//       </Badge>
-//     }
-//     {...a11yProps(2)}
-//   />
-// )}

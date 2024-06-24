@@ -27,3 +27,41 @@ export const GetSOInsuranceServices = createAsyncThunk('SOInsurance/GetSOInsuran
 
   return result;
 });
+
+export const CreateInsSO = createAsyncThunk('SOInsurance/CreateInsSO', async (body) => {
+  let result = await apiInstance
+    .post(`create-service-order`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetInsServiceOrder = createAsyncThunk('SOInsurance/GetInsServiceOrder', async (id) => {
+  let result = await AsyncInstance.get(`draft-service-order/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateInsSO = createAsyncThunk('SOInsurance/UpdateInsSO', async (body) => {
+  let result = await apiInstance
+    .post(`update-service-order/${body.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

@@ -231,6 +231,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   const { id } = useParams();
   const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
+  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
@@ -243,7 +244,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   const handleQty = useCallback((newValue, index) => {
     dispatch(handleServiceOrderStatus(true));
     dispatch(
-      handleSOSelectedItems({
+      handleInsSOSelectedItems({
         check: 'qty',
         value: newValue,
         index,
@@ -251,9 +252,11 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     );
 
     dispatch(
-      handleSOSelectedItems({
+      handleInsSOSelectedItems({
         check: 'calc',
         c_id: fetchObj?.patient_id?.country_id,
+        coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+        coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
       })
     );
   }, []);
@@ -267,7 +270,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleSOSelectedItems({
+        handleInsSOSelectedItems({
           check: 'discPercent',
           value: newValue,
           index,
@@ -275,9 +278,11 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       );
 
       dispatch(
-        handleSOSelectedItems({
+        handleInsSOSelectedItems({
           check: 'calc',
           c_id: fetchObj?.patient_id?.country_id,
+          coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+          coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
         })
       );
     }
@@ -294,7 +299,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleSOSelectedItems({
+        handleInsSOSelectedItems({
           check: 'discAmt',
           value: newValue,
           index,
@@ -302,10 +307,11 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       );
 
       dispatch(
-        handleSOSelectedItems({
+        handleInsSOSelectedItems({
           check: 'calc',
           c_id: fetchObj?.patient_id?.country_id,
-          isDamt: true,
+          coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+          coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
         })
       );
     }
@@ -419,81 +425,94 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       name: 'Disc.(%)',
       sortable: false,
       omit: false,
-      cell: (row, index) => (
-        <Box
-          sx={{
-            ':hover': {
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              border: IsDisableDisc || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
-              height: '100%',
-            },
-          }}
-        >
-          <MuiTextField
-            inputValue={Number(getFixedAmount(row?.discount)).toString()}
-            type="number"
-            disabled={IsDisableDisc || row?.type === 'Package'}
-            changehandler={(newValue) => handleDiscount(newValue, row, index)}
-          />
-        </Box>
-      ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
-      // selector: (row) => fNumber(row?.discount) || 0,
+      selector: (row) => fNumber(row?.discount) || 0,
     },
     {
       name: 'Disc. Amt.',
       sortable: false,
       omit: false,
-      cell: (row, index) => (
-        <Box
-          sx={{
-            ':hover': {
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              border: IsDisableDiscAmt || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
-              height: '100%',
-            },
-          }}
-        >
-          <MuiTextField
-            inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-            type="number"
-            disabled={IsDisableDiscAmt || row?.type === 'Package'}
-            changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
-          />
-        </Box>
-      ),
-      conditionalCellStyles: [
-        {
-          when: (row) => row?.discount_amount >= 0,
-          style: {
-            padding: '0',
-          },
-        },
-      ],
-      // selector: (row) => fNumber(row?.discount_amount) || 0,
+      selector: (row) => fNumber(row?.discount_amount) || 0,
     },
+    // {
+    //   name: 'Disc.(%)',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row, index) => (
+    //     <Box
+    //       sx={{
+    //         ':hover': {
+    //           display: 'flex',
+    //           justifyContent: 'center',
+    //           alignItems: 'center',
+    //           border: IsDisableDisc || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
+    //           height: '100%',
+    //         },
+    //       }}
+    //     >
+    //       <MuiTextField
+    //         inputValue={Number(getFixedAmount(row?.discount)).toString()}
+    //         type="number"
+    //         disabled={IsDisableDisc || row?.type === 'Package'}
+    //         changehandler={(newValue) => handleDiscount(newValue, row, index)}
+    //       />
+    //     </Box>
+    //   ),
+    //   conditionalCellStyles: [
+    //     {
+    //       when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+    //       style: {
+    //         padding: '0',
+    //       },
+    //     },
+    //   ],
+    // },
+    // {
+    //   name: 'Disc. Amt.',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row, index) => (
+    //     <Box
+    //       sx={{
+    //         ':hover': {
+    //           display: 'flex',
+    //           justifyContent: 'center',
+    //           alignItems: 'center',
+    //           border: IsDisableDiscAmt || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
+    //           height: '100%',
+    //         },
+    //       }}
+    //     >
+    //       <MuiTextField
+    //         inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+    //         type="number"
+    //         disabled={IsDisableDiscAmt || row?.type === 'Package'}
+    //         changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
+    //       />
+    //     </Box>
+    //   ),
+    //   conditionalCellStyles: [
+    //     {
+    //       when: (row) => row?.discount_amount >= 0,
+    //       style: {
+    //         padding: '0',
+    //       },
+    //     },
+    //   ],
+    // },
     {
       name: 'VAT(%)',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax) : '-'),
+      selector: (row) => {
+        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage;
+        return row?.type === 'Service' ? tax : '-';
+      },
     },
     {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat) || 0,
+      selector: (row) => fNumber(row?.vat_amount) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
@@ -506,6 +525,12 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.net_amount) || 0,
+    },
+    {
+      name: 'Approval Status',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.approval_status || '-',
     },
     {
       name: (

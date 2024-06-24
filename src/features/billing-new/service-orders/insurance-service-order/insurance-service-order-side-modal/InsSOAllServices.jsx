@@ -27,9 +27,10 @@ const InsSOAllServices = () => {
     },
   });
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
   const { soInsuranceServices } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const buID = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -37,14 +38,14 @@ const InsSOAllServices = () => {
 
   const body = {
     insurance_id: selectedPatientInsurance?.insurance_id || '',
-    policy_id: selectedPatientInsurance?.insurance_id || '',
-    class_id: selectedPatientInsurance?.insurance_id || '',
+    policy_id: selectedPatientInsurance?.policy_id || '',
+    class_id: selectedPatientInsurance?.class_id || '',
   };
 
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    dispatch(GetClassification(userData?.default_login_business_unit_id))
+    dispatch(GetClassification(buID))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {

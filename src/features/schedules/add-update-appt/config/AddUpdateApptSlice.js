@@ -106,6 +106,8 @@ const AddUpdateApptSlice = createSlice({
     singleApptLogs: [],
     recentStaffBreak: [],
     apptStaffRoster: null,
+    icdList: [],
+    apptInsServicesList: [],
   },
   reducers: {
     handleApptType: (state, { payload }) => {
@@ -436,6 +438,33 @@ const AddUpdateApptSlice = createSlice({
         state.recurringList = arr;
       }
     },
+    handleApptCheifComplaint: (state, { payload }) => {
+      var arr = [...state.cheifComplaintList];
+      if (payload?.check === 'add') {
+        arr.push({
+          chief_complaint: payload?.item,
+        });
+        state.cheifComplaintList = arr;
+      } else if (payload?.check === 'remove') {
+        let newArr = arr.filter((item) => item?.chief_complaint !== payload?.item?.chief_complaint);
+        state.cheifComplaintList = newArr;
+      }
+    },
+    handleApptIcdCode: (state, { payload }) => {
+      var arr = [...state.icdCodeList];
+      if (payload?.check === 'add') {
+        const index = arr.findIndex((item) => item?.icd_code === payload?.item?.icd_code);
+
+        if (index === -1) {
+          arr.push(payload?.item);
+        }
+
+        state.icdCodeList = arr;
+      } else if (payload?.check === 'remove') {
+        let newArr = arr.filter((item) => item?.icd_code !== payload?.item?.icd_code);
+        state.icdCodeList = newArr;
+      }
+    },
   },
   extraReducers: {
     ['apptAddUpdate/SearchApptPatient/fulfilled']: (state, { payload: { data, status } }) => {
@@ -707,6 +736,22 @@ const AddUpdateApptSlice = createSlice({
         }
       }
     },
+    ['apptAddUpdate/GetCodeAndComplaints/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.cheifComplaintList = data?.chief_complaint;
+        state.icdCodeList = data?.diagnos;
+      }
+    },
+    ['apptAddUpdate/GetApptICDCode/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.icdList = data?.data;
+      }
+    },
+    ['apptAddUpdate/ApptInsServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptInsServicesList = data?.data;
+      }
+    },
   },
 });
 
@@ -722,6 +767,8 @@ export const {
   handleStaffRosterBreak,
   handleAptFrom,
   handleAptRecurring,
+  handleApptCheifComplaint,
+  handleApptIcdCode,
 } = AddUpdateApptSlice.actions;
 
 export default AddUpdateApptSlice.reducer;

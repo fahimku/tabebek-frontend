@@ -17,6 +17,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import moment from 'moment';
 
 export const handleStatus = (status) => {
   var color = '';
@@ -106,6 +107,7 @@ const ServiceOrderTable = ({ tableData, filters, loading, totalRows, handlePageC
         state: {
           isView: false,
           status: row?.status,
+          billType: row?.bill_type,
         },
       });
     } else if (billing_service_order?.view) {
@@ -137,7 +139,7 @@ const ServiceOrderTable = ({ tableData, filters, loading, totalRows, handlePageC
       name: 'Date',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+      selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : '-'),
       // selector: (row) => Changed by bagicha sir
       //   row?.appt_class_information?.appointment_date
       //     ? getDateFormate(new Date(row?.appt_class_information?.appointment_date))
