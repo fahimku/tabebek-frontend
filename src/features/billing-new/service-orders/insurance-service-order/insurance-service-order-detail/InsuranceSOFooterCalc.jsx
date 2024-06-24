@@ -102,10 +102,11 @@ const InsuranceSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch
               disabled={viewOnly}
               inputValue={watch('receipt_amount')}
               changehandler={(newValue) => {
-                if (newValue <= insSOFooterObj?.net_amount) {
+                var netAmt = fNumber(insSOFooterObj?.net_amount);
+                if (newValue <= netAmt) {
                   setValue('receipt_amount', newValue);
                 } else {
-                  setValue('receipt_amount', insSOFooterObj?.net_amount);
+                  setValue('receipt_amount', netAmt);
                 }
                 handleAdded();
               }}

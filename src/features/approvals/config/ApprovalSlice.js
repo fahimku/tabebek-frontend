@@ -1,9 +1,18 @@
 import { createSlice } from '@reduxjs/toolkit';
+import moment from 'moment';
 import { toast } from 'react-toastify';
 
 const ApprovalSlice = createSlice({
   name: 'approval',
   initialState: {
+    pendingAprlFilter: {
+      start_date: moment(new Date()),
+      end_date: moment(new Date()),
+      patient_id: '',
+      staff_id: '',
+      insurance_company_id: '',
+      order_number: '',
+    },
     pendingAprList: [],
     singlePendingApr: {},
     inProgressAprList: [],
@@ -15,8 +24,17 @@ const ApprovalSlice = createSlice({
     singleCompletedApr: {},
     checkedArr: [],
     completedApprovalUcafList: {},
+    approvalDoctors: [],
+    aprlInsuranceList: [],
   },
   reducers: {
+    handlePendingFilters: (state, { payload }) => {
+      if (payload?.check === 'changeValue') {
+        state.pendingAprlFilter[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.pendingAprlFilter = payload;
+      }
+    },
     handleUcafData: (state, _) => {
       state.ucafDataList = {};
     },
@@ -218,10 +236,21 @@ const ApprovalSlice = createSlice({
         state.ucafDataList = data?.data;
       }
     },
+    ['approval/GetApprovalDoctors/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.approvalDoctors = data?.data;
+      }
+    },
+    ['approval/GetAprlInsurances/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.aprlInsuranceList = data?.data;
+      }
+    },
   },
 });
 
 export const {
+  handlePendingFilters,
   handleUcafData,
   handleApprovalList,
   handlePendingApprovals,

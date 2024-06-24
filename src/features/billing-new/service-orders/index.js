@@ -174,12 +174,12 @@ const ServiceOrders = () => {
   };
 
   const handleStartDate = (newValue) => {
-    body.start_date = getDateFormate(newValue);
+    body.start_date = newValue ? getDateFormate(newValue) : null;
     fetchList();
   };
 
   const handleEndDate = (newValue) => {
-    body.end_date = getDateFormate(newValue);
+    body.end_date = newValue ? getDateFormate(newValue) : null;
     fetchList();
   };
 

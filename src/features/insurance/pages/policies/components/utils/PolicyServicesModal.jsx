@@ -67,11 +67,12 @@ const PolicyServicesModal = ({ title, open, close }) => {
   const handleRowSelected = useCallback((state) => {
     setSelectedRows(state.selectedRows);
   }, []);
+  const columns = [];
 
   if (!localStorage.getItem('insuranceServiceAssignTable')) {
     const obj = {};
 
-    columns.map(({ hideShowValue }) => {
+    columns?.map(({ hideShowValue }) => {
       obj[hideShowValue] = true;
     });
 

@@ -10,6 +10,7 @@ import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 import { fTime24 } from 'src/utils/formatTime';
 import moment from 'moment';
 import { toast } from 'react-toastify';
+import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 
 const ApptPatientSearch = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
@@ -60,9 +61,13 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
       setEmptyPatientId(newValue?.id);
       setShow(true);
     } else {
-      if (newValue?.bill_type !== 'Cash' && current_date > exp_date) {
-        setValue('patient_type', 'Cash');
-        toast.warn('Insurance expired.');
+      if (newValue?.bill_type === 'Insurance') {
+        if (current_date > exp_date) {
+          setValue('patient_type', 'Cash');
+          toast.warn('Insurance expired.');
+        } else {
+          dispatch(SinglePatientInsurance(newValue?.id));
+        }
       } else {
         setValue('patient_type', newValue?.bill_type || '');
       }

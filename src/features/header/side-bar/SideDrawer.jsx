@@ -214,12 +214,12 @@ export default function MiniDrawer() {
       icon: icon('ic_billing'),
       role: billings?.view,
     },
-    // {
-    //   name: t('approval'),
-    //   to: '/approvals',
-    //   icon: approvalDelegationOutline,
-    //   role: approvals?.view,
-    // },
+    {
+      name: t('approval'),
+      to: '/approvals',
+      icon: icon('ic_account'),
+      role: approvals?.view,
+    },
     {
       name: t('clinical'),
       to: '/clinical',

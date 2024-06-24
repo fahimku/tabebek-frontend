@@ -276,3 +276,39 @@ export const GetApptLogs = createAsyncThunk('apptAddUpdate/GetApptLogs', async (
 
   return result;
 });
+
+export const GetCodeAndComplaints = createAsyncThunk('apptAddUpdate/GetCodeAndComplaints', async (id) => {
+  let result = await AsyncInstance.get(`appointment-chief-complaint-and-diagnos/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const GetApptICDCode = createAsyncThunk('apptAddUpdate/GetApptICDCode', async (text) => {
+  let result = await AsyncInstance.get(`search-icd-code/${text}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApptInsServices = createAsyncThunk('apptAddUpdate/ApptInsServices', async (body) => {
+  let result = await AsyncInstance.post(`branch-insuarnce-service`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

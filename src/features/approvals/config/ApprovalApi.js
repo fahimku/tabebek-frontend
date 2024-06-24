@@ -1,13 +1,13 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
 import apiInstance from '../../../config/AxiosInstance';
+import AsyncInstance from 'src/config/AsyncAxiosInstance';
 
 // pending approvals
 
 export const GetPendingApr = createAsyncThunk(
   'approval/GetPendingApr',
   async (body) =>
-    await apiInstance
-      .post(`pending-approval`, body)
+    await AsyncInstance.post(`pending-approval`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -35,8 +35,7 @@ export const PendingAprStatus = createAsyncThunk(
 export const GetInprocessApr = createAsyncThunk(
   'approval/GetInprocessApr',
   async (body) =>
-    await apiInstance
-      .post(`in-process-approval`, body)
+    await AsyncInstance.post(`in-process-approval`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -111,8 +110,7 @@ export const InprocessAprStatus = createAsyncThunk('approval/InprocessAprStatus'
 export const GetReviewApr = createAsyncThunk(
   'approval/GetReviewApr',
   async (body) =>
-    await apiInstance
-      .post(`reviewed-approval`, body)
+    await AsyncInstance.post(`reviewed-approval`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -166,8 +164,7 @@ export const ReviewAprStatus = createAsyncThunk('approval/ReviewAprStatus', asyn
 export const GetCompletedApr = createAsyncThunk(
   'approval/GetCompletedApr',
   async (body) =>
-    await apiInstance
-      .post(`completed-approval`, body)
+    await AsyncInstance.post(`completed-approval`, body)
       .then((response) => response)
       .catch((error) => error.response)
 );
@@ -222,6 +219,22 @@ export const GetInprocessApprovalUcaf = createAsyncThunk(
   async (id) =>
     await apiInstance
       .get(`in-process-approval-ucaf/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetApprovalDoctors = createAsyncThunk(
+  'approval/GetApprovalDoctors',
+  async (id) =>
+    await AsyncInstance.get(`business-unit-practitioner/${id}`)
+      .then((response) => response)
+      .catch((error) => error.response)
+);
+
+export const GetAprlInsurances = createAsyncThunk(
+  'approval/GetAprlInsurances',
+  async (id) =>
+    await AsyncInstance.get(`find-insuarnce/${id}`)
       .then((response) => response)
       .catch((error) => error.response)
 );

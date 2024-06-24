@@ -1,9 +1,6 @@
 import { getGrossAmount } from 'src/constants/helper';
 
 export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
-  let totalInsuranceBeforeVat = 0;
-  let totalInsuranceVatAmount = 0;
-
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
   let totalBeforeVat = 0;
@@ -11,8 +8,8 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
 
   let grossAmount = 0;
   let vatAmount = 0;
-  let singlePriceBeforeVat = 0;
   let singlePrice = 0;
+  let vatExmpt = 0;
 
   let totalPatientShare = 0;
   let totalPatientVat = 0;
@@ -26,9 +23,9 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
   let qtyValue = 0;
   let taxValue = 0;
   let netAmount = 0;
+  let totalQty = 0;
   let indexedArr = null;
   let discountValue = 0;
-  let insuranceVatAmount = 0;
   let patientShare = 0;
   let patientVat = 0;
   let insuranceShare = 0;
@@ -48,17 +45,10 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
 
       grossAmount = getGrossAmount(qtyValue, grossValue);
 
-      // single price before vat
-      singlePriceBeforeVat = grossAmount - discountAmount;
-
       singlePrice = grossAmount - discountAmount;
 
-      vatAmount = (singlePrice / 100) * taxValue;
-      var vatExmpt = isExempt ? vatAmount : 0;
-      insuranceVatAmount = (singlePriceBeforeVat / 100) * taxValue;
-
       // patient share one by one and total
-      patientShare = (singlePriceBeforeVat * coInsPatientShare) / 100;
+      patientShare = (singlePrice * coInsPatientShare) / 100;
 
       if (coInsMax > patientShare) {
         coInsMax -= patientShare;
@@ -69,6 +59,8 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
       }
 
       patientVat = (patientShare / 100) * taxValue;
+      vatExmpt = isExempt ? (patientShare / 100) * taxValue : 0;
+      console.log(isExempt, item?.vat_exemption);
 
       totalPatientShare += patientShare;
       totalPatientVat += patientVat;
@@ -76,7 +68,7 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
 
       // insurance receivable one by one in table and total
       insuranceShare = 100 - coInsPatientShare;
-      insuranceReceivable = (singlePriceBeforeVat * insuranceShare) / 100 + patientExtraValue;
+      insuranceReceivable = (singlePrice * insuranceShare) / 100 + patientExtraValue;
 
       insuranceReceivableVat = (insuranceReceivable / 100) * taxValue;
 
@@ -84,25 +76,25 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
       totalInsuranceReceivableVat += insuranceReceivableVat;
       // end insurance receivable
 
-      totalInsuranceBeforeVat += singlePriceBeforeVat;
-      totalInsuranceVatAmount += insuranceVatAmount;
-
-      netAmount = singlePrice + vatAmount - vatExmpt;
-
+      netAmount = singlePrice + insuranceReceivableVat + patientVat - vatExmpt;
+      vatAmount = patientVat + insuranceReceivableVat;
       indexedArr = arr[index];
 
       indexedArr.gross_amount = grossAmount;
+      indexedArr.before_vat = singlePrice;
       indexedArr.discount_amount = discountAmount;
       indexedArr.vat_amount = vatAmount;
       indexedArr.net_amount = netAmount;
       indexedArr.credit_insurance_share = insuranceReceivable;
       indexedArr.patient_share = patientShare;
+      indexedArr.vat_exemption = vatExmpt;
 
       totalGrossAmount += grossAmount;
       totalDiscountAmount += Number(discountAmount);
       totalBeforeVat += singlePrice;
       totalVatAmount += vatAmount;
       totalVatExmpt += vatExmpt;
+      totalQty += qtyValue;
     });
 
   return {
@@ -112,9 +104,8 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
     totalBeforeVat,
     totalVatAmount,
     totalVatExmpt,
+    totalQty,
 
-    totalInsuranceBeforeVat,
-    totalInsuranceVatAmount,
     totalPatientShare,
     totalPatientVat,
     totalInsuranceReceivable,

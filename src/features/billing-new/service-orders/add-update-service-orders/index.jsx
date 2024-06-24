@@ -1,5 +1,5 @@
 import React from 'react';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import CashServiceOrder from '../cash-service-order';
 import InsuranceServiceOrder from '../insurance-service-order';
@@ -7,15 +7,18 @@ import CreditServiceOrder from '../credit-service-order';
 
 const AddUpdateServiceOrder = () => {
   const { id } = useParams();
+  const { state } = useLocation();
   const { fetchObj } = useSelector((state) => state?.ServiceOrderSlice);
+
+  const pType = state?.billType || fetchObj?.patient_id?.bill_type;
 
   return (
     <>
-      {fetchObj?.patient_id?.bill_type === 'Insurance' ? (
+      {pType === 'Insurance' ? (
         <InsuranceServiceOrder />
-      ) : fetchObj?.patient_id?.bill_type === 'Credit' ? (
+      ) : pType === 'Credit' ? (
         <CreditServiceOrder />
-      ) : fetchObj?.patient_id?.bill_type === 'Cash' ? (
+      ) : pType === 'Cash' ? (
         <CashServiceOrder />
       ) : (
         <CashServiceOrder />
