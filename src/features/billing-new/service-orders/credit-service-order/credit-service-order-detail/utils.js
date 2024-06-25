@@ -1,32 +1,33 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const invoiceCreditServicesCalc = (arr, coinsurancePatientShare, coinsuranceMaximum) => {
+export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, coinsuranceMaximum) => {
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
   let totalBeforeVat = 0;
   let totalVatAmount = 0;
+  let totalVatExmpt = 0;
+  let totalQty = 0;
 
   let grossAmount = 0;
   let vatAmount = 0;
   let singlePriceBeforeVat = 0;
+  let vatExmpt = 0;
 
   let totalPatientShare = 0;
   let totalPatientVat = 0;
   let totalCreditReceivable = 0;
   let totalCreditReceivableVat = 0;
   let patientExtraValue = 0;
-  let isMoveForward = false;
 
-  if (arr?.length > 0) {
-    // var newcheckValue = arr?.findIndex((item) => item?.checkbox_status);
+  arr?.length > 0 &&
     arr?.forEach((item, index) => {
-      // if (item.checkbox_status === true) {
+      const isExempt = item?.vat_exemption
+        ? item?.vat_exemption > 0
+        : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
       const discountAmount = item?.discount_amount;
       const grossValue = item?.price;
       const qtyValue = item?.quantity;
-      const taxValue = item?.tax;
-
-      if (qtyValue < 1) isMoveForward = true;
+      const taxValue = parseFloat(item?.tax ? item?.tax : item?.tax_information?.precentage);
 
       grossAmount = getGrossAmount(qtyValue, grossValue);
 
@@ -55,10 +56,13 @@ export const invoiceCreditServicesCalc = (arr, coinsurancePatientShare, coinsura
         creditReceivable = coinsuranceMaximum;
         coinsuranceMaximum = 0;
       }
-      
-      const patientVat = ((patientShare + patientExtraValue) / 100) * taxValue;
 
-      totalPatientShare += patientShare + patientExtraValue;
+      var allPatientShare = patientShare + patientExtraValue;
+
+      const patientVat = (allPatientShare / 100) * taxValue;
+      vatExmpt = isExempt ? (allPatientShare / 100) * taxValue : 0;
+
+      totalPatientShare += allPatientShare;
       totalPatientVat += patientVat;
       // end patient share
 
@@ -68,7 +72,7 @@ export const invoiceCreditServicesCalc = (arr, coinsurancePatientShare, coinsura
       totalCreditReceivableVat += creditReceivableVat;
       // end credit receivable
 
-      const netAmount = singlePriceBeforeVat + vatAmount;
+      const netAmount = singlePriceBeforeVat + creditReceivableVat + patientVat - vatExmpt;
 
       const indexedArr = arr[index];
 
@@ -77,33 +81,16 @@ export const invoiceCreditServicesCalc = (arr, coinsurancePatientShare, coinsura
       indexedArr.vat_amount = vatAmount;
       indexedArr.net_amount = netAmount;
       indexedArr.credit_insurance_share = creditReceivable;
-      indexedArr.patient_share = patientShare + patientExtraValue;
+      indexedArr.patient_share = allPatientShare;
+      indexedArr.vat_exemption = vatExmpt;
 
       totalGrossAmount += grossAmount;
       totalDiscountAmount += Number(discountAmount);
       totalBeforeVat += singlePriceBeforeVat;
       totalVatAmount += vatAmount;
-
-      // console.log({
-      //   coinsuranceMaximum,
-      //   creditReceivable,
-      //   patientExtraValue,
-      //   coinsurancePatientShare,
-      //   creditShare,
-      // });
-      // } else {
-      //   if (newcheckValue < 0) isMoveForward = true;
-      // }
+      totalVatExmpt += vatExmpt;
+      totalQty += qtyValue;
     });
-  }
-  //  else {
-  //   isMoveForward = true;
-  // }
-  // var moveBtn = document.getElementById('move_forward');
-  // if (moveBtn) {
-  //   moveBtn.disabled = isMoveForward;
-  //   moveBtn.style.backgroundColor = isMoveForward ? 'rgba(0, 0, 0, 0.12)' : '#0e90a9';
-  // }
 
   return {
     newArr: arr,
@@ -111,11 +98,12 @@ export const invoiceCreditServicesCalc = (arr, coinsurancePatientShare, coinsura
     totalDiscountAmount,
     totalBeforeVat,
     totalVatAmount,
+    totalVatExmpt,
+    totalQty,
 
     totalPatientShare,
     totalPatientVat,
     totalCreditReceivable,
     totalCreditReceivableVat,
-    patientExtraValue,
   };
 };
