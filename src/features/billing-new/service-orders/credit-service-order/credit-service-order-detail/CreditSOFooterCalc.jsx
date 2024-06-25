@@ -7,7 +7,7 @@ import { fNumber } from 'src/utils/formatNumber';
 
 const CreditSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch }) => {
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
-  const { creditSOFooterObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { creditSOFooterObj, creditSelectedItems } = useSelector((state) => state.CreditServiceOrderSlice);
 
   return (
     <>
@@ -32,28 +32,28 @@ const CreditSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch })
             <MuiTextField
               label="Credit Receivable"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.insurance_receivable)}
+              inputValue={fNumber(creditSOFooterObj?.credit_receivable)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="VAT on Credit Receivable"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.vat_on_insurance_receivable)}
+              inputValue={fNumber(creditSOFooterObj?.vat_on_credit_receivable)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Citizen VAT Exemption on Credit Receivable"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.net_insurance_receivable)}// need to change
+              inputValue={fNumber(creditSOFooterObj?.citizen_vat_exemption)}
             />
           </Grid>
           <Grid item xs={12}>
             <MuiTextField
               label="Net Credit Receivable"
               disabled={true}
-              inputValue={fNumber(creditSOFooterObj?.net_insurance_receivable)}
+              inputValue={fNumber(creditSOFooterObj?.net_credit_receivable)}
             />
           </Grid>
         </Grid>
@@ -101,12 +101,13 @@ const CreditSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch })
               }}
             />
           </Grid>
+
           <Grid item xs={12} lg={6}>
             <MuiTextField
               name="receipt_amount"
               label="Receipt Amount"
               type="number"
-              disabled={viewOnly}
+              disabled={creditSelectedItems && creditSelectedItems?.length === 0 ? true : viewOnly}
               inputValue={watch('receipt_amount')}
               changehandler={(newValue) => {
                 if (newValue <= creditSOFooterObj?.net_amount) {
@@ -122,6 +123,7 @@ const CreditSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch })
               }}
             />
           </Grid>
+
           <Grid item xs={12}>
             <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
           </Grid>

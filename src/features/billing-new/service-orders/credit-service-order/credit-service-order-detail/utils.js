@@ -83,6 +83,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
       indexedArr.credit_insurance_share = creditReceivable;
       indexedArr.patient_share = allPatientShare;
       indexedArr.vat_exemption = vatExmpt;
+      indexedArr.before_vat = singlePriceBeforeVat;
 
       totalGrossAmount += grossAmount;
       totalDiscountAmount += Number(discountAmount);

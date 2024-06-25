@@ -1,6 +1,7 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { invoiceCreditServicesCalc } from '../credit-service-order-detail/utils';
 import { toast } from 'react-toastify';
+import { getFixedAmount } from 'src/constants/helper';
 
 const CreditServiceOrderSlice = createSlice({
   name: 'CreditServiceOrder',
@@ -88,6 +89,9 @@ const CreditServiceOrderSlice = createSlice({
         var newArr = arr?.filter((_, index) => index !== payload?.index);
 
         state.creditSelectedItems = newArr;
+      } else if (payload?.check === 'empty') {
+        state.footerTotalObj = null;
+        state.creditSOFooterObj = [];
       } else {
         console.log('something went wrong.');
       }
@@ -213,6 +217,10 @@ const CreditServiceOrderSlice = createSlice({
     //     console.log('something went wrong.');
     //   }
     // },
+    handleCreditSOReset: (state, { payload }) => {
+      state.creditSOFooterObj = null;
+      state.creditSelectedItems = [];
+    },
   },
 
   extraReducers: {
@@ -239,6 +247,6 @@ const CreditServiceOrderSlice = createSlice({
   },
 });
 
-export const { handleCreditSOSelectedItems } = CreditServiceOrderSlice.actions;
+export const { handleCreditSOSelectedItems, handleCreditSOReset } = CreditServiceOrderSlice.actions;
 
 export default CreditServiceOrderSlice.reducer;
