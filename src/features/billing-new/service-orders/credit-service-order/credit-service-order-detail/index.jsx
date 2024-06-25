@@ -2,7 +2,7 @@ import { Grid } from '@mui/material';
 import React, { useState } from 'react';
 import SOPatientDetail from '../../components/SOPatientDetail';
 import { useForm } from 'react-hook-form';
-import { useLocation } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 // import CustomerDetails from '../../cash-service-order/cash-service-order-detail/CustomerDetails';
 import CreditCustomerDetails from './CreditCustomerDetails';
 import CreditSOAssignedItemsTable from './CreditSOAssignedItemsTable';
@@ -18,20 +18,33 @@ import ServiceOrderSideModal from '../../cash-service-order/cash-service-order-s
 import CreditSOSideModal from '../credit-service-order-side-modal';
 import CreditSOFooterCalc from './CreditSOFooterCalc';
 import { useDispatch } from 'react-redux';
-import { CreateServiceOrder } from '../config/CreditServiceOrderApi';
+import { CreateServiceOrder, CreditUpdateServiceOrder } from '../config/CreditServiceOrderApi';
+import moment from 'moment';
+import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
+import { handleCreditSOReset, handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
+import { PatientCredit } from 'src/features/patients/config/PatientApi';
 
 const CreditServiceOrderMain = () => {
   const { state } = useLocation();
   const dispatch = useDispatch();
   const viewOnly = state?.isView;
+  const { id } = useParams();
+
   const { creditSelectedItems, creditSOFooterObj } = useSelector((state) => state.CreditServiceOrderSlice);
   const { fetchObj, serviceOrderStatus } = useSelector((state) => state?.ServiceOrderSlice);
-
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
+  const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+
+  const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
 
   const [show, setShow] = useState(false);
+  const [loading, setLoading] = useState(false);
 
+  const navigate = useNavigate();
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       customer_id: '',
@@ -46,6 +59,62 @@ const CreditServiceOrderMain = () => {
 
   const handleAdded = (value) => {
     dispatch(handleServiceOrderStatus(value));
+  };
+
+  const handleSelectedItems = () => {
+    var billArr = [];
+    // var Apptdate = new Date(singleServiceOrderObj?.appt_class_information?.appointment_date) > new Date('2012-01-01');
+    var Apptdate = new Date() > new Date('2012-01-01');
+    creditSelectedItems?.map((i) => {
+      var servicePkgObj = {
+        // id: singleServiceOrderObj?.status === 'Amend' ? i?.service_package_id : i?.id,
+        id: i?.id,
+        code: i?.code,
+        nphies_code: i?.nphies_code,
+        other_code: i?.other_code || '',
+        service_type: i?.service_type,
+        english_description: i?.english_description,
+        arabic_description: i?.arabic_description,
+        classification: i?.classification_information?.name || i?.classification,
+        sub_classification: i?.sub_classification_information?.name || i?.sub_classification,
+        price: i?.price,
+        gross_amount: i?.gross_amount,
+        discount: i?.discount,
+        discount_amount: i?.discount_amount,
+        before_vat: i?.before_vat,
+        vat: i?.vat_amount,
+        vat_exemption: i?.vat_exemption,
+        net_amount: i?.net_amount,
+        service_duration: i?.service_duration,
+        tax: i?.tax_information?.precentage || i?.tax || '',
+        no_of_session: i?.no_of_session || '',
+        quantity: i?.quantity,
+        type: i?.type,
+        approval: i?.approval_status || '',
+        allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+        ins_credit_vat_exempt: i?.vat_exemption,
+      };
+      var bulkStatus = false;
+      if (id && Apptdate) {
+        if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
+          bulkStatus = false;
+        } else {
+          bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+        }
+      } else {
+        bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+      }
+      servicePkgObj.order_item_id = i?.order_item_id;
+      servicePkgObj.service_order_id = i?.service_order_id;
+      servicePkgObj.service_type = i?.service_type;
+      servicePkgObj.allow_bulk = bulkStatus;
+      servicePkgObj.appt_qty = i?.appt_qty || 0;
+      billArr.push(servicePkgObj);
+    });
+    var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
+    const getUniqueOrderArr = [...new Set(mainOrderTypeList)];
+
+    return { billArr, getUniqueOrderArr };
   };
 
   const handleCreditSO = (type) => {
@@ -98,79 +167,83 @@ const CreditServiceOrderMain = () => {
     } else {
       var { billArr, getUniqueOrderArr } = handleSelectedItems();
       var usedAdvance = [];
-      // unallocatedPaymentList?.map((item) => {
-      //   if (Number(item?.allocate_amount) > 0) {
-      //     usedAdvance.push({
-      //       ...item,
-      //       allocate_amount: parseFloat(item?.allocate_amount),
-      //     });
-      //   }
-      // });
-      // const body = {
-      //   id: id || singleServiceOrderObj?.id,
-      //   obj: {
-      //     ins_credit_customer_id: '',
-      //     cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-      //     patient_id: singleServiceOrderObj?.patient_id || fetchObj?.patient_id?.id,
-      //     patient_type: 'Cash',
-      //     specialty_id: fetchObj?.specialty_id?.id,
-      //     sub_specialty_id: fetchObj?.sub_specialty_id?.id,
-      //     staff_id: fetchObj?.staff_id?.id,
-      //     bill_type: 'Cash',
-      //     business_unit_id: logedInBUObj?.id,
-      //     comment: watch('comment') || '',
-      //     activity_log: 'llllloooooogggggg',
-      //     delivery_date: moment(new Date()).format('DD-MM-YYYY'),
-      //     create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-      //     create_time: watch('create_time'),
-      //     allow_bulk: logedInBUObj?.setting?.allow_bulk,
-      //     customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
-      //     gross_amt: footerTotalObj?.gross_amount,
-      //     discount_amt: footerTotalObj?.discount_amount,
-      //     before_vat_amt: footerTotalObj?.before_vat,
-      //     vat_amt: footerTotalObj?.vat,
-      //     vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
-      //     grand_total: footerTotalObj?.net_amount,
-      //     quantity: footerTotalObj?.quantity,
-      //     service_type: getUniqueOrderArr?.toString(),
-      //     so_type: 'Cash',
-      //     paid_status: paidStatus,
-      //     pending_total: pendingAmt,
-      //     paid_total: totalReceived,
-      //     so_information: {
-      //       net_before_vat: footerTotalObj?.before_vat,
-      //       tax: footerTotalObj?.vat,
-      //       citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
-      //       net_amount: footerTotalObj?.net_amount,
-      //       credit_applied: advanceAmt,
-      //       receipt_amount: receiptAmt,
-      //       pending_amount: pendingAmt,
-      //       // ins obj empty
-      //       insurance_credit_receivable: 0,
-      //       vat_on_insurance_credit_receivable: 0,
-      //       net_insurance_credit_receivable: 0,
-      //       coInsurance: 0,
-      //       policy_id: '',
-      //       coInsuranceMax: 0,
-      //       class_id: '',
-      //       insurance_id: '',
-      //       credit_by_id: '',
-      //       credit_company_id: '',
-      //       credit_id: '',
-      //     },
-      //     advance_amount: usedAdvance,
-      //     payment_method: modeArr,
-      //     bill_services: billArr,
-      //     status: type,
-      //     cost_center_id: watch('cost_center_id') || '',
-      //     warehouses_id: watch('warehouses_id') || '',
-      //     appt_class_id: singleServiceOrderObj?.appt_class_id || '',
-      //     type: singleServiceOrderObj?.type || '',
-      //   },
-      // };
+      unallocatedPaymentList?.map((item) => {
+        if (Number(item?.allocate_amount) > 0) {
+          usedAdvance.push({
+            ...item,
+            allocate_amount: parseFloat(item?.allocate_amount),
+          });
+        }
+      });
+      const body = {
+        id: id || singleServiceOrderObj?.id,
+        obj: {
+          ins_credit_customer_id: '',
+          cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
+          patient_id: singleServiceOrderObj?.patient_id || fetchObj?.patient_id?.id,
+          patient_type: 'Credit',
+          specialty_id: fetchObj?.specialty_id?.id,
+          sub_specialty_id: fetchObj?.sub_specialty_id?.id,
+          staff_id: fetchObj?.staff_id?.id,
+          bill_type: 'Credit',
+          business_unit_id: logedInBUObj?.id,
+          comment: watch('comment') || '',
+          activity_log: '',
+          create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+          delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
+          create_time: watch('create_time'),
+          // allow_bulk: logedInBUObj?.setting?.allow_bulk,
+          allow_bulk: true,
+          customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
+          gross_amt: creditSOFooterObj?.gross_amount,
+          discount_amt: creditSOFooterObj?.discount_amount,
+          before_vat_amt: creditSOFooterObj?.before_vat,
+          vat_amt: creditSOFooterObj?.vat,
+          vat_exempt_amt: creditSOFooterObj?.citizen_vat_exemption,
+          grand_total: creditSOFooterObj?.net_amount,
+          quantity: creditSOFooterObj?.quantity,
+          service_type: getUniqueOrderArr?.toString(),
+          so_type: 'Cash Credit',
+          paid_status: paidStatus,
+          pending_total: pendingAmt,
+          paid_total: totalReceived,
+          so_information: {
+            net_before_vat: creditSOFooterObj?.before_vat,
+            tax: creditSOFooterObj?.vat,
+            citizen_vat_exemption: creditSOFooterObj?.citizen_vat_exemption,
+            net_amount: creditSOFooterObj?.net_amount,
+            credit_applied: advanceAmt,
+            receipt_amount: receiptAmt,
+            pending_amount: pendingAmt,
+            // ins obj
+
+            insurance_credit_receivable: creditSOFooterObj?.credit_receivable,
+            vat_on_insurance_credit_receivable: creditSOFooterObj?.vat_on_credit_receivable,
+            net_insurance_credit_receivable: creditSOFooterObj?.net_credit_receivable,
+            coInsurance: selectedPatientCredit?.patient_share,
+            coInsuranceMax: selectedPatientCredit?.maximum_payable,
+
+            policy_id: '',
+            class_id: '',
+            insurance_id: '',
+            credit_by_id: '',
+            credit_company_id: '',
+
+            credit_id: selectedPatientCredit?.credit_id,
+          },
+          advance_amount: usedAdvance,
+          payment_method: modeArr,
+          bill_services: billArr,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: singleServiceOrderObj?.appt_class_id || '',
+          type: singleServiceOrderObj?.type || '',
+        },
+      };
       if (id) {
         setLoading(true);
-        dispatch(CreateServiceOrder(body))
+        dispatch(CreditUpdateServiceOrder(body))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
@@ -183,7 +256,7 @@ const CreditServiceOrderMain = () => {
                 }
               } else {
                 dispatch(
-                  handleInsSOSelectedItems({
+                  handleCreditSOSelectedItems({
                     check: 'empty',
                   })
                 );
@@ -192,11 +265,7 @@ const CreditServiceOrderMain = () => {
                     check: 'empty',
                   })
                 );
-                dispatch(
-                  handleInsSOReset({
-                    check: 'reset',
-                  })
-                );
+                dispatch(handleCreditSOReset());
                 handleStateApi(id);
                 dispatch(handleServiceOrderStatus(false));
                 // navigate(`/view-service-order`, {
@@ -219,24 +288,31 @@ const CreditServiceOrderMain = () => {
           staff_id: fetchObj?.staff_id?.id,
           bill_type: 'Credit',
           business_unit_id: logedInBUObj?.id,
-          // comment: watch('comment') || '',
+          comment: watch('comment') || '',
           // delivery_date: moment(new Date()).format('DD-MM-YYYY'),
           delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
           create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
           create_time: watch('create_time'),
           allow_bulk: true,
-          gross_amt: creditSOFooterObj?.gross_amount,
-          discount_amt: creditSOFooterObj?.discount_amount,
-          before_vat_amt: creditSOFooterObj?.net_before_vat,
-          vat_amt: creditSOFooterObj?.tax,
-          vat_exempt_amt: creditSOFooterObj?.citizen_vat_exemption,
+          gross_amt: creditSOFooterObj?.gross_amount || 0,
+          discount_amt: creditSOFooterObj?.discount_amount || 0,
+          before_vat_amt: creditSOFooterObj?.net_before_vat || 0,
+
+          vat_amt: creditSOFooterObj?.tax || 0,
+          vat_exempt_amt: creditSOFooterObj?.citizen_vat_exemption || 0,
+
           grand_total: creditSOFooterObj?.net_amount,
+
           quantity: creditSOFooterObj?.quantity,
+
           service_type: getUniqueOrderArr?.toString(),
-          so_type: 'Credit',
+
+          so_type: 'Cash Credit', // need to confirm
           paid_status: paidStatus,
+          // paid_status: 'Unpaid',
           pending_total: pendingAmt,
           paid_total: totalReceived,
+
           so_information: {
             net_before_vat: creditSOFooterObj?.net_before_vat,
             tax: creditSOFooterObj?.tax,
@@ -245,26 +321,31 @@ const CreditServiceOrderMain = () => {
             credit_applied: advanceAmt,
             receipt_amount: receiptAmt,
             pending_amount: pendingAmt,
+
+            citizen_vat_exemption_insurance_credit_receivable: creditSOFooterObj?.vat_exemption_credit_receivable,
+
             // ins obj
-            insurance_credit_receivable: creditSOFooterObj?.insurance_receivable,
-            vat_on_insurance_credit_receivable: creditSOFooterObj?.vat_on_insurance_receivable,
-            net_insurance_credit_receivable: creditSOFooterObj?.net_insurance_receivable,
-            coInsurance: selectedPatientInsurance?.coinsurance_patient_share,
-            coInsuranceMax: selectedPatientInsurance?.coinsurance_maximum,
-            insurance_id: selectedPatientInsurance?.insurance_id,
-            policy_id: selectedPatientInsurance?.policy_id,
-            class_id: selectedPatientInsurance?.class_id,
+            insurance_credit_receivable: creditSOFooterObj?.credit_receivable,
+            vat_on_insurance_credit_receivable: creditSOFooterObj?.vat_on_credit_receivable,
+            net_insurance_credit_receivable: creditSOFooterObj?.net_credit_receivable,
+            insurance_id: '',
+            policy_id: '',
+            class_id: '',
+
+            coInsurance: selectedPatientCredit?.patient_share,
+            coInsuranceMax: selectedPatientCredit?.maximum_payable,
+
             credit_by_id: '',
             credit_company_id: '',
-            credit_id: '',
+            credit_id: selectedPatientCredit?.credit_id,
           },
           advance_amount: usedAdvance,
           payment_method: modeArr,
           bill_services: billArr,
-          is_so: true,
+          // is_so: true,
         };
         setLoading(true);
-        dispatch(CreateInsSO(createBody))
+        dispatch(CreateServiceOrder(createBody))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
@@ -281,6 +362,197 @@ const CreditServiceOrderMain = () => {
       }
     }
   };
+
+  // const handleStateApi = (stId) => {
+  //   dispatch(
+  //     handleSplitPaymentMode({
+  //       check: 'empty',
+  //     })
+  //   );
+  //   dispatch(GetApprovedServiceOrderView(stId))
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         const newObj = data?.data;
+  //         dispatch(
+  //           handleSOSelectedItems({
+  //             check: 'calc',
+  //             c_id: newObj?.patient_information?.country_id,
+  //           })
+  //         );
+  //         dispatch(handlePrintObjectServiceOrderView(newObj));
+  //         var cdate = newObj?.create_date?.split(' ')[0];
+  //         var ctime = newObj?.create_date?.split(' ')[1];
+  //         // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+  //         setValue('create_date', new Date(cdate) || new Date());
+  //         setValue('create_time', ctime || currentTime());
+  //         setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
+  //         setValue('customer_purchase_order', '');
+  //         setValue('order_type', '');
+  //         setValue('warehouses_id', '');
+  //         setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
+  //         dispatch(
+  //           handleUnallocateAmount({
+  //             check: 'fillAllow',
+  //             advanceAmt: newObj?.cash_so_information?.credit_applied,
+  //           })
+  //         );
+
+  //         const spObj = {
+  //           id: newObj?.speciality_information?.id,
+  //           speciality_name: newObj?.speciality_information?.name,
+  //         };
+
+  //         dispatch(
+  //           handleFetchObj({
+  //             check: 'replaceObj',
+  //             specialty_id: spObj,
+  //             sub_specialty_id: newObj?.sub_speciality_information,
+  //             staff_id: newObj?.staff_information || '',
+  //             patient_id: { ...newObj?.patient_information, bill_type: newObj?.bill_type } || '',
+  //           })
+  //         );
+
+  //         var pArr = [];
+  //         newObj?.payment_method?.map((i) => {
+  //           pArr.push({
+  //             id: i?.id,
+  //             mode_of_payment: i?.mode_information,
+  //             amount: i?.amount,
+  //             trans_id: i?.payment_transaction_id,
+  //           });
+  //         });
+  //         dispatch(
+  //           handleSplitPaymentMode({
+  //             check: 'list',
+  //             newArr: pArr,
+  //           })
+  //         );
+  //       }
+  //     });
+  // };
+
+  const handleDraftSingleApi = (dId) => {
+    dispatch(
+      handleSplitPaymentMode({
+        check: 'empty',
+      })
+    );
+    dispatch(GetSingleServiceOrder(dId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+
+          dispatch(
+            handleSOSelectedItems({
+              check: 'calc',
+              c_id: newObj?.patient_information?.country_id,
+            })
+          );
+
+          var cdate = newObj?.create_date?.split(' ')[0];
+          var ctime = newObj?.create_date?.split(' ')[1];
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+          setValue('create_date', new Date(cdate) || new Date());
+          setValue('create_time', ctime || currentTime());
+
+          setValue('customer_id', newObj?.cash_customer);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('warehouses_id', '');
+          setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
+          dispatch(
+            handleUnallocateAmount({
+              check: 'fillAllow',
+              advanceAmt: newObj?.cash_so_information?.credit_applied,
+            })
+          );
+
+          var pArr = [];
+          newObj?.payment_method?.map((i) => {
+            pArr.push({
+              id: i?.id,
+              mode_of_payment: i?.mode_information,
+              amount: i?.amount,
+              trans_id: i?.payment_transaction_id,
+            });
+          });
+          dispatch(
+            handleSplitPaymentMode({
+              check: 'list',
+              newArr: pArr,
+            })
+          );
+
+          const body = {
+            patient_id: newObj?.patient_information?.patient_id,
+            invoice_id: '',
+            service_order_id: id,
+          };
+          // setLoading(true);
+          dispatch(GetUnallocatedPayments(body))
+            .unwrap()
+            .then(({ data }) => {
+              console.log({ data }, 'data');
+              // setLoading(false);
+            });
+
+          dispatch(GetSOStaff())
+            .unwrap()
+            .then(({ data }) => {
+              if (data?.success) {
+                const findDoc = data?.data?.find((i) => i?.id === newObj?.staff_id);
+                dispatch(
+                  SOStaffSp({
+                    date: '',
+                    practitioner_id: findDoc?.id,
+                    allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+                  })
+                )
+                  .unwrap()
+                  .then(({ data }) => {
+                    if (data?.success && data?.data?.length > 0) {
+                      const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
+                      const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
+
+                      dispatch(
+                        handleFetchObj({
+                          check: 'replaceObj',
+                          specialty_id: findSp,
+                          sub_specialty_id: findSubSp,
+                          staff_id: findDoc || '',
+                          patient_id: newObj?.patient_information || '',
+                        })
+                      );
+                    }
+                  });
+              }
+            });
+        }
+      });
+  };
+
+  useEffect(() => {
+    if (state?.fromStatus) {
+      handleStateApi(state?.id);
+    }
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    reset();
+    if (state?.id) {
+      handleStateApi(state?.id);
+    } else if (id || singleServiceOrderObj?.id) {
+      handleDraftSingleApi(id || singleServiceOrderObj?.id);
+    } else if (state?.refrral_so_id) {
+      handleRefrralApi(state?.refrral_so_id);
+    }
+    setValue('order_type', 'Sales');
+    setValue('customer_id', {
+      id: 106,
+      name: 'Cash',
+    });
+  }, [state, id, singleServiceOrderObj?.id]);
 
   return (
     <>
