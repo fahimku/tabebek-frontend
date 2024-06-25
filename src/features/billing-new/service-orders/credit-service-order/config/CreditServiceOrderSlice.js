@@ -1,6 +1,4 @@
 import { createSlice } from '@reduxjs/toolkit';
-import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
-import { serviceOrderInsCalc } from '../../insurance-service-order/utils';
 import { invoiceCreditServicesCalc } from '../credit-service-order-detail/utils';
 import { toast } from 'react-toastify';
 
@@ -37,9 +35,7 @@ const CreditServiceOrderSlice = createSlice({
 
         var coInsWithVat = 0;
         var netAmount = 0;
-        var insurance_receivable = 0;
-        var vaton_insurance_receivable = 0;
-        var net_insurance_receivable = 0;
+        var net_credit_receivable = 0;
 
         const {
           newArr,
@@ -48,20 +44,17 @@ const CreditServiceOrderSlice = createSlice({
           totalBeforeVat,
           totalVatAmount,
           totalVatExmpt,
+          totalQty,
 
-          totalInsuranceBeforeVat,
-          totalInsuranceVatAmount,
+          totalCreditReceivable,
+          totalCreditReceivableVat,
           totalPatientShare,
           totalPatientVat,
-          totalInsuranceReceivable,
-          totalInsuranceReceivableVat,
         } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax);
 
         coInsWithVat = totalPatientShare + totalPatientVat;
         netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
-        insurance_receivable = totalInsuranceBeforeVat - totalPatientShare;
-        vaton_insurance_receivable = totalInsuranceVatAmount - totalPatientVat;
-        net_insurance_receivable = insurance_receivable + vaton_insurance_receivable;
+        net_credit_receivable = totalCreditReceivable + totalCreditReceivableVat;
 
         state.creditSOFooterObj = {
           ...state.creditSOFooterObj,
@@ -72,19 +65,16 @@ const CreditServiceOrderSlice = createSlice({
           // cash_invoice_information
           citizen_vat_exemption: parseFloat(totalVatExmpt),
           net_amount: parseFloat(netAmount),
+          quantity: totalQty,
           receipt_amount: parseFloat(netAmount),
           co_insurance_with_vat: parseFloat(coInsWithVat),
           co_insurance: parseFloat(totalPatientShare),
           vat_on_co_insurance: parseFloat(totalPatientVat),
-          //...................
-          care_points: 0,
-          availabe_credit: 0,
-          use_credit: 0,
-          insurance_receivable: parseFloat(totalInsuranceReceivable),
-          vat_on_insurance_receivable: parseFloat(totalInsuranceReceivableVat),
-          net_insurance_receivable: parseFloat(net_insurance_receivable),
-          coinsurance_patient_share: coInsPatientShare || '',
-          coinsurance_maximum: coInsMax || '',
+          // credit invoice info
+          credit_receivable: getFixedAmount(totalCreditReceivable),
+          vat_on_credit_receivable: getFixedAmount(totalCreditReceivableVat),
+          vat_exemption_credit_receivable: getFixedAmount(totalCreditReceivableVat),
+          net_credit_receivable: getFixedAmount(net_credit_receivable),
         };
         state.creditSelectedItems = newArr;
       } else if (payload?.check === 'qty') {

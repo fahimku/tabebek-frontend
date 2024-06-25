@@ -5,6 +5,7 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
   let totalDiscountAmount = 0;
   let totalBeforeVat = 0;
   let totalVatAmount = 0;
+  let totalVatExmpt = 0;
 
   let grossAmount = 0;
   let vatAmount = 0;
@@ -16,7 +17,6 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax) => {
   let totalInsuranceReceivable = 0;
   let totalInsuranceReceivableVat = 0;
   let patientExtraValue = 0;
-  let totalVatExmpt = 0;
 
   let discountAmount = 0;
   let grossValue = 0;
