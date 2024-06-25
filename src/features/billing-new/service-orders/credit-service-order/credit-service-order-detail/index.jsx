@@ -532,7 +532,11 @@ const CreditServiceOrderMain = () => {
         }
       });
   };
-
+  useEffect(() => {
+    if (id) {
+      dispatch(PatientCredit(fetchObj?.patient_id?.id));
+    }
+  }, []);
   useEffect(() => {
     if (state?.fromStatus) {
       handleStateApi(state?.id);
