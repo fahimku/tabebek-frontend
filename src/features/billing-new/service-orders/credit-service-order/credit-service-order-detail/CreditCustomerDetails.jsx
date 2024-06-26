@@ -31,7 +31,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch }) => {
             name="customer_id"
             label={t('Name')}
             disabled={true}
-            inputValue={selectedPatientInsurance?.insurance_name}
+            inputValue={selectedPatientInsurance?.credit_name}
           />
         </Grid>
         <Grid item xs={12} md={6}>
@@ -141,7 +141,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch }) => {
           </Grid>
         )}
         {amendFrom?.id && (
-          <Grid item xs={12} lg={6}>
+          <Grid item xs={12} lg={6} mt={2}>
             <MuiTextField
               name="amend_from"
               label={t('Amended From')}

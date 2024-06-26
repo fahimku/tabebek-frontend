@@ -84,6 +84,19 @@ const CreditServiceOrderSlice = createSlice({
 
         arr[payload?.index].quantity = qtyValue;
         state.creditSelectedItems = arr;
+      } else if (payload?.check === 'discPercent') {
+        var arr = [...state?.creditSelectedItems];
+        arr[payload?.index].discount = payload?.value;
+        state.creditSelectedItems = arr;
+      } else if (payload?.check === 'discAmt') {
+        var arr = [...state?.creditSelectedItems];
+        arr[payload?.index].discount_amount = payload?.value;
+
+        const discPercent =
+          Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
+        arr[payload.index].discount = (discPercent * 100).toFixed(6);
+
+        state.creditSelectedItems = arr;
       } else if (payload?.check === 'remove') {
         var arr = [...state?.creditSelectedItems];
         var newArr = arr?.filter((_, index) => index !== payload?.index);
