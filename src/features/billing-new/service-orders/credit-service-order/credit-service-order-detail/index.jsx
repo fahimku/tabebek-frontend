@@ -25,18 +25,16 @@ import ServiceOrderSideModal from '../../cash-service-order/cash-service-order-s
 import CreditSOSideModal from '../credit-service-order-side-modal';
 import CreditSOFooterCalc from './CreditSOFooterCalc';
 import { useDispatch } from 'react-redux';
-import { CreateServiceOrder, CreditUpdateServiceOrder } from '../config/CreditServiceOrderApi';
+import {
+  CreateServiceOrder,
+  CreditUpdateServiceOrder,
+  GetApprovedServiceOrderView,
+} from '../config/CreditServiceOrderApi';
 import moment from 'moment';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import { handleCreditSOReset, handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 import { PatientCredit } from 'src/features/patients/config/PatientApi';
-import {
-  GetApprovedServiceOrderView,
-  GetSOStaff,
-  GetSingleServiceOrder,
-  GetUnallocatedPayments,
-  SOStaffSp,
-} from '../../config/ServiceOrderApi';
+import { GetSOStaff, GetSingleServiceOrder, GetUnallocatedPayments, SOStaffSp } from '../../config/ServiceOrderApi';
 
 const CreditServiceOrderMain = () => {
   const { state } = useLocation();
@@ -397,6 +395,14 @@ const CreditServiceOrderMain = () => {
               c_id: newObj?.patient_information?.country_id,
             })
           );
+          // dispatch(
+          //   handleCreditSOSelectedItems({
+          //     check: 'calc',
+          //     c_id: newObj?.patient_information?.country_id,
+          //     coInsMax: data?.data?.maximum_payable,
+          //     coInsPatientShare: data?.data?.patient_share,
+          //   })
+          // );
           dispatch(handlePrintObjectServiceOrderView(newObj));
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
@@ -450,6 +456,15 @@ const CreditServiceOrderMain = () => {
               newArr: pArr,
             })
           );
+
+          dispatch(
+            handleCreditSOSelectedItems({
+              check: 'calc',
+              c_id: newObj?.patient_information?.country_id,
+              coInsMax: data?.data?.coinsurance_max,
+              coInsPatientShare: data?.data?.coinsurance_patient_share,
+            })
+          );
         }
       });
   };
@@ -472,6 +487,15 @@ const CreditServiceOrderMain = () => {
               c_id: newObj?.patient_information?.country_id,
             })
           );
+
+          // dispatch(
+          //   handleCreditSOSelectedItems({
+          //     check: 'calc',
+          //     c_id: newObj?.patient_information?.country_id,
+          //     coInsMax: data?.data?.maximum_payable,
+          //     coInsPatientShare: data?.data?.patient_share,
+          //   })
+          // );
 
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];

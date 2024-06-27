@@ -320,6 +320,7 @@ const CashSODetails = () => {
   };
 
   useEffect(() => {
+    console.log('state',state)
     if (state?.fromStatus) {
       handleStateApi(state?.id);
     }

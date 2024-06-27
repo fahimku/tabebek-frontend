@@ -111,7 +111,7 @@ const ServiceOrderTable = ({ tableData, filters, loading, totalRows, handlePageC
         },
       });
     } else if (billing_service_order?.view) {
-      navigate(`/view-service-order`, {
+      navigate(`/view-service-order/${row?.id}`, {
         state: {
           isView: true,
           id: row?.id,

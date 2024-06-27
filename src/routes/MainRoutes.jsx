@@ -184,8 +184,8 @@ import AddUpdateApptClass from 'src/features/schedules/pages/appointment-classes
 import ChartOfAccount from 'src/features/accounts/pages/chart-of-account/ChartOfAccount';
 import SpecialityOutlet from 'src/outlet/SpecialityOutlet';
 
-// import SpecialityMain from 'src/features/specialities';
-import SpecialityMain from 'src/features/Specialities';
+import SpecialityMain from 'src/features/specialities';
+// import SpecialityMain from 'src/features/Specialities';
 import AddUpdateClassification from 'src/features/Classifications/add-update-Classification/AddUpdateClassification';
 import ClassificationMain from 'src/features/Classifications';
 import ClassificationOutlet from 'src/outlet/ClassificationOutlet';
@@ -325,7 +325,7 @@ import AppointmentDashboard from 'src/features/schedules/pages/appointments/Appo
 import WaitingAppointmentMain from 'src/features/schedules/waiting';
 import PatientDemographics from 'src/features/reports/components/patient-reports/patient-demographics/PatientDemographics';
 import CustomersGroupMain from 'src/features/sales/pages/customer-groups/CustomersGroupMain';
-import AddUpdateCustomerGroup from 'src/features/sales/pages/customer-groups/components/AddUpdateCustomer';
+import AddUpdateCustomerGroup from 'src/features/sales/pages/customer-groups/components/AddUpdateCustomerGroup';
 
 import PayerMain from 'src/features/insurance/pages/insurance/PayerMain';
 
@@ -695,7 +695,7 @@ const MainRoutes = () => {
           <Route path="service-orders" element={<ServiceOrders />} />
           <Route path="add-service-order" element={<AddUpdateServiceOrder />} />
           <Route path="update-service-order/:id" element={<AddUpdateServiceOrder />} />
-          <Route path="view-service-order" element={<AddUpdateServiceOrder />} />
+          <Route path="view-service-order/:id" element={<AddUpdateServiceOrder />} />
 
           <Route path="delivery-notes" element={<DeliveryNotes />} />
           <Route path="add-delivery-note" element={<AddUpdateDeliveryNote />} />
