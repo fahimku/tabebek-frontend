@@ -5,16 +5,17 @@ import CashServiceOrder from '../cash-service-order';
 import InsuranceServiceOrder from '../insurance-service-order';
 import CreditServiceOrder from '../credit-service-order';
 
-
 const AddUpdateServiceOrder = () => {
-  const { id } = useParams();
   const { state } = useLocation();
-  const { fetchObj, singleServiceOrderObj } = useSelector((state) => state?.ServiceOrderSlice);
+  const { fetchObj } = useSelector((state) => state?.ServiceOrderSlice);
 
   const pType = state?.billType || fetchObj?.patient_id?.bill_type;
 
+
+
   return (
     <>
+      {/* <CreditServiceOrder /> */}
       {pType === 'Insurance' ? (
         <InsuranceServiceOrder />
       ) : pType === 'Credit' ? (

@@ -241,37 +241,12 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
-  const handleQty = useCallback((newValue, index) => {
-    dispatch(handleServiceOrderStatus(true));
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'qty',
-        value: newValue,
-        index,
-      })
-    );
-
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'calc',
-        c_id: fetchObj?.patient_id?.country_id,
-        coInsMax: selectedPatientCredit?.maximum_payable,
-        coInsPatientShare: selectedPatientCredit?.patient_share,
-      })
-    );
-  }, []);
-
-  const handleDiscount = useCallback((newValue, row, index) => {
-    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-    var totalDisc = userMaxDisc;
-    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
-
-    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
-    else {
+  const handleQty = useCallback(
+    (newValue, index) => {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
         handleCreditSOSelectedItems({
-          check: 'discPercent',
+          check: 'qty',
           value: newValue,
           index,
         })
@@ -285,37 +260,78 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
           coInsPatientShare: selectedPatientCredit?.patient_share,
         })
       );
-    }
-  }, []);
+    },
+    [fetchObj, selectedPatientCredit]
+  );
 
-  const handleDiscAmount = useCallback((newValue, row, index) => {
-    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
-    // parseFloat(row?.max_discount_amount) || 0;
-    var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-    if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
+  const handleDiscount = useCallback(
+    (newValue, row, index) => {
+      var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+      var totalDisc = userMaxDisc;
+      if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
 
-    if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
-    else {
-      dispatch(handleServiceOrderStatus(true));
-      dispatch(
-        handleCreditSOSelectedItems({
-          check: 'discAmt',
-          value: newValue,
-          index,
-        })
-      );
+      if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+      else {
+        dispatch(handleServiceOrderStatus(true));
+        dispatch(
+          handleCreditSOSelectedItems({
+            check: 'discPercent',
+            value: newValue,
+            index,
+          })
+        );
 
-      dispatch(
-        handleCreditSOSelectedItems({
+        console.log('IG tesyting', {
           check: 'calc',
           c_id: fetchObj?.patient_id?.country_id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
-        })
-      );
-    }
-  }, []);
+        });
+
+        dispatch(
+          handleCreditSOSelectedItems({
+            check: 'calc',
+            c_id: fetchObj?.patient_id?.country_id,
+            coInsMax: selectedPatientCredit?.maximum_payable,
+            coInsPatientShare: selectedPatientCredit?.patient_share,
+          })
+        );
+      }
+    },
+    [fetchObj, selectedPatientCredit]
+  );
+
+  const handleDiscAmount = useCallback(
+    (newValue, row, index) => {
+      var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+      var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
+      // parseFloat(row?.max_discount_amount) || 0;
+      var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+      if (itemMaxDiscAmt < userMaxDisc) totalDiscAmt = itemMaxDiscAmt;
+
+      if (newValue > totalDiscAmt) toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+      else {
+        dispatch(handleServiceOrderStatus(true));
+        dispatch(
+          handleCreditSOSelectedItems({
+            check: 'discAmt',
+            value: newValue,
+            index,
+          })
+        );
+
+        dispatch(
+          handleCreditSOSelectedItems({
+            check: 'calc',
+            c_id: fetchObj?.patient_id?.country_id,
+            coInsMax: selectedPatientCredit?.maximum_payable,
+            coInsPatientShare: selectedPatientCredit?.patient_share,
+          })
+        );
+      }
+    },
+    [fetchObj, selectedPatientCredit]
+  );
 
   useEffect(() => {
     if (isConfirm && service_order_add_item?.delete) {
@@ -495,13 +511,16 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       name: 'VAT(%)',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax) : '-'),
+      selector: (row) => {
+        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage;
+        return row?.type === 'Service' ? tax : '-';
+      },
     },
     {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat) || 0,
+      selector: (row) => fNumber(row?.vat_amount) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
