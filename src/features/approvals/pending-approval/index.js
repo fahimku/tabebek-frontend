@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Autocomplete, Box, CircularProgress, Grid, InputAdornment, TextField } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
@@ -19,26 +18,12 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 
 const PendingApproval = () => {
   const dispatch = useDispatch();
-  const fetchRef = useRef(false);
-  const orderNoRef = useRef('');
   const patientRef = useRef('');
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { calendarPatientList } = useSelector((state) => state.ApptCalendarSlice);
   const { pendingAprlFilter, approvalDoctors, aprlInsuranceList, pendingAprList } = useSelector(
     (state) => state.ApprovalSlice
   );
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { control, watch } = useForm({
-    defaultValues: {
-      start_date: moment(pendingAprlFilter?.start_date),
-      end_date: moment(pendingAprlFilter?.end_date),
-      patient_id: pendingAprlFilter?.patient_id,
-      staff_id: pendingAprlFilter?.staff_id,
-      order_number: pendingAprlFilter?.order_number,
-      insurance_company_id: pendingAprlFilter?.insurance_company_id,
-    },
-  });
-  const { pending_approval } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
 
   const [loading, setLoading] = useState(false);
@@ -48,25 +33,28 @@ const PendingApproval = () => {
 
   const body = {
     business_unit_id: logedInBUObj?.id || '',
-    patient_id: pendingAprlFilter?.patient_id,
-    staff_id: pendingAprlFilter?.staff_id,
-    order_number: pendingAprlFilter?.order_number,
+    patient_id: pendingAprlFilter?.patient_id?.id || '',
+    staff_id: pendingAprlFilter?.staff_id?.id || '',
+    order_number: pendingAprlFilter?.order_number || '',
     service_order_id: '',
-    insurance_company_id: pendingAprlFilter?.insurance_company_id,
-    start_date: moment(pendingAprlFilter?.start_date),
-    end_date: moment(pendingAprlFilter?.end_date),
+    insurance_company_id: pendingAprlFilter?.insurance_company_id?.id || '',
+    start_date: pendingAprlFilter?.start_date,
+    end_date: pendingAprlFilter?.end_date,
     start_point: 0,
     limit: 10,
   };
 
   const fetchList = () => {
     setLoading(true);
-    var sDate = watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : moment()?.format('DD-MM-YYYY');
-    var eDate = watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : moment()?.format('DD-MM-YYYY');
+    var sDate = moment(pendingAprlFilter?.start_date).format('DD-MM-YYYY');
+    var eDate = moment(pendingAprlFilter?.end_date).format('DD-MM-YYYY');
+    body.business_unit_id = logedInBUObj?.id || '';
     body.start_date = sDate;
     body.end_date = eDate;
-    body.patient_id = pendingAprlFilter?.patient_id;
-    body.order_number = watch('order_number');
+    body.patient_id = pendingAprlFilter?.patient_id?.id || '';
+    body.staff_id = pendingAprlFilter?.staff_id?.id || '';
+    body.insurance_company_id = pendingAprlFilter?.insurance_company_id?.id || '';
+    body.order_number = pendingAprlFilter?.order_number || '';
 
     dispatch(GetPendingApr(body))
       .unwrap()
@@ -79,10 +67,12 @@ const PendingApproval = () => {
   };
 
   useEffect(() => {
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    fetchList();
-  }, []);
+    // if (fetchRef.current) return;
+    // fetchRef.current = true;
+    if (logedInBUObj?.id) {
+      fetchList();
+    }
+  }, [logedinBusinessunitList]);
 
   const handlePatientSearch = useCallback(
     debounceFunc(() => {
@@ -142,19 +132,15 @@ const PendingApproval = () => {
     );
   };
 
-  const handleOrderChange = useCallback(
-    debounceFunc((newValue) => {
-      orderNoRef.current = newValue;
-      dispatch(
-        handlePendingFilters({
-          check: 'changeValue',
-          name: 'order_number',
-          value: newValue,
-        })
-      );
-    }, 1000),
-    []
-  );
+  const handleOrderChange = (newValue) => {
+    dispatch(
+      handlePendingFilters({
+        check: 'changeValue',
+        name: 'order_number',
+        value: newValue,
+      })
+    );
+  };
 
   const handleStartDate = (newValue) => {
     dispatch(
@@ -270,16 +256,11 @@ const PendingApproval = () => {
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
-          innerRef={orderNoRef}
           name="order_number"
           label={t('Order Number')}
           required={false}
           inputValue={pendingAprlFilter?.order_number}
           changehandler={(newValue) => handleOrderChange(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -287,7 +268,6 @@ const PendingApproval = () => {
           name="start_date"
           label={t('start_date')}
           inputFormat="dd-MM-yyyy"
-          maxDate={watch('end_date')}
           value={pendingAprlFilter?.start_date}
           handleChange={(newValue) => handleStartDate(newValue)}
         />
@@ -297,7 +277,6 @@ const PendingApproval = () => {
           name="end_date"
           label={t('End Date')}
           inputFormat="dd-MM-yyyy"
-          minDate={watch('start_date')}
           value={pendingAprlFilter?.end_date}
           handleChange={(newValue) => handleEndDate(newValue)}
         />
@@ -318,7 +297,6 @@ const PendingApproval = () => {
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
-          fetchList={fetchList}
         />
       </Box>
     </>

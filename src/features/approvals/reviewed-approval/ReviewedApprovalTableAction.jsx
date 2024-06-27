@@ -3,11 +3,14 @@ import React, { useState } from 'react';
 import UcafModal from '../utils/UcafModal';
 import { useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import ReviewedModal from '../utils/ReviewedModal';
 import { handleEmptyData } from '../config/ApprovalSlice';
-import { GetUcafData } from '../config/ApprovalApi';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { GetUcafData, ViewReviewApr } from '../config/ApprovalApi';
+import { useDispatch } from 'react-redux';
+import ReviewedModal from '../utils/reviewed-modal';
 
 const ReviewedApprovalTableAction = ({ selectedItem }) => {
+  const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { reviewed_approval } = roleHasPermissionList;
 
@@ -49,9 +52,9 @@ const ReviewedApprovalTableAction = ({ selectedItem }) => {
 
       <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
         {reviewed_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
-        <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem>
-        <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
-        <MenuItem onClick={() => handlePreAuth()}>PreAuth</MenuItem>
+        {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem> */}
+        {/* <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
+        <MenuItem onClick={() => handlePreAuth()}>PreAuth</MenuItem> */}
       </DropDown>
       {show && (
         <ReviewedModal

@@ -50,54 +50,23 @@ export const ViewInprocessApr = createAsyncThunk(
 );
 
 export const InprocessAprStatus = createAsyncThunk('approval/InprocessAprStatus', async (params) => {
-  const {
-    appointment_id,
-    patient_id,
-    staff_id,
-    insurance_company_id,
-    policy_id,
-    class_id,
-    approval_status,
-    approval_no,
-    medication_approval_no,
-    approval_expiry_date,
-    preauth,
-    medical_report,
-    serviceList,
-    medicineList,
-    remarks,
-    approval_date,
-    medication_approval_status,
-    medication_approval_date,
-    medication_expiry_date,
-    medication_preauth,
-    medication_remarks,
-    medication_medical_report,
-  } = params;
   const formData = new FormData();
-  formData.append('appointment_id', appointment_id);
-  formData.append('patient_id', patient_id);
-  formData.append('staff_id', staff_id);
-  formData.append('insurance_company_id', insurance_company_id);
-  formData.append('policy_id', policy_id);
-  formData.append('class_id', class_id);
-  formData.append('approval_status', approval_status);
-  formData.append('approval_no', approval_no);
-  formData.append('medication_approval_no', medication_approval_no);
-  formData.append('approval_expiry_date', approval_expiry_date);
-  formData.append('preauth', preauth);
-  formData.append('medical_report', medical_report);
-  formData.append('serviceList', serviceList);
-  formData.append('medicineList', medicineList);
-  formData.append('remarks', remarks);
-  formData.append('approval_date', approval_date);
-
-  formData.append('medication_approval_status', medication_approval_status);
-  formData.append('medication_approval_date', medication_approval_date);
-  formData.append('medication_expiry_date', medication_expiry_date);
-  formData.append('medication_preauth', medication_preauth);
-  formData.append('medication_remarks', medication_remarks);
-  formData.append('medication_medical_report', medication_medical_report);
+  formData.append('business_unit_id', params?.business_unit_id);
+  formData.append('service_order_id', params?.service_order_id);
+  formData.append('patient_id', params?.patient_id);
+  formData.append('staff_id', params?.staff_id);
+  formData.append('insurance_company_id', params?.insurance_company_id);
+  formData.append('policy_id', params?.policy_id);
+  formData.append('class_id', params?.class_id);
+  formData.append('approval_status', params?.approval_status);
+  formData.append('approval_number', params?.approval_number);
+  formData.append('approval_expiry_date', params?.approval_expiry_date);
+  formData.append('preauth', params?.preauth);
+  formData.append('item_ids', params?.item_ids);
+  formData.append('remarks', params?.remarks);
+  formData.append('approval_date', params?.approval_date);
+  formData.append('activity_log', params?.activity_log);
+  formData.append('comment', params?.comment);
 
   return await apiInstance
     .post(`change-status-in-process-approval`, formData)
@@ -124,34 +93,26 @@ export const ViewReviewApr = createAsyncThunk(
       .catch((error) => error.response)
 );
 
-export const ReviewAprStatus = createAsyncThunk('approval/ReviewAprStatus', async (body) => {
+export const ReviewAprStatus = createAsyncThunk('approval/ReviewAprStatus', async (params) => {
   const formData = new FormData();
-  formData.append('appointment_id', body?.appointment_id);
-  formData.append('patient_id', body?.patient_id);
-  formData.append('staff_id', body?.staff_id);
-  formData.append('insurance_company_id', body?.insurance_company_id);
-  formData.append('policy_id', body?.policy_id);
-  formData.append('class_id', body?.class_id);
-  formData.append('approval_status', body?.approval_status);
-  formData.append('approval_no', body?.approval_no);
-  formData.append('medication_approval_no', '');
-  formData.append('approval_expiry_date', body?.approval_expiry_date);
-  formData.append('preauth', body?.preauth);
-  formData.append('medical_report', body?.medical_report);
-  formData.append('serviceList', body?.serviceList);
-  formData.append('remarks', body?.remarks);
-  formData.append('approvel_table_id', body?.approvel_table_id);
-  formData.append('approval_date', body?.approval_date);
-  formData.append('medicineList', body?.medicineList);
-  formData.append('unCheckedServiceList', body?.unCheckedServiceList);
-
-  formData.append('unCheckedMedicationList', []);
-  formData.append('medication_approval_status', null);
-  formData.append('medication_approval_date', '');
-  formData.append('medication_expiry_date', '');
-  formData.append('medication_preauth', null);
-  formData.append('medication_remarks', '');
-  formData.append('medication_medical_report', '');
+  formData.append('id', params?.id);
+  formData.append('business_unit_id', params?.business_unit_id);
+  formData.append('service_order_id', params?.service_order_id);
+  formData.append('patient_id', params?.patient_id);
+  formData.append('staff_id', params?.staff_id);
+  formData.append('insurance_company_id', params?.insurance_company_id);
+  formData.append('policy_id', params?.policy_id);
+  formData.append('class_id', params?.class_id);
+  formData.append('approval_status', params?.approval_status);
+  formData.append('approval_number', params?.approval_number);
+  formData.append('approval_date', params?.approval_date);
+  formData.append('approval_expiry_date', params?.approval_expiry_date);
+  formData.append('preauth', params?.preauth);
+  formData.append('remarks', params?.remarks);
+  formData.append('item_ids', params?.item_ids);
+  formData.append('unCheckeServices', params?.unCheckeServices);
+  formData.append('activity_log', params?.activity_log);
+  formData.append('comment', params?.comment);
 
   return await apiInstance
     .post(`change-status-reviewed-approval`, formData)

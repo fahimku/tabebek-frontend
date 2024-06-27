@@ -3,12 +3,13 @@ import React, { useState } from 'react';
 import UcafModal from '../utils/UcafModal';
 import { useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import ReviewedModal from '../utils/ReviewedModal';
-import { handleEmptyData } from '../config/ApprovalSlice';
 import { GetCompletedApprovalUcaf, GetUcafData, ViewCompletedApr } from '../config/ApprovalApi';
 import CompletedModal from '../utils/CompletedModal';
+import { useDispatch } from 'react-redux';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
 
 const CompletedApprovalTableAction = ({ selectedItem }) => {
+  const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { complete_approval } = roleHasPermissionList;
 
@@ -61,12 +62,13 @@ const CompletedApprovalTableAction = ({ selectedItem }) => {
       </IconButton>
 
       <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
-        {complete_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
-        <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem>
+        {/* {complete_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>} */}
+        <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
+        {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem>
         <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
         <MenuItem disabled={selectedItem?.preauth !== null ? false : true} onClick={() => handlePreAuth()}>
           PreAuth
-        </MenuItem>
+        </MenuItem> */}
         {/* <MenuItem disabled={selectedItem?.invoice_information?.id ? false : true}>
           <InvoiceToolbar handleOpen={() => handleOpenPreview(selectedItem?.invoice_information?.id)}>
             <PerformaPrint invoice={printAbleInvoice} />

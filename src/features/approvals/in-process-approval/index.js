@@ -2,7 +2,6 @@ import { useRef } from 'react';
 import { Autocomplete, Box, CircularProgress, Grid, InputAdornment, TextField } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
-import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { debounceFunc } from 'src/constants/helper';
@@ -12,7 +11,7 @@ import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import { GetApprovalDoctors, GetAprlInsurances, GetInprocessApr } from '../config/ApprovalApi';
 import InProcessApprovalTable from './InProcessApprovalTable';
 import moment from 'moment';
-import { handlePendingFilters } from '../config/ApprovalSlice';
+import { handleInProgressFilters } from '../config/ApprovalSlice';
 import { CalendarPatient } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { insuranceStyle } from 'src/services/shared/sharedStyle';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -20,25 +19,12 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 const InProcessApproval = () => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
-  const orderNoRef = useRef('');
   const patientRef = useRef('');
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { calendarPatientList } = useSelector((state) => state.ApptCalendarSlice);
-  const { pendingAprlFilter, approvalDoctors, aprlInsuranceList, inProgressAprList } = useSelector(
+  const { inProgressAprlFilter, approvalDoctors, aprlInsuranceList, inProgressAprList } = useSelector(
     (state) => state.ApprovalSlice
   );
-  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { control, watch } = useForm({
-    defaultValues: {
-      start_date: moment(pendingAprlFilter?.start_date),
-      end_date: moment(pendingAprlFilter?.end_date),
-      patient_id: pendingAprlFilter?.patient_id,
-      staff_id: pendingAprlFilter?.staff_id,
-      order_number: pendingAprlFilter?.order_number,
-      insurance_company_id: pendingAprlFilter?.insurance_company_id,
-    },
-  });
-  const { pending_approval } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
 
   const [loading, setLoading] = useState(false);
@@ -48,25 +34,28 @@ const InProcessApproval = () => {
 
   const body = {
     business_unit_id: logedInBUObj?.id || '',
-    patient_id: pendingAprlFilter?.patient_id,
-    staff_id: pendingAprlFilter?.staff_id,
-    order_number: pendingAprlFilter?.order_number,
+    patient_id: inProgressAprlFilter?.patient_id?.id || '',
+    staff_id: inProgressAprlFilter?.staff_id?.id || '',
+    order_number: inProgressAprlFilter?.order_number || '',
     service_order_id: '',
-    insurance_company_id: pendingAprlFilter?.insurance_company_id,
-    start_date: moment(pendingAprlFilter?.start_date),
-    end_date: moment(pendingAprlFilter?.end_date),
+    insurance_company_id: inProgressAprlFilter?.insurance_company_id?.id || '',
+    start_date: moment(inProgressAprlFilter?.start_date),
+    end_date: moment(inProgressAprlFilter?.end_date),
     start_point: 0,
     limit: 10,
   };
 
   const fetchList = () => {
     setLoading(true);
-    var sDate = watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : moment()?.format('DD-MM-YYYY');
-    var eDate = watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : moment()?.format('DD-MM-YYYY');
+    var sDate = moment(inProgressAprlFilter?.start_date).format('DD-MM-YYYY');
+    var eDate = moment(inProgressAprlFilter?.end_date).format('DD-MM-YYYY');
+    body.business_unit_id = logedInBUObj?.id || '';
     body.start_date = sDate;
     body.end_date = eDate;
-    body.patient_id = pendingAprlFilter?.patient_id;
-    body.order_number = watch('order_number');
+    body.patient_id = inProgressAprlFilter?.patient_id?.id || '';
+    body.staff_id = inProgressAprlFilter?.staff_id?.id || '';
+    body.insurance_company_id = inProgressAprlFilter?.insurance_company_id?.id || '';
+    body.order_number = inProgressAprlFilter?.order_number || '';
 
     dispatch(GetInprocessApr(body))
       .unwrap()
@@ -102,7 +91,7 @@ const InProcessApproval = () => {
 
   const handlePatientName = (newValue) => {
     dispatch(
-      handlePendingFilters({
+      handleInProgressFilters({
         check: 'changeValue',
         name: 'patient_id',
         value: newValue,
@@ -118,7 +107,7 @@ const InProcessApproval = () => {
 
   const handleStaff = (newValue) => {
     dispatch(
-      handlePendingFilters({
+      handleInProgressFilters({
         check: 'changeValue',
         name: 'staff_id',
         value: newValue,
@@ -134,7 +123,7 @@ const InProcessApproval = () => {
 
   const handleInsurance = (newValue) => {
     dispatch(
-      handlePendingFilters({
+      handleInProgressFilters({
         check: 'changeValue',
         name: 'insurance_company_id',
         value: newValue,
@@ -142,23 +131,19 @@ const InProcessApproval = () => {
     );
   };
 
-  const handleOrderChange = useCallback(
-    debounceFunc((newValue) => {
-      orderNoRef.current = newValue;
-      dispatch(
-        handlePendingFilters({
-          check: 'changeValue',
-          name: 'order_number',
-          value: newValue,
-        })
-      );
-    }, 1000),
-    []
-  );
+  const handleOrderChange = (newValue) => {
+    dispatch(
+      handleInProgressFilters({
+        check: 'changeValue',
+        name: 'order_number',
+        value: newValue,
+      })
+    );
+  };
 
   const handleStartDate = (newValue) => {
     dispatch(
-      handlePendingFilters({
+      handleInProgressFilters({
         check: 'changeValue',
         name: 'start_date',
         value: newValue,
@@ -168,7 +153,7 @@ const InProcessApproval = () => {
 
   const handleEndDate = (newValue) => {
     dispatch(
-      handlePendingFilters({
+      handleInProgressFilters({
         check: 'changeValue',
         name: 'end_date',
         value: newValue,
@@ -211,7 +196,7 @@ const InProcessApproval = () => {
           options={calendarPatientList}
           getOptionLabel={(option) => pName(option) || ''}
           isOptionEqualToValue={(option, value) => option?.id === value?.id}
-          value={pendingAprlFilter.patient_id || ''}
+          value={inProgressAprlFilter.patient_id || ''}
           onChange={(_, data) => handlePatientName(data)}
           // inputValue={filtersPatientDemographics.staff_id}
           inputValue={patientName}
@@ -249,7 +234,7 @@ const InProcessApproval = () => {
           sx={insuranceStyle}
           options={approvalDoctors}
           getOptionLabel={(option) => option?.name || ''}
-          value={pendingAprlFilter?.staff_id}
+          value={inProgressAprlFilter?.staff_id}
           onChange={(e, newValue) => handleStaff(newValue)}
           onOpen={() => handleDocOpen()}
           renderInput={(params) => <TextField focused {...params} label="Practitioner" placeholder="Choose" />}
@@ -262,7 +247,7 @@ const InProcessApproval = () => {
           sx={insuranceStyle}
           options={aprlInsuranceList}
           getOptionLabel={(option) => option?.name || ''}
-          value={pendingAprlFilter?.insurance_company_id}
+          value={inProgressAprlFilter?.insurance_company_id}
           onChange={(e, newValue) => handleInsurance(newValue)}
           onOpen={() => handleInsOpen()}
           renderInput={(params) => <TextField focused {...params} label="Insurance" placeholder="Choose" />}
@@ -270,16 +255,11 @@ const InProcessApproval = () => {
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiTextField
-          innerRef={orderNoRef}
           name="order_number"
           label={t('Order Number')}
           required={false}
-          inputValue={pendingAprlFilter?.order_number}
+          inputValue={inProgressAprlFilter?.order_number}
           changehandler={(newValue) => handleOrderChange(newValue)}
-          control={control}
-          rules={{
-            required: false,
-          }}
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -287,8 +267,7 @@ const InProcessApproval = () => {
           name="start_date"
           label={t('start_date')}
           inputFormat="dd-MM-yyyy"
-          maxDate={watch('end_date')}
-          value={pendingAprlFilter?.start_date}
+          value={inProgressAprlFilter?.start_date}
           handleChange={(newValue) => handleStartDate(newValue)}
         />
       </Grid>
@@ -297,8 +276,7 @@ const InProcessApproval = () => {
           name="end_date"
           label={t('End Date')}
           inputFormat="dd-MM-yyyy"
-          minDate={watch('start_date')}
-          value={pendingAprlFilter?.end_date}
+          value={inProgressAprlFilter?.end_date}
           handleChange={(newValue) => handleEndDate(newValue)}
         />
       </Grid>
@@ -318,7 +296,6 @@ const InProcessApproval = () => {
           totalRows={totalRows}
           handlePerRowsChange={handlePerRowsChange}
           handlePageChange={handlePageChange}
-          fetchList={fetchList}
         />
       </Box>
     </>

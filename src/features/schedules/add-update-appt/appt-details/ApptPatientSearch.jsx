@@ -15,6 +15,7 @@ import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi'
 const ApptPatientSearch = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
   const searchRef = useRef('');
+  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { apptPatientSearchList, consulServiceObj, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
 
   // const [searchObj, setSearchObj] = useState();
@@ -52,7 +53,7 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
   const handlePatient = (newValue) => {
     setLoading(false);
     var current_date = new Date(watch('date')).getTime();
-    var exp_date = new Date(newValue?.expiry_date).getTime();
+    var exp_date = new Date(selectedPatientInsurance?.expiry_date).getTime();
 
     isPatientavailed(newValue?.id);
 
@@ -66,6 +67,7 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
           setValue('patient_type', 'Cash');
           toast.warn('Insurance expired.');
         } else {
+          setValue('patient_type', newValue?.bill_type || '');
           dispatch(SinglePatientInsurance(newValue?.id));
         }
       } else {

@@ -7,21 +7,34 @@ import MuiDialog from '../../../components/form/MuiDialog';
 import MuiTextField from '../../../components/form/MuiTextField';
 import MuiTable from '../../../components/ui/MuiTable';
 import NoData from '../../../components/ui/NoData';
-import { ChangeCompletedStatus } from '../config/ApprovalApi';
+// import { ChangeCompletedStatus } from '../config/ApprovalApi';
 import { handleReviewedApprovals } from '../config/ApprovalSlice';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
-import { getDateFormate } from '../../../constants/helper';
 import MuiDatePicker from '../../../components/form/MuiDatePicker';
+import moment from 'moment';
+import { getFixedAmount } from 'src/constants/helper';
 
 const CompletedModal = ({ open, close, singleCompletedId }) => {
   const dispatch = useDispatch();
   const { singleCompletedApr } = useSelector((state) => state.ApprovalSlice);
+
+  const pMrn = singleCompletedApr?.patient_information?.patient_mrn || '';
+  const fName = singleCompletedApr?.patient_information?.first_name || '';
+  const mName = singleCompletedApr?.patient_information?.middle_name || '';
+  const lName = singleCompletedApr?.patient_information?.family_name || '';
+  const iqamaID = singleCompletedApr?.patient_information?.iqama_id_no || '';
+  const pName = `${pMrn} ${fName} ${mName} ${lName}`;
+  const insInfo = singleCompletedApr?.insurance_information;
+  const aprlDate = singleCompletedApr?.approval_date
+    ? moment(singleCompletedApr?.approval_date).format('DD-MM-YYYY')
+    : '';
+  const serviceList = singleCompletedApr?.services;
+
   const {
     id,
     appointment_date,
     policy_information,
     patient_name,
-    serviceList,
     approval_number,
     medication_approval_no,
     staff_information,
@@ -68,68 +81,69 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
 
   return (
     <>
-      <MuiDialog open={open} close={close} title={t('services')} size="lg">
+      <MuiDialog open={open} close={close} title={t('Completed Preview')} size="lg">
         <Grid container spacing={2} marginTop>
-          <Grid item xs={12} md={4}>
-            <MuiTextField disabled={true} label={t('Patient Name')} inputValue={patient_name} />
+          <Grid item xs={12} md={3}>
+            <MuiTextField disabled={true} label={t('Patient')} inputValue={pName} />
           </Grid>
-          <Grid item xs={12} md={2}>
+          <Grid item xs={12} md={3}>
+            <MuiTextField disabled={true} label={t('Patient Iqama No.')} inputValue={iqamaID} />
+          </Grid>
+          {/* <Grid item xs={12} md={3}>
+            <MuiTextField disabled={true} label={t('Apt. Date')} inputValue={aprlDate} />
+          </Grid> */}
+          <Grid item xs={12} md={3}>
+            <MuiTextField disabled={true} label={t('Doctor')} inputValue={singleCompletedApr?.doctor_name || ''} />
+          </Grid>
+          <Grid item xs={12} md={3}>
             <MuiTextField
               disabled={true}
-              label={t('Member Id')}
-              inputValue={patient_insurance_information?.member_id}
+              label={t('Approval Status')}
+              inputValue={singleCompletedApr?.approval_status || ''}
             />
           </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Deductable')} inputValue={calcCoInsuranceMax()} />
+          <Grid item xs={12} md={3}>
+            <MuiTextField disabled={true} label={t('Company')} inputValue={insInfo?.insurance_name || ''} />
           </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Apt. Date')} inputValue={appointment_date} />
+          <Grid item xs={12} md={3}>
+            <MuiTextField disabled={true} label={t('Policy No.')} inputValue={insInfo?.policy_number || ''} />
           </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Doctor')} inputValue={staff_information?.name} />
+          <Grid item xs={12} md={3}>
+            <MuiTextField disabled={true} label={t('Member ID')} inputValue={insInfo?.member_id || ''} />
           </Grid>
-          <Grid item xs={12} md={4}>
-            <MuiTextField disabled={true} label={t('Company')} inputValue={insurance_company_information?.name} />
+          <Grid item xs={12} md={3}>
+            <MuiTextField disabled={true} label={t('Deductable')} inputValue={insInfo?.coinsurance_maximum || ''} />
           </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('Policy No.')} inputValue={policy_information?.policy_number} />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField disabled={true} label={t('approval status')} inputValue={approval_status} />
-          </Grid>
-          <Grid item xs={12} md={2}>
-            <MuiTextField label={t('medical aprv. no.')} disabled={true} inputValue={medication_approval_no} />
-          </Grid>
-
-          <Grid item xs={12} md={2}>
+          <Grid item xs={12} md={3}>
             <MuiTextField
-              label={t('approval no.')}
-              // disabled={true}
-              isRequired={true}
-              inputValue={aprNo || approval_number}
+              label={t('Approval No.')}
+              disabled={true}
+              // isRequired={true}
+              inputValue={aprNo || singleCompletedApr?.approval_number}
               changehandler={(newValue) => setAprNo(newValue)}
             />
           </Grid>
-
           <Grid item xs={12} md={3}>
-            <MuiDatePicker
-              label={t('date')}
+            <MuiTextField label={t('Date')} inputValue={aprlDate} disabled={true} />
+            {/* <MuiDatePicker
+              label={t('Date')}
               inputFormat="dd-MM-yyyy"
+              disabled={true}
               isRequired={false}
-              value={aptdate || singleCompletedApr?.approval_date}
+              value={aprlDate}
               handleChange={(newValue) => setAptDate(newValue)}
+            /> */}
+          </Grid>
+          <Grid item xs={12} md={3}>
+            <MuiTextField
+              label={t('Expiry Date')}
+              inputValue={moment(singleCompletedApr?.approval_expiry_date).format('DD-MM-YYYY')}
+              disabled={true}
             />
           </Grid>
-
           <Grid item xs={12} md={3}>
-            <MuiTextField label={t('expiry')} inputValue={approval_expiry_date} disabled={true} />
+            <MuiTextField label={t('Remarks')} disabled={true} inputValue={singleCompletedApr?.remarks || ''} />
           </Grid>
-
-          <Grid item xs={12} md={3}>
-            <MuiTextField label={t('remarks')} disabled={true} inputValue={remarks} />
-          </Grid>
-
           <Grid
             item
             xs={12}
@@ -137,10 +151,10 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
             sx={{
               display: 'flex',
               justifyContent: 'space-between',
-              // alignItems: 'center',
+              alignItems: 'center',
             }}
           >
-            <Typography>View PreAuth:</Typography>
+            <Typography>View Pre-Auth:</Typography>
             <IconButton
               sx={addPatient}
               onClick={() => {
@@ -163,7 +177,7 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
                     return (
                       <TableRow key={item?.id}>
                         <TableCell>{index + 1}</TableCell>
-                        <TableCell align="center">
+                        {/* <TableCell align="center">
                           <MuiCheckBox
                             value={item?.checkbox_status}
                             changehandler={(newValue) => {
@@ -175,18 +189,17 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
                               );
                             }}
                           />
-                        </TableCell>
-                        <TableCell>{item?.service_code}</TableCell>
-                        <TableCell>{item?.service_description_english}</TableCell>
+                        </TableCell> */}
+                        <TableCell>{item?.code || ''}</TableCell>
+                        <TableCell>{item?.other_code || ''}</TableCell>
+                        <TableCell>{item?.nphies_code || ''}</TableCell>
+                        <TableCell>{item?.english_description}</TableCell>
                         <TableCell>{item?.quantity}</TableCell>
-                        <TableCell>{parseInt(item?.unit_price)}</TableCell>
-                        <TableCell>{parseInt(item?.gross_amount)}</TableCell>
-                        <TableCell>{parseInt(item?.discount_amount)}</TableCell>
-                        <TableCell>{parseInt(item?.vat_amount)}</TableCell>
-                        <TableCell>{parseInt(item?.net_amount)}</TableCell>
-                        <TableCell>{parseInt(item?.approval_qty)}</TableCell>
-                        <TableCell>{parseInt(item?.approval_unit_price)}</TableCell>
-                        <TableCell>{parseInt(item?.approval_gross_price)}</TableCell>
+                        <TableCell>{getFixedAmount(item?.price)}</TableCell>
+                        {/* <TableCell>{getFixedAmount(item?.gross_amount)}</TableCell> */}
+                        <TableCell>{getFixedAmount(item?.discount || 0)}</TableCell>
+                        <TableCell>{getFixedAmount(item?.discount_amount || 0)}</TableCell>
+                        <TableCell>{getFixedAmount(item?.net_amount || 0)}</TableCell>
                       </TableRow>
                     );
                   })}
@@ -208,18 +221,17 @@ const CompletedModal = ({ open, close, singleCompletedId }) => {
 export default CompletedModal;
 const titles = [
   'no',
-  'Action',
+  // 'Action',
   'Code',
-  'description',
-  'qty',
-  'unit price',
-  'gross',
-  'disc. amt.',
-  'vat amount',
-  'net amount',
-  'approved qty',
-  'approved unit price',
-  'approved gross',
+  'Other Code',
+  'Nphies Code',
+  'Description',
+  'Qty',
+  'Unit Price',
+  // 'Gross Amt.',/
+  'Discount',
+  'Discount Amt.',
+  'Net Amt.',
 ];
 
 const addPatient = {

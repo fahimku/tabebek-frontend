@@ -4,10 +4,12 @@ import { GetInprocessApprovalUcaf, ViewInprocessApr } from '../config/ApprovalAp
 import UcafModal from '../utils/UcafModal';
 import { useSelector } from 'react-redux';
 import DropDown from 'src/components/ui/DropDown';
-import InprocessModal from '../utils/InprocessModal';
-import { handleInprogressTable } from '../config/ApprovalSlice';
+import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { useDispatch } from 'react-redux';
+import InprocessModal from '../utils/inprocess-modal';
 
 const InProcessApprovalTableAction = ({ selectedItem }) => {
+  const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { in_process_approval } = roleHasPermissionList;
 
@@ -17,11 +19,6 @@ const InProcessApprovalTableAction = ({ selectedItem }) => {
 
   const handleEdit = () => {
     dispatch(ViewInprocessApr(selectedItem?.id)).then(() => {
-      dispatch(
-        handleInprogressTable({
-          check: 'checkedArr',
-        })
-      );
       setShowDropDown(null);
       setShow(true);
     });
@@ -51,8 +48,8 @@ const InProcessApprovalTableAction = ({ selectedItem }) => {
 
       <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
         {in_process_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
-        <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem>
-        <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
+        {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem>
+        <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem> */}
       </DropDown>
       {show && <InprocessModal open={show} close={() => setShow(false)} selectedId={selectedItem?.id} />}
       {show1 && <UcafModal open={show1} close={() => setShow1(false)} />}
