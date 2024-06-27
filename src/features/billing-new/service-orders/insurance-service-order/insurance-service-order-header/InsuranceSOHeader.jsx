@@ -12,12 +12,12 @@ const InsuranceSOHeader = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
 
   const soTitle = id
-    ? `Update Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+    ? `Update Service Order - ${insSOObj?.order_number || insSOObj?.draft_number}`
     : viewOnly
-      ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+      ? `Service Order - ${insSOObj?.order_number || insSOObj?.draft_number}`
       : 'New Service Order';
 
   return (
@@ -26,9 +26,9 @@ const InsuranceSOHeader = () => {
         <GoBack to="/billings/0" />
         <HeadTitle>
           <Box marginRight={1}>{t(soTitle)}</Box>
-          {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}
+          {handleStatus(id || viewOnly ? insSOObj?.status : 'New')}
         </HeadTitle>
-        {/* <Wrapper>{singleServiceOrderObj?.id && <InsuranceSOHeaderAction {...{ singleServiceOrderObj }} />}</Wrapper> */}
+        {/* <Wrapper>{insSOObj?.id && <InsuranceSOHeaderAction {...{ insSOObj }} />}</Wrapper> */}
       </TitleWrapper>
     </>
   );

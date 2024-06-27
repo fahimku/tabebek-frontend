@@ -154,8 +154,6 @@ const ServiceOrderInsuranceSlice = createSlice({
         var arr = data?.data?.bill_services?.map((item) => {
           return {
             ...item,
-            discount: item?.implement_discount,
-            discount_amount: item?.implement_discount_amount,
             appt_qty: 0,
           };
         });
