@@ -517,6 +517,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
           type: i?.type || '',
           approval: 'No',
           allow_bulk: i?.inventory_setting_information?.allow_bulk || false,
+          ins_credit_vat_exempt: '',
         };
         servicePkgObj.service_type = i?.service_type;
         grandQty += i?.quantity;

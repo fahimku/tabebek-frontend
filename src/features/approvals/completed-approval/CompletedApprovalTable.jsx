@@ -6,6 +6,8 @@ import {
   customStyles,
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CompletedApprovalTableAction from './CompletedApprovalTableAction';
+import moment from 'moment';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const CompletedApprovalTable = ({
   tableData,
@@ -14,8 +16,11 @@ const CompletedApprovalTable = ({
   totalRows,
   handlePerRowsChange,
   handlePageChange,
-  fetchList,
 }) => {
+  const pName = (row) => {
+    var pName = `${row?.patient_information?.patient_mrn || ''} ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${row?.patient_information?.family_name || ''}`;
+    return pName;
+  };
   const tableColums = [
     {
       name: 'SR.',
@@ -27,43 +32,28 @@ const CompletedApprovalTable = ({
       name: 'Date',
       sortable: false,
       omit: false,
-      selector: (row) => row?.section_count || '',
-    },
-    {
-      name: 'Approval Number',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.section_count || '',
-    },
-    {
-      name: 'Invoice Number',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.section_count || '',
+      selector: (row) => (row?.create_date ? moment(row?.create_date).format('DD-MM-YYYY') : ''),
     },
     {
       name: 'Patient',
       sortable: false,
       omit: false,
-      selector: (row) => row?.question_count || '',
+      cell: (row) => <CustomTableCell value={pName(row)} />,
+      selector: (row) => pName(row),
     },
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      selector: (row) => row?.question_count || '',
+      cell: (row) => <CustomTableCell value={row?.doctor_name || ''} />,
+      selector: (row) => row?.doctor_name || '',
     },
     {
       name: 'Insurance Company',
       sortable: false,
       omit: false,
-      selector: (row) => row?.question_count || '',
-    },
-    {
-      name: 'Status',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.question_count || '',
+      cell: (row) => <CustomTableCell value={row?.insurance_information?.insurance_name || ''} />,
+      selector: (row) => row?.insurance_information?.insurance_name || '',
     },
     {
       name: 'Action',

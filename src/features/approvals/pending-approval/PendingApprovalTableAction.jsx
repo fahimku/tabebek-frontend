@@ -6,8 +6,10 @@ import { useSelector } from 'react-redux';
 import PendingModal from '../utils/PendingModal';
 import DropDown from 'src/components/ui/DropDown';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { useDispatch } from 'react-redux';
 
 const PendingApprovalTableAction = ({ selectedItem }) => {
+  const dispatch = useDispatch();
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { pending_approval } = roleHasPermissionList;
 
@@ -23,7 +25,7 @@ const PendingApprovalTableAction = ({ selectedItem }) => {
 
   const handleClinical = () => {
     setShowDropDown(null);
-    window.open(`/clinical/patient-view/${selectedItem?.id}/${selectedItem?.patient_id}#vital-signs/`, '_blank');
+    window.open(`/clinical/patient-view/${selectedItem?.id}/${selectedItem?.patient_id}#vital-signs`, '_blank');
   };
 
   const handleViewForm = () => {
@@ -45,8 +47,8 @@ const PendingApprovalTableAction = ({ selectedItem }) => {
 
       <DropDown ddlist={[]} control={showDropDown} setcontrol={setShowDropDown}>
         {pending_approval?.edit && <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>}
-        <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem>
-        <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem>
+        {/* <MenuItem onClick={() => handleClinical()}>Clinical</MenuItem>
+        <MenuItem onClick={() => handleViewForm()}>View Form</MenuItem> */}
       </DropDown>
       {show && <PendingModal open={show} close={() => setShow(false)} id={selectedItem?.id} />}
       {show1 && <UcafModal open={show1} close={() => setShow1(false)} />}

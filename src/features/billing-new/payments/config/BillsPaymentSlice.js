@@ -250,7 +250,7 @@ const BillsPaymentSlice = createSlice({
         state.paymentFooterCalc = {
           allowcated_amt: allowAmt,
           unAllowcated_amt: 0,
-          diff_amt: rAmt,
+          diff_amt: Number(rAmt.toFixed(6)) || 0,
         };
 
         state.refundPaymentsList = arr;

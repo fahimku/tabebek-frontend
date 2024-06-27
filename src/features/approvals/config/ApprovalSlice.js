@@ -13,6 +13,32 @@ const ApprovalSlice = createSlice({
       insurance_company_id: '',
       order_number: '',
     },
+    inProgressAprlFilter: {
+      start_date: moment(new Date()),
+      end_date: moment(new Date()),
+      patient_id: '',
+      staff_id: '',
+      insurance_company_id: '',
+      order_number: '',
+    },
+    reviewedAprlFilter: {
+      start_date: moment(new Date()),
+      end_date: moment(new Date()),
+      patient_id: '',
+      staff_id: '',
+      insurance_company_id: '',
+      order_number: '',
+      approval_number: '',
+    },
+    completedAprlFilter: {
+      start_date: moment(new Date()),
+      end_date: moment(new Date()),
+      patient_id: '',
+      staff_id: '',
+      insurance_company_id: '',
+      order_number: '',
+      approval_number: '',
+    },
     pendingAprList: [],
     singlePendingApr: {},
     inProgressAprList: [],
@@ -26,6 +52,9 @@ const ApprovalSlice = createSlice({
     completedApprovalUcafList: {},
     approvalDoctors: [],
     aprlInsuranceList: [],
+    pendingSelectedArr: [],
+    inProcessSelectedArr: [],
+    reviewedSelectedArr: [],
   },
   reducers: {
     handlePendingFilters: (state, { payload }) => {
@@ -35,11 +64,47 @@ const ApprovalSlice = createSlice({
         state.pendingAprlFilter = payload;
       }
     },
+    handleInProgressFilters: (state, { payload }) => {
+      if (payload?.check === 'changeValue') {
+        state.inProgressAprlFilter[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.inProgressAprlFilter = payload;
+      }
+    },
+    handleReviewedFilters: (state, { payload }) => {
+      if (payload?.check === 'changeValue') {
+        state.reviewedAprlFilter[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.reviewedAprlFilter = payload;
+      }
+    },
+    handleCompletedFilters: (state, { payload }) => {
+      if (payload?.check === 'changeValue') {
+        state.completedAprlFilter[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.completedAprlFilter = payload;
+      }
+    },
     handleUcafData: (state, _) => {
       state.ucafDataList = {};
     },
     handleEmptyData: (state, _) => {
       state.singleReviewApr = {};
+    },
+    handlePendingApprovals: (state, { payload }) => {
+      if (payload?.check === 'select') {
+        state.pendingSelectedArr = payload.newArr;
+      }
+    },
+    handleInprocessApprovals: (state, { payload }) => {
+      if (payload?.check === 'select') {
+        state.inProcessSelectedArr = payload.newArr;
+      }
+    },
+    handleReviewedApprovals: (state, { payload }) => {
+      if (payload?.check === 'select') {
+        state.reviewedSelectedArr = payload.newArr;
+      }
     },
     handleApprovalList: (state, { payload }) => {
       if (payload.check === 'pending') {
@@ -64,93 +129,6 @@ const ApprovalSlice = createSlice({
         state.completedAprList.total_rows = arr?.length - 1;
       }
     },
-    handleReviewedApprovals: (state, { payload }) => {
-      const arr = [...state.singleReviewApr?.serviceList];
-      arr[payload?.selectedIndex].checkbox_status = payload.value;
-      state.singleReviewApr = { ...state.singleReviewApr, serviceList: arr };
-    },
-    handlePendingApprovals: (state, { payload }) => {
-      const arr = [...state.singlePendingApr?.serviceList];
-      arr[payload?.selectedIndex].checkbox_status = payload.value;
-      state.singlePendingApr = { ...state.singlePendingApr, serviceList: arr };
-    },
-    handleInprogressTable: (state, { payload }) => {
-      var arr = [...state.singleinProgressApr?.serviceList];
-
-      if (payload.check === 'qty') {
-        if (Number(payload.value) <= 0) {
-          arr[payload?.index].approval_qty = 1;
-          arr[payload?.index].approval_gross_price = 1 * arr[payload?.index].approval_unit_price;
-        } else if (payload.value < arr[payload?.index].quantity) {
-          arr[payload?.index].approval_qty = payload.value;
-          arr[payload?.index].approval_gross_price = payload.value * arr[payload?.index].approval_unit_price;
-        } else {
-          arr[payload?.index].approval_qty = arr[payload?.index].quantity;
-          arr[payload?.index].approval_gross_price =
-            arr[payload?.index].quantity * arr[payload?.index].approval_unit_price;
-        }
-      } else if (payload.check === 'approveGrossPrice') {
-        if (payload.value < arr[payload?.index].gross_amount) {
-          arr[payload?.index].approval_gross_price = payload.value;
-
-          // arr[payload?.index].approval_gross_price =
-          //   payload.value * arr[payload?.index].approval_qty;
-        } else {
-          arr[payload?.index].approval_gross_price = arr[payload?.index].gross_amount;
-
-          // arr[payload?.index].approval_gross_price =
-          //   arr[payload?.index].unit_price * arr[payload?.index].approval_qty;
-        }
-      } else if (payload.check === 'checkbox') {
-        arr[payload?.index].checkbox_status = payload.value;
-      } else if (payload.check === 'checkedArr') {
-        var arr1 = [];
-        arr?.map((item, index) => {
-          if (item?.checkbox_status) {
-            arr1.push(index);
-          }
-        });
-        state.checkedArr = arr1;
-      }
-      state.singleinProgressApr = {
-        ...state.singleinProgressApr,
-        serviceList: arr,
-      };
-    },
-
-    handleReviewedTable: (state, { payload }) => {
-      var arr = [...state.singleReviewApr?.serviceList];
-
-      if (payload.check === 'qty') {
-        if (Number(payload.value) <= 0) {
-          arr[payload?.index].approval_qty = '';
-          arr[payload?.index].approval_gross_price = 0 * arr[payload?.index].approval_unit_price;
-        } else if (Number(payload.value) < arr[payload?.index].quantity) {
-          arr[payload?.index].approval_qty = Number(payload.value);
-          arr[payload?.index].approval_gross_price = Number(payload.value) * arr[payload?.index].approval_unit_price;
-        } else {
-          arr[payload?.index].approval_qty = arr[payload?.index].quantity;
-          arr[payload?.index].approval_gross_price =
-            arr[payload?.index].quantity * arr[payload?.index].approval_unit_price;
-        }
-      } else if (payload.check === 'approveUnitPrice') {
-        if (payload.value < arr[payload?.index].unit_price) {
-          arr[payload?.index].approval_unit_price = payload.value;
-
-          arr[payload?.index].approval_gross_price = payload.value * arr[payload?.index].approval_qty;
-        } else {
-          arr[payload?.index].approval_unit_price = arr[payload?.index].unit_price;
-
-          arr[payload?.index].approval_gross_price = arr[payload?.index].unit_price * arr[payload?.index].approval_qty;
-        }
-      } else if (payload.check === 'checkbox') {
-        arr[payload?.index].checkbox_status = payload.value;
-      }
-      state.singleReviewApr = {
-        ...state.singleReviewApr,
-        serviceList: arr,
-      };
-    },
   },
   extraReducers: {
     ['approval/GetPendingApr/fulfilled']: (state, { payload: { data, status } }) => {
@@ -161,6 +139,7 @@ const ApprovalSlice = createSlice({
     ['approval/ViewPendingApr/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singlePendingApr = data?.data;
+        state.pendingSelectedArr = data?.data?.services;
       }
     },
     ['approval/PendingAprStatus/fulfilled']: (_, { payload: { data, status } }) => {
@@ -177,6 +156,7 @@ const ApprovalSlice = createSlice({
     ['approval/ViewInprocessApr/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleinProgressApr = data?.data;
+        state.inProcessSelectedArr = data?.data?.services;
       }
     },
     ['approval/InprocessAprStatus/fulfilled']: (_, { payload: { data, status } }) => {
@@ -251,11 +231,13 @@ const ApprovalSlice = createSlice({
 
 export const {
   handlePendingFilters,
+  handleInProgressFilters,
+  handleReviewedFilters,
+  handleCompletedFilters,
   handleUcafData,
   handleApprovalList,
   handlePendingApprovals,
-  handleInprogressTable,
-  handleReviewedTable,
+  handleInprocessApprovals,
   handleReviewedApprovals,
   handleEmptyData,
 } = ApprovalSlice.actions;
