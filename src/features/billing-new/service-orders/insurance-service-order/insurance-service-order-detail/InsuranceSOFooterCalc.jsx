@@ -108,7 +108,7 @@ const InsuranceSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch
                 } else {
                   setValue('receipt_amount', netAmt);
                 }
-                handleAdded();
+                handleAdded(true);
               }}
               control={control}
               rules={{

@@ -31,7 +31,7 @@ const InsuranceSOCustomerDetail = ({ control, viewOnly, watch }) => {
             name="customer_id"
             label={t('Name')}
             disabled={true}
-            inputValue={selectedPatientInsurance?.insurance_name}
+            inputValue={watch('customer_id')?.name || selectedPatientInsurance?.insurance_name || ''}
           />
         </Grid>
         <Grid item xs={12} md={6}>

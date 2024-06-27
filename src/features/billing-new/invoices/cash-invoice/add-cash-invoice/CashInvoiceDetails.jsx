@@ -373,7 +373,12 @@ const CashInvoiceDetails = () => {
       var invServiceArr = [];
       servicePkgMainArr?.map((i) => {
         if (i?.service_order_id) {
-          soArr.push({ ...i, delivery_note_id: i?.delivery_note_id || '' });
+          soArr.push({
+            ...i,
+            delivery_note_id: i?.delivery_note_id || '',
+            patient_share: i?.before_vat,
+            credit_insurance_share: '',
+          });
         } else {
           if (i?.type === 'Service') {
             invServiceArr.push({
@@ -394,6 +399,8 @@ const CashInvoiceDetails = () => {
               discount: i?.discount,
               discount_amount: i?.discount_amount,
               before_vat: i?.before_vat,
+              patient_share: i?.before_vat,
+              credit_insurance_share: '',
               vat: i?.vat,
               vat_exemption: i?.vat_exemption,
               net_amount: i?.net_amount,
@@ -426,6 +433,8 @@ const CashInvoiceDetails = () => {
                 discount: sI?.discount,
                 discount_amount: sI?.discount_amount,
                 before_vat: sI?.before_vat,
+                patient_share: sI?.before_vat,
+                credit_insurance_share: '',
                 vat: sI?.vat,
                 vat_exemption: sI?.vat_exemption,
                 net_amount: sI?.net_amount,
@@ -458,6 +467,8 @@ const CashInvoiceDetails = () => {
               gross_amount: i?.gross_amount,
               discount_amount: i?.discount_amount,
               before_vat: i?.before_vat,
+              patient_share: i?.before_vat,
+              credit_insurance_share: '',
               vat: i?.vat,
               vat_exemption: i?.vat_exemption,
               net_amount: i?.net_amount,

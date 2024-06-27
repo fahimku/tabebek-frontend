@@ -21,7 +21,8 @@ import moment from 'moment';
 import { CreateInsSO, GetInsServiceOrder, UpdateInsSO } from '../config/ServiceOrderInsuranceApi';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import { handleInsSOReset, handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
-import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
+import { GetSOStaff, SOStaffSp, ServiceOrderCustomers } from '../../config/ServiceOrderApi';
+import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 // import ServiceOrderAdvancePayment from '../../cash-service-order/cash-service-order-detail/ServiceOrderAdvancePayment';
 
 const InsuranceSODetails = () => {
@@ -44,6 +45,7 @@ const InsuranceSODetails = () => {
     defaultValues: {
       customer_id: '',
       create_date: new Date(),
+      delivery_date: new Date(),
       create_time: '0',
       warehouses_id: '',
       comment: '',
@@ -82,12 +84,11 @@ const InsuranceSODetails = () => {
           var ctime = newObj?.create_date?.split(' ')[1];
           setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
-
-          setValue('customer_id', newObj?.cash_customer);
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
           setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
+          dispatch(SinglePatientInsurance(newObj?.patient_information?.patient_id));
           // dispatch(
           //   handleUnallocateAmount({
           //     check: 'fillAllow',
@@ -184,11 +185,10 @@ const InsuranceSODetails = () => {
 
   const handleSelectedItems = () => {
     var billArr = [];
-    // var Apptdate = new Date(singleServiceOrderObj?.appt_class_information?.appointment_date) > new Date('2012-01-01');
-    var Apptdate = new Date() > new Date('2012-01-01');
+    var Apptdate = new Date(insSOObj?.appointment_information?.appointment_date) > new Date('2012-01-01');
     insSelectedItems?.map((i) => {
       var servicePkgObj = {
-        // id: singleServiceOrderObj?.status === 'Amend' ? i?.service_package_id : i?.id,
+        // id: insSOObj?.status === 'Amend' ? i?.service_package_id : i?.id,
         id: i?.id,
         code: i?.code,
         nphies_code: i?.nphies_code,
@@ -258,7 +258,7 @@ const InsuranceSODetails = () => {
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
     var isBulkService = null;
-    // if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
+    // if (type === 'Approved' && insSOObj?.appt_class_id && !isCheckedApptQty) {
     //   isBulkService = insSelectedItems?.find(
     //     (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
     //   );
@@ -296,68 +296,69 @@ const InsuranceSODetails = () => {
       //     });
       //   }
       // });
-      // const body = {
-      //   id: id || singleServiceOrderObj?.id,
-      //   obj: {
-      //     ins_credit_customer_id: '',
-      //     cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
-      //     patient_id: singleServiceOrderObj?.patient_id || fetchObj?.patient_id?.id,
-      //     patient_type: 'Cash',
-      //     specialty_id: fetchObj?.specialty_id?.id,
-      //     sub_specialty_id: fetchObj?.sub_specialty_id?.id,
-      //     staff_id: fetchObj?.staff_id?.id,
-      //     bill_type: 'Cash',
-      //     business_unit_id: logedInBUObj?.id,
-      //     comment: watch('comment') || '',
-      //     activity_log: 'llllloooooogggggg',
-      //     delivery_date: moment(new Date()).format('DD-MM-YYYY'),
-      //     create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
-      //     create_time: watch('create_time'),
-      //     allow_bulk: logedInBUObj?.setting?.allow_bulk,
-      //     customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
-      //     gross_amt: footerTotalObj?.gross_amount,
-      //     discount_amt: footerTotalObj?.discount_amount,
-      //     before_vat_amt: footerTotalObj?.before_vat,
-      //     vat_amt: footerTotalObj?.vat,
-      //     vat_exempt_amt: footerTotalObj?.citizen_vat_exemption,
-      //     grand_total: footerTotalObj?.net_amount,
-      //     quantity: footerTotalObj?.quantity,
-      //     service_type: getUniqueOrderArr?.toString(),
-      //     so_type: 'Cash',
-      //     paid_status: paidStatus,
-      //     pending_total: pendingAmt,
-      //     paid_total: totalReceived,
-      //     so_information: {
-      //       net_before_vat: footerTotalObj?.before_vat,
-      //       tax: footerTotalObj?.vat,
-      //       citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
-      //       net_amount: footerTotalObj?.net_amount,
-      //       credit_applied: advanceAmt,
-      //       receipt_amount: receiptAmt,
-      //       pending_amount: pendingAmt,
-      //       // ins obj empty
-      //       insurance_credit_receivable: 0,
-      //       vat_on_insurance_credit_receivable: 0,
-      //       net_insurance_credit_receivable: 0,
-      //       coInsurance: 0,
-      //       policy_id: '',
-      //       coInsuranceMax: 0,
-      //       class_id: '',
-      //       insurance_id: '',
-      //       credit_by_id: '',
-      //       credit_company_id: '',
-      //       credit_id: '',
-      //     },
-      //     advance_amount: usedAdvance,
-      //     payment_method: modeArr,
-      //     bill_services: billArr,
-      //     status: type,
-      //     cost_center_id: watch('cost_center_id') || '',
-      //     warehouses_id: watch('warehouses_id') || '',
-      //     appt_class_id: singleServiceOrderObj?.appt_class_id || '',
-      //     type: singleServiceOrderObj?.type || '',
-      //   },
-      // };
+      const body = {
+        id: id || insSOObj?.id,
+        obj: {
+          ins_credit_customer_id: '',
+          cash_invoice_id: insSOObj?.cash_so_information?.id || '',
+          performa_invoice_id: '',
+          patient_id: fetchObj?.patient_id?.id || '',
+          patient_type: 'Insurance',
+          specialty_id: fetchObj?.specialty_id?.id,
+          sub_specialty_id: fetchObj?.sub_specialty_id?.id,
+          staff_id: fetchObj?.staff_id?.id,
+          bill_type: 'Insurance',
+          business_unit_id: logedInBUObj?.id,
+          comment: watch('comment') || '',
+          activity_log: 'llllloooooogggggg',
+          delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
+          create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
+          create_time: watch('create_time'),
+          allow_bulk: logedInBUObj?.setting?.allow_bulk,
+          customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id,
+          gross_amt: insSOFooterObj?.gross_amount,
+          discount_amt: insSOFooterObj?.discount_amount,
+          before_vat_amt: insSOFooterObj?.net_before_vat,
+          vat_amt: insSOFooterObj?.tax,
+          vat_exempt_amt: insSOFooterObj?.citizen_vat_exemption,
+          grand_total: insSOFooterObj?.net_amount,
+          quantity: insSOFooterObj?.quantity,
+          service_type: getUniqueOrderArr?.toString(),
+          so_type: 'Cash Insurance',
+          paid_status: paidStatus,
+          pending_total: pendingAmt,
+          paid_total: totalReceived,
+          so_information: {
+            net_before_vat: insSOFooterObj?.net_before_vat,
+            tax: insSOFooterObj?.tax,
+            citizen_vat_exemption: insSOFooterObj?.citizen_vat_exemption,
+            net_amount: insSOFooterObj?.net_amount,
+            credit_applied: advanceAmt,
+            receipt_amount: receiptAmt,
+            pending_amount: pendingAmt,
+            // ins obj
+            insurance_credit_receivable: insSOFooterObj?.insurance_receivable,
+            vat_on_insurance_credit_receivable: insSOFooterObj?.vat_on_insurance_receivable,
+            net_insurance_credit_receivable: insSOFooterObj?.net_insurance_receivable,
+            coInsurance: selectedPatientInsurance?.coinsurance_patient_share,
+            coInsuranceMax: selectedPatientInsurance?.coinsurance_maximum,
+            insurance_id: selectedPatientInsurance?.insurance_id,
+            policy_id: selectedPatientInsurance?.policy_id,
+            class_id: selectedPatientInsurance?.class_id,
+            credit_by_id: '',
+            credit_company_id: '',
+            credit_id: '',
+          },
+          advance_amount: usedAdvance,
+          payment_method: modeArr,
+          bill_services: billArr,
+          status: type,
+          cost_center_id: watch('cost_center_id') || '',
+          warehouses_id: watch('warehouses_id') || '',
+          appt_class_id: insSOObj?.appt_class_id || '',
+          type: insSOObj?.type || '',
+        },
+      };
       if (id) {
         setLoading(true);
         dispatch(UpdateInsSO(body))
@@ -365,7 +366,7 @@ const InsuranceSODetails = () => {
           .then(({ data }) => {
             if (data?.success) {
               if (type === 'Draft') {
-                handleDraftSingleApi(id);
+                // handleDraftSingleApi(id);
                 if (approve_service_order?.add) {
                   dispatch(handleServiceOrderStatus(false));
                 } else {
@@ -410,7 +411,7 @@ const InsuranceSODetails = () => {
           bill_type: 'Insurance',
           business_unit_id: logedInBUObj?.id,
           comment: watch('comment') || '',
-          delivery_date: moment(new Date()).format('DD-MM-YYYY'),
+          delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
           create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
           create_time: watch('create_time'),
           allow_bulk: true,
@@ -422,7 +423,7 @@ const InsuranceSODetails = () => {
           grand_total: insSOFooterObj?.net_amount,
           quantity: insSOFooterObj?.quantity,
           service_type: getUniqueOrderArr?.toString(),
-          so_type: 'Insurance',
+          so_type: 'Cash Insurance',
           paid_status: paidStatus,
           pending_total: pendingAmt,
           paid_total: totalReceived,
@@ -537,7 +538,7 @@ const InsuranceSODetails = () => {
               <MuiSubmitBtn
                 variant="contained"
                 width="9rem"
-                // disabled={!singleServiceOrderObj?.id}
+                // disabled={!insSOObj?.id}
                 text="save as approve"
                 onClick={() => handleInsSO('Approved')}
               />
