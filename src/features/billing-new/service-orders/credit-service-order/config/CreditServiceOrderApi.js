@@ -38,15 +38,33 @@ export const CreateServiceOrder = createAsyncThunk('CreditServiceOrder/CreateSer
 
   return result;
 });
-export const CreditUpdateServiceOrder = createAsyncThunk('CreditServiceOrder/CreditUpdateServiceOrder', async (body) => {
-  let result = await apiInstance
-    .post(`update-service-order/${body.id}`, body?.obj)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
+export const CreditUpdateServiceOrder = createAsyncThunk(
+  'CreditServiceOrder/CreditUpdateServiceOrder',
+  async (body) => {
+    let result = await apiInstance
+      .post(`update-service-order/${body.id}`, body?.obj)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
 
-  return result;
-});
+    return result;
+  }
+);
+
+export const GetApprovedServiceOrderView = createAsyncThunk(
+  'CreditServiceOrder/GetApprovedServiceOrderView',
+  async (id) => {
+    let result = await AsyncInstance.get(`approve-service-order/${id}`)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
