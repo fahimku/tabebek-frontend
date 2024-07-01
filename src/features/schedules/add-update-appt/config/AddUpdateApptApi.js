@@ -312,3 +312,15 @@ export const ApptInsServices = createAsyncThunk('apptAddUpdate/ApptInsServices',
 
   return result;
 });
+
+export const ApptCreditServices = createAsyncThunk('apptAddUpdate/ApptCreditServices', async (body) => {
+  let result = await AsyncInstance.post(`branch-credit-service`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

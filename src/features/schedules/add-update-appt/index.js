@@ -24,6 +24,7 @@ import { GetApptStaff, GetApptStaffSp, GetBillingAppt, ViewSingleAppt } from './
 import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
 import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
 import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
 
 const BillOkayStatusModal = ({ open, close, pType }) => {
   return (
@@ -372,6 +373,11 @@ const AddUpdateAppt = () => {
       label: watch('patient_type'),
       TabPanel: <PatientInsuranceInfo pId={watch('patient_id')?.id} />,
       isShow: watch('patient_type') === 'Insurance',
+    },
+    {
+      label: watch('patient_type'),
+      TabPanel: <PatientCreditInfo pId={watch('patient_id')?.id} />,
+      isShow: watch('patient_type') === 'Credit',
     },
     {
       label: 'Invoices',

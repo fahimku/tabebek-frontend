@@ -10,7 +10,7 @@ import { handleBillPackageService } from '../config/AddUpdateApptSlice';
 import { fTime24 } from 'src/utils/formatTime';
 import moment from 'moment';
 import { toast } from 'react-toastify';
-import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 
 const ApptPatientSearch = ({ control, setValue, watch }) => {
   const dispatch = useDispatch();
@@ -70,6 +70,9 @@ const ApptPatientSearch = ({ control, setValue, watch }) => {
           setValue('patient_type', newValue?.bill_type || '');
           dispatch(SinglePatientInsurance(newValue?.id));
         }
+      } else if (newValue?.bill_type === 'Credit') {
+        setValue('patient_type', newValue?.bill_type || '');
+        dispatch(PatientCredit(newValue?.id));
       } else {
         setValue('patient_type', newValue?.bill_type || '');
       }

@@ -41,7 +41,7 @@ import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 import RecurringAppt from '../recurring-appt';
 import ApptLogs from '../components/ApptLogs';
 import { fNumber } from 'src/utils/formatNumber';
-import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 
 const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues, setError, clearErrors }) => {
   const dispatch = useDispatch();
@@ -64,7 +64,7 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     cheifComplaintList,
     icdCodeList,
   } = useSelector((state) => state.AddUpdateApptSlice);
-  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
+  const { selectedPatientInsurance, selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { apptFilterObj, calSlotObj, selectedDay, viewType } = useSelector((state) => state.ApptCalendarSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { appointment, draft_invoice } = roleHasPermissionList;
@@ -95,7 +95,8 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const handleTypeOfPatient = (newValue) => {
     // insurance case
     var current_date = new Date(watch('date')).getTime();
-    var exp_date = new Date(watch('patient_id')?.expiry_date).getTime();
+    var exp_date = new Date(selectedPatientInsurance?.expiry_date).getTime();
+
     if (newValue === 'Insurance') {
       if (current_date > exp_date) {
         setValue('patient_type', 'Cash');
@@ -104,6 +105,9 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         setValue('patient_type', newValue);
         dispatch(SinglePatientInsurance(watch('patient_id')?.id));
       }
+    } else if (newValue === 'Credit') {
+      setValue('patient_type', newValue || '');
+      dispatch(PatientCredit(watch('patient_id')?.id));
     } else {
       setValue('patient_type', newValue);
     }
@@ -456,12 +460,13 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         net_insurance_credit_receivable: 0,
         coInsurance: 0,
         coInsuranceMax: 0,
+        citizen_vat_exemption_insurance_credit_receivable: '',
         insurance_id: selectedPatientInsurance?.insurance_id || '',
         policy_id: selectedPatientInsurance?.policy_id || '',
         class_id: selectedPatientInsurance?.class_id || '',
         credit_by_id: '',
         credit_company_id: '',
-        credit_id: '',
+        credit_id: selectedPatientCredit?.credit_id || '',
       },
       bill_services: sArr,
     };

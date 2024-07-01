@@ -23,7 +23,7 @@ import ClinicalRecords from './medical-history/ClinicalRecords';
 import PatientComments from './patient-comments';
 
 import { TabPanel } from 'src/components/ui/TabPanel';
-import { SinglePatientInsurance } from '../config/PatientApi';
+import { PatientCredit, SinglePatientInsurance } from '../config/PatientApi';
 import PatientCreditInfo from './PatientCreditInfo';
 
 const AddUpdatePatient = () => {
@@ -55,6 +55,9 @@ const AddUpdatePatient = () => {
     setValue(newValue);
     if (isCash === 'Insurance') {
       dispatch(SinglePatientInsurance(id));
+    }
+    if (isCash === 'Credit') {
+      dispatch(PatientCredit(id));
     }
     // if (newValue === 6 && isCash === 'Cash') {
     //   toast.warn('plase change bill type');
@@ -105,7 +108,11 @@ const AddUpdatePatient = () => {
     },
     {
       label: isCash,
-      TabPanel: <PatientCreditInfo />,
+      TabPanel: (
+        <Box sx={pWrapper}>
+          <PatientCreditInfo pId={id || singlePatientView?.id} />
+        </Box>
+      ),
       isShow: isCash === 'Credit',
     },
     {

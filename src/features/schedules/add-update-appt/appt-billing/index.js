@@ -16,6 +16,7 @@ import ApptBillingLockServices from './appt-assigned-items/ApptBillingLockServic
 import BillingCheifComplaint from './BillingCheifComplaint';
 import BillingDiagnosisCode from './BillingDiagnosisCode';
 import InsApptSideModal from './insurance-appt-side-modal';
+import CreditApptSideModal from './credit-appt-side-modal';
 
 const ApptBilling = ({ watch }) => {
   const dispatch = useDispatch();
@@ -63,12 +64,12 @@ const ApptBilling = ({ watch }) => {
       } else {
         toast.warn('Please first fill above data...!');
       }
+    } else if (pType === 'Credit') {
+      setCreditShow(true);
+    } else if (pType === 'Credit') {
+      setShow(true);
     } else {
-      if (pType === 'Credit') {
-        setCreditShow(true);
-      } else {
-        setShow(true);
-      }
+      console.log('something went wrong.');
     }
   };
 
@@ -169,6 +170,9 @@ const ApptBilling = ({ watch }) => {
       )}
       {insShow && (
         <InsApptSideModal open={insShow} close={() => setInsShow(false)} pType={pType} isAdded={handleAdded} />
+      )}
+      {creditShow && (
+        <CreditApptSideModal open={creditShow} close={() => setCreditShow(false)} pType={pType} isAdded={handleAdded} />
       )}
     </>
   );
