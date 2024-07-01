@@ -66,7 +66,7 @@ const ApptBilling = ({ watch }) => {
       }
     } else if (pType === 'Credit') {
       setCreditShow(true);
-    } else if (pType === 'Credit') {
+    } else if (pType === 'Cash') {
       setShow(true);
     } else {
       console.log('something went wrong.');
