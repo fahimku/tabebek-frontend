@@ -13,7 +13,7 @@ import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnot
 import BulkPrint from '../../components/BulkPrint';
 import { useDispatch } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
-import { Tooltip } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 import i18next from 'i18next';
 
 const BulkPrintComp = ({ row }) => {
@@ -161,29 +161,32 @@ const CompletedBulkTable = ({
 
   return (
     <>
-      <DataTable
-        title={filters}
-        columns={tableColums}
-        data={tableData}
-        pagination
-        paginationServer
-        paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
-        progressPending={loading}
-        progressComponent={<LinearIndeterminate />}
-        onChangeRowsPerPage={handlePerRowsChange}
-        onChangePage={handlePageChange}
-        //  defaultSortFieldId={1}
-        direction="auto"
-        fixedHeaderScrollHeight="75vh"
-        responsive
-        subHeaderAlign="right"
-        subHeaderWrap
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        customStyles={customStyles}
-      />
+      {filters}
+      <Box pt={1}>
+        <DataTable
+          title={''}
+          columns={tableColums}
+          data={tableData}
+          pagination
+          paginationServer
+          paginationTotalRows={totalRows}
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          //  defaultSortFieldId={1}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </Box>
     </>
   );
 };
