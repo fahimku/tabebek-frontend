@@ -18,6 +18,7 @@ import { HeadTitle, TitleWrapper } from '../../../services/shared/sharedStyle';
 import {
   AddPatient,
   GetCreditCompanies,
+  PatientCredit,
   SinglePatientInsurance,
   UpdatePatient,
   UpdateTempPatient,
@@ -260,7 +261,7 @@ const PatientProfile = () => {
       setShow(true);
     }
     if (newValue === 'Credit') {
-      // dispatch(SinglePatientInsurance(id));
+      dispatch(PatientCredit(id));
       setType(newValue);
       setShowCredit(true);
     }

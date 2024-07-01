@@ -34,6 +34,7 @@ const PatientSlice = createSlice({
     isAddComment: false,
     UpdateCommentobj: null,
     patientInsuranceList: [],
+    creditorCompanies: [],
   },
   reducers: {
     handlePatientActivityLogs: (state, { payload }) => {
@@ -136,6 +137,11 @@ const PatientSlice = createSlice({
     ['patient/GetPatientInsurances/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientInsuranceList = data?.data;
+      }
+    },
+    ['patient/GetPatientCreditors/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.creditorCompanies = data?.data;
       }
     },
     ['patient/PolicyWithInsuranceId/fulfilled']: (

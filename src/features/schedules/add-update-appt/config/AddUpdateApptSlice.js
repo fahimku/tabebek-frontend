@@ -108,6 +108,7 @@ const AddUpdateApptSlice = createSlice({
     apptStaffRoster: null,
     icdList: [],
     apptInsServicesList: [],
+    apptCreditServicesList: [],
   },
   reducers: {
     handleApptType: (state, { payload }) => {
@@ -750,6 +751,11 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/ApptInsServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptInsServicesList = data?.data;
+      }
+    },
+    ['apptAddUpdate/ApptCreditServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.apptCreditServicesList = data?.data;
       }
     },
   },
