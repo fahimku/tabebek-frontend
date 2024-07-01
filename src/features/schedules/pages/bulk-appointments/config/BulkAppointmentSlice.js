@@ -15,6 +15,25 @@ const BulkAppointmentSlice = createSlice({
     bulkDoctorList: [],
     singleCompletedBulk: {},
     tableDocValue: {},
+    filtersBulkApt: {
+      patient_id: '',
+      start_date: '',
+      end_date: '',
+      insurance_id: '',
+      credit_id: '',
+      so_number: '',
+      bill_type: '',
+    },
+    filtersCompleteBulkApt: {
+      patient_id: '',
+      start_date: '',
+      end_date: '',
+      insurance_id: '',
+      credit_id: '',
+      so_number: '',
+      bill_type: '',
+    },
+
     weekDaysList: [
       {
         day: 'Sunday',
@@ -52,6 +71,35 @@ const BulkAppointmentSlice = createSlice({
     ],
   },
   reducers: {
+    handleCompleteFiltersBulkApt: (state, { payload }) => {
+      state.filtersCompleteBulkApt[payload.check] = payload.value;
+    },
+    handleCompleteResetFilters: (state, _) => {
+      state.filtersCompleteBulkApt = {
+        patient_id: '',
+        start_date: '',
+        end_date: '',
+        insurance_id: '',
+        credit_id: '',
+        so_number: '',
+        bill_type: '',
+      };
+    },
+    handleFiltersBulkApt: (state, { payload }) => {
+      state.filtersBulkApt[payload.check] = payload.value;
+    },
+    handleResetFilters: (state, _) => {
+      state.filtersBulkApt = {
+        patient_id: '',
+        start_date: '',
+        end_date: '',
+        insurance_id: '',
+        credit_id: '',
+        so_number: '',
+        bill_type: '',
+      };
+    },
+
     handleSpSubspDocList: (state, { payload }) => {
       var arr = [...state.bulkSpecialityList];
       if (payload.check === 'add') {
@@ -450,6 +498,10 @@ export const {
   handleEmptyBulkModal,
   handleBulkData,
   handleAvailability,
+  handleFiltersBulkApt,
+  handleCompleteFiltersBulkApt,
+  handleCompleteResetFilters,
+  handleResetFilters,
   handleTableDoc,
   handleBulkTimeList,
 } = BulkAppointmentSlice.actions;

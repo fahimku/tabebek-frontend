@@ -3,7 +3,7 @@ import AsyncInstance from '../../../../../config/AsyncAxiosInstance';
 import apiInstance from '../../../../../config/AxiosInstance';
 
 export const GetPendingBulkApts = createAsyncThunk('bulkApt/GetPendingBulkApts', async (body) => {
-  let result = await AsyncInstance.post(`pending-bulk`, body)
+  let result = await AsyncInstance.post(`pending-bulk-appointment`, body)
     .then((response) => {
       return response;
     })
@@ -15,7 +15,7 @@ export const GetPendingBulkApts = createAsyncThunk('bulkApt/GetPendingBulkApts',
 });
 
 export const GetCompletedBulkApts = createAsyncThunk('bulkApt/GetCompletedBulkApts', async (body) => {
-  let result = await AsyncInstance.post(`completed-bulk`, body)
+  let result = await AsyncInstance.post(`completed-bulk-appointment`, body)
     .then((response) => {
       return response;
     })

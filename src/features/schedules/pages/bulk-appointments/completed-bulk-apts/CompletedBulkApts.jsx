@@ -13,6 +13,12 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import CompletedBulkTable from './components/CompletedBulkTable';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import DatePicker from 'react-datepicker';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { GetReportBUCredit, GetReportBUInsurance } from 'src/features/reports/config/ReportsApi';
+import { handleCompleteFiltersBulkApt } from '../config/BulkAppointmentSlice';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 
 const CompletedBulkApts = () => {
   const dispatch = useDispatch();
@@ -22,7 +28,7 @@ const CompletedBulkApts = () => {
   const serviceOrderNumberRef = useRef();
   const receiptNumberRef = useRef();
 
-  const { control, setValue, watch, reset } = useForm({
+  const { control, setValue, watch, reset, handleSubmit } = useForm({
     defaultValues: {
       start_point: 0,
       limit: 10,
@@ -37,29 +43,37 @@ const CompletedBulkApts = () => {
       service_order_number: '',
     },
   });
-  const { bulkAppoinmentList } = useSelector((state) => state.BulkAppointmentSlice);
+  const { bulkAppoinmentList, filtersCompleteBulkApt } = useSelector((state) => state.BulkAppointmentSlice);
   // console.log(bulkAppoinmentList);
+  const { userData } = useSelector((state) => state.AuthSlice);
+
+  const { reportBUInsuranceList, reportBUCreditList } = useSelector((state) => state.ReportsSlice);
 
   const [loading, setLoading] = useState(false);
-  const [isShowFilter, setIsShowFilter] = useState(false);
+  const [isShowFilter, setIsShowFilter] = useState(true);
   const [rowsPerPage, setRowsPerPage] = useState(10);
   const [totalRows, setTotalRows] = useState(0);
 
   let body = {
     start_point: 0,
     limit: rowsPerPage,
-    patient_id: watch('patient_id') || '',
-    approval_number: watch('approval_number'),
-    invoice_number: watch('invoice_number'),
-    start_date: getDateFormate(watch('start_date')) || '',
-    end_date: getDateFormate(watch('end_date')) || '',
-    receipt_number: watch('receipt_number') || '',
-    service_order_number: watch('service_order_number') || '',
   };
 
   const fetchList = () => {
     setLoading(true);
-    dispatch(GetCompletedBulkApts(body))
+    const fetchObj = {
+      ...body,
+      patient_id: filtersCompleteBulkApt?.patient_id || '',
+      start_date: filtersCompleteBulkApt?.start_date || '',
+      end_date: filtersCompleteBulkApt?.end_date || '',
+      insurance_id: (filtersCompleteBulkApt?.insurance_id && filtersCompleteBulkApt?.insurance_id?.id) || '',
+      credit_id: (filtersCompleteBulkApt?.credit_id && filtersCompleteBulkApt?.credit_id?.id) || '',
+      so_number: filtersCompleteBulkApt?.so_number || '',
+      bill_type: filtersCompleteBulkApt?.bill_type || '',
+      invoice_number: filtersCompleteBulkApt?.invoice_number || '',
+      business_unit_id: userData?.default_login_business_unit_id,
+    };
+    dispatch(GetCompletedBulkApts(fetchObj))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -75,47 +89,6 @@ const CompletedBulkApts = () => {
     fetchList();
   }, []);
 
-  const handlePatientName = (newValue) => {
-    setValue('patient_id', newValue || '');
-    body.patient_id = newValue || '';
-    fetchList();
-  };
-
-  const handleSerOrderChange = debounceFunc((newValue) => {
-    console.log('newValue', newValue);
-    serviceOrderNumberRef.current = newValue;
-    body.service_order_number = serviceOrderNumberRef.current;
-    return fetchList();
-  }, 1000);
-
-  const handleRecpNumberChange = debounceFunc((newValue) => {
-    receiptNumberRef.current = newValue;
-    body.receipt_number = receiptNumberRef.current;
-    return fetchList();
-  }, 1000);
-
-  const handleInvChange = debounceFunc((newValue) => {
-    invNoRef.current = newValue;
-    body.invoice_number = invNoRef.current;
-    return fetchList();
-  }, 1000);
-
-  const handleAprlChange = debounceFunc((newValue) => {
-    invNoRef.current = newValue;
-    body.approval_number = aprlNoRef.current;
-    return fetchList();
-  }, 1000);
-
-  const handleStartDate = (newValue) => {
-    body.start_date = getDateFormate(newValue);
-    fetchList();
-  };
-
-  const handleEndDate = (newValue) => {
-    body.end_date = getDateFormate(newValue);
-    fetchList();
-  };
-
   const handlePageChange = (page) => {
     body.start_point = page - 1;
     fetchList();
@@ -126,6 +99,10 @@ const CompletedBulkApts = () => {
     body.limit = newPerPage;
     fetchList();
     setRowsPerPage(newPerPage);
+  };
+
+  const handleFilter = (args) => {
+    dispatch(handleCompleteFiltersBulkApt(args));
   };
 
   const filters = (
@@ -142,24 +119,7 @@ const CompletedBulkApts = () => {
         </IconButton>
         <IconButton
           onClick={() => {
-            reset();
-            fetchRef.current = null;
-            invNoRef.current = null;
-            aprlNoRef.current = null;
-            serviceOrderNumberRef.current = null;
-            receiptNumberRef.current = null;
-            body = {
-              start_point: 0,
-              limit: rowsPerPage,
-              patient_id: watch('patient_id') || '',
-              approval_number: watch('approval_number'),
-              invoice_number: watch('invoice_number'),
-              start_date: getDateFormate(watch('start_date')) || getDateFormate(getToday()),
-              end_date: getDateFormate(watch('end_date')) || getDateFormate(getToday()),
-              receipt_number: watch('receipt_number') || '',
-              service_order_number: watch('service_order_number') || '',
-            };
-
+            dispatch(handleCompleteResetFilters());
             fetchList();
           }}
         >
@@ -167,86 +127,130 @@ const CompletedBulkApts = () => {
         </IconButton>
       </Box>
       {isShowFilter && (
-        <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
+        <Grid
+          container
+          spacing={2}
+          marginBottom
+          marginTop
+          component={'form'}
+          noValidate
+          onSubmit={handleSubmit((data) => fetchList())}
+        >
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <SearchInvoicePatient fetchData={handlePatientName} />
+            <SearchInvoicePatient
+              fetchData={(value) => {
+                handleFilter({ check: 'patient_id', value });
+              }}
+            />
           </Grid>
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <MuiTextField
-              innerRef={invNoRef}
-              name="approval_number"
-              placeholder={t('Approval No.')}
+              name="so_number"
+              label={t('So Number')}
+              placeholder={t('So Number')}
               required={false}
-              changehandler={(newValue) => handleAprlChange(newValue)}
+              changehandler={(newValue) => handleFilter({ check: 'so_number', value: newValue })}
               control={control}
               rules={{
                 required: false,
               }}
             />
           </Grid>
+
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
             <MuiTextField
-              innerRef={invNoRef}
               name="invoice_number"
-              placeholder={t('Invoice No.')}
+              label={t('invoice_number')}
+              placeholder={t('Invoice Number')}
               required={false}
-              changehandler={(newValue) => handleInvChange(newValue)}
+              changehandler={(newValue) => handleFilter({ check: 'so_number', value: newValue })}
               control={control}
               rules={{
                 required: false,
               }}
             />
           </Grid>
+
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <MuiTextField
-              innerRef={receiptNumberRef}
-              name="receipt_number"
-              placeholder={t('Receipt Number')}
-              required={false}
-              changehandler={(newValue) => handleRecpNumberChange(newValue)}
-              control={control}
-              rules={{
-                required: false,
+            <MuiAutoComplete
+              name="bill_type"
+              label={t('Bill Type')}
+              list={['Cash', 'Credit', 'Insurance']}
+              inputValue={filtersCompleteBulkApt?.bill_type}
+              getOptionLabel={(option) => option || ''}
+              changehandler={(value) => {
+                handleFilter({ check: 'bill_type', value });
               }}
             />
           </Grid>
+
+          {(filtersCompleteBulkApt?.bill_type === 'Insurance' || filtersCompleteBulkApt?.bill_type === '') && (
+            <Grid item xs={12} md={3}>
+              <MuiAutoComplete
+                name="insurance_id"
+                label={t('Insurance Company')}
+                disableClearable={true}
+                inputValue={filtersCompleteBulkApt?.insurance_id}
+                list={reportBUInsuranceList}
+                changehandler={(value) => {
+                  handleFilter({ check: 'insurance_id', value });
+                }}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => option?.name || ''}
+                onOpen={() => dispatch(GetReportBUInsurance(userData?.default_login_business_unit_id))}
+              />
+            </Grid>
+          )}
+          {(filtersCompleteBulkApt?.bill_type === 'Credit' || filtersCompleteBulkApt?.bill_type === '') && (
+            <Grid item xs={12} md={3}>
+              <MuiAutoComplete
+                name="credit_id"
+                label={t('Credit Company')}
+                inputValue={filtersCompleteBulkApt?.credit_id}
+                disableClearable={true}
+                list={reportBUCreditList}
+                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                getOptionLabel={(option) => option?.name || ''}
+                changehandler={(value) => {
+                  handleFilter({ check: 'credit_id', value });
+                }}
+                onOpen={() => dispatch(GetReportBUCredit(userData?.default_login_business_unit_id))}
+              />
+            </Grid>
+          )}
+
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <MuiTextField
-              innerRef={serviceOrderNumberRef}
-              name="service_order_number"
-              placeholder={t('Service Order Number')}
-              required={false}
-              changehandler={(newValue) => handleSerOrderChange(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+            <CustomDatePicker label={<>{t('Start Date')}</>}>
+              <DatePicker
+                selected={filtersCompleteBulkApt.start_date}
+                // maxDate={filtersCompleteBulkApt?.end_date}
+                onChange={(value) => {
+                  handleFilter({ check: 'start_date', value });
+                }}
+                dateFormat="dd/MM/yyyy"
+                placeholderText="DD/MM/YYYY"
+                isClearable
+                className="custom-date-picker"
+              />
+            </CustomDatePicker>
           </Grid>
           <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <MuiDatePicker
-              name="end_date"
-              minDate={watch('start_date')}
-              inputFormat="dd-MM-yyyy"
-              handleChange={(newValue) => handleEndDate(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+            <CustomDatePicker label={t('End Date')}>
+              <DatePicker
+                selected={filtersCompleteBulkApt.end_date}
+                // maxDate={filtersCompleteBulkApt?.end_date}
+                onChange={(value) => {
+                  handleFilter({ check: 'end_date', value });
+                }}
+                dateFormat="dd/MM/yyyy"
+                placeholderText="DD/MM/YYYY"
+                isClearable
+                className="custom-date-picker"
+              />
+            </CustomDatePicker>
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-            <MuiDatePicker
-              name="start_date"
-              placeholder="start_date"
-              maxDate={watch('end_date')}
-              inputFormat="dd-MM-yyyy"
-              handleChange={(newValue) => handleStartDate(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
+          <Grid item xs={12} md={2}>
+            <MuiSubmitBtn text={t('filters')} />
           </Grid>
         </Grid>
       )}

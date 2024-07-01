@@ -11,8 +11,6 @@ const AddUpdateServiceOrder = () => {
 
   const pType = state?.billType || fetchObj?.patient_id?.bill_type;
 
-
-
   return (
     <>
       {/* <CreditServiceOrder /> */}

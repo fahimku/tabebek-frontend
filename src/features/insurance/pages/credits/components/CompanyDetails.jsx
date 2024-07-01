@@ -82,7 +82,7 @@ const CompanyDetails = () => {
           setValue('paid_by_cash', data?.paid_by_cash);
         });
     }
-  }, []);
+  }, [id]);
 
   const handleSubmitCompanyDetails = (data) => {
     const body = {

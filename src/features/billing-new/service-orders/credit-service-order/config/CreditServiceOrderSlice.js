@@ -109,6 +109,7 @@ const CreditServiceOrderSlice = createSlice({
         console.log('something went wrong.');
       }
     },
+
     // handleCreditSOSelectedItems: (state, { payload }) => {
     //   if (payload?.check === 'addService') {
     //     var arr = [...state?.creditSelectedItems];
@@ -255,6 +256,27 @@ const CreditServiceOrderSlice = createSlice({
     ['CreditServiceOrder/CreditUpdateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
+      }
+    },
+    ['CreditServiceOrder/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.insSOObj = data?.data;
+        
+        // if (state.singleServiceOrderObj?.status === 'Amend') {
+        //   state.singleServiceOrderObj = {
+        //     ...data?.data,
+        //     status: 'Amend',
+        //   };
+        // } else {
+        //   state.singleServiceOrderObj = data?.data;
+        // }
+        var arr = data?.data?.bill_services?.map((item) => {
+          return {
+            ...item,
+            appt_qty: 0,
+          };
+        });
+        state.creditSelectedItems = arr;
       }
     },
   },
