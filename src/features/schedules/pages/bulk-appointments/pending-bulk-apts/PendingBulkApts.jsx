@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Box, Grid, IconButton } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, TextField } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -19,6 +19,8 @@ import DatePicker from 'react-datepicker';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import { GetReportBUCredit, GetReportBUInsurance } from 'src/features/reports/config/ReportsApi';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import CompanyProfileSlice from 'src/features/comapny-profile/config/CompanyProfileSlice';
+import moment from 'moment';
 
 const PendingBulkApts = () => {
   const dispatch = useDispatch();
@@ -55,12 +57,17 @@ const PendingBulkApts = () => {
     const fetchObj = {
       ...body,
       patient_id: filtersBulkApt?.patient_id || '',
-      start_date: filtersBulkApt?.start_date || '',
-      end_date: filtersBulkApt?.end_date || '',
+      start_date: filtersBulkApt?.start_date ? moment(filtersBulkApt?.start_date).format('MM-DD-YYYY') : '',
+      end_date: filtersBulkApt?.end_date ? moment(filtersBulkApt?.end_date).format('MM-DD-YYYY') : '',
       insurance_id: (filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id) || '',
-      credit_id: (filtersBulkApt?.credit_id && filtersBulkApt?.credit_id?.id) || '',
       so_number: filtersBulkApt?.so_number || '',
       bill_type: filtersBulkApt?.bill_type || '',
+      credit_id:
+        filtersBulkApt?.bill_type === 'Credit' || filtersBulkApt?.bill_type === '' ? filtersBulkApt?.bill_type : '',
+      insurance_id:
+        filtersBulkApt?.bill_type === 'Insurance' || filtersBulkApt?.bill_type === ''
+          ? filtersBulkApt?.insurance_id
+          : '',
       invoice_number: filtersBulkApt?.invoice_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
     };
@@ -77,6 +84,9 @@ const PendingBulkApts = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
+    dispatch(GetReportBUCredit(userData?.default_login_business_unit_id));
+    dispatch(GetReportBUInsurance(userData?.default_login_business_unit_id));
+
     fetchList();
     // dispatch(GetBranchPractitioners());
     // dispatch(handleInvoiceStatus(false));
@@ -128,14 +138,14 @@ const PendingBulkApts = () => {
           noValidate
           onSubmit={handleSubmit((data) => fetchList())}
         >
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <SearchInvoicePatient
               fetchData={(value) => {
                 handleFilter({ check: 'patient_id', value });
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiTextField
               name="so_number"
               label={t('So Number')}
@@ -149,7 +159,7 @@ const PendingBulkApts = () => {
             />
           </Grid>
 
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiTextField
               name="invoice_number"
               label={t('invoice_number')}
@@ -163,7 +173,7 @@ const PendingBulkApts = () => {
             />
           </Grid>
 
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiAutoComplete
               name="bill_type"
               label={t('Bill Type')}
@@ -177,41 +187,55 @@ const PendingBulkApts = () => {
           </Grid>
 
           {(filtersBulkApt?.bill_type === 'Insurance' || filtersBulkApt?.bill_type === '') && (
-            <Grid item xs={12} md={3}>
-              <MuiAutoComplete
+            <Grid item xs={6} md={4} lg={3}>
+              <Autocomplete
                 name="insurance_id"
-                label={t('Insurance Company')}
                 disableClearable={true}
-                inputValue={filtersBulkApt?.insurance_id}
-                list={reportBUInsuranceList}
-                changehandler={(value) => {
+                value={filtersBulkApt?.insurance_id}
+                options={reportBUInsuranceList}
+                onChange={(_, value) => {
                   handleFilter({ check: 'insurance_id', value });
                 }}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
+                renderInput={(params) => (
+                  <TextField
+                    label={t('Insurance Company')}
+                    placeholder="choose"
+                    {...params}
+                    variant="outlined"
+                    size="small"
+                    focused
+                  />
+                )}
                 getOptionLabel={(option) => option?.name || ''}
-                onOpen={() => dispatch(GetReportBUInsurance(userData?.default_login_business_unit_id))}
               />
             </Grid>
           )}
           {(filtersBulkApt?.bill_type === 'Credit' || filtersBulkApt?.bill_type === '') && (
-            <Grid item xs={12} md={3}>
-              <MuiAutoComplete
+            <Grid item xs={6} md={4} lg={3}>
+              <Autocomplete
                 name="credit_id"
-                label={t('Credit Company')}
-                inputValue={filtersBulkApt?.credit_id}
                 disableClearable={true}
-                list={reportBUCreditList}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                getOptionLabel={(option) => option?.name || ''}
-                changehandler={(value) => {
+                value={filtersBulkApt?.credit_id}
+                options={reportBUCreditList}
+                onChange={(_, value) => {
                   handleFilter({ check: 'credit_id', value });
                 }}
-                onOpen={() => dispatch(GetReportBUCredit(userData?.default_login_business_unit_id))}
+                renderInput={(params) => (
+                  <TextField
+                    label={t('Credit Company')}
+                    placeholder="choose"
+                    {...params}
+                    variant="outlined"
+                    size="small"
+                    focused
+                  />
+                )}
+                getOptionLabel={(option) => option?.name || ''}
               />
             </Grid>
           )}
 
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <CustomDatePicker label={<>{t('Start Date')}</>}>
               <DatePicker
                 selected={filtersBulkApt.start_date}
@@ -226,7 +250,7 @@ const PendingBulkApts = () => {
               />
             </CustomDatePicker>
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <CustomDatePicker label={t('End Date')}>
               <DatePicker
                 selected={filtersBulkApt.end_date}
@@ -242,16 +266,16 @@ const PendingBulkApts = () => {
             </CustomDatePicker>
           </Grid>
           <Grid item xs={12} md={2}>
-            <MuiSubmitBtn text={t('filters')} />
+            <MuiSubmitBtn marginLeft={'0px'} text={t('filters')} />
           </Grid>
         </Grid>
       )}
       {/* {isShowFilter && (
         <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <SearchInvoicePatient fetchData={handlePatientName} />
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiTextField
               innerRef={invNoRef}
               name="approval_number"
@@ -264,7 +288,7 @@ const PendingBulkApts = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiTextField
               innerRef={invNoRef}
               name="invoice_number"
@@ -278,7 +302,7 @@ const PendingBulkApts = () => {
             />
           </Grid>
 
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiTextField
               innerRef={receiptNumberRef}
               name="receipt_number"
@@ -291,7 +315,7 @@ const PendingBulkApts = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiTextField
               innerRef={serviceOrderNumberRef}
               name="service_order_number"
@@ -304,7 +328,7 @@ const PendingBulkApts = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiDatePicker
               name="start_date"
               placeholder="start_date"
@@ -317,7 +341,7 @@ const PendingBulkApts = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Grid item xs={6} md={4} lg={3}>
             <MuiDatePicker
               name="end_date"
               minDate={watch('start_date')}

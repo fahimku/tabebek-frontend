@@ -283,13 +283,13 @@ const CreditServiceOrderMain = () => {
                 dispatch(handleCreditSOReset());
                 handleStateApi(id);
                 dispatch(handleServiceOrderStatus(false));
-                // navigate(`/view-service-order`, {
-                //   state: {
-                //     isView: true,
-                //     id: id,
-                //     status: 'To Deliver and Bill',
-                //   },
-                // });
+                navigate(`/view-service-order/${id}`, {
+                  state: {
+                    isView: true,
+                    id: id,
+                    status: 'To Deliver and Bill',
+                  },
+                });
               }
             }
             setLoading(false);
@@ -302,6 +302,7 @@ const CreditServiceOrderMain = () => {
           sub_specialty_id: fetchObj?.sub_specialty_id?.id,
           staff_id: fetchObj?.staff_id?.id,
           bill_type: 'Credit',
+          cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
           business_unit_id: logedInBUObj?.id,
           comment: watch('comment') || '',
           // delivery_date: moment(new Date()).format('DD-MM-YYYY'),

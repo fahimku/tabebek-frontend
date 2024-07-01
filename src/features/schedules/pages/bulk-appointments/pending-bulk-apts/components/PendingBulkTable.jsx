@@ -12,8 +12,9 @@ import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import CreateBulkApptModal from './CreateBulkApptModal';
 import { getDateFormate } from 'src/constants/helper';
-import { Tooltip } from '@mui/material';
+import { Box, Tooltip } from '@mui/material';
 import i18next from 'i18next';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 
 const disableIcon = (
   <MuiIcon
@@ -39,49 +40,34 @@ const PendingBulkTable = ({
   const tableColums = useMemo(
     () => [
       {
-        name: 'Invoice No.',
-        sortable: false,
-        omit: false,
-        selector: (row) =>
-          row?.invoice_information
-            ? row?.invoice_information?.invoice_number
-              ? `INV-${row?.invoice_information?.invoice_number}`
-              : `PR-${row?.invoice_information?.performa_number}`
-            : '-',
-      },
-      {
         name: 'Service Order No.',
         sortable: false,
         omit: false,
         selector: (row) =>
-          row?.service_order_information
-            ? row?.service_order_information?.order_number
-              ? `SO-${row?.service_order_information?.order_number}`
-              : `SO-${row?.service_order_information?.draft_number}`
+          row?.order_number
+            ? row?.order_number?.order_number
+              ? `SO-${row?.order_number}`
+              : `SO-${row?.order_number}`
             : '-',
       },
       {
         name: 'Date',
         sortable: false,
         omit: false,
-        selector: (row) => (row?.bulk_date ? getDateFormate(new Date(row?.bulk_date)) : '-'),
+        selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
       },
       {
         name: 'Patient',
         sortable: false,
         omit: false,
-        selector: (row) => (
-          <Tooltip
-            placement="left"
-            title={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+        cell: (row) => (
+          <CustomTableCell
+            value={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
               row?.patient_information?.family_name || ''
             } `}
-          >
-            <span>{`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.family_name || ''
-            } `}</span>
-          </Tooltip>
+          />
         ),
+
         fixed: true,
       },
       {
@@ -89,7 +75,6 @@ const PendingBulkTable = ({
         sortable: false,
         omit: false,
         selector: (row) => row?.service_information?.code || '-',
-        fixed: true,
       },
       {
         name: 'Description',
@@ -97,8 +82,37 @@ const PendingBulkTable = ({
         omit: false,
         selector: (row) =>
           row?.service_information[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+        cell: (row) => (
+          <CustomTableCell
+            value={
+              row?.service_information[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'
+            }
+          />
+        ),
+      },
+      {
+        name: 'Doctor',
+        sortable: false,
+        omit: false,
+        cell: (row) => <CustomTableCell value={row?.staff_information?.name || '-'} />,
+
         fixed: true,
       },
+      {
+        name: 'Speciality',
+        sortable: false,
+        omit: false,
+        cell: (row) => <CustomTableCell value={row?.speciality_information?.name || '-'} />,
+        fixed: true,
+      },
+      {
+        name: 'Sub Speciality',
+        sortable: false,
+        omit: false,
+        cell: (row) => <CustomTableCell value={row?.sub_speciality_information?.name || '-'} />,
+        fixed: true,
+      },
+
       {
         name: 'No. Of Sessions',
         sortable: false,
@@ -109,7 +123,7 @@ const PendingBulkTable = ({
         name: 'qty.',
         sortable: false,
         omit: false,
-        selector: (row) => row?.service_information?.quantity || 0,
+        selector: (row) => row?.quantity || 0,
       },
       {
         name: 'Credit note qty.',
@@ -120,8 +134,7 @@ const PendingBulkTable = ({
       {
         name: 'Action',
         cell: (row) =>
-          Number(row?.service_information?.quantity || 0) - Number(row?.service_information?.credit_note_qty || 0) !==
-          0 ? (
+          Number(row?.quantity || 0) - Number(row?.service_information?.credit_note_qty || 0) !== 0 ? (
             <CreateBulkApptModal selectedItem={row} fetchList={fetchList} />
           ) : (
             disableIcon
@@ -135,29 +148,32 @@ const PendingBulkTable = ({
 
   return (
     <>
-      <DataTable
-        title={filters}
-        columns={tableColums}
-        data={tableData}
-        pagination
-        paginationServer
-        paginationTotalRows={totalRows}
-        paginationComponent={CustomTablePagination}
-        progressPending={loading}
-        progressComponent={<LinearIndeterminate />}
-        onChangeRowsPerPage={handlePerRowsChange}
-        onChangePage={handlePageChange}
-        //  defaultSortFieldId={1}
-        direction="auto"
-        fixedHeaderScrollHeight="75vh"
-        responsive
-        subHeaderAlign="right"
-        subHeaderWrap
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        customStyles={customStyles}
-      />
+      {filters}
+      <Box pt={1}>
+        <DataTable
+          title={''}
+          columns={tableColums}
+          data={tableData}
+          pagination
+          paginationServer
+          paginationTotalRows={totalRows}
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          onChangeRowsPerPage={handlePerRowsChange}
+          onChangePage={handlePageChange}
+          //  defaultSortFieldId={1}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </Box>
     </>
   );
 };
