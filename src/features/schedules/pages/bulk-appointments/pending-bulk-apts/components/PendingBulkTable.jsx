@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import DataTable from 'react-data-table-component';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -15,6 +15,7 @@ import { getDateFormate } from 'src/constants/helper';
 import { Box, Tooltip } from '@mui/material';
 import i18next from 'i18next';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import PendingAccordionDetails from './AccordionDetails';
 
 const disableIcon = (
   <MuiIcon
@@ -146,6 +147,8 @@ const PendingBulkTable = ({
     []
   );
 
+  const ExpandedComponent = useCallback(({ data }) => <PendingAccordionDetails selectedItem={data} />, [tableData]);
+
   return (
     <>
       {filters}
@@ -171,6 +174,8 @@ const PendingBulkTable = ({
           fixedHeader
           highlightOnHover
           pointerOnHover
+          expandableRows
+          expandableRowsComponent={ExpandedComponent}
           customStyles={customStyles}
         />
       </Box>

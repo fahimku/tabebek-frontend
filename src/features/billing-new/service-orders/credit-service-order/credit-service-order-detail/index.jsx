@@ -371,7 +371,9 @@ const CreditServiceOrderMain = () => {
                 dispatch(handleServiceOrderStatus(true));
               }
               // handleDraftSingleApi(data?.data);
+              console.log('-->');
               navigate(`/update-service-order/${data?.data}`);
+              console.log('-:::->');
             }
             setLoading(false);
           });

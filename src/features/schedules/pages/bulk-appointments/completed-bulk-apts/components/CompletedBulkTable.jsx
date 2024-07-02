@@ -15,6 +15,7 @@ import { useDispatch } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
 import { Box, Tooltip } from '@mui/material';
 import i18next from 'i18next';
+import ActionComplete from './ActionComplete';
 
 const BulkPrintComp = ({ row }) => {
   const dispatch = useDispatch();
@@ -149,6 +150,7 @@ const CompletedBulkTable = ({
         name: 'Action',
         cell: (row) => (
           <>
+            <ActionComplete selectedItem={row} fetchList={fetchList} />
             <ViewBulkCompletedModal selectedItem={row} />
             <UpdateBulkApptModal selectedItem={row} fetchList={fetchList} />
             <BulkPrintComp row={row} />
