@@ -7,23 +7,22 @@ import MuiTable from 'src/components/ui/MuiTable';
 import RemoveRedEyeIcon from '@mui/icons-material/RemoveRedEye';
 import { ViewBulkAppointment } from 'src/features/schedules/pages/bulk-appointments/config/BulkAppointmentApi';
 
-const ViewBulkCompletedModal = ({ selectedItem }) => {
+const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const dispatch = useDispatch();
   const {
     singleCompletedBulk: { bulkApppoinent },
   } = useSelector((state) => state.BulkAppointmentSlice);
   //   console.log(bulkApppoinent);
-  const [show, setShow] = useState(false);
 
-  const handleViewBulk = () => {
-    setShow(true);
-    dispatch(ViewBulkAppointment(selectedItem?.id));
-    // .unwrap()
-    // .then(({ data }) => {
-    //   if (data?.success) {
-    //   }
-    // });
-  };
+  // const handleViewBulk = () => {
+  //   setShow(true);
+  //   dispatch(ViewBulkAppointment(selectedItem?.id));
+  //   // .unwrap()
+  //   // .then(({ data }) => {
+  //   //   if (data?.success) {
+  //   //   }
+  //   // });
+  // };
 
   return (
     <>

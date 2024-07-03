@@ -150,10 +150,8 @@ const CompletedBulkTable = ({
         name: 'Action',
         cell: (row) => (
           <>
-            <ActionComplete selectedItem={row} fetchList={fetchList} />
-            <ViewBulkCompletedModal selectedItem={row} />
-            <UpdateBulkApptModal selectedItem={row} fetchList={fetchList} />
             <BulkPrintComp row={row} />
+            <ActionComplete selectedItem={row} fetchList={fetchList} />
           </>
         ),
       },

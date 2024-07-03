@@ -8,17 +8,21 @@ import { Navigate, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 // import { deletePaymentMethod, getPaymentMode } from './config/ModeOfPaymentApi';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
+import { ViewBulkAppointment } from '../../config/BulkAppointmentApi';
+import ViewBulkCompletedModal from '../../components/ViewBulkCompletedModal';
+import UpdateBulkApptModal from './UpdateBulkApptModal';
 
-const ActionComplete = ({ index, data }) => {
+const ActionComplete = ({ index, selectedItem, fetchList }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [menu, setMenu] = useState(false);
+  const [show, setShow] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
   useEffect(() => {
     if (isConfirm) {
-      // dispatch(deletePaymentMethod(data?.id)).then(() => {
+      // dispatch(deletePaymentMethod(selectedItem?.id)).then(() => {
       //   dispatch(getPaymentMode());
       // });
 
@@ -26,6 +30,16 @@ const ActionComplete = ({ index, data }) => {
       setOpenDelete(false);
     }
   }, [isConfirm]);
+
+  const handleViewBulk = () => {
+    setShow(true);
+    dispatch(ViewBulkAppointment(selectedItem?.id));
+    // .unwrap()
+    // .then(({ selectedItem }) => {
+    //   if (selectedItem?.success) {
+    //   }
+    // });
+  };
 
   return (
     <>
@@ -35,29 +49,20 @@ const ActionComplete = ({ index, data }) => {
         </IconButton>
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {/* <MenuItem
+            <MenuItem
               onClick={() => {
-                navigate('/accounts/modes-of-payment/' + data.id);
+                handleViewBulk();
+                setMenu(null);
               }}
             >
-              Edit
+              View
             </MenuItem>
             <MenuItem
               onClick={() => {
-                setOpenDelete(true);
                 setMenu(null);
               }}
             >
-              Delete
-            </MenuItem> */}
-            <MenuItem
-              onClick={() => {
-                // setOpenDelete(true);
-                setMenu(null);
-                navigate('/accounts/budget/add-into/' + data.id);
-              }}
-            >
-              Add
+              <UpdateBulkApptModal selectedItem={selectedItem} fetchList={fetchList} setShow={setShow} />
             </MenuItem>
           </DropDown>
         )}
@@ -67,6 +72,7 @@ const ActionComplete = ({ index, data }) => {
           </MuiModal>
         )}
       </div>
+      {show && <ViewBulkCompletedModal {...{ setShow, show, selectedItem }} />}
     </>
   );
 };

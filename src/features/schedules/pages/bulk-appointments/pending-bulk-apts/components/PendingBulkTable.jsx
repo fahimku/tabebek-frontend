@@ -124,7 +124,7 @@ const PendingBulkTable = ({
         name: 'qty.',
         sortable: false,
         omit: false,
-        selector: (row) => row?.quantity || 0,
+        selector: (row) => row?.allocate_qty || 0,
       },
       {
         name: 'Credit note qty.',
