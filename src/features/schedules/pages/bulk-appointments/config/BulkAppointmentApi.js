@@ -15,7 +15,8 @@ export const GetPendingBulkApts = createAsyncThunk('bulkApt/GetPendingBulkApts',
 });
 
 export const GetCompletedBulkApts = createAsyncThunk('bulkApt/GetCompletedBulkApts', async (body) => {
-  let result = await AsyncInstance.post(`completed-bulk-appointment`, body)
+  // let result = await AsyncInstance.post(`completed-bulk-appointment`, body)
+  let result = await AsyncInstance.post(`pending-bulk-appointment`, body)
     .then((response) => {
       return response;
     })

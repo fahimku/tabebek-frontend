@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDialog from 'src/components/form/MuiDialog';
-import { Box, Grid, IconButton, MenuItem } from '@mui/material';
+import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
 import MuiTextField from 'src/components/form/MuiTextField';
 import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
@@ -456,16 +456,9 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
 
   return (
     <>
-      <IconButton
-        onClick={() => handleEditBulk()}
-        sx={{
-          ':hover': {
-            color: (t) => t.palette.primary.main,
-          },
-        }}
-      >
-        <BorderColorIcon />
-      </IconButton>
+      <Typography sx={{ width: '100%' }} onClick={() => handleEditBulk()}>
+        Edit
+      </Typography>
       <MuiDialog open={isOpen} close={() => handleClose()} title={t('Update Bulk appointment')} size="lg">
         <Grid container spacing={2} marginTop={0} component="form" noValidate>
           <Grid item xs={6} md={3}>
