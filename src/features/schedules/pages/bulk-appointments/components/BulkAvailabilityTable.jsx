@@ -9,9 +9,13 @@ import { BulkSingleDoctor, GetBulkDoctors } from '../config/BulkAppointmentApi';
 import { getDateFormate } from 'src/constants/helper';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useForm } from 'react-hook-form';
+import CustomTimePicker from 'src/components/ui/CustomTimePicker';
+import { t } from 'i18next';
+import { useSelector } from 'react-redux';
 
 const DoctorChangeList = ({ row, index, watch }) => {
   const dispatch = useDispatch();
+
   const { control, setValue } = useForm({
     defaultValues: {
       bulk_table_doc: row?.selectedDoc,
@@ -119,6 +123,8 @@ const TimeChangeList = ({ row, index }) => {
 
 const BulkAvailabilityTable = ({ data, watch }) => {
   const dispatch = useDispatch();
+  console.log('data', data);
+  const { calSlotObj } = useSelector((state) => state.ApptCalendarSlice);
 
   const handleTableDate = (newValue, index, row) => {
     dispatch(
@@ -224,14 +230,32 @@ const BulkAvailabilityTable = ({ data, watch }) => {
     },
     {
       name: 'Duration',
-      cell: (row) => row?.duration,
       omit: false,
       width: '10%',
       selector: (row) => row?.duration,
+      cell: (row, index) => {
+        return (
+          <MuiAutoComplete
+            name="duration"
+            label={t('duration')}
+            isRequired={true}
+            disableClearable={true}
+            list={calSlotObj?.duration?.split(',')}
+            isOptionEqualToValue={(option, value) => option === value}
+            getOptionLabel={(option) => option || ''}
+            // changehandler={(newValue) => handleDuration(newValue)}
+            // control={control}
+            // rules={{
+            //   required: true,
+            // }}
+          />
+        );
+      },
     },
     {
       name: 'End Time',
-      cell: (row) => row?.end_time?.slice(0, 5),
+      // cell: (row) => row?.end_time?.slice(0, 5),
+      cell: (row, index) => <CustomTimePicker label={t('To')} disabled={true} timeValue={row?.end_time} />,
       omit: false,
       width: '10%',
       selector: (row) => row?.end_time,

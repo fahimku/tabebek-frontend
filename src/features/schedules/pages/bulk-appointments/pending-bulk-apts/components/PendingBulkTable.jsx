@@ -20,7 +20,6 @@ import { useSSR } from 'react-i18next';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 
-
 const disableIcon = (
   <MuiIcon
     statusImage={
@@ -151,12 +150,13 @@ const PendingBulkTable = ({
             </IconButton>
           </>
         ),
-        cell: (row) =>
-          Number(row?.quantity || 0) - Number(row?.service_information?.credit_note_qty || 0) !== 0 ? (
-            <CreateBulkApptModal selectedItem={row} fetchList={fetchList} />
-          ) : (
-            disableIcon
-          ),
+        // cell: (row) =>
+        //   Number(row?.quantity || 0) - Number(row?.service_information?.credit_note_qty || 0) !== 0 ? (
+        //     <CreateBulkApptModal selectedItem={row} fetchList={fetchList} />
+        //   ) : (
+        //     disableIcon
+        //   ),
+        cell: (row) => <CreateBulkApptModal selectedItem={row} fetchList={fetchList} />,
         allowOverflow: true,
         button: true,
       },
