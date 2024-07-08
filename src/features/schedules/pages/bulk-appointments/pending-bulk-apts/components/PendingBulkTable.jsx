@@ -1,4 +1,4 @@
-import React, { useCallback } from 'react';
+import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
@@ -12,10 +12,14 @@ import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
 import CreateBulkApptModal from './CreateBulkApptModal';
 import { getDateFormate } from 'src/constants/helper';
-import { Box, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import i18next from 'i18next';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import PendingAccordionDetails from './AccordionDetails';
+import { useSSR } from 'react-i18next';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
+import SettingsIcon from '@mui/icons-material/Settings';
+
 
 const disableIcon = (
   <MuiIcon
@@ -38,6 +42,9 @@ const PendingBulkTable = ({
   handlePageChange,
   fetchList,
 }) => {
+  const [open, setOpen] = useState(false);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+
   const tableColums = useMemo(
     () => [
       {
@@ -133,7 +140,17 @@ const PendingBulkTable = ({
         selector: (row) => row?.service_information?.credit_note_qty || 0,
       },
       {
-        name: 'Action',
+        name: (
+          <>
+            <IconButton
+              onClick={() => {
+                setOpen(!open);
+              }}
+            >
+              <SettingsIcon />
+            </IconButton>
+          </>
+        ),
         cell: (row) =>
           Number(row?.quantity || 0) - Number(row?.service_information?.credit_note_qty || 0) !== 0 ? (
             <CreateBulkApptModal selectedItem={row} fetchList={fetchList} />
@@ -148,6 +165,12 @@ const PendingBulkTable = ({
   );
 
   const ExpandedComponent = useCallback(({ data }) => <PendingAccordionDetails selectedItem={data} />, [tableData]);
+  const handleCheckboxChange = (columnName) => {
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
     <>
@@ -179,6 +202,14 @@ const PendingBulkTable = ({
           customStyles={customStyles}
         />
       </Box>
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['No.', 'Comment', 'Create Date', 'Created By']}
+        handleCheckboxChange={handleCheckboxChange}
+      />
     </>
   );
 };

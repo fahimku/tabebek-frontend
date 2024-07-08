@@ -164,3 +164,14 @@ export const UpdateBulkApt = createAsyncThunk('bulkApt/UpdateBulkApt', async (bo
 
   return result;
 });
+export const CalendarStaffBlkAppt = createAsyncThunk('bulkApt/CalendarStaffBlkAppt', async () => {
+  let result = await AsyncInstance.get(`calendar-practitioner`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});

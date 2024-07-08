@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiDialog from 'src/components/form/MuiDialog';
@@ -33,10 +33,14 @@ import { getDateFormate, getToday, toHoursAndMinutes, toSeconds } from 'src/cons
 import BulkDoubleCheck from '../../components/BulkDoubleCheck';
 import BulkAvailabilityTable from '../../components/BulkAvailabilityTable';
 import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
+import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
+import moment from 'moment';
+import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 
 const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
 const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
+  console.log('selectedItem', selectedItem);
   const dispatch = useDispatch();
   const { control, setValue, watch, reset, getValues } = useForm({
     defaultValues: {
@@ -64,6 +68,10 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
   } = useSelector((state) => state.BulkAppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log(availabilityList);
+
+  const { apptFilterObj, calSlotObj, selectedDay, viewTypem, calendarStaffList, calendarSpList } = useSelector(
+    (state) => state.ApptCalendarSlice
+  );
 
   const maxExpiryDate = new Date(
     Math.max(
@@ -333,11 +341,13 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
       quantity: newQty,
       no_of_session: singlePendingBulk?.no_of_session,
       duration: watch('duration'),
-      start_time: watch('start_time')?.start_time,
+      // start_time: watch('start_time')?.start_time,
+      start_time: watch('start_time'),
       staff_id: watch('staff_id')?.id ? watch('staff_id')?.id : bulkDoctorList[0]?.id,
       sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
     };
-    if (watch('start_time')?.start_time && watch('session_per_day') && watch('session_interval')) {
+    // if (watch('start_time')?.start_time && watch('session_per_day') && watch('session_interval')) {
+    if (watch('start_time') && watch('session_per_day') && watch('session_interval')) {
       dispatch(CheckAvailability(body))
         .unwrap()
         .then(({ data: { data } }) => {
@@ -346,7 +356,8 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
             handleAvailability({
               check: 'newList',
               newValue: data,
-              startTime: watch('start_time')?.start_time,
+              // startTime: watch('start_time')?.start_time,
+              startTime: watch('start_time'),
               endTime: watch('end_time'),
               duration: watch('duration'),
               doctor: watch('staff_id'),
@@ -384,7 +395,10 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
         daysValues: arr,
         appointment_id: singlePendingBulk?.appointment_information?.id,
-        sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
+        // sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
+        sub_specialty_id:
+          (watch('speciality_id')?.sub_specialities?.length > 0 && watch('speciality_id')?.sub_specialities[0]?.id) ||
+          '',
         speciality_id: watch('speciality_id')?.id || '',
         patient_id: singlePendingBulk?.patient_information?.patient_id || '',
         patient_mrn: Number(singlePendingBulk?.patient_information?.patient_mrn),
@@ -395,7 +409,8 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         appointment_status: 'Scheduled',
         session_per_day: String(watch('session_per_day')),
         session_interval: watch('session_interval'),
-        start_time: watch('start_time')?.start_time,
+        // start_time: watch('start_time')?.start_time,
+        start_time: watch('start_time'),
         duration: watch('duration') || '0',
         end_time: watch('end_time'),
         visit_type: singlePendingBulk?.appointment_information?.visit_type,
@@ -535,6 +550,27 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
           });
       });
   };
+  useEffect(() => {
+    dispatch(CalendarStaff());
+  }, []);
+
+  const handleStartTimePicker = (newValue) => {
+    setValue('start_time', newValue);
+    var durationMinutes = watch('duration');
+    var startTime = moment(newValue, 'h:mm A');
+    var endTime = startTime.clone().add(durationMinutes, 'minutes');
+    var endTimeStr = endTime.format('hh:mm A');
+    setValue('end_time', endTimeStr);
+  };
+
+  // const handleDuration = (newValue) => {
+  //   var startTime = moment(watch('start_time'), 'h:mm A');
+  //   var endTime = startTime.clone().add(newValue, 'minutes');
+  //   var endTimeStr = endTime.format('hh:mm A');
+  //   setValue('end_time', endTimeStr);
+  // };
+
+  // console.log(watch('staff_id'), watch('speciality_id'), watch('sub_speciality_id'));
 
   return (
     <>
@@ -558,7 +594,54 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
               }}
             />
           </Grid>
+
           <Grid item xs={12} sx={6} md={3}>
+            <MuiAutoComplete
+              name="staff_id"
+              label={t('Practitioner')}
+              getOptionLabel={(option) => option.name || ''}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              disableClearable={true}
+              changehandler={(newValue) => {
+                dispatch(
+                  CalendarSpStaff({
+                    date: moment().format('DD-MM-YYYY'),
+                    practitioner_id: newValue?.id,
+                    allow_multiple_appointments: newValue?.allow_multiple_appointments,
+                  })
+                )
+                  .unwrap()
+                  .then(({ data, success }) => {
+                    if (success) setValue('speciality_id', data.data[1] || '');
+                  });
+              }}
+              list={calendarStaffList}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+
+          <Grid item xs={12} sx={6} md={3}>
+            <MuiAutoComplete
+              name="speciality_id"
+              label={t('Speciality')}
+              disabled={!watch('staff_id')}
+              disableClearable={true}
+              list={calendarSpList.filter((v, i) => {
+                return i !== 0;
+              })}
+              isOptionEqualToValue={(option, value) => option?.id === value?.id}
+              getOptionLabel={(option) => option?.speciality_name || ''}
+              changehandler={(newValue) => {}}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          {/* <Grid item xs={12} sx={6} md={3}>
             <MuiAutoComplete
               name="speciality_id"
               label={t('Speciality')}
@@ -602,7 +685,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                 required: false,
               }}
             />
-          </Grid>
+          </Grid> */}
           <Grid item xs={12} sx={6} md={3}>
             <MuiTextField
               name="appointment_status"
@@ -622,6 +705,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
               label={t('Patient Name')}
               disabled={true}
               required={false}
+              inputValue={`${selectedItem?.patient_information?.first_name || ''} ${selectedItem?.patient_information?.middle_name || ''} ${selectedItem?.patient_information?.family_name || ''}`}
               control={control}
               rules={{
                 required: false,
@@ -635,6 +719,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
               disabled={true}
               required={false}
               control={control}
+              inputValue={selectedItem?.patient_information?.patient_mrn || ''}
               rules={{
                 required: false,
               }}
@@ -645,6 +730,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
               name="patient_type"
               label={t('Patient Type')}
               disabled={true}
+              inputValue={selectedItem?.bill_type || ''}
               required={false}
               control={control}
               rules={{
@@ -666,6 +752,32 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
             />
           </Grid>
           <Grid item xs={12} sx={6} md={3}>
+            <CustomTimePicker
+              label={t('Start Time')}
+              timeValue={watch('start_time')}
+              getValue={handleStartTimePicker}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={3}>
+            <MuiAutoComplete
+              name="duration"
+              label={t('duration')}
+              isRequired={true}
+              disableClearable={true}
+              list={calSlotObj?.duration?.split(',')}
+              isOptionEqualToValue={(option, value) => option === value}
+              getOptionLabel={(option) => option || ''}
+              // changehandler={(newValue) => handleDuration(newValue)}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={12} sx={6} md={3}>
+            <CustomTimePicker label={t('End Time')} disabled={true} timeValue={watch('end_time')} />
+          </Grid>
+          {/* <Grid item xs={12} sx={6} md={3}>
             <MuiAutoComplete
               name="start_time"
               label={t('Start Time')}
@@ -709,7 +821,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                 required: false,
               }}
             />
-          </Grid>
+          </Grid> */}
           <Grid item xs={12} sx={6} md={3}>
             <MuiTextField
               name="visit_type"

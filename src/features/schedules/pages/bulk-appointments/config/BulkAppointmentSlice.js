@@ -6,6 +6,7 @@ const BulkAppointmentSlice = createSlice({
   name: 'bulkApt',
   initialState: {
     bulkAppoinmentList: [],
+    calendarStaffBlkAptList: [],
     singlePendingBulk: {},
     availabilityList: [],
     bulkSlotTimeList: [],
@@ -472,6 +473,11 @@ const BulkAppointmentSlice = createSlice({
     ['bulkApt/GetBulkBusinessUnit/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.bulkBUList = data?.data;
+      }
+    },
+    ['bulkApt/CalendarStaffBlkAppt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.calendarStaffBlkAptList = data?.data;
       }
     },
     ['bulkApt/GetBulkSpecialitySubSp/fulfilled']: (state, { payload: { data, status } }) => {
