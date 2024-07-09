@@ -1,4 +1,6 @@
 import { createSlice, current } from '@reduxjs/toolkit';
+import { map } from 'jquery';
+import moment from 'moment';
 import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 
@@ -156,6 +158,47 @@ const BulkAppointmentSlice = createSlice({
       }
 
       state.bulkSlotTimeList = newArr;
+    },
+    handleTableChange: (state, { payload }) => {
+      let arr = [...state.availabilityList];
+
+      if (payload?.check === 'doc') {
+        arr[payload.index].doctor = payload?.newValue;
+        arr[payload.index].info = payload?.slots;
+
+        let status = 'Available';
+        let color_code = '#168949';
+
+        let start_t = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
+
+        if (start_t < payload?.slots?.slot_info?.start_time) {
+          status = 'UnAvailable';
+          color_code = 'red';
+        }
+
+        state.availabilityList = arr;
+      } else if (payload?.check === 'date') {
+        arr[payload.index].date = payload.newValue;
+      } else if (payload?.check === 'startTime') {
+        arr[payload.index].start_time = payload.newValue;
+      } else if (payload?.check === 'duration') {
+        arr[payload.index].duration = payload.newValue;
+      } else if (payload?.check === 'newList') {
+        const value = payload.newValue;
+        let status = 'Available';
+        let color_code = '#168949';
+
+        let start_t = moment(value.startTime, 'hh:mm A').format('HH:mm');
+
+        if (start_t < payload.newValue?.info?.slot_info?.start_time) {
+          status = 'UnAvailable';
+          color_code = 'red';
+        }
+
+        state.availabilityList = [{ ...value, status, color_code }, ...(arr || [])];
+      } else if (payload?.check === 'removeAll') {
+        state.availabilityList = [];
+      }
     },
     handleAvailability: (state, { payload }) => {
       var arr = [...state.availabilityList];
@@ -509,6 +552,7 @@ export const {
   handleCompleteResetFilters,
   handleResetFilters,
   handleTableDoc,
+  handleTableChange,
   handleBulkTimeList,
 } = BulkAppointmentSlice.actions;
 

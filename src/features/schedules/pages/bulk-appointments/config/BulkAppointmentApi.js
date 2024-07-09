@@ -39,6 +39,18 @@ export const CreateBulkAppointment = createAsyncThunk('bulkApt/CreateBulkAppoint
 
   return result;
 });
+export const GetCreateBulkAppointment = createAsyncThunk('bulkApt/CreateBulkAppointment', async (id) => {
+  let result = await apiInstance
+    .get(`create-bulk-appointment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const CheckAvailability = createAsyncThunk('bulkApt/CheckAvailability', async (body) => {
   let result = await apiInstance
