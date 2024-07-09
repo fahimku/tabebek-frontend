@@ -26,6 +26,7 @@ import {
   handleBulkTimeList,
   handleEmptyBulkModal,
   handleSpSubspDocList,
+  handleTableChange,
   handleTableDoc,
   handleWeekDays,
 } from '../../config/BulkAppointmentSlice';
@@ -41,7 +42,6 @@ import CustomTimePicker from 'src/components/ui/CustomTimePicker';
 const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
 const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
-  console.log('selectedItem', selectedItem);
   const dispatch = useDispatch();
   const { control, setValue, watch, reset, getValues } = useForm({
     defaultValues: {
@@ -233,8 +233,8 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
 
   const handleBulkDate = (newValue) => {
     dispatch(
-      handleAvailability({
-        check: 'empty',
+      handleTableChange({
+        check: 'removeAll',
       })
     );
     setValue('start_time', '');
@@ -242,7 +242,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
     // =======
     dispatch(
       CalendarSpStaff({
-        date: moment().format('DD-MM-YYYY'),
+        date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
         practitioner_id: watch('staff_id')?.id,
         allow_multiple_appointments: watch('staff_id')?.allow_multiple_appointments,
       })
@@ -256,60 +256,68 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
 
     //    dispatch(
     //   CalendarSpStaff({
-    //     date: moment().format('DD-MM-YYYY'),
+    //     date: watch('date')||moment().format('DD-MM-YYYY'),
     //     practitioner_id: data?.data[index]?.id,
     //     allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
     //   })
     // )
-    dispatch(
-      GetBulkDoctors({
-        business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
-        sub_speciality_id: watch('sub_specialty_id')?.id,
-        appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
-      })
-    )
-      .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          if (data?.data?.length === 0) {
-            setValue('staff_id', null);
-            dispatch(
-              handleBulkTimeList({
-                doctor: null,
-                duration: watch('duration'),
-              })
-            );
-          } else {
-            const docObj = data?.data?.find((i) => i?.id === watch('staff_id')?.id);
-            setValue('staff_id', docObj);
-            dispatch(
-              handleBulkTimeList({
-                doctor: docObj,
-                duration: watch('duration'),
-              })
-            );
-          }
-        }
-      });
+    // dispatch(
+    //   GetBulkDoctors({
+    //     business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
+    //     sub_speciality_id: watch('sub_specialty_id')?.id,
+    //     appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
+    //   })
+    // )
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data?.success) {
+    //       if (data?.data?.length === 0) {
+    //         setValue('staff_id', null);
+    //         dispatch(
+    //           handleBulkTimeList({
+    //             doctor: null,
+    //             duration: watch('duration'),
+    //           })
+    //         );
+    //       } else {
+    //         const docObj = data?.data?.find((i) => i?.id === watch('staff_id')?.id);
+    //         setValue('staff_id', docObj);
+    //         dispatch(
+    //           handleBulkTimeList({
+    //             doctor: docObj,
+    //             duration: watch('duration'),
+    //           })
+    //         );
+    //       }
+    //     }
+    //   });
   };
 
   const handleDuration = (newValue) => {
     dispatch(
-      handleAvailability({
-        check: 'empty',
+      handleTableChange({
+        check: 'removeAll',
       })
     );
-    var totalSeconds = toSeconds(watch('start_time')?.start_time);
-    var durationSeconds = toSeconds(`00:${newValue}`);
-    var newSeconds = totalSeconds + durationSeconds;
-    var newtime = toHoursAndMinutes(newSeconds);
-    setValue('end_time', newtime);
-    dispatch(
-      handleBulkTimeList({
-        doctor: watch('staff_id'),
-        duration: newValue,
-      })
+    setValue('duration', newValue);
+    setValue(
+      'end_time',
+      moment(newValue)
+        .add(watch('duration') || 0, 'minutes')
+        .format('HH:mm A')
     );
+
+    // var totalSeconds = toSeconds(watch('start_time')?.start_time);
+    // var durationSeconds = toSeconds(`00:${newValue}`);
+    // var newSeconds = totalSeconds + durationSeconds;
+    // var newtime = toHoursAndMinutes(newSeconds);
+    // setValue('end_time', newtime);
+    // dispatch(
+    //   handleBulkTimeList({
+    //     doctor: watch('staff_id'),
+    //     duration: newValue,
+    //   })
+    // );
   };
 
   const handleStartTime = (newValue) => {
@@ -373,27 +381,47 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
       sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
     };
     // if (watch('start_time')?.start_time && watch('session_per_day') && watch('session_interval')) {
-    console.log(watch('start_time') && watch('session_per_day') && watch('session_interval'));
-    // if (watch('start_time') && watch('session_per_day') && watch('session_interval')) {
-    dispatch(CheckAvailability(body))
-      .unwrap()
-      .then(({ data: { data } }) => {
-        console.log({ data }, watch('start_time'), watch('end_time'), watch('duration'), watch('staff_id'));
-        dispatch(
-          handleAvailability({
-            check: 'newList',
-            newValue: data,
-            // startTime: watch('start_time')?.start_time,
-            startTime: watch('start_time'),
-            endTime: watch('end_time'),
-            duration: watch('duration'),
-            doctor: watch('staff_id'),
-          })
-        );
-      });
-    // } else {
-    //   toast.warning('please select all fields...!');
-    // }
+
+    console.log(watch('start_time'), watch('session_interval'), watch('duration'), watch('service_type'));
+    if (watch('start_time') && watch('session_interval') && watch('duration') && watch('service_type')) {
+      dispatch(CheckAvailability(body))
+        .unwrap()
+        .then(({ data: { data, success } }) => {
+          if (!success) {
+            return false;
+          }
+          var updatedArr = [];
+          for (const val of data) {
+            dispatch(
+              CalendarSpStaff({
+                date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
+                practitioner_id: val?.practitioner_id,
+                allow_multiple_appointments: val?.allow_multiple_appointments,
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data.success) {
+                  dispatch(
+                    handleTableChange({
+                      check: 'newList',
+                      newValue: {
+                        startTime: watch('start_time'),
+                        endTime: watch('end_time'),
+                        duration: watch('duration'),
+                        doctor: watch('staff_id'),
+                        date: watch('date'),
+                        info: data,
+                      },
+                    })
+                  );
+                }
+              });
+          }
+        });
+    } else {
+      toast.warning('please select all fields...!');
+    }
   };
 
   const handleSaveBulk = () => {
@@ -408,13 +436,17 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
       });
       var bulkArr = availabilityList?.map((item) => {
         return {
-          practitioner_name: item?.selectedDoc?.name,
+          practitioner_name: item?.doctor?.name,
           date: item?.date,
-          start_time: item?.start_time?.start_time,
+          start_time: item?.start_time,
           duration: item?.duration,
           end_time: item?.end_time,
-          practitioner_id: item?.selectedDoc?.id,
+          practitioner_id: item?.doctor?.id,
           status: item?.status,
+          speciality_id: watch('speciality_id')?.id || '',
+          sub_specialty_id:
+            (watch('speciality_id')?.sub_specialities?.length > 0 && watch('speciality_id')?.sub_specialities[0]?.id) ||
+            '',
         };
       });
 
@@ -424,9 +456,9 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         so_order_id: singlePendingBulk?.service_order_id,
         so_item_id: singlePendingBulk?.service_information?.id,
         business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id, // taking from input
-        daysValues: arr, // taking from input
+        daysValues: arr.join(','), // taking from input
         speciality_id: watch('speciality_id')?.id || '', // taking from input
-        appointment_id: selectedItem?.id || '', // need to ask
+        appointment_id: singlePendingBulk?.appt_class_id || '', // confirmed
         sub_specialty_id:
           (watch('speciality_id')?.sub_specialities?.length > 0 && watch('speciality_id')?.sub_specialities[0]?.id) ||
           '', // taking from input
@@ -550,7 +582,9 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                             if (data.success) {
                               dispatch(
                                 CalendarSpStaff({
-                                  date: moment().format('DD-MM-YYYY'),
+                                  date: watch('date')
+                                    ? moment(watch('date')).format('DD-MM-YYYY')
+                                    : moment().format('DD-MM-YYYY'),
                                   practitioner_id: data?.data[index]?.id,
                                   allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
                                 })
@@ -652,8 +686,13 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                 disableClearable={true}
                 changehandler={(newValue) => {
                   dispatch(
+                    handleTableChange({
+                      check: 'removeAll',
+                    })
+                  );
+                  dispatch(
                     CalendarSpStaff({
-                      date: moment().format('DD-MM-YYYY'),
+                      date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
                       practitioner_id: newValue?.id,
                       allow_multiple_appointments: newValue?.allow_multiple_appointments,
                     })
@@ -682,7 +721,13 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                 })}
                 isOptionEqualToValue={(option, value) => option?.id === value?.id}
                 getOptionLabel={(option) => option?.speciality_name || ''}
-                changehandler={(newValue) => {}}
+                changehandler={(newValue) => {
+                  dispatch(
+                    handleTableChange({
+                      check: 'removeAll',
+                    })
+                  );
+                }}
                 control={control}
                 rules={{
                   required: true,
@@ -767,7 +812,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                 list={calSlotObj?.duration?.split(',')}
                 isOptionEqualToValue={(option, value) => option === value}
                 getOptionLabel={(option) => option || ''}
-                // changehandler={(newValue) => handleDuration(newValue)}
+                changehandler={(newValue) => handleDuration(newValue)}
                 control={control}
                 rules={{
                   required: true,
@@ -918,7 +963,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
               />
             </Grid>
             <Grid item xs={12}>
-              <BulkAvailabilityTable data={availabilityList} watch={watch} />
+              <BulkAvailabilityTable docList={calendarStaffList} data={availabilityList} watch={watch} />
             </Grid>
             <Grid item xs={12} align="right">
               <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleClose()} />
