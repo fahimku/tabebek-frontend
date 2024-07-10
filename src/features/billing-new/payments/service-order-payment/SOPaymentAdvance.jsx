@@ -66,7 +66,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
   const RefName = ({ row }) => {
     const GoToServiceOrder = () => {
       if (row?.section === 'Service Order Amount') {
-        navigate(`/view-service-order`, {
+        navigate(`/billing/view-service-order`, {
           state: {
             isView: true,
             id: row?.service_order_id,
@@ -76,7 +76,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
     };
     const GoToPayment = () => {
       if (row?.section === 'Service Order Amount') {
-        navigate(`/receipts/service-order-payment/${row?.branch_receipt_id}`, {
+        navigate(`/billing/receipts/service-order-payment/${row?.branch_receipt_id}`, {
           state: {
             isView: true,
             section: 'Service Order',
@@ -84,7 +84,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
           },
         });
       } else {
-        navigate(`/receipts/simple-payment/${row?.branch_receipt_id}`, {
+        navigate(`/billing/receipts/simple-payment/${row?.branch_receipt_id}`, {
           state: {
             isView: true,
             section: row?.section,

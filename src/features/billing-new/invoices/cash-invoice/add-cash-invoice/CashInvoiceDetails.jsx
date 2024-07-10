@@ -565,7 +565,7 @@ const CashInvoiceDetails = () => {
               setBtnLoading(false);
               if (data?.success) {
                 handleReset();
-                navigate('/billings/2');
+                navigate('/billing');
               }
             });
         }

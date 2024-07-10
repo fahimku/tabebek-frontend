@@ -117,7 +117,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     dispatch(handleCashInvoiceStatus(false));
     var move = '';
     if (invoices_section?.view && row?.invoice_status !== 'Draft') {
-      navigate(`/invoice/view-invoice/${row?.id}`, {
+      navigate(`/billing/invoice/view-invoice/${row?.id}`, {
         state: {
           isView: true,
         },

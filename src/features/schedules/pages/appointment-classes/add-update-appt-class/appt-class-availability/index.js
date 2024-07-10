@@ -124,17 +124,12 @@ const ApptClassAvailability = ({ watch, control, viewOnly, setValue }) => {
           ))}
         </Grid>
         <Grid item xs={12} md={3}>
-          <CustomDatePicker label="Till Date">
-            <DatePicker
-              selected={watch('end_date')}
-              onChange={(date) => handleEndDate(date)}
-              className="custom-date-picker"
-              disabled={viewOnly}
-              dateFormat="dd/MM/yyyy"
-              placeholderText="DD/MM/YYYY"
-              isClearable
-            />
-          </CustomDatePicker>
+          <CustomDatePicker
+            label="Till Date"
+            selected={watch('end_date')}
+            onChange={(date) => handleEndDate(date)}
+            disabled={viewOnly}
+          />
         </Grid>
         {/* <Grid item xs={12} align="right">
           {!viewOnly && <MuiSubmitBtn type="button" text={t('check availability')} width="9rem" />}

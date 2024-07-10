@@ -23,7 +23,7 @@ const InsuranceSOHeader = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billings/0" />
+        <GoBack to="/billing" />
         <HeadTitle>
           <Box marginRight={1}>{t(soTitle)}</Box>
           {handleStatus(id || viewOnly ? insSOObj?.status : 'New')}

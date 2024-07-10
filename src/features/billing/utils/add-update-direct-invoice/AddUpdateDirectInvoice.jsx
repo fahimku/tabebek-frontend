@@ -322,7 +322,7 @@ const AddUpdateDirectInvoice = () => {
           if (data?.success) {
             dispatch(handleDirectInvTable());
             dispatch(handleDirectInvoiceStatus(false));
-            navigate('/billings/1');
+            navigate('/billing');
           }
         });
     } else {
@@ -378,7 +378,7 @@ const AddUpdateDirectInvoice = () => {
         .then(({ data }) => {
           if (data?.success) {
             dispatch(handleDirectInvTable());
-            navigate('/billings/1');
+            navigate('/billing');
           }
         });
     }
@@ -407,7 +407,7 @@ const AddUpdateDirectInvoice = () => {
     dispatch(ApproveDirectInvoice(body))
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) navigate('/billings/1');
+        if (data?.success) navigate('/billing');
       });
   };
 

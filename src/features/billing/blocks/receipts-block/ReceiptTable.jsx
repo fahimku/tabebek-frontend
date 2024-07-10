@@ -37,14 +37,14 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
     dispatch(handlePaymentReset());
     if (row?.receipt_status === 'Draft') {
       if (row?.type === 'Receive' && row?.section === 'Service Order') {
-        navigate(`/receipts/service-order-payment/${row?.id}`, {
+        navigate(`/billing/receipts/service-order-payment/${row?.id}`, {
           state: {
             section: row?.section,
             type: row?.type,
           },
         });
       } else {
-        navigate(`/receipts/simple-payment/${row?.id}`, {
+        navigate(`/billing/receipts/simple-payment/${row?.id}`, {
           state: {
             section: row?.section,
             type: row?.type,
@@ -54,7 +54,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
       }
     } else {
       if (row?.type === 'Receive' && row?.section === 'Service Order') {
-        navigate(`/receipts/service-order-payment/${row?.id}`, {
+        navigate(`/billing/receipts/service-order-payment/${row?.id}`, {
           state: {
             isView: true,
             section: row?.section,
@@ -62,7 +62,7 @@ const ReceiptTable = ({ tableData, filters, loading, totalRows, fetchList, handl
           },
         });
       } else {
-        navigate(`/receipts/simple-payment/${row?.id}`, {
+        navigate(`/billing/receipts/simple-payment/${row?.id}`, {
           state: {
             isView: true,
             section: row?.section,

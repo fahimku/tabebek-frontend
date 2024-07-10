@@ -258,6 +258,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
   }, []);
 
   const handleDiscount = useCallback((newValue, row, index) => {
+    if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
     if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
@@ -283,6 +284,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
   }, []);
 
   const handleDiscAmount = useCallback((newValue, row, index) => {
+    if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
     // parseFloat(row?.max_discount_amount) || 0;

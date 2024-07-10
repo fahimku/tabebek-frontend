@@ -390,7 +390,7 @@ const InsuranceSODetails = () => {
                 );
                 handleStateApi(id);
                 dispatch(handleServiceOrderStatus(false));
-                // navigate(`/view-service-order`, {
+                // navigate(`/billing/view-service-order`, {
                 //   state: {
                 //     isView: true,
                 //     id: id,

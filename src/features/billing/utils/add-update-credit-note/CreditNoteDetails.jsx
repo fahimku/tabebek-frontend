@@ -340,7 +340,7 @@ const CreditNoteDetails = () => {
             // setValue('search_invoice', '');
             // setCNInvoicesList([]);
             // dispatch(handleNoteInvoiceList());
-            // navigate('/billings/4');
+            // navigate('/billing');
           }
         });
     } else {
@@ -354,7 +354,7 @@ const CreditNoteDetails = () => {
               dispatch(handleCreditNoteStatus(true));
             }
             GetSingleCreditNote(data?.data?.id);
-            navigate(`/credit-note/update-credit-note/${data?.data?.id}`);
+            navigate(`/billing/credit-note/update-credit-note/${data?.data?.id}`);
             // setValue('search_invoice', '');
             // setCNInvoicesList([]);
             // dispatch(handleNoteInvoiceList());
@@ -372,7 +372,7 @@ const CreditNoteDetails = () => {
     dispatch(ApproveCreditNote(body))
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) navigate('/billings/5');
+        if (data?.success) navigate('/billing');
       });
   };
 

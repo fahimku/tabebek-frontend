@@ -91,7 +91,7 @@ const ReceiptView = () => {
     <>
       <Box marginBottom={4}>
         <TitleWrapper>
-          <GoBack to="/billings/3" />
+          <GoBack to="/billing" />
           <HeadTitle>Receipt</HeadTitle>
         </TitleWrapper>
       </Box>

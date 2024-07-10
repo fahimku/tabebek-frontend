@@ -697,18 +697,12 @@ const PatientProfile = () => {
                 </MuiSelect>
               </Grid>
               <Grid item xs={12} md={3}>
-                <CustomDatePicker label="Date">
-                  <DatePicker
-                    selected={watch('date_of_birth')}
-                    onChange={(newValue) => handleDateOfBirth(newValue)}
-                    className="custom-date-picker"
-                    required={true}
-                    // disabled={!apptFilterObj?.staff_id?.id}
-                    dateFormat="dd/MM/yyyy"
-                    placeholderText="DD/MM/YYYY"
-                    isClearable
-                  />
-                </CustomDatePicker>
+                <CustomDatePicker
+                  label="Date"
+                  selected={watch('date_of_birth')}
+                  onChange={(newValue) => handleDateOfBirth(newValue)}
+                  required={true}
+                />
                 {/* <div className="custom-date-picker-container">
                   <label className="custom-date-picker-label focused">{t('date_of_birth')}</label>
                   <DatePicker

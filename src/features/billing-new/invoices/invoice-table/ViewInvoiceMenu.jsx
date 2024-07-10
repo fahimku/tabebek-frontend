@@ -27,7 +27,7 @@ const ViewInvoiceMenu = ({ viewInvObj }) => {
   };
 
   const handleMoveToReceipt = () => {
-    navigate('/receipts/create-receipts', {
+    navigate('/billing/receipts/create-receipts', {
       state: {
         isInvoiceReceipt: true,
         invId: id,
@@ -37,7 +37,7 @@ const ViewInvoiceMenu = ({ viewInvObj }) => {
   };
 
   const handleMoveToCreditNote = () => {
-    navigate(`/credit-note/update-credit-note`, {
+    navigate(`/billing/credit-note/update-credit-note`, {
       state: {
         isInvoiceCredit: true,
         invId: id,

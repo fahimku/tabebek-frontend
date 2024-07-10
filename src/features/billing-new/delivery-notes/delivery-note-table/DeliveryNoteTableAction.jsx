@@ -37,7 +37,7 @@ const DeliveryNoteTableAction = () => {
   };
 
   const handleSOPayment = () => {
-    navigate(`/receipts/service-order-payment`, {
+    navigate(`/billing/receipts/service-order-payment`, {
       state: {
         id: singleServiceOrderObj?.id,
       },

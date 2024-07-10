@@ -282,7 +282,7 @@ const AddUpdateAdvanceReceipt = ({ setIsAdvanceReceipt }) => {
         check: 'stash',
       })
     );
-    navigate('/billings/3');
+    navigate('/billing');
     reset();
   };
 

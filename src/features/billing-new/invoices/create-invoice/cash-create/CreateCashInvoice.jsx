@@ -193,7 +193,7 @@ const CreateCashInvoice = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/0');
+          navigate('/billing');
         }
       });
   };
@@ -216,7 +216,7 @@ const CreateCashInvoice = () => {
     <>
       <Box marginBottom={4}>
         <TitleWrapper>
-          <GoBack to="/billings/0" />
+          <GoBack to="/billing" />
           <HeadTitle>{t('Create Cash Invoice')}</HeadTitle>
         </TitleWrapper>
       </Box>

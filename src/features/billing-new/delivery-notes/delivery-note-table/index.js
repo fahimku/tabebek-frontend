@@ -72,7 +72,7 @@ const DeliveryNoteTable = ({
         state: { isView: false, apptId: row?.appointment_id },
       });
     } else {
-      navigate(`/view-delivery-note`, {
+      navigate(`/billing/view-delivery-note`, {
         state: {
           type: 'viewApprove',
           isView: true,

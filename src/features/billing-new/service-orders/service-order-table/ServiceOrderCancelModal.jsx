@@ -33,7 +33,7 @@ const ServiceOrderCancelModal = ({ selectedId, billType }) => {
         if (data?.success) {
           setValue('comment', '');
           setShow(false);
-          navigate('/billings/0');
+          navigate('/billing');
         }
       });
   };

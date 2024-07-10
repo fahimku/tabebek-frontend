@@ -74,13 +74,13 @@ const InvoiceTableAction = () => {
   const handleMoveToPayment = () => {
     console.log(SOInvData);
     if (SOInvData?.id) {
-      navigate(`/receipts/simple-payment`, {
+      navigate(`/billing/receipts/simple-payment`, {
         state: {
           invId: SOInvData?.id,
         },
       });
     }
-    // navigate('/receipts/create-receipts', {
+    // navigate('/billing/receipts/create-receipts', {
     //   state: {
     //     isInvoiceReceipt: true,
     //     invId: SOInvData?.id,
@@ -91,7 +91,7 @@ const InvoiceTableAction = () => {
 
   const handleMoveToCreditNote = () => {
     if (SOInvData?.id) {
-      navigate(`/credit-note/create-credit-note`, {
+      navigate(`/billing/credit-note/create-credit-note`, {
         state: {
           invId: SOInvData?.id,
           isInvoiceCredit: true,

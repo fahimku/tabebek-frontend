@@ -257,7 +257,7 @@ const UpdateInsuranceInvoice = () => {
               check: 'stash',
             })
           );
-          navigate('/billings/1');
+          navigate('/billing');
           // }
           dispatch(handleInvoiceStatus(false));
         }
@@ -286,7 +286,7 @@ const UpdateInsuranceInvoice = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/1');
+          navigate('/billing');
           dispatch(handleInvoiceStatus(false));
         }
       });
@@ -296,7 +296,7 @@ const UpdateInsuranceInvoice = () => {
     <>
       <Box marginBottom={4}>
         <TitleWrapper>
-          <GoBack to="/billings/1" />
+          <GoBack to="/billing" />
           <HeadTitle>Update Insurance Invoice</HeadTitle>
         </TitleWrapper>
       </Box>

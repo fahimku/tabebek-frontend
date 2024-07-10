@@ -5,6 +5,23 @@ import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCal
 const ServiceOrderSlice = createSlice({
   name: 'serviceorder',
   initialState: {
+    soFilterObj: {
+      start_point: 0,
+      limit: 10,
+      appointment_id: '',
+      search: '',
+      bill_type: '',
+      patient_id: '',
+      start_date: null,
+      end_date: null,
+      created_by_id: '',
+      staff_id: '',
+      code: '',
+      approved_by_id: '',
+      draft_number: '',
+      order_number: '',
+      status: '',
+    },
     serviceOrderList: [],
     singlebillAppointmentList: [],
     serviceOrderStatus: false,
@@ -27,6 +44,13 @@ const ServiceOrderSlice = createSlice({
     amendSOId: null,
   },
   reducers: {
+    handleSOFilters: (state, { payload }) => {
+      if (payload?.check === 'changeValue') {
+        state.soFilterObj[payload?.name] = payload?.value;
+      } else if (payload?.check === 'replaceObj') {
+        state.soFilterObj = payload?.value;
+      }
+    },
     handlePrintObjectServiceOrderView: (state, { payload }) => {
       state.printObjectServiceOrderView = payload;
     },
@@ -353,6 +377,7 @@ const ServiceOrderSlice = createSlice({
 });
 
 export const {
+  handleSOFilters,
   handleServiceOrderStatus,
   handlePrintObjectServiceOrderView,
   handleFetchObj,

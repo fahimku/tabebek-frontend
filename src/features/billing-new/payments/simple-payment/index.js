@@ -679,7 +679,7 @@ const AddUpdateSimplePayment = () => {
               setBtnLoading(false);
               if (data?.success) {
                 dispatch(handleSOPaymentStatus(false));
-                navigate('/billings/3');
+                navigate('/billing');
               }
             });
         }
@@ -695,7 +695,7 @@ const AddUpdateSimplePayment = () => {
                 dispatch(handleSOPaymentStatus(true));
               }
               GetDataTypeReceive(data?.data?.id);
-              navigate(`/receipts/simple-payment/${data?.data?.id}`, {
+              navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                 state: {
                   type: watch('payment_type'),
                   section: watch('payment_type'),
@@ -803,7 +803,7 @@ const AddUpdateSimplePayment = () => {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
                 reset();
-                navigate('/billings/3');
+                navigate('/billing');
               }
             });
         }
@@ -820,7 +820,7 @@ const AddUpdateSimplePayment = () => {
               }
               setValue('comment', '');
               GetDataTypePay(data?.data?.id);
-              navigate(`/receipts/simple-payment/${data?.data?.id}`, {
+              navigate(`/billing/receipts/simple-payment/${data?.data?.id}`, {
                 state: {
                   type: watch('payment_type'),
                   section: watch('payment_type'),
@@ -858,7 +858,7 @@ const AddUpdateSimplePayment = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/billings/3" />
+          <GoBack to="/billing" />
           {viewOnly ? t('Payment') : id ? t('Update Payment') : t('New Payment')}
         </HeadTitle>
       </TitleWrapper>

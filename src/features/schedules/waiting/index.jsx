@@ -339,35 +339,25 @@ const WaitingAppointmentMain = () => {
       </Grid>
 
       <Grid item xs={6} md={3}>
-        <CustomDatePicker label={t('Start Date')}>
-          <DatePicker
-            selected={WaitingAppointmentFilters.start_date}
-            // maxDate={WaitingAppointmentFilters?.end_date}
-            onChange={(date) => {
-              handleFilter({ check: 'start_date', value: date });
-            }}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-            className="custom-date-picker"
-          />
-        </CustomDatePicker>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={WaitingAppointmentFilters.start_date}
+          // maxDate={WaitingAppointmentFilters?.end_date}
+          onChange={(date) => {
+            handleFilter({ check: 'start_date', value: date });
+          }}
+        />
       </Grid>
 
       <Grid item xs={6} md={3}>
-        <CustomDatePicker label={t('End Date')}>
-          <DatePicker
-            selected={WaitingAppointmentFilters?.end_date}
-            // minDate={WaitingAppointmentFilters?.start_date}
-            onChange={(date) => {
-              handleFilter({ check: 'end_date', value: date });
-            }}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-            className="custom-date-picker"
-          />
-        </CustomDatePicker>
+        <CustomDatePicker
+          label={t('End Date')}
+          selected={WaitingAppointmentFilters?.end_date}
+          // minDate={WaitingAppointmentFilters?.start_date}
+          onChange={(date) => {
+            handleFilter({ check: 'end_date', value: date });
+          }}
+        />
       </Grid>
 
       <Grid item xs={6} md={2}>

@@ -180,7 +180,7 @@ const CreateInsuranceInvoice = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/0');
+          navigate('/billing');
         }
       });
   };
@@ -196,7 +196,7 @@ const CreateInsuranceInvoice = () => {
     <>
       <Box marginBottom={4}>
         <TitleWrapper>
-          <GoBack to="/billings/0" />
+          <GoBack to="/billing" />
           <HeadTitle>{t('Create Insurance Invoice')}</HeadTitle>
         </TitleWrapper>
       </Box>

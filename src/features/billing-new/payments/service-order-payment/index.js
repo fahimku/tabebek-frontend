@@ -432,7 +432,7 @@ const AddUpdateServiceOrderPayment = () => {
               if (data?.success) {
                 dispatch(handlePaymentReset());
                 dispatch(handleSOPaymentStatus(false));
-                navigate('/billings/3');
+                navigate('/billing');
               }
             });
         }
@@ -455,7 +455,7 @@ const AddUpdateServiceOrderPayment = () => {
                 dispatch(handleSOPaymentStatus(true));
               }
               GetSinglePaymentWithId(data?.data?.id);
-              navigate(`/receipts/service-order-payment/${data?.data?.id}`);
+              navigate(`/billing/receipts/service-order-payment/${data?.data?.id}`);
             }
           });
       }
@@ -488,7 +488,7 @@ const AddUpdateServiceOrderPayment = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/billings/3" />
+          <GoBack to="/billing" />
           {id ? t('Update Payment') : t('New Payment')}
         </HeadTitle>
       </TitleWrapper>

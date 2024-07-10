@@ -366,18 +366,14 @@ const AddEditWaitingApp = ({
         </Grid>
 
         <Grid item xs={12} md={4}>
-          <CustomDatePicker label={t('Appointment Date')}>
-            <DatePicker
-              selected={watch('appointment_date')}
-              onChange={(date) => {
-                setValue('appointment_date', date);
-                setValue('class_recurring_id', '');
-              }}
-              dateFormat="dd/MM/yyyy"
-              placeholderText="DD/MM/YYYY"
-              className="my-datepicker"
-            />
-          </CustomDatePicker>
+          <CustomDatePicker
+            label={t('Appointment Date')}
+            selected={watch('appointment_date')}
+            onChange={(date) => {
+              setValue('appointment_date', date);
+              setValue('class_recurring_id', '');
+            }}
+          />
         </Grid>
 
         {watch('type') === 'Class' && (

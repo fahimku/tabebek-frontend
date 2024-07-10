@@ -36,7 +36,7 @@ const CreditCompanyModal = ({ selectedId }) => {
         .then(({ data }) => {
           if (data.success) {
             setShow(false);
-            navigate('/billings/1');
+            navigate('/billing');
           }
         });
     } else {

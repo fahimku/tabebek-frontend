@@ -311,7 +311,7 @@ const AddupdateCreditNote = () => {
             setValue('search_invoice', '');
             setCNInvoicesList([]);
             dispatch(handleNoteInvoiceList());
-            navigate('/billings/4');
+            navigate('/billing');
           }
         });
     } else {
@@ -322,7 +322,7 @@ const AddupdateCreditNote = () => {
             setValue('search_invoice', '');
             setCNInvoicesList([]);
             dispatch(handleNoteInvoiceList());
-            navigate('/billings/4');
+            navigate('/billing');
           }
         });
     }
@@ -337,7 +337,7 @@ const AddupdateCreditNote = () => {
     dispatch(ApproveCreditNote(body))
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) navigate('/billings/4');
+        if (data?.success) navigate('/billing');
       });
   };
 
@@ -346,7 +346,7 @@ const AddupdateCreditNote = () => {
       <Box marginBottom={4}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/billings/4" />
+            <GoBack to="/billing" />
             {id ? (viewOnly ? t('View Credit Note') : t('Update Credit Note')) : t('New Credit Note')}
           </HeadTitle>
         </TitleWrapper>

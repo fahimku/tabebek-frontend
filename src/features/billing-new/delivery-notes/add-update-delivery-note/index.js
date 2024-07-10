@@ -80,7 +80,7 @@ const AddUpdateDeliveryNote = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billings/1" />
+        <GoBack to="/billing" />
         <HeadTitle>
           <Box marginRight={1}>{t(id ? 'Update Delivery Note' : viewOnly ? 'Delivery Note' : 'New Delivery Note')}</Box>
 

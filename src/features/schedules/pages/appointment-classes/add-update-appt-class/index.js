@@ -446,17 +446,12 @@ const AddUpdateApptClass = () => {
             />
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
-            <CustomDatePicker label="Date*">
-              <DatePicker
-                selected={watch('start_date')}
-                onChange={(date) => handleStartDate(date)}
-                className="custom-date-picker"
-                disabled={viewOnly}
-                dateFormat="dd/MM/yyyy"
-                placeholderText="DD/MM/YYYY"
-                isClearable
-              />
-            </CustomDatePicker>
+            <CustomDatePicker
+              label="Date*"
+              selected={watch('start_date')}
+              onChange={(date) => handleStartDate(date)}
+              disabled={viewOnly}
+            />
           </Grid>
           <Grid item xs={12} md={4} lg={3}>
             <CustomTimePicker label={t('From')} timeValue={watch('start_time')} getValue={handleStartTime} />

@@ -115,7 +115,7 @@ const MuiDesktopView = () => {
         <NavTabs
           variant={pathname === "billings" ? "contained" : "outlined"}
           onClick={() => {
-            navigate("/billings/0");
+            navigate("/billing");
           }}
         >
           {t("billings")}

@@ -118,34 +118,23 @@ const BreakTimeListing = ({ setIsEdit }) => {
         />
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <CustomDatePicker label={t('Start Date')}>
-          <DatePicker
-            selected={breakTimeFilter?.start_date}
-            // maxDate={searchApptFilterObj?.end_date}
-            onChange={(date) => {
-              dispatch(handleBreakTimeFilter({ check: 'start_date', value: date }));
-            }}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-            // className="my-datepicker"
-          />
-        </CustomDatePicker>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={breakTimeFilter?.start_date}
+          onChange={(date) => {
+            dispatch(handleBreakTimeFilter({ check: 'start_date', value: date }));
+          }}
+        />
       </Grid>
 
       <Grid item xs={12} md={6} lg={3} xl={2}>
-        <CustomDatePicker label={t('End Date')}>
-          <DatePicker
-            selected={breakTimeFilter?.end_date}
-            // minDate={searchApptFilterObj?.start_date}
-            onChange={(date) => {
-              dispatch(handleBreakTimeFilter({ check: 'end_date', value: date }));
-            }}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-          />
-        </CustomDatePicker>
+        <CustomDatePicker
+          label={t('End Date')}
+          selected={breakTimeFilter?.end_date}
+          onChange={(date) => {
+            dispatch(handleBreakTimeFilter({ check: 'end_date', value: date }));
+          }}
+        />
       </Grid>
       <Grid item xs={12} md={6} lg={3} xl={2}>
         <MuiSubmitBtn type="button" text="Filter" marginLeft="0px" onClick={() => handleFilter()} />

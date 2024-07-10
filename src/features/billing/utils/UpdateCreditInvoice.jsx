@@ -233,7 +233,7 @@ const UpdateCreditInvoice = () => {
       .then(({ data }) => {
         if (data?.success) {
           // if (!approve_invoice?.add) {
-          navigate('/billings/1');
+          navigate('/billing');
           // }
           dispatch(handleInvoiceStatus(false));
         }
@@ -266,7 +266,7 @@ const UpdateCreditInvoice = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/1');
+          navigate('/billing');
           dispatch(handleInvoiceStatus(false));
         }
       });
@@ -276,7 +276,7 @@ const UpdateCreditInvoice = () => {
     <>
       <Box marginBottom={4}>
         <TitleWrapper>
-          <GoBack to="/billings/1" />
+          <GoBack to="/billing" />
           <HeadTitle>{t('Update Credit Invoice')}</HeadTitle>
         </TitleWrapper>
       </Box>

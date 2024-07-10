@@ -280,7 +280,7 @@ const CreditNotes = () => {
           <HeadTitle>
             {t('Credit Notes')}
             <PermissionsGate access={billing_credit_note?.add}>
-              <IconButton onClick={() => navigate('/credit-note/create-credit-note')}>
+              <IconButton onClick={() => navigate('/billing/credit-note/create-credit-note')}>
                 <AddIcon />
               </IconButton>
             </PermissionsGate>
