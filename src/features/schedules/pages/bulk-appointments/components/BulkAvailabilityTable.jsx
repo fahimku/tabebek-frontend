@@ -45,8 +45,6 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
       });
   };
 
-  console.log('iggg', row?.selectedDoc);
-
   return (
     <Box width="100%">
       <Autocomplete
@@ -116,68 +114,83 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
   const { calSlotObj } = useSelector((state) => state.ApptCalendarSlice);
 
   const handleTableDate = (newValue, index, row) => {
+    console.log('row', row);
     dispatch(
-      handleAvailability({
-        check: 'date',
-        newValue: newValue,
-        index,
-      })
-    );
-
-    dispatch(
-      GetBulkDoctors({
-        business_unit_id: watch('business_unit')?.id,
-        sub_speciality_id: watch('sub_specialty_id')?.id,
-        appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
+      CalendarSpStaff({
+        date: moment().format('DD-MM-YYYY'),
+        practitioner_id: row?.doctor?.id,
+        allow_multiple_appointments: row?.doctor?.allow_multiple_appointments,
       })
     )
       .unwrap()
-      .then(({ data }) => {
-        if (data?.success) {
-          if (data?.data?.length === 0) {
-            console.log(1);
-            // dispatch(
-            //   handleAvailability({
-            //     check: 'doc',
-            //     newValue: null,
-            //     index,
-            //   })
-            // );
-
-            // dispatch(
-            //   handleAvailability({
-            //     check: 'timeList',
-            //     doctor: null,
-            //     index,
-            //     duration: row?.duration,
-            //     startTime: row?.start_time,
-            //     endTime: row?.end_time,
-            //   })
-            // );
-          } else {
-            console.log(2, row);
-            const docObj = data?.data?.find((i) => i?.id === row?.selectedDoc?.id);
-            dispatch(
-              handleAvailability({
-                check: 'doc',
-                newValue: docObj,
-                index,
-              })
-            );
-
-            dispatch(
-              handleAvailability({
-                check: 'timeList',
-                doctor: docObj,
-                index,
-                duration: row?.duration,
-                startTime: row?.start_time,
-                endTime: row?.end_time,
-              })
-            );
-          }
+      .then(({ data, success }) => {
+        if (data.success) {
+          dispatch(handleTableChange({ check: 'date', newValue, slots: data, index }));
         }
       });
+
+    // dispatch(
+    //   handleAvailability({
+    //     check: 'date',
+    //     newValue: newValue,
+    //     index,
+    //   })
+    // );
+
+    // dispatch(
+    //   GetBulkDoctors({
+    //     business_unit_id: watch('business_unit')?.id,
+    //     sub_speciality_id: watch('sub_specialty_id')?.id,
+    //     appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
+    //   })
+    // )
+    //   .unwrap()
+    //   .then(({ data }) => {
+    //     if (data?.success) {
+    //       if (data?.data?.length === 0) {
+    //         console.log(1);
+    //         // dispatch(
+    //         //   handleAvailability({
+    //         //     check: 'doc',
+    //         //     newValue: null,
+    //         //     index,
+    //         //   })
+    //         // );
+
+    //         // dispatch(
+    //         //   handleAvailability({
+    //         //     check: 'timeList',
+    //         //     doctor: null,
+    //         //     index,
+    //         //     duration: row?.duration,
+    //         //     startTime: row?.start_time,
+    //         //     endTime: row?.end_time,
+    //         //   })
+    //         // );
+    //       } else {
+    //         console.log(2, row);
+    //         const docObj = data?.data?.find((i) => i?.id === row?.selectedDoc?.id);
+    //         dispatch(
+    //           handleAvailability({
+    //             check: 'doc',
+    //             newValue: docObj,
+    //             index,
+    //           })
+    //         );
+
+    //         dispatch(
+    //           handleAvailability({
+    //             check: 'timeList',
+    //             doctor: docObj,
+    //             index,
+    //             duration: row?.duration,
+    //             startTime: row?.start_time,
+    //             endTime: row?.end_time,
+    //           })
+    //         );
+    //       }
+    //     }
+    //   });
   };
 
   const tableColums = [
