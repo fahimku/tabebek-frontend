@@ -506,7 +506,7 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
         check: 'stash',
       })
     );
-    navigate('/billings/3');
+    navigate('/billing');
     reset();
   };
 
@@ -887,7 +887,7 @@ const AddUpdateSimpleReceipt = ({ setIsAdvanceReceipt }) => {
                 />
               )
             )}
-            {/* <MuiSubmitBtn type="button" text="Cancel" onClick={() => navigate('/billings/3')} /> */}
+            {/* <MuiSubmitBtn type="button" text="Cancel" onClick={() => navigate('/billing')} /> */}
           </Grid>
         )}
 

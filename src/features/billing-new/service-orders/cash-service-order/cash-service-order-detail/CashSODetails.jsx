@@ -320,7 +320,7 @@ const CashSODetails = () => {
   };
 
   useEffect(() => {
-    console.log('state',state)
+    console.log('state', state);
     if (state?.fromStatus) {
       handleStateApi(state?.id);
     }
@@ -443,6 +443,7 @@ const CashSODetails = () => {
             allow_bulk: bStatus,
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
+            ins_credit_vat_exempt: '',
           };
 
           pkgServices.push(innerServiceObj);
@@ -652,7 +653,7 @@ const CashSODetails = () => {
                 );
                 handleStateApi(id);
                 dispatch(handleServiceOrderStatus(false));
-                navigate(`/view-service-order`, {
+                navigate(`/billing/view-service-order/${id}`, {
                   state: {
                     isView: true,
                     id: id,

@@ -293,7 +293,7 @@ const Receipts = () => {
               <IconButton
                 onClick={() => {
                   dispatch(handlePaymentReset());
-                  navigate('/receipts/simple-payment');
+                  navigate('/billing/receipts/simple-payment');
                 }}
               >
                 <AddIcon />

@@ -98,7 +98,7 @@ const CreditNoteListTable = ({
 
   const handleEdit = (row) => {
     if (row?.credit_note_status !== 'Approved' && billing_credit_note_draft?.edit) {
-      navigate(`/credit-note/update-credit-note/${row?.id}`);
+      navigate(`/billing/credit-note/update-credit-note/${row?.id}`);
     }
   };
 

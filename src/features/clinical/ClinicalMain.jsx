@@ -316,35 +316,24 @@ const ClinicalMain = () => {
 
         <Grid container spacing={2} marginTop>
           <Grid item xs={6} md={3}>
-            <CustomDatePicker label={t('Start Date')}>
-              <DatePicker
-                selected={filterObj.start_date}
-                // maxDate={filterObj?.end_date}
-                onChange={(date) => {
-                  handleStartDate(date);
-                }}
-                dateFormat="dd/MM/yyyy"
-                placeholderText="DD/MM/YYYY"
-                // isClearable
-                className="custom-date-picker"
-              />
-            </CustomDatePicker>
+            <CustomDatePicker
+              label={t('Start Date')}
+              selected={filterObj.start_date}
+              onChange={(date) => {
+                handleStartDate(date);
+              }}
+            />
           </Grid>
 
           <Grid item xs={6} md={3}>
-            <CustomDatePicker label={t('End Date')}>
-              <DatePicker
-                selected={filterObj?.end_date}
-                // minDate={filterObj?.start_date}
-                onChange={(date) => {
-                  handleEndDate(date);
-                }}
-                dateFormat="dd/MM/yyyy"
-                placeholderText="DD/MM/YYYY"
-                // isClearable
-                className="custom-date-picker"
-              />
-            </CustomDatePicker>
+            <CustomDatePicker
+              label={t('End Date')}
+              selected={filterObj?.end_date}
+              // minDate={filterObj?.start_date}
+              onChange={(date) => {
+                handleEndDate(date);
+              }}
+            />
           </Grid>
           <Grid item xs={6} md={3}>
             <ClinicalPatientSearch control={control} setValue={setValue} watch={watch} />

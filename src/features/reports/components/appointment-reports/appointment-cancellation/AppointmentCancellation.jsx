@@ -402,35 +402,25 @@ const AppointmentCancellation = () => {
       </Grid>
 
       <Grid item xs={6} md={3}>
-        <CustomDatePicker label={t('Start Date')}>
-          <DatePicker
-            selected={filtersAppointmentCancelationReport.start_date}
-            maxDate={filtersAppointmentCancelationReport?.end_date}
-            onChange={(date) => {
-              handleFilter({ check: 'start_date', value: date });
-            }}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-            className="custom-date-picker"
-          />
-        </CustomDatePicker>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={filtersAppointmentCancelationReport.start_date}
+          maxDate={filtersAppointmentCancelationReport?.end_date}
+          onChange={(date) => {
+            handleFilter({ check: 'start_date', value: date });
+          }}
+        />
       </Grid>
 
       <Grid item xs={6} md={3}>
-        <CustomDatePicker label={t('End Date')}>
-          <DatePicker
-            selected={filtersAppointmentCancelationReport?.end_date}
-            minDate={filtersAppointmentCancelationReport?.start_date}
-            onChange={(date) => {
-              handleFilter({ check: 'end_date', value: date });
-            }}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-            className="custom-date-picker"
-          />
-        </CustomDatePicker>
+        <CustomDatePicker
+          label={t('End Date')}
+          selected={filtersAppointmentCancelationReport?.end_date}
+          minDate={filtersAppointmentCancelationReport?.start_date}
+          onChange={(date) => {
+            handleFilter({ check: 'end_date', value: date });
+          }}
+        />
       </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />

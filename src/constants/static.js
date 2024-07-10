@@ -97,7 +97,7 @@ export const urlList = [
   },
   {
     title: 'Billings',
-    to: '/billings/0',
+    to: '/billing',
   },
   {
     title: 'Approvals',

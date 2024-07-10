@@ -283,7 +283,7 @@ const DeliveryNoteDetails = () => {
             if (data?.success) {
               setLoading(false);
               dispatch(handleDeliveryNoteStatus(false));
-              navigate('/billings/1');
+              navigate('/billing');
             }
           });
       }

@@ -1,0 +1,248 @@
+import React, { useState } from 'react';
+import { Grid, MenuItem } from '@mui/material';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiSelect from 'src/components/form/MuiSelect';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { GetDoctorsBUApi } from 'src/features/reports/config/ReportsApi';
+import CreatedByAutoComplete from '../../components/CreatedByAutoComplete';
+import { handleSOFilters } from '../config/ServiceOrderSlice';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
+
+const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
+  const dispatch = useDispatch();
+  const { soFilterObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
+
+  const [doctors, setDoctors] = useState([]);
+
+  const handlePatientChange = (newValue) => {
+    setIsClear(false);
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'patient_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleDocOpen = () => {
+    if (doctors?.length === 0 && buID) {
+      dispatch(GetDoctorsBUApi(buID))
+        .unwrap()
+        .then(({ data }) => {
+          setDoctors(data?.data || []);
+        });
+    }
+  };
+
+  const handleDoctorChange = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'staff_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleAptId = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'appointment_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleDraftId = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'draft_number',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleOrderId = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'order_number',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleBillType = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'bill_type',
+        value: newValue,
+      })
+    );
+  };
+  const handleStatus = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'status',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleCreatedByName = (newValue) => {
+    setIsClear(false);
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'created_by_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleStartDate = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'start_date',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleEndDate = (newValue) => {
+    dispatch(
+      handleSOFilters({
+        check: 'changeValue',
+        name: 'end_date',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleFilter = () => {
+    fetchList(soFilterObj);
+  };
+
+  return (
+    <>
+      <Grid container spacing={2} component="form" noValidate>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <SearchPatientForFilter pObj={soFilterObj?.patient_id} onObjChange={handlePatientChange} isClear={isClear} />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiAutoComplete
+            name="staff_id"
+            label={t('Practitioner')}
+            list={doctors}
+            getOptionLabel={(option) => option?.name || ''}
+            inputValue={soFilterObj?.staff_id}
+            changehandler={(newValue) => handleDoctorChange(newValue)}
+            onOpen={() => handleDocOpen()}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiTextField
+            name="appointment_id"
+            label={t('Appointment ID')}
+            required={false}
+            placeholder="123456"
+            inputValue={soFilterObj?.appointment_id}
+            changehandler={(newValue) => handleAptId(newValue)}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="bill_type"
+            label={t('Bill Type')}
+            value={soFilterObj?.bill_type}
+            changeHandler={(newValue) => handleBillType(newValue)}
+          >
+            <MenuItem value="">Choose</MenuItem>
+            {billTypeList.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiTextField
+            name="draft_number"
+            label={t('Draft Number')}
+            required={false}
+            placeholder="123456"
+            inputValue={soFilterObj?.draft_number}
+            changehandler={(newValue) => handleDraftId(newValue)}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiTextField
+            name="order_number"
+            label={t('Order Number')}
+            required={false}
+            placeholder="123456"
+            inputValue={soFilterObj?.order_number}
+            changehandler={(newValue) => handleOrderId(newValue)}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <CreatedByAutoComplete fetchData={handleCreatedByName} modName="service order" isClear={isClear} />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="status"
+            label={t('Status')}
+            value={soFilterObj?.order_number}
+            changeHandler={(newValue) => handleStatus(newValue)}
+          >
+            <MenuItem value="">Choose</MenuItem>
+            {statusList.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <CustomDatePicker
+            label={t('Start Date')}
+            selected={soFilterObj?.start_date}
+            onChange={(date) => handleStartDate(date)}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <CustomDatePicker
+            label={t('End Date')}
+            selected={soFilterObj?.end_date}
+            onChange={(date) => handleEndDate(date)}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSubmitBtn type="reset" marginLeft="0" variant="outlined" text="Filter" onClick={() => handleFilter()} />
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default ServiceOrderFilters;
+
+const billTypeList = ['Cash', 'Insurance', 'Credit'];
+const statusList = [
+  'Draft',
+  'Cancelled',
+  'To Deliver and Bill',
+  'To Deliver',
+  'To Bill',
+  'Completed',
+  'On Hold',
+  'Closed',
+];

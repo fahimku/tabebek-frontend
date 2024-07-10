@@ -259,7 +259,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
         // window.open(`/update-service-order/${fi?.service_order_id}`, '_blank');
       } else {
         if (billing_service_order?.view) {
-          navigate(`/view-service-order`, {
+          navigate(`/billing/view-service-order`, {
             state: {
               isView: true,
               id: fi?.service_order_id,

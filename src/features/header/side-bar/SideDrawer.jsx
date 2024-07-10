@@ -210,7 +210,7 @@ export default function MiniDrawer() {
     },
     {
       name: t('billings'),
-      to: '/billings/0',
+      to: '/billing',
       icon: icon('ic_billing'),
       role: billings?.view,
     },

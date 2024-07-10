@@ -283,7 +283,7 @@ const CreditServiceOrderMain = () => {
                 dispatch(handleCreditSOReset());
                 handleStateApi(id);
                 dispatch(handleServiceOrderStatus(false));
-                navigate(`/view-service-order/${id}`, {
+                navigate(`/billing/view-service-order/${id}`, {
                   state: {
                     isView: true,
                     id: id,

@@ -211,7 +211,7 @@ export default function MobileSideBar() {
     },
     {
       name: t('billings'),
-      to: '/billings/0',
+      to: '/billing',
       icon: icon('ic_billing'),
       role: billings?.view,
     },

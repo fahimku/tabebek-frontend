@@ -304,17 +304,12 @@ const ApptCalendarFilters = () => {
         </FormControl>
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker label="Date">
-          <DatePicker
-            selected={apptFilterObj?.appt_date}
-            onChange={(date) => handleDateChange(date)}
-            className="custom-date-picker"
-            disabled={!apptFilterObj?.staff_id?.id}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-          />
-        </CustomDatePicker>
+        <CustomDatePicker
+          label="Date"
+          selected={apptFilterObj?.appt_date}
+          onChange={(date) => handleDateChange(date)}
+          disabled={!apptFilterObj?.staff_id?.id}
+        />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <FormControl

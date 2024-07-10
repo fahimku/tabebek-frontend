@@ -203,7 +203,7 @@ const AddupdatePerformaInvoice = () => {
                 check: 'stash',
               })
             );
-            navigate('/billings/1');
+            navigate('/billing');
           }
         });
     } else {
@@ -231,7 +231,7 @@ const AddupdatePerformaInvoice = () => {
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
-            navigate('/billings/1');
+            navigate('/billing');
           }
         });
     }
@@ -246,7 +246,7 @@ const AddupdatePerformaInvoice = () => {
     dispatch(ApproveInvoice(body))
       .unwrap()
       .then(({ data }) => {
-        if (data?.success) navigate('/billings/1');
+        if (data?.success) navigate('/billing');
       });
   };
 

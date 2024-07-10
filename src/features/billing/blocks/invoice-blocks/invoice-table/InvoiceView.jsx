@@ -144,7 +144,7 @@ const InvoiceView = () => {
     <>
       <Box marginBottom={4}>
         <TitleWrapper>
-          <GoBack to="/billings/1" />
+          <GoBack to="/billing" />
           <HeadTitle>Invoice</HeadTitle>
           <Wrapper>
             <ViewInvoiceMenu viewInvObj={viewInvObj} />

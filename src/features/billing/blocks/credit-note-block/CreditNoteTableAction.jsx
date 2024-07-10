@@ -34,11 +34,11 @@ const CreditNoteTableAction = ({ row, fetchList }) => {
   };
 
   const handleEdit = () => {
-    navigate(`/credit-note/update-credit-note/${row?.id}`);
+    navigate(`/billing/credit-note/update-credit-note/${row?.id}`);
   };
 
   const handleView = () => {
-    navigate(`/credit-note/update-credit-note/${row?.id}`, {
+    navigate(`/billing/credit-note/update-credit-note/${row?.id}`, {
       state: {
         isInvoiceCreditNote: false,
         isView: true,

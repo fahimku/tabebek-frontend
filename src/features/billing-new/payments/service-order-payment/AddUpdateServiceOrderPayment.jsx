@@ -286,7 +286,7 @@ const AddUpdateServiceOrderPaymentsd = ({ setIsAdvanceReceipt }) => {
         check: 'stash',
       })
     );
-    navigate('/billings/3');
+    navigate('/billing');
     reset();
   };
 
@@ -309,7 +309,7 @@ const AddUpdateServiceOrderPaymentsd = ({ setIsAdvanceReceipt }) => {
       <Box marginBottom={4}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/billings/3" />
+            <GoBack to="/billing" />
             {id ? t('Update Payment') : t('New Payment')}
           </HeadTitle>
         </TitleWrapper>

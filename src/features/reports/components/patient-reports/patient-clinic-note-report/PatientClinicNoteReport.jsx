@@ -298,28 +298,14 @@ const PatientClinicNoteReport = () => {
         />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker label="Start Date">
-          <DatePicker
-            selected={watch('start_date')}
-            onChange={(date) => handleStartDate(date)}
-            className="custom-date-picker"
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-          />
-        </CustomDatePicker>
+        <CustomDatePicker
+          label="Start Date"
+          selected={watch('start_date')}
+          onChange={(date) => handleStartDate(date)}
+        />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker label="End Date">
-          <DatePicker
-            selected={watch('end_date')}
-            onChange={(date) => handleEndDate(date)}
-            className="custom-date-picker"
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-          />
-        </CustomDatePicker>
+        <CustomDatePicker label="End Date" selected={watch('end_date')} onChange={(date) => handleEndDate(date)} />
       </Grid>
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
         <MuiSubmitBtn marginLeft="0px" text={t('filter')} />

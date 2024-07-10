@@ -38,7 +38,7 @@ const AddSimpleInvoice = () => {
       <Box marginBottom={4}>
         <TitleWrapper>
           <HeadTitle>
-            <GoBack to="/billings/1" />
+            <GoBack to="/billing" />
             {id ? t('Update Tax Invoice') : t('New Tax Invoice')}
           </HeadTitle>
         </TitleWrapper>

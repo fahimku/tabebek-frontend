@@ -38,24 +38,24 @@ const ReceiptTableAction = ({ row, fetchList }) => {
 
   const handleEdit = () => {
     if (row?.section === 'Service Order') {
-      navigate(`/receipts/service-order-payment/${row?.id}`);
+      navigate(`/billing/receipts/service-order-payment/${row?.id}`);
     } else {
-      navigate(`/receipts/draft-receipt/${row?.id}`);
+      navigate(`/billing/receipts/draft-receipt/${row?.id}`);
     }
   };
 
   const handleView = () => {
     if (row?.section === 'Service Order') {
-      navigate(`/receipts/service-order-payment/${row?.id}`, {
+      navigate(`/billing/receipts/service-order-payment/${row?.id}`, {
         state: {
           isView: true,
           id: row?.id,
         },
       });
     } else {
-      navigate(`/receipts/receipt/${row?.id}`);
+      navigate(`/billing/receipts/receipt/${row?.id}`);
     }
-    // navigate(`/receipts/draft-receipt/${row?.id}`, {
+    // navigate(`/billing/receipts/draft-receipt/${row?.id}`, {
     //   state: {
     //     isInvoiceReceipt: false,
     //     isView: true,
@@ -65,7 +65,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
   };
 
   const handleAmend = () => {
-    navigate(`/receipts/service-order-payment`, {
+    navigate(`/billing/receipts/service-order-payment`, {
       state: {
         id,
       },

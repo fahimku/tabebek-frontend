@@ -691,17 +691,12 @@ const UserInfo = ({ newtStep }) => {
               />
             </Grid>
             <Grid item xs={12} md={6}>
-              <CustomDatePicker label="Date Of Birth">
-                <DatePicker
-                  selected={watch('dob')}
-                  maxDate={moment(new Date())}
-                  onChange={(date) => handleDobDate(date)}
-                  className="custom-date-picker"
-                  dateFormat="dd/MM/yyyy"
-                  placeholderText="DD/MM/YYYY"
-                  isClearable
-                />
-              </CustomDatePicker>
+              <CustomDatePicker
+                label="Date Of Birth"
+                selected={watch('dob')}
+                maxDate={moment(new Date())}
+                onChange={(date) => handleDobDate(date)}
+              />
             </Grid>
 
             <Grid item xs={12} md={6}>
@@ -750,28 +745,18 @@ const UserInfo = ({ newtStep }) => {
               />
             </Grid>
             <Grid item xs={12} md={6}>
-              <CustomDatePicker label="Joining Date">
-                <DatePicker
-                  selected={watch('joining_date')}
-                  onChange={(date) => handleJoiningDate(date)}
-                  className="custom-date-picker"
-                  dateFormat="dd/MM/yyyy"
-                  placeholderText="DD/MM/YYYY"
-                  isClearable
-                />
-              </CustomDatePicker>
+              <CustomDatePicker
+                label="Joining Date"
+                selected={watch('joining_date')}
+                onChange={(date) => handleJoiningDate(date)}
+              />
             </Grid>
             <Grid item xs={12} md={6}>
-              <CustomDatePicker label="Contract End Date">
-                <DatePicker
-                  selected={watch('contract_end_date')}
-                  onChange={(date) => handleContractEndDate(date)}
-                  className="custom-date-picker"
-                  dateFormat="dd/MM/yyyy"
-                  placeholderText="DD/MM/YYYY"
-                  isClearable
-                />
-              </CustomDatePicker>
+              <CustomDatePicker
+                label="Contract End Date"
+                selected={watch('contract_end_date')}
+                onChange={(date) => handleContractEndDate(date)}
+              />
             </Grid>
             <Grid item xs={12} md={6}>
               <MuiAutoComplete

@@ -81,17 +81,7 @@ const ClassRecurrDate = ({ row, index }) => {
         width: '100%',
       }}
     >
-      <CustomDatePicker label="">
-        <DatePicker
-          selected={row?.date}
-          onChange={(date) => handleDChange(date)}
-          className="custom-date-picker"
-          // disabled={viewOnly}
-          dateFormat="dd/MM/yyyy"
-          placeholderText="DD/MM/YYYY"
-          // isClearable
-        />
-      </CustomDatePicker>
+      <CustomDatePicker label="" selected={row?.date} onChange={(date) => handleDChange(date)} />
     </Box>
   );
 };

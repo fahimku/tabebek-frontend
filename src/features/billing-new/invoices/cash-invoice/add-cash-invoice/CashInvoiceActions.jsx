@@ -47,7 +47,7 @@ const CashInvoiceActions = () => {
 
   const handleMoveToPayment = () => {
     if (SOInvData?.id) {
-      navigate(`/receipts/simple-payment`, {
+      navigate(`/billing/receipts/simple-payment`, {
         state: {
           invId: SOInvData?.id,
         },
@@ -58,7 +58,7 @@ const CashInvoiceActions = () => {
 
   const handleMoveToCreditNote = () => {
     if (SOInvData?.id) {
-      navigate(`/credit-note/create-credit-note`, {
+      navigate(`/billing/credit-note/create-credit-note`, {
         state: {
           invId: SOInvData?.id,
           isInvoiceCredit: true,

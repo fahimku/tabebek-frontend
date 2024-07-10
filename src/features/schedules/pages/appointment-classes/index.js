@@ -214,16 +214,7 @@ const AppointmentClassesMain = () => {
       </Grid>
 
       <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-        <CustomDatePicker label="Date">
-          <DatePicker
-            selected={classFilters?.date}
-            onChange={(date) => handleDateChange(date)}
-            className="custom-date-picker"
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-          />
-        </CustomDatePicker>
+        <CustomDatePicker label="Date" selected={classFilters?.date} onChange={(date) => handleDateChange(date)} />
       </Grid>
       <Grid item xs={12} md={6} lg={2}>
         <MuiSubmitBtn text="Filter" marginLeft="0px" onClick={() => handleFilter()} />

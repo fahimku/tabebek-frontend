@@ -433,15 +433,11 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
         </Grid>
 
         <Grid item xs={6} md={3}>
-          <CustomDatePicker label={t('Date')}>
-            <DatePicker
-              selected={watch('start_date')}
-              // maxDate={watch('end_date')}
-              onChange={(date) => handleStartDate(date)}
-              dateFormat="dd/MM/yyyy"
-              placeholderText="DD/MM/YYYY"
-            />
-          </CustomDatePicker>
+          <CustomDatePicker
+            label={t('Date')}
+            selected={watch('start_date')}
+            onChange={(date) => handleStartDate(date)}
+          />
         </Grid>
         <Grid item xs={12} md={3}>
           <MuiCheckBox
@@ -486,15 +482,12 @@ const AddUpdateBreakTime = ({ setIsEdit }) => {
             </Grid>
 
             <Grid item xs={6} md={3}>
-              <CustomDatePicker label={t('Till Date')}>
-                <DatePicker
-                  selected={watch('end_date')}
-                  minDate={watch('start_date')}
-                  onChange={(date) => handleTillDate(date)}
-                  dateFormat="dd/MM/yyyy"
-                  placeholderText="DD/MM/YYYY"
-                />
-              </CustomDatePicker>
+              <CustomDatePicker
+                label={t('Till Date')}
+                selected={watch('end_date')}
+                minDate={watch('start_date')}
+                onChange={(date) => handleTillDate(date)}
+              />
             </Grid>
             {recurringBreakData?.length > 0 && (
               <Grid item xs={12}>

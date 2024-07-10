@@ -334,7 +334,6 @@ import AddUpdateCredit from 'src/features/insurance/pages/credits/components/Add
 
 import PackageRefundReport from 'src/features/reports/components/package-report/package-refund-summary/PackageRefundReport';
 
-
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
 const MainRoutes = () => {
@@ -685,51 +684,47 @@ const MainRoutes = () => {
 
         {/* @Billing & collections */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.billings} />}>
-          <Route path="billings/:id" element={<Billing />} />
-          <Route path="billings/:id" element={<BillingOutlet />}>
-            <Route path="update/:id" element={<AddUpdatePatient />} />
-            <Route path="view/:id" element={<CustomerView />} />
-            <Route path="view/:id" element={<CustomerView />} />
+          <Route path="billing" element={<Billing />} />
+          <Route path="billing" element={<BillingOutlet />}>
+            <Route path="service-orders" element={<ServiceOrders />} />
+            <Route path="add-service-order" element={<AddUpdateServiceOrder />} />
+            <Route path="update-service-order/:id" element={<AddUpdateServiceOrder />} />
+            <Route path="view-service-order/:id" element={<AddUpdateServiceOrder />} />
+
+            <Route path="delivery-notes" element={<DeliveryNotes />} />
+            <Route path="add-delivery-note" element={<AddUpdateDeliveryNote />} />
+            <Route path="update-delivery-note/:id" element={<AddUpdateDeliveryNote />} />
+            <Route path="view-delivery-note" element={<AddUpdateDeliveryNote />} />
+
+            <Route path="invoices" element={<Invoices />} />
+            <Route path="invoice/view-invoice/:id" element={<AddCashInvoice />} />
+            <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} />
+            <Route path="invoice/cash-invoice" element={<AddCashInvoice />} />
+            <Route path="invoice/cash-invoice/:id" element={<AddCashInvoice />} />
+            <Route path="invoice/create-credit-invoice" element={<CreateCreditInvoice />} />
+            <Route path="invoice/update-credit-invoice/:id" element={<UpdateCreditInvoice />} />
+            <Route path="invoice/create-insurance-invoice" element={<CreateInsuranceInvoice />} />
+            <Route path="invoice/update-insurance-invoice/:id" element={<UpdateInsuranceInvoice />} />
+
+            <Route path="performa/create-simple-invoice/" element={<AddSimpleInvoice />} />
+            <Route path="performa/update-simple-invoice/:id" element={<AddSimpleInvoice />} />
+
+            <Route path="receipts" element={<Receipts />} />
+            <Route path="receipts/create-receipts" element={<AddReceipt />} />
+            <Route path="receipts/draft-receipt/:id" element={<AddReceipt />} />
+            <Route path="receipts/receipt/:id" element={<ReceiptView />} />
+            {/* receipt from service order */}
+            <Route path="receipts/service-order-payment" element={<AddUpdateServiceOrderPayment />} />
+            <Route path="receipts/service-order-payment/:id" element={<AddUpdateServiceOrderPayment />} />
+
+            {/* receipt from simple */}
+            <Route path="receipts/simple-payment" element={<AddUpdateSimplePayment />} />
+            <Route path="receipts/simple-payment/:id" element={<AddUpdateSimplePayment />} />
+
+            <Route path="credit-notes" element={<CreditNotes />} />
+            <Route path="credit-note/create-credit-note" element={<AddupdateCreditNote />} />
+            <Route path="credit-note/update-credit-note/:id" element={<AddupdateCreditNote />} />
           </Route>
-
-          <Route path="service-orders" element={<ServiceOrders />} />
-          <Route path="add-service-order" element={<AddUpdateServiceOrder />} />
-          <Route path="update-service-order/:id" element={<AddUpdateServiceOrder />} />
-          <Route path="view-service-order/:id" element={<AddUpdateServiceOrder />} />
-
-          <Route path="delivery-notes" element={<DeliveryNotes />} />
-          <Route path="add-delivery-note" element={<AddUpdateDeliveryNote />} />
-          <Route path="update-delivery-note/:id" element={<AddUpdateDeliveryNote />} />
-          <Route path="view-delivery-note" element={<AddUpdateDeliveryNote />} />
-
-          <Route path="invoices" element={<Invoices />} />
-          <Route path="invoice/view-invoice/:id" element={<AddCashInvoice />} />
-          <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} />
-          <Route path="invoice/cash-invoice" element={<AddCashInvoice />} />
-          <Route path="invoice/cash-invoice/:id" element={<AddCashInvoice />} />
-          <Route path="invoice/create-credit-invoice" element={<CreateCreditInvoice />} />
-          <Route path="invoice/update-credit-invoice/:id" element={<UpdateCreditInvoice />} />
-          <Route path="invoice/create-insurance-invoice" element={<CreateInsuranceInvoice />} />
-          <Route path="invoice/update-insurance-invoice/:id" element={<UpdateInsuranceInvoice />} />
-
-          <Route path="performa/create-simple-invoice/" element={<AddSimpleInvoice />} />
-          <Route path="performa/update-simple-invoice/:id" element={<AddSimpleInvoice />} />
-
-          <Route path="receipts" element={<Receipts />} />
-          <Route path="receipts/create-receipts" element={<AddReceipt />} />
-          <Route path="receipts/draft-receipt/:id" element={<AddReceipt />} />
-          <Route path="receipts/receipt/:id" element={<ReceiptView />} />
-          {/* receipt from service order */}
-          <Route path="receipts/service-order-payment" element={<AddUpdateServiceOrderPayment />} />
-          <Route path="receipts/service-order-payment/:id" element={<AddUpdateServiceOrderPayment />} />
-
-          {/* receipt from simple */}
-          <Route path="receipts/simple-payment" element={<AddUpdateSimplePayment />} />
-          <Route path="receipts/simple-payment/:id" element={<AddUpdateSimplePayment />} />
-
-          <Route path="credit-notes" element={<CreditNotes />} />
-          <Route path="credit-note/create-credit-note" element={<AddupdateCreditNote />} />
-          <Route path="credit-note/update-credit-note/:id" element={<AddupdateCreditNote />} />
         </Route>
 
         {/* @Approvals */}

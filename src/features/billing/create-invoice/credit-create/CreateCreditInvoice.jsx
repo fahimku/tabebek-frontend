@@ -166,7 +166,7 @@ const CreateCreditInvoice = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate('/billings/0');
+          navigate('/billing');
         }
       });
   };
@@ -182,7 +182,7 @@ const CreateCreditInvoice = () => {
     <>
       <Box marginBottom={4}>
         <TitleWrapper>
-          <GoBack to="/billings/0" />
+          <GoBack to="/billing" />
           <HeadTitle>{t('Create Credit Invoice')}</HeadTitle>
         </TitleWrapper>
       </Box>

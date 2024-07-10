@@ -32,7 +32,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   const RefName = ({ row }) => {
     const GoToServiceOrder = () => {
       if (row?.section === 'Service Order Amount') {
-        navigate(`/view-service-order`, {
+        navigate(`/billing/billing/view-service-order`, {
           state: {
             isView: true,
             id: row?.service_order_id,
@@ -42,7 +42,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
     };
     const GoToPayment = () => {
       if (row?.section === 'Service Order Amount') {
-        navigate(`/receipts/service-order-payment/${row?.branch_receipt_id}`, {
+        navigate(`/billing/receipts/service-order-payment/${row?.branch_receipt_id}`, {
           state: {
             isView: true,
             section: 'Service Order',
@@ -51,7 +51,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
         });
       } else {
         if (row?.section !== 'Credit Note Amount') {
-          navigate(`/receipts/simple-payment/${row?.id}`, {
+          navigate(`/billing/receipts/simple-payment/${row?.id}`, {
             state: {
               isView: true,
               section: row?.section,

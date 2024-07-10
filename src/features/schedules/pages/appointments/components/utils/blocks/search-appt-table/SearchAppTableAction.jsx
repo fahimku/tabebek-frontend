@@ -58,7 +58,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         },
       });
     } else {
-      navigate(`/invoice/view-invoice/${selectedItem?.invoice_id}`, {
+      navigate(`/billing/invoice/view-invoice/${selectedItem?.invoice_id}`, {
         state: {
           isView: true,
         },
@@ -67,7 +67,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   };
 
   const handleInvListing = () => {
-    navigate(`/billings/2`, {
+    navigate(`/billing`, {
       state: {
         appointment_id: selectedItem?.id,
         invoice_number: selectedItem?.services[0]?.invoice_qty[0]?.invoice_number,

@@ -28,7 +28,7 @@ export default function InsuranceServiceOrderStatus() {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate(`/view-service-order`, {
+          navigate(`/billing/view-service-order`, {
             state: {
               isView: true,
               id: singleServiceOrderObj?.id,

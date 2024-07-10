@@ -96,11 +96,11 @@ const InvoiceTableAction = ({ row, fetchList }) => {
   };
 
   const handleView = () => {
-    navigate(`/invoice/view-invoice/${row?.id}`);
+    navigate(`/billing/invoice/view-invoice/${row?.id}`);
   };
 
   const handleMoveToReceipt = () => {
-    navigate('/receipts/create-receipts', {
+    navigate('/billing/receipts/create-receipts', {
       state: {
         isInvoiceReceipt: true,
         invId: row?.id,

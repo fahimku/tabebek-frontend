@@ -85,7 +85,7 @@ const SOTableAction = ({ row }) => {
   );
 };
 
-const ServiceOrderTable = ({ tableData, filters, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
+const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, handlePerRowsChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -111,7 +111,7 @@ const ServiceOrderTable = ({ tableData, filters, loading, totalRows, handlePageC
         },
       });
     } else if (billing_service_order?.view) {
-      navigate(`/view-service-order/${row?.id}`, {
+      navigate(`/billing/view-service-order/${row?.id}`, {
         state: {
           isView: true,
           id: row?.id,
@@ -305,7 +305,7 @@ const ServiceOrderTable = ({ tableData, filters, loading, totalRows, handlePageC
   return (
     <>
       <DataTable
-        title={filters}
+        title=""
         columns={visibleColumns}
         data={tableData}
         pagination

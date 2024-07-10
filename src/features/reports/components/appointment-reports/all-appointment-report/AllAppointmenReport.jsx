@@ -467,36 +467,26 @@ const AllAppointmenReport = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <CustomDatePicker label={t('Start Date')}>
-          <DatePicker
-            selected={filtersAllAppointmentReport.start_date}
-            maxDate={filtersAllAppointmentReport?.end_date}
-            onChange={(date) => {
-              handleFilter({ check: 'start_date', value: date });
-            }}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-            className="custom-date-picker"
-          />
-        </CustomDatePicker>
+      <Grid item xs={6} md={3}>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={filtersAllAppointmentReport.start_date}
+          maxDate={filtersAllAppointmentReport?.end_date}
+          onChange={(date) => {
+            handleFilter({ check: 'start_date', value: date });
+          }}
+        />
       </Grid>
 
-      <Grid item xs={12} sm={6} md={3} xl={2}>
-        <CustomDatePicker label={t('End Date')}>
-          <DatePicker
-            selected={filtersAllAppointmentReport?.end_date}
-            minDate={filtersAllAppointmentReport?.start_date}
-            onChange={(date) => {
-              handleFilter({ check: 'end_date', value: date });
-            }}
-            dateFormat="dd/MM/yyyy"
-            placeholderText="DD/MM/YYYY"
-            isClearable
-            className="custom-date-picker"
-          />
-        </CustomDatePicker>
+      <Grid item xs={6} md={3}>
+        <CustomDatePicker
+          label={t('End Date')}
+          selected={filtersAllAppointmentReport?.end_date}
+          minDate={filtersAllAppointmentReport?.start_date}
+          onChange={(date) => {
+            handleFilter({ check: 'end_date', value: date });
+          }}
+        />
       </Grid>
       <Grid item xs={12} md={2}>
         <MuiSubmitBtn text={t('filter')} marginLeft="0px" />
