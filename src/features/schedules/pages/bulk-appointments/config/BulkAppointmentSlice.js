@@ -1,11 +1,37 @@
 import { createSlice, current } from '@reduxjs/toolkit';
+import { map } from 'jquery';
+import moment from 'moment';
 import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
+
+const checkStatusTable = (payload) => {
+  console.log('payload?.newValue', payload?.newValue);
+  const roster = payload?.newValue?.info?.roster_info?.roster;
+  const start_t = moment(payload?.newValue.startTime, 'hh:mm A').format('HH:mm');
+  const end_t = moment(moment(payload?.newValue.startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
+    .add(payload?.newValue.duration, 'minutes')
+    .format('HH:mm A');
+
+  let status = 'Available';
+  let color_code = '#168949';
+
+  if (roster?.available_status) {
+    if (start_t < roster?.start_time || end_t > roster?.end_time) {
+      status = 'UnAvailable';
+      color_code = 'red';
+    }
+  } else {
+    status = 'UnAvailable';
+    color_code = 'red';
+  }
+  return { color_code, status };
+};
 
 const BulkAppointmentSlice = createSlice({
   name: 'bulkApt',
   initialState: {
     bulkAppoinmentList: [],
+    calendarStaffBlkAptList: [],
     singlePendingBulk: {},
     availabilityList: [],
     bulkSlotTimeList: [],
@@ -155,6 +181,141 @@ const BulkAppointmentSlice = createSlice({
       }
 
       state.bulkSlotTimeList = newArr;
+    },
+    handleTableChange: (state, { payload }) => {
+      let arr = [...state.availabilityList];
+
+      if (payload?.check === 'doc') {
+        arr[payload.index].doctor = payload?.newValue;
+        arr[payload.index].info = payload?.slots;
+
+        const roster = payload?.slots;
+        const start_t = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
+        const end_t = moment(moment(arr[payload.index].startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
+          .add(payload.newValue, 'minutes')
+          .format('HH:mm A');
+        arr[payload.index].endTime = end_t;
+
+        let status = 'Available';
+        let color_code = '#168949';
+
+        if (roster?.available_status) {
+          if (start_t < roster?.start_time || end_t > roster?.end_time) {
+            status = 'UnAvailable';
+            color_code = 'red';
+          }
+        } else {
+          status = 'UnAvailable';
+          color_code = 'red';
+        }
+        arr[payload.index].status = status;
+        arr[payload.index].color_code = color_code;
+
+        state.availabilityList = arr;
+      } else if (payload?.check === 'date') {
+        arr[payload.index].date = payload.newValue;
+        
+        console.log('payload',payload)
+
+        const roster = arr[payload.index]?.info?.roster_info?.roster;
+
+        const start_t = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
+        const end_t = moment(moment(arr[payload.index].startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
+          .add(payload.newValue, 'minutes')
+          .format('HH:mm A');
+        arr[payload.index].endTime = end_t;
+
+        let status = 'Available';
+        let color_code = '#168949';
+
+        if (roster?.available_status) {
+          if (start_t < roster?.start_time || end_t > roster?.end_time) {
+            status = 'UnAvailable';
+            color_code = 'red';
+          }
+        } else {
+          status = 'UnAvailable';
+          color_code = 'red';
+        }
+        arr[payload.index].status = status;
+        arr[payload.index].color_code = color_code;
+
+        state.availabilityList = arr;
+      } else if (payload?.check === 'startTime') {
+        arr[payload.index].startTime = payload.newValue;
+        const end_t = moment(moment(arr[payload.index].startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
+          .add(arr[payload.index].duration, 'minutes')
+          .format('HH:mm A');
+        arr[payload.index].endTime = end_t;
+
+        const roster = arr[payload.index]?.info?.roster_info?.roster;
+        const start_t = moment(payload.newValue, 'hh:mm A').format('HH:mm');
+
+        let status = 'Available';
+        let color_code = '#168949';
+
+        if (roster?.available_status) {
+          if (start_t < roster?.start_time || end_t > roster?.end_time) {
+            status = 'UnAvailable';
+            color_code = 'red';
+          }
+        } else {
+          status = 'UnAvailable';
+          color_code = 'red';
+        }
+        arr[payload.index].status = status;
+        arr[payload.index].color_code = color_code;
+
+        state.availabilityList = arr;
+      } else if (payload?.check === 'duration') {
+        arr[payload.index].duration = payload.newValue;
+        const end_t = moment(moment(arr[payload.index].startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
+          .add(payload.newValue, 'minutes')
+          .format('HH:mm A');
+        arr[payload.index].endTime = end_t;
+
+        const roster = arr[payload.index]?.info?.roster_info?.roster;
+        const start_t = moment(payload.newValue, 'hh:mm A').format('HH:mm');
+
+        let status = 'Available';
+        let color_code = '#168949';
+
+        if (roster?.available_status) {
+          if (start_t < roster?.start_time || end_t > roster?.end_time) {
+            status = 'UnAvailable';
+            color_code = 'red';
+          }
+        } else {
+          status = 'UnAvailable';
+          color_code = 'red';
+        }
+        arr[payload.index].status = status;
+        arr[payload.index].color_code = color_code;
+        state.availabilityList = arr;
+      } else if (payload?.check === 'newList') {
+        const value = payload.newValue;
+        // const roster = payload.newValue?.info?.roster_info?.roster;
+        // const start_t = moment(value.startTime, 'hh:mm A').format('HH:mm');
+
+        // let status = 'Available';
+        // let color_code = '#168949';
+
+        // if (roster?.available_status) {
+        //   if (start_t < roster?.start_time || roster?.end_time) {
+        //     status = 'UnAvailable';
+        //     color_code = 'red';
+        //   }
+        // } else {
+        //   status = 'UnAvailable';
+        //   color_code = 'red';
+        // }
+
+        const { status, color_code } = checkStatusTable(payload);
+
+        state.availabilityList = [{ ...value, status, color_code }, ...(arr || [])];
+      } else if (payload?.check === 'removeAll') {
+        state.availabilityList = [];
+      }
     },
     handleAvailability: (state, { payload }) => {
       var arr = [...state.availabilityList];
@@ -474,6 +635,11 @@ const BulkAppointmentSlice = createSlice({
         state.bulkBUList = data?.data;
       }
     },
+    ['bulkApt/CalendarStaffBlkAppt/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.calendarStaffBlkAptList = data?.data;
+      }
+    },
     ['bulkApt/GetBulkSpecialitySubSp/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.bulkSpecialityList = data?.data;
@@ -503,6 +669,7 @@ export const {
   handleCompleteResetFilters,
   handleResetFilters,
   handleTableDoc,
+  handleTableChange,
   handleBulkTimeList,
 } = BulkAppointmentSlice.actions;
 

@@ -39,6 +39,18 @@ export const CreateBulkAppointment = createAsyncThunk('bulkApt/CreateBulkAppoint
 
   return result;
 });
+export const GetCreateBulkAppointment = createAsyncThunk('bulkApt/CreateBulkAppointment', async (id) => {
+  let result = await apiInstance
+    .get(`create-bulk-appointment/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const CheckAvailability = createAsyncThunk('bulkApt/CheckAvailability', async (body) => {
   let result = await apiInstance
@@ -155,6 +167,17 @@ export const GetSingleBulkApt = createAsyncThunk('bulkApt/GetSingleBulkApt', asy
 export const UpdateBulkApt = createAsyncThunk('bulkApt/UpdateBulkApt', async (body) => {
   let result = await apiInstance
     .post(`update-bulk-appointment/${body.id}`, body.aptObj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const CalendarStaffBlkAppt = createAsyncThunk('bulkApt/CalendarStaffBlkAppt', async () => {
+  let result = await AsyncInstance.get(`calendar-practitioner`)
     .then((response) => {
       return response;
     })
