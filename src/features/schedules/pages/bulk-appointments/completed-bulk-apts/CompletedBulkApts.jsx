@@ -249,34 +249,22 @@ const CompletedBulkApts = () => {
           )}
 
           <Grid item xs={6} md={4} lg={3}>
-            <CustomDatePicker label={<>{t('Start Date')}</>}>
-              <DatePicker
-                selected={filtersCompleteBulkApt.start_date}
-                // maxDate={filtersCompleteBulkApt?.end_date}
-                onChange={(value) => {
-                  handleFilter({ check: 'start_date', value });
-                }}
-                dateFormat="dd/MM/yyyy"
-                placeholderText="DD/MM/YYYY"
-                isClearable
-                className="custom-date-picker"
-              />
-            </CustomDatePicker>
+            <CustomDatePicker
+              label={t('Start Date')}
+              selected={filtersCompleteBulkApt.start_date}
+              onChange={(value) => {
+                handleFilter({ check: 'start_date', value });
+              }}
+            />
           </Grid>
           <Grid item xs={6} md={4} lg={3}>
-            <CustomDatePicker label={t('End Date')}>
-              <DatePicker
-                selected={filtersCompleteBulkApt.end_date}
-                // maxDate={filtersCompleteBulkApt?.end_date}
-                onChange={(value) => {
-                  handleFilter({ check: 'end_date', value });
-                }}
-                dateFormat="dd/MM/yyyy"
-                placeholderText="DD/MM/YYYY"
-                isClearable
-                className="custom-date-picker"
-              />
-            </CustomDatePicker>
+            <CustomDatePicker
+              label={t('End Date')}
+              selected={filtersCompleteBulkApt.end_date}
+              onChange={(value) => {
+                handleFilter({ check: 'end_date', value });
+              }}
+            />
           </Grid>
           <Grid item xs={12} md={2}>
             <MuiSubmitBtn marginLeft={'0px'} text={t('filters')} />
