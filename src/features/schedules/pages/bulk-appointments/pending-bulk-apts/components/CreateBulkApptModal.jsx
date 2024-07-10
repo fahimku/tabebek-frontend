@@ -237,7 +237,6 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         check: 'removeAll',
       })
     );
-    setValue('start_time', '');
 
     // =======
     dispatch(
@@ -251,46 +250,6 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
       .then(({ data, success }) => {
         if (success) setValue('speciality_id', data.data[1] || '');
       });
-
-    // -------
-
-    //    dispatch(
-    //   CalendarSpStaff({
-    //     date: watch('date')||moment().format('DD-MM-YYYY'),
-    //     practitioner_id: data?.data[index]?.id,
-    //     allow_multiple_appointments: data?.data[index]?.allow_multiple_appointments,
-    //   })
-    // )
-    // dispatch(
-    //   GetBulkDoctors({
-    //     business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
-    //     sub_speciality_id: watch('sub_specialty_id')?.id,
-    //     appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
-    //   })
-    // )
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.success) {
-    //       if (data?.data?.length === 0) {
-    //         setValue('staff_id', null);
-    //         dispatch(
-    //           handleBulkTimeList({
-    //             doctor: null,
-    //             duration: watch('duration'),
-    //           })
-    //         );
-    //       } else {
-    //         const docObj = data?.data?.find((i) => i?.id === watch('staff_id')?.id);
-    //         setValue('staff_id', docObj);
-    //         dispatch(
-    //           handleBulkTimeList({
-    //             doctor: docObj,
-    //             duration: watch('duration'),
-    //           })
-    //         );
-    //       }
-    //     }
-    //   });
   };
 
   const handleDuration = (newValue) => {
@@ -299,25 +258,13 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         check: 'removeAll',
       })
     );
-    setValue('duration', newValue);
-    setValue(
-      'end_time',
-      moment(newValue)
-        .add(watch('duration') || 0, 'minutes')
-        .format('HH:mm A')
-    );
 
-    // var totalSeconds = toSeconds(watch('start_time')?.start_time);
-    // var durationSeconds = toSeconds(`00:${newValue}`);
-    // var newSeconds = totalSeconds + durationSeconds;
-    // var newtime = toHoursAndMinutes(newSeconds);
-    // setValue('end_time', newtime);
-    // dispatch(
-    //   handleBulkTimeList({
-    //     doctor: watch('staff_id'),
-    //     duration: newValue,
-    //   })
-    // );
+    setValue('duration', newValue);
+    var durationMinutes = watch('duration');
+    var startTime = moment(watch('start_time'), 'h:mm A');
+    var endTime = startTime.clone().add(durationMinutes, 'minutes');
+    var endTimeStr = endTime.format('hh:mm A');
+    setValue('end_time', endTimeStr);
   };
 
   const handleStartTime = (newValue) => {
@@ -438,9 +385,9 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         return {
           practitioner_name: item?.doctor?.name,
           date: item?.date,
-          start_time: item?.start_time,
+          start_time: item?.startTime,
           duration: item?.duration,
-          end_time: item?.end_time,
+          end_time: item?.endTime,
           practitioner_id: item?.doctor?.id,
           status: item?.status,
           speciality_id: watch('speciality_id')?.id || '',
@@ -638,6 +585,11 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
   };
 
   const handleStartTimePicker = (newValue) => {
+    dispatch(
+      handleTableChange({
+        check: 'removeAll',
+      })
+    );
     setValue('start_time', newValue);
     var durationMinutes = watch('duration');
     var startTime = moment(newValue, 'h:mm A');
