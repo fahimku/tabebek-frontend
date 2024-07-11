@@ -18,6 +18,7 @@ import {
   GetBulkSpecialitySubSp,
   GetSingleBulkApt,
   UpdateBulkApt,
+  ViewBulkAppointment,
 } from '../../config/BulkAppointmentApi';
 import {
   handleAvailability,
@@ -36,7 +37,7 @@ import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 
 const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
-const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
+const UpdateBulkApptModal = ({ selectedItem, fetchList, isOpen, setIsOpen }) => {
   const dispatch = useDispatch();
   const { control, setValue, watch } = useForm({
     defaultValues: {
@@ -70,7 +71,7 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
   );
 
   const [isConfirm, setIsConfirm] = useState(0);
-  const [isOpen, setIsOpen] = useState(false);
+
   const [durationList, setDurationList] = useState([]);
 
   const numberOfSessionsList = Array.from(
@@ -369,15 +370,17 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
   };
 
   const handleEditBulk = () => {
-    dispatch(GetSingleBulkApt(selectedItem?.id))
+    setIsOpen(true);
+    console.log('setIsOpen', isOpen);
+    setIsOpen(true);
+
+    dispatch(ViewBulkAppointment(selectedItem?.id))
       .unwrap()
       .then(({ data }) => {
         let singleBulkAptData = data?.data;
         if (data?.success) {
           handleDurationList(singleBulkAptData?.service_duration);
           dispatch(GetBulkSpecialitySubSp(singleBulkAptData?.business_unit_id)).then(() => {
-            setIsOpen(true);
-
             dispatch(
               handleSpSubspDocList({
                 spId: singleBulkAptData?.speciality_info?.id,
@@ -454,11 +457,12 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
       });
   };
 
+
+  useEffect(() => {
+    handleEditBulk();
+  }, []);
   return (
     <>
-      <Typography sx={{ width: '100%' }} onClick={() => handleEditBulk()}>
-        Edit
-      </Typography>
       <MuiDialog open={isOpen} close={() => handleClose()} title={t('Update Bulk appointment')} size="lg">
         <Grid container spacing={2} marginTop={0} component="form" noValidate>
           <Grid item xs={6} md={3}>
@@ -775,6 +779,7 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList }) => {
           </Grid>
         </Grid>
       </MuiDialog>
+
       {isConfirm === 1 && <BulkDoubleCheck open={isConfirm === 1 ? true : false} close={() => setIsConfirm(2)} />}
     </>
   );
