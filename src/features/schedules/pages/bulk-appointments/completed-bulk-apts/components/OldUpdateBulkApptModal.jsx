@@ -1,0 +1,791 @@
+import React, { useState } from 'react';
+import { t } from 'i18next';
+import { useDispatch, useSelector } from 'react-redux';
+import MuiDialog from 'src/components/form/MuiDialog';
+import { Box, Grid, IconButton, MenuItem, Typography } from '@mui/material';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { useForm } from 'react-hook-form';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import MuiSelect from 'src/components/form/MuiSelect';
+import BorderColorIcon from '@mui/icons-material/BorderColor';
+import {
+  BulkSlotTime,
+  CheckAvailability,
+  GetBulkDoctors,
+  GetBulkSpecialitySubSp,
+  GetSingleBulkApt,
+  UpdateBulkApt,
+  ViewBulkAppointment,
+} from '../../config/BulkAppointmentApi';
+import {
+  handleAvailability,
+  handleBulkData,
+  handleBulkTimeList,
+  handleEmptyBulkModal,
+  handleSpSubspDocList,
+  handleWeekDays,
+} from '../../config/BulkAppointmentSlice';
+import { toast } from 'react-toastify';
+import { getDateFormate, getToday, toHoursAndMinutes, toSeconds } from 'src/constants/helper';
+import BulkDoubleCheck from '../../components/BulkDoubleCheck';
+import BulkAvailabilityTable from '../../components/BulkAvailabilityTable';
+import { useEffect } from 'react';
+import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
+
+const isFloat = (n) => Number(n) === n && n % 1 !== 0;
+
+const OldUpdateBulkApptModal = ({ selectedItem, fetchList, isOpen, setIsOpen }) => {
+  const dispatch = useDispatch();
+  const { control, setValue, watch } = useForm({
+    defaultValues: {
+      business_unit: null,
+      speciality_id: null,
+      sub_specialty_id: null,
+      staff_id: null,
+      date: getToday(),
+      session_per_day: 1,
+      session_interval: 'Day',
+      expiry_date: null,
+    },
+  });
+  const {
+    singlePendingBulk,
+    bulkSlotTimeList,
+    weekDaysList,
+    availabilityList,
+    bulkBUList,
+    bulkSpecialityList,
+    bulkSubSpecialityList,
+    bulkDoctorList,
+  } = useSelector((state) => state.BulkAppointmentSlice);
+
+  const maxExpiryDate = new Date(
+    Math.max(
+      ...availabilityList.map((element) => {
+        return new Date(element.date);
+      })
+    )
+  );
+
+  const [isConfirm, setIsConfirm] = useState(0);
+
+  const [durationList, setDurationList] = useState([]);
+
+  const numberOfSessionsList = Array.from(
+    { length: selectedItem?.quantity >= 5 ? selectedItem?.quantity : 5 },
+    (_, i) => i + 1
+  );
+
+  useEffect(() => {
+    setValue('duration', Number(singlePendingBulk?.start_time?.duration));
+  }, []);
+
+  const handleDurationList = (selectedDuration) => {
+    let arr = [];
+    for (var i = 0; i <= selectedDuration; i++) {
+      if (i % 15 == 0) {
+        if (i === 0) {
+          arr.push(15);
+        } else {
+          let newDuration = parseInt(selectedDuration) / i;
+          let newQty = (Number(singlePendingBulk?.quantity) - Number(singlePendingBulk?.credit_note_qty)) * newDuration;
+          if (i !== 15 && !isFloat(newQty)) {
+            arr.push(i);
+          }
+        }
+      }
+    }
+    setDurationList(arr);
+  };
+
+  const handleBulkSp = (newValue) => {
+    setValue('sub_specialty_id', newValue?.sub_specialities[0]);
+    dispatch(
+      handleBulkData({
+        check: 'sp',
+        data: newValue,
+      })
+    );
+
+    dispatch(
+      GetBulkDoctors({
+        business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
+        sub_speciality_id: newValue?.sub_specialities[0]?.id,
+        appointment_date: watch('date') ? getDateFormate(watch('date')) : getDateFormate(getToday()),
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setValue('staff_id', data?.data[0]);
+          dispatch(
+            handleBulkTimeList({
+              doctor: data?.data[0],
+              duration: watch('duration'),
+            })
+          );
+          handleCheckAvailability();
+        }
+      });
+  };
+
+  const handleBulkSubSp = (newValue) => {
+    dispatch(
+      GetBulkDoctors({
+        business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
+        sub_speciality_id: newValue?.id,
+        appointment_date: getDateFormate(watch('date')) || getDateFormate(getToday()),
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setValue('staff_id', data?.data[0]);
+          dispatch(
+            handleBulkTimeList({
+              doctor: data?.data[0],
+            })
+          );
+          handleCheckAvailability();
+        }
+      });
+  };
+
+  const handleBulkDoc = (newValue) => {
+    dispatch(
+      handleBulkTimeList({
+        doctor: newValue,
+        duration: watch('duration'),
+      })
+    );
+
+    handleCheckAvailability();
+  };
+
+  const handleBulkDate = (newValue) => {
+    setValue('start_time', '');
+    dispatch(
+      GetBulkDoctors({
+        business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
+        sub_speciality_id: watch('sub_specialty_id')?.id,
+        appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
+      })
+    )
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          if (data?.data?.length === 0) {
+            setValue('staff_id', null);
+            dispatch(
+              handleBulkTimeList({
+                doctor: null,
+                duration: watch('duration'),
+              })
+            );
+          } else {
+            const docObj = data?.data?.find((i) => i?.id === watch('staff_id')?.id);
+            setValue('staff_id', docObj);
+            dispatch(
+              handleBulkTimeList({
+                doctor: docObj,
+                duration: watch('duration'),
+              })
+            );
+          }
+
+          // handleCheckAvailability();
+        }
+      });
+  };
+
+  const handleDuration = (newValue) => {
+    var totalSeconds = toSeconds(watch('start_time')?.start_time);
+    var durationSeconds = toSeconds(`00:${newValue}`);
+    var newSeconds = totalSeconds + durationSeconds;
+    var newtime = toHoursAndMinutes(newSeconds);
+    setValue('end_time', newtime);
+    dispatch(
+      handleBulkTimeList({
+        doctor: watch('staff_id'),
+        duration: newValue,
+      })
+    );
+  };
+
+  const handleStartTime = (newValue) => {
+    handleDuration(watch('duration'));
+
+    handleCheckAvailability();
+  };
+
+  const handleSessionInterval = (newValue) => {
+    if (newValue === 'Day') {
+      weekDaysList?.map((item) => {
+        dispatch(
+          handleWeekDays({
+            selected: item?.day,
+            newValue: false,
+          })
+        );
+      });
+    } else if (newValue === 'Week') {
+      weekDaysList?.map((item) => {
+        dispatch(
+          handleWeekDays({
+            selected: item?.day,
+            newValue: true,
+          })
+        );
+      });
+    }
+
+    handleCheckAvailability();
+  };
+
+  const handleCheckAvailability = () => {
+    var arr = [];
+    weekDaysList?.forEach((item) => {
+      if (item?.status === true) arr.push(item?.day);
+    });
+    let newDuration = parseInt(singlePendingBulk?.service_duration) / parseInt(watch('duration'));
+    let newQty = (Number(singlePendingBulk?.quantity) - Number(singlePendingBulk?.credit_note_qty)) * newDuration;
+
+    const body = {
+      business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
+      session_per_day: watch('session_per_day'),
+      session_interval: watch('session_interval'),
+      daysValues: arr,
+      start_date: getDateFormate(new Date(watch('date'))) || getDateFormate(getToday()),
+      end_date: '',
+      quantity: newQty,
+      no_of_session: singlePendingBulk?.no_of_session,
+      duration: watch('duration'),
+      start_time: watch('start_time')?.start_time,
+      staff_id: watch('staff_id')?.id ? watch('staff_id')?.id : bulkDoctorList[0]?.id,
+      sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0]?.id,
+    };
+    if (watch('start_time')?.start_time && watch('session_per_day') && watch('session_interval')) {
+      dispatch(CheckAvailability(body))
+        .unwrap()
+        .then(({ data: { data } }) => {
+          dispatch(
+            handleAvailability({
+              check: 'newList',
+              newValue: data,
+              startTime: watch('start_time')?.start_time,
+              endTime: watch('end_time'),
+              duration: watch('duration'),
+              doctor: watch('staff_id'),
+            })
+          );
+        });
+    } else {
+      toast.warning('please select all fields...!');
+    }
+  };
+
+  const handleUpdateBulk = () => {
+    setIsConfirm(isConfirm + 1);
+    if (isConfirm === 2) {
+      setIsConfirm(0);
+      var arr = [];
+      weekDaysList?.map((item) => {
+        if (item?.status === true) {
+          arr.push(item?.day);
+        }
+      });
+      var bulkArr = availabilityList?.map((item, index) => {
+        return {
+          id: singlePendingBulk?.bulkApppoinent[index]?.id,
+          practitioner_name: item?.selectedDoc?.name,
+          date: item?.date,
+          start_time: item?.start_time?.start_time,
+          duration: item?.duration,
+          end_time: item?.end_time,
+          practitioner_id: item?.selectedDoc?.id,
+          status: item?.status,
+        };
+      });
+      const body = {
+        id: singlePendingBulk?.bulk_id,
+        aptObj: {
+          business_unit_id: watch('business_unit')?.id || bulkBUList[0]?.id,
+          daysValues: arr,
+          appointment_id: singlePendingBulk?.appointment_id,
+          sub_specialty_id: watch('sub_specialty_id')?.id || bulkSubSpecialityList[0],
+          patient_id: singlePendingBulk?.patient_id || '',
+          patient_mrn: Number(singlePendingBulk?.patient_information?.patient_mrn),
+          patient_type: isInvoiceType(singlePendingBulk?.invoice_type),
+          staff_id: watch('staff_id')?.id || null,
+          appointment_date: getDateFormate(new Date(watch('date'))) || getDateFormate(getToday()),
+          appointment_status: singlePendingBulk?.appointment_status,
+          session_per_day: String(watch('session_per_day')),
+          session_interval: watch('session_interval'),
+          start_time: watch('start_time')?.start_time,
+          duration: watch('duration') || '0',
+          end_time: watch('end_time'),
+          visit_type: singlePendingBulk?.visit_type || '',
+          appointment_type: singlePendingBulk?.appointment_type || '',
+          consent_form: '',
+          service_type: singlePendingBulk?.service_type || '',
+          reminder_profile: watch('reminder_profile'),
+          invoice_id: singlePendingBulk?.brach_invoice_id,
+          quantity: singlePendingBulk?.quantity,
+          no_of_session: singlePendingBulk?.no_of_session,
+          service_id: singlePendingBulk?.id,
+          bulkApppoinent: bulkArr,
+          primary_staff_id: singlePendingBulk?.practitioner_information?.id,
+          expiry_date: watch('expiry_date') || '',
+        },
+      };
+
+      var statusObj = availabilityList?.find((item) => item?.status === 'UnAvailable');
+      if (availabilityList?.length === 0) toast.error('Please Check Availability.');
+      else if (statusObj?.status) toast.error('Please Check Doctor Availability.');
+      else {
+        dispatch(UpdateBulkApt(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              fetchList();
+              handleClose();
+            }
+          });
+      }
+    }
+  };
+
+  const handleClose = () => {
+    dispatch(handleEmptyBulkModal());
+    dispatch(
+      handleAvailability({
+        check: 'newList',
+        newValue: [],
+      })
+    );
+    setIsOpen(false);
+  };
+
+  const handleEditBulk = () => {
+    setIsOpen(true);
+    console.log('setIsOpen', isOpen);
+    setIsOpen(true);
+
+    dispatch(ViewBulkAppointment(selectedItem?.id))
+      .unwrap()
+      .then(({ data }) => {
+        let singleBulkAptData = data?.data;
+        if (data?.success) {
+          handleDurationList(singleBulkAptData?.service_duration);
+          dispatch(GetBulkSpecialitySubSp(singleBulkAptData?.business_unit_id)).then(() => {
+            dispatch(
+              handleSpSubspDocList({
+                spId: singleBulkAptData?.speciality_info?.id,
+                subSpId: singleBulkAptData?.sub_speciality_information?.id,
+              })
+            );
+
+            // func. to get doctor & time list
+            dispatch(
+              GetBulkDoctors({
+                business_unit_id: singleBulkAptData?.business_unit_id,
+                sub_speciality_id: singleBulkAptData?.speciality_information?.id,
+                appointment_date: getDateFormate(getToday()),
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  const index = data?.data?.findIndex((i) => i?.id === singleBulkAptData?.staff_id);
+                  dispatch(
+                    handleBulkTimeList({
+                      doctor: data?.data[index],
+                    })
+                  );
+                  setValue('staff_id', data?.data[index]);
+                  dispatch(
+                    handleAvailability({
+                      check: 'updateNewList',
+                      newValue: singleBulkAptData?.bulkApppoinent,
+                      duration: watch('duration'),
+                    })
+                  );
+                }
+              });
+
+            setValue('business_unit', singleBulkAptData?.business_unit_information?.name);
+            setValue('speciality_id', {
+              id: singleBulkAptData?.speciality_info?.id,
+              speciality_name: singleBulkAptData?.speciality_info?.name,
+            });
+            setValue('sub_specialty_id', {
+              id: singleBulkAptData?.sub_speciality_information?.id,
+              speciality_name: singleBulkAptData?.sub_speciality_information?.name,
+            });
+            setValue('start_time', singleBulkAptData?.start_time);
+            setValue('duration', Number(singleBulkAptData?.start_time?.duration));
+            setValue('date', new Date(singleBulkAptData?.appointment_date));
+            setValue('visit_type', singleBulkAptData?.visit_type);
+            setValue('service_type', singleBulkAptData?.service_type);
+            setValue('session_per_day', singleBulkAptData?.session_per_day);
+            setValue('reminder_profile', singleBulkAptData?.reminder_profile);
+            setValue('session_interval', singleBulkAptData?.session_interval);
+            setValue('patient_type', singleBulkAptData?.patient_type);
+            setValue('bill_type', singleBulkAptData?.invoice_type);
+            setValue('patient_mrn', singleBulkAptData?.patient_information?.patient_mrn);
+            setValue('expiry_date', singleBulkAptData?.expiry_date);
+            setValue(
+              'name',
+              `${singleBulkAptData?.patient_information?.first_name || ''} ${
+                singleBulkAptData?.patient_information?.family_name || ''
+              }`
+            );
+            handleDuration(singleBulkAptData?.start_time?.duration);
+            singleBulkAptData?.session_day?.map((item) => {
+              dispatch(
+                handleWeekDays({
+                  selected: item,
+                  newValue: true,
+                })
+              );
+            });
+          });
+        }
+      });
+  };
+
+
+  useEffect(() => {
+    handleEditBulk();
+  }, []);
+  return (
+    <>
+      <MuiDialog open={isOpen} close={() => handleClose()} title={t('Update Bulk appointment')} size="lg">
+        <Grid container spacing={2} marginTop={0} component="form" noValidate>
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="business_unit"
+              label={t('Business Unit')}
+              disabled={true}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiAutoComplete
+              name="speciality_id"
+              label={t('speciality')}
+              disableClearable={true}
+              list={bulkSpecialityList}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              getOptionLabel={(option) => option?.speciality_name || bulkSpecialityList[0]?.speciality_name || ''}
+              changehandler={(newValue) => handleBulkSp(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiAutoComplete
+              name="sub_specialty_id"
+              label={t('Sub Speciality')}
+              disableClearable={true}
+              list={bulkSubSpecialityList}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              getOptionLabel={(option) => option?.name || bulkSubSpecialityList[0]?.name || ''}
+              changehandler={(newValue) => handleBulkSubSp(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiAutoComplete
+              name="staff_id"
+              label={t('Practitioner')}
+              disableClearable={true}
+              list={bulkDoctorList}
+              isOptionEqualToValue={(option, value) => option.id === value.id}
+              getOptionLabel={(option) => option?.name || bulkDoctorList[0]?.name || ''}
+              changehandler={(newValue) => handleBulkDoc(newValue)}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="appointment_status"
+              label={t('Appointment Status')}
+              disabled={true}
+              inputValue="Scheduled"
+              required={false}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="name"
+              label={t('Patient Name')}
+              disabled={true}
+              required={false}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="patient_mrn"
+              label={t('Patient Mrn')}
+              disabled={true}
+              required={false}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="patient_type"
+              label={t('Patient Type')}
+              disabled={true}
+              required={false}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiDatePicker
+              name="date"
+              label={t('Date')}
+              // ispast={true}
+              handleChange={(newValue) => handleBulkDate(newValue)}
+              inputFormat="dd-MM-yyyy"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiAutoComplete
+              name="start_time"
+              label={t('Start Time')}
+              disableClearable={true}
+              list={bulkSlotTimeList || []}
+              isOptionEqualToValue={(option, value) => option.start_time === value.start_time}
+              getOptionLabel={(option) => option?.start_time || ''}
+              getOptionDisabled={(option) => option?.status}
+              changehandler={(newValue) => handleStartTime(newValue)}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiSelect
+              name="duration"
+              label={t('Duration')}
+              disabled={true}
+              changeHandler={(newValue) => handleDuration(newValue)}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            >
+              {durationList.map((item) => (
+                <MenuItem value={item}>{item}</MenuItem>
+              ))}
+            </MuiSelect>
+          </Grid>
+
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="end_time"
+              label={t('End Time')}
+              disabled={true}
+              inputValue={watch('end_time')}
+              required={false}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="visit_type"
+              label={t('Visit Type')}
+              disabled={true}
+              required={false}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="service_type"
+              label={t('Service Type')}
+              required={false}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiSelect
+              name="session_per_day"
+              label={t('# Sessions Per Day')}
+              changeHandler={(newValue) => {
+                dispatch(
+                  handleBulkTimeList({
+                    doctor: watch('staff_id'),
+                    duration: Number(watch('duration')) * Number(newValue),
+                  })
+                );
+              }}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            >
+              {numberOfSessionsList.map((item) => (
+                <MenuItem value={item}>{item}</MenuItem>
+              ))}
+            </MuiSelect>
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiTextField
+              name="reminder_profile"
+              label={t('Reminder Profile')}
+              required={false}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <MuiSelect
+              name="session_interval"
+              label={t('Interval')}
+              changeHandler={(newValue) => handleSessionInterval(newValue)}
+              control={control}
+              rules={{
+                required: true,
+              }}
+            >
+              {intervalList.map((item) => (
+                <MenuItem value={item}>{item}</MenuItem>
+              ))}
+            </MuiSelect>
+          </Grid>
+          <Grid item xs={12} sx={6} md={3}>
+            <MuiDatePicker
+              name="expiry_date"
+              label={t('Expiry Date')}
+              minDate={maxExpiryDate}
+              inputFormat="dd-MM-yyyy"
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          </Grid>
+          <Grid item xs={6} md={3}>
+            <Box
+              sx={{
+                '.Mui-disabled': {
+                  backgroundColor: '#ffe589',
+                  borderRadius: '5px',
+                },
+              }}
+            >
+              <MuiTextField
+                label={t('Primary Doctor')}
+                disabled={true}
+                inputValue={singlePendingBulk?.primary_staff_information?.name}
+                required={false}
+              />
+            </Box>
+          </Grid>
+          <Grid
+            item
+            xs={12}
+            sx={{
+              display: 'flex',
+              justifyContent: 'flex-start',
+              alignItems: 'center',
+              flexWrap: 'wrap',
+            }}
+          >
+            {weekDaysList?.map((item, index) => (
+              <MuiCheckBox
+                key={index}
+                // name="create_advance_receipt"
+                label={item?.day}
+                value={item?.status}
+                changehandler={(newValue) =>
+                  dispatch(
+                    handleWeekDays({
+                      selected: item?.day,
+                      newValue,
+                    })
+                  )
+                }
+              />
+            ))}
+          </Grid>
+          <Grid item xs={12} align="right">
+            <MuiSubmitBtn
+              type="button"
+              text={t('check availability')}
+              width="9rem"
+              onClick={() => handleCheckAvailability()}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <BulkAvailabilityTable data={availabilityList} watch={watch} />
+          </Grid>
+          <Grid item xs={12} align="right">
+            <MuiSubmitBtn type="button" text={t('cancel')} onClick={() => handleClose()} />
+            <MuiSubmitBtn
+              type="button"
+              variant="contained"
+              disabled={availabilityList?.length === 0}
+              text={t('Update')}
+              onClick={() => handleUpdateBulk()}
+            />
+          </Grid>
+        </Grid>
+      </MuiDialog>
+
+      {isConfirm === 1 && <BulkDoubleCheck open={isConfirm === 1 ? true : false} close={() => setIsConfirm(2)} />}
+    </>
+  );
+};
+
+export default OldUpdateBulkApptModal;
+
+const intervalList = ['Day', 'Week'];
+//, 'Month'

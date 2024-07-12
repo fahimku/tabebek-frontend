@@ -6,7 +6,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { useMemo } from 'react';
-import UpdateBulkApptModal from './components/UpdateBulkApptModal';
+import UpdateBulkApptModal from './components/OldUpdateBulkApptModal';
 import AddUpdateBulkAppointmentModal from '../components/AddUpdateBulkAppointmentModal';
 import { getDateFormate } from 'src/constants/helper';
 

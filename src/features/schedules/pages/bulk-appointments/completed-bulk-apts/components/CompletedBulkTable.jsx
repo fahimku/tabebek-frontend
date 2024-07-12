@@ -6,7 +6,7 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { useMemo } from 'react';
-import UpdateBulkApptModal from './UpdateBulkApptModal';
+import UpdateBulkApptModal from './OldUpdateBulkApptModal';
 import ViewBulkCompletedModal from '../../components/ViewBulkCompletedModal';
 import { ViewBulkAppointment } from '../../config/BulkAppointmentApi';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
@@ -19,6 +19,7 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import i18next from 'i18next';
 import ActionComplete from './ActionComplete';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import CompleteAccordionDetails from './AccordionDetails';
 
 const BulkPrintComp = ({ row }) => {
   const dispatch = useDispatch();
@@ -46,7 +47,6 @@ const CompletedBulkTable = ({
   handlePageChange,
   fetchList,
 }) => {
-
   const tableColums = [
     {
       name: 'Service Order No.',
@@ -164,7 +164,9 @@ const CompletedBulkTable = ({
       button: true,
     },
   ];
-  
+
+  const ExpandedComponent = useCallback(({ data }) => <CompleteAccordionDetails selectedItem={data} />, [tableData]);
+
   // const tableColums = useMemo(
   //   () => [
   //     {
@@ -307,6 +309,8 @@ const CompletedBulkTable = ({
           highlightOnHover
           pointerOnHover
           customStyles={customStyles}
+          expandableRows
+          expandableRowsComponent={ExpandedComponent}
         />
       </Box>
     </>
