@@ -32,7 +32,7 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
   const handleTablePractitioner = (newValue) => {
     dispatch(
       CalendarSpStaff({
-        date: moment().format('DD-MM-YYYY'),
+        date: moment(row.date).format('DD-MM-YYYY'),
         practitioner_id: newValue?.id,
         allow_multiple_appointments: newValue?.allow_multiple_appointments,
       })
@@ -117,7 +117,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
     console.log('row', row);
     dispatch(
       CalendarSpStaff({
-        date: moment().format('DD-MM-YYYY'),
+        date: moment(newValue).format('DD-MM-YYYY'),
         practitioner_id: row?.doctor?.id,
         allow_multiple_appointments: row?.doctor?.allow_multiple_appointments,
       })
@@ -128,69 +128,6 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
           dispatch(handleTableChange({ check: 'date', newValue, slots: data, index }));
         }
       });
-
-    // dispatch(
-    //   handleAvailability({
-    //     check: 'date',
-    //     newValue: newValue,
-    //     index,
-    //   })
-    // );
-
-    // dispatch(
-    //   GetBulkDoctors({
-    //     business_unit_id: watch('business_unit')?.id,
-    //     sub_speciality_id: watch('sub_specialty_id')?.id,
-    //     appointment_date: getDateFormate(newValue) || getDateFormate(getToday()),
-    //   })
-    // )
-    //   .unwrap()
-    //   .then(({ data }) => {
-    //     if (data?.success) {
-    //       if (data?.data?.length === 0) {
-    //         console.log(1);
-    //         // dispatch(
-    //         //   handleAvailability({
-    //         //     check: 'doc',
-    //         //     newValue: null,
-    //         //     index,
-    //         //   })
-    //         // );
-
-    //         // dispatch(
-    //         //   handleAvailability({
-    //         //     check: 'timeList',
-    //         //     doctor: null,
-    //         //     index,
-    //         //     duration: row?.duration,
-    //         //     startTime: row?.start_time,
-    //         //     endTime: row?.end_time,
-    //         //   })
-    //         // );
-    //       } else {
-    //         console.log(2, row);
-    //         const docObj = data?.data?.find((i) => i?.id === row?.selectedDoc?.id);
-    //         dispatch(
-    //           handleAvailability({
-    //             check: 'doc',
-    //             newValue: docObj,
-    //             index,
-    //           })
-    //         );
-
-    //         dispatch(
-    //           handleAvailability({
-    //             check: 'timeList',
-    //             doctor: docObj,
-    //             index,
-    //             duration: row?.duration,
-    //             startTime: row?.start_time,
-    //             endTime: row?.end_time,
-    //           })
-    //         );
-    //       }
-    //     }
-    //   });
   };
 
   const tableColums = [

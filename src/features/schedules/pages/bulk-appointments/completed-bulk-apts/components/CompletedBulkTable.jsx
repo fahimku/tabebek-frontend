@@ -6,16 +6,20 @@ import {
 } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { useMemo } from 'react';
-import UpdateBulkApptModal from './UpdateBulkApptModal';
+import UpdateBulkApptModal from './OldUpdateBulkApptModal';
 import ViewBulkCompletedModal from '../../components/ViewBulkCompletedModal';
 import { ViewBulkAppointment } from '../../config/BulkAppointmentApi';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import BulkPrint from '../../components/BulkPrint';
 import { useDispatch } from 'react-redux';
 import { getDateFormate } from 'src/constants/helper';
-import { Box, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
+import SettingsIcon from '@mui/icons-material/Settings';
+
 import i18next from 'i18next';
 import ActionComplete from './ActionComplete';
+import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import CompleteAccordionDetails from './AccordionDetails';
 
 const BulkPrintComp = ({ row }) => {
   const dispatch = useDispatch();
@@ -43,121 +47,241 @@ const CompletedBulkTable = ({
   handlePageChange,
   fetchList,
 }) => {
-  const tableColums = useMemo(
-    () => [
-      {
-        name: 'Invoice No.',
-        sortable: false,
-        omit: false,
-        selector: (row) =>
-          row?.invoice_information
-            ? row?.invoice_information?.invoice_number
-              ? `INV-${row?.invoice_information?.invoice_number}`
-              : `PR-${row?.invoice_information?.performa_number}`
-            : '-',
-      },
-      {
-        name: 'Service Order No.',
-        sortable: false,
-        omit: false,
-        selector: (row) =>
-          row?.service_order_information
-            ? row?.service_order_information?.order_number
-              ? `SO-${row?.service_order_information?.order_number}`
-              : `SO-${row?.service_order_information?.draft_number}`
-            : '-',
-      },
-      {
-        name: 'Date',
-        sortable: false,
-        omit: false,
-        selector: (row) => (row?.bulk_created_date ? getDateFormate(new Date(row?.bulk_created_date)) : '-'),
-      },
-      {
-        name: 'Patient',
-        sortable: false,
-        omit: false,
-        selector: (row) => (
-          <Tooltip
-            placement="left"
-            title={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.family_name || ''
-            } `}
+  const tableColums = [
+    {
+      name: 'Service Order No.',
+      sortable: false,
+      omit: false,
+      selector: (row) =>
+        row?.order_number
+          ? row?.order_number?.order_number
+            ? `SO-${row?.order_number}`
+            : `SO-${row?.order_number}`
+          : '-',
+    },
+    {
+      name: 'Date',
+      sortable: false,
+      omit: false,
+      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+    },
+    {
+      name: 'Patient',
+      sortable: false,
+      omit: false,
+      cell: (row) => (
+        <CustomTableCell
+          value={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+            row?.patient_information?.family_name || ''
+          } `}
+        />
+      ),
+
+      fixed: true,
+    },
+    {
+      name: 'Code',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.service_information?.code || '-',
+    },
+    {
+      name: 'Description',
+      sortable: false,
+      omit: false,
+      selector: (row) =>
+        row?.service_information[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+      cell: (row) => (
+        <CustomTableCell
+          value={
+            row?.service_information[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-'
+          }
+        />
+      ),
+    },
+    {
+      name: 'Doctor',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.staff_information?.name || '-'} />,
+
+      fixed: true,
+    },
+    {
+      name: 'Speciality',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.bu_speciality_information?.name || '-'} />,
+      fixed: true,
+    },
+    {
+      name: 'Sub Speciality',
+      sortable: false,
+      omit: false,
+      cell: (row) => <CustomTableCell value={row?.sub_speciality_information?.name || '-'} />,
+      fixed: true,
+    },
+
+    {
+      name: 'No. Of Sessions',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.service_information?.no_of_session || '-',
+    },
+    {
+      name: 'qty.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.allocate_qty || 0,
+    },
+    {
+      name: 'Credit note qty.',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.service_information?.credit_note_qty || 0,
+    },
+    {
+      name: (
+        <>
+          <IconButton
+            onClick={() => {
+              setOpen(!open);
+            }}
           >
-            <span>{`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.family_name || ''
-            } `}</span>
-          </Tooltip>
-        ),
-        // selector: (row) =>
-        //   `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-        //     row?.patient_information?.family_name || ''
-        //   } `,
-        fixed: true,
-      },
-      {
-        name: 'Code',
-        sortable: false,
-        omit: false,
-        selector: (row) => row?.service_information?.code || '-',
-        fixed: true,
-      },
-      {
-        name: 'Description',
-        sortable: false,
-        omit: false,
-        selector: (row) =>
-          row?.service_information[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
-        fixed: true,
-      },
-      {
-        name: 'No. Of Sessions',
-        sortable: false,
-        omit: false,
-        selector: (row) => row?.service_information?.no_of_session || '-',
-      },
-      {
-        name: 'qty.',
-        sortable: false,
-        omit: false,
-        selector: (row) => row?.service_information?.quantity || 0,
-      },
-      {
-        name: 'Credit note qty.',
-        sortable: false,
-        omit: false,
-        selector: (row) => row?.service_information?.credit_note_qty || 0,
-      },
-      {
-        name: 'total count',
-        sortable: false,
-        omit: false,
-        selector: (row) => row?.bulkCount?.total_count || 0,
-      },
-      {
-        name: 'consumed count',
-        sortable: false,
-        omit: false,
-        selector: (row) => row?.bulkCount?.consumed_count || 0,
-      },
-      {
-        name: 'remaining qty',
-        sortable: false,
-        omit: false,
-        selector: (row) => row?.bulkCount?.remaining_qty || 0,
-      },
-      {
-        name: 'Action',
-        cell: (row) => (
-          <>
-            <BulkPrintComp row={row} />
-            <ActionComplete selectedItem={row} fetchList={fetchList} />
-          </>
-        ),
-      },
-    ],
-    []
-  );
+            <SettingsIcon />
+          </IconButton>
+        </>
+      ),
+
+      cell: (row) => (
+        <>
+          {' '}
+          <BulkPrintComp row={row} />
+          <ActionComplete selectedItem={row} fetchList={fetchList} />
+        </>
+      ),
+      allowOverflow: true,
+      button: true,
+    },
+  ];
+
+  const ExpandedComponent = useCallback(({ data }) => <CompleteAccordionDetails selectedItem={data} />, [tableData]);
+
+  // const tableColums = useMemo(
+  //   () => [
+  //     {
+  //       name: 'Invoice No.',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) =>
+  //         row?.invoice_information
+  //           ? row?.invoice_information?.invoice_number
+  //             ? `INV-${row?.invoice_information?.invoice_number}`
+  //             : `PR-${row?.invoice_information?.performa_number}`
+  //           : '-',
+  //     },
+  //     {
+  //       name: 'Service Order No.',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) =>
+  //         row?.service_order_information
+  //           ? row?.service_order_information?.order_number
+  //             ? `SO-${row?.service_order_information?.order_number}`
+  //             : `SO-${row?.service_order_information?.draft_number}`
+  //           : '-',
+  //     },
+  //     {
+  //       name: 'Date',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => (row?.bulk_created_date ? getDateFormate(new Date(row?.bulk_created_date)) : '-'),
+  //     },
+  //     {
+  //       name: 'Patient',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => (
+  //         <Tooltip
+  //           placement="left"
+  //           title={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+  //             row?.patient_information?.family_name || ''
+  //           } `}
+  //         >
+  //           <span>{`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+  //             row?.patient_information?.family_name || ''
+  //           } `}</span>
+  //         </Tooltip>
+  //       ),
+  //       // selector: (row) =>
+  //       //   `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+  //       //     row?.patient_information?.family_name || ''
+  //       //   } `,
+  //       fixed: true,
+  //     },
+  //     {
+  //       name: 'Code',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => row?.service_information?.code || '-',
+  //       fixed: true,
+  //     },
+  //     {
+  //       name: 'Description',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) =>
+  //         row?.service_information[i18next.dir() === 'ltr' ? 'english_description' : 'arabic_description'] || '-',
+  //       fixed: true,
+  //     },
+  //     {
+  //       name: 'No. Of Sessions',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => row?.service_information?.no_of_session || '-',
+  //     },
+  //     {
+  //       name: 'qty.',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => row?.service_information?.quantity || 0,
+  //     },
+  //     {
+  //       name: 'Credit note qty.',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => row?.service_information?.credit_note_qty || 0,
+  //     },
+  //     {
+  //       name: 'total count',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => row?.bulkCount?.total_count || 0,
+  //     },
+  //     {
+  //       name: 'consumed count',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => row?.bulkCount?.consumed_count || 0,
+  //     },
+  //     {
+  //       name: 'remaining qty',
+  //       sortable: false,
+  //       omit: false,
+  //       selector: (row) => row?.bulkCount?.remaining_qty || 0,
+  //     },
+  //     {
+  //       name: 'Action',
+  //       cell: (row) => (
+  //         <>
+  //           <BulkPrintComp row={row} />
+  //           <ActionComplete selectedItem={row} fetchList={fetchList} />
+  //         </>
+  //       ),
+  //     },
+  //   ],
+  //   []
+  // );
 
   return (
     <>
@@ -185,6 +309,8 @@ const CompletedBulkTable = ({
           highlightOnHover
           pointerOnHover
           customStyles={customStyles}
+          expandableRows
+          expandableRowsComponent={ExpandedComponent}
         />
       </Box>
     </>

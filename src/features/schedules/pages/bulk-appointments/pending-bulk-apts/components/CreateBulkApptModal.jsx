@@ -372,6 +372,12 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
   };
 
   const handleSaveBulk = () => {
+    
+    if (availabilityList.length === 0) {
+      return toast.warn('Please check the availability');
+    } else if (availabilityList.length > 0 && availabilityList.some((item) => item.status === 'UnAvailable')) {
+      return toast.warn('Please check the availability and set it.');
+    }
     setIsConfirm(isConfirm + 1);
     if (isConfirm === 2) {
       setIsConfirm(0);

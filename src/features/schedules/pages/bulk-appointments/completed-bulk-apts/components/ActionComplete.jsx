@@ -17,6 +17,7 @@ const ActionComplete = ({ index, selectedItem, fetchList }) => {
   const [isConfirm, setIsConfirm] = useState(false);
   const [menu, setMenu] = useState(false);
   const [show, setShow] = useState(false);
+  const [isOpen, setIsOpen] = useState(false);
   const navigate = useNavigate();
   const dispatch = useDispatch();
 
@@ -60,9 +61,11 @@ const ActionComplete = ({ index, selectedItem, fetchList }) => {
             <MenuItem
               onClick={() => {
                 setMenu(null);
+                setIsOpen(true);
+                show
               }}
             >
-              <UpdateBulkApptModal selectedItem={selectedItem} fetchList={fetchList} setShow={setShow} />
+              edit
             </MenuItem>
           </DropDown>
         )}
@@ -72,6 +75,15 @@ const ActionComplete = ({ index, selectedItem, fetchList }) => {
           </MuiModal>
         )}
       </div>
+      {isOpen && (
+        <UpdateBulkApptModal
+          selectedItem={selectedItem}
+          fetchList={fetchList}
+          setShow={setShow}
+          isOpen={isOpen}
+          setIsOpen={setIsOpen}
+        />
+      )}
       {show && <ViewBulkCompletedModal {...{ setShow, show, selectedItem }} />}
     </>
   );

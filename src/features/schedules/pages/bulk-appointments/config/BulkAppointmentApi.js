@@ -15,8 +15,7 @@ export const GetPendingBulkApts = createAsyncThunk('bulkApt/GetPendingBulkApts',
 });
 
 export const GetCompletedBulkApts = createAsyncThunk('bulkApt/GetCompletedBulkApts', async (body) => {
-  // let result = await AsyncInstance.post(`completed-bulk-appointment`, body)
-  let result = await AsyncInstance.post(`pending-bulk-appointment`, body)
+  let result = await AsyncInstance.post(`completed-bulk-appointment`, body)
     .then((response) => {
       return response;
     })
@@ -163,6 +162,19 @@ export const GetSingleBulkApt = createAsyncThunk('bulkApt/GetSingleBulkApt', asy
 
   return result;
 });
+// export const ViewBulkAppointment = createAsyncThunk('bulkApt/GetSingleBulkApt', async (id) => {
+//   let result = await apiInstance
+//     .get(`view-bulk-appointment/${id}`)
+//     .then((response) => {
+//       return response;
+//     })
+//     .catch((error) => {
+//       return error.response;
+//     });
+
+//   return result;
+// });
+
 
 export const UpdateBulkApt = createAsyncThunk('bulkApt/UpdateBulkApt', async (body) => {
   let result = await apiInstance
