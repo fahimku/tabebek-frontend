@@ -22,7 +22,8 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
-  const handleInnerDiscount = useCallback((newValue, row, index) => {
+  const handleInnerDiscount = (newValue, row, index) => {
+    if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
     if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
@@ -47,9 +48,10 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
         })
       );
     }
-  }, []);
+  };
 
-  const handleInnerDiscountAmt = useCallback((newValue, row, index) => {
+  const handleInnerDiscountAmt = (newValue, row, index) => {
+    if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
     // parseFloat(row?.max_discount_amount) || 0;
@@ -79,19 +81,17 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
         })
       );
     }
-  }, []);
+  };
 
   const tableColums = [
     {
       name: 'Code',
       sortable: false,
-      grow: '0',
       selector: (row) => `SER - ${row?.code}` || '',
     },
     {
       name: 'Desc.',
       sortable: false,
-      grow: '3',
       selector: (row) => row?.english_description || '',
     },
     {
@@ -239,7 +239,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
-  const handleQty = useCallback((newValue, index) => {
+  const handleQty = (newValue, index) => {
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleSOSelectedItems({
@@ -255,9 +255,9 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
         c_id: fetchObj?.patient_id?.country_id,
       })
     );
-  }, []);
+  };
 
-  const handleDiscount = useCallback((newValue, row, index) => {
+  const handleDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
@@ -281,9 +281,9 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
         })
       );
     }
-  }, []);
+  };
 
-  const handleDiscAmount = useCallback((newValue, row, index) => {
+  const handleDiscAmount = (newValue, row, index) => {
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
@@ -310,7 +310,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
         })
       );
     }
-  }, []);
+  };
 
   useEffect(() => {
     if (isConfirm && service_order_add_item?.delete) {
@@ -334,10 +334,9 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
     }
   }, [isConfirm]);
 
-  const IsDisableQty = (row) => viewOnly || !service_order_qty?.add;
+  const IsDisableQty = (row) => row?.service_type === 'Consultation' || viewOnly || !service_order_qty?.add;
   const IsDisableDisc = viewOnly || !service_order_discount?.add;
   const IsDisableDiscAmt = viewOnly || !service_order_discount?.add;
-  // (billType === 'Insurance' && row?.approval_status === 'Completed') ||
 
   const tableColums = [
     {
@@ -355,7 +354,6 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      grow: 3,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
@@ -370,7 +368,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
       sortable: false,
       omit: false,
       cell: (row, index) => {
-        return row?.type !== 'Consultation' ? (
+        return (
           <Box
             sx={{
               ':hover': {
@@ -378,6 +376,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
                 justifyContent: 'center',
                 alignItems: 'center',
                 border: viewOnly || !service_order_qty?.add ? '' : '.3px solid #c5c5c5',
+                width: '100%',
                 height: '100%',
               },
             }}
@@ -390,8 +389,6 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
               changehandler={(newValue) => handleQty(newValue, index)}
             />
           </Box>
-        ) : (
-          row?.quantity
         );
       },
       conditionalCellStyles: [
@@ -541,10 +538,10 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
     },
   ];
 
-  // const handleRowSelected = useCallback((state) => {
+  // const handleRowSelected = (state) => {
   //   // console.log(state.selectedRows);
   //   // setSelectedRows(state.selectedRows);
-  // }, []);
+  // }
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column

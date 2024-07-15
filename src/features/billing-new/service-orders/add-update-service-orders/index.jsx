@@ -1,5 +1,5 @@
-import React, { useEffect } from 'react';
-import { useLocation, useParams } from 'react-router-dom';
+import React from 'react';
+import { useLocation } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import CashServiceOrder from '../cash-service-order';
 import InsuranceServiceOrder from '../insurance-service-order';
@@ -10,10 +10,10 @@ const AddUpdateServiceOrder = () => {
   const { fetchObj } = useSelector((state) => state?.ServiceOrderSlice);
 
   const pType = state?.billType || fetchObj?.patient_id?.bill_type;
+  // console.log(state?.billType, fetchObj?.patient_id?.bill_type);
 
   return (
     <>
-      {/* <CreditServiceOrder /> */}
       {pType === 'Insurance' ? (
         <InsuranceServiceOrder />
       ) : pType === 'Credit' ? (

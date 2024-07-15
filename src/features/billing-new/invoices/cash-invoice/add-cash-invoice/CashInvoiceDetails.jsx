@@ -581,7 +581,7 @@ const CashInvoiceDetails = () => {
                 dispatch(handleCashInvoiceStatus(true));
               }
               GetSingleDrftInv(data?.data?.id);
-              navigate(`/invoice/cash-invoice/${data?.data?.id}`);
+              navigate(`/billing/invoice/cash-invoice/${data?.data?.id}`);
             }
           });
       }

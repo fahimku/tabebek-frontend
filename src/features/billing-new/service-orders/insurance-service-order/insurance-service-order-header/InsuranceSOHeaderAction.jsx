@@ -4,7 +4,6 @@ import { Box, IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
-// import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import {
   handleCIAdvance,
   handleCashInvoiceStatus,
@@ -13,7 +12,6 @@ import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnot
 import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
 import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
 import { handleSOAmendObj, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import ServiceOrderStatus from './InsuranceServiceOrderStatus';
 
 const InsuranceSOHeaderAction = () => {
   const dispatch = useDispatch();
@@ -140,8 +138,6 @@ const InsuranceSOHeaderAction = () => {
         </InvoiceToolbar>
       )}
 
-      {isHoldClose && <ServiceOrderStatus />}
-
       {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO) && (
         <IconButton onClick={(event) => handleOpen(event)}>
           <MoreVertIcon />
@@ -154,12 +150,7 @@ const InsuranceSOHeaderAction = () => {
           {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
           {/* <MenuItem onClick={() => goToDeliveryNote()}>Create Delivery Note</MenuItem> */}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
-          {/* {isCancelSO && (
-            <ServiceOrderCancelModal
-              selectedId={singleServiceOrderObj?.id}
-              billType={singleServiceOrderObj?.bill_type}
-            />
-          )} */}
+
           {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>Amend</MenuItem>}
         </DropDown>
       )}

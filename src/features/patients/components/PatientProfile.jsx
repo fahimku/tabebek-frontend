@@ -24,7 +24,12 @@ import {
   UpdateTempPatient,
   ViewPatient,
 } from '../config/PatientApi';
-import { handlePatientActivityLogs, handlePatientInsuranceObj, handlePatienType } from '../config/PatientSlice';
+import {
+  handlePatientActivityLogs,
+  handlePatientInsuranceObj,
+  handlePatienType,
+  handleResetInsCredit,
+} from '../config/PatientSlice';
 import PatientInsuranceModal from './PatientInsuranceModal';
 import { toast } from 'react-toastify';
 import { SearchPatient } from '../../schedules/pages/appointments/config/AppointmentApi';
@@ -112,6 +117,7 @@ const PatientProfile = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
 
+    dispatch(handleResetInsCredit());
     if (id) {
       dispatch(ViewPatient(id))
         .unwrap()

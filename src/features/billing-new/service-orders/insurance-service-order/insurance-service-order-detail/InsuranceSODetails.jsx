@@ -6,7 +6,7 @@ import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import InsuranceSOCustomerDetail from './InsuranceSOCustomerDetail';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { handleFetchObj, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleFetchObj, handleServiceOrderStatus, handleUnallocateAmount } from '../../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import InsuranceSOAssignedItemsTable from './InsuranceSOAssignedItemsTable';
@@ -18,12 +18,13 @@ import InsuranceSOSideModal from '../insurance-service-order-side-modal';
 import { toast } from 'react-toastify';
 import InsuranceSOFooterCalc from './InsuranceSOFooterCalc';
 import moment from 'moment';
-import { CreateInsSO, GetInsServiceOrder, UpdateInsSO } from '../config/ServiceOrderInsuranceApi';
+import { CreateInsSO, GetInsServiceOrder, InsSoView, UpdateInsSO } from '../config/ServiceOrderInsuranceApi';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import { handleInsSOReset, handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
-import { GetSOStaff, SOStaffSp, ServiceOrderCustomers } from '../../config/ServiceOrderApi';
-import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
-// import ServiceOrderAdvancePayment from '../../cash-service-order/cash-service-order-detail/ServiceOrderAdvancePayment';
+import { GetSOStaff, GetUnallocatedPayments, SOStaffSp } from '../../config/ServiceOrderApi';
+import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import { currentTime } from 'src/constants/helper';
+import ServiceOrderAdvancePayment from '../../cash-service-order/cash-service-order-detail/ServiceOrderAdvancePayment';
 
 const InsuranceSODetails = () => {
   const dispatch = useDispatch();
@@ -34,19 +35,22 @@ const InsuranceSODetails = () => {
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { insSelectedItems, insSOFooterObj, insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
-  const { fetchObj, serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
+  const { fetchObj, serviceOrderStatus, unallocatedPaymentList, totalUnallocatedAmt } = useSelector(
+    (state) => state.ServiceOrderSlice
+  );
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
+  // console.log({ insSelectedItems });
 
   const { handleSubmit, control, reset, setValue, watch } = useForm({
     defaultValues: {
       customer_id: '',
       create_date: new Date(),
       delivery_date: new Date(),
-      create_time: '0',
+      create_time: currentTime(),
       warehouses_id: '',
       comment: '',
       receipt_amount: 0,
@@ -56,6 +60,69 @@ const InsuranceSODetails = () => {
 
   const [show, setShow] = useState(false);
   const [loading, setLoading] = useState(false);
+
+  const handleStateApi = (stId) => {
+    dispatch(
+      handleSplitPaymentMode({
+        check: 'empty',
+      })
+    );
+    dispatch(InsSoView(stId))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          const newObj = data?.data;
+          // dispatch(handlePrintObjectServiceOrderView(newObj));
+          var cdate = newObj?.create_date?.split(' ')[0];
+          var ctime = newObj?.create_date?.split(' ')[1];
+          setValue('create_date', new Date(cdate) || new Date());
+          setValue('create_time', ctime || currentTime());
+          setValue('customer_id', newObj?.cusotmers?.cash_customer_information);
+          setValue('customer_purchase_order', '');
+          setValue('order_type', '');
+          setValue('warehouses_id', '');
+          setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
+          dispatch(
+            handleUnallocateAmount({
+              check: 'fillAllow',
+              advanceAmt: newObj?.cash_so_information?.credit_applied,
+            })
+          );
+
+          const spObj = {
+            id: newObj?.speciality_information?.id,
+            speciality_name: newObj?.speciality_information?.name,
+          };
+
+          dispatch(
+            handleFetchObj({
+              check: 'replaceObj',
+              specialty_id: spObj,
+              sub_specialty_id: newObj?.sub_speciality_information,
+              staff_id: newObj?.staff_information || '',
+              patient_id:
+                { ...newObj?.patient_information, id: newObj?.patient_id, bill_type: newObj?.bill_type } || '',
+            })
+          );
+
+          var pArr = [];
+          newObj?.payment_method?.map((i) => {
+            pArr.push({
+              id: i?.id,
+              mode_of_payment: i?.mode_information,
+              amount: i?.amount,
+              trans_id: i?.payment_transaction_id,
+            });
+          });
+          dispatch(
+            handleSplitPaymentMode({
+              check: 'list',
+              newArr: pArr,
+            })
+          );
+        }
+      });
+  };
 
   const handleDraftApi = (dId) => {
     dispatch(
@@ -89,12 +156,6 @@ const InsuranceSODetails = () => {
           setValue('warehouses_id', '');
           setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
           dispatch(SinglePatientInsurance(newObj?.patient_information?.patient_id));
-          // dispatch(
-          //   handleUnallocateAmount({
-          //     check: 'fillAllow',
-          //     advanceAmt: newObj?.cash_so_information?.credit_applied,
-          //   })
-          // );
 
           var pArr = [];
           newObj?.payment_method?.map((i) => {
@@ -112,18 +173,21 @@ const InsuranceSODetails = () => {
             })
           );
 
-          // const body = {
-          //   patient_id: newObj?.patient_information?.patient_id,
-          //   invoice_id: '',
-          //   service_order_id: id,
-          // };
-          // setLoading(true);
-          // dispatch(GetUnallocatedPayments(body))
-          //   .unwrap()
-          //   .then(({ data }) => {
-          //     console.log({ data }, 'data');
-          //     // setLoading(false);
-          //   });
+          const body = {
+            patient_id: newObj?.patient_id,
+            invoice_id: '',
+            service_order_id: id,
+          };
+          dispatch(GetUnallocatedPayments(body))
+            .unwrap()
+            .then(({ data }) => {
+              dispatch(
+                handleUnallocateAmount({
+                  check: 'fillAllow',
+                  advanceAmt: newObj?.cash_so_information?.credit_applied,
+                })
+              );
+            });
 
           dispatch(GetSOStaff())
             .unwrap()
@@ -152,6 +216,7 @@ const InsuranceSODetails = () => {
                           patient_id:
                             {
                               ...newObj?.patient_information,
+                              id: newObj?.patient_id,
                               bill_type: newObj?.bill_type,
                             } || '',
                         })
@@ -167,12 +232,11 @@ const InsuranceSODetails = () => {
   useEffect(() => {
     if (fetchRef.current) return;
     fetchRef.current = true;
-    if (state?.id) {
-      // handleStateApi(state?.id);
-    } else if (id || insSOObj?.id) {
+    if (id && viewOnly) {
+      handleStateApi(state?.id);
+    }
+    if ((id || insSOObj?.id) && !viewOnly) {
       handleDraftApi(id || insSOObj?.id);
-    } else if (state?.refrral_so_id) {
-      // handleRefrralApi(state?.refrral_so_id);
     }
     setValue('order_type', 'Sales');
   }, [state, id, insSOObj?.id]);
@@ -240,7 +304,7 @@ const InsuranceSODetails = () => {
 
   const handleInsSO = (type) => {
     if (insSelectedItems?.length <= 0) return toast.warn('Please select atleast one Item.');
-    var advanceAmt = parseFloat(0) || 0;
+    var advanceAmt = parseFloat(totalUnallocatedAmt) || 0;
     var netAmt = parseFloat(insSOFooterObj?.net_amount) || 0;
     var receiptAmt = parseFloat(watch('receipt_amount')) || 0;
     var diffAmt = netAmt - receiptAmt;
@@ -288,34 +352,34 @@ const InsuranceSODetails = () => {
     } else {
       var { billArr, getUniqueOrderArr } = handleSelectedItems();
       var usedAdvance = [];
-      // unallocatedPaymentList?.map((item) => {
-      //   if (Number(item?.allocate_amount) > 0) {
-      //     usedAdvance.push({
-      //       ...item,
-      //       allocate_amount: parseFloat(item?.allocate_amount),
-      //     });
-      //   }
-      // });
+      unallocatedPaymentList?.map((item) => {
+        if (Number(item?.allocate_amount) > 0) {
+          usedAdvance.push({
+            ...item,
+            allocate_amount: parseFloat(item?.allocate_amount),
+          });
+        }
+      });
       const body = {
         id: id || insSOObj?.id,
         obj: {
-          ins_credit_customer_id: '',
+          ins_credit_customer_id: selectedPatientInsurance?.customer_id || '',
           cash_invoice_id: insSOObj?.cash_so_information?.id || '',
-          performa_invoice_id: '',
+          performa_invoice_id: insSOObj?.insurance_so_information?.id || '',
           patient_id: fetchObj?.patient_id?.id || '',
           patient_type: 'Insurance',
-          specialty_id: fetchObj?.specialty_id?.id,
-          sub_specialty_id: fetchObj?.sub_specialty_id?.id,
-          staff_id: fetchObj?.staff_id?.id,
+          specialty_id: fetchObj?.specialty_id?.id || '',
+          sub_specialty_id: fetchObj?.sub_specialty_id?.id || '',
+          staff_id: fetchObj?.staff_id?.id || '',
           bill_type: 'Insurance',
-          business_unit_id: logedInBUObj?.id,
+          business_unit_id: logedInBUObj?.id || '',
           comment: watch('comment') || '',
           activity_log: 'llllloooooogggggg',
           delivery_date: moment(watch('delivery_date')).format('DD-MM-YYYY'),
           create_date: moment(watch('create_date')).format('DD-MM-YYYY'),
           create_time: watch('create_time'),
           allow_bulk: logedInBUObj?.setting?.allow_bulk,
-          customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id,
+          customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id || '',
           gross_amt: insSOFooterObj?.gross_amount,
           discount_amt: insSOFooterObj?.discount_amount,
           before_vat_amt: insSOFooterObj?.net_before_vat,
@@ -323,9 +387,9 @@ const InsuranceSODetails = () => {
           vat_exempt_amt: insSOFooterObj?.citizen_vat_exemption,
           grand_total: insSOFooterObj?.net_amount,
           quantity: insSOFooterObj?.quantity,
-          service_type: getUniqueOrderArr?.toString(),
+          service_type: getUniqueOrderArr?.toString() || '',
           so_type: 'Cash Insurance',
-          paid_status: paidStatus,
+          paid_status: paidStatus || '',
           pending_total: pendingAmt,
           paid_total: totalReceived,
           so_information: {
@@ -349,7 +413,7 @@ const InsuranceSODetails = () => {
             credit_company_id: '',
             credit_id: '',
           },
-          advance_amount: usedAdvance,
+          advance_use: usedAdvance,
           payment_method: modeArr,
           bill_services: billArr,
           status: type,
@@ -366,7 +430,7 @@ const InsuranceSODetails = () => {
           .then(({ data }) => {
             if (data?.success) {
               if (type === 'Draft') {
-                // handleDraftSingleApi(id);
+                handleDraftApi(id);
                 if (approve_service_order?.add) {
                   dispatch(handleServiceOrderStatus(false));
                 } else {
@@ -390,13 +454,13 @@ const InsuranceSODetails = () => {
                 );
                 handleStateApi(id);
                 dispatch(handleServiceOrderStatus(false));
-                // navigate(`/billing/view-service-order`, {
-                //   state: {
-                //     isView: true,
-                //     id: id,
-                //     status: 'To Deliver and Bill',
-                //   },
-                // });
+                navigate(`/billing/view-service-order/${id}`, {
+                  state: {
+                    isView: true,
+                    id: id,
+                    status: 'To Deliver and Bill',
+                  },
+                });
               }
             }
             setLoading(false);
@@ -448,7 +512,7 @@ const InsuranceSODetails = () => {
             credit_company_id: '',
             credit_id: '',
           },
-          advance_amount: usedAdvance,
+          advance_use: usedAdvance,
           payment_method: modeArr,
           bill_services: billArr,
           is_so: true,
@@ -463,8 +527,8 @@ const InsuranceSODetails = () => {
               } else {
                 dispatch(handleServiceOrderStatus(true));
               }
-              // handleDraftSingleApi(data?.data);
-              navigate(`/update-service-order/${data?.data}`);
+              handleDraftApi(data?.data);
+              navigate(`/billing/update-service-order/${data?.data}`);
             }
             setLoading(false);
           });
@@ -485,11 +549,11 @@ const InsuranceSODetails = () => {
         <Grid item xs={12} lg={6}>
           <InsuranceSOCustomerDetail control={control} viewOnly={viewOnly} watch={watch} />
         </Grid>
-        {/* {!viewOnly && (
+        {!viewOnly && (
           <Grid item xs={12}>
             <ServiceOrderAdvancePayment setValue={setValue} viewOnly={viewOnly} />
           </Grid>
-        )} */}
+        )}
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>

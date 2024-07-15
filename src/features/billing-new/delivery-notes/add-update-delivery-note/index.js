@@ -117,7 +117,6 @@ const AddUpdateDeliveryNote = () => {
           </Box>
           {/* {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')} */}
         </HeadTitle>
-        {/* <Wrapper>{singleServiceOrderObj?.id && <ServiceOrderTableAction />}</Wrapper> */}
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Grid, MenuItem } from '@mui/material';
+import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -11,6 +11,7 @@ import { handleSOFilters } from '../config/ServiceOrderSlice';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
 import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
+import SearchCreatedByForFilter from 'src/components/ui/SearchCreatedByForFilter';
 
 const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
   const dispatch = useDispatch();
@@ -132,7 +133,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
   };
 
   const handleFilter = () => {
-    fetchList(soFilterObj);
+    fetchList(0, 10);
   };
 
   return (
@@ -142,14 +143,17 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
           <SearchPatientForFilter pObj={soFilterObj?.patient_id} onObjChange={handlePatientChange} isClear={isClear} />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiAutoComplete
+          <Autocomplete
             name="staff_id"
-            label={t('Practitioner')}
-            list={doctors}
+            size="small"
+            fullWidth
+            // sx={insuranceStyle}
+            options={doctors}
             getOptionLabel={(option) => option?.name || ''}
-            inputValue={soFilterObj?.staff_id}
-            changehandler={(newValue) => handleDoctorChange(newValue)}
+            value={soFilterObj?.staff_id}
+            onChange={(e, newValue) => handleDoctorChange(newValue)}
             onOpen={() => handleDocOpen()}
+            renderInput={(params) => <TextField focused {...params} label="Practitioner" placeholder="Choose" />}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -196,13 +200,18 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <CreatedByAutoComplete fetchData={handleCreatedByName} modName="service order" isClear={isClear} />
+          <SearchCreatedByForFilter
+            modName="service order"
+            createByObj={soFilterObj?.created_by_id}
+            onObjChange={handleCreatedByName}
+            isClear={isClear}
+          />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiSelect
             name="status"
             label={t('Status')}
-            value={soFilterObj?.order_number}
+            value={soFilterObj?.status}
             changeHandler={(newValue) => handleStatus(newValue)}
           >
             <MenuItem value="">Choose</MenuItem>

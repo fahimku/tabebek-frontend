@@ -11,14 +11,15 @@ import { useNavigate } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { GetUnallocatedPayments } from '../../config/ServiceOrderApi';
 import { toast } from 'react-toastify';
-import { handleUnallocateAmount } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus, handleUnallocateAmount } from '../../config/ServiceOrderSlice';
 
 const SOPaymentTable = ({ tableData, viewOnly, loading }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
 
   const handleAllocateAmt = (newValue, row, index) => {
-    // dispatch(handleCashInvoiceStatus(true));
+    if (newValue < 0) return;
+    dispatch(handleServiceOrderStatus(true));
     const advanceAmt = parseFloat(row?.unallocated_amount);
     const value = parseFloat(newValue);
     dispatch(

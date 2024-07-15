@@ -111,9 +111,6 @@ const PendingAccordionDetails = ({ selectedItem }) => {
             </CollapseStyle>
           </Grid>
         )}
-        {/* <Grid item xs={12}>
-          {billing_service_orders?.view && <ServiceOrderView selectedItem={selectedItem}  />}
-        </Grid> */}
       </Grid>
     </>
   );

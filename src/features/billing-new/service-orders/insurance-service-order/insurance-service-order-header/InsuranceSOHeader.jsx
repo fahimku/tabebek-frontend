@@ -14,16 +14,16 @@ const InsuranceSOHeader = () => {
   const viewOnly = state?.isView;
   const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
 
-  const soTitle = id
-    ? `Update Service Order - ${insSOObj?.order_number || insSOObj?.draft_number}`
-    : viewOnly
-      ? `Service Order - ${insSOObj?.order_number || insSOObj?.draft_number}`
+  const soTitle = viewOnly
+    ? `Service Order - ${insSOObj?.order_number || insSOObj?.draft_number}`
+    : id && !viewOnly
+      ? `Update Service Order - ${insSOObj?.order_number || insSOObj?.draft_number}`
       : 'New Service Order';
 
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billing" />
+        <GoBack to="/billing/service-orders" />
         <HeadTitle>
           <Box marginRight={1}>{t(soTitle)}</Box>
           {handleStatus(id || viewOnly ? insSOObj?.status : 'New')}

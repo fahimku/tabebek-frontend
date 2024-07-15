@@ -222,7 +222,6 @@ const SalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRowsCh
           </IconButton>
         </>
       ),
-      //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },

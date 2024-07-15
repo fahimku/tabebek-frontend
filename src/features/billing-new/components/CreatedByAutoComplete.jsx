@@ -4,7 +4,7 @@ import { CircularProgress } from '@mui/material';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetCreateBy } from 'src/features/billing/config/BillingApi';
 
-const CreatedByAutoComplete = ({ fetchData, modName, isClear }) => {
+const CreatedByAutoComplete = ({ createByObj, fetchData, modName, isClear }) => {
   const dispatch = useDispatch();
   const searchRef = useRef();
   const { createByList } = useSelector((state) => state.BillingSlice);
@@ -17,7 +17,12 @@ const CreatedByAutoComplete = ({ fetchData, modName, isClear }) => {
       setSearch('');
       setSearchObj(null);
     }
-  }, [isClear]);
+    if (createByObj) {
+      // searchRef.current = createByObj?.name;
+      // setSearch(createByObj?.name);
+      setSearchObj(createByObj);
+    }
+  }, [isClear, createByObj]);
 
   const handleSearchBy = (newValue) => {
     setLoading(false);

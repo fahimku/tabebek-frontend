@@ -23,7 +23,7 @@ import { fTimeString } from 'src/utils/formatTime';
 import { GetApptStaff, GetApptStaffSp, GetBillingAppt, ViewSingleAppt } from './config/AddUpdateApptApi';
 import { handleAptBlockList } from '../appt-calendar/config/ApptCalendarSlice';
 import PatientInsuranceInfo from 'src/features/patients/components/PatientInsuranceInfo';
-import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import PatientCreditInfo from 'src/features/patients/components/PatientCreditInfo';
 
 const BillOkayStatusModal = ({ open, close, pType }) => {
@@ -126,7 +126,12 @@ const AddUpdateAppt = () => {
           setValue('patient_confirmed', newObj?.appointment_information?.patient_confirmed);
           setValue('comment', newObj?.comment);
 
-          dispatch(SinglePatientInsurance(newObj?.patient_information?.id));
+          if (newObj?.patient_type === 'Insurance') {
+            dispatch(SinglePatientInsurance(newObj?.patient_information?.id));
+          }
+          if (newObj?.patient_type === 'Credit') {
+            dispatch(PatientCredit(newObj?.patient_information?.id));
+          }
 
           if (newObj?.recuring_appointment?.appointments?.length > 0) {
             setValue('repeat_appt', true);

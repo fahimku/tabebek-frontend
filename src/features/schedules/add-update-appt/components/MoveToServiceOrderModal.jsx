@@ -43,7 +43,7 @@ const MoveToServiceOrderModal = ({ open, close, newApt, reset }) => {
               type="link"
               onClick={(e) => {
                 e.preventDefault();
-                window.open(`/update-service-order/${newApt?.service_order_id}`, '_blank');
+                window.open(`/billing/update-service-order/${newApt?.service_order_id}`, '_blank');
                 // window.open(`/invoice/create-${newApt?.bill_type?.toLowerCase()}-invoice#${newApt?.id}`, '_blank');
                 reset();
               }}

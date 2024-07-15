@@ -258,6 +258,7 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
           c_id: fetchObj?.patient_id?.country_id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
+          isDamt: false,
         })
       );
     },
@@ -281,19 +282,13 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
           })
         );
 
-        console.log('IG tesyting', {
-          check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
-          coInsMax: selectedPatientCredit?.maximum_payable,
-          coInsPatientShare: selectedPatientCredit?.patient_share,
-        });
-
         dispatch(
           handleCreditSOSelectedItems({
             check: 'calc',
             c_id: fetchObj?.patient_id?.country_id,
             coInsMax: selectedPatientCredit?.maximum_payable,
             coInsPatientShare: selectedPatientCredit?.patient_share,
+            isDamt: false,
           })
         );
       }
@@ -326,6 +321,7 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
             c_id: fetchObj?.patient_id?.country_id,
             coInsMax: selectedPatientCredit?.maximum_payable,
             coInsPatientShare: selectedPatientCredit?.patient_share,
+            isDamt: true,
           })
         );
       }

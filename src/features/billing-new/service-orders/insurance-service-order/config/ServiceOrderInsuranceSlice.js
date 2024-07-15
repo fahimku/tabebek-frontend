@@ -53,6 +53,7 @@ const ServiceOrderInsuranceSlice = createSlice({
         var c_id = payload?.c_id || '';
         var coInsMax = payload?.coInsMax || 0;
         var coInsPatientShare = payload?.coInsPatientShare;
+        var isDamt = payload?.isDamt || false;
 
         const {
           newArr,
@@ -67,7 +68,7 @@ const ServiceOrderInsuranceSlice = createSlice({
           totalPatientVat,
           totalInsuranceReceivable,
           totalInsuranceReceivableVat,
-        } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax);
+        } = serviceOrderInsCalc(arr, c_id, coInsPatientShare, coInsMax, isDamt);
 
         var coInsWithVat = totalPatientShare + totalPatientVat;
         var netAmt = coInsWithVat - totalPatientVat;
@@ -113,6 +114,7 @@ const ServiceOrderInsuranceSlice = createSlice({
       }
     },
     handleInsSOReset: (state, { payload }) => {
+      state.insSOObj = null;
       state.insSOFooterObj = null;
       state.insSelectedItems = [];
     },
@@ -158,6 +160,36 @@ const ServiceOrderInsuranceSlice = createSlice({
           };
         });
         state.insSelectedItems = arr;
+      }
+    },
+    ['SOInsurance/InsSoView/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        var newObj = data?.data;
+        state.insSOObj = newObj;
+        state.insSelectedItems = newObj?.bill_services;
+
+        state.insSOFooterObj = {
+          ...state.insSOFooterObj,
+          gross_amount: newObj?.gross_amt,
+          discount_amount: newObj?.discount_amt,
+          net_before_vat: newObj?.before_vat_amt,
+          tax: newObj?.vat_amt,
+          // ..................
+          citizen_vat_exemption: newObj?.vat_exempt_amt,
+          net_amount: newObj?.grand_total,
+          quantity: newObj?.quantity,
+          receipt_amount: newObj?.cash_so_information?.receipt_amount,
+          co_insurance_with_vat: newObj?.cash_so_information?.co_insurance_with_vat,
+          co_insurance: newObj?.cash_so_information?.co_insurance,
+          vat_on_co_insurance: newObj?.cash_so_information?.vat_on_co_insurance,
+          //...................
+          care_points: 0,
+          availabe_credit: 0,
+          use_credit: 0,
+          insurance_receivable: newObj?.insurance_so_information?.insurance_receivable,
+          vat_on_insurance_receivable: newObj?.insurance_so_information?.vat_on_insurance_receivable,
+          net_insurance_receivable: newObj?.insurance_so_information?.net_insurance_receivable,
+        };
       }
     },
   },

@@ -5,11 +5,11 @@ import UnfoldMoreIcon from '@mui/icons-material/UnfoldMore';
 import DropDown from 'src/components/ui/DropDown';
 import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
-import ServiceOrderStatusCommentModal from '../cash-service-order-detail/ServiceOrderStatusCommentModal';
+import CashSOStatusCommentModal from './CashSOStatusCommentModal';
 import { ReOpenResumeServiceOrder } from '../../config/ServiceOrderApi';
 import { useNavigate } from 'react-router-dom';
 
-export default function ServiceOrderStatus() {
+export default function CashSOStatus() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
@@ -67,7 +67,7 @@ export default function ServiceOrderStatus() {
           <MenuItem onClick={() => handleReOpenOrResume()}>Re-Open</MenuItem>
         )}
       </DropDown>
-      {showModal && <ServiceOrderStatusCommentModal open={showModal} close={() => setShowModal(false)} type={type} />}
+      {showModal && <CashSOStatusCommentModal open={showModal} close={() => setShowModal(false)} type={type} />}
     </>
   );
 }

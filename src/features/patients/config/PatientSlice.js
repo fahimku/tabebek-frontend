@@ -78,6 +78,10 @@ const PatientSlice = createSlice({
         state.patientInsuranceObj = {};
       }
     },
+    handleResetInsCredit: (state, { payload }) => {
+      state.selectedPatientCredit = null;
+      state.selectedPatientInsurance = null;
+    },
     HandleTableFilter: (state, { payload }) => {
       let arr = [...state.patientFiltersList];
       let newArr = [];
@@ -292,6 +296,7 @@ export const {
   HandleTableFilter,
   handleSelectedClass,
   handlePatientInsuranceObj,
+  handleResetInsCredit,
   handlePatientActivityLogs,
   handlePatientComment,
   handleSinglePatientView,

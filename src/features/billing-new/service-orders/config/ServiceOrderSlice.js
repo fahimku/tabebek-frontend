@@ -60,23 +60,27 @@ const ServiceOrderSlice = createSlice({
     handleFetchObj: (state, { payload }) => {
       if (payload?.check === 'changeValue') {
         state.fetchObj[payload?.name] = payload?.value;
+      } else if (payload?.check === 'spList') {
+        state.soStaffSpList = payload?.value;
       } else if (payload?.check === 'replaceObj') {
         state.fetchObj = payload;
       }
     },
-    handleSOReset: (state, { payload }) => {
-      if (payload?.check === 'sp') {
-        state.soStaffSpList = [];
-      } else if (payload?.check === 'reset') {
-        state.soStaffSpList = [];
-        state.soStaffList = [];
-        state.totalUnallocatedAmt = 0;
-        state.unallocatedPaymentList = [];
-        state.amendSOId = null;
-        state.singleServiceOrderObj = null;
-        state.selectedItemsList = [];
-        state.footerTotalObj = null;
-      }
+    handleSOReset: (state, _) => {
+      state.soStaffSpList = [];
+      state.soStaffList = [];
+      state.totalUnallocatedAmt = 0;
+      state.unallocatedPaymentList = [];
+      state.amendSOId = null;
+      state.singleServiceOrderObj = null;
+      state.selectedItemsList = [];
+      state.footerTotalObj = null;
+      state.fetchObj = {
+        specialty_id: null,
+        sub_specialty_id: null,
+        staff_id: null,
+        patient_id: null,
+      };
     },
     handleSOSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
@@ -365,7 +369,7 @@ const ServiceOrderSlice = createSlice({
     },
     ['serviceorder/GetUnallocatedPayments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.unallocatedPaymentList = data?.data;
+        state.unallocatedPaymentList = data?.data?.filter((i) => i?.section !== 'Service Order Amount');
       }
     },
     ['serviceorder/AmendServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {

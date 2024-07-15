@@ -1,5 +1,5 @@
 import { Grid } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
@@ -8,6 +8,15 @@ import { fNumber } from 'src/utils/formatNumber';
 const InsuranceSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch }) => {
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { insSOFooterObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const { totalUnallocatedAmt } = useSelector((state) => state.ServiceOrderSlice);
+
+  useEffect(() => {
+    if (insSOFooterObj?.net_amount > 0) {
+      var netAmt =
+        insSOFooterObj?.net_amount > totalUnallocatedAmt ? insSOFooterObj?.net_amount - totalUnallocatedAmt : 0;
+      setValue('receipt_amount', netAmt);
+    }
+  }, [insSOFooterObj?.net_amount, totalUnallocatedAmt]);
 
   return (
     <>
@@ -87,7 +96,7 @@ const InsuranceSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch
               name="advance_amount"
               label="Advance Amount"
               disabled={true}
-              inputValue="0"
+              inputValue={totalUnallocatedAmt}
               control={control}
               rules={{
                 required: false,
@@ -102,6 +111,7 @@ const InsuranceSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch
               disabled={viewOnly}
               inputValue={watch('receipt_amount')}
               changehandler={(newValue) => {
+                if (newValue < 0) return;
                 var netAmt = fNumber(insSOFooterObj?.net_amount);
                 if (newValue <= netAmt) {
                   setValue('receipt_amount', newValue);

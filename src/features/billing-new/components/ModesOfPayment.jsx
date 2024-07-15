@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Box, IconButton } from '@mui/material';
 import { useDispatch } from 'react-redux';
 import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
@@ -11,7 +11,7 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
-import { handleSOPaymentStatus, handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
+import { handleSplitPaymentMode } from '../payments/config/BillsPaymentSlice';
 import { getFixedAmount } from 'src/constants/helper';
 import { useLocation } from 'react-router-dom';
 
@@ -20,7 +20,8 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
   const fetchRef = useRef(false);
   const location = useLocation();
   const { control, setValue, watch } = useForm();
-  const { userData } = useSelector((state) => state.AuthSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
   var isReceiptPath = location?.pathname?.split('/')[1];
 
   const [paymentModeList, setPaymentModeList] = useState([]);
@@ -35,11 +36,23 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
     },
   };
 
-  useEffect(() => {
-    if (fetchRef.current && !userData?.default_login_business_unit_id) return;
-    fetchRef.current = true;
+  // useEffect(() => {
+  //   if (fetchRef.current && !userData?.default_login_business_unit_id) return;
+  //   fetchRef.current = true;
+  //   if (paymentModeList?.length === 0) {
+  //     dispatch(BranchPaymentModes(userData?.default_login_business_unit_id))
+  //       .unwrap()
+  //       .then(({ data }) => {
+  //         if (data?.success) {
+  //           setPaymentModeList(data?.data);
+  //         }
+  //       });
+  //   }
+  // }, [userData?.default_login_business_unit_id]);
+
+  const handleOpen = () => {
     if (paymentModeList?.length === 0) {
-      dispatch(BranchPaymentModes(userData?.default_login_business_unit_id))
+      dispatch(BranchPaymentModes(buID))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
@@ -47,11 +60,11 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
           }
         });
     }
-  }, [userData?.default_login_business_unit_id]);
+  };
 
   const handleUpdate = (name, newValue, index) => {
+    if (newValue < 0) return;
     handleAdded(true);
-    // if (newValue) {
     dispatch(
       handleSplitPaymentMode({
         check: 'update',
@@ -60,7 +73,6 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
         newValue,
       })
     );
-    // }
   };
 
   const handleDelete = (index) => {
@@ -98,6 +110,7 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
                   handleUpdate('trans_id', '', index);
                 }
               }}
+              onOpen={() => handleOpen()}
               control={control}
               rules={{
                 required: false,
@@ -187,16 +200,18 @@ const ModesOfPayment = ({ tableData, viewOnly, handleAdded }) => {
   return (
     <>
       <Box sx={tableInputStyle}>
-        <StyledDataTable
-          title=""
-          columns={tableColums}
-          data={tableData || []}
-          direction="auto"
-          responsive
-          subHeaderAlign="right"
-          fixedHeader
-          noHeader={true}
-        />
+        {tableData?.length > 0 && (
+          <StyledDataTable
+            title=""
+            columns={tableColums}
+            data={tableData || []}
+            direction="auto"
+            responsive
+            subHeaderAlign="right"
+            fixedHeader
+            noHeader={true}
+          />
+        )}
         {tableData?.length < paymentModeList?.length && !viewOnly && (
           <Box mt={1}>
             <MuiSubmitBtn

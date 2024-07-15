@@ -3,7 +3,6 @@ import { Box } from "@material-ui/system";
 import React from "react";
 import {
   femaleDoc,
-  healthImg,
   needHelp,
   selectPlan,
 } from "../../../constants/images";
@@ -29,15 +28,14 @@ const HomePage = () => {
           }}
         >
           <Grid item xs={12} md={7}>
-            <img
-              src={healthImg}
+            {/* <img
               alt="health"
               style={{
                 width: "100%",
                 maxWidth: "785px",
                 height: "auto",
               }}
-            />
+            /> */}
           </Grid>
           <Grid item xs={12} md={5}>
             <Box

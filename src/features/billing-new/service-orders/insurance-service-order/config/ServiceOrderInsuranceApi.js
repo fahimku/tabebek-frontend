@@ -65,3 +65,15 @@ export const UpdateInsSO = createAsyncThunk('SOInsurance/UpdateInsSO', async (bo
 
   return result;
 });
+
+export const InsSoView = createAsyncThunk('SOInsurance/InsSoView', async (id) => {
+  let result = await AsyncInstance.get(`approve-service-order/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
