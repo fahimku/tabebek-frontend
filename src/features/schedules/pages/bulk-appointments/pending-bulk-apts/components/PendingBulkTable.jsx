@@ -130,7 +130,7 @@ const PendingBulkTable = ({
         name: 'qty.',
         sortable: false,
         omit: false,
-        selector: (row) => row?.allocate_qty || 0,
+        selector: (row) => row?.unallocate_qty || 0,
       },
       {
         name: 'Credit note qty.',
@@ -178,7 +178,7 @@ const PendingBulkTable = ({
       <Box pt={1}>
         <DataTable
           title={''}
-          columns={tableColums}
+          columns={visibleColumns}
           data={tableData}
           pagination
           paginationServer
