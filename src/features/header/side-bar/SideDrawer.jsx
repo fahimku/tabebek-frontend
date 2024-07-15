@@ -13,7 +13,7 @@ import ChevronRightIcon from '@mui/icons-material/ChevronRight';
 import ListItem from '@mui/material/ListItem';
 import ListItemButton from '@mui/material/ListItemButton';
 import ListItemText from '@mui/material/ListItemText';
-import { Avatar, Stack, Tooltip } from '@mui/material';
+import { Avatar, Stack, Tooltip, Typography } from '@mui/material';
 import { logoFirstLatter, orgLogo } from '../../../constants/icons';
 // import { Search } from './TopBar';
 import ProfileDropDown from '../components/ProfileDropDown';
@@ -31,6 +31,7 @@ import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 // import parse from 'autosuggest-highlight/parse';
 // import OpenInFullIcon from '@mui/icons-material/OpenInFull';
 import SvgColor from 'src/components/ui/svg-color';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 export const drawerWidth = 220;
 
@@ -547,7 +548,20 @@ export default function MiniDrawer() {
                   }}
                 >
                   <PermissionsGate access={item?.role}>
-                    <Tooltip placement="right" title={open ? '' : item?.name} enterDelay={500} leaveDelay={200}>
+                    <HtmlTooltip
+                      placement="right"
+                      enterDelay={500}
+                      leaveDelay={200}
+                      title={
+                        open ? (
+                          ''
+                        ) : (
+                          <Typography variant="caption" color="inherit">
+                            {item?.name}
+                          </Typography>
+                        )
+                      }
+                    >
                       <ListItemButton
                         selected={isSelected}
                         sx={{
@@ -590,7 +604,7 @@ export default function MiniDrawer() {
                           }}
                         />
                       </ListItemButton>
-                    </Tooltip>
+                    </HtmlTooltip>
                   </PermissionsGate>
                 </ListItem>
               </>

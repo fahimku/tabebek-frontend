@@ -197,7 +197,6 @@ const InvSalesRptTable = ({ tableData, filters, loading, totalRows, handlePerRow
           </IconButton>
         </>
       ),
-      //   cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
       allowOverflow: true,
       button: true,
     },

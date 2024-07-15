@@ -4,7 +4,6 @@ import { Box, IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
-// import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import {
   handleCIAdvance,
   handleCashInvoiceStatus,
@@ -13,7 +12,7 @@ import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnot
 import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
 import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
 import { handleSOAmendObj, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import ServiceOrderStatus from './ServiceOrderStatus';
+import CashSOStatus from './CashSOStatus';
 
 const CashSOHeaderAction = () => {
   const dispatch = useDispatch();
@@ -63,7 +62,7 @@ const CashSOHeaderAction = () => {
   const createInvLink = () => {
     dispatch(handleCIAdvance());
     dispatch(handleCashInvoiceStatus(false));
-    navigate(`/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
+    navigate(`/billing/invoice/${singleServiceOrderObj?.bill_type?.toLowerCase()}-invoice`, {
       state: {
         soId: singleServiceOrderObj?.id,
         aptType: singleServiceOrderObj?.type,
@@ -140,7 +139,7 @@ const CashSOHeaderAction = () => {
         </InvoiceToolbar>
       )}
 
-      {isHoldClose && <ServiceOrderStatus />}
+      {isHoldClose && <CashSOStatus />}
 
       {(isPaymentCreate || isInvCreate || isCancelSO || isAmendSO) && (
         <IconButton onClick={(event) => handleOpen(event)}>
@@ -154,12 +153,7 @@ const CashSOHeaderAction = () => {
           {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
           {/* <MenuItem onClick={() => goToDeliveryNote()}>Create Delivery Note</MenuItem> */}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
-          {/* {isCancelSO && (
-            <ServiceOrderCancelModal
-              selectedId={singleServiceOrderObj?.id}
-              billType={singleServiceOrderObj?.bill_type}
-            />
-          )} */}
+
           {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>Amend</MenuItem>}
         </DropDown>
       )}

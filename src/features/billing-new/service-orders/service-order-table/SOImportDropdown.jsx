@@ -8,9 +8,11 @@ import DropDown from 'src/components/ui/DropDown';
 import { OpeningBalanceApi, serviceOrderExport } from '../config/ServiceOrderApi';
 import { getDateFormate } from 'src/constants/helper';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
+import moment from 'moment';
 
-const SOImportDropdown = ({ fetchList, watch }) => {
+const SOImportDropdown = () => {
   const dispatch = useDispatch();
+  const { soFilterObj } = useSelector((state) => state.ServiceOrderSlice);
 
   const [show, setShow] = useState(null);
   const [importShow, setImportShow] = useState(false);
@@ -273,21 +275,17 @@ const SOImportDropdown = ({ fetchList, watch }) => {
   };
 
   const downloadExcel = async () => {
+    var sDate = soFilterObj.start_date ? moment(soFilterObj.start_date).format('DD-MM-YYYY') : '';
+    var eDate = soFilterObj.end_date ? moment(soFilterObj.end_date).format('DD-MM-YYYY') : '';
     const body = {
-      appointment_id: watch('appointment_id'),
-      search: watch('search'),
-      bill_type: watch('bill_type'),
-      patient_id: watch('patient_id'),
-      staff_id: watch('staff_id')?.id,
-      start_date: watch('start_date'),
-      end_date: watch('end_date'),
-      created_by_id: watch('created_by_id'),
-      code: watch('code'),
-      approved_by_id: watch('approved_by_id'),
-      draft_number: watch('draft_number'),
-      order_number: watch('order_number'),
-      status: watch('status'),
+      ...soFilterObj,
+      start_date: sDate,
+      end_date: eDate,
+      patient_id: soFilterObj.patient_id?.id || '',
+      staff_id: soFilterObj.staff_id?.id || '',
+      created_by_id: soFilterObj.created_by_id?.id || '',
     };
+
     dispatch(serviceOrderExport(body))
       .unwrap()
       .then(async ({ data }) => {

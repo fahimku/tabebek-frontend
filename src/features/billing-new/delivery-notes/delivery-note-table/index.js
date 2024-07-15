@@ -14,41 +14,6 @@ import SettingsIcon from '@mui/icons-material/Settings';
 import { handleStatus } from '../../service-orders/service-order-table';
 import TableAction from './TableAction';
 
-// export const handleStatus = (status) => {
-//   var color = '';
-//   var bgColor = '';
-//   if (status === 'Approved') {
-//     color = 'rgb(17, 141, 87)';
-//     bgColor = 'rgba(34, 197, 94, 0.16)';
-//   } else if (status === 'Completed') {
-//     color = 'rgb(17, 141, 87)';
-//     bgColor = 'rgba(34, 197, 94, 0.16)';
-//   } else if (status === 'To Deliver and Bill' || status === 'To Deliver' || status === 'To Bill') {
-//     color = '#9c4621';
-//     bgColor = '#fff5f0';
-//   } else if (status === 'Cancelled') {
-//     color = 'rgb(183, 29, 24)';
-//     bgColor = 'rgba(255, 86, 48, 0.16)';
-//   } else if (status === 'Reviewed') {
-//     color = 'rgb(243 206 25)';
-//     bgColor = 'rgb(255 239 97 / 26%)';
-//   } else if (status === 'In-Process') {
-//     color = 'rgb(183, 110, 0)';
-//     bgColor = 'rgba(255, 171, 0, 0.16)';
-//   } else if (status === 'Rejected') {
-//     color = 'rgb(183, 29, 24)';
-//     bgColor = 'rgba(255, 86, 48, 0.16)';
-//   } else if (status === 'Not Required') {
-//     color = '';
-//     bgColor = '';
-//   } else {
-//     color = 'rgb(99, 115, 129)';
-//     bgColor = 'rgba(145, 158, 171, 0.16)';
-//   }
-
-//   return <>{status ? <MuiChip color={color} bgColor={bgColor} label={status} /> : ''}</>;
-// };
-
 const DeliveryNoteTable = ({
   tableData,
   filters,
@@ -179,7 +144,6 @@ const DeliveryNoteTable = ({
           </IconButton>
         </>
       ),
-      // cell: (row) => <ServiceOrderTableAction size="small" row={row} fetchList={fetchList} />,
       cell: (row) => <TableAction row={row} />,
       allowOverflow: true,
       button: true,

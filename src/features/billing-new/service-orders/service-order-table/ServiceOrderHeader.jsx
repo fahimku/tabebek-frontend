@@ -9,10 +9,12 @@ import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { handleSOReset, handleSOSelectedItems } from '../config/ServiceOrderSlice';
-import { handleAppointmentData } from 'src/features/schedules/pages/appointments/config/AppointmentSlice';
+import { handleSOReset } from '../config/ServiceOrderSlice';
 import { handleSplitPaymentMode } from '../../payments/config/BillsPaymentSlice';
-// import SOImportDropdown from './SOImportDropdown';
+import SOImportDropdown from './SOImportDropdown';
+import GoBack from 'src/components/ui/GoBack';
+import { handleInsSOReset } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
+import { handleCreditSOReset } from '../credit-service-order/config/CreditServiceOrderSlice';
 
 const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
   const dispatch = useDispatch();
@@ -22,26 +24,14 @@ const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
 
   const handleCreateOrder = () => {
     dispatch(
-      handleSOSelectedItems({
-        check: 'empty',
-      })
-    );
-    dispatch(
-      handleAppointmentData({
-        check: 'reset',
-      })
-    );
-    dispatch(
       handleSplitPaymentMode({
         check: 'empty',
       })
     );
-    dispatch(
-      handleSOReset({
-        check: 'reset',
-      })
-    );
-    navigate(`/add-service-order`);
+    dispatch(handleSOReset());
+    dispatch(handleInsSOReset());
+    dispatch(handleCreditSOReset());
+    navigate(`/billing/add-service-order`);
   };
 
   const handleFilter = () => {
@@ -51,7 +41,10 @@ const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
   return (
     <>
       <TitleWrapper>
-        <HeadTitle>{t('Service Orders')}</HeadTitle>
+        <HeadTitle>
+          <GoBack to="/billing" />
+          {t('Service Orders')}
+        </HeadTitle>
         <Wrapper>
           <HtmlTooltip
             title={
@@ -92,9 +85,7 @@ const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
               onClick={() => handleCreateOrder()}
             />
           </PermissionsGate>
-          {/* <SOImportDropdown
-            watch={watch} fetchList={fetchList}
-          /> */}
+          <SOImportDropdown />
         </Wrapper>
       </TitleWrapper>
     </>

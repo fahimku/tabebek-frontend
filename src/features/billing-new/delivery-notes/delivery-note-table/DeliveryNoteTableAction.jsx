@@ -2,16 +2,13 @@ import * as React from 'react';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { Box, IconButton, MenuItem } from '@mui/material';
 import { useDispatch, useSelector } from 'react-redux';
-import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
-import { Link, useLocation, useNavigate } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
-import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
 import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
-import { GetApprovedServiceOrderView, SOApprovedPrint } from '../config/ServiceOrderApi';
+import { SOApprovedPrint } from '../config/ServiceOrderApi';
 import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
-import ServiceOrderStatus from '../add-update-service-orders/service-order-details/ServiceOrderStatus';
 
 const DeliveryNoteTableAction = () => {
   const dispatch = useDispatch();
@@ -113,7 +110,6 @@ const DeliveryNoteTableAction = () => {
           isApprovePrint && <ServiceOrderApprovedPrint printObj={printableObj} />
         )}
       </InvoiceToolbar>
-      {isStatus !== 'Completed' && isStatus !== 'Draft' && <ServiceOrderStatus />}
 
       {(isPaymentCreate || isInvCreate) && (
         <IconButton onClick={(event) => handleOpen(event)}>
@@ -124,12 +120,6 @@ const DeliveryNoteTableAction = () => {
       {anchorEl && isStatus !== 'Completed' && (
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Invoice</MenuItem>}
-          {/* {isDelete && (
-            <ServiceOrderDeleteReasonModal
-              selectedId={singleServiceOrderObj?.id}
-              aptid={singleServiceOrderObj?.appointment_id}
-            />
-          )} */}
         </DropDown>
       )}
     </Box>

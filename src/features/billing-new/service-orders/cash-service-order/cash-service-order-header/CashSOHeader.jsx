@@ -14,16 +14,16 @@ const CashSOHeader = () => {
   const viewOnly = state?.isView;
   const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
 
-  const soTitle = id
-    ? `Update Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
-    : viewOnly
-      ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+  const soTitle = viewOnly
+    ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+    : id && !viewOnly
+      ? `Update Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
       : 'New Service Order';
 
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billing" />
+        <GoBack to="/billing/service-orders" />
         <HeadTitle>
           <Box marginRight={1}>{t(soTitle)}</Box>
           {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}

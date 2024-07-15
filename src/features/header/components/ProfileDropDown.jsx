@@ -2,7 +2,7 @@ import { Box, Divider, MenuItem, Typography } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import { useDispatch, useSelector } from 'react-redux';
 import { Link, redirect, useNavigate } from 'react-router-dom';
-import { profilebg, userimg } from '../../../constants/images';
+import { profilebg } from '../../../constants/images';
 import { SignOut } from '../../authentication/config/AuthSlice';
 import ModeEditIcon from '@mui/icons-material/ModeEdit';
 import ExitToAppIcon from '@mui/icons-material/ExitToApp';
@@ -110,9 +110,7 @@ const ProfileDropDown = ({ control, setcontrol }) => {
                 </EditIcon>
               }
             >
-              <ProfileImg
-              // src={userimg}
-              />
+              <ProfileImg />|
             </ProfileBadge>
           </ProfileHead>
           <ProfileBody>

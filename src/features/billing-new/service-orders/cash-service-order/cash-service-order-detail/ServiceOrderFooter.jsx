@@ -1,5 +1,5 @@
 import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { fNumber } from 'src/utils/formatNumber';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
@@ -7,10 +7,21 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
 import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { useDispatch } from 'react-redux';
 
 const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, handleAdded, control, setValue, watch }) => {
+  const dispatch = useDispatch();
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { footerTotalObj, totalUnallocatedAmt } = useSelector((state) => state.ServiceOrderSlice);
+
+  useEffect(() => {
+    if (footerTotalObj?.net_amount > 0) {
+      var netAmt =
+        footerTotalObj?.net_amount > totalUnallocatedAmt > 0 ? footerTotalObj?.net_amount - totalUnallocatedAmt : 0;
+      setValue('receipt_amount', netAmt);
+    }
+  }, [footerTotalObj?.net_amount, totalUnallocatedAmt]);
+
   const footerCalc = () => {
     var availed_amt = 0;
     var balance_amt = 0;
@@ -81,6 +92,16 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, handleAdded, c
     };
   };
 
+  const handleCashReceipt = (newValue) => {
+    var val = newValue;
+    if (val < 0) val = 0;
+    else if (newValue <= footerTotalObj?.net_amount) val = newValue;
+    else val = footerTotalObj?.net_amount;
+
+    setValue('receipt_amount', val);
+    dispatch(handleServiceOrderStatus(true));
+  };
+
   return (
     <>
       <Grid container spacing={2}>
@@ -114,16 +135,9 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, handleAdded, c
             name="receipt_amount"
             label="Receipt Amount"
             type="number"
-            disabled={viewOnly}
+            disabled={viewOnly || !footerTotalObj?.net_amount || footerTotalObj?.net_amount <= 0}
             inputValue={watch('receipt_amount')}
-            changehandler={(newValue) => {
-              if (newValue <= footerTotalObj?.net_amount) {
-                setValue('receipt_amount', newValue);
-              } else {
-                setValue('receipt_amount', footerTotalObj?.net_amount);
-              }
-              dispatch(handleServiceOrderStatus(true));
-            }}
+            changehandler={(newValue) => handleCashReceipt(newValue)}
             control={control}
             rules={{
               required: false,

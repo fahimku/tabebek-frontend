@@ -21,17 +21,22 @@ const ServiceOrders = () => {
   const [isShow, setIsShow] = useState(true);
   const [isClear, setIsClear] = useState(false);
 
-  const fetchList = (body) => {
+  const fetchList = (sPoint, limit) => {
+    console.log({ soFilterObj });
     setLoading(true);
-    var sDate = body.start_date ? moment(body.start_date).format('DD-MM-YYYY') : '';
-    var eDate = body.end_date ? moment(body.end_date).format('DD-MM-YYYY') : '';
-    dispatch(
-      GetServiceOrders({
-        ...body,
-        start_date: sDate,
-        end_date: eDate,
-      })
-    )
+    var sDate = soFilterObj.start_date ? moment(soFilterObj.start_date).format('DD-MM-YYYY') : '';
+    var eDate = soFilterObj.end_date ? moment(soFilterObj.end_date).format('DD-MM-YYYY') : '';
+    const body = {
+      ...soFilterObj,
+      start_date: sDate,
+      end_date: eDate,
+      patient_id: soFilterObj.patient_id?.id || '',
+      staff_id: soFilterObj.staff_id?.id || '',
+      created_by_id: soFilterObj.created_by_id?.id || '',
+      start_point: sPoint,
+      limit: limit,
+    };
+    dispatch(GetServiceOrders(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -46,7 +51,7 @@ const ServiceOrders = () => {
   useEffect(() => {
     if (fetchData.current) return;
     fetchData.current = true;
-    fetchList(soFilterObj);
+    fetchList(0, 10);
   }, []);
 
   const handlePageChange = useCallback((page) => {
@@ -57,6 +62,7 @@ const ServiceOrders = () => {
         value: page - 1,
       })
     );
+    fetchList(page - 1, 10);
   }, []);
 
   const handlePerRowsChange = useCallback((newPerPage, page) => {
@@ -75,6 +81,7 @@ const ServiceOrders = () => {
         value: newPerPage,
       })
     );
+    fetchList(0, newPerPage);
   }, []);
 
   const handleRefresh = () => {

@@ -1,6 +1,6 @@
 import { getGrossAmount } from 'src/constants/helper';
 
-export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, coinsuranceMaximum) => {
+export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, coinsuranceMaximum, isDamt) => {
   let totalGrossAmount = 0;
   let totalDiscountAmount = 0;
   let totalBeforeVat = 0;
@@ -24,15 +24,18 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
       const isExempt = item?.vat_exemption
         ? item?.vat_exemption > 0
         : item?.tax_information?.exclude_nationality?.split(',')?.find((x) => x == c_id);
-      const discountAmount = item?.discount_amount;
+      var iDisc = parseFloat(item?.discount || 0);
+      const iDiscAmt = item?.discount_amount;
       const grossValue = item?.price;
       const qtyValue = item?.quantity;
       const taxValue = parseFloat(item?.tax ? item?.tax : item?.tax_information?.precentage);
 
       grossAmount = getGrossAmount(qtyValue, grossValue);
+      const discAmt = grossAmount * (Number(iDisc) / 100);
+      var sDiscAmt = isDamt ? iDiscAmt : parseFloat(discAmt?.toFixed(6));
 
       // single price before vat
-      singlePriceBeforeVat = grossAmount - discountAmount;
+      singlePriceBeforeVat = grossAmount - sDiscAmt;
 
       vatAmount = (singlePriceBeforeVat / 100) * taxValue;
 
@@ -72,12 +75,13 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
       totalCreditReceivableVat += creditReceivableVat;
       // end credit receivable
 
-      const netAmount = singlePriceBeforeVat + creditReceivableVat + patientVat - vatExmpt;
+      const netAmount = singlePriceBeforeVat + creditReceivableVat;
+      //  + patientVat - vatExmpt
 
       const indexedArr = arr[index];
 
       indexedArr.gross_amount = grossAmount;
-      indexedArr.discount_amount = discountAmount;
+      indexedArr.discount_amount = sDiscAmt;
       indexedArr.vat_amount = vatAmount;
       indexedArr.net_amount = netAmount;
       indexedArr.credit_insurance_share = creditReceivable;
@@ -86,7 +90,7 @@ export const invoiceCreditServicesCalc = (arr, c_id, coinsurancePatientShare, co
       indexedArr.before_vat = singlePriceBeforeVat;
 
       totalGrossAmount += grossAmount;
-      totalDiscountAmount += Number(discountAmount);
+      totalDiscountAmount += Number(sDiscAmt);
       totalBeforeVat += singlePriceBeforeVat;
       totalVatAmount += vatAmount;
       totalVatExmpt += vatExmpt;

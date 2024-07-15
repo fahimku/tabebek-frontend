@@ -174,7 +174,6 @@ export default ServicesDashboard;
 // import React from 'react';
 // import { useSelector } from 'react-redux';
 // import { Link } from 'react-router-dom';
-// import { offersImg, packagesImg, servicesImg } from '../constants/images';
 // import ServicesCard from '../features/Inventory/components/ServicesCard';
 // import PermissionsGate from '../routes/permissions/PermissionsGate';
 // import { HeadTitle, TitleWrapper } from '../services/shared/sharedStyle';
@@ -186,14 +185,12 @@ export default ServicesDashboard;
 //   const list = [
 //     {
 //       id: 1,
-//       image: servicesImg,
 //       text: t('services'),
 //       to: '/services/list',
 //       permissionType: services?.view,
 //     },
 //     {
 //       id: 2,
-//       image: packagesImg,
 //       text: t('packages'),
 //       to: '/services/packages/list',
 //       permissionType: packages?.view,

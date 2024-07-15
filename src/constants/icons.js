@@ -1,6 +1,4 @@
-export const orgLogo = require("../assets/icons/logo.jpg");
-export const tabebekNew = require("../assets/icons/tabebekNew.png");
-export const childSparkLogo = require("../assets/icons/childSparkLogo.png");
-export const getstarted = require("../assets/icons/getstarted.png");
-export const financeIcon = require("../assets/icons/finance.png");
-export const logoFirstLatter = require("../assets/icons/logo-t.jpg");
+export const orgLogo = require('../assets/icons/logo.png');
+export const orgVert = require('../assets/icons/logo-vert.png');
+export const financeIcon = require('../assets/icons/finance.png');
+export const logoFirstLatter = require('../assets/icons/logo-t.png');

@@ -50,7 +50,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
 
   const handleCreateInv = () => {
     if (selectedItem?.create_invoice_status) {
-      navigate(`/invoice/cash-invoice`, {
+      navigate(`/billing/invoice/cash-invoice`, {
         state: {
           appointment_id: selectedItem?.id,
           aptType: selectedItem?.class_relation_id ? 'Class' : 'Appointment',

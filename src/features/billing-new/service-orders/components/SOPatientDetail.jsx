@@ -4,7 +4,6 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import {
   handleFetchObj,
-  handleSOReset,
   handleSOSelectedItems,
   handleServiceOrderStatus,
   handleUnallocateAmount,
@@ -19,6 +18,8 @@ import PatientFileCheckModal from 'src/features/schedules/pages/appointments/com
 import { fPatientName } from 'src/utils/formatPatientName';
 import { useParams } from 'react-router-dom';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
+import { handleInsSOSelectedItems } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
+import { handleCreditSOSelectedItems } from '../credit-service-order/config/CreditServiceOrderSlice';
 
 const SOPatientDetail = ({ setValue, viewOnly }) => {
   const dispatch = useDispatch();
@@ -27,7 +28,6 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
   const { fetchObj, serviceOrderPatientList, soStaffList, soStaffSpList } = useSelector(
     (state) => state?.ServiceOrderSlice
   );
-  // console.log({ fetchObj });
 
   const [loading, setLoading] = useState(false);
   const [staffLoading, setStaffLoading] = useState(false);
@@ -55,38 +55,7 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
     []
   );
 
-  const handlePatient = (newValue) => {
-    if (newValue) {
-      if (newValue?.iqama_id_no && newValue?.country_id && newValue?.phone) {
-        dispatch(handleServiceOrderStatus(true));
-        dispatch(
-          handleFetchObj({
-            check: 'changeValue',
-            name: 'patient_id',
-            value: newValue,
-          })
-        );
-        if (newValue?.bill_type === 'Cash') {
-          dispatch(ServiceOrderCustomers());
-        } else if (newValue?.bill_type === 'Insurance') {
-          dispatch(SinglePatientInsurance(newValue?.id));
-        } else if (newValue?.bill_type === 'Credit') {
-          dispatch(PatientCredit(newValue?.id));
-        }
-      } else {
-        setEmptyPatientId(newValue?.id);
-        setShow2(true);
-      }
-    } else {
-      patientRef.current = '';
-      dispatch(
-        handleFetchObj({
-          check: 'changeValue',
-          name: 'patient_id',
-          value: null,
-        })
-      );
-    }
+  const pCash = () => {
     dispatch(
       handleUnallocateAmount({
         check: 'empty',
@@ -98,6 +67,59 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
       })
     );
     setValue('receipt_amount', 0);
+    dispatch(ServiceOrderCustomers());
+  };
+
+  const pIns = (pID) => {
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    dispatch(SinglePatientInsurance(pID));
+  };
+
+  const pCredit = (pID) => {
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    dispatch(PatientCredit(pID));
+  };
+
+  const handlePatient = (newValue) => {
+    if (!newValue) {
+      patientRef.current = '';
+      dispatch(
+        handleFetchObj({
+          check: 'changeValue',
+          name: 'patient_id',
+          value: null,
+        })
+      );
+    } else if (!newValue?.iqama_id_no && !newValue?.country_id && !newValue?.phone) {
+      setEmptyPatientId(newValue?.id);
+      setShow2(true);
+    } else {
+      dispatch(handleServiceOrderStatus(true));
+      dispatch(
+        handleFetchObj({
+          check: 'changeValue',
+          name: 'patient_id',
+          value: newValue || null,
+        })
+      );
+      if (newValue?.bill_type === 'Cash') {
+        pCash();
+      }
+      if (newValue?.bill_type === 'Insurance') {
+        pIns(newValue?.id);
+      }
+      if (newValue?.bill_type === 'Credit') {
+        pCredit(newValue?.id);
+      }
+    }
   };
 
   const handleOpenStaff = () => {
@@ -142,8 +164,9 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
         })
       );
       dispatch(
-        handleSOReset({
-          check: 'sp',
+        handleFetchObj({
+          check: 'spList',
+          value: [],
         })
       );
       handleSpChange(null);

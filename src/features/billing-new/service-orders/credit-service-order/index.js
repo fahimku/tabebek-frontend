@@ -7,7 +7,6 @@ import { HeadTitle, TitleWrapper, Wrapper, boxWrapper, tabBox } from 'src/servic
 import { TabPanel } from 'src/components/ui/TabPanel';
 import { t } from 'i18next';
 import GoBack from 'src/components/ui/GoBack';
-import ServiceOrderTableAction from '../service-order-table/ServiceOrderTableAction';
 import { useSelector } from 'react-redux';
 import { handleStatus } from '../service-order-table';
 
@@ -79,12 +78,11 @@ const CreditServiceOrder = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billing" />
+        <GoBack to="/billing/service-orders" />
         <HeadTitle>
           <Box marginRight={1}>{t(soTitle)}</Box>
           {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}
         </HeadTitle>
-        <Wrapper>{singleServiceOrderObj?.id && <ServiceOrderTableAction {...{ singleServiceOrderObj }} />}</Wrapper>
       </TitleWrapper>
       <Box sx={boxWrapper}>
         <Box sx={tabBox}>

@@ -1,5 +1,4 @@
 import React from 'react';
-// import { holidayImage } from 'src/constants/images';
 import { Box } from '@mui/material';
 
 const HolidayCard = ({ cardText }) => {
@@ -32,7 +31,6 @@ const HolidayCard = ({ cardText }) => {
       >
         {cardText}
       </Box>
-      {/* <img src={holidayImage} alt="holidayImage" width="100%" height="100%" /> */}
     </Box>
   );
 };

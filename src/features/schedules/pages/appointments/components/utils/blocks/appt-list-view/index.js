@@ -20,6 +20,7 @@ import DatePicker from 'react-datepicker';
 import 'src/assets/ReactDatePicker.css';
 import { CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import { handleApptFilterIcons } from 'src/features/schedules/appt-calendar/config/ApptCalendarSlice';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const ApptListView = () => {
   const dispatch = useDispatch();

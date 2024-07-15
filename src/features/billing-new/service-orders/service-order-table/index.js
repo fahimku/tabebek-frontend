@@ -1,8 +1,7 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { Box, IconButton, Tooltip, Typography } from '@mui/material';
-import { getDateFormate } from 'src/constants/helper';
-import { dataTableStyle } from 'src/services/shared/sharedStyle';
+import { Box, IconButton, Typography } from '@mui/material';
+import { dataTableStyle, HtmlTooltip } from 'src/services/shared/sharedStyle';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
 import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import ServiceOrderAccordion from './ServiceOrderAccordion';
@@ -11,7 +10,6 @@ import MuiChip from 'src/components/form/MuiChip';
 import { useSelector } from 'react-redux';
 import { handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
-import AttachMoneyIcon from '@mui/icons-material/AttachMoney';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
 import ServiceOrderDeleteReasonModal from './ServiceOrderDeleteReasonModal';
@@ -96,25 +94,19 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
 
   const handleNavigate = (row) => {
     dispatch(handleServiceOrderStatus(false));
-    // var invStatus =
-    //   row?.status === 'To Deliver and Bill' ||
-    //   row?.status === 'To Deliver' ||
-    //   row?.status === 'To Bill' ||
-    //   row?.status === 'Completed' ||
-    //   row?.status === 'Closed';
     if (billing_service_order?.edit && row?.status === 'Draft') {
-      navigate(`/update-service-order/${row?.id}`, {
+      navigate(`/billing/update-service-order/${row?.id}`, {
         state: {
           isView: false,
           status: row?.status,
           billType: row?.bill_type,
         },
       });
-    } else if (billing_service_order?.view) {
+    }
+    if (billing_service_order?.view && row?.status !== 'Draft') {
       navigate(`/billing/view-service-order/${row?.id}`, {
         state: {
           isView: true,
-          id: row?.id,
           status: row?.status,
         },
       });
@@ -133,7 +125,6 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
           </Box>
         );
       },
-      // selector: (row) => row?.draft_number || row?.order_number || '-',
     },
     {
       name: 'Date',
@@ -150,31 +141,6 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       sortable: false,
       omit: false,
       cell: (row) => row?.appt_class_information?.appointment_id || '-',
-      // cell: (row) => <ApptIdWithIcon row={row} />,
-
-      // (
-      //   <Box
-      //     sx={{
-      //       display: 'flex',
-      //       justifyContent: 'center',
-      //       alignItems: 'center',
-      //     }}
-      //   >
-      //     {row?.appt_class_information?.appointment_id}
-      //     <IconButton
-      //       disableRipple
-      //       sx={{
-      //         marginLeft: '1rem',
-      //         '.MuiSvgIcon-root': {
-      //           fontsize: '1.5rem',
-      //           color: '#4fb6bb!important',
-      //         },
-      //       }}
-      //     >
-      //       {row?.type === 'Class' ? <GroupsIcon /> : <PersonIcon />}
-      //     </IconButton>
-      //   </Box>
-      // ),
       selector: (row) => row?.appt_class_information?.appointment_id,
     },
     {
@@ -190,75 +156,39 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       grow: 3,
       cell: (row) => {
         const iValue = (
-          <Box
-            className="styledLink"
-            onClick={() => {
-              navigate(`/patient/update/${row?.patient_id}`);
-            }}
+          <HtmlTooltip
+            title={
+              <Typography variant="caption" color="inherit">
+                Go to file
+              </Typography>
+            }
           >
-            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-              row?.patient_information?.middle_name || ''
-            } ${row?.patient_information?.family_name || ''} `}
-          </Box>
+            <Box
+              className="styledLink"
+              onClick={() => {
+                navigate(`/patient/update/${row?.patient_id}`);
+              }}
+            >
+              {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
+                row?.patient_information?.middle_name || ''
+              } ${row?.patient_information?.family_name || ''} `}
+            </Box>
+          </HtmlTooltip>
         );
-        return (
-          <Tooltip title="Go to file">
-            <CustomTableCell value={iValue} />
-          </Tooltip>
-        );
+        return <CustomTableCell value={iValue} />;
       },
-      selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          } `}
-        >
-          <span>{`${row?.patient_information?.patient_mrn || '-'} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          } `}</span>
-        </Tooltip>
-      ),
-      fixed: true,
     },
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={`${row?.staff_information?.name || ''} `}>
-          <span>{`${row?.staff_information?.name || ''} `}</span>
-        </Tooltip>
-      ),
-      fixed: true,
+      cell: (row) => <CustomTableCell value={`${row?.staff_information?.name || ''} `} />,
     },
     {
       name: 'Bill Type',
       sortable: false,
       omit: false,
-      cell: (row) => {
-        return (
-          <>
-            <Box
-              sx={{
-                display: 'flex',
-                alignItems: 'center',
-                '.MuiSvgIcon-root': {
-                  // padding: '6px',
-                  fontSize: '1.2rem',
-                },
-              }}
-            >
-              <Typography>{`${row?.bill_type}`}</Typography>
-              {/* <Tooltip title={row?.paid_status || ''}>
-                {row?.paid_status === 'Paid' && <AttachMoneyIcon color="success" />}
-                {row?.paid_status === 'Unpaid' && <AttachMoneyIcon color="error" />}
-                {row?.paid_status === 'Partially Paid' && <AttachMoneyIcon sx={{ color: '#ffa500' }} />}
-              </Tooltip> */}
-            </Box>
-          </>
-        );
-      },
+      cell: (row) => row?.bill_type,
       selector: (row) => row?.bill_type,
       style: {
         minWidth: '0 !important',
@@ -342,62 +272,3 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
 };
 
 export default ServiceOrderTable;
-
-{
-  /* <Box
-className="styledLink"
-onClick={() => {
-  navigate(`/update-service-order/${row?.id}`);
-}}
->
-{row?.appt_class_information?.appointment_id}
-</Box> */
-}
-// const ApptIdWithIcon = ({ row }) => {
-//   return (
-//     <Box
-//       sx={{
-//         display: 'flex',
-//         justifyContent: 'center',
-//         alignItems: 'center',
-//       }}
-//     >
-//       {row?.appt_class_information?.appointment_id || ''}
-//       {row?.type === 'Class' ? (
-//         row?.patient_information?.gender === 'Male' ? (
-//           <GroupsIcon
-//             sx={{
-//               marginLeft: '1rem',
-//               fontSize: '1.3rem',
-//               color: '#49d364 !important',
-//             }}
-//           />
-//         ) : (
-//           <Groups2Icon
-//             sx={{
-//               marginLeft: '1rem',
-//               fontSize: '1.3rem',
-//               color: '#f33cc7 !important',
-//             }}
-//           />
-//         )
-//       ) : row?.patient_information?.gender === 'Male' ? (
-//         <PersonIcon
-//           sx={{
-//             marginLeft: '1rem',
-//             fontSize: '1.3rem',
-//             color: '#49d364 !important',
-//           }}
-//         />
-//       ) : (
-//         <Person2Icon
-//           sx={{
-//             marginLeft: '1rem',
-//             fontSize: '1.3rem',
-//             color: '#f33cc7 !important',
-//           }}
-//         />
-//       )}
-//     </Box>
-//   );
-// };

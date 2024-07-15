@@ -10,7 +10,7 @@ import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { useNavigate } from 'react-router-dom';
 
-const ServiceOrderStatusCommentModal = ({ open, close, type }) => {
+const CashSOStatusCommentModal = ({ open, close, type }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
@@ -79,4 +79,4 @@ const ServiceOrderStatusCommentModal = ({ open, close, type }) => {
   );
 };
 
-export default ServiceOrderStatusCommentModal;
+export default CashSOStatusCommentModal;
