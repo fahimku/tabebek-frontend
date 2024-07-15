@@ -65,7 +65,7 @@ const ActionComplete = ({ index, selectedItem, fetchList }) => {
                 show
               }}
             >
-              edit
+              Edit
             </MenuItem>
           </DropDown>
         )}

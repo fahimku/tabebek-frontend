@@ -145,6 +145,36 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       selector: (row) => row?.practitioner_name,
     },
     {
+      name: 'Speciality',
+      omit: false,
+      width: '200px',
+      selector: (row) => row?.duration,
+      cell: (row, index) => {
+        return (
+          <Box width={'100%'}>
+            <Autocomplete
+              name="speciality"
+              label={t('')}
+              value={row?.speciality}
+              disableClearable={true}
+              options={row?.info?.data}
+              isOptionEqualToValue={(option, value) => option?.speciality_name === value?.speciality_name}
+              getOptionLabel={(option) => option?.speciality_name || ''}
+              renderOption={(props, option) => (
+                <li {...props} key={option.id}>
+                  {option?.speciality_name}
+                </li>
+              )}
+              renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
+              onChange={(_, newValue) => {
+                dispatch(handleTableChange({ check: 'speciality', newValue, index }));
+              }}
+            />
+          </Box>
+        );
+      },
+    },
+    {
       name: 'Date',
       cell: (row, index) => (
         <MuiDatePicker
@@ -177,6 +207,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
           <Box width={'100%'}>
             <Autocomplete
               name="duration"
+              disabled={true}
               label={t('')}
               value={row?.duration}
               disableClearable={true}

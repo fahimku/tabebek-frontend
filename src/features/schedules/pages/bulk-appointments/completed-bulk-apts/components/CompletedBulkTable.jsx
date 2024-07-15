@@ -20,6 +20,7 @@ import i18next from 'i18next';
 import ActionComplete from './ActionComplete';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import CompleteAccordionDetails from './AccordionDetails';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 
 const BulkPrintComp = ({ row }) => {
   const dispatch = useDispatch();
@@ -47,6 +48,9 @@ const CompletedBulkTable = ({
   handlePageChange,
   fetchList,
 }) => {
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
+
   const tableColums = [
     {
       name: 'Service Order No.',
@@ -132,7 +136,7 @@ const CompletedBulkTable = ({
       name: 'qty.',
       sortable: false,
       omit: false,
-      selector: (row) => row?.allocate_qty || 0,
+      selector: (row) => row?.quantity || 0,
     },
     {
       name: 'Credit note qty.',
@@ -166,6 +170,13 @@ const CompletedBulkTable = ({
   ];
 
   const ExpandedComponent = useCallback(({ data }) => <CompleteAccordionDetails selectedItem={data} />, [tableData]);
+
+  const handleCheckboxChange = (columnName) => {
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+  const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
 
   // const tableColums = useMemo(
   //   () => [
@@ -289,7 +300,7 @@ const CompletedBulkTable = ({
       <Box pt={1}>
         <DataTable
           title={''}
-          columns={tableColums}
+          columns={visibleColumns}
           data={tableData}
           pagination
           paginationServer
@@ -313,6 +324,14 @@ const CompletedBulkTable = ({
           expandableRowsComponent={ExpandedComponent}
         />
       </Box>
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={tableColums}
+        omittedColumns={omittedColumns}
+        preDisabled={['No.', 'Comment', 'Create Date', 'Created By']}
+        handleCheckboxChange={handleCheckboxChange}
+      />
     </>
   );
 };
