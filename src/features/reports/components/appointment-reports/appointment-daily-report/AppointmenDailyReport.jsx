@@ -163,7 +163,9 @@ const AppointmenDailyReport = () => {
                     sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
                     staff_ids: filtersAppointmentDailyReport?.staff_ids?.map((item) => item?.id) || [],
                     branch_id: filtersAppointmentDailyReport?.branch_id?.id || buId,
-                    patient_ids: filtersAppointmentDailyReport.patient ? [filtersAppointmentDailyReport.patient] : [],
+                    patient_ids: filtersAppointmentDailyReport.patient_ids
+                      ? [filtersAppointmentDailyReport.patient_ids?.id]
+                      : [],
                     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
                     invoice_status: filtersAppointmentDailyReport.invoice_status || '',
                     start_point: filtersAppointmentDailyReport.start_point,
@@ -288,6 +290,7 @@ const AppointmenDailyReport = () => {
               'Payment Amount',
               'Payment Date',
               'Status',
+              'Created By',
             ],
 
             ...(flattenedArray || []),
@@ -510,7 +513,7 @@ const AppointmenDailyReport = () => {
           )}
         />
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={filtersAppointmentDailyReport.start_date}
@@ -521,7 +524,7 @@ const AppointmenDailyReport = () => {
         />
       </Grid>
 
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('End Date')}
           selected={filtersAppointmentDailyReport?.end_date}

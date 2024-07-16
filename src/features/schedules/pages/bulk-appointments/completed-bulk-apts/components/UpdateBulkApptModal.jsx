@@ -593,11 +593,12 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
         check: 'removeAll',
       })
     );
-    setValue('start_time', newValue);
-    var durationMinutes = watch('duration');
-    var startTime = moment(newValue, 'h:mm A');
-    var endTime = startTime.clone().add(durationMinutes, 'minutes');
-    var endTimeStr = endTime.format('hh:mm A');
+
+    let startTime = moment(newValue, 'h:mm A');
+    setValue('start_time', startTime.format('hh:mm A'));
+    let durationMinutes = watch('duration');
+    let endTime = startTime.clone().add(durationMinutes, 'minutes');
+    let endTimeStr = endTime.format('hh:mm A');
     setValue('end_time', endTimeStr);
   };
 
@@ -745,6 +746,13 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
   };
 
   useEffect(() => {
+    dispatch(
+      handleTableChange({
+        check: 'removeAll',
+      })
+    );
+    reset();
+
     handleEditBulk();
   }, []);
 

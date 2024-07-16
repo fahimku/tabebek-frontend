@@ -330,6 +330,16 @@ const ReportsSlice = createSlice({
       start_date: '',
       end_date: '',
     },
+    filterPackageRefundReport: {
+      search: '',
+      business_unit_id: '',
+      staff_id: '',
+      patient_id: '',
+      start_date: '',
+      end_date: '',
+      order_number: '',
+      receipt_number: '',
+    },
   },
   reducers: {
     handleSelectedInsurance: (state, { payload }) => {
@@ -352,6 +362,9 @@ const ReportsSlice = createSlice({
     },
     handleFiltersCashCollectionReport: (state, { payload }) => {
       state.filtersCashCollectionReport[payload.check] = payload.value;
+    },
+    handleFilterPackageRefundReport: (state, { payload }) => {
+      state.filterPackageRefundReport[payload.check] = payload.value;
     },
     handleFiltersPatientClinicNotes: (state, { payload }) => {
       state.filtersPatientClinicNotes[payload.check] = payload.value;
@@ -645,6 +658,7 @@ export const {
   handleFiltersPatientClinicNotes,
   handleSpSubSpStaff,
   handleFiltersCashCollectionReport,
+  handleFilterPackageRefundReport,
 } = ReportsSlice.actions;
 
 export default ReportsSlice.reducer;

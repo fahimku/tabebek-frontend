@@ -5,8 +5,7 @@ import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 
 const checkStatusTable = (payload) => {
-  console.log('payload', payload);
-  const roster = payload?.newValue?.info?.roster_info?.roster;
+  const roster = payload?.newValue?.checkAvlData?.roster_info?.roster;
   const classTime = payload?.newValue?.info?.roster_info?.class_time;
   const customBreak = payload?.newValue?.info?.roster_info?.custom_break;
   const bookTime = payload?.newValue?.info?.roster_info?.book_time;
@@ -128,6 +127,7 @@ const checkStatusTable = (payload) => {
       }
     }
   } else {
+    console.log('here come plz->');
     status = 'UnAvailable';
     color_code = 'red';
   }
@@ -971,7 +971,7 @@ const BulkAppointmentSlice = createSlice({
 
         const { status, color_code } = checkStatusTable(payload);
 
-        state.availabilityList = [{ ...value, status, color_code }, ...(arr || [])];
+        state.availabilityList = [...(arr || []), { ...value, status, color_code }];
       } else if (payload?.check === 'removeAll') {
         state.availabilityList = [];
       }

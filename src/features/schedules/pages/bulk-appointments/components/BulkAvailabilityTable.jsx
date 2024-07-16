@@ -174,7 +174,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       selector: (row) => row?.date,
     },
     {
-      name: 'Start time',
+      name: 'From',
       cell: (row, index) => <TimeChangeList row={row} index={index} watch={watch} />,
       omit: false,
       width: '20%',
@@ -212,8 +212,8 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       },
     },
     {
-      name: 'End Time',
-      // cell: (row) => row?.end_time?.slice(0, 5),
+      name: 'To',
+      // cell: (row) => row?.To?.slice(0, 5),
       cell: (row, index) => (
         <CustomTimePicker
           label={t('')}
