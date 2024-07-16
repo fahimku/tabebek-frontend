@@ -12,7 +12,7 @@ import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/Se
 import MuiTextField from 'src/components/form/MuiTextField';
 import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 
-const AssignedServices = () => {
+const AssignedServices = ({ valueChange }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -40,6 +40,9 @@ const AssignedServices = () => {
         if (data?.success) {
           setList(data?.data);
           setValue('search', '');
+          // if (data?.allow_service && data?.allow_package) {
+          //   valueChange(2);
+          // }
         }
       });
   };

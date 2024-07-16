@@ -6,7 +6,7 @@ import { handleStatus } from '../../service-order-table';
 import { useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import { t } from 'i18next';
-// import InsuranceSOHeaderAction from './InsuranceSOHeaderAction';
+import InsuranceSOHeaderAction from './InsuranceSOHeaderAction';
 
 const InsuranceSOHeader = () => {
   const { id } = useParams();
@@ -28,7 +28,7 @@ const InsuranceSOHeader = () => {
           <Box marginRight={1}>{t(soTitle)}</Box>
           {handleStatus(id || viewOnly ? insSOObj?.status : 'New')}
         </HeadTitle>
-        {/* <Wrapper>{insSOObj?.id && <InsuranceSOHeaderAction {...{ insSOObj }} />}</Wrapper> */}
+        <Wrapper>{insSOObj?.id && <InsuranceSOHeaderAction {...{ insSOObj }} />}</Wrapper>
       </TitleWrapper>
     </>
   );
