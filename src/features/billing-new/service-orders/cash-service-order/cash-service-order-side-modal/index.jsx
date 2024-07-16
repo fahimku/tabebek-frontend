@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Box, Tab, Tabs } from '@mui/material';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import SOAllServices from './SOAllServices';
@@ -15,38 +15,49 @@ const ServiceOrderSideModal = ({ open, close }) => {
 
   const [value, setValue] = useState(0);
 
-  useEffect(() => {
-    if (billAssignServicesList?.allow_service && billAssignServicesList?.allow_package) {
-      setValue(2);
-    }
-  }, [billAssignServicesList]);
-
   const handleChange = (_, newValue) => {
     setValue(newValue);
   };
 
+  const tabs = [
+    {
+      label: 'Assigned Services',
+      TabPanel: <SOAssignedServices valueChange={setValue} />,
+      isShow: true,
+    },
+    {
+      label: 'Assigned Packages',
+      TabPanel: <SOAssignedPackages />,
+      isShow: true,
+    },
+    {
+      label: 'Services',
+      TabPanel: <SOAllServices />,
+      isShow: billAssignServicesList?.allow_service,
+    },
+    {
+      label: 'Packages',
+      TabPanel: <SOAllPackages />,
+      isShow: billAssignServicesList?.allow_package,
+    },
+  ];
+
   return (
     <MuiSideModal open={open} close={close} title="services & packages">
       <Box sx={tabBox}>
-        <Tabs value={value} onChange={handleChange} aria-label="services & packages">
-          <Tab label="assigned services" value={0} />
-          <Tab label="assigned packages" value={1} />
-          {billAssignServicesList?.allow_service && <Tab label="services" value={2} />}
-          {billAssignServicesList?.allow_package && <Tab label="Packages" value={3} />}
+        <Tabs value={value} onChange={handleChange} aria-label="basic-tabs-patient">
+          {tabs?.map((v, i) => v?.isShow && <Tab label={v?.label} value={i} />)}
         </Tabs>
       </Box>
-      <TabPanel index={0} value={value}>
-        <SOAssignedServices />
-      </TabPanel>
-      <TabPanel index={1} value={value}>
-        <SOAssignedPackages />
-      </TabPanel>
-      <TabPanel index={2} value={value}>
-        <SOAllServices />
-      </TabPanel>
-      <TabPanel index={3} value={value}>
-        <SOAllPackages />
-      </TabPanel>
+
+      {tabs?.map(
+        (v, i) =>
+          v?.isShow && (
+            <TabPanel value={value} index={i}>
+              {v?.TabPanel}
+            </TabPanel>
+          )
+      )}
     </MuiSideModal>
   );
 };

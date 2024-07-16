@@ -54,7 +54,7 @@ const ServiceOrders = () => {
     fetchList(0, 10);
   }, []);
 
-  const handlePageChange = useCallback((page) => {
+  const handlePageChange = (page) => {
     dispatch(
       handleSOFilters({
         check: 'changeValue',
@@ -63,9 +63,9 @@ const ServiceOrders = () => {
       })
     );
     fetchList(page - 1, 10);
-  }, []);
+  };
 
-  const handlePerRowsChange = useCallback((newPerPage, page) => {
+  const handlePerRowsChange = (newPerPage, page) => {
     page = 0;
     dispatch(
       handleSOFilters({
@@ -82,7 +82,7 @@ const ServiceOrders = () => {
       })
     );
     fetchList(0, newPerPage);
-  }, []);
+  };
 
   const handleRefresh = () => {
     setIsShow(true);
@@ -110,7 +110,16 @@ const ServiceOrders = () => {
         value: body,
       })
     );
-    fetchList(body);
+    dispatch(GetServiceOrders(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          setLoading(false);
+          setTotalRows(data?.total_rows);
+        } else {
+          setLoading(false);
+        }
+      });
   };
 
   return (
