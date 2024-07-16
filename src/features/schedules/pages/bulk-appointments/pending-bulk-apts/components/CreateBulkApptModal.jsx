@@ -38,6 +38,7 @@ import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
@@ -232,6 +233,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
   };
 
   const handleBulkDate = (newValue) => {
+    setValue('date', newValue);
     dispatch(
       handleTableChange({
         check: 'removeAll',
@@ -329,8 +331,13 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
     };
     // if (watch('start_time')?.start_time && watch('session_per_day') && watch('session_interval')) {
 
-    console.log(watch('start_time'), watch('session_interval'), watch('duration'), watch('service_type'));
-    if (watch('start_time') && watch('session_interval') && watch('duration') && watch('service_type')) {
+    if (
+      watch('date') &&
+      watch('start_time') &&
+      watch('session_interval') &&
+      watch('duration') &&
+      watch('service_type')
+    ) {
       dispatch(CheckAvailability(body))
         .unwrap()
         .then(({ data: { data: checkAvlData, success } }) => {
@@ -608,13 +615,6 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
     setValue('end_time', endTimeStr);
   };
 
-  // const handleDuration = (newValue) => {
-  //   var startTime = moment(watch('start_time'), 'h:mm A');
-  //   var endTime = startTime.clone().add(newValue, 'minutes');
-  //   var endTimeStr = endTime.format('hh:mm A');
-  //   setValue('end_time', endTimeStr);
-  // };
-
   return (
     <>
       <IconButton onClick={() => handleCreateBulk()}>
@@ -750,17 +750,23 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
               />
             </Grid>
             <Grid item xs={12} sx={6} md={3}>
-              <MuiDatePicker
-                name="date"
+              <CustomDatePicker
                 label={t('Date')}
-                // ispast={true}
+                selected={watch('date')}
+                disableClearable={true}
+                onChange={(value) => {
+                  handleBulkDate(value);
+                }}
+              />
+              {/* <MuiDatePicker
+                name="date"
                 handleChange={(newValue) => handleBulkDate(newValue)}
                 inputFormat="dd-MM-yyyy"
                 control={control}
                 rules={{
                   required: false,
                 }}
-              />
+              /> */}
             </Grid>
             <Grid item xs={12} sx={6} md={3}>
               <CustomTimePicker label={t('From')} timeValue={watch('start_time')} getValue={handleStartTimePicker} />
@@ -862,26 +868,27 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
               </MuiSelect>
             </Grid>
             <Grid item xs={12} sx={6} md={3}>
-              <MuiDatePicker
+              <CustomDatePicker
+                label={t('Expiry Date')}
+                selected={watch('expiry_date')}
+                minDate={maxExpiryDate}
+                onChange={(value) => {
+                  setValue('expiry_date', value);
+                }}
+              />
+
+              {/* <MuiDatePicker
                 name="expiry_date"
                 label={t('Expiry Date')}
-                minDate={maxExpiryDate}
                 inputFormat="dd-MM-yyyy"
                 control={control}
                 rules={{
                   required: false,
                 }}
-              />
+              /> */}
             </Grid>
             <Grid item xs={12} sx={6} md={3}>
-              <Box
-              // sx={{
-              //   '.Mui-disabled': {
-              //     backgroundColor: '#ffe589',
-              //     borderRadius: '5px',
-              //   },
-              // }}
-              >
+              <Box>
                 <MuiTextField
                   label={t('Primary Doctor')}
                   disabled={true}
@@ -903,7 +910,6 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
               {weekDaysList?.map((item, index) => (
                 <MuiCheckBox
                   key={index}
-                  // name="create_advance_receipt"
                   label={item?.day}
                   value={item?.status}
                   changehandler={(newValue) =>

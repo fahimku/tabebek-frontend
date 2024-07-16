@@ -40,6 +40,7 @@ import { isInvoiceType } from 'src/features/billing/utils/UpdateCashInvoice';
 import { CalendarSpStaff, CalendarStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
 import CustomTimePicker from 'src/components/ui/CustomTimePicker';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const isFloat = (n) => Number(n) === n && n % 1 !== 0;
 
@@ -221,28 +222,14 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
       });
   };
 
-  const handleBulkDoc = (newValue) => {
-    dispatch(
-      handleBulkTimeList({
-        doctor: newValue,
-        duration: watch('duration'),
-      })
-    );
-    dispatch(
-      handleAvailability({
-        check: 'empty',
-      })
-    );
-  };
-
   const handleBulkDate = (newValue) => {
+    setValue('date', newValue);
     dispatch(
       handleTableChange({
         check: 'removeAll',
       })
     );
 
-    // =======
     dispatch(
       CalendarSpStaff({
         date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
@@ -333,8 +320,13 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
     };
     // if (watch('start_time')?.start_time && watch('session_per_day') && watch('session_interval')) {
 
-    console.log(watch('start_time'), watch('session_interval'), watch('duration'), watch('service_type'));
-    if (watch('start_time') && watch('session_interval') && watch('duration') && watch('service_type')) {
+    if (
+      watch('date') &&
+      watch('start_time') &&
+      watch('session_interval') &&
+      watch('duration') &&
+      watch('service_type')
+    ) {
       dispatch(CheckAvailability(body))
         .unwrap()
         .then(({ data: { data, success } }) => {
@@ -683,7 +675,12 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
                                       endTime: moment(item?.end_time, 'HH:mm:ss').format('hh:mm A'),
                                       duration: item?.duration,
                                       doctor: watch('staff_id'),
-                                      speciality: item?.sub_specialty_information,
+                                      speciality: {
+                                        id: item?.bu_speciality_information?.id,
+                                        speciality_name: item?.bu_speciality_information?.name,
+                                        ...item?.bu_speciality_information,
+                                        sub_speciality: [item?.sub_speciality_information],
+                                      },
                                       date: item?.date,
                                       info: data,
                                     },
@@ -885,15 +882,11 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
               />
             </Grid>
             <Grid item xs={12} sx={6} md={3}>
-              <MuiDatePicker
-                name="date"
+              <CustomDatePicker
                 label={t('Date')}
-                // ispast={true}
-                handleChange={(newValue) => handleBulkDate(newValue)}
-                inputFormat="dd-MM-yyyy"
-                control={control}
-                rules={{
-                  required: false,
+                selected={watch('date')}
+                onChange={(value) => {
+                  handleBulkDate(value);
                 }}
               />
             </Grid>
@@ -997,33 +990,22 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
               </MuiSelect>
             </Grid>
             <Grid item xs={12} sx={6} md={3}>
-              <MuiDatePicker
-                name="expiry_date"
+              <CustomDatePicker
                 label={t('Expiry Date')}
+                selected={watch('expiry_date')}
                 minDate={maxExpiryDate}
-                inputFormat="dd-MM-yyyy"
-                control={control}
-                rules={{
-                  required: false,
+                onChange={(value) => {
+                  setValue('expiry_date', value);
                 }}
               />
             </Grid>
             <Grid item xs={12} sx={6} md={3}>
-              <Box
-              // sx={{
-              //   '.Mui-disabled': {
-              //     backgroundColor: '#ffe589',
-              //     borderRadius: '5px',
-              //   },
-              // }}
-              >
-                <MuiTextField
-                  label={t('Primary Doctor')}
-                  disabled={true}
-                  inputValue={singleCompletedBulk?.practitioner_information?.name}
-                  required={false}
-                />
-              </Box>
+              <MuiTextField
+                label={t('Primary Doctor')}
+                disabled={true}
+                inputValue={singleCompletedBulk?.practitioner_information?.name}
+                required={false}
+              />
             </Grid>
             <Grid
               item

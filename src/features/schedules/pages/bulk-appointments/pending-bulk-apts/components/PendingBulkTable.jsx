@@ -119,7 +119,13 @@ const PendingBulkTable = ({
         cell: (row) => <CustomTableCell value={row?.sub_speciality_information?.name || '-'} />,
         fixed: true,
       },
-
+      {
+        name: 'Bill Type',
+        sortable: false,
+        omit: false,
+        cell: (row) => <CustomTableCell value={row?.bill_type || '-'} />,
+        fixed: true,
+      },
       {
         name: 'No. Of Sessions',
         sortable: false,
