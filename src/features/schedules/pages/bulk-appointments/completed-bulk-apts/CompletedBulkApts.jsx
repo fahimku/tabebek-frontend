@@ -67,9 +67,9 @@ const CompletedBulkApts = () => {
       ...body,
       patient_id: filtersCompleteBulkApt?.patient_id || '',
       start_date: filtersCompleteBulkApt?.start_date
-        ? moment(filtersCompleteBulkApt?.start_date).format('MM-DD-YYYY')
+        ? moment(filtersCompleteBulkApt?.start_date).format('DD-MM-YYYY')
         : '',
-      end_date: filtersCompleteBulkApt?.end_date ? moment(filtersCompleteBulkApt?.end_date).format('MM-DD-YYYY') : '',
+      end_date: filtersCompleteBulkApt?.end_date ? moment(filtersCompleteBulkApt?.end_date).format('DD-MM-YYYY') : '',
       insurance_id: (filtersCompleteBulkApt?.insurance_id && filtersCompleteBulkApt?.insurance_id?.id) || '',
       so_number: filtersCompleteBulkApt?.so_number || '',
       bill_type: filtersCompleteBulkApt?.bill_type || '',
@@ -79,7 +79,7 @@ const CompletedBulkApts = () => {
           : '',
       insurance_id:
         filtersCompleteBulkApt?.bill_type === 'Insurance' || filtersCompleteBulkApt?.bill_type === ''
-          ? filtersCompleteBulkApt?.insurance_id
+          ? filtersCompleteBulkApt?.insurance_id?.id
           : '',
       invoice_number: filtersCompleteBulkApt?.invoice_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
@@ -178,7 +178,7 @@ const CompletedBulkApts = () => {
               label={t('invoice_number')}
               placeholder={t('Invoice Number')}
               required={false}
-              changehandler={(newValue) => handleFilter({ check: 'so_number', value: newValue })}
+              changehandler={(newValue) => handleFilter({ check: 'invoice_number', value: newValue })}
               control={control}
               rules={{
                 required: false,

@@ -41,6 +41,7 @@ import moment from 'moment';
 import { fTimeString } from 'src/utils/formatTime';
 import { check } from 'prettier';
 import CustomDatePicker from 'src/components/form/ReactDatePicker';
+import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
 
 const AppointmenDailyReport = () => {
   const dispatch = useDispatch();
@@ -83,8 +84,9 @@ const AppointmenDailyReport = () => {
     speciality_ids: filtersAppointmentDailyReport.speciality_ids || [],
     sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_id || [],
     staff_ids: filtersAppointmentDailyReport.staff_ids || [],
-    patient_ids: [filtersAppointmentDailyReport.patient_ids] || [],
+    patient_ids: [filtersAppointmentDailyReport.patient_ids?.id] || [],
     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
+    invoice_status: filtersAppointmentDailyReport.invoice_status || '',
     start_point: 0,
     limit: rowsPerPage,
     start_date: getDateFormate(filtersAppointmentDailyReport.start_date) || getDateFormate(getToday()),
@@ -101,7 +103,7 @@ const AppointmenDailyReport = () => {
   const handlePatientName = (newValue) => {
     setIsClear(false);
     // setValue('patient_ids', newValue?.id || '');
-    handleFilter({ check: 'patient_ids', value: newValue?.id });
+    handleFilter({ check: 'patient_ids', value: newValue });
     body.patient_ids = [newValue?.id] || [];
   };
 
@@ -111,8 +113,9 @@ const AppointmenDailyReport = () => {
     body.speciality_ids = filtersAppointmentDailyReport.speciality_ids?.map((item) => item?.id) || [];
     body.sub_speciality_ids = filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [];
     body.staff_ids = filtersAppointmentDailyReport.staff_ids?.map((item) => item?.id);
-    body.patient_ids = filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids] : [];
+    body.patient_ids = filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids?.id] : [];
     body.appointment_status = filtersAppointmentDailyReport.appointment_status;
+    body.invoice_status = filtersAppointmentDailyReport.invoice_status;
     body.start_date = getDateFormate(filtersAppointmentDailyReport.start_date) || getDateFormate(getToday());
     body.end_date = getDateFormate(filtersAppointmentDailyReport.end_date) || getDateFormate(getToday());
     body.created_by_id =
@@ -160,8 +163,11 @@ const AppointmenDailyReport = () => {
                     sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
                     staff_ids: filtersAppointmentDailyReport?.staff_ids?.map((item) => item?.id) || [],
                     branch_id: filtersAppointmentDailyReport?.branch_id?.id || buId,
-                    patient_ids: filtersAppointmentDailyReport.patient ? [filtersAppointmentDailyReport.patient] : [],
+                    patient_ids: filtersAppointmentDailyReport.patient_ids
+                      ? [filtersAppointmentDailyReport.patient_ids?.id]
+                      : [],
                     appointment_status: filtersAppointmentDailyReport.appointment_status || '',
+                    invoice_status: filtersAppointmentDailyReport.invoice_status || '',
                     start_point: filtersAppointmentDailyReport.start_point,
                     limit: filtersAppointmentDailyReport.limit,
                     start_date: getDateFormate(filtersAppointmentDailyReport.start_date),
@@ -210,8 +216,9 @@ const AppointmenDailyReport = () => {
       sub_speciality_ids: filtersAppointmentDailyReport.sub_speciality_ids?.map((item) => item?.id) || [],
       staff_ids: filtersAppointmentDailyReport?.staff_ids?.map((item) => item?.id) || [],
       branch_id: filtersAppointmentDailyReport?.branch_id.id || '',
-      patient_ids: filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids] : [],
+      patient_ids: filtersAppointmentDailyReport.patient_ids ? [filtersAppointmentDailyReport.patient_ids?.id] : [],
       appointment_status: filtersAppointmentDailyReport.appointment_status || '',
+      invoice_status: filtersAppointmentDailyReport.invoice_status || '',
       // start_point: filtersAppointmentDailyReport.start_point,
       start_point: 0,
       // limit: filtersAppointmentDailyReport.limit,
@@ -283,6 +290,7 @@ const AppointmenDailyReport = () => {
               'Payment Amount',
               'Payment Date',
               'Status',
+              'Created By',
             ],
 
             ...(flattenedArray || []),
@@ -350,8 +358,15 @@ const AppointmenDailyReport = () => {
           renderInput={(params) => <TextField focused {...params} label={t('Created By')} placeholder="Select..." />}
         />
       </Grid>
-      <Grid item xs={12} sm={6} md={3} xl={2}>
+      {/* <Grid item xs={12} sm={6} md={3} xl={2}>
         <SearchInvoicePatient fetchData={handlePatientName} isClear={isClear} />
+      </Grid> */}
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <SearchPatientForFilter
+          pObj={filtersAppointmentDailyReport?.patient_ids}
+          onObjChange={handlePatientName}
+          isClear={isClear}
+        />
       </Grid>
       <Grid item xs={12} sm={6} md={3} xl={2}>
         <Autocomplete
@@ -484,7 +499,21 @@ const AppointmenDailyReport = () => {
           ))}
         </MuiSelect>
       </Grid>
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
+        <Autocomplete
+          size="small"
+          options={['All', 'Not Invoiced', 'Invoiced']}
+          getOptionLabel={(option) => option || ''}
+          value={filtersAppointmentDailyReport.invoice_status}
+          onChange={(_, newValue) => {
+            handleFilter({ check: 'invoice_status', value: newValue });
+          }}
+          renderInput={(params) => (
+            <TextField focused {...params} label={t('Invoice Status')} placeholder="Select..." />
+          )}
+        />
+      </Grid>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('Start Date')}
           selected={filtersAppointmentDailyReport.start_date}
@@ -495,7 +524,7 @@ const AppointmenDailyReport = () => {
         />
       </Grid>
 
-      <Grid item xs={6} md={3}>
+      <Grid item xs={12} sm={6} md={3} xl={2}>
         <CustomDatePicker
           label={t('End Date')}
           selected={filtersAppointmentDailyReport?.end_date}

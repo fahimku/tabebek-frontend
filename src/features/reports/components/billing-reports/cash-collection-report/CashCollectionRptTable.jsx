@@ -1,11 +1,14 @@
-import { Box, Tooltip } from '@mui/material';
+import { Box, IconButton, Tooltip } from '@mui/material';
 import React, { useEffect, useState } from 'react';
 import DataTable from 'react-data-table-component';
 import { useSelector } from 'react-redux';
 import { useNavigate } from 'react-router-dom';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
+import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { getDateFormate } from 'src/constants/helper';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
+import SettingsIcon from '@mui/icons-material/Settings';
+
 import {
   LinearIndeterminate,
   customStyles,
@@ -43,6 +46,8 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
   const { paymentMethodCounts } = useSelector((state) => state.ReportsSlice);
 
   const [newValue, setNewValue] = useState([]);
+  const [omittedColumns, setOmittedColumns] = useState([]);
+  const [open, setOpen] = useState(false);
 
   const staticArr1 = [
     {
@@ -180,28 +185,67 @@ const CashCollectionRptTable = ({ tableData, filters, loading }) => {
       });
     });
 
-    setNewValue([...staticArr1, ...newArr, ...staticArr2]);
+    setNewValue([
+      ...staticArr1,
+      ...newArr,
+      ...staticArr2,
+      {
+        name: (
+          <>
+            <IconButton
+              onClick={() => {
+                setOpen(!open);
+              }}
+            >
+              <SettingsIcon />
+            </IconButton>
+          </>
+        ),
+
+        cell: (row) => <></>,
+        allowOverflow: true,
+        button: true,
+      },
+    ]);
   }, [paymentMethodCounts]);
+
+  const handleCheckboxChange = (columnName) => {
+    setOmittedColumns((prevColumns) =>
+      prevColumns.includes(columnName) ? prevColumns.filter((col) => col !== columnName) : [...prevColumns, columnName]
+    );
+  };
+  const visibleColumns = newValue.filter((column) => !omittedColumns?.includes(column?.name));
 
   return (
     <>
-      <DataTable
-        title={filters}
-        columns={newValue}
-        data={tableData}
-        pagination
-        paginationComponent={CustomTablePagination}
-        progressPending={loading}
-        progressComponent={<LinearIndeterminate />}
-        direction="auto"
-        fixedHeaderScrollHeight="75vh"
-        responsive
-        subHeaderAlign="right"
-        subHeaderWrap
-        fixedHeader
-        highlightOnHover
-        pointerOnHover
-        customStyles={customStyles}
+      {filters}
+      <Box pt="1rem">
+        <DataTable
+          title={''}
+          columns={visibleColumns}
+          data={tableData}
+          pagination
+          paginationComponent={CustomTablePagination}
+          progressPending={loading}
+          progressComponent={<LinearIndeterminate />}
+          direction="auto"
+          fixedHeaderScrollHeight="75vh"
+          responsive
+          subHeaderAlign="right"
+          subHeaderWrap
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          customStyles={customStyles}
+        />
+      </Box>
+      <DataTableSettingModal
+        open={open}
+        close={() => setOpen(false)}
+        tableColums={newValue}
+        omittedColumns={omittedColumns}
+        preDisabled={['']}
+        handleCheckboxChange={handleCheckboxChange}
       />
     </>
   );

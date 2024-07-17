@@ -88,30 +88,13 @@ const TimeChangeList = ({ row, index, watch }) => {
 
   return (
     <Box width="100%">
-      <CustomTimePicker label={t('From')} timeValue={watch('start_time')} getValue={handleTimeChange} />
-
-      {/* <MuiAutoComplete
-        name={`bulk_start_time`}
-        label=""
-        disableClearable={true}
-        list={row?.timeList || []}
-        getOptionDisabled={(option) => option?.status}
-        isOptionEqualToValue={(option, value) => option?.start_time === value?.start_time}
-        getOptionLabel={(option) => option?.start_time || ''}
-        changehandler={(newValue) => handleTimeChange(newValue)}
-        control={control}
-        rules={{
-          required: false,
-        }}
-      /> */}
+      <CustomTimePicker label={t('')} timeValue={watch('start_time')} getValue={handleTimeChange} />
     </Box>
   );
 };
 
 const BulkAvailabilityTable = ({ data, watch, docList }) => {
   const dispatch = useDispatch();
-
-  const { calSlotObj } = useSelector((state) => state.ApptCalendarSlice);
 
   const handleTableDate = (newValue, index, row) => {
     console.log('row', row);
@@ -134,7 +117,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
     {
       name: 'Sr#',
       omit: false,
-      width: '6%',
+      width: '80px',
       selector: (_, index) => `${index + 1}.`,
     },
     {
@@ -187,11 +170,11 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
         />
       ),
       omit: false,
-      width: '20%',
+      width: '200px',
       selector: (row) => row?.date,
     },
     {
-      name: 'Start time',
+      name: 'From',
       cell: (row, index) => <TimeChangeList row={row} index={index} watch={watch} />,
       omit: false,
       width: '20%',
@@ -200,7 +183,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
     {
       name: 'Duration',
       omit: false,
-      width: '200px',
+      width: '100px',
       selector: (row) => row?.duration,
       cell: (row, index) => {
         return (
@@ -229,11 +212,11 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       },
     },
     {
-      name: 'End Time',
-      // cell: (row) => row?.end_time?.slice(0, 5),
+      name: 'To',
+      // cell: (row) => row?.To?.slice(0, 5),
       cell: (row, index) => (
         <CustomTimePicker
-          label={t('To')}
+          label={t('')}
           disabled={true}
           timeValue={
             row?.start_time || row?.startTime
@@ -280,8 +263,8 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
 
         // </Box>
       ),
-      omit: false,
-      width: '10%',
+
+      width: '100px',
       selector: (row) => row?.status,
     },
   ];

@@ -320,7 +320,7 @@ const AppointmenDailyReportTable = ({
         close={() => setOpen(false)}
         tableColums={tableColums}
         omittedColumns={omittedColumns}
-        preDisabled={['Date', 'Patient Name', 'Doctor', 'Speciality', 'Date', 'Status']}
+        preDisabled={['Date', 'Patient Name']}
         handleCheckboxChange={handleCheckboxChange}
       />
     </>

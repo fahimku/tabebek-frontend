@@ -35,6 +35,7 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import moment from 'moment';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const docStr = (row) => {
   var dString = '';
@@ -410,20 +411,37 @@ const CashCollectionReport = () => {
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
+        {/* <MuiDatePicker
           name="start_date"
           label={t('Start date')}
-          maxDate={watch('end_date')}
           inputFormat="dd-MM-yyyy"
           handleChange={() => fetchList()}
           control={control}
           rules={{
             required: false,
           }}
+        /> */}
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={watch('start_date')}
+          // maxDate={watch('end_date')}
+          onChange={(newValue) => {
+            setValue('start_date', newValue);
+            fetchList();
+          }}
         />
       </Grid>
       <Grid item xs={6} md={3}>
-        <MuiDatePicker
+        <CustomDatePicker
+          label={t('End Date')}
+          selected={watch('end_date')}
+          // maxDate={watch('s')}
+          onChange={(newValue) => {
+            setValue('end_date', newValue);
+            fetchList();
+          }}
+        />
+        {/* <MuiDatePicker
           name="end_date"
           label={t('End Date')}
           minDate={watch('start_date')}
@@ -433,7 +451,7 @@ const CashCollectionReport = () => {
           rules={{
             required: false,
           }}
-        />
+        /> */}
       </Grid>
       {/* <Grid item xs={12} md={2}>
         <MuiSubmitBtn marginLeft="0" text={t('filter')} />

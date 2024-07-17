@@ -22,7 +22,8 @@ import { reportTableWrapper } from '../../insuranceCompanyReports/tawuniya-repor
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import moment from 'moment';
-import { handlePkgRptData } from 'src/features/reports/config/ReportsSlice';
+import { handleFilterPackageRefundReport, handlePkgRptData } from 'src/features/reports/config/ReportsSlice';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const PackageRefundReport = () => {
   const dispatch = useDispatch();
@@ -40,7 +41,7 @@ const PackageRefundReport = () => {
   });
   const { userData } = useSelector((state) => state.AuthSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { reportBUList, pkgRefundSummaryList } = useSelector((state) => state.ReportsSlice);
+  const { reportBUList, pkgRefundSummaryList, filterPackageRefundReport } = useSelector((state) => state.ReportsSlice);
 
   const [show, setShow] = useState(false);
   const [doctors, setDoctors] = useState([]);
@@ -49,29 +50,23 @@ const PackageRefundReport = () => {
   const [totalRows, setTotalRows] = useState(0);
 
   const body = {
-    order_number: watch('order_number'),
-    receipt_number: watch('receipt_number') || '',
-    business_unit_id: watch('business_unit_id')?.id || '',
-    staff_id: watch('staff_id')?.id || '',
     start_point: 0,
     limit: rowsPerPage,
-    patient_id: watch('patient_id') || '',
-    start_date: getDateFormate(watch('start_date')),
-    end_date: getDateFormate(watch('end_date')),
   };
 
   const fetchList = () => {
     setLoading(true);
-
-    body.business_unit_id = watch('business_unit_id').id || '';
-    body.patient_id = watch('patient_id') || '';
-    body.staff_id = watch('staff_id').id || '';
-    body.start_date = getDateFormate(watch('start_date'));
-    body.end_date = getDateFormate(watch('end_date'));
-    body.order_number = watch('order_number') || '';
-    body.receipt_number = watch('receipt_number') || '';
-
-    dispatch(GetPackageRefundSummary(body))
+    const obj = {
+      ...body,
+      business_unit_id: filterPackageRefundReport?.business_unit_id || '',
+      patient_id: filterPackageRefundReport?.patient_id || '',
+      staff_id: filterPackageRefundReport?.staff_id || '',
+      start_date: filterPackageRefundReport?.start_date || '',
+      end_date: filterPackageRefundReport?.end_date || '',
+      order_number: filterPackageRefundReport?.order_number || '',
+      receipt_number: filterPackageRefundReport?.receipt_number || '',
+    };
+    dispatch(GetPackageRefundSummary(obj))
       .unwrap()
       .then(({ data }) => {
         setTotalRows(data?.total_rows);
@@ -91,20 +86,20 @@ const PackageRefundReport = () => {
       dispatch(GetReportBUApi(userData?.id))
         .unwrap()
         .then(({ data: { data } }) => {
-          const body = {
-            search: watch('search'),
-            business_unit_id: watch('business_unit_id').id || '',
-            staff_id: watch('staff_id').id || '',
+          const obj = {
+            search: filterPackageRefundReport?.search || '',
+            business_unit_id: filterPackageRefundReport?.business_unit_id || '',
+            staff_id: filterPackageRefundReport?.staff_id || '',
             start_point: 0,
             limit: 10,
-            patient_id: watch('patient_id') || '',
-            start_date: getDateFormate(getToday()),
-            end_date: getDateFormate(getToday()),
-            order_number: watch('order_number'),
-            receipt_number: watch('receipt_number') || '',
+            patient_id: filterPackageRefundReport?.patient_id || '',
+            start_date: filterPackageRefundReport?.start_date || '',
+            end_date: filterPackageRefundReport?.end_date || '',
+            order_number: filterPackageRefundReport?.order_number || '',
+            receipt_number: filterPackageRefundReport?.receipt_number || '',
           };
 
-          dispatch(GetPackageRefundSummary(body))
+          dispatch(GetPackageRefundSummary(obj))
             .unwrap()
             .then(({ data }) => {
               setTotalRows(data?.total_rows);
@@ -114,10 +109,8 @@ const PackageRefundReport = () => {
     }
   }, []);
 
-  const handleFilters = () => {
-    body.start_point = 0;
-    body.limit = 10;
-    fetchList();
+  const handleFilter = (args) => {
+    dispatch(handleFilterPackageRefundReport(args));
   };
 
   const handlePageChange = (page) => {
@@ -169,16 +162,16 @@ const PackageRefundReport = () => {
 
     const fetchPromises = recordsArray.map((batch, index) => {
       const body = {
-        search: watch('search'),
-        business_unit_id: watch('business_unit_id').id || '',
-        staff_id: watch('staff_id').id || '',
-        patient_id: watch('patient_id') || '',
-        start_date: getDateFormate(watch('start_date')),
-        end_date: getDateFormate(watch('end_date')),
-        order_number: watch('order_number'),
-        receipt_number: watch('receipt_number') || '',
+        search: filterPackageRefundReport?.search || '',
+        business_unit_id: filterPackageRefundReport?.business_unit_id || '',
+        staff_id: filterPackageRefundReport?.staff_id || '',
+        patient_id: filterPackageRefundReport?.patient_id || '',
+        start_date: filterPackageRefundReport?.start_date || '',
+        end_date: filterPackageRefundReport?.end_date || '',
+        order_number: filterPackageRefundReport?.order_number || '',
+        receipt_number: filterPackageRefundReport?.receipt_number || '',
         start_point: index, // Adjust this according to your API
-        limit: 500,
+        limit: 5000,
       };
 
       return dispatch(ExportPackageAssignment(body))
@@ -205,8 +198,7 @@ const PackageRefundReport = () => {
           // Add speciality to the result array
           result.push([
             moment(row?.create_date).format('DD-MM-YYYY'),
-            `${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
-            row?.patient_mrn,
+            `${row?.patient_mrn} - ${row?.first_name} ${row?.middle_name} ${row?.family_name}`,
             row?.iqama_id_no,
             row?.country_name,
             row?.practitioner_name,
@@ -248,7 +240,6 @@ const PackageRefundReport = () => {
           [
             'From Date',
             'Patient Name',
-            'Patient MRN',
             'NID or Iqama ID',
             'Nationality',
             'Healthcare Practitioner',
@@ -283,7 +274,7 @@ const PackageRefundReport = () => {
           ],
           ...(newArr || []),
         ],
-        'PackageAssignmentReport'
+        'PackageRefundReport'
       );
     } catch (error) {
       console.error('Error fetching data:', error);
@@ -303,6 +294,7 @@ const PackageRefundReport = () => {
         <Autocomplete
           sx={insuranceStyle}
           size="small"
+          value={filterPackageRefundReport?.business_unit_id}
           options={logedinBusinessunitList}
           onChange={(_, newValue) => handleBusinessUnitId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
@@ -314,6 +306,7 @@ const PackageRefundReport = () => {
           sx={insuranceStyle}
           size="small"
           options={doctors}
+          value={filterPackageRefundReport?.staff_id}
           onChange={(_, newValue) => handleStaffId(newValue)}
           getOptionLabel={(option) => option?.name || ''}
           renderInput={(params) => <TextField focused {...params} label={t('Doctors')} placeholder="Choose" />}
@@ -327,6 +320,7 @@ const PackageRefundReport = () => {
           name="order_number"
           label={t('Order Number')}
           placeholder="123456"
+          inputValue={filterPackageRefundReport?.order_number}
           changehandler={(newValue) => setValue('order_number', newValue)}
           control={control}
           rules={{
@@ -347,6 +341,11 @@ const PackageRefundReport = () => {
         />
       </Grid> */}
       <Grid item xs={6} md={3}>
+        <CustomDatePicker
+          label={t('Start Date')}
+          selected={filterPackageRefundReport?.start_date}
+          // onChange={(date) =>  handleEndDate(date)}
+        />
         <MuiDatePicker
           name="start_date"
           label={t('Start date')}
@@ -359,6 +358,11 @@ const PackageRefundReport = () => {
         />
       </Grid>
       <Grid item xs={6} md={3}>
+        <CustomDatePicker
+          label={t('end_date')}
+          selected={filterPackageRefundReport?.end_date}
+          // onChange={(date) =>  handleEndDate(date)}
+        />
         <MuiDatePicker
           name="end_date"
           label={t('End Date')}

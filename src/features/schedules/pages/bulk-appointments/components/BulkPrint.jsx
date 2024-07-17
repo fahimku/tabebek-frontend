@@ -198,7 +198,7 @@ export default function BulkPrint({ bulkData }) {
               <Text style={styles.titleEng1}>
                 Nationality / <Text style={styles.titleArabic1}>جنسية</Text>
               </Text>
-              <Text style={styles.subTitle}>{`${bulkData?.patient_information?.country_name || '-'}`}</Text>
+              <Text style={styles.subTitle}>{`${bulkData?.patient_information?.name || '-'}`}</Text>
             </View>
 
             <View style={styles.mtb3}>
@@ -241,7 +241,7 @@ export default function BulkPrint({ bulkData }) {
               <Text style={styles.titleEng1}>
                 Specialty / <Text style={styles.titleArabic1}>تخصص</Text>
               </Text>
-              <Text style={styles.subTitle}>{`${bulkData?.speciality_info?.name || '-'}`}</Text>
+              <Text style={styles.subTitle}>{`${bulkData?.bu_speciality_information?.name || '-'}`}</Text>
             </View>
 
             <View style={styles.mtb3}>
@@ -281,7 +281,7 @@ export default function BulkPrint({ bulkData }) {
             </View> */}
             <View style={styles.mtb3}>
               <Text style={styles.titleEng1}>Business Unit:</Text>
-              <Text style={styles.subTitle}>{`${bulkData?.parent_appointment_information?.name || '-'}`}</Text>
+              <Text style={styles.subTitle}>{`${bulkData?.business_unit_information?.name || '-'}`}</Text>
             </View>
           </View>
         </View>

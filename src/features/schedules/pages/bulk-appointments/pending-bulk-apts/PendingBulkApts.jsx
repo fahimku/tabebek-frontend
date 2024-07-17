@@ -57,8 +57,8 @@ const PendingBulkApts = () => {
     const fetchObj = {
       ...body,
       patient_id: filtersBulkApt?.patient_id || '',
-      start_date: filtersBulkApt?.start_date ? moment(filtersBulkApt?.start_date).format('MM-DD-YYYY') : '',
-      end_date: filtersBulkApt?.end_date ? moment(filtersBulkApt?.end_date).format('MM-DD-YYYY') : '',
+      start_date: filtersBulkApt?.start_date ? moment(filtersBulkApt?.start_date).format('DD-MM-YYYY') : '',
+      end_date: filtersBulkApt?.end_date ? moment(filtersBulkApt?.end_date).format('DD-MM-YYYY') : '',
       insurance_id: (filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id) || '',
       so_number: filtersBulkApt?.so_number || '',
       bill_type: filtersBulkApt?.bill_type || '',
@@ -66,7 +66,7 @@ const PendingBulkApts = () => {
         filtersBulkApt?.bill_type === 'Credit' || filtersBulkApt?.bill_type === '' ? filtersBulkApt?.bill_type : '',
       insurance_id:
         filtersBulkApt?.bill_type === 'Insurance' || filtersBulkApt?.bill_type === ''
-          ? filtersBulkApt?.insurance_id
+          ? filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id
           : '',
       invoice_number: filtersBulkApt?.invoice_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
@@ -165,7 +165,7 @@ const PendingBulkApts = () => {
               label={t('invoice_number')}
               placeholder={t('Invoice Number')}
               required={false}
-              changehandler={(newValue) => handleFilter({ check: 'so_number', value: newValue })}
+              changehandler={(newValue) => handleFilter({ check: 'invoice_number', value: newValue })}
               control={control}
               rules={{
                 required: false,
