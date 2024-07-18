@@ -41,6 +41,12 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
       .then(({ data, success }) => {
         if (data.success) {
           dispatch(handleTableChange({ check: 'doc', newValue, slots: data, index }));
+          dispatch(
+            handleTableChange({
+              check: 'chkSession',
+              index,
+            })
+          );
         }
       });
   };
@@ -84,6 +90,12 @@ const TimeChangeList = ({ row, index, watch }) => {
         index,
       })
     );
+    dispatch(
+      handleTableChange({
+        check: 'chkSession',
+        index,
+      })
+    );
   };
 
   return (
@@ -109,6 +121,12 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       .then(({ data, success }) => {
         if (data.success) {
           dispatch(handleTableChange({ check: 'date', newValue, slots: data, index }));
+          dispatch(
+            handleTableChange({
+              check: 'chkSession',
+              index,
+            })
+          );
         }
       });
   };
@@ -151,6 +169,12 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
               renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
               onChange={(_, newValue) => {
                 dispatch(handleTableChange({ check: 'speciality', newValue, index }));
+                dispatch(
+                  handleTableChange({
+                    check: 'chkSession',
+                    index,
+                  })
+                );
               }}
             />
           </Box>
@@ -205,6 +229,12 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
               renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
               onChange={(_, newValue) => {
                 dispatch(handleTableChange({ check: 'duration', newValue, index }));
+                dispatch(
+                  handleTableChange({
+                    check: 'chkSession',
+                    index,
+                  })
+                );
               }}
             />
           </Box>

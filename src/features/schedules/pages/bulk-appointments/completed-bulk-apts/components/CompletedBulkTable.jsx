@@ -67,7 +67,8 @@ const CompletedBulkTable = ({
       name: 'Date',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+      // selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : '-'),
+      selector: (row) => (row?.appointment_date ? getDateFormate(new Date(row?.appointment_date)) : '-'),
     },
     {
       name: 'Patient',

@@ -78,7 +78,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
   const maxExpiryDate = new Date(
     Math.max(
       ...availabilityList.map((element) => {
-        return new Date(element.date);
+        return new Date(element?.date);
       })
     )
   );
@@ -361,7 +361,6 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
             .unwrap()
             .then(({ data }) => {
               if (data.success) {
-                console.log('checkAvlData', checkAvlData);
                 checkAvlData.length > 0 &&
                   checkAvlData.map((item) => {
                     return dispatch(
@@ -380,6 +379,12 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                       })
                     );
                   });
+
+                dispatch(
+                  handleTableChange({
+                    check: 'addChkSession',
+                  })
+                );
               }
             });
         });

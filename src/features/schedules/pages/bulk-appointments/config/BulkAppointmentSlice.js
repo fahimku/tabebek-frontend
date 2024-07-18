@@ -6,10 +6,15 @@ import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 
 const checkStatusTable = (payload) => {
   const roster = payload?.newValue?.checkAvlData?.roster_info?.roster;
-  const classTime = payload?.newValue?.info?.roster_info?.class_time;
-  const customBreak = payload?.newValue?.info?.roster_info?.custom_break;
-  const bookTime = payload?.newValue?.info?.roster_info?.book_time;
-  const tempBreak = payload?.newValue?.info?.roster_info?.temp_break;
+  // const classTime = payload?.newValue?.info?.roster_info?.class_time;
+  // const customBreak = payload?.newValue?.info?.roster_info?.custom_break;
+  // const bookTime = payload?.newValue?.info?.roster_info?.book_time;
+  // const tempBreak = payload?.newValue?.info?.roster_info?.temp_break;
+  const classTime = payload?.newValue?.checkAvlData?.roster_info?.class_time;
+  const customBreak = payload?.newValue?.checkAvlData?.roster_info?.custom_break;
+  const bookTime = payload?.newValue?.checkAvlData?.roster_info?.book_time;
+  const tempBreak = payload?.newValue?.checkAvlData?.roster_info?.temp_break;
+  // console.log('payload?.newValue?.checkAvlData', payload?.newValue?.checkAvlData);
 
   const start_t = moment(payload?.newValue.startTime, 'hh:mm A').format('HH:mm');
   const end_t = moment(moment(payload?.newValue.startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
@@ -127,7 +132,6 @@ const checkStatusTable = (payload) => {
       }
     }
   } else {
-    console.log('here come plz->');
     status = 'UnAvailable';
     color_code = 'red';
   }
@@ -434,7 +438,6 @@ const BulkAppointmentSlice = createSlice({
         const customBreak = payload?.slots?.roster_info?.custom_break;
         const bookTime = payload?.slots?.roster_info?.book_time;
         const tempBreak = payload?.slots?.roster_info?.temp_break;
-        arr[payload.index].speciality = payload?.slots?.data[0];
 
         const start_t = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
         const end_t = moment(moment(arr[payload.index].startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
@@ -577,11 +580,13 @@ const BulkAppointmentSlice = createSlice({
 
         let status = 'Available';
         let color_code = '#168949';
+        arr[payload.index].check = '';
 
         if (roster?.available_status) {
           if (start_t < roster?.start_time || end_t > roster?.end_time) {
             status = 'UnAvailable';
             color_code = 'red';
+            arr[payload.index].check = 'roster';
           } else if (customBreak && customBreak.length > 0) {
             let available = true;
             const newStartTime = moment(start_t, ['h:mm A']).format('HH:mm');
@@ -606,16 +611,14 @@ const BulkAppointmentSlice = createSlice({
             if (!available) {
               status = 'UnAvailable';
               color_code = 'red';
+              arr[payload.index].check = 'customBreak';
             }
           } else if (bookTime && bookTime.length > 0) {
-            console.log('bookTime', bookTime);
             let available = true;
             const newStartTime = moment(start_t, ['h:mm A']).format('HH:mm');
             const newEndTime = moment(end_t, ['h:mm A']).format('HH:mm');
 
             bookTime.forEach((val) => {
-              console.log('bookTime', bookTime);
-
               if (available) {
                 const existingStartTime = moment(val.start_time, ['h:mm A']).format('HH:mm');
                 const existingEndTime = moment(val.end_time, ['h:mm A']).format('HH:mm');
@@ -634,6 +637,7 @@ const BulkAppointmentSlice = createSlice({
             if (!available) {
               status = 'UnAvailable';
               color_code = 'red';
+              arr[payload.index].check = 'bookTime';
             }
           } else if (tempBreak && tempBreak.length > 0) {
             let available = true;
@@ -659,6 +663,7 @@ const BulkAppointmentSlice = createSlice({
             if (!available) {
               status = 'UnAvailable';
               color_code = 'red';
+              arr[payload.index].check = 'tempBreak';
             }
           } else if (classTime && classTime.length > 0) {
             let available = true;
@@ -686,14 +691,42 @@ const BulkAppointmentSlice = createSlice({
             if (!available) {
               status = 'UnAvailable';
               color_code = 'red';
+              arr[payload.index].check = 'classTime';
             }
           }
         } else {
           status = 'UnAvailable';
           color_code = 'red';
+          arr[payload.index].check = 'available_status';
         }
         arr[payload.index].status = status;
         arr[payload.index].color_code = color_code;
+        const newArr = arr.map((val, index) => {
+          const obj = { ...val };
+
+          // if (!arr[payload.index].check || !arr[payload.index].check === 'Session') {
+          //   if (arr[payload.index].date === obj.date) {
+          //     const currentEndTime = moment(obj.endTime, ['h:mm A']).format('HH:mm');
+
+          //     if (start_t > currentEndTime) {
+          //       obj.status = 'Available';
+          //       obj.color_code = '#168949';
+          //       obj[payload.index].check = '';
+          //     } else {
+          //       obj.status = 'Unavailable';
+          //       obj.color_code = 'red';
+          //       arr[payload.index].check = 'Session';
+          //     }
+          //   }
+          //   // else {
+          //   //   obj.status = 'Available';
+          //   //   obj.color_code = '#168949';
+          //   // }
+          // }
+
+          return obj;
+        });
+        arr = newArr;
 
         state.availabilityList = arr;
       } else if (payload?.check === 'speciality') {
@@ -966,16 +999,101 @@ const BulkAppointmentSlice = createSlice({
         arr[payload.index].status = status;
         arr[payload.index].color_code = color_code;
         state.availabilityList = arr;
+      } else if (payload?.check === 'addChkSession') {
+        let previous = null;
+        const newArr = arr.map((val, index) => {
+          const obj = { ...val };
+
+          if (!previous) {
+            previous = obj;
+            obj.status = 'Available';
+            obj.color_code = '#168949';
+            return obj;
+          } else {
+            if (obj.date === previous.date) {
+              const previousEndTime = moment(previous.endTime, ['h:mm A']).format('HH:mm');
+              const currentStartTime = moment(obj.startTime, ['h:mm A']).format('HH:mm');
+
+              if (previousEndTime > currentStartTime) {
+                obj.status = 'Unavailable';
+                obj.color_code = 'red';
+              } else {
+                obj.status = 'Available';
+                obj.color_code = '#168949';
+              }
+            } else {
+              obj.status = 'Available';
+              obj.color_code = '#168949';
+            }
+            previous = obj;
+            return obj;
+          }
+        });
+        state.availabilityList = newArr;
+      } else if (payload?.check === 'chkSession') {
+        const chckObj = arr[payload.index];
+        const newArr = arr.map((val, idx) => {
+          const obj = { ...val };
+
+          if (idx !== payload.index) {
+            if (obj.date === chckObj.date) {
+              const newStartTime = moment(chckObj.startTime, ['h:mm A']).format('HH:mm');
+              const newEndTime = moment(chckObj.endTime, ['h:mm A']).format('HH:mm');
+              const existingStartTime = moment(obj.startTime, ['h:mm A']).format('HH:mm');
+              const existingEndTime = moment(obj.endTime, ['h:mm A']).format('HH:mm');
+
+              if (
+                (newStartTime < existingEndTime && newEndTime > existingStartTime) || // Overlaps
+                (newStartTime <= existingStartTime && newEndTime >= existingEndTime) || // Encompasses
+                (newStartTime > existingStartTime && newEndTime < existingEndTime)
+              ) {
+                obj.status = 'Unavailable';
+                obj.color_code = 'red';
+              } else {
+                obj.status = 'Available';
+                obj.color_code = '#168949';
+              }
+            }
+          }
+          return obj;
+
+          // if (!previous) {
+          //   previous = obj;
+          //   obj.status = 'Available';
+          //   obj.color_code = '#168949';
+          //   return obj;
+          // } else {
+          //   if (obj.date === previous.date) {
+          //     const previousEndTime = moment(previous.endTime, ['h:mm A']).format('HH:mm');
+          //     const currentStartTime = moment(obj.startTime, ['h:mm A']).format('HH:mm');
+
+          //     if (previousEndTime > currentStartTime) {
+          //       obj.status = 'Unavailable';
+          //       obj.color_code = 'red';
+          //     } else {
+          //       obj.status = 'Available';
+          //       obj.color_code = '#168949';
+          //     }
+          //   } else {
+          //     obj.status = 'Available';
+          //     obj.color_code = '#168949';
+          //   }
+          //   previous = obj;
+          //   return obj;
+          // }
+        });
+        state.availabilityList = newArr;
       } else if (payload?.check === 'newList') {
         const value = payload.newValue;
 
-        const { status, color_code } = checkStatusTable(payload);
+        const { status, color_code } = checkStatusTable(payload, arr);
 
         state.availabilityList = [...(arr || []), { ...value, status, color_code }];
       } else if (payload?.check === 'removeAll') {
         state.availabilityList = [];
       }
     },
+
     handleAvailability: (state, { payload }) => {
       var arr = [...state.availabilityList];
       if (payload?.check === 'doc') {
@@ -1093,27 +1211,26 @@ const BulkAppointmentSlice = createSlice({
             newArr.push(newObj);
           }
 
-          // if (item?.date === checkDate) {
-          //   var totalSeconds = toSeconds(checkEndTime);
-          //   var durationSeconds = toSeconds(`00:${payload.duration}`);
-          //   var newSeconds1 = totalSeconds + durationSeconds;
-          //   var newEndTime = toHoursAndMinutes(newSeconds1);
-          //   var timeListLastIndex = toSeconds(newArr[newArr?.length - 1]?.start_time);
+          if (item?.date === checkDate) {
+            var totalSeconds = toSeconds(checkEndTime);
+            var durationSeconds = toSeconds(`00:${payload.duration}`);
+            var newSeconds1 = totalSeconds + durationSeconds;
+            var newEndTime = toHoursAndMinutes(newSeconds1);
+            var timeListLastIndex = toSeconds(newArr[newArr?.length - 1]?.start_time);
 
-          //   if (newSeconds1 > timeListLastIndex) {
-          //     mainStartTime.status = true;
-          //   } else {
-          //     mainStartTime.start_time = checkEndTime?.slice(0, 5);
-          //     var checkListForStatus = newArr?.find((i) => toSeconds(i?.start_time) === totalSeconds);
-          //     mainStartTime.status = checkListForStatus?.status;
-          //     mainEndTime = newEndTime;
-          //     checkEndTime = newEndTime;
-          //   }
-          // } else {
-          //   checkDate = item?.date;
-          //   checkEndTime = payload?.endTime;
-          // }
-          // }
+            if (newSeconds1 > timeListLastIndex) {
+              mainStartTime.status = true;
+            } else {
+              mainStartTime.start_time = checkEndTime?.slice(0, 5);
+              var checkListForStatus = newArr?.find((i) => toSeconds(i?.start_time) === totalSeconds);
+              mainStartTime.status = checkListForStatus?.status;
+              mainEndTime = newEndTime;
+              checkEndTime = newEndTime;
+            }
+          } else {
+            checkDate = item?.date;
+            checkEndTime = payload?.endTime;
+          }
 
           arr.push({
             selectedDoc: payload.doctor,
