@@ -79,11 +79,38 @@ const CompletedBulkApts = () => {
           : '',
       insurance_id:
         filtersCompleteBulkApt?.bill_type === 'Insurance' || filtersCompleteBulkApt?.bill_type === ''
-          ? filtersCompleteBulkApt?.insurance_id?.id
+          ? filtersCompleteBulkApt?.insurance_id && filtersCompleteBulkApt?.insurance_id?.id
           : '',
       invoice_number: filtersCompleteBulkApt?.invoice_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
     };
+
+    // const fetchObj = {
+    //   ...body,
+    //   patient_id: filtersCompleteBulkApt?.patient_id || '',
+    //   start_date: filtersCompleteBulkApt?.start_date
+    //     ? moment(filtersCompleteBulkApt?.start_date).format('DD-MM-YYYY')
+    //     : '',
+    //   end_date: filtersCompleteBulkApt?.end_date ? moment(filtersCompleteBulkApt?.end_date).format('DD-MM-YYYY') : '',
+    //   insurance_id:
+    //     filtersCompleteBulkApt?.bill_type === 'Insurance' || filtersCompleteBulkApt?.insurance_id?.id
+    //       ? filtersCompleteBulkApt?.insurance_id?.id
+    //       : '',
+
+    //   // insurance_id:
+    //   //   filtersCompleteBulkApt?.insurance_id && filtersCompleteBulkApt?.insurance_id?.id
+    //   //     ? filtersCompleteBulkApt?.insurance_id?.id
+    //   //     : '',
+    //   so_number: filtersCompleteBulkApt?.so_number || '',
+    //   bill_type: filtersCompleteBulkApt?.bill_type || '',
+    //   credit_id:
+    //     filtersCompleteBulkApt?.bill_type === 'Credit' || filtersCompleteBulkApt?.bill_type === ''
+    //       ? filtersCompleteBulkApt?.bill_type
+    //       : '',
+
+    //   invoice_number: filtersCompleteBulkApt?.invoice_number || '',
+    //   business_unit_id: userData?.default_login_business_unit_id,
+    // };
 
     dispatch(GetCompletedBulkApts(fetchObj))
       .unwrap()

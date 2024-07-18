@@ -438,7 +438,6 @@ const BulkAppointmentSlice = createSlice({
         const customBreak = payload?.slots?.roster_info?.custom_break;
         const bookTime = payload?.slots?.roster_info?.book_time;
         const tempBreak = payload?.slots?.roster_info?.temp_break;
-        arr[payload.index].speciality = payload?.slots?.data[0];
 
         const start_t = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
         const end_t = moment(moment(arr[payload.index].startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
@@ -581,11 +580,13 @@ const BulkAppointmentSlice = createSlice({
 
         let status = 'Available';
         let color_code = '#168949';
+        arr[payload.index].check = '';
 
         if (roster?.available_status) {
           if (start_t < roster?.start_time || end_t > roster?.end_time) {
             status = 'UnAvailable';
             color_code = 'red';
+            arr[payload.index].check = 'roster';
           } else if (customBreak && customBreak.length > 0) {
             let available = true;
             const newStartTime = moment(start_t, ['h:mm A']).format('HH:mm');
@@ -610,16 +611,14 @@ const BulkAppointmentSlice = createSlice({
             if (!available) {
               status = 'UnAvailable';
               color_code = 'red';
+              arr[payload.index].check = 'customBreak';
             }
           } else if (bookTime && bookTime.length > 0) {
-            console.log('bookTime', bookTime);
             let available = true;
             const newStartTime = moment(start_t, ['h:mm A']).format('HH:mm');
             const newEndTime = moment(end_t, ['h:mm A']).format('HH:mm');
 
             bookTime.forEach((val) => {
-              console.log('bookTime', bookTime);
-
               if (available) {
                 const existingStartTime = moment(val.start_time, ['h:mm A']).format('HH:mm');
                 const existingEndTime = moment(val.end_time, ['h:mm A']).format('HH:mm');
@@ -638,6 +637,7 @@ const BulkAppointmentSlice = createSlice({
             if (!available) {
               status = 'UnAvailable';
               color_code = 'red';
+              arr[payload.index].check = 'bookTime';
             }
           } else if (tempBreak && tempBreak.length > 0) {
             let available = true;
@@ -663,6 +663,7 @@ const BulkAppointmentSlice = createSlice({
             if (!available) {
               status = 'UnAvailable';
               color_code = 'red';
+              arr[payload.index].check = 'tempBreak';
             }
           } else if (classTime && classTime.length > 0) {
             let available = true;
@@ -690,14 +691,42 @@ const BulkAppointmentSlice = createSlice({
             if (!available) {
               status = 'UnAvailable';
               color_code = 'red';
+              arr[payload.index].check = 'classTime';
             }
           }
         } else {
           status = 'UnAvailable';
           color_code = 'red';
+          arr[payload.index].check = 'available_status';
         }
         arr[payload.index].status = status;
         arr[payload.index].color_code = color_code;
+        const newArr = arr.map((val, index) => {
+          const obj = { ...val };
+
+          // if (!arr[payload.index].check || !arr[payload.index].check === 'Session') {
+          //   if (arr[payload.index].date === obj.date) {
+          //     const currentEndTime = moment(obj.endTime, ['h:mm A']).format('HH:mm');
+
+          //     if (start_t > currentEndTime) {
+          //       obj.status = 'Available';
+          //       obj.color_code = '#168949';
+          //       obj[payload.index].check = '';
+          //     } else {
+          //       obj.status = 'Unavailable';
+          //       obj.color_code = 'red';
+          //       arr[payload.index].check = 'Session';
+          //     }
+          //   }
+          //   // else {
+          //   //   obj.status = 'Available';
+          //   //   obj.color_code = '#168949';
+          //   // }
+          // }
+
+          return obj;
+        });
+        arr = newArr;
 
         state.availabilityList = arr;
       } else if (payload?.check === 'speciality') {
@@ -1057,7 +1086,7 @@ const BulkAppointmentSlice = createSlice({
       } else if (payload?.check === 'newList') {
         const value = payload.newValue;
 
-        const { status, color_code } = checkStatusTable(payload);
+        const { status, color_code } = checkStatusTable(payload, arr);
 
         state.availabilityList = [...(arr || []), { ...value, status, color_code }];
       } else if (payload?.check === 'removeAll') {
