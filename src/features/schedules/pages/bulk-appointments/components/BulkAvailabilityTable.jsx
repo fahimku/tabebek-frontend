@@ -41,12 +41,7 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
       .then(({ data, success }) => {
         if (data.success) {
           dispatch(handleTableChange({ check: 'doc', newValue, slots: data, index }));
-          dispatch(
-            handleTableChange({
-              check: 'chkSession',
-              index,
-            })
-          );
+          
         }
       });
   };
@@ -109,7 +104,6 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
   const dispatch = useDispatch();
 
   const handleTableDate = (newValue, index, row) => {
-    console.log('row', row);
     dispatch(
       CalendarSpStaff({
         date: moment(newValue).format('DD-MM-YYYY'),
@@ -121,12 +115,6 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       .then(({ data, success }) => {
         if (data.success) {
           dispatch(handleTableChange({ check: 'date', newValue, slots: data, index }));
-          dispatch(
-            handleTableChange({
-              check: 'chkSession',
-              index,
-            })
-          );
         }
       });
   };
@@ -158,7 +146,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
               label={t('')}
               value={row?.speciality}
               disableClearable={true}
-              options={row?.info?.data}
+              options={row?.specialityList || []}
               isOptionEqualToValue={(option, value) => option?.speciality_name === value?.speciality_name}
               getOptionLabel={(option) => option?.speciality_name || ''}
               renderOption={(props, option) => (
@@ -209,37 +197,37 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       omit: false,
       width: '100px',
       selector: (row) => row?.duration,
-      cell: (row, index) => {
-        return (
-          <Box width={'100%'}>
-            <Autocomplete
-              name="duration"
-              disabled={true}
-              label={t('')}
-              value={row?.duration}
-              disableClearable={true}
-              options={row?.info?.slot_info?.duration?.split(',')}
-              isOptionEqualToValue={(option, value) => option === value}
-              getOptionLabel={(option) => option || ''}
-              renderOption={(props, option) => (
-                <li {...props} key={option.id}>
-                  {option}
-                </li>
-              )}
-              renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
-              onChange={(_, newValue) => {
-                dispatch(handleTableChange({ check: 'duration', newValue, index }));
-                dispatch(
-                  handleTableChange({
-                    check: 'chkSession',
-                    index,
-                  })
-                );
-              }}
-            />
-          </Box>
-        );
-      },
+      // cell: (row, index) => {
+      //   return (
+      //     <Box width={'100%'}>
+      //       <Autocomplete
+      //         name="duration"
+      //         disabled={true}
+      //         label={t('')}
+      //         value={row?.duration}
+      //         disableClearable={true}
+      //         options={row?.info?.slot_info?.duration?.split(',') || []}
+      //         isOptionEqualToValue={(option, value) => option === value}
+      //         getOptionLabel={(option) => option || ''}
+      //         renderOption={(props, option) => (
+      //           <li {...props} key={option.id}>
+      //             {option}
+      //           </li>
+      //         )}
+      //         renderInput={(params) => <TextField {...params} label="" variant="outlined" focused size="small" />}
+      //         onChange={(_, newValue) => {
+      //           dispatch(handleTableChange({ check: 'duration', newValue, index }));
+      //           dispatch(
+      //             handleTableChange({
+      //               check: 'chkSession',
+      //               index,
+      //             })
+      //           );
+      //         }}
+      //       />
+      //     </Box>
+      //   );
+      // },
     },
     {
       name: 'To',
@@ -249,17 +237,18 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
           label={t('')}
           disabled={true}
           timeValue={
-            row?.start_time || row?.startTime
-              ? moment(moment(row?.start_time || row?.startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
-                  .add(row.duration, 'minutes')
-                  .format('HH:mm A')
-              : ''
+            row?.endTime || ''
+            // row?.start_time || row?.startTime
+            //   ? moment(moment(row?.start_time || row?.startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
+            //       .add(row.duration, 'minutes')
+            //       .format('HH:mm A')
+            //   : ''
           }
         />
       ),
       omit: false,
       width: '200px',
-      selector: (row) => row?.end_time,
+      selector: (row) => row?.endTime,
     },
     {
       name: 'Status',
@@ -303,7 +292,7 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
     <>
       <DataTable
         columns={tableColums}
-        data={data}
+        data={data || []}
         direction="auto"
         responsive
         subHeaderAlign="right"

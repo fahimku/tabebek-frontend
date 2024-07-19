@@ -25,6 +25,7 @@ import {
   handleBulkData,
   handleBulkTimeList,
   handleEmptyBulkModal,
+  handleMainDoctorRoster,
   handleSpSubspDocList,
   handleTableChange,
   handleTableDoc,
@@ -350,43 +351,58 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
           if (!success) {
             return false;
           }
-
           dispatch(
-            CalendarSpStaff({
-              date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
-              practitioner_id: watch('staff_id').id,
-              allow_multiple_appointments: watch('staff_id')?.allow_multiple_appointments,
+            handleTableChange({
+              check: 'newList',
+              newValue: {
+                startTime: watch('start_time'),
+                endTime: watch('end_time'),
+                duration: watch('duration'),
+                doctor: watch('staff_id'),
+                speciality: watch('speciality_id'),
+                data: checkAvlData,
+                specialityList: calendarSpList.filter((v, i) => {
+                  return i !== 0;
+                }),
+              },
             })
-          )
-            .unwrap()
-            .then(({ data }) => {
-              if (data.success) {
-                checkAvlData.length > 0 &&
-                  checkAvlData.map((item) => {
-                    return dispatch(
-                      handleTableChange({
-                        check: 'newList',
-                        newValue: {
-                          startTime: watch('start_time'),
-                          endTime: watch('end_time'),
-                          duration: watch('duration'),
-                          doctor: watch('staff_id'),
-                          speciality: watch('speciality_id'),
-                          date: item?.date,
-                          info: data,
-                          checkAvlData: item,
-                        },
-                      })
-                    );
-                  });
+          );
 
-                dispatch(
-                  handleTableChange({
-                    check: 'addChkSession',
-                  })
-                );
-              }
-            });
+          // dispatch(
+          //   CalendarSpStaff({
+          //     date: watch('date') ? moment(watch('date')).format('DD-MM-YYYY') : moment().format('DD-MM-YYYY'),
+          //     practitioner_id: watch('staff_id').id,
+          //     allow_multiple_appointments: watch('staff_id')?.allow_multiple_appointments,
+          //   })
+          // )
+          //   .unwrap()
+          //   .then(({ data }) => {
+          //     if (data.success) {
+          //       // checkAvlData.length > 0 &&
+          //       //   checkAvlData.map((item) => {
+          //       //     return dispatch(
+          //       //       handleTableChange({
+          //       //         check: 'newList',
+          //       //         newValue: {
+          //       //           startTime: watch('start_time'),
+          //       //           endTime: watch('end_time'),
+          //       //           duration: watch('duration'),
+          //       //           doctor: watch('staff_id'),
+          //       //           speciality: watch('speciality_id'),
+          //       //           date: item?.date,
+          //       //           info: data,
+          //       //           checkAvlData: item,
+          //       //         },
+          //       //       })
+          //       //     );
+          //       //   });
+          //       // dispatch(
+          //       //   handleTableChange({
+          //       //     check: 'addChkSession',
+          //       //   })
+          //       // );
+          //     }
+          //   });
         });
     } else {
       toast.warning('please select all fields...!');
@@ -488,10 +504,10 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
   };
 
   const handleClose = () => {
-    dispatch(handleEmptyBulkModal());
+    reset();
     dispatch(
-      handleAvailability({
-        check: 'empty',
+      handleTableChange({
+        check: 'removeAll',
       })
     );
 
@@ -531,6 +547,7 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                     .then(({ data, success }) => {
                       // if (success) setValue('speciality_id', data.data[1] || '');
                       if (data?.success) {
+                        dispatch(handleMainDoctorRoster(data?.data));
                         dispatch(
                           handleSpSubspDocList({
                             spId: singleBulkData?.speciality_information?.id,
@@ -561,51 +578,6 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
                     });
                 }
               });
-
-            // dispatch(GetBulkSpecialitySubSp(data[0]?.id))
-            //   .unwrap()
-            //   .then(({ data }) => {
-            //     if (data?.success) {
-            //       // console.log('singleBulkData', singleBulkData);
-            //       // func. to get doctor & time list
-            //       // dispatch(
-            //       //   GetBulkDoctors({
-            //       //     business_unit_id: buData,
-            //       //     sub_speciality_id: singleBulkData?.sub_speciality_information?.id,
-            //       //     appointment_date: getDateFormate(getToday()),
-            //       //   })
-            //       // )
-            //       //   .unwrap()
-            //       //   .then(({ data }) => {
-            //       //     if (data?.success) {
-            //       //       const index = data?.data?.findIndex((i) => i?.id === singleBulkData?.staff_information?.id);
-            //       //       dispatch(
-            //       //         handleBulkTimeList({
-            //       //           doctor: data?.data[index],
-            //       //           duration: singleBulkData?.service_duration,
-            //       //         })
-            //       //       );
-            //       //       setValue('staff_id', data?.data[index]);
-            //       //     }
-            //       //   });
-            //       // setValue('speciality_id', {
-            //       //   id: singleBulkData?.speciality_information?.id,
-            //       //   speciality_name: singleBulkData?.speciality_information?.name,
-            //       // });
-            //       // setValue('sub_specialty_id', {
-            //       //   id: singleBulkData?.sub_speciality_information?.id,
-            //       //   speciality_name: singleBulkData?.sub_speciality_information?.name,
-            //       // });
-            //       //   singleBulkData?.session_day?.map((item) => {
-            //       //     dispatch(
-            //       //       handleWeekDays({
-            //       //         selected: item,
-            //       //         newValue: true,
-            //       //       })
-            //       //     );
-            //       //   });
-            //     }
-            //   });
           });
       });
   };
@@ -624,15 +596,6 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
     let endTimeStr = endTime.format('hh:mm A');
     setValue('end_time', endTimeStr);
   };
-
-  useEffect(() => {
-    dispatch(
-      handleTableChange({
-        check: 'removeAll',
-      })
-    );
-    reset();
-  }, []);
 
   return (
     <>

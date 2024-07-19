@@ -779,7 +779,7 @@ export const {
 
 export default AddUpdateApptSlice.reducer;
 
-const checkBlockTime = (breakList, sTime, eTime) => {
+ const checkBlockTime = (breakList, sTime, eTime) => {
   var s1 = moment(sTime, 'h:mm A').clone().add(1, 'minutes');
   var e1 = moment(eTime, 'h:mm A').clone().subtract(1, 'minutes');
   const startTime = moment(s1, 'HH:mm');
