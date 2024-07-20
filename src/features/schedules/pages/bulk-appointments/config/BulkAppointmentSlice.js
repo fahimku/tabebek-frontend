@@ -1,6 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { map } from 'jquery';
 import moment from 'moment';
+import { Helmet } from 'react-helmet-async';
 import { toast } from 'react-toastify';
 import { toHoursAndMinutes, toSeconds } from 'src/constants/helper';
 
@@ -333,11 +334,19 @@ const BulkAppointmentSlice = createSlice({
           if (isTrue) {
             arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
           } else {
-            arr[payload.index] = {
-              ...arr[payload.index],
-              status: 'Available',
-              color_code: '#168949',
-            };
+            if (checkBulkRosterTime(roster, startTime, endTime)) {
+              arr[payload.index] = {
+                ...arr[payload.index],
+                status: 'Available',
+                color_code: '#168949',
+              };
+            } else {
+              arr[payload.index] = {
+                ...arr[payload.index],
+                status: 'UnAvailable',
+                color_code: 'red',
+              };
+            }
           }
         } else {
           arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
@@ -373,11 +382,19 @@ const BulkAppointmentSlice = createSlice({
           if (isTrue) {
             arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
           } else {
-            arr[payload.index] = {
-              ...arr[payload.index],
-              status: 'Available',
-              color_code: '#168949',
-            };
+            if (checkBulkRosterTime(roster, startTime, endTime)) {
+              arr[payload.index] = {
+                ...arr[payload.index],
+                status: 'Available',
+                color_code: '#168949',
+              };
+            } else {
+              arr[payload.index] = {
+                ...arr[payload.index],
+                status: 'UnAvailable',
+                color_code: 'red',
+              };
+            }
           }
         } else {
           arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
@@ -411,11 +428,19 @@ const BulkAppointmentSlice = createSlice({
           if (isTrue) {
             arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
           } else {
-            arr[payload.index] = {
-              ...arr[payload.index],
-              status: 'Available',
-              color_code: '#168949',
-            };
+            if (checkBulkRosterTime(roster, startTime, endTime)) {
+              arr[payload.index] = {
+                ...arr[payload.index],
+                status: 'Available',
+                color_code: '#168949',
+              };
+            } else {
+              arr[payload.index] = {
+                ...arr[payload.index],
+                status: 'UnAvailable',
+                color_code: 'red',
+              };
+            }
           }
         } else {
           arr[payload.index] = { ...arr[payload.index], status: 'UnAvailable', color_code: 'red' };
@@ -778,7 +803,6 @@ const BulkAppointmentSlice = createSlice({
         });
         state.availabilityList = newArr;
       } else if (payload?.check === 'newList') {
-        console.log('breakList', payload);
         state.availabilityList = bulkAvailabilityCheck({
           data: payload.newValue.data,
           startTime: payload.newValue.startTime,
@@ -786,6 +810,7 @@ const BulkAppointmentSlice = createSlice({
           duration: payload.newValue.duration,
           doctor: payload.newValue.doctor,
           speciality: payload.newValue.speciality,
+          specialityList: payload.newValue.specialityList,
           isAddNew: true,
         });
       } else if (payload?.check === 'removeAll') {
@@ -1043,13 +1068,17 @@ const BulkAppointmentSlice = createSlice({
       }
     },
     handleWeekDays: (state, { payload }) => {
-      var arr = [...state.weekDaysList];
-      arr?.map((item, index) => {
-        if (item.day === payload?.selected) {
-          arr[index].status = payload?.newValue;
-        }
-      });
-      state.weekDaysList = arr;
+      if (payload.check === 'empty') {
+        state.weekDaysList = [];
+      } else {
+        var arr = [...state.weekDaysList];
+        arr?.map((item, index) => {
+          if (item.day === payload?.selected) {
+            arr[index].status = payload?.newValue;
+          }
+        });
+        state.weekDaysList = arr;
+      }
     },
     handleEmptyBulkModal: (state, action) => {
       var arr = [...state.weekDaysList];
@@ -1151,8 +1180,21 @@ export const {
 
 export default BulkAppointmentSlice.reducer;
 
+const checkBulkRosterTime = (rosterObj, s_time, e_time) => {
+  var s1 = moment(s_time, 'h:mm A').clone().add(1, 'minutes');
+  var e1 = moment(e_time, 'h:mm A').clone().subtract(1, 'minutes');
+  const startTime = moment(s1, 'HH:mm');
+  const endTime = moment(e1, 'HH:mm');
+
+  const sTime = moment(rosterObj?.start_time, 'HH:mm');
+  const eTime = moment(rosterObj?.end_time, 'HH:mm');
+  const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
+  const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);
+  const isStart1 = sTime.isBetween(startTime, endTime) || sTime.isSame(startTime, endTime);
+  const isEnd1 = eTime.isBetween(startTime, endTime) || eTime.isSame(startTime, endTime);
+  return isStart || isEnd || isStart1 || isEnd1;
+};
 const checkBulkTime = (breakList, sTime, eTime) => {
-  console.log('breakList', breakList);
   var s1 = moment(sTime, 'h:mm A').clone().add(1, 'minutes');
   var e1 = moment(eTime, 'h:mm A').clone().subtract(1, 'minutes');
   const startTime = moment(s1, 'HH:mm');
@@ -1170,11 +1212,21 @@ const checkBulkTime = (breakList, sTime, eTime) => {
   return isBlock;
 };
 
-const bulkAvailabilityCheck = ({ data, startTime, endTime, doctor, speciality, duration }) => {
-  console.log('iG -->', data, startTime, endTime, doctor, speciality, duration)
+const bulkAvailabilityCheck = ({
+  data,
+  startTime: sTime,
+  endTime: eTime,
+  doctor,
+  speciality,
+  duration,
+  specialityList,
+}) => {
+  let startTime = '';
+  let endTime = '';
+
   var newRecurrArr = [];
+  let prevObj = null;
   data?.map((item) => {
-    console.log('item', item);
     var newList = [];
     if (item?.roster_info) {
       newList = [
@@ -1184,32 +1236,66 @@ const bulkAvailabilityCheck = ({ data, startTime, endTime, doctor, speciality, d
         ...item?.roster_info?.class_time,
       ];
     }
-    console.log('newList', newList);
+
     if (item?.roster_info?.roster?.available_status) {
+      if (prevObj) {
+        if (prevObj.date === item.date) {
+          let value = { ...item };
+          startTime = prevObj.endTime || eTime;
+          endTime = moment(prevObj.endTime || eTime, 'hh:mm A')
+            .add(duration, 'minutes')
+            .format('hh:mm A');
+          value.startTime = prevObj.endTime || eTime;
+          value.endTime = moment(prevObj.endTime || eTime, 'hh:mm A')
+            .add(duration, 'minutes')
+            .format('hh:mm A');
+          prevObj = value;
+        } else {
+          startTime = sTime;
+          endTime = eTime;
+          prevObj = item;
+        }
+      } else {
+        startTime = sTime;
+        endTime = eTime;
+        prevObj = item;
+      }
       var isTrue = checkBulkTime(newList, startTime, endTime);
+
       if (isTrue) {
         newRecurrArr.push({
           ...item,
-          ...{ doctor, speciality, duration },
+          ...{ doctor, duration, specialityList, speciality },
           startTime: startTime,
           endTime: endTime,
           status: 'UnAvailable',
           color_code: 'red',
         });
       } else {
-        newRecurrArr.push({
-          ...item,
-          ...{ doctor, speciality, duration },
-          startTime: startTime,
-          endTime: endTime,
-          status: 'Available',
-          color_code: '#168949',
-        });
+        if (checkBulkRosterTime(item?.roster_info?.roster, startTime, endTime)) {
+          newRecurrArr.push({
+            ...item,
+            ...{ doctor, duration, specialityList, speciality },
+            startTime: startTime,
+            endTime: endTime,
+            status: 'Available',
+            color_code: '#168949',
+          });
+        } else {
+          newRecurrArr.push({
+            ...item,
+            ...{ doctor, duration, specialityList, speciality },
+            startTime: startTime,
+            endTime: endTime,
+            status: 'UnAvailable',
+            color_code: 'red',
+          });
+        }
       }
     } else {
       newRecurrArr.push({
         ...item,
-        ...{ doctor, speciality, duration },
+        ...{ doctor, duration, specialityList, speciality },
         startTime: startTime,
         endTime: endTime,
         status: 'UnAvailable',

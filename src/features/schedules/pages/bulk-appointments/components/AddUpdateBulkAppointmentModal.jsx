@@ -30,6 +30,7 @@ import {
   handleBulkData,
   handleEmptyBulkModal,
   handleSpSubspDocList,
+  handleTableChange,
   handleTableDoc,
   handleWeekDays,
 } from '../config/BulkAppointmentSlice';
@@ -446,14 +447,18 @@ const AddUpdateBulkAppointmentModal = ({ selectedItem, value }) => {
   };
 
   const handleClose = () => {
-    dispatch(handleEmptyBulkModal());
+    reset();
     dispatch(
-      handleAvailability({
-        check: 'newList',
-        newValue: [],
+      handleTableChange({
+        check: 'removeAll',
       })
     );
-    reset();
+    dispatch(
+      handleWeekDays({
+        check: 'empty',
+      })
+    );
+
     setIsOpen(false);
   };
 

@@ -41,7 +41,6 @@ const DoctorChangeList = ({ row, index, watch, docList }) => {
       .then(({ data, success }) => {
         if (data.success) {
           dispatch(handleTableChange({ check: 'doc', newValue, slots: data, index }));
-          
         }
       });
   };
@@ -95,7 +94,8 @@ const TimeChangeList = ({ row, index, watch }) => {
 
   return (
     <Box width="100%">
-      <CustomTimePicker label={t('')} timeValue={watch('start_time')} getValue={handleTimeChange} />
+      {/* <CustomTimePicker label={t('')} timeValue={watch('start_time')} getValue={handleTimeChange} /> */}
+      <CustomTimePicker label={t('')} timeValue={row.startTime || ''} getValue={handleTimeChange} />
     </Box>
   );
 };

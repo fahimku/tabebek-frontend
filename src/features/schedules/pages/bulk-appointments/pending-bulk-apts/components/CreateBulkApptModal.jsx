@@ -510,6 +510,11 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         check: 'removeAll',
       })
     );
+    dispatch(
+      handleWeekDays({
+        check: 'empty',
+      })
+    );
 
     setIsOpen(false);
   };
@@ -528,7 +533,6 @@ const CompletedBulkApptModal = ({ selectedItem, fetchList }) => {
         dispatch(GetBulkBusinessUnit(userData?.id))
           .unwrap()
           .then(({ data: { data } }) => {
-            let buData = data[0]?.id;
             setValue('business_unit', data[0]);
             dispatch(CalendarStaff())
               .unwrap()
