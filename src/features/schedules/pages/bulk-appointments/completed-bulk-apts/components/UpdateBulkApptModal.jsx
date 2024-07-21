@@ -655,16 +655,9 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
                 )
                   .unwrap()
                   .then(({ data, success }) => {
-                    //       // if (success) setValue('speciality_id', data.data[1] || '');
                     if (data?.success) {
                       const SpIndex = data?.data?.findIndex((i) => i?.id === singleBulkAptData?.speciality_id);
 
-                      //         // dispatch(
-                      //         //   handleSpSubspDocList({
-                      //         //     spId: singleCompletedBulk?.speciality_information?.id,
-                      //         //     subSpId: singleCompletedBulk?.sub_speciality_information?.id,
-                      //         //   })
-                      //         // );
                       setValue('speciality_id', data?.data[SpIndex] || '');
                       setValue('date', singleBulkAptData.appointment_date);
                       setValue(
@@ -683,40 +676,58 @@ const UpdateBulkApptModal = ({ selectedItem, fetchList, setIsOpen, isOpen }) => 
                       setValue('service_type', singleBulkAptData?.service_type);
                       setValue('reminder_profile', singleBulkAptData?.reminder_profile);
                       setValue('session_interval', singleBulkAptData?.session_interval);
-                      singleBulkAptData?.session_day.split(',')?.map((item) => {
-                        dispatch(
-                          handleWeekDays({
-                            selected: item,
-                            newValue: true,
-                          })
-                        );
-                      });
+                      singleBulkAptData &&
+                        singleBulkAptData?.session_day.split(',')?.map((item) => {
+                          dispatch(
+                            handleWeekDays({
+                              selected: item,
+                              newValue: true,
+                            })
+                          );
+                        });
                       setValue('session_per_day', singleBulkAptData?.no_of_session);
                       if (data.success) {
                         dispatch(handleTableChange({ check: 'removeAll' }));
 
-                        singleBulkAptData?.bulkApppoinent?.length > 0 &&
-                          singleBulkAptData?.bulkApppoinent.map((item) => {
-                            console.log('doctorsArr', doctorsArr)
-                            return dispatch(
-                              handleTableChange({
-                                check: 'newList',
-                                newValue: {
-                                  startTime: item?.start_time,
-                                  endTime: item?.end_time,
-                                  duration: item?.duration,
-                                  doctor: doctorsArr.find((d) => d.name === item?.practitioner_name),
-                                  speciality: {
-                                    ...item?.speciality_information,
-                                    sub_specialities: item?.sub_specialty_information,
-                                  },
-                                  date: item?.date,
-                                  info: data,
-                                  checkAvlData: item,
-                                },
-                              })
-                            );
-                          });
+                        // dispatch(
+                        //   handleTableChange({
+                        //     check: 'newList',
+                        //     newValue: {
+                        //       startTime: item?.start_time,
+                        //       endTime: item?.end_time,
+                        //       duration: item?.duration,
+                        //       doctor: doctorsArr.find((d) => d.name === item?.practitioner_name),
+                        //       speciality: watch('speciality_id'),
+                        //       data: singleBulkAptData.bulkApppoinent,
+                        //       specialityList: calendarSpList.filter((v, i) => {
+                        //         return i !== 0;
+                        //       }),
+                        //     },
+                        //   })
+                        // );
+
+                        // singleBulkAptData?.bulkApppoinent?.length > 0 &&
+                        //   singleBulkAptData?.bulkApppoinent.map((item) => {
+                        //     console.log('doctorsArr', doctorsArr);
+                        //     return dispatch(
+                        //       handleTableChange({
+                        //         check: 'newList',
+                        //         newValue: {
+                        //           startTime: item?.start_time,
+                        //           endTime: item?.end_time,
+                        //           duration: item?.duration,
+                        //           doctor: doctorsArr.find((d) => d.name === item?.practitioner_name),
+                        //           speciality: {
+                        //             ...item?.speciality_information,
+                        //             sub_specialities: item?.sub_specialty_information,
+                        //           },
+                        //           date: item?.date,
+                        //           info: data,
+                        //           checkAvlData: item,
+                        //         },
+                        //       })
+                        //     );
+                        //   });
 
                         dispatch(
                           handleTableChange({
