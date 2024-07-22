@@ -1,3 +1,26 @@
+export const provider_types = [
+  {
+    id: 1,
+    title: 'Primary provider',
+    value: 'primary',
+  },
+  {
+    id: 2,
+    title: 'Assisting Provider',
+    value: 'assist',
+  },
+  {
+    id: 3,
+    title: 'Supervising Provider',
+    value: 'supervisor',
+  },
+  {
+    id: 4,
+    title: 'Other',
+    value: 'other',
+  },
+];
+
 export const week_days = [
   {
     id: 1,

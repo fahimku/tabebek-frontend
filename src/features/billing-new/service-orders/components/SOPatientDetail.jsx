@@ -20,6 +20,7 @@ import { useParams } from 'react-router-dom';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import { handleInsSOSelectedItems } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOSelectedItems } from '../credit-service-order/config/CreditServiceOrderSlice';
+import MuiCheckBox from 'src/components/form/MuiCheckBox';
 
 const SOPatientDetail = ({ setValue, viewOnly }) => {
   const dispatch = useDispatch();
@@ -28,13 +29,10 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
   const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
 
   const [loading, setLoading] = useState(false);
-  // const [staffLoading, setStaffLoading] = useState(false);
-  // const [spLoading, setSpLoading] = useState(false);
   const [show2, setShow2] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
   const [pSearch, setPSearch] = useState('');
   const [billTypeSearch, setBillTypeSearch] = useState('');
-  const [soTypeSearch, setSOTypeSearch] = useState('');
 
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
@@ -122,16 +120,6 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
     }
   };
 
-  const handleSOType = (newValue) => {
-    dispatch(
-      handleSOPatient({
-        check: 'CHANGE_VALUE',
-        name: 'so_type',
-        value: newValue,
-      })
-    );
-  };
-
   const handleBillType = (newValue) => {
     const newObj = {
       ...soPatient?.patient_id,
@@ -154,6 +142,40 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
     if (soPatient?.patient_id === 'Credit') {
       pCredit(soPatient?.patient_id?.id);
     }
+  };
+
+  const handleSOGroup = (newValue) => {
+    dispatch(
+      handleSOPatient({
+        check: 'CHANGE_VALUE',
+        name: 'is_group',
+        value: newValue,
+      })
+    );
+    dispatch(
+      handleSOPatient({
+        check: 'CHANGE_VALUE',
+        name: 'is_multiple',
+        value: false,
+      })
+    );
+  };
+
+  const handleSOMultiple = (newValue) => {
+    dispatch(
+      handleSOPatient({
+        check: 'CHANGE_VALUE',
+        name: 'is_multiple',
+        value: newValue,
+      })
+    );
+    dispatch(
+      handleSOPatient({
+        check: 'CHANGE_VALUE',
+        name: 'is_group',
+        value: false,
+      })
+    );
   };
 
   return (
@@ -209,60 +231,37 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
+            label={t('Advance Amount')}
+            disabled={true}
+            inputValue={soPatient?.patient_id?.advance_amount || ''}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField label={t('Due Amount')} disabled={true} inputValue={soPatient?.patient_id?.due_amount || ''} />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
             label={t('Country')}
             disabled={true}
             inputValue={soPatient?.patient_id?.country_information?.name || soPatient?.patient_id?.name || ''}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="so_type"
-            label={t('SO Type')}
-            isRequired={false}
-            list={soTypeList || []}
-            disabled={viewOnly || id}
-            isOptionEqualToValue={(option, value) => option === value}
-            getOptionLabel={(option) => option || ''}
-            inputValue={soTypeSearch || ''}
-            onInputChange={(newValue) => setSOTypeSearch(newValue)}
-            value={soPatient?.so_type}
-            changehandler={(newValue) => handleSOType(newValue)}
+        <Grid item xs={12} md={3}>
+          <MuiCheckBox
+            name="is_group"
+            label={t('Is Group ?')}
+            value={soPatient?.is_group}
+            changehandler={(newValue) => handleSOGroup(newValue)}
           />
         </Grid>
-        {/* 
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="staff_id"
-            label={t('Practitioner')}
-            isRequired={true}
-            list={soStaffList || []}
-            disabled={viewOnly || id}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.name || ''}
-            inputValue={staffSearch || ''}
-            onInputChange={(newValue) => setStaffSearch(newValue)}
-            value={soPatient?.staff_id}
-            changehandler={(newValue) => handleStaffChange(newValue)}
-            onOpen={() => handleOpenStaff()}
-            endIcon={staffLoading && <CircularProgress color="inherit" size={20} />}
+        <Grid item xs={12} md={3}>
+          <MuiCheckBox
+            name="is_multiple"
+            label={t('Is Multiple ?')}
+            value={soPatient?.is_multiple}
+            changehandler={(newValue) => handleSOMultiple(newValue)}
           />
         </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiAutoComplete
-            name="specialty_id"
-            label={t('Speciality')}
-            isRequired={true}
-            disabled={viewOnly || id || !soPatient?.staff_id?.id}
-            list={soStaffSpList}
-            isOptionEqualToValue={(option, value) => option?.id === value?.id}
-            getOptionLabel={(option) => option?.speciality_name || option?.name || ''}
-            inputValue={specialitySearch || ''}
-            onInputChange={(newValue) => setSpecialitySearch(newValue)}
-            value={soPatient?.specialty_id}
-            changehandler={(newValue) => handleSpChange(newValue)}
-            endIcon={spLoading && <CircularProgress color="inherit" size={20} />}
-          />
-        </Grid> */}
       </Grid>
       <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
     </>
@@ -270,113 +269,5 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
 };
 
 export default SOPatientDetail;
-const soTypeList = ['Single', 'By Group', 'By Multiple'];
+
 const billTypeList = ['Cash', 'Credit', 'Insurance'];
-
-// const handleOpenStaff = () => {
-//   if (soStaffList?.length === 0) {
-//     setStaffLoading(true);
-//     dispatch(GetSOStaff()).then(() => {
-//       setStaffLoading(false);
-//     });
-//   }
-// };
-
-// const handleStaffChange = (newValue) => {
-//   if (newValue) {
-//     dispatch(
-//       handleSoPatient({
-//         check: 'changeValue',
-//         name: 'staff_id',
-//         value: newValue,
-//       })
-//     );
-//     setSpLoading(true);
-//     dispatch(
-//       SOStaffSp({
-//         date: '',
-//         practitioner_id: newValue?.id,
-//         allow_multiple_appointments: newValue?.allow_multiple_appointments || '',
-//       })
-//     )
-//       .unwrap()
-//       .then(({ data }) => {
-//         setSpLoading(false);
-//         if (data?.success && data?.data?.length > 0) {
-//           handleSpChange(data?.data[0]);
-//         }
-//       });
-//   } else {
-//     dispatch(
-//       handleSoPatient({
-//         check: 'changeValue',
-//         name: 'staff_id',
-//         value: null,
-//       })
-//     );
-//     dispatch(
-//       handleSoPatient({
-//         check: 'spList',
-//         value: [],
-//       })
-//     );
-//     handleSpChange(null);
-//   }
-
-//   dispatch(
-//     handleSOSelectedItems({
-//       check: 'empty',
-//     })
-//   );
-//   setValue('receipt_amount', 0);
-// };
-
-// const handleSpChange = (newValue) => {
-//   if (newValue) {
-//     dispatch(
-//       handleSoPatient({
-//         check: 'changeValue',
-//         name: 'specialty_id',
-//         value: newValue,
-//       })
-//     );
-//     if (newValue?.sub_specialities?.length > 0) {
-//       dispatch(
-//         handleSoPatient({
-//           check: 'changeValue',
-//           name: 'sub_specialty_id',
-//           value: newValue?.sub_specialities[0],
-//         })
-//       );
-//     } else {
-//       dispatch(
-//         handleSoPatient({
-//           check: 'changeValue',
-//           name: 'sub_specialty_id',
-//           value: null,
-//         })
-//       );
-//     }
-//   } else {
-//     dispatch(
-//       handleSoPatient({
-//         check: 'changeValue',
-//         name: 'specialty_id',
-//         value: null,
-//       })
-//     );
-//     dispatch(
-//       handleSoPatient({
-//         check: 'changeValue',
-//         name: 'sub_specialty_id',
-//         value: null,
-//       })
-//     );
-//   }
-//   dispatch(
-//     handleSOSelectedItems({
-//       check: 'empty',
-//     })
-//   );
-//   setValue('receipt_amount', 0);
-// };

@@ -18,7 +18,7 @@ import { toast } from 'react-toastify';
 
 const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const dispatch = useDispatch();
-  const { fetchObj, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
@@ -44,7 +44,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
       dispatch(
         handleSOSelectedItems({
           check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
+          c_id: soPatient?.patient_id?.country_id,
         })
       );
     }
@@ -76,7 +76,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
       dispatch(
         handleSOSelectedItems({
           check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
+          c_id: soPatient?.patient_id?.country_id,
           isDamt: true,
         })
       );
@@ -228,7 +228,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
 const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
@@ -252,7 +252,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
     dispatch(
       handleSOSelectedItems({
         check: 'calc',
-        c_id: fetchObj?.patient_id?.country_id,
+        c_id: soPatient?.patient_id?.country_id,
       })
     );
   };
@@ -277,7 +277,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
       dispatch(
         handleSOSelectedItems({
           check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
+          c_id: soPatient?.patient_id?.country_id,
         })
       );
     }
@@ -305,7 +305,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
       dispatch(
         handleSOSelectedItems({
           check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
+          c_id: soPatient?.patient_id?.country_id,
           isDamt: true,
         })
       );
@@ -328,7 +328,7 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
       dispatch(
         handleSOSelectedItems({
           check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
+          c_id: soPatient?.patient_id?.country_id,
         })
       );
     }

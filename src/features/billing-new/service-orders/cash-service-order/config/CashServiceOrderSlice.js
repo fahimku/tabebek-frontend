@@ -1,6 +1,14 @@
-import { createSlice } from '@reduxjs/toolkit';
+import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
+
+const staffObj = {
+  staff_id: null,
+  staff_type: null,
+  specialty_id: null,
+  sub_specialty_id: null,
+  spList: [],
+};
 
 const CashServiceOrderSlice = createSlice({
   name: 'cashSO',
@@ -12,14 +20,32 @@ const CashServiceOrderSlice = createSlice({
     serviceOrderCustomerList: [],
     serviceOrderPatientList: [],
     singleServiceOrderObj: null,
-    soStaffList: [],
-    soStaffSpList: [],
     printObjectServiceOrderView: null,
     unallocatedPaymentList: [],
     totalUnallocatedAmt: 0,
     amendSOId: null,
+    practitionerList: [staffObj],
   },
   reducers: {
+    handlePractitioners: (state, { payload }) => {
+      if (payload?.check === 'STAFF_ID') {
+        state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
+        state.practitionerList[payload?.index].staff_type = payload?.staff_type || null;
+        state.practitionerList[payload?.index].spList = payload?.list || [];
+        state.practitionerList[payload?.index].specialty_id = payload?.sp || null;
+        state.practitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'SPECIALITY_ID') {
+        console.log(current(state.practitionerList), payload);
+        state.practitionerList[payload?.index].specialty_id = payload?.sp || null;
+        state.practitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'ADD_ITEM') {
+        state.practitionerList = [...state.practitionerList, staffObj];
+      } else if (payload?.check === 'DELETE_ITEM') {
+        state.practitionerList = state.practitionerList?.filter((_, i) => i !== payload?.index);
+      } else if (payload?.check === 'REPLACE_ARR') {
+        state.practitionerList = payload;
+      }
+    },
     handlePrintObjectServiceOrderView: (state, { payload }) => {
       state.printObjectServiceOrderView = payload;
     },
@@ -27,8 +53,6 @@ const CashServiceOrderSlice = createSlice({
       state.serviceOrderStatus = payload;
     },
     handleSOReset: (state, _) => {
-      state.soStaffSpList = [];
-      state.soStaffList = [];
       state.totalUnallocatedAmt = 0;
       state.unallocatedPaymentList = [];
       state.amendSOId = null;
@@ -288,16 +312,6 @@ const CashServiceOrderSlice = createSlice({
         // toast.success(data.message);
       }
     },
-    ['cashso/GetSOStaff/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.soStaffList = data?.data;
-      }
-    },
-    ['cashso/SOStaffSp/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.soStaffSpList = data?.data;
-      }
-    },
     ['cashso/CreateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
@@ -327,6 +341,7 @@ const CashServiceOrderSlice = createSlice({
 });
 
 export const {
+  handlePractitioners,
   handleServiceOrderStatus,
   handlePrintObjectServiceOrderView,
   handleSOReset,

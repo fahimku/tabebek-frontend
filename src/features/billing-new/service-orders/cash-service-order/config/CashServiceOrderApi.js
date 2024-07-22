@@ -140,30 +140,6 @@ export const ServiceOrderPatients = createAsyncThunk('cashso/ServiceOrderPatient
   return result;
 });
 
-export const GetSOStaff = createAsyncThunk('cashso/GetSOStaff', async () => {
-  let result = await AsyncInstance.get(`calendar-practitioner`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
-export const SOStaffSp = createAsyncThunk('cashso/SOStaffSp', async (body) => {
-  let result = await AsyncInstance.post(`calendar-practitioner-speciality`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
 export const CreateServiceOrder = createAsyncThunk('cashso/CreateServiceOrder', async (body) => {
   let result = await apiInstance
     .post(`create-service-order`, body)
