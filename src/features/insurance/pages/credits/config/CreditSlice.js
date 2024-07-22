@@ -87,8 +87,11 @@ const CreditSlice = createSlice({
         state.creditActivePackagesList = arr;
       } else if (payload?.check === 'price') {
         var serviceArr = [...state.creditActivePackagesList[pkgIndex].services];
+
         serviceArr[payload.index].price = payload.newValue;
+
         var newDiscountAmt = getDiscountAmount(payload?.disc, 1, payload.newValue);
+
         serviceArr[payload.index].discount_amount = newDiscountAmt;
         serviceArr[payload.index].net_amount =
           payload.newValue * serviceArr[payload.index].quantity - newDiscountAmt || 0;
@@ -101,14 +104,29 @@ const CreditSlice = createSlice({
         state.creditActivePackagesList[pkgIndex].price = pakNetAmt;
         state.creditActivePackagesList[pkgIndex].services = serviceArr;
       } else if (payload?.check === 'qty') {
-        var arr = [...state.creditActivePackagesList];
+        var serviceArr = [...state.creditActivePackagesList[pkgIndex].services];
         var qtyValue = payload?.newValue > 0 ? Number(payload?.newValue) : 1;
-        var newNet = 0;
-        arr[payload?.index].services?.map((i) => {
-          newNet += qtyValue * i.net_amount;
+
+        serviceArr[payload.index].quantity = qtyValue;
+
+        let total = serviceArr[payload.index].price;
+
+        // serviceArr[payload.index].discount_amount =
+        //   (Number(serviceArr[payload.index].discount) / 100) * Number(total) * Number(qtyValue);
+
+        // serviceArr[payload.index].max_discount_amount =
+        //   (Number(serviceArr[payload.index].max_discount) / 100) * Number(total) * Number(qtyValue);
+
+        serviceArr[payload.index].net_amount =
+          Number(qtyValue) * Number(total) - Number(serviceArr[payload.index].discount_amount);
+
+        let pakNetAmt = 0;
+        serviceArr.forEach(({ net_amount }) => {
+          pakNetAmt += Number(net_amount);
         });
-        arr[payload?.index].quantity = qtyValue;
-        arr[payload?.index].price = newNet;
+
+        state.creditActivePackagesList[pkgIndex].price = pakNetAmt;
+
         state.creditActivePackagesList = arr;
       } else if (payload?.check === 'disc') {
         var serviceArr = [...state.creditActivePackagesList[pkgIndex].services];
@@ -255,7 +273,9 @@ const CreditSlice = createSlice({
         if (index === -1) {
           active.push(payload.item);
         } else {
-          active[index].quantity++;
+          // active[index].quantity++;
+          active[index].quantity;
+          toast.warn('The package With code :- ' + active[index].code + ' is already added.');
         }
         state.creditActivePackagesList = active;
       } else if (payload.check === 'delete') {
@@ -378,6 +398,11 @@ const CreditSlice = createSlice({
     },
 
     ['credit/AddUpdateInsuranceServices/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
+    ['credit/AssignCreditCreditorPackages/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }

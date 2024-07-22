@@ -136,7 +136,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
     //   allowOverflow: true,
     //   button: true,
     // },
-  ]; 
+  ];
 
   useEffect(() => {
     setFilteredData(classificationPackagesList);
@@ -336,6 +336,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
                   };
                 }),
               };
+
               dispatch(
                 HandleInsuranceActivePackagesList({
                   check: 'add',

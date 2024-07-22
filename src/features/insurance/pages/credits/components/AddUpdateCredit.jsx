@@ -53,11 +53,11 @@ const AddUpdateCredit = () => {
                 <Box sx={{ borderBottom: 1, borderColor: 'divider' }}>
                   <Tabs value={check} onChange={handleTabChange}>
                     <Tab label={`${t('services')}`} />
-                    {/* <Tab label={`${t('packages')}`} /> */}
+                    <Tab label={`${t('packages')}`} />
                   </Tabs>
                 </Box>
                 {check === 0 && <InsuranceServices />}
-                {/* {check === 1 && <InsurancePackages />} */}
+                {check === 1 && <InsurancePackages />}
               </Grid>
             </Grid>
           </>

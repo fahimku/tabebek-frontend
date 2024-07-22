@@ -303,18 +303,15 @@ export const InsuranceCreditorPackages = createAsyncThunk('credit/InsuranceCredi
   return result;
 });
 
-export const AssignInsuranceCreditorPackages = createAsyncThunk(
-  'credit/AssignInsuranceCreditorPackages',
-  async (body) => {
-    let result = await apiInstance
-      .post(`assign-insurance-creditor-packages`, body)
-      .then((response) => {
-        return response;
-      })
-      .catch((error) => {
-        return error.response;
-      });
+export const AssignCreditCreditorPackages = createAsyncThunk('credit/AssignCreditCreditorPackages', async (body) => {
+  let result = await apiInstance
+    .post(`assign-insurance-creditor-packages`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
 
-    return result;
-  }
-);
+  return result;
+});

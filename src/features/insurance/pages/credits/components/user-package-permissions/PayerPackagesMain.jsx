@@ -4,10 +4,9 @@ import SelectedActivePackagesTable from './selected-package-active-table/Selecte
 import SelectedArchivedPackagesTable from './selected-package-archived-table/SelectedArchivedPackagesTable';
 import { useSelector } from 'react-redux';
 import { Autocomplete, Box, Grid, TextField } from '@mui/material';
-import { use } from 'i18next';
 import { t } from 'i18next';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
-import { AssignInsuranceCreditorPackages } from '../../config/CreditApi';
+import { AssignCreditCreditorPackages, AssignInsuranceCreditorPackages } from '../../config/CreditApi';
 import { useDispatch } from 'react-redux';
 import { useParams } from 'react-router-dom';
 import { useForm } from 'react-hook-form';
@@ -15,26 +14,25 @@ import { InsuranceCreditorPackages } from '../../config/CreditApi';
 
 const PayerPackagesMain = () => {
   const [insurancePackageType, setInsurancePackageType] = useState('Active');
-  const { insuranceArchivedPackagesList, insuranceActivePackagesList } = useSelector((state) => state.InsuranceSlice);
+  const { creditArchivedPackagesList, creditActivePackagesList } = useSelector((state) => state.CreditSlice);
   const dispatch = useDispatch();
-  const { handleSubmit, control, setValue, watch } = useForm({});
+  const { handleSubmit } = useForm({});
   const { id } = useParams();
-  const { viewSingleInsuranceCompany } = useSelector((state) => state.InsuranceSlice);
 
   const options = [
     {
-      label: `${t('Active')} (${(insuranceActivePackagesList && insuranceActivePackagesList.length) || 0})`,
+      label: `${t('Active')} (${(creditActivePackagesList && creditActivePackagesList.length) || 0})`,
       value: 'Active',
     },
     {
-      label: `${t('Archived')} (${(insuranceArchivedPackagesList && insuranceArchivedPackagesList.length) || 0})`,
+      label: `${t('Archived')} (${(creditArchivedPackagesList && creditArchivedPackagesList.length) || 0})`,
       value: 'Archived',
     },
   ];
   const handleAddUpdate = () => {
     const body = {
-      insurance_credit_id: id || viewSingleInsuranceCompany?.id,
-      packages: [...insuranceActivePackagesList, ...insuranceArchivedPackagesList].map((val) => {
+      insurance_credit_id: id,
+      packages: [...creditActivePackagesList, ...creditArchivedPackagesList].map(({ status, ...val }) => {
         let disc = 0;
         let discountAmount = 0;
         let netAmount = 0;
@@ -52,13 +50,13 @@ const PayerPackagesMain = () => {
         };
       }),
     };
-    dispatch(AssignInsuranceCreditorPackages(body))
+    dispatch(AssignCreditCreditorPackages(body))
       .unwrap()
       .then(({ data }) => {});
   };
 
   useEffect(() => {
-    dispatch(InsuranceCreditorPackages(id || viewSingleInsuranceCompany?.id));
+    dispatch(InsuranceCreditorPackages(id));
   }, []);
 
   return (
@@ -80,7 +78,7 @@ const PayerPackagesMain = () => {
         <Grid item xs={12}>
           {insurancePackageType === 'Active' ? <SelectedActivePackagesTable /> : <SelectedArchivedPackagesTable />}
           <UserRolePackagesSideModal isShowButton={insurancePackageType === 'Active'} />
-          <Box display={'flex'} justifyContent={'flex-end'}>
+          <Box display={'flex'} justifyContent={'flex-end'} mt={insurancePackageType === 'Active' ? 0 : 1}>
             <MuiSubmitBtn marginLeft={'0px'} variant="contained" text={t('save')} />
           </Box>
         </Grid>
