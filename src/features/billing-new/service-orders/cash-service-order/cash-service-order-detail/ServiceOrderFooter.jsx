@@ -127,7 +127,7 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, handleAdded, c
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(footerTotalObj?.net_amount)} />
         </Grid>
-        <Grid item xs={12} md={12} lg={6}>
+        {/* <Grid item xs={12} md={12} lg={6}>
           <MuiTextField label="Advance Amount" disabled={true} inputValue={totalUnallocatedAmt} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
@@ -143,7 +143,7 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, handleAdded, c
               required: false,
             }}
           />
-        </Grid>
+        </Grid> */}
         <Grid item xs={12}>
           <ModesOfPayment tableData={splitPaymentJson} viewOnly={viewOnly} handleAdded={handleAdded} />
         </Grid>

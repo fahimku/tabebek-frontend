@@ -454,7 +454,7 @@ const AssignedBusinessUnits = () => {
 
 export default AssignedBusinessUnits;
 
-const inputStyle = {
+export const inputStyle = {
   width: '100%',
   '.MuiOutlinedInput-root': {
     paddingRight: '0px',

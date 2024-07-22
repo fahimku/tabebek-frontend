@@ -41,6 +41,7 @@ import ServiceOrderAdvancePayment from './ServiceOrderAdvancePayment';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import ServiceOrderAssignQtyModal from './ServiceOrderAssignQtyModal';
 import SOPatientDetail from '../../components/SOPatientDetail';
+import CashSOPractitioners from './CashSOPractitioners';
 
 const CashSODetails = () => {
   const dispatch = useDispatch();
@@ -67,6 +68,7 @@ const CashSODetails = () => {
   });
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const { practitionerList } = useSelector((state) => state.CashServiceOrderSlice);
   const {
     serviceOrderStatus,
     selectedItemsList,
@@ -74,7 +76,7 @@ const CashSODetails = () => {
     singleServiceOrderObj,
     totalUnallocatedAmt,
     unallocatedPaymentList,
-    fetchObj,
+    soPatient,
   } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
@@ -353,8 +355,9 @@ const CashSODetails = () => {
   }, [state, id, singleServiceOrderObj?.id]);
 
   const handleAddserviceBtn = () => {
-    if (!fetchObj?.patient_id?.id) return toast.warn('Please select patient first.');
-    else if (!fetchObj?.staff_id?.id) return toast.warn('Please select doctor first.');
+    var isDoc = practitionerList?.find((i) => i?.staff_id?.id);
+    if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
+    else if (!isDoc) return toast.warn('Please select doctor first.');
     else setShow(true);
   };
 
@@ -494,7 +497,6 @@ const CashSODetails = () => {
   };
 
   const handleServiceOrder = (type) => {
-    if (!fetchObj?.specialty_id?.id) return toast.warn('Please select speciality');
     if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
 
     var advanceAmt = parseFloat(totalUnallocatedAmt) || 0;
@@ -556,7 +558,7 @@ const CashSODetails = () => {
         }
       });
       var body = {
-        patient_id: fetchObj?.patient_id?.id || '',
+        patient_id: soPatient?.patient_id?.id || '',
         patient_type: 'Cash',
         specialty_id: fetchObj?.specialty_id?.id,
         sub_specialty_id: fetchObj?.sub_specialty_id?.id,
@@ -702,11 +704,9 @@ const CashSODetails = () => {
         <Grid item xs={12} lg={6}>
           <CustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
         </Grid>
-        {!viewOnly && (
-          <Grid item xs={12}>
-            <ServiceOrderAdvancePayment setValue={setValue} viewOnly={viewOnly} />
-          </Grid>
-        )}
+        <Grid item xs={12} lg={6}>
+          <CashSOPractitioners />
+        </Grid>
         <Grid item xs={12}>
           <TitleWrapper>
             <HeadTitle>{t('Items')}</HeadTitle>
@@ -825,3 +825,9 @@ const CashSODetails = () => {
   );
 };
 export default CashSODetails;
+
+// {!viewOnly && (
+//   <Grid item xs={12}>
+//     <ServiceOrderAdvancePayment setValue={setValue} viewOnly={viewOnly} />
+//   </Grid>
+// )}

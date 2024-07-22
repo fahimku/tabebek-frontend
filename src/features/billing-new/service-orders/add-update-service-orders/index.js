@@ -7,10 +7,10 @@ import CreditServiceOrder from '../credit-service-order';
 
 const AddUpdateServiceOrder = () => {
   const { state } = useLocation();
-  const { fetchObj } = useSelector((state) => state?.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
 
-  const pType = state?.billType || fetchObj?.patient_id?.bill_type;
-  // console.log(state?.billType, fetchObj?.patient_id?.bill_type);
+  const pType = state?.billType || soPatient?.patient_id?.bill_type;
+  // console.log(state?.billType, soPatient?.patient_id?.bill_type);
 
   return (
     <>

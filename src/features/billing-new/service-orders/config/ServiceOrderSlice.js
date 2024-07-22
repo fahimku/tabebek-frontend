@@ -40,7 +40,8 @@ const ServiceOrderSlice = createSlice({
     },
     soPatient: {
       patient_id: null,
-      so_type: 'Single',
+      is_group: false,
+      is_multiple: false,
     },
     printObjectServiceOrderView: null,
     unallocatedPaymentList: [],
