@@ -41,7 +41,7 @@ const SelectedActivePackagesTable = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const { clinicalRoleOld, selectedRolePackages } = useSelector((state) => state.UsersSlice);
-  const { insuranceActivePackagesList: tableData } = useSelector((state) => state.InsuranceSlice);
+  const { creditActivePackagesList: tableData } = useSelector((state) => state.CreditSlice);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [actionId, setActionId] = useState('');
@@ -168,28 +168,28 @@ const SelectedActivePackagesTable = () => {
       omit: false,
       selector: (row) => row?.price,
     },
-    {
-      name: 'Approval',
-      sortable: false,
-      omit: false,
+    // {
+    //   name: 'Approval',
+    //   sortable: false,
+    //   omit: false,
 
-      selector: (row) => row?.approval_status || '-',
-      cell: (row, index) => (
-        <CustomSwitch
-          value={row?.approval_status === 'Yes' ? true : false}
-          onChange={() =>
-            dispatch(
-              HandleInsuranceActivePackagesList({
-                newValue: row?.approval_status === 'Yes' ? 'No' : 'Yes',
-                check: 'approval_status',
-                index,
-                row,
-              })
-            )
-          }
-        />
-      ),
-    },
+    //   selector: (row) => row?.approval_status || '-',
+    //   cell: (row, index) => (
+    //     <CustomSwitch
+    //       value={row?.approval_status === 'Yes' ? true : false}
+    //       onChange={() =>
+    //         dispatch(
+    //           HandleInsuranceActivePackagesList({
+    //             newValue: row?.approval_status === 'Yes' ? 'No' : 'Yes',
+    //             check: 'approval_status',
+    //             index,
+    //             row,
+    //           })
+    //         )
+    //       }
+    //     />
+    //   ),
+    // },
 
     {
       name: 'Action',

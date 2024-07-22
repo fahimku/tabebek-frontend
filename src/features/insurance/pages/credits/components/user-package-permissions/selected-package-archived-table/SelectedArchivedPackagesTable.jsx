@@ -39,10 +39,8 @@ const SelectedArchivedPackagesTable = () => {
       discountType: '%',
     },
   });
-  const { userData } = useSelector((state) => state.AuthSlice);
 
-  const { clinicalRoleOld, selectedRolePackages } = useSelector((state) => state.UsersSlice);
-  const { insuranceArchivedPackagesList: tableData } = useSelector((state) => state.InsuranceSlice);
+  const { creditArchivedPackagesList: tableData } = useSelector((state) => state.CreditSlice);
   const [openDelete, setOpenDelete] = useState(false);
   const [isConfirm, setIsConfirm] = useState(false);
   const [actionId, setActionId] = useState('');
@@ -144,16 +142,16 @@ const SelectedArchivedPackagesTable = () => {
       omit: false,
       selector: (row) => row?.price,
     },
-    {
-      name: 'Approval',
-      sortable: false,
-      omit: false,
+    // {
+    //   name: 'Approval',
+    //   sortable: false,
+    //   omit: false,
 
-      selector: (row) => row?.approval_status || '-',
-      cell: (row, index) => (
-        <CustomSwitch disabled value={row?.approval_status === 'Yes' ? true : false} onChange={() => {}} />
-      ),
-    },
+    //   selector: (row) => row?.approval_status || '-',
+    //   cell: (row, index) => (
+    //     <CustomSwitch disabled value={row?.approval_status === 'Yes' ? true : false} onChange={() => {}} />
+    //   ),
+    // },
     {
       name: 'Action',
       cell: (row, index) => (

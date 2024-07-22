@@ -256,28 +256,28 @@ const InsuranceServiceActiveTable = () => {
         </FormControl>
       ),
     },
-    {
-      name: 'Approval',
-      sortable: false,
-      omit: false,
+    // {
+    //   name: 'Approval',
+    //   sortable: false,
+    //   omit: false,
 
-      selector: (row) => row?.approval_status || '-',
-      cell: (row, index) => (
-        <CustomSwitch
-          value={row?.approval_status === 'Yes' ? true : false}
-          onChange={() =>
-            dispatch(
-              handlePayersSelectedServices({
-                newValue: row?.approval_status === 'Yes' ? 'No' : 'Yes',
-                check: 'approval_status',
-                index,
-                row,
-              })
-            )
-          }
-        />
-      ),
-    },
+    //   selector: (row) => row?.approval_status || '-',
+    //   cell: (row, index) => (
+    //     <CustomSwitch
+    //       value={row?.approval_status === 'Yes' ? true : false}
+    //       onChange={() =>
+    //         dispatch(
+    //           handlePayersSelectedServices({
+    //             newValue: row?.approval_status === 'Yes' ? 'No' : 'Yes',
+    //             check: 'approval_status',
+    //             index,
+    //             row,
+    //           })
+    //         )
+    //       }
+    //     />
+    //   ),
+    // },
 
     {
       name: 'Action',

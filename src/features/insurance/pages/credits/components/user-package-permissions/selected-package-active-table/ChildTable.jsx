@@ -17,8 +17,6 @@ import { HandleChangeInsuranceActiveServicesOfPackages } from '../../../config/C
 
 const ChildTable = ({ selectedItem }) => {
   const dispatch = useDispatch();
-  const { checkedPackageServicesList, clinicalRoleOld } = useSelector((state) => state?.UsersSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
 
   const handlePrice = useCallback((e, index, row) => {
     const { value } = e.target;
@@ -80,7 +78,10 @@ const ChildTable = ({ selectedItem }) => {
   }, []);
 
   const handleDiscAmount = useCallback((newValue, index, row) => {
-    var val = parseFloat(newValue);
+    let val = parseFloat(newValue);
+    if (!val) {
+      val = 0;
+    }
     var qty = row?.quantity || row?.service_information?.quantity;
     var maxDisc = row?.max_discount ? row?.max_discount : row?.service_information?.max_discount;
     var maxDiscAmt = getDiscountAmount(maxDisc, qty, row?.price);
@@ -100,20 +101,21 @@ const ChildTable = ({ selectedItem }) => {
     }
   }, []);
 
-  // const handleQuantity = useCallback((e, index, row) => {
-  //   const { value } = e.target;
-  //   var val = parseFloat(value);
-  //   dispatch(
-  //     handleSelectedRolePackages({
-  //       check: 'qty',
-  //       index,
-  //       newValue: val,
-  //       disc: row?.discount,
-  //       price: row?.price,
-  //       pkgId: selectedItem?.id,
-  //     })
-  //   );
-  // }, []);
+  const handleQuantity = useCallback((newVal, index, row) => {
+    let value = newVal || 1;
+
+    dispatch(
+      HandleChangeInsuranceActiveServicesOfPackages({
+        check: 'qty',
+        index,
+        newValue: parseFloat(value),
+        disc: row?.discount,
+        price: row?.price,
+        pkgId: selectedItem?.id,
+      })
+    );
+  }, []);
+
   const tableColums = [
     {
       name: 'Service Code',
@@ -134,9 +136,36 @@ const ChildTable = ({ selectedItem }) => {
       sortable: false,
       omit: false,
       selector: (row) => {
-        return row?.quantity * (selectedItem?.quantity || 1) || '';
+        // return row?.quantity * (selectedItem?.quantity || 1) || '';
+        return row?.quantity || 1;
       },
+      cell: (row, index) => (
+        <Box sx={tableInputStyle}>
+          <MuiTextField
+            size="small"
+            type="number"
+            inputValue={row?.quantity || 1}
+            changehandler={(newValue) => handleQuantity(newValue, index, row)}
+          />
+        </Box>
+      ),
     },
+    // {
+    //   name: 'Discount Amount',
+    //   sortable: false,
+    //   omit: false,
+    //   cell: (row, index) => (
+    //     <Box sx={tableInputStyle}>
+    //       <MuiTextField
+    //         size="small"
+    //         type="number"
+    //         inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+    //         changehandler={(newValue) => handleDiscAmount(newValue, index, row)}
+    //       />
+    //     </Box>
+    //   ),
+    //   // selector: (row) => row?.discount_amount * selectedItem?.quantity,
+    // },
     {
       name: 'Price',
       sortable: false,

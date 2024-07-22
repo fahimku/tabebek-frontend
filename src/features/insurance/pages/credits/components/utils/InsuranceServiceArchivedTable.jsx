@@ -112,16 +112,16 @@ const InsuranceServiceArchivedTable = () => {
 
       selector: (row) => row?.service_duration || '-',
     },
-    {
-      name: 'Approval',
-      sortable: false,
-      omit: false,
+    // {
+    //   name: 'Approval',
+    //   sortable: false,
+    //   omit: false,
 
-      selector: (row) => row?.approval_status || '-',
-      cell: (row, index) => (
-        <CustomSwitch disabled value={row?.approval_status === 'Yes' ? true : false} onChange={() => {}} />
-      ),
-    },
+    //   selector: (row) => row?.approval_status || '-',
+    //   cell: (row, index) => (
+    //     <CustomSwitch disabled value={row?.approval_status === 'Yes' ? true : false} onChange={() => {}} />
+    //   ),
+    // },
 
     {
       name: 'Action',
