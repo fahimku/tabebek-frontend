@@ -21,7 +21,7 @@ export const checkDragblockTime = (start, end, arr) => {
   var e1 = moment(end, 'h:mm A').clone().subtract(1, 'minutes');
   const startTime = moment(s1, 'HH:mm');
   const endTime = moment(e1, 'HH:mm');
-  console.log({ startTime, endTime });
+  // console.log({ startTime, endTime });
 
   const isBlock = arr?.find((i) => {
     if (i?.start_time && i?.end_time) {
@@ -32,7 +32,7 @@ export const checkDragblockTime = (start, end, arr) => {
 
       const sTime = moment(moment(disabledSTime, 'h:mm A'), 'HH:mm');
       const eTime = moment(moment(disabledETime, 'h:mm A'), 'HH:mm');
-      console.log({ start, end });
+      // console.log({ start, end });
 
       const isStart = startTime.isBetween(sTime, eTime) || startTime.isSame(sTime, eTime);
       const isEnd = endTime.isBetween(sTime, eTime) || endTime.isSame(sTime, eTime);

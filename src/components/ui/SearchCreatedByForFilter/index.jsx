@@ -5,7 +5,7 @@ import PropTypes from 'prop-types';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetCreateBy } from 'src/features/billing/config/BillingApi';
 
-const SearchCreatedByForFilter = ({ createByObj, onObjChange, modName, isClear }) => {
+const SearchCreatedByForFilter = ({ createByObj, onObjChange, modName, isClear, handleKeyDown }) => {
   const dispatch = useDispatch();
   const searchRef = useRef();
   const { createByList } = useSelector((state) => state.BillingSlice);
@@ -58,7 +58,7 @@ const SearchCreatedByForFilter = ({ createByObj, onObjChange, modName, isClear }
           searchRef.current = newValue;
           setSearch(newValue);
         }}
-        // handleKeyDown={(e) => handleSearchBySearch(e)}
+        handleKeyDown={(e) => handleKeyDown(e)}
         value={createByObj}
         changehandler={(newValue) => handleSearchBy(newValue)}
         onOpen={() => handleList()}

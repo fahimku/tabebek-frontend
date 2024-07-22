@@ -136,11 +136,22 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
     fetchList(0, 10);
   };
 
+  const handleKeyPress = (event) => {
+    // if (event?.key === 'Enter') {
+    //   fetchList(0, 10);
+    // }
+  };
+
   return (
     <>
-      <Grid container spacing={2} component="form" noValidate>
+      <Grid container spacing={2} noValidate>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <SearchPatientForFilter pObj={soFilterObj?.patient_id} onObjChange={handlePatientChange} isClear={isClear} />
+          <SearchPatientForFilter
+            pObj={soFilterObj?.patient_id}
+            onObjChange={handlePatientChange}
+            isClear={isClear}
+            handleKeyDown={handleKeyPress}
+          />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <Autocomplete
@@ -154,30 +165,8 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             onChange={(e, newValue) => handleDoctorChange(newValue)}
             onOpen={() => handleDocOpen()}
             renderInput={(params) => <TextField focused {...params} label="Practitioner" placeholder="Choose" />}
+            onKeyDown={handleKeyPress}
           />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiTextField
-            name="appointment_id"
-            label={t('Appointment ID')}
-            required={false}
-            placeholder="123456"
-            inputValue={soFilterObj?.appointment_id}
-            changehandler={(newValue) => handleAptId(newValue)}
-          />
-        </Grid>
-        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiSelect
-            name="bill_type"
-            label={t('Bill Type')}
-            value={soFilterObj?.bill_type}
-            changeHandler={(newValue) => handleBillType(newValue)}
-          >
-            <MenuItem value="">Choose</MenuItem>
-            {billTypeList.map((item) => (
-              <MenuItem value={item}>{item}</MenuItem>
-            ))}
-          </MuiSelect>
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
@@ -185,6 +174,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('Draft Number')}
             required={false}
             placeholder="123456"
+            handleKeyDown={handleKeyPress}
             inputValue={soFilterObj?.draft_number}
             changehandler={(newValue) => handleDraftId(newValue)}
           />
@@ -197,14 +187,18 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             placeholder="123456"
             inputValue={soFilterObj?.order_number}
             changehandler={(newValue) => handleOrderId(newValue)}
+            handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <SearchCreatedByForFilter
-            modName="service order"
-            createByObj={soFilterObj?.created_by_id}
-            onObjChange={handleCreatedByName}
-            isClear={isClear}
+          <MuiTextField
+            name="appointment_id"
+            label={t('Appointment ID')}
+            required={false}
+            placeholder="123456"
+            inputValue={soFilterObj?.appointment_id}
+            changehandler={(newValue) => handleAptId(newValue)}
+            handleKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -213,6 +207,7 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('Status')}
             value={soFilterObj?.status}
             changeHandler={(newValue) => handleStatus(newValue)}
+            handleKeyDown={handleKeyPress}
           >
             <MenuItem value="">Choose</MenuItem>
             {statusList.map((item) => (
@@ -221,10 +216,34 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
           </MuiSelect>
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="bill_type"
+            label={t('Bill Type')}
+            value={soFilterObj?.bill_type}
+            changeHandler={(newValue) => handleBillType(newValue)}
+            handleKeyDown={handleKeyPress}
+          >
+            <MenuItem value="">Choose</MenuItem>
+            {billTypeList.map((item) => (
+              <MenuItem value={item}>{item}</MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <SearchCreatedByForFilter
+            modName="service order"
+            createByObj={soFilterObj?.created_by_id}
+            onObjChange={handleCreatedByName}
+            isClear={isClear}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <CustomDatePicker
             label={t('Start Date')}
             selected={soFilterObj?.start_date}
             onChange={(date) => handleStartDate(date)}
+            onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
@@ -232,10 +251,11 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('End Date')}
             selected={soFilterObj?.end_date}
             onChange={(date) => handleEndDate(date)}
+            onKeyDown={handleKeyPress}
           />
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
-          <MuiSubmitBtn type="reset" marginLeft="0" variant="outlined" text="Filter" onClick={() => handleFilter()} />
+          <MuiSubmitBtn marginLeft="0" variant="outlined" text="Filter" onClick={() => handleFilter()} />
         </Grid>
       </Grid>
     </>

@@ -6,7 +6,7 @@ import { useSelector } from 'react-redux';
 import { debounceFunc } from 'src/constants/helper';
 import { CalendarPatient } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 
-const SearchPatientForFilter = ({ pObj, onObjChange, isClear }) => {
+const SearchPatientForFilter = ({ pObj, onObjChange, isClear, handleKeyDown }) => {
   const dispatch = useDispatch();
   const patientRef = useRef('');
   const { calendarPatientList } = useSelector((state) => state.ApptCalendarSlice);
@@ -64,6 +64,11 @@ const SearchPatientForFilter = ({ pObj, onObjChange, isClear }) => {
         onInputChange={(_, value) => {
           patientRef.current = value;
           setSearch(value);
+        }}
+        onKeyDown={(event) => {
+          if (handleKeyDown) {
+            handleKeyDown(event);
+          }
         }}
         renderInput={(params) => {
           params.inputProps.onKeyDown = (e) => handlePatientSearch(e);
