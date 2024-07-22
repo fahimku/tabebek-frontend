@@ -126,9 +126,9 @@ import UpdateInsuranceInvoice from 'src/features/billing/utils/UpdateInsuranceIn
 import { useRef } from 'react';
 import { GetLogedinBusinessUnits } from 'src/features/header/config/HeaderApi';
 import AddCashInvoice from 'src/features/billing-new/invoices/cash-invoice/add-cash-invoice';
-import CreateCashInvoice from 'src/features/billing-new/invoices/create-invoice/cash-create/CreateCashInvoice';
-import CreateInsuranceInvoice from 'src/features/billing-new/invoices/create-invoice/insurance-create/CreateInsuranceInvoice';
-import CreateCreditInvoice from 'src/features/billing-new/invoices/create-invoice/credit-create/CreateCreditInvoice';
+// import CreateCashInvoice from 'src/features/billing-new/invoices/create-invoice/cash-create/CreateCashInvoice';
+// import CreateInsuranceInvoice from 'src/features/billing-new/invoices/create-invoice/insurance-create/CreateInsuranceInvoice';
+// import CreateCreditInvoice from 'src/features/billing-new/invoices/create-invoice/credit-create/CreateCreditInvoice';
 import TawuniyaReport from 'src/features/reports/components/insuranceCompanyReports/tawuniya-report/TawuniyaReport';
 import BupaReport from 'src/features/reports/components/insuranceCompanyReports/bupa-report/BupaReport';
 import MedgulfReport from 'src/features/reports/components/insuranceCompanyReports/medgulf-report/MedgulfReport';
@@ -333,6 +333,7 @@ import CreditMain from 'src/features/insurance/pages/credits/CreditMain';
 import AddUpdateCredit from 'src/features/insurance/pages/credits/components/AddUpdateCredit';
 
 import PackageRefundReport from 'src/features/reports/components/package-report/package-refund-summary/PackageRefundReport';
+import AddUpdateInvoice from 'src/features/billing-new/invoices/add-update-invoice';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -697,13 +698,18 @@ const MainRoutes = () => {
             <Route path="view-delivery-note" element={<AddUpdateDeliveryNote />} />
 
             <Route path="invoices" element={<Invoices />} />
+            {/* invoice new routes */}
+            <Route path="add-invoice" element={<AddUpdateInvoice />} />
+            <Route path="update-invoice/:id" element={<AddUpdateInvoice />} />
+            <Route path="view-invoice/:id" element={<AddUpdateInvoice />} />
+
             <Route path="invoice/view-invoice/:id" element={<AddCashInvoice />} />
-            <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} />
+            {/* <Route path="invoice/create-cash-invoice" element={<CreateCashInvoice />} /> */}
             <Route path="invoice/cash-invoice" element={<AddCashInvoice />} />
             <Route path="invoice/cash-invoice/:id" element={<AddCashInvoice />} />
-            <Route path="invoice/create-credit-invoice" element={<CreateCreditInvoice />} />
+            {/* <Route path="invoice/create-credit-invoice" element={<CreateCreditInvoice />} /> */}
             <Route path="invoice/update-credit-invoice/:id" element={<UpdateCreditInvoice />} />
-            <Route path="invoice/create-insurance-invoice" element={<CreateInsuranceInvoice />} />
+            {/* <Route path="invoice/create-insurance-invoice" element={<CreateInsuranceInvoice />} /> */}
             <Route path="invoice/update-insurance-invoice/:id" element={<UpdateInsuranceInvoice />} />
 
             <Route path="performa/create-simple-invoice/" element={<AddSimpleInvoice />} />

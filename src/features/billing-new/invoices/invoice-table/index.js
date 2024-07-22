@@ -19,6 +19,7 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetMultipleInvoices } from '../config/InvoiceApi';
 import PrintComponent from 'src/components/ui/PrintComponent';
 import MultiInvoiceprint from '../../billing-prints/MultiInvoiceprint';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
 
 export const checkInvoiceType = (row) => {
   const type = row?.invoice_type;
@@ -100,7 +101,7 @@ const insuranceValue = (row) => {
   return { newValue, totalNet, totalDue };
 };
 
-const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange, fetchList }) => {
+const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
@@ -168,12 +169,16 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
     // }
   };
 
+  const pName = (row) =>
+    `${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${
+      row?.patient_information?.family_name || ''
+    } `;
+
   const tableColums = [
     {
       name: 'No.',
       sortable: false,
       omit: false,
-      width: '7%',
       selector: (row) => (
         <Box className="styledLink" onClick={() => handleNavigate(row)}>
           {row?.invoice_status !== 'Draft' ? `INV-${row?.invoice_number}` : `DRFT-${row?.draft_number}` || '-'}
@@ -184,14 +189,12 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: 'Date',
       sortable: false,
       omit: false,
-      width: '10%',
       selector: (row) => (row?.create_date ? getDateFormate(new Date(row?.create_date)) : ''),
     },
     {
       name: 'Patient',
       sortable: false,
       omit: false,
-      grow: 3,
       cell: (row) => {
         const iValue = (
           <Box
@@ -200,72 +203,51 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
               navigate(`/patient/update/${row?.patient_id}`);
             }}
           >
-            {`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${row?.patient_information?.middle_name || ''} ${
-              row?.patient_information?.family_name || ''
-            } `}
+            {pName(row)}
           </Box>
         );
         return (
-          <Tooltip title="Go to file">
+          <HtmlTooltip title="Go to file">
             <CustomTableCell value={iValue} />
-          </Tooltip>
+          </HtmlTooltip>
         );
       },
-      selector: (row) => (
-        <Tooltip
-          placement="left"
-          title={`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          } `}
-        >
-          <span>{`${row?.patient_information?.patient_mrn || ''} - ${row?.patient_information?.first_name || ''} ${
-            row?.patient_information?.family_name || ''
-          } `}</span>
-        </Tooltip>
-      ),
-      fixed: true,
+      selector: (row) => pName(row),
     },
     {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={`${row?.staff_information?.name || ''} `}>
-          <span>{`${row?.staff_information?.name || '-'} `}</span>
-        </Tooltip>
-      ),
-      fixed: true,
+      cell: (row) => <CustomTableCell value={row?.staff_information?.name} />,
+      selector: (row) => <CustomTableCell value={row?.staff_information?.name} />,
     },
     {
       name: 'Customer',
       sortable: false,
       omit: false,
-      selector: (row) => (
-        <Tooltip placement="left" title={`${insuranceValue(row)?.newValue || ''} `}>
+      cell: (row) => (
+        <HtmlTooltip placement="left" title={`${insuranceValue(row)?.newValue || ''} `}>
           <span>{`${insuranceValue(row)?.newValue || ''} `}</span>
-        </Tooltip>
+        </HtmlTooltip>
       ),
-      fixed: true,
+      selector: (row) => <CustomTableCell value={`${insuranceValue(row)?.newValue || ''} `} />,
     },
     {
       name: 'Bill Type',
       sortable: false,
       omit: false,
-      width: '7%',
       selector: (row) => checkInvoiceType(row),
     },
     {
       name: 'Net Amt.',
       sortable: false,
       omit: false,
-      width: '7%',
       selector: (row) => fNumber(insuranceValue(row)?.totalNet) || 0,
     },
     {
       name: 'Receipt Amt',
       sortable: false,
       omit: false,
-      width: '7%',
       selector: (row) =>
         fNumber(row?.cash_invoice_information?.receipt_amount + row?.cash_invoice_information?.credit_applied) || 0,
     },
@@ -273,7 +255,6 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
       name: 'Due Amt.',
       sortable: false,
       omit: false,
-      width: '7%',
       selector: (row) =>
         row?.invoice_status !== 'Draft'
           ? fNumber(row?.cash_invoice_information?.pending_amount)
@@ -290,11 +271,11 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </Box>
           <Box>
             {row?.credit_note_information?.length > 0 && (
-              <Tooltip placement="left" title="Credit note issued">
+              <HtmlTooltip placement="left" title="Credit note issued">
                 <IconButton>
                   <PaymentsIcon />
                 </IconButton>
-              </Tooltip>
+              </HtmlTooltip>
             )}
           </Box>
         </Box>
@@ -313,7 +294,7 @@ const InvoiceTable = ({ tableData, loading, totalRows, handlePerRowsChange, hand
           </IconButton>
         </>
       ),
-      //   cell: (row) => <InvoiceTableAction size="small" row={row} fetchList={fetchList} />,
+      //   cell: (row) => <InvoiceTableAction size="small" row={row} />,
       allowOverflow: true,
       button: true,
     },

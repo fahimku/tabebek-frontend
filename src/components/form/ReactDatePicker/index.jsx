@@ -3,6 +3,7 @@ import PropTypes from 'prop-types';
 import 'src/assets/ReactDatePicker.css';
 import moment from 'moment';
 import DatePicker from 'react-datepicker';
+import InsertInvitationIcon from '@mui/icons-material/InsertInvitation';
 
 const CustomDatePicker = (props) => {
   const { label, ...other } = props;
@@ -12,6 +13,7 @@ const CustomDatePicker = (props) => {
       <label className="custom-date-picker-label focused">{label}</label>
       <DatePicker
         {...props}
+        showIcon
         className="custom-date-picker"
         dateFormat="dd/MM/yyyy"
         placeholderText="DD/MM/YYYY"
@@ -21,6 +23,7 @@ const CustomDatePicker = (props) => {
         dropdownMode="select"
         todayButton="Today"
         isClearable
+        icon={<InsertInvitationIcon />}
       />
     </div>
   );

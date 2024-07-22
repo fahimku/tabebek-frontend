@@ -19,6 +19,7 @@ const MuiSelect = (props) => {
     changeHandler,
     onOpen,
     disabled,
+    handleKeyDown,
   } = props;
 
   return (
@@ -112,6 +113,11 @@ const MuiSelect = (props) => {
               onOpen={(e) => {
                 if (onOpen) {
                   onOpen(e);
+                }
+              }}
+              onKeyDown={(event) => {
+                if (handleKeyDown) {
+                  handleKeyDown(event);
                 }
               }}
             >

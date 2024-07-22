@@ -27,7 +27,7 @@ const MuiTextField = (props) => {
     ref,
     bgColor,
     handleBlur,
-    // handleKeyDown,
+    handleKeyDown,
   } = props;
   return control ? (
     <Controller
@@ -88,11 +88,12 @@ const MuiTextField = (props) => {
                 },
                 backgroundColor: (t) => (disabled ? t.palette.gray.lighter : bgColor),
               }}
-              // onKeyDown={(event) => {
-              //   if (handleKeyDown) {
-              //     handleKeyDown(event);
-              //   }
-              // }}
+              onKeyDown={(event) => {
+                console.log(event);
+                if (handleKeyDown) {
+                  handleKeyDown(event);
+                }
+              }}
             />
             <ErrorText>{fieldState?.error?.message}</ErrorText>
           </FormControl>
@@ -133,6 +134,11 @@ const MuiTextField = (props) => {
           form: {
             autocomplete: 'off',
           },
+        }}
+        onKeyDown={(event) => {
+          if (handleKeyDown) {
+            handleKeyDown(event);
+          }
         }}
         sx={{
           // paddingRight: disabled ? 0 : '14px',

@@ -22,7 +22,6 @@ const ServiceOrders = () => {
   const [isClear, setIsClear] = useState(false);
 
   const fetchList = (sPoint, limit) => {
-    console.log({ soFilterObj });
     setLoading(true);
     var sDate = soFilterObj.start_date ? moment(soFilterObj.start_date).format('DD-MM-YYYY') : '';
     var eDate = soFilterObj.end_date ? moment(soFilterObj.end_date).format('DD-MM-YYYY') : '';
@@ -40,11 +39,9 @@ const ServiceOrders = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setLoading(false);
           setTotalRows(data?.total_rows);
-        } else {
-          setLoading(false);
         }
+        setLoading(false);
       });
   };
 
@@ -87,6 +84,7 @@ const ServiceOrders = () => {
   const handleRefresh = () => {
     setIsShow(true);
     setIsClear(true);
+    setLoading(true);
     const body = {
       start_point: 0,
       limit: 10,
@@ -114,11 +112,9 @@ const ServiceOrders = () => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          setLoading(false);
           setTotalRows(data?.total_rows);
-        } else {
-          setLoading(false);
         }
+        setLoading(false);
       });
   };
 

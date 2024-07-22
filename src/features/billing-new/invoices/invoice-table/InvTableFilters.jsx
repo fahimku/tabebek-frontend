@@ -1,0 +1,278 @@
+import { Autocomplete, Grid, MenuItem, TextField } from '@mui/material';
+import { t } from 'i18next';
+import React, { useState } from 'react';
+import { useDispatch, useSelector } from 'react-redux';
+import MuiTextField from 'src/components/form/MuiTextField';
+import MuiSelect from 'src/components/form/MuiSelect';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import SearchPatientForFilter from 'src/components/ui/SearchPatientForFilter';
+import { handleInvFilters } from '../config/InvoiceSlice';
+import { GetDoctorsBUApi } from 'src/features/reports/config/ReportsApi';
+import SearchCreatedByForFilter from 'src/components/ui/SearchCreatedByForFilter';
+import SearchApprovedByForFilter from 'src/components/ui/SearchApprovedByForFilter';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
+
+const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
+  const dispatch = useDispatch();
+  const { invFilterObj } = useSelector((state) => state.InvoiceSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buID = logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
+
+  const [doctors, setDoctors] = useState([]);
+
+  const handlePatientChange = (newValue) => {
+    setIsClear(false);
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'patient_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleDocOpen = () => {
+    if (doctors?.length === 0 && buID) {
+      dispatch(GetDoctorsBUApi(buID))
+        .unwrap()
+        .then(({ data }) => {
+          setDoctors(data?.data || []);
+        });
+    }
+  };
+
+  const handleDoctorChange = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'staff_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleInvChange = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'invoice_number',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleDraftChange = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'draft_number',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleInvStatus = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'invoice_status',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleBillType = (newValue) => {
+    var typeValue = '';
+    if (newValue === 'Cash') typeValue = newValue;
+    else if (newValue === 'Insurance') {
+      typeValue = 'Insurance,Cash Insurance,Credit Insurance';
+    } else {
+      typeValue = 'Credit,Credit Insurance,Cash Credit';
+    }
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'bill_type',
+        value: value,
+      })
+    );
+  };
+
+  const handleCreatedByName = (newValue) => {
+    setIsClear(false);
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'created_by_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleApprovedByName = (newValue) => {
+    setIsClear(false);
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'approved_by_id',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleStartDate = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'start_date',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleEndDate = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'end_date',
+        value: newValue,
+      })
+    );
+  };
+
+  const handleFilter = () => {
+    fetchList(0, 10);
+  };
+
+  const handleKeyPress = (event) => {
+    // if (event?.key === 'Enter') {
+    //   fetchList(0, 10);
+    // }
+  };
+
+  return (
+    <>
+      <Grid container spacing={2} marginTop marginBottom noValidate>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <SearchPatientForFilter
+            pObj={invFilterObj?.patient_id}
+            onObjChange={handlePatientChange}
+            isClear={isClear}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <Autocomplete
+            name="staff_id"
+            size="small"
+            fullWidth
+            // sx={insuranceStyle}
+            options={doctors}
+            getOptionLabel={(option) => option?.name || ''}
+            value={invFilterObj?.staff_id}
+            onChange={(e, newValue) => handleDoctorChange(newValue)}
+            onOpen={() => handleDocOpen()}
+            renderInput={(params) => <TextField focused {...params} label="Practitioner" placeholder="Choose" />}
+            onKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiTextField
+            name="draft_number"
+            label={t('Draft Number')}
+            placeholder="123456"
+            required={false}
+            inputValue={invFilterObj?.appointment_id}
+            changehandler={(newValue) => handleDraftChange(newValue)}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiTextField
+            name="invoice_number"
+            label={t('Invoice Number')}
+            placeholder="123456"
+            required={false}
+            inputValue={invFilterObj?.appointment_id}
+            changehandler={(newValue) => handleInvChange(newValue)}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="invoice_status"
+            label="Status"
+            value={invFilterObj?.bill_type}
+            changeHandler={(newValue) => handleInvStatus(newValue)}
+            handleKeyDown={handleKeyPress}
+          >
+            <MenuItem value="">All</MenuItem>
+            {invoiceTypeList.map((item) => (
+              <MenuItem key={item} value={item}>
+                {item}
+              </MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSelect
+            name="bill_type"
+            label="Bill Type"
+            value={invFilterObj?.bill_type}
+            changeHandler={(newValue) => handleBillType(newValue)}
+            handleKeyDown={handleKeyPress}
+          >
+            <MenuItem value="">All</MenuItem>
+            {billTypeList.map((item) => (
+              <MenuItem key={item} value={item}>
+                {item}
+              </MenuItem>
+            ))}
+          </MuiSelect>
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <SearchCreatedByForFilter
+            modName="invoice"
+            createByObj={invFilterObj?.created_by_id}
+            onObjChange={handleCreatedByName}
+            isClear={isClear}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <SearchApprovedByForFilter
+            modName="invoice"
+            approveByObj={invFilterObj?.approved_by_id}
+            onObjChange={handleApprovedByName}
+            isClear={isClear}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <CustomDatePicker
+            label={t('Start Date')}
+            selected={invFilterObj?.start_date}
+            onChange={(date) => handleStartDate(date)}
+            onKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <CustomDatePicker
+            label={t('End Date')}
+            selected={invFilterObj?.end_date}
+            onChange={(date) => handleEndDate(date)}
+            onKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiSubmitBtn marginLeft="0" variant="outlined" text="Filter" onClick={() => handleFilter()} />
+        </Grid>
+      </Grid>
+    </>
+  );
+};
+
+export default InvTableFilters;
+
+const billTypeList = ['Cash', 'Insurance', 'Credit'];
+const invoiceTypeList = ['Draft', 'Discount', 'Paid', 'Unpaid', 'Partially Paid', 'Cancelled', 'Deleted'];

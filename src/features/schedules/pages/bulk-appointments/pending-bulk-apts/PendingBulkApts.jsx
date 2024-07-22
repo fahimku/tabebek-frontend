@@ -9,7 +9,7 @@ import PendingBulkTable from './components/PendingBulkTable';
 import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import { GetPendingBulkApts } from '../config/BulkAppointmentApi';
-import MuiDatePicker from 'src/components/form/MuiDatePicker';
+import MuiDatePicker from 'src/components/form/MuiDatePicker'; 
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';

@@ -13,9 +13,24 @@ import {
   calcArrColumnSum,
 } from 'src/constants/helper';
 
-const BillingSlice = createSlice({
+const InvoiceSlice = createSlice({
   name: 'invoice',
   initialState: {
+    invFilterObj: {
+      start_point: 0,
+      limit: 10,
+      invoice_number: '',
+      search: '',
+      bill_type: '',
+      start_date: null,
+      end_date: null,
+      patient_id: '',
+      staff_id: '',
+      draft_number: '',
+      created_by_id: '',
+      approved_by_id: '',
+      invoice_status: '',
+    },
     singlebillAppointmentList: [],
     singlePkgServiceList: [],
     invoicePatientList: [],
@@ -82,8 +97,25 @@ const BillingSlice = createSlice({
       },
     ],
     logPurposeObj: {},
+    invoicePatientObj: {},
   },
   reducers: {
+    handleInvFilters: (state, { payload }) => {
+      if (payload?.check === 'CHANGE_VALUE') {
+        state.invFilterObj[payload?.name] = payload?.value;
+      } else if (payload?.check === 'REPLACE_OBJ') {
+        state.invFilterObj = payload?.value;
+      }
+    },
+    handleInvPatientObj: (state, { payload }) => {
+      if (payload.check === 'obj') {
+        state.invoicePatientObj = payload;
+      } else if (payload.check === 'reset') {
+        state.invoicePatientObj = payload;
+      } else {
+        console.log('something went wrong.');
+      }
+    },
     handleInvActivityLogs: (state, { payload }) => {
       const arr = [...state.invActivityLogArr];
       if (payload.check === 'addUpdate') {
@@ -744,11 +776,13 @@ const BillingSlice = createSlice({
 });
 
 export const {
+  handleInvFilters,
+  handleInvPatientObj,
   handleInvActivityLogs,
   handleInvoiceStatus,
   handleAllCheckBox,
   handleNoteInvoiceList,
   handleInvoiceTable,
-} = BillingSlice.actions;
+} = InvoiceSlice.actions;
 
-export default BillingSlice.reducer;
+export default InvoiceSlice.reducer;

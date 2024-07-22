@@ -15,6 +15,7 @@ import SOImportDropdown from './SOImportDropdown';
 import GoBack from 'src/components/ui/GoBack';
 import { handleInsSOReset } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOReset } from '../credit-service-order/config/CreditServiceOrderSlice';
+import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
 
 const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
   const dispatch = useDispatch();
@@ -46,34 +47,7 @@ const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
           {t('Service Orders')}
         </HeadTitle>
         <Wrapper>
-          <HtmlTooltip
-            title={
-              <Typography variant="caption" color="inherit">
-                Filters
-              </Typography>
-            }
-          >
-            <IconButton
-              sx={{
-                backgroundColor: (t) => (isShow ? t.palette.gray.lighter : ''),
-                color: (t) => (isShow ? t.palette.secondary.main : ''),
-              }}
-              onClick={() => handleFilter()}
-            >
-              <FilterAltIcon />
-            </IconButton>
-          </HtmlTooltip>
-          <HtmlTooltip
-            title={
-              <Typography variant="caption" color="inherit">
-                Clear Filters
-              </Typography>
-            }
-          >
-            <IconButton onClick={() => handleRefresh()}>
-              <FilterAltOffIcon />
-            </IconButton>
-          </HtmlTooltip>
+          <FilterGroupIcons isShow={isShow} handleFilter={handleFilter} handleRefresh={handleRefresh} />
           <PermissionsGate access={billing_service_orders?.add}>
             <MuiSubmitBtn
               text="new"

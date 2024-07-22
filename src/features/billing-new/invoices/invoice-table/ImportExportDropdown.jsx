@@ -1,21 +1,20 @@
 import { IconButton, MenuItem } from '@mui/material';
 import React, { useState } from 'react';
-
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import DropDown from 'src/components/ui/DropDown';
 import { handleDownloadXLSX } from 'src/utils/fileFunctions';
-
 import { useDispatch } from 'react-redux';
-
 import { fNumber } from 'src/utils/formatNumber';
 import { getDateFormate } from 'src/constants/helper';
-import { checkInvoiceType } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { invoiceExport } from '../config/InvoiceApi';
 import moment from 'moment';
+import { useSelector } from 'react-redux';
 
-const ImportExportDropdown = ({ watch }) => {
-  const [show, setShow] = useState(null);
+const ImportExportDropdown = () => {
   const dispatch = useDispatch();
+  const { invFilterObj } = useSelector((state) => state.InvoiceSlice);
+
+  const [show, setShow] = useState(null);
 
   const insuranceValue = (row) => {
     var newValue = '';
@@ -77,18 +76,24 @@ const ImportExportDropdown = ({ watch }) => {
     return { newValue, totalNet, totalDue };
   };
   const downloadExcel = async () => {
+    var sDate = invFilterObj.start_date ? moment(invFilterObj.start_date).format('DD-MM-YYYY') : '';
+    var eDate = invFilterObj.end_date ? moment(invFilterObj.end_date).format('DD-MM-YYYY') : '';
+
     const body = {
-      invoice_number: watch('invoice_number'),
-      search: watch('search'),
-      bill_type: watch('bill_type'),
-      start_date: watch('start_date') ? moment(watch('start_date')).format('DD-MM-YYYY') : watch('start_date'),
-      end_date: watch('end_date') ? moment(watch('end_date')).format('DD-MM-YYYY') : watch('end_date'),
-      patient_id: watch('patient_id'),
-      staff_id: watch('staff_id'),
-      draft_number: watch('draft_number'),
-      created_by_id: watch('created_by_id'),
-      approved_by_id: watch('approved_by_id'),
-      invoice_status: watch('invoice_status'),
+      ...invFilterObj,
+      start_point: sPoint,
+      limit: limit,
+      invoice_number: invFilterObj?.invoice_number || '',
+      search: invFilterObj?.search || '',
+      bill_type: invFilterObj?.bill_type || '',
+      start_date: sDate,
+      end_date: eDate,
+      patient_id: invFilterObj?.patient_id?.id || '',
+      staff_id: invFilterObj?.staff_id?.id || '',
+      draft_number: invFilterObj?.draft_number || '',
+      created_by_id: invFilterObj?.created_by_id?.id || '',
+      approved_by_id: invFilterObj?.approved_by_id?.id || '',
+      invoice_status: invFilterObj?.invoice_status || '',
     };
     dispatch(invoiceExport(body))
       .unwrap()
