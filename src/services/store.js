@@ -64,6 +64,7 @@ import BreakTimeSlice from 'src/features/break-time-modal/config/BreakTimeSlice'
 import CustomerGroupSlice from 'src/features/sales/pages/customer-groups/config/CustomerGroupSlice';
 import ServiceOrderInsuranceSlice from 'src/features/billing-new/service-orders/insurance-service-order/config/ServiceOrderInsuranceSlice';
 import CreditServiceOrderSlice from 'src/features/billing-new/service-orders/credit-service-order/config/CreditServiceOrderSlice';
+import CashServiceOrderSlice from 'src/features/billing-new/service-orders/cash-service-order/config/CashServiceOrderSlice';
 
 const reducers = combineReducers({
   SharedSlice,
@@ -84,6 +85,7 @@ const reducers = combineReducers({
   ApptCalendarSlice,
   BillingSlice,
   ServiceOrderSlice,
+  CashServiceOrderSlice,
   BulkAppointmentSlice,
   ApprovalSlice,
   ReportsSlice,

@@ -1,9 +1,9 @@
 import { CircularProgress, Grid } from '@mui/material';
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import {
-  handleFetchObj,
+  handleSOPatient,
   handleSOSelectedItems,
   handleServiceOrderStatus,
   handleUnallocateAmount,
@@ -12,7 +12,7 @@ import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { debounceFunc } from 'src/constants/helper';
-import { GetSOStaff, SOStaffSp, ServiceOrderCustomers, ServiceOrderPatients } from '../config/ServiceOrderApi';
+import { ServiceOrderCustomers, ServiceOrderPatients } from '../config/ServiceOrderApi';
 import { useSelector } from 'react-redux';
 import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 import { fPatientName } from 'src/utils/formatPatientName';
@@ -25,18 +25,16 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const patientRef = useRef('');
-  const { fetchObj, serviceOrderPatientList, soStaffList, soStaffSpList } = useSelector(
-    (state) => state?.ServiceOrderSlice
-  );
+  const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
 
   const [loading, setLoading] = useState(false);
-  const [staffLoading, setStaffLoading] = useState(false);
-  const [spLoading, setSpLoading] = useState(false);
+  // const [staffLoading, setStaffLoading] = useState(false);
+  // const [spLoading, setSpLoading] = useState(false);
   const [show2, setShow2] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
   const [pSearch, setPSearch] = useState('');
-  const [staffSearch, setStaffSearch] = useState('');
-  const [specialitySearch, setSpecialitySearch] = useState('');
+  const [billTypeSearch, setBillTypeSearch] = useState('');
+  const [soTypeSearch, setSOTypeSearch] = useState('');
 
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
@@ -92,24 +90,26 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
     if (!newValue) {
       patientRef.current = '';
       dispatch(
-        handleFetchObj({
-          check: 'changeValue',
+        handleSOPatient({
+          check: 'CHANGE_VALUE',
           name: 'patient_id',
           value: null,
         })
       );
+      setValue('bill_type', '');
     } else if (!newValue?.iqama_id_no && !newValue?.country_id && !newValue?.phone) {
       setEmptyPatientId(newValue?.id);
       setShow2(true);
     } else {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
-        handleFetchObj({
-          check: 'changeValue',
+        handleSOPatient({
+          check: 'CHANGE_VALUE',
           name: 'patient_id',
           value: newValue || null,
         })
       );
+      setValue('bill_type', newValue?.bill_type || '');
       if (newValue?.bill_type === 'Cash') {
         pCash();
       }
@@ -122,112 +122,38 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
     }
   };
 
-  const handleOpenStaff = () => {
-    if (soStaffList?.length === 0) {
-      setStaffLoading(true);
-      dispatch(GetSOStaff()).then(() => {
-        setStaffLoading(false);
-      });
-    }
-  };
-
-  const handleStaffChange = (newValue) => {
-    if (newValue) {
-      dispatch(
-        handleFetchObj({
-          check: 'changeValue',
-          name: 'staff_id',
-          value: newValue,
-        })
-      );
-      setSpLoading(true);
-      dispatch(
-        SOStaffSp({
-          date: '',
-          practitioner_id: newValue?.id,
-          allow_multiple_appointments: newValue?.allow_multiple_appointments || '',
-        })
-      )
-        .unwrap()
-        .then(({ data }) => {
-          setSpLoading(false);
-          if (data?.success && data?.data?.length > 0) {
-            handleSpChange(data?.data[0]);
-          }
-        });
-    } else {
-      dispatch(
-        handleFetchObj({
-          check: 'changeValue',
-          name: 'staff_id',
-          value: null,
-        })
-      );
-      dispatch(
-        handleFetchObj({
-          check: 'spList',
-          value: [],
-        })
-      );
-      handleSpChange(null);
-    }
-
+  const handleSOType = (newValue) => {
     dispatch(
-      handleSOSelectedItems({
-        check: 'empty',
+      handleSOPatient({
+        check: 'CHANGE_VALUE',
+        name: 'so_type',
+        value: newValue,
       })
     );
-    setValue('receipt_amount', 0);
   };
 
-  const handleSpChange = (newValue) => {
-    if (newValue) {
-      dispatch(
-        handleFetchObj({
-          check: 'changeValue',
-          name: 'specialty_id',
-          value: newValue,
-        })
-      );
-      if (newValue?.sub_specialities?.length > 0) {
-        dispatch(
-          handleFetchObj({
-            check: 'changeValue',
-            name: 'sub_specialty_id',
-            value: newValue?.sub_specialities[0],
-          })
-        );
-      } else {
-        dispatch(
-          handleFetchObj({
-            check: 'changeValue',
-            name: 'sub_specialty_id',
-            value: null,
-          })
-        );
-      }
-    } else {
-      dispatch(
-        handleFetchObj({
-          check: 'changeValue',
-          name: 'specialty_id',
-          value: null,
-        })
-      );
-      dispatch(
-        handleFetchObj({
-          check: 'changeValue',
-          name: 'sub_specialty_id',
-          value: null,
-        })
-      );
-    }
+  const handleBillType = (newValue) => {
+    const newObj = {
+      ...soPatient?.patient_id,
+      bill_type: newValue,
+    };
     dispatch(
-      handleSOSelectedItems({
-        check: 'empty',
+      handleSOPatient({
+        check: 'CHANGE_VALUE',
+        name: 'patient_id',
+        value: newObj || null,
       })
     );
-    setValue('receipt_amount', 0);
+
+    if (newValue === 'Cash') {
+      pCash();
+    }
+    if (newValue === 'Insurance') {
+      pIns(soPatient?.patient_id?.id);
+    }
+    if (soPatient?.patient_id === 'Credit') {
+      pCredit(soPatient?.patient_id?.id);
+    }
   };
 
   return (
@@ -254,29 +180,56 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
               setPSearch(newValue);
               patientRef.current = newValue;
             }}
-            value={fetchObj?.patient_id}
+            value={soPatient?.patient_id}
             changehandler={(newValue) => handlePatient(newValue)}
             handleKeyDown={(e) => handlePatientSearch(e)}
             endIcon={loading && <CircularProgress color="inherit" size={20} />}
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField label={t('Gender')} disabled={true} inputValue={fetchObj?.patient_id?.gender || ''} />
+          <MuiAutoComplete
+            name="bill_type"
+            label={t('Bill Type')}
+            isRequired={false}
+            list={billTypeList || []}
+            disabled={!soPatient?.patient_id?.id || viewOnly || id}
+            isOptionEqualToValue={(option, value) => option === value}
+            getOptionLabel={(option) => option || ''}
+            inputValue={billTypeSearch || ''}
+            onInputChange={(newValue) => setBillTypeSearch(newValue)}
+            value={soPatient?.patient_id?.bill_type}
+            changehandler={(newValue) => handleBillType(newValue)}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField label={t('Gender')} disabled={true} inputValue={soPatient?.patient_id?.gender || ''} />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField label={t('Iqama/ID')} disabled={true} inputValue={soPatient?.patient_id?.iqama_id_no || ''} />
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
             label={t('Country')}
             disabled={true}
-            inputValue={fetchObj?.patient_id?.country_information?.name || fetchObj?.patient_id?.name || ''}
+            inputValue={soPatient?.patient_id?.country_information?.name || soPatient?.patient_id?.name || ''}
           />
         </Grid>
         <Grid item xs={12} md={6}>
-          <MuiTextField label={t('Iqama/ID')} disabled={true} inputValue={fetchObj?.patient_id?.iqama_id_no || ''} />
+          <MuiAutoComplete
+            name="so_type"
+            label={t('SO Type')}
+            isRequired={false}
+            list={soTypeList || []}
+            disabled={viewOnly || id}
+            isOptionEqualToValue={(option, value) => option === value}
+            getOptionLabel={(option) => option || ''}
+            inputValue={soTypeSearch || ''}
+            onInputChange={(newValue) => setSOTypeSearch(newValue)}
+            value={soPatient?.so_type}
+            changehandler={(newValue) => handleSOType(newValue)}
+          />
         </Grid>
-        <Grid item xs={12} md={6}>
-          <MuiTextField label={t('Bill Type')} disabled={true} inputValue={fetchObj?.patient_id?.bill_type || ''} />
-        </Grid>
-
+        {/* 
         <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="staff_id"
@@ -288,7 +241,7 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
             getOptionLabel={(option) => option?.name || ''}
             inputValue={staffSearch || ''}
             onInputChange={(newValue) => setStaffSearch(newValue)}
-            value={fetchObj?.staff_id}
+            value={soPatient?.staff_id}
             changehandler={(newValue) => handleStaffChange(newValue)}
             onOpen={() => handleOpenStaff()}
             endIcon={staffLoading && <CircularProgress color="inherit" size={20} />}
@@ -299,17 +252,17 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
             name="specialty_id"
             label={t('Speciality')}
             isRequired={true}
-            disabled={viewOnly || id || !fetchObj?.staff_id?.id}
+            disabled={viewOnly || id || !soPatient?.staff_id?.id}
             list={soStaffSpList}
             isOptionEqualToValue={(option, value) => option?.id === value?.id}
             getOptionLabel={(option) => option?.speciality_name || option?.name || ''}
             inputValue={specialitySearch || ''}
             onInputChange={(newValue) => setSpecialitySearch(newValue)}
-            value={fetchObj?.specialty_id}
+            value={soPatient?.specialty_id}
             changehandler={(newValue) => handleSpChange(newValue)}
             endIcon={spLoading && <CircularProgress color="inherit" size={20} />}
           />
-        </Grid>
+        </Grid> */}
       </Grid>
       <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
     </>
@@ -317,3 +270,113 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
 };
 
 export default SOPatientDetail;
+const soTypeList = ['Single', 'By Group', 'By Multiple'];
+const billTypeList = ['Cash', 'Credit', 'Insurance'];
+
+// const handleOpenStaff = () => {
+//   if (soStaffList?.length === 0) {
+//     setStaffLoading(true);
+//     dispatch(GetSOStaff()).then(() => {
+//       setStaffLoading(false);
+//     });
+//   }
+// };
+
+// const handleStaffChange = (newValue) => {
+//   if (newValue) {
+//     dispatch(
+//       handleSoPatient({
+//         check: 'changeValue',
+//         name: 'staff_id',
+//         value: newValue,
+//       })
+//     );
+//     setSpLoading(true);
+//     dispatch(
+//       SOStaffSp({
+//         date: '',
+//         practitioner_id: newValue?.id,
+//         allow_multiple_appointments: newValue?.allow_multiple_appointments || '',
+//       })
+//     )
+//       .unwrap()
+//       .then(({ data }) => {
+//         setSpLoading(false);
+//         if (data?.success && data?.data?.length > 0) {
+//           handleSpChange(data?.data[0]);
+//         }
+//       });
+//   } else {
+//     dispatch(
+//       handleSoPatient({
+//         check: 'changeValue',
+//         name: 'staff_id',
+//         value: null,
+//       })
+//     );
+//     dispatch(
+//       handleSoPatient({
+//         check: 'spList',
+//         value: [],
+//       })
+//     );
+//     handleSpChange(null);
+//   }
+
+//   dispatch(
+//     handleSOSelectedItems({
+//       check: 'empty',
+//     })
+//   );
+//   setValue('receipt_amount', 0);
+// };
+
+// const handleSpChange = (newValue) => {
+//   if (newValue) {
+//     dispatch(
+//       handleSoPatient({
+//         check: 'changeValue',
+//         name: 'specialty_id',
+//         value: newValue,
+//       })
+//     );
+//     if (newValue?.sub_specialities?.length > 0) {
+//       dispatch(
+//         handleSoPatient({
+//           check: 'changeValue',
+//           name: 'sub_specialty_id',
+//           value: newValue?.sub_specialities[0],
+//         })
+//       );
+//     } else {
+//       dispatch(
+//         handleSoPatient({
+//           check: 'changeValue',
+//           name: 'sub_specialty_id',
+//           value: null,
+//         })
+//       );
+//     }
+//   } else {
+//     dispatch(
+//       handleSoPatient({
+//         check: 'changeValue',
+//         name: 'specialty_id',
+//         value: null,
+//       })
+//     );
+//     dispatch(
+//       handleSoPatient({
+//         check: 'changeValue',
+//         name: 'sub_specialty_id',
+//         value: null,
+//       })
+//     );
+//   }
+//   dispatch(
+//     handleSOSelectedItems({
+//       check: 'empty',
+//     })
+//   );
+//   setValue('receipt_amount', 0);
+// };
