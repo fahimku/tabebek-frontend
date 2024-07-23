@@ -3,14 +3,41 @@ import { invoiceCreditServicesCalc } from '../credit-service-order-detail/utils'
 import { toast } from 'react-toastify';
 import { getFixedAmount } from 'src/constants/helper';
 
+const staffObj = {
+  staff_id: null,
+  staff_type: null,
+  specialty_id: null,
+  sub_specialty_id: null,
+  spList: [],
+};
 const CreditServiceOrderSlice = createSlice({
   name: 'CreditServiceOrder',
   initialState: {
     creditSelectedItems: [],
     soCreditServices: [],
     creditSOFooterObj: null,
+    practitionerList: [staffObj],
   },
   reducers: {
+    handleCreditPractitioners: (state, { payload }) => {
+      if (payload?.check === 'STAFF_ID') {
+        state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
+        state.practitionerList[payload?.index].staff_type = payload?.staff_type || null;
+        state.practitionerList[payload?.index].spList = payload?.list || [];
+        state.practitionerList[payload?.index].specialty_id = payload?.sp || null;
+        state.practitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'SPECIALITY_ID') {
+        console.log(current(state.practitionerList), payload);
+        state.practitionerList[payload?.index].specialty_id = payload?.sp || null;
+        state.practitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'ADD_ITEM') {
+        state.practitionerList = [...state.practitionerList, staffObj];
+      } else if (payload?.check === 'DELETE_ITEM') {
+        state.practitionerList = state.practitionerList?.filter((_, i) => i !== payload?.index);
+      } else if (payload?.check === 'REPLACE_ARR') {
+        state.practitionerList = payload;
+      }
+    },
     handleCreditSOSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state?.creditSelectedItems];
@@ -139,6 +166,7 @@ const CreditServiceOrderSlice = createSlice({
   },
 });
 
-export const { handleCreditSOSelectedItems, handleCreditSOReset } = CreditServiceOrderSlice.actions;
+export const { handleCreditSOSelectedItems, handleCreditPractitioners, handleCreditSOReset } =
+  CreditServiceOrderSlice.actions;
 
 export default CreditServiceOrderSlice.reducer;

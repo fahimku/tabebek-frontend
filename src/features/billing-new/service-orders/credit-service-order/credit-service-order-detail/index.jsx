@@ -34,6 +34,7 @@ import { handleCreditSOReset, handleCreditSOSelectedItems } from '../config/Cred
 import { PatientCredit } from 'src/features/patients/config/PatientApi';
 import { GetSOStaff, GetSingleServiceOrder, GetUnallocatedPayments, SOStaffSp } from '../../config/ServiceOrderApi';
 import { currentTime } from 'src/constants/helper';
+import CreditSOPractitioners from './CreditSOPractitioners';
 
 const CreditServiceOrderMain = () => {
   const { state } = useLocation();
@@ -604,6 +605,9 @@ const CreditServiceOrderMain = () => {
 
         <Grid item xs={12} lg={6}>
           <CreditCustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
+        </Grid>
+        <Grid item xs={12} lg={6}>
+          <CreditSOPractitioners />
         </Grid>
         <Grid item xs={12}>
           <TitleWrapper>

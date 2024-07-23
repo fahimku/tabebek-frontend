@@ -194,15 +194,33 @@ const InsuranceServiceActiveTable = () => {
         <Box sx={tableInputStyle}>
           <MuiTextField
             size="small"
+            type="number"
             inputValue={row?.price}
-            changehandler={(value) =>
+            changehandler={(value) => {
+              let newValue = parseInt(value);
+              if (!value) {
+                newValue = 0;
+              }
+
               dispatch(
-                handlePayersSelectedServices({ newValue: value, check: 'price', index, disc: row?.discount, row })
-              )
-            }
+                handlePayersSelectedServices({
+                  check: 'price',
+                  newValue,
+                  index,
+                  disc: row?.discount,
+                  row,
+                })
+              );
+            }}
           />
         </Box>
       ),
+    },
+    {
+      name: 'Max Discount',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.max_discount,
     },
     {
       name: 'Discount',
@@ -213,9 +231,13 @@ const InsuranceServiceActiveTable = () => {
         <Box sx={tableInputStyle}>
           <MuiTextField
             size="small"
+            type="number"
             inputValue={Number(row?.discount)}
             changehandler={(value) => {
-              let newValue = value;
+              let newValue = parseInt(value);
+              if (!value) {
+                newValue = 0;
+              }
               if (!value) {
                 newValue = 0;
               }
@@ -236,10 +258,10 @@ const InsuranceServiceActiveTable = () => {
       ),
     },
     {
-      name: 'Max Discount',
+      name: 'Max Discount Amount',
       sortable: false,
       omit: false,
-      selector: (row) => row?.max_discount,
+      selector: (row) => row?.max_discount_amount,
     },
     {
       name: 'Discount Amount',
@@ -272,13 +294,6 @@ const InsuranceServiceActiveTable = () => {
         </Box>
       ),
     },
-    {
-      name: 'Max Discount Amount',
-      sortable: false,
-      omit: false,
-      selector: (row) => row?.max_discount_amount,
-    },
-
     {
       name: 'Service Duration',
       sortable: false,

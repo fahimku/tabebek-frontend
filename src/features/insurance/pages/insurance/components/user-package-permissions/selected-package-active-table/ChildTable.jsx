@@ -21,8 +21,7 @@ const ChildTable = ({ selectedItem }) => {
   const { userData } = useSelector((state) => state.AuthSlice);
 
   const handlePrice = useCallback((e, index, row) => {
-    const { value } = e.target;
-    let val = parseFloat(value);
+    let val = parseFloat(e);
     if (!val) {
       val = 0;
     }
@@ -142,11 +141,36 @@ const ChildTable = ({ selectedItem }) => {
       sortable: false,
       omit: false,
       cell: (row, index) => (
-        <TableTextField
+        //   <MuiTextField
+        //   size="small"
+        //   type="number"
+        //   inputValue={Number(row?.discount)}
+        //   changehandler={(value) => {
+        //     let newValue = parseInt(value);
+        //     if (!value) {
+        //       newValue = 0;
+        //     }
+        //     if (!value) {
+        //       newValue = 0;
+        //     }
+        //     if (Number(value) > Number(row?.max_discount)) {
+        //       newValue = row?.max_discount;
+        //     }
+        //     dispatch(
+        //       handlePayersSelectedServices({
+        //         check: 'disc',
+        //         index,
+        //         newValue: newValue,
+        //         price: row?.price,
+        //       })
+        //     );
+        //   }}
+        // />
+        <MuiTextField
           size="small"
           type="number"
-          value={Number(getFixedAmount(row?.price)).toString()}
-          onChange={(e) => handlePrice(e, index, row)}
+          inputValue={Number(getFixedAmount(row?.price)).toString()}
+          changehandler={(e) => handlePrice(e, index, row)}
         />
       ),
       // selector: (row) => row?.price * selectedItem?.quantity || 0,
