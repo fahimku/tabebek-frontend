@@ -10,6 +10,14 @@ const staffObj = {
   sub_specialty_id: null,
   spList: [],
 };
+const staffObjMulti = {
+  staff_id: null,
+  staff_type: null,
+  specialty_id: null,
+  sub_specialty_id: null,
+  spList: [],
+  srAndPkgList: [],
+};
 const CreditServiceOrderSlice = createSlice({
   name: 'CreditServiceOrder',
   initialState: {
@@ -17,8 +25,52 @@ const CreditServiceOrderSlice = createSlice({
     soCreditServices: [],
     creditSOFooterObj: null,
     practitionerList: [staffObj],
+    multiPractitionerList: [staffObjMulti],
   },
   reducers: {
+    handleCreditMultiPractitioners: (state, { payload }) => {
+      if (payload?.check === 'STAFF_ID') {
+        state.multiPractitionerList[payload?.index].staff_id = payload?.staff_id || null;
+        state.multiPractitionerList[payload?.index].staff_type = payload?.staff_type || null;
+        state.multiPractitionerList[payload?.index].spList = payload?.list || [];
+        state.multiPractitionerList[payload?.index].specialty_id = payload?.sp || null;
+        state.multiPractitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'SPECIALITY_ID') {
+        state.multiPractitionerList[payload?.index].specialty_id = payload?.sp || null;
+        state.multiPractitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'ADD_ITEM') {
+        state.multiPractitionerList = [...state.multiPractitionerList, staffObjMulti];
+      } else if (payload?.check === 'DELETE_ITEM') {
+        state.multiPractitionerList = state.multiPractitionerList?.filter((_, i) => i !== payload?.index);
+      } else if (payload?.check === 'REPLACE_ARR') {
+        state.multiPractitionerList = payload;
+      }
+    },
+    handleCreditMultiDocServices: (state, { payload }) => {
+      let serAndPacArr = state.multiPractitionerList[payload?.index]?.srAndPkgList;
+      if (payload?.check === 'ADD') {
+        if (payload?.index > -1) {
+          state.multiPractitionerList[payload?.index]?.srAndPkgList.push(payload.newValue);
+        }
+      } else if (payload?.check === 'SPECIALITY_ID') {
+        state.multiPractitionerList[payload?.index].specialty_id = payload?.sp || null;
+        state.multiPractitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'ADD_ITEM') {
+        state.multiPractitionerList = [...state.multiPractitionerList, staffObjMulti];
+      } else if (payload?.check === 'REMOVE') {
+        const practitionerIndex = payload?.index; // Index for the multiPractitionerList
+        const itemIndexToRemove = payload?.itemIndex; // Index for the srAndPkgList
+
+        if (practitionerIndex != null && itemIndexToRemove != null) {
+          const newArr = state.multiPractitionerList[practitionerIndex]?.srAndPkgList?.filter(
+            (_, i) => i !== itemIndexToRemove
+          );
+          state.multiPractitionerList[practitionerIndex].srAndPkgList = newArr;
+        }
+      } else if (payload?.check === 'REPLACE_ARR') {
+        state.multiPractitionerList = payload;
+      }
+    },
     handleCreditPractitioners: (state, { payload }) => {
       if (payload?.check === 'STAFF_ID') {
         state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
@@ -27,7 +79,6 @@ const CreditServiceOrderSlice = createSlice({
         state.practitionerList[payload?.index].specialty_id = payload?.sp || null;
         state.practitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
       } else if (payload?.check === 'SPECIALITY_ID') {
-        console.log(current(state.practitionerList), payload);
         state.practitionerList[payload?.index].specialty_id = payload?.sp || null;
         state.practitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
       } else if (payload?.check === 'ADD_ITEM') {
@@ -166,7 +217,12 @@ const CreditServiceOrderSlice = createSlice({
   },
 });
 
-export const { handleCreditSOSelectedItems, handleCreditPractitioners, handleCreditSOReset } =
-  CreditServiceOrderSlice.actions;
+export const {
+  handleCreditSOSelectedItems,
+  handleCreditPractitioners,
+  handleCreditMultiPractitioners,
+  handleCreditMultiDocServices,
+  handleCreditSOReset,
+} = CreditServiceOrderSlice.actions;
 
 export default CreditServiceOrderSlice.reducer;

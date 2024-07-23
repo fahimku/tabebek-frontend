@@ -35,6 +35,7 @@ import { PatientCredit } from 'src/features/patients/config/PatientApi';
 import { GetSOStaff, GetSingleServiceOrder, GetUnallocatedPayments, SOStaffSp } from '../../config/ServiceOrderApi';
 import { currentTime } from 'src/constants/helper';
 import CreditSOPractitioners from './CreditSOPractitioners';
+import CreditSOMultiPractitioners from './CreditSOMultiPractitioners';
 
 const CreditServiceOrderMain = () => {
   const { state } = useLocation();
@@ -44,7 +45,7 @@ const CreditServiceOrderMain = () => {
   const viewOnly = state?.isView;
   const { id } = useParams();
   const { creditSelectedItems, creditSOFooterObj } = useSelector((state) => state.CreditServiceOrderSlice);
-  const { fetchObj, serviceOrderStatus, unallocatedPaymentList, singleServiceOrderObj } = useSelector(
+  const { fetchObj, serviceOrderStatus, unallocatedPaymentList, singleServiceOrderObj, soPatient } = useSelector(
     (state) => state?.ServiceOrderSlice
   );
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
@@ -65,8 +66,8 @@ const CreditServiceOrderMain = () => {
   const [loading, setLoading] = useState(false);
 
   const handleAddserviceBtn = () => {
-    if (!fetchObj?.patient_id?.id) return toast.warn('Please select patient first.');
-    else if (!fetchObj?.staff_id?.id) return toast.warn('Please select doctor first.');
+    if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
+    // else if (!fetchObj?.staff_id?.id) return toast.warn('Please select doctor first.');
     else setShow(true);
   };
 
@@ -606,44 +607,53 @@ const CreditServiceOrderMain = () => {
         <Grid item xs={12} lg={6}>
           <CreditCustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
         </Grid>
-        <Grid item xs={12} lg={6}>
-          <CreditSOPractitioners />
-        </Grid>
-        <Grid item xs={12}>
-          <TitleWrapper>
-            <HeadTitle>{t('Items')}</HeadTitle>
-          </TitleWrapper>
-        </Grid>
-        <Grid item xs={12} md={3}>
-          <MuiTextField
-            name="warehouses_id"
-            label={t('Warehouse')}
-            disabled={viewOnly}
-            changehandler={() => {
-              dispatch(handleServiceOrderStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12}>
-          <CreditSOAssignedItemsTable tableData={creditSelectedItems} viewOnly={viewOnly} />
-        </Grid>
-        <Grid item xs={12}>
-          {!viewOnly && service_order_add_item?.add && (
-            <MuiSubmitBtn
-              text="Add Item"
-              variant="text"
-              type="button"
-              width="7rem"
-              height="2.3rem"
-              startIcon={<AddIcon />}
-              onClick={() => handleAddserviceBtn()}
-            />
-          )}
-        </Grid>
+
+        {!soPatient.is_multiple && soPatient.is_group ? (
+          <>
+            <Grid item xs={12} lg={6}>
+              <CreditSOPractitioners />
+            </Grid>
+            <Grid item xs={12}>
+              <TitleWrapper>
+                <HeadTitle>{t('Items')}</HeadTitle>
+              </TitleWrapper>
+            </Grid>
+            <Grid item xs={12} md={3}>
+              <MuiTextField
+                name="warehouses_id"
+                label={t('Warehouse')}
+                disabled={viewOnly}
+                changehandler={() => {
+                  dispatch(handleServiceOrderStatus(true));
+                }}
+                control={control}
+                rules={{
+                  required: false,
+                }}
+              />
+            </Grid>
+            <Grid item xs={12}>
+              <CreditSOAssignedItemsTable tableData={creditSelectedItems} viewOnly={viewOnly} />
+            </Grid>
+            <Grid item xs={12}>
+              {!viewOnly && service_order_add_item?.add && (
+                <MuiSubmitBtn
+                  text="Add Item"
+                  variant="text"
+                  type="button"
+                  width="7rem"
+                  height="2.3rem"
+                  startIcon={<AddIcon />}
+                  onClick={() => handleAddserviceBtn()}
+                />
+              )}
+            </Grid>
+          </>
+        ) : (
+          <Grid item xs={12}>
+            <CreditSOMultiPractitioners />
+          </Grid>
+        )}
 
         <CreditSOFooterCalc
           viewOnly={viewOnly}
