@@ -40,6 +40,36 @@ export const CreditUpdateServiceOrder = createAsyncThunk(
     return result;
   }
 );
+export const BranchCreditPackages = createAsyncThunk(
+  'CreditServiceOrder/BranchCreditPackages',
+  async (body) => {
+    let result = await apiInstance
+      .post(`branch-credit-packages`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
+export const branchInsurancePackagesServices = createAsyncThunk(
+  'CreditServiceOrder/branchInsurancePackagesServices',
+  async (body) => {
+    let result = await apiInstance
+      .post(`branch-insuarnce-package-services`, body)
+      .then((response) => {
+        return response;
+      })
+      .catch((error) => {
+        return error.response;
+      });
+
+    return result;
+  }
+);
 
 export const GetApprovedServiceOrderView = createAsyncThunk(
   'CreditServiceOrder/GetApprovedServiceOrderView',
