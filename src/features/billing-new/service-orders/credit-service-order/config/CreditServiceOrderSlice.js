@@ -3,6 +3,7 @@ import { invoiceCreditServicesCalc } from '../credit-service-order-detail/utils'
 import { toast } from 'react-toastify';
 import { getFixedAmount } from 'src/constants/helper';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
+import { map } from 'jquery';
 
 const staffObj = {
   staff_id: null,
@@ -165,15 +166,101 @@ const CreditServiceOrderSlice = createSlice({
         }
         state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
-        const { newArr, footerObj } = cashApproveItemsCalc(
-          state.multiPractitionerList[payload.docIndex].srAndPkgList,
-          payload?.c_id,
-          payload?.isDamt || false
-        );
-        state.footerTotalObj = footerObj;
-        console.log('newArr', newArr, payload);
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
-      } else if (payload?.check === 'aproveCalc') {
+        // const arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
+        var c_id = payload?.c_id || '';
+        var coInsMax = payload?.coInsMax / state.multiPractitionerList.length || 0;
+        var coInsPatientShare = payload?.coInsPatientShare / state.multiPractitionerList.length;
+        var isDamt = payload?.isDamt;
+        // console.log({ arr, c_id, coInsMax, coInsPatientShare });
+
+        let totalGrossAmountMain = 0;
+        let totalDiscountAmountMain = 0;
+        let totalBeforeVatMain = 0;
+        let totalVatAmountMain = 0;
+        let totalVatExmptMain = 0;
+        let netAmountMain = 0;
+        let totalQtyMain = 0;
+        let coInsWithVatMain = 0;
+        let totalPatientShareMain = 0;
+        let totalPatientVatMain = 0;
+        let totalCreditReceivableMain = 0;
+        let totalCreditReceivableVatMain = 0;
+        let net_credit_receivableMain = 0;
+
+        state.multiPractitionerList &&
+          state.multiPractitionerList.length > 0 &&
+          state.multiPractitionerList.map((value, idx) => {
+            var coInsWithVat = 0;
+            var netAmount = 0;
+            var net_credit_receivable = 0;
+
+            const {
+              newArr,
+              totalGrossAmount,
+              totalDiscountAmount,
+              totalBeforeVat,
+              totalVatAmount,
+              totalVatExmpt,
+              totalQty,
+              totalCreditReceivable,
+              totalCreditReceivableVat,
+              totalPatientShare,
+              totalPatientVat,
+            } = invoiceCreditServicesCalc(value.srAndPkgList, c_id, coInsPatientShare, coInsMax, isDamt);
+
+            coInsWithVat = totalPatientShare + totalPatientVat;
+            netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
+            net_credit_receivable = totalCreditReceivable + totalCreditReceivableVat;
+
+            totalGrossAmountMain += totalGrossAmount;
+            totalDiscountAmountMain += totalDiscountAmount;
+            totalBeforeVatMain += totalBeforeVat;
+            totalVatAmountMain += totalVatAmount;
+            totalVatExmptMain += totalVatExmpt;
+            netAmountMain += netAmount;
+            totalQtyMain += totalQty;
+            coInsWithVatMain += coInsWithVat;
+            totalPatientShareMain += totalPatientShare;
+            totalPatientVatMain += totalPatientVat;
+            totalCreditReceivableMain += totalCreditReceivable;
+            totalCreditReceivableVatMain += totalCreditReceivableVat;
+            net_credit_receivableMain += net_credit_receivable;
+
+            state.multiPractitionerList[idx].srAndPkgList = newArr;
+          });
+
+        state.creditSOFooterObj = {
+          ...state.creditSOFooterObj,
+          gross_amount: parseFloat(totalGrossAmountMain),
+          discount_amount: parseFloat(totalDiscountAmountMain),
+          net_before_vat: parseFloat(totalBeforeVatMain),
+          tax: parseFloat(totalVatAmountMain),
+          // cash_invoice_information
+          citizen_vat_exemption: parseFloat(totalVatExmptMain),
+          net_amount: parseFloat(netAmountMain),
+          quantity: totalQtyMain,
+          receipt_amount: parseFloat(netAmountMain),
+          co_insurance_with_vat: parseFloat(coInsWithVatMain),
+          co_insurance: parseFloat(totalPatientShareMain),
+          vat_on_co_insurance: parseFloat(totalPatientVatMain),
+          // credit invoice info
+          credit_receivable: getFixedAmount(totalCreditReceivableMain),
+          vat_on_credit_receivable: getFixedAmount(totalCreditReceivableVatMain),
+          vat_exemption_credit_receivable: getFixedAmount(totalCreditReceivableVatMain),
+          net_credit_receivable: getFixedAmount(net_credit_receivableMain),
+        };
+      }
+      // else if (payload?.check === 'calc') {
+      //   const { newArr, footerObj } = cashApproveItemsCalc(
+      //     state.multiPractitionerList[payload.docIndex].srAndPkgList,
+      //     payload?.c_id,
+      //     payload?.isDamt || false
+      //   );
+      //   state.footerTotalObj = footerObj;
+      //   console.log('newArr', newArr, payload);
+      //   state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
+      // }
+      else if (payload?.check === 'aproveCalc') {
         const { newArr, footerObj } = cashApproveItemsCalc(
           state.multiPractitionerList[payload.docIndex].srAndPkgList,
           payload?.c_id
@@ -183,6 +270,11 @@ const CreditServiceOrderSlice = createSlice({
       } else if (payload?.check === 'remove') {
         var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
         var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
+      } else if (payload?.check === 'removeDoc') {
+        var arr = [...state.multiPractitionerList];
+        var newArr = arr?.filter((_, index) => index !== payload?.docIndex);
 
         state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
       } else if (payload?.check === 'empty') {
