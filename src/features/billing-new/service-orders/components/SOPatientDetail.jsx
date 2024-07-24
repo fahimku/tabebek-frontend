@@ -22,7 +22,7 @@ import { handleInsSOSelectedItems } from '../insurance-service-order/config/Serv
 import { handleCreditSOSelectedItems } from '../credit-service-order/config/CreditServiceOrderSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 
-const SOPatientDetail = ({ setValue, viewOnly }) => {
+const SOPatientDetail = ({ viewOnly }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const patientRef = useRef('');
@@ -62,7 +62,6 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
         check: 'empty',
       })
     );
-    setValue('receipt_amount', 0);
     dispatch(ServiceOrderCustomers());
   };
 
@@ -94,7 +93,6 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
           value: null,
         })
       );
-      setValue('bill_type', '');
     } else if (!newValue?.iqama_id_no && !newValue?.country_id && !newValue?.phone) {
       setEmptyPatientId(newValue?.id);
       setShow2(true);
@@ -107,7 +105,6 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
           value: newValue || null,
         })
       );
-      setValue('bill_type', newValue?.bill_type || '');
       if (newValue?.bill_type === 'Cash') {
         pCash();
       }

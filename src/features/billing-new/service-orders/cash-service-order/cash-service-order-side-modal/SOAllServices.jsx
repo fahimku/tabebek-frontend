@@ -15,7 +15,7 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 
-const AllServices = () => {
+const AllServices = ({ doctorList }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -27,7 +27,7 @@ const AllServices = () => {
   });
   const { billAllServicesList } = useSelector((state) => state.AppointmentSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   // console.log();
 
   const [list, setList] = useState([]);
@@ -40,7 +40,7 @@ const AllServices = () => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: fetchObj?.staff_id?.id,
+      practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
       unique_id: '',
     },
   };
@@ -66,8 +66,7 @@ const AllServices = () => {
       });
   }, []);
 
-  const handleAdd = (item) => {
-    dispatch(handleServiceOrderStatus(true));
+  const isSingleSO = (item) => {
     dispatch(
       handleSOSelectedItems({
         check: 'addService',
@@ -77,9 +76,19 @@ const AllServices = () => {
     dispatch(
       handleSOSelectedItems({
         check: 'calc',
-        c_id: fetchObj?.patient_id?.country_id,
+        c_id: soPatient?.patient_id?.country_id,
       })
     );
+  };
+
+  const isGroupSO = () => {};
+  const isMultipleSO = () => {};
+
+  const handleAdd = (item) => {
+    dispatch(handleServiceOrderStatus(true));
+    if (soPatient?.is_group) isGroupSO(item);
+    else if (soPatient?.is_multiple) isMultipleSO(item);
+    else isSingleSO(item);
   };
 
   const tableColums = [

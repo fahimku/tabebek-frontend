@@ -21,7 +21,6 @@ const CashServiceOrderSlice = createSlice({
     serviceOrderPatientList: [],
     singleServiceOrderObj: null,
     printObjectServiceOrderView: null,
-    unallocatedPaymentList: [],
     totalUnallocatedAmt: 0,
     amendSOId: null,
     practitionerList: [staffObj],
@@ -35,7 +34,6 @@ const CashServiceOrderSlice = createSlice({
         state.practitionerList[payload?.index].specialty_id = payload?.sp || null;
         state.practitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
       } else if (payload?.check === 'SPECIALITY_ID') {
-        console.log(current(state.practitionerList), payload);
         state.practitionerList[payload?.index].specialty_id = payload?.sp || null;
         state.practitionerList[payload?.index].sub_specialty_id = payload?.subSp || null;
       } else if (payload?.check === 'ADD_ITEM') {
@@ -43,7 +41,7 @@ const CashServiceOrderSlice = createSlice({
       } else if (payload?.check === 'DELETE_ITEM') {
         state.practitionerList = state.practitionerList?.filter((_, i) => i !== payload?.index);
       } else if (payload?.check === 'REPLACE_ARR') {
-        state.practitionerList = payload;
+        state.practitionerList = payload?.value;
       }
     },
     handlePrintObjectServiceOrderView: (state, { payload }) => {
@@ -54,7 +52,6 @@ const CashServiceOrderSlice = createSlice({
     },
     handleSOReset: (state, _) => {
       state.totalUnallocatedAmt = 0;
-      state.unallocatedPaymentList = [];
       state.amendSOId = null;
       state.singleServiceOrderObj = null;
       state.selectedItemsList = [];
@@ -182,19 +179,7 @@ const CashServiceOrderSlice = createSlice({
         console.log('something went wrong.');
       }
     },
-    handleUnallocateAmount: (state, { payload }) => {
-      if (payload?.check === 'allowAmt') {
-        var newArr = [...state.unallocatedPaymentList];
-        newArr[payload?.index].allocate_amount = payload?.newValue;
-        state.totalUnallocatedAmt = newArr.reduce((a, c) => a + parseFloat(c?.allocate_amount), 0);
-        state.unallocatedPaymentList = newArr;
-      } else if (payload?.check === 'fillAllow') {
-        state.totalUnallocatedAmt = payload?.advanceAmt;
-      } else if (payload?.check === 'empty') {
-        state.totalUnallocatedAmt = 0;
-        state.unallocatedPaymentList = [];
-      }
-    },
+
     handleSOAmendObj: (state, { payload }) => {
       if (payload?.check === 'amendObj') {
         state.amendSOId = state.singleServiceOrderObj?.id;
@@ -325,11 +310,6 @@ const CashServiceOrderSlice = createSlice({
     ['cashso/ReOpenResumeServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
-      }
-    },
-    ['cashso/GetUnallocatedPayments/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.unallocatedPaymentList = data?.data?.filter((i) => i?.section !== 'Service Order Amount');
       }
     },
     ['cashso/AmendServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {

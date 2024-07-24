@@ -9,7 +9,6 @@ import {
   GetRefrralServiceOrder,
   GetSOStaff,
   GetSingleServiceOrder,
-  GetUnallocatedPayments,
   SOStaffSp,
   UpdateServiceOrder,
 } from '../../config/ServiceOrderApi';
@@ -27,21 +26,20 @@ import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import {
   handleFetchObj,
   handlePrintObjectServiceOrderView,
+  handleSOPatient,
   handleSOReset,
   handleSOSelectedItems,
   handleServiceOrderStatus,
-  handleUnallocateAmount,
 } from '../../config/ServiceOrderSlice';
 import ServiceOrderFooter from './ServiceOrderFooter';
 import CustomerDetails from './CustomerDetails';
 import { toast } from 'react-toastify';
 import ServiceOrderSideModal from '../cash-service-order-side-modal';
 import moment from 'moment';
-import ServiceOrderAdvancePayment from './ServiceOrderAdvancePayment';
-import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import ServiceOrderAssignQtyModal from './ServiceOrderAssignQtyModal';
 import SOPatientDetail from '../../components/SOPatientDetail';
 import CashSOPractitioners from './CashSOPractitioners';
+import { handlePractitioners } from '../config/CashServiceOrderSlice';
 
 const CashSODetails = () => {
   const dispatch = useDispatch();
@@ -63,21 +61,13 @@ const CashSODetails = () => {
       comment: '',
       cost_center_id: '',
       advance_amount: 0,
-      receipt_amount: 0,
     },
   });
-  const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
   const { practitionerList } = useSelector((state) => state.CashServiceOrderSlice);
-  const {
-    serviceOrderStatus,
-    selectedItemsList,
-    footerTotalObj,
-    singleServiceOrderObj,
-    totalUnallocatedAmt,
-    unallocatedPaymentList,
-    soPatient,
-  } = useSelector((state) => state.ServiceOrderSlice);
+  const { serviceOrderStatus, selectedItemsList, footerTotalObj, singleServiceOrderObj, soPatient } = useSelector(
+    (state) => state.ServiceOrderSlice
+  );
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
@@ -88,11 +78,6 @@ const CashSODetails = () => {
   const [isCheckedApptQty, setCheckedApptQty] = useState(false);
 
   const handleStateApi = (stId) => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
     dispatch(GetApprovedServiceOrderView(stId))
       .unwrap()
       .then(({ data }) => {
@@ -114,13 +99,6 @@ const CashSODetails = () => {
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
-          setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
-          dispatch(
-            handleUnallocateAmount({
-              check: 'fillAllow',
-              advanceAmt: newObj?.cash_so_information?.credit_applied,
-            })
-          );
 
           const spObj = {
             id: newObj?.speciality_information?.id,
@@ -141,32 +119,11 @@ const CashSODetails = () => {
                 } || '',
             })
           );
-
-          var pArr = [];
-          newObj?.payment_method?.map((i) => {
-            pArr.push({
-              id: i?.id,
-              mode_of_payment: i?.mode_information,
-              amount: i?.amount,
-              trans_id: i?.payment_transaction_id,
-            });
-          });
-          dispatch(
-            handleSplitPaymentMode({
-              check: 'list',
-              newArr: pArr,
-            })
-          );
         }
       });
   };
 
   const handleDraftSingleApi = (dId) => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
@@ -190,74 +147,65 @@ const CashSODetails = () => {
           setValue('customer_purchase_order', '');
           setValue('order_type', '');
           setValue('warehouses_id', '');
-          setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
 
-          var pArr = [];
-          newObj?.payment_method?.map((i) => {
-            pArr.push({
-              id: i?.id,
-              mode_of_payment: i?.mode_information,
-              amount: i?.amount,
-              trans_id: i?.payment_transaction_id,
-            });
-          });
           dispatch(
-            handleSplitPaymentMode({
-              check: 'list',
-              newArr: pArr,
+            handleSOPatient({
+              check: 'replaceObj',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                is_group: false,
+                is_multiple: false,
+              },
             })
           );
-
-          const body = {
-            patient_id: newObj?.patient_id,
-            invoice_id: '',
-            service_order_id: id,
-          };
-          dispatch(GetUnallocatedPayments(body))
-            .unwrap()
-            .then(({ data }) => {
-              dispatch(
-                handleUnallocateAmount({
-                  check: 'fillAllow',
-                  advanceAmt: newObj?.cash_so_information?.credit_applied,
-                })
-              );
-            });
 
           dispatch(GetSOStaff())
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                const findDoc = data?.data?.find((i) => i?.id === newObj?.staff_id);
-                dispatch(
-                  SOStaffSp({
-                    date: '',
-                    practitioner_id: findDoc?.id,
-                    allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
-                  })
-                )
-                  .unwrap()
-                  .then(({ data }) => {
-                    if (data?.success && data?.data?.length > 0) {
-                      const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
-                      const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
+                var doctorList = [];
+                var obj = null;
 
-                      dispatch(
-                        handleFetchObj({
-                          check: 'replaceObj',
+                // const findDoc = data?.data?.filter((i) => newObj?.practitioners?.some((j) => j?.staff_id === i?.id));
+                // console.log({ findDoc });
+                newObj?.practitioners?.map((docItem) => {
+                  const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+                  dispatch(
+                    SOStaffSp({
+                      date: '',
+                      practitioner_id: findDoc?.id,
+                      allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+                    })
+                  )
+                    .unwrap()
+                    .then(({ data }) => {
+                      if (data?.success && data?.data?.length > 0) {
+                        const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
+                        const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
+                        obj = {
+                          staff_id: findDoc || '',
+                          staff_type: null,
                           specialty_id: findSp,
                           sub_specialty_id: findSubSp,
-                          staff_id: findDoc || '',
-                          patient_id:
-                            {
-                              ...newObj?.patient_information,
-                              id: newObj?.patient_id,
-                              bill_type: newObj?.bill_type,
-                            } || '',
-                        })
-                      );
-                    }
-                  });
+                          spList: data?.data,
+                        };
+                      }
+                    });
+                  doctorList.push(obj);
+                });
+                console.log({ doctorList });
+
+                dispatch(
+                  handlePractitioners({
+                    check: 'REPLACE_ARR',
+                    value: doctorList,
+                  })
+                );
               }
             });
 
@@ -267,11 +215,6 @@ const CashSODetails = () => {
   };
 
   const handleRefrralApi = (rId) => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
     dispatch(GetRefrralServiceOrder(rId))
       .unwrap()
       .then(({ data }) => {
@@ -362,6 +305,7 @@ const CashSODetails = () => {
   };
 
   const handleSelectedItems = () => {
+    var staffIDs = practitionerList?.length > 0 && practitionerList?.map((i) => i?.staff_id?.id)?.toString();
     var billArr = [];
     var Apptdate = new Date(singleServiceOrderObj?.appt_class_information?.appointment_date) > new Date('2012-01-01');
     selectedItemsList?.map((i) => {
@@ -391,6 +335,7 @@ const CashSODetails = () => {
         approval: 'No',
         allow_bulk: false,
         ins_credit_vat_exempt: '',
+        staff_id: staffIDs || '',
       };
       if (i?.type === 'Service') {
         var bulkStatus = false;
@@ -458,6 +403,7 @@ const CashSODetails = () => {
             service_type: sI?.service_type,
             appt_qty: sI?.appt_qty || 0,
             ins_credit_vat_exempt: '',
+            staff_id: staffIDs,
           };
 
           pkgServices.push(innerServiceObj);
@@ -497,39 +443,8 @@ const CashSODetails = () => {
   };
 
   const handleServiceOrder = (type) => {
-    if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
-
-    var advanceAmt = parseFloat(totalUnallocatedAmt) || 0;
-    var netAmt = parseFloat(footerTotalObj?.net_amount) || 0;
-    var receiptAmt = parseFloat(watch('receipt_amount')) || 0;
-    var diffAmt = netAmt - receiptAmt;
-    var modeArr = [];
-    var isFilled = [];
-    var modeAmtSum = 0;
     var isBulkService = null;
-
-    if (diffAmt < advanceAmt) return toast.warn('Please adjust your advance amount');
-
-    receiptAmt > 0 &&
-      splitPaymentJson?.map((i) => {
-        modeAmtSum += i?.amount;
-        if (!i?.mode_of_payment?.type || !i?.amount || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
-          isFilled.push(true);
-        } else {
-          modeArr.push({
-            id: i?.id || '',
-            payment_mode_id: i?.mode_of_payment?.id,
-            payment_method: i?.mode_of_payment?.mode,
-            payment_transaction_id: i?.trans_id,
-            amount: parseFloat(i?.amount),
-          });
-        }
-      });
-
-    if (isFilled?.length > 0 && receiptAmt > 0) return toast.warn('Payment mode fields should not be empty.');
-    if (modeAmtSum > 0 && receiptAmt <= 0) return toast.warn('Payment mode amount incorrect.');
-    if (modeAmtSum !== receiptAmt && receiptAmt > 0) return toast.warn('Payment mode amount incorrect.');
-
+    if (selectedItemsList?.length <= 0) return toast.warn('Please select atleast one Item.');
     if (type === 'Approved' && singleServiceOrderObj?.appt_class_id && !isCheckedApptQty) {
       isBulkService = selectedItemsList?.find(
         (i) => i?.inventory_setting_information?.allow_bulk || i?.services?.length > 0
@@ -540,29 +455,21 @@ const CashSODetails = () => {
       setBulkServiceModal(true);
       setCheckedApptQty(true);
     } else {
-      var usedAdvance = [];
-      var paidStatus = '';
-      var totalReceived = receiptAmt + advanceAmt;
-      var pendingAmt = netAmt - totalReceived;
-      if (totalReceived === 0) paidStatus = 'Unpaid';
-      if (totalReceived < netAmt) paidStatus = 'Partially Paid';
-      if (totalReceived === netAmt) paidStatus = 'Paid';
+      var staffArr = [];
       var { billArr, getUniqueOrderArr } = handleSelectedItems();
 
-      unallocatedPaymentList?.map((item) => {
-        if (Number(item?.allocate_amount) > 0) {
-          usedAdvance.push({
-            ...item,
-            allocate_amount: parseFloat(item?.allocate_amount),
-          });
-        }
+      practitionerList?.map((i) => {
+        staffArr.push({
+          staff_id: i?.staff_id?.id,
+          specialty_id: i?.specialty_id?.id,
+          sub_specialty_id: i?.sub_specialty_id?.id,
+          type: i?.staff_type?.value,
+        });
       });
       var body = {
         patient_id: soPatient?.patient_id?.id || '',
         patient_type: 'Cash',
-        specialty_id: fetchObj?.specialty_id?.id,
-        sub_specialty_id: fetchObj?.sub_specialty_id?.id,
-        staff_id: fetchObj?.staff_id?.id,
+        practitioners: staffArr,
         bill_type: 'Cash',
         business_unit_id: logedInBUObj?.id,
         comment: watch('comment') || '',
@@ -579,17 +486,18 @@ const CashSODetails = () => {
         quantity: footerTotalObj?.quantity,
         service_type: getUniqueOrderArr?.toString(),
         so_type: 'Cash',
-        paid_status: paidStatus,
-        pending_total: pendingAmt,
-        paid_total: totalReceived,
+        paid_status: 'Unpaid',
+        pending_total: footerTotalObj?.net_amount,
+        paid_total: 0,
+        so_section: '',
         so_information: {
           net_before_vat: footerTotalObj?.before_vat,
           tax: footerTotalObj?.vat,
           citizen_vat_exemption: footerTotalObj?.citizen_vat_exemption,
           net_amount: footerTotalObj?.net_amount,
-          credit_applied: advanceAmt,
-          receipt_amount: receiptAmt,
-          pending_amount: pendingAmt,
+          credit_applied: 0,
+          receipt_amount: 0,
+          pending_amount: footerTotalObj?.net_amount,
           // ins obj empty
           insurance_credit_receivable: 0,
           vat_on_insurance_credit_receivable: 0,
@@ -603,8 +511,7 @@ const CashSODetails = () => {
           credit_company_id: '',
           credit_id: '',
         },
-        advance_use: usedAdvance,
-        payment_method: modeArr,
+        advance_use: 0,
         bill_services: billArr,
       };
       if (singleServiceOrderObj?.id && singleServiceOrderObj?.status === 'Amend') {
@@ -652,11 +559,6 @@ const CashSODetails = () => {
                   dispatch(handleServiceOrderStatus(true));
                 }
               } else {
-                dispatch(
-                  handleSplitPaymentMode({
-                    check: 'empty',
-                  })
-                );
                 dispatch(handleSOReset());
                 handleStateApi(id);
                 dispatch(handleServiceOrderStatus(false));
@@ -699,7 +601,7 @@ const CashSODetails = () => {
     <>
       <Grid container marginTop spacing={2}>
         <Grid item xs={12} lg={6}>
-          <SOPatientDetail setValue={setValue} viewOnly={viewOnly} />
+          <SOPatientDetail viewOnly={viewOnly} />
         </Grid>
         <Grid item xs={12} lg={6}>
           <CustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
@@ -813,7 +715,7 @@ const CashSODetails = () => {
           </AccordionStyle>
         </Grid>
       </Grid>
-      {show && <ServiceOrderSideModal open={show} close={() => setShow(false)} />}
+      {show && <ServiceOrderSideModal open={show} close={() => setShow(false)} doctorList={practitionerList} />}
       {bulkServiceModal && (
         <ServiceOrderAssignQtyModal
           open={bulkServiceModal}
@@ -825,9 +727,3 @@ const CashSODetails = () => {
   );
 };
 export default CashSODetails;
-
-// {!viewOnly && (
-//   <Grid item xs={12}>
-//     <ServiceOrderAdvancePayment setValue={setValue} viewOnly={viewOnly} />
-//   </Grid>
-// )}

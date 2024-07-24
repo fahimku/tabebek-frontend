@@ -18,7 +18,7 @@ import {
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
-const AllPackages = () => {
+const AllPackages = ({ doctorList }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -29,7 +29,7 @@ const AllPackages = () => {
     },
   });
   const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log(billAllPackagesList);
 
@@ -43,8 +43,8 @@ const AllPackages = () => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: fetchObj?.staff_id?.id,
-      gender: fetchObj?.patient_id?.gender || '',
+      practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
+      gender: soPatient?.patient_id?.gender || '',
       unique_id: '',
     },
   };
@@ -70,10 +70,30 @@ const AllPackages = () => {
       });
   }, []);
 
+  const isSingleSO = (item) => {
+    dispatch(
+      handleSOSelectedItems({
+        check: 'addPackage',
+        item,
+        packageServices: data?.data,
+      })
+    );
+
+    dispatch(
+      handleSOSelectedItems({
+        check: 'calc',
+        c_id: soPatient?.patient_id?.country_id,
+      })
+    );
+  };
+
+  const isGroupSO = () => {};
+  const isMultipleSO = () => {};
+
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     const body = {
-      practitioner_id: fetchObj?.staff_id?.id,
+      practitioner_id: '',
       package_id: item.id,
     };
     dispatch(SingleBillingPackageServices(body))
@@ -81,20 +101,9 @@ const AllPackages = () => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          dispatch(
-            handleSOSelectedItems({
-              check: 'addPackage',
-              item,
-              packageServices: data?.data,
-            })
-          );
-
-          dispatch(
-            handleSOSelectedItems({
-              check: 'calc',
-              c_id: fetchObj?.patient_id?.country_id,
-            })
-          );
+          if (soPatient?.is_group) isGroupSO(item);
+          else if (soPatient?.is_multiple) isMultipleSO(item);
+          else isSingleSO(item);
         }
       });
   };
