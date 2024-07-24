@@ -9,13 +9,29 @@ const staffObj = {
   sub_specialty_id: null,
   spList: [],
 };
+const cashMultiStaffObj = {
+  staff_id: null,
+  staff_type: null,
+  specialty_id: null,
+  sub_specialty_id: null,
+  spList: [],
+  srAndPkgList: [],
+};
 
 const CashServiceOrderSlice = createSlice({
   name: 'cashSO',
   initialState: {
     singlebillAppointmentList: [],
     serviceOrderStatus: false,
-    footerTotalObj: null,
+    footerTotalObj: {
+      quantity: 0,
+      gross_amount: 0,
+      discount_amount: 0,
+      before_vat: 0,
+      vat: 0,
+      citizen_vat_exemption: 0,
+      net_amount: 0,
+    },
     selectedItemsList: [],
     serviceOrderCustomerList: [],
     serviceOrderPatientList: [],
@@ -24,8 +40,13 @@ const CashServiceOrderSlice = createSlice({
     totalUnallocatedAmt: 0,
     amendSOId: null,
     practitionerList: [staffObj],
+    cashMultiStaffList: [cashMultiStaffObj],
   },
   reducers: {
+    /*
+    Author: Rizwan ullah
+    By Single type
+    */
     handlePractitioners: (state, { payload }) => {
       if (payload?.check === 'STAFF_ID') {
         state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
@@ -43,25 +64,6 @@ const CashServiceOrderSlice = createSlice({
       } else if (payload?.check === 'REPLACE_ARR') {
         state.practitionerList = payload?.value;
       }
-    },
-    handlePrintObjectServiceOrderView: (state, { payload }) => {
-      state.printObjectServiceOrderView = payload;
-    },
-    handleServiceOrderStatus: (state, { payload }) => {
-      state.serviceOrderStatus = payload;
-    },
-    handleSOReset: (state, _) => {
-      state.totalUnallocatedAmt = 0;
-      state.amendSOId = null;
-      state.singleServiceOrderObj = null;
-      state.selectedItemsList = [];
-      state.footerTotalObj = null;
-      state.fetchObj = {
-        specialty_id: null,
-        sub_specialty_id: null,
-        staff_id: null,
-        patient_id: null,
-      };
     },
     handleSOSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
@@ -179,7 +181,136 @@ const CashServiceOrderSlice = createSlice({
         console.log('something went wrong.');
       }
     },
+    /*
+    Author: Rizwan ullah
+    By Mylti type
+    */
+    handleCashMultiStaff: (state, { payload }) => {
+      if (payload?.check === 'STAFF_ID') {
+        state.cashMultiStaffList[payload?.index].staff_id = payload?.staff_id || null;
+        state.cashMultiStaffList[payload?.index].staff_type = payload?.staff_type || null;
+        state.cashMultiStaffList[payload?.index].spList = payload?.list || [];
+        state.cashMultiStaffList[payload?.index].specialty_id = payload?.sp || null;
+        state.cashMultiStaffList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'SPECIALITY_ID') {
+        state.cashMultiStaffList[payload?.index].specialty_id = payload?.sp || null;
+        state.cashMultiStaffList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'ADD_ITEM') {
+        state.cashMultiStaffList = [...state.cashMultiStaffList, cashMultiStaffObj];
+      } else if (payload?.check === 'DELETE_ITEM') {
+        state.cashMultiStaffList = state.cashMultiStaffList?.filter((_, i) => i !== payload?.index);
+      } else if (payload?.check === 'REPLACE_ARR') {
+        state.cashMultiStaffList = payload;
+      }
+    },
+    handleCashMultiStaffServices: (state, { payload }) => {
+      if (payload?.check === 'ADD_SERVICE') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        const sIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Service');
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.newValue,
+            quantity: 1,
+            actual_quantity: 1,
+            appt_qty: 0,
+            type: 'Service',
+          });
+        }
+        state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'ADD_PACKAGE') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        const pIndex = arr.findIndex((item) => item?.code === payload?.newValue?.code && item?.type === 'Package');
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          var serviceArr = [];
+          payload?.packageServices?.map((si) => {
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0 });
+          });
+          arr.push({
+            ...payload?.newValue,
+            quantity: 1,
+            type: 'Package',
+            services: serviceArr,
+          });
+        }
+        state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'PRICE_QTY') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].price = payload?.value;
 
+        state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_QTY') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+        arr[payload?.itemIndex].quantity = qtyValue;
+
+        state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount = payload?.value;
+
+        state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'MAIN_DISC_AMOUNT') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        arr[payload?.itemIndex].discount_amount = payload?.value;
+        const discPercent =
+          Number(payload.value) / (Number(arr[payload.itemIndex]?.price) * Number(arr[payload.itemIndex]?.quantity));
+        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(6);
+
+        state.cashMultiStaffList[payload?.index].srAndPkgList = arr;
+      } else if (payload?.check === 'INNER_DISC') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList[payload?.pkgIndex]?.services];
+        arr[payload?.itemIndex].discount = payload?.value;
+
+        state.cashMultiStaffList[payload?.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'INNER_DISC_AMOUNT') {
+        var arr = [...state.cashMultiStaffList[payload.index].srAndPkgList[payload?.pkgIndex].services];
+        arr[payload.itemIndex].discount_amount = payload.value;
+
+        const discPercent =
+          Number(payload.value || 0) /
+          (Number(arr[payload.itemIndex]?.price || 0) * Number(arr[payload.itemIndex]?.quantity || 0));
+        arr[payload.itemIndex].discount = (discPercent * 100).toFixed(6);
+
+        state.cashMultiStaffList[payload.index].srAndPkgList[payload?.pkgIndex].services = arr;
+      } else if (payload?.check === 'CASH_MULTI_CALC') {
+        const arr = [...state.cashMultiStaffList];
+        var combinObj = { ...state.footerTotalObj };
+        arr?.map((secItem, index) => {
+          const { newArr, footerObj } = cashItemsCalculation(
+            secItem?.srAndPkgList,
+            payload?.c_id,
+            payload?.isDamt || false
+          );
+          combinObj = {
+            quantity: combinObj?.quantity + footerObj?.quantity,
+            gross_amount: combinObj?.gross_amount + footerObj?.gross_amount,
+            discount_amount: combinObj?.discount_amount + footerObj?.discount_amount,
+            before_vat: combinObj?.before_vat + footerObj?.before_vat,
+            vat: combinObj?.vat + footerObj?.vat,
+            citizen_vat_exemption: combinObj?.citizen_vat_exemption + footerObj?.citizen_vat_exemption,
+            net_amount: combinObj?.net_amount + footerObj?.net_amount,
+          };
+
+          arr[index].srAndPkgList = newArr;
+        });
+        state.footerTotalObj = combinObj;
+        state.cashMultiStaffList = arr;
+      } else if (payload?.check === 'DELETE') {
+        var arr = [...state.cashMultiStaffList[payload?.index]?.srAndPkgList];
+        var newArr = arr?.filter((_, index) => index !== payload?.itemIndex);
+
+        state.cashMultiStaffList[payload?.index].srAndPkgList = newArr;
+      } else if (payload?.check === 'REPLACE_ARR') {
+        state.cashMultiStaffList = payload?.value;
+      }
+    },
+
+    handlePrintObjectServiceOrderView: (state, { payload }) => {
+      state.printObjectServiceOrderView = payload;
+    },
     handleSOAmendObj: (state, { payload }) => {
       if (payload?.check === 'amendObj') {
         state.amendSOId = state.singleServiceOrderObj?.id;
@@ -192,6 +323,19 @@ const CashServiceOrderSlice = createSlice({
       } else if (payload?.check === 'reset') {
         state.amendSOId = null;
       }
+    },
+    handleSOReset: (state, _) => {
+      state.totalUnallocatedAmt = 0;
+      state.amendSOId = null;
+      state.singleServiceOrderObj = null;
+      state.selectedItemsList = [];
+      state.footerTotalObj = null;
+      state.fetchObj = {
+        specialty_id: null,
+        sub_specialty_id: null,
+        staff_id: null,
+        patient_id: null,
+      };
     },
   },
 
@@ -322,11 +466,12 @@ const CashServiceOrderSlice = createSlice({
 
 export const {
   handlePractitioners,
-  handleServiceOrderStatus,
-  handlePrintObjectServiceOrderView,
-  handleSOReset,
   handleSOSelectedItems,
   handleUnallocateAmount,
+  handleCashMultiStaff,
+  handleCashMultiStaffServices,
+  handlePrintObjectServiceOrderView,
+  handleSOReset,
   handleSOAmendObj,
 } = CashServiceOrderSlice.actions;
 

@@ -24,7 +24,6 @@ import { useSelector } from 'react-redux';
 import ServiceOrderActivityLogs from '../../components/ServiceOrderActivityLogs';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
 import {
-  handleFetchObj,
   handlePrintObjectServiceOrderView,
   handleSOPatient,
   handleSOReset,
@@ -39,7 +38,7 @@ import moment from 'moment';
 import ServiceOrderAssignQtyModal from './ServiceOrderAssignQtyModal';
 import SOPatientDetail from '../../components/SOPatientDetail';
 import CashSOPractitioners from './CashSOPractitioners';
-import { handlePractitioners } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices, handlePractitioners } from '../config/CashServiceOrderSlice';
 
 const CashSODetails = () => {
   const dispatch = useDispatch();
@@ -60,7 +59,6 @@ const CashSODetails = () => {
       warehouses_id: '',
       comment: '',
       cost_center_id: '',
-      advance_amount: 0,
     },
   });
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
@@ -100,25 +98,136 @@ const CashSODetails = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
 
-          const spObj = {
-            id: newObj?.speciality_information?.id,
-            speciality_name: newObj?.speciality_information?.name,
-          };
-
           dispatch(
-            handleFetchObj({
-              check: 'replaceObj',
-              specialty_id: spObj,
-              sub_specialty_id: newObj?.sub_speciality_information,
-              staff_id: newObj?.staff_information || '',
-              patient_id:
-                {
-                  ...newObj?.patient_information,
-                  id: newObj?.patient_id,
-                  bill_type: newObj?.bill_type,
-                } || '',
+            handleSOPatient({
+              check: 'REPLACE_OBJ',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                is_group: false,
+                is_multiple: false,
+              },
             })
           );
+          var doctorList = [];
+          newObj?.practitioners?.map((docItem) => {
+            var obj = {
+              staff_id: docItem?.staff_information || '',
+              staff_type: docItem?.type || '',
+              specialty_id: {
+                ...docItem?.speciality_information,
+                speciality_name: docItem?.speciality_information?.name,
+              },
+              sub_specialty_id: docItem?.sub_speciality_information,
+              spList: [],
+            };
+            doctorList.push(obj);
+          });
+          dispatch(
+            handlePractitioners({
+              check: 'REPLACE_ARR',
+              value: doctorList,
+            })
+          );
+        }
+      });
+  };
+
+  const handleIsSingleData = (newObj) => {
+    dispatch(GetSOStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          var doctorList = [];
+
+          newObj?.practitioners?.map((docItem) => {
+            const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+            dispatch(
+              SOStaffSp({
+                date: '',
+                practitioner_id: findDoc?.id,
+                allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success && data?.data?.length > 0) {
+                  const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
+                  const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
+                  var obj = {
+                    staff_id: findDoc || '',
+                    staff_type: null,
+                    specialty_id: findSp,
+                    sub_specialty_id: findSubSp,
+                    spList: data?.data,
+                  };
+                  doctorList = [...doctorList, obj];
+                  dispatch(
+                    handlePractitioners({
+                      check: 'REPLACE_ARR',
+                      value: doctorList,
+                    })
+                  );
+                }
+              });
+          });
+        }
+      });
+  };
+
+  const handleIsGroupData = (newObj) => {};
+
+  const handleIsMultipleData = (newObj) => {
+    dispatch(GetSOStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          var finalList = [];
+
+          newObj?.practitioners?.map((docItem) => {
+            const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+            dispatch(
+              SOStaffSp({
+                date: '',
+                practitioner_id: findDoc?.id,
+                allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success && data?.data?.length > 0) {
+                  const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
+                  const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
+                  const billArr = [];
+                  newObj?.bill_services?.forEach((i) => {
+                    if (i?.staff_id == findDoc?.id) {
+                      billArr.push(i);
+                    }
+                  });
+                  var obj = {
+                    staff_id: findDoc || '',
+                    staff_type: null,
+                    specialty_id: findSp,
+                    sub_specialty_id: findSubSp,
+                    spList: data?.data,
+                    srAndPkgList: billArr,
+                  };
+
+                  finalList = [...finalList, obj];
+                  console.log({ finalList });
+                  dispatch(
+                    handleCashMultiStaffServices({
+                      check: 'REPLACE_ARR',
+                      value: finalList,
+                    })
+                  );
+                }
+              });
+          });
         }
       });
   };
@@ -150,7 +259,7 @@ const CashSODetails = () => {
 
           dispatch(
             handleSOPatient({
-              check: 'replaceObj',
+              check: 'REPLACE_OBJ',
               value: {
                 patient_id:
                   {
@@ -158,56 +267,15 @@ const CashSODetails = () => {
                     id: newObj?.patient_id,
                     bill_type: newObj?.bill_type,
                   } || '',
-                is_group: false,
-                is_multiple: false,
+                is_group: newObj?.so_section === 'Group',
+                is_multiple: newObj?.so_section === 'Multiple',
               },
             })
           );
 
-          dispatch(GetSOStaff())
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                var doctorList = [];
-                var obj = null;
-
-                // const findDoc = data?.data?.filter((i) => newObj?.practitioners?.some((j) => j?.staff_id === i?.id));
-                // console.log({ findDoc });
-                newObj?.practitioners?.map((docItem) => {
-                  const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
-                  dispatch(
-                    SOStaffSp({
-                      date: '',
-                      practitioner_id: findDoc?.id,
-                      allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
-                    })
-                  )
-                    .unwrap()
-                    .then(({ data }) => {
-                      if (data?.success && data?.data?.length > 0) {
-                        const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
-                        const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
-                        obj = {
-                          staff_id: findDoc || '',
-                          staff_type: null,
-                          specialty_id: findSp,
-                          sub_specialty_id: findSubSp,
-                          spList: data?.data,
-                        };
-                      }
-                    });
-                  doctorList.push(obj);
-                });
-                console.log({ doctorList });
-
-                dispatch(
-                  handlePractitioners({
-                    check: 'REPLACE_ARR',
-                    value: doctorList,
-                  })
-                );
-              }
-            });
+          if (newObj?.so_section === 'Multiple') {
+            handleIsMultipleData(newObj);
+          } else handleIsSingleData(newObj);
 
           setLoading(false);
         }
@@ -238,35 +306,59 @@ const CashSODetails = () => {
           setValue('customer_purchase_order', '');
           setValue('warehouses_id', '');
 
+          dispatch(
+            handleSOPatient({
+              check: 'REPLACE_OBJ',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                is_group: false,
+                is_multiple: false,
+              },
+            })
+          );
+
           dispatch(GetSOStaff())
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                const findDoc = data?.data?.find((i) => i?.id === docId);
-                dispatch(
-                  SOStaffSp({
-                    date: '',
-                    practitioner_id: findDoc?.id,
-                    allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
-                  })
-                )
-                  .unwrap()
-                  .then(({ data }) => {
-                    if (data?.success && data?.data?.length > 0) {
-                      const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
-                      const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
+                var doctorList = [];
 
-                      dispatch(
-                        handleFetchObj({
-                          check: 'replaceObj',
+                newObj?.practitioners?.map((docItem) => {
+                  const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+                  dispatch(
+                    SOStaffSp({
+                      date: '',
+                      practitioner_id: findDoc?.id,
+                      allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+                    })
+                  )
+                    .unwrap()
+                    .then(({ data }) => {
+                      if (data?.success && data?.data?.length > 0) {
+                        const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
+                        const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
+                        var obj = {
+                          staff_id: findDoc || '',
+                          staff_type: null,
                           specialty_id: findSp,
                           sub_specialty_id: findSubSp,
-                          staff_id: findDoc || '',
-                          patient_id: newObj?.patient_information || '',
-                        })
-                      );
-                    }
-                  });
+                          spList: data?.data,
+                        };
+                        doctorList = [...doctorList, obj];
+                        dispatch(
+                          handlePractitioners({
+                            check: 'REPLACE_ARR',
+                            value: doctorList,
+                          })
+                        );
+                      }
+                    });
+                });
               }
             });
         }
@@ -463,7 +555,7 @@ const CashSODetails = () => {
           staff_id: i?.staff_id?.id,
           specialty_id: i?.specialty_id?.id,
           sub_specialty_id: i?.sub_specialty_id?.id,
-          type: i?.staff_type?.value,
+          type: i?.staff_type?.value || '',
         });
       });
       var body = {

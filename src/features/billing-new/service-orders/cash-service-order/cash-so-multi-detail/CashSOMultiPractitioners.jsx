@@ -1,0 +1,270 @@
+import { Box, Grid, IconButton } from '@mui/material';
+import React, { useState } from 'react';
+import { useDispatch } from 'react-redux';
+import { useLocation, useParams } from 'react-router-dom';
+import { useSelector } from 'react-redux';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import AddIcon from '@mui/icons-material/Add';
+import DeleteIcon from '@mui/icons-material/Delete';
+import { handleCashMultiStaff } from '../config/CashServiceOrderSlice';
+import ServiceOrderSideModal from '../cash-service-order-side-modal';
+import { toast } from 'react-toastify';
+import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
+import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
+import { provider_types } from 'src/services/shared/SharedObjects';
+import CashSOMultipleTable from './CashSOMultipleTable';
+
+const CashStaff = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+  const { soStaffList } = useSelector((state) => state?.ServiceOrderSlice);
+
+  const [staffSearch, setStaffSearch] = useState('');
+
+  const handleOpenStaff = () => {
+    if (soStaffList?.length === 0) {
+      dispatch(GetSOStaff());
+    }
+  };
+
+  const handleStaffChange = (newValue) => {
+    if (!newValue) {
+      dispatch(
+        handleCashMultiStaff({
+          check: 'STAFF_ID',
+          staff_id: null,
+          staff_type: index === 0 && provider_types[0],
+          list: [],
+          sp: null,
+          subSp: null,
+          index,
+        })
+      );
+    } else {
+      dispatch(
+        SOStaffSp({
+          date: '',
+          practitioner_id: newValue?.id,
+          allow_multiple_appointments: newValue?.allow_multiple_appointments || '',
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          var list = [];
+          var sp = null;
+          var subSp = null;
+          if (data?.success && data?.data?.length > 0) {
+            list = data?.data;
+            sp = list[0];
+            subSp = sp?.sub_specialities?.length > 0 ? sp?.sub_specialities[0] : null;
+          }
+          dispatch(
+            handleCashMultiStaff({
+              check: 'STAFF_ID',
+              staff_id: newValue,
+              staff_type: index === 0 && provider_types[0],
+              list,
+              sp,
+              subSp,
+              index,
+            })
+          );
+        });
+    }
+    setStaffSearch(newValue);
+
+    // dispatch(
+    //   handleSOSelectedItems({
+    //     check: 'empty',
+    //   })
+    // );
+  };
+  console.log(index, row?.staff_id);
+  return (
+    <Box>
+      <MuiAutoComplete
+        name="staff_id"
+        label="Select Doctor"
+        isRequired={true}
+        disableClearable={true}
+        list={soStaffList || []}
+        disabled={viewOnly}
+        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+        getOptionLabel={(option) => option?.name || ''}
+        inputValue={staffSearch.name || ''}
+        onInputChange={(newValue) => setStaffSearch(newValue)}
+        value={row?.staff_id}
+        changehandler={(newValue) => handleStaffChange(newValue)}
+        onOpen={() => handleOpenStaff()}
+      />
+    </Box>
+  );
+};
+
+const CashSpeciality = ({ row, index }) => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+
+  const [specialitySearch, setSpecialitySearch] = useState('');
+
+  const handleSpChange = (newValue) => {
+    if (!newValue) {
+      dispatch(
+        handleCreditMultiPractitioners({
+          check: 'SPECIALITY_ID',
+          sp: null,
+          subSp: null,
+          index,
+        })
+      );
+    } else {
+      var subSp = newValue?.sub_specialities?.length > 0 ? newValue?.sub_specialities[0] : null;
+      dispatch(
+        handleCreditMultiPractitioners({
+          check: 'SPECIALITY_ID',
+          sp: newValue,
+          subSp,
+          index,
+        })
+      );
+    }
+    // dispatch(
+    //   handleSOSelectedItems({
+    //     check: 'empty',
+    //   })
+    // );
+  };
+
+  return (
+    <Box>
+      <MuiAutoComplete
+        name="specialty_id"
+        label=""
+        isRequired={true}
+        disableClearable={true}
+        disabled={viewOnly || id || !row?.staff_id?.id}
+        list={row?.spList}
+        isOptionEqualToValue={(option, value) => option?.id === value?.id}
+        getOptionLabel={(option) => option?.speciality_name || option?.name || ''}
+        inputValue={specialitySearch || ''}
+        onInputChange={(newValue) => setSpecialitySearch(newValue)}
+        value={row?.specialty_id}
+        changehandler={(newValue) => handleSpChange(newValue)}
+      />
+    </Box>
+  );
+};
+
+const CashSOMultiPractitioners = () => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+  const { cashMultiStaffList } = useSelector((state) => state?.CashServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
+
+  const [show, setShow] = useState(false);
+  const [mainArrIndex, setMainArrIndex] = useState();
+  const [selectedStaff, setSelectedStaff] = useState(null);
+
+  const handleAddStaff = () => {
+    const uniqueValues = new Set(cashMultiStaffList.map((v) => v?.staff_id?.id));
+    if (uniqueValues.size < cashMultiStaffList.length) return toast.warn('Duplicate or empty row found.');
+    else if (cashMultiStaffList.srAndPkgList && cashMultiStaffList.srAndPkgList.length === 0) {
+      return toast.warn('Please select Service or Package.');
+    } else {
+      dispatch(
+        handleCashMultiStaff({
+          check: 'ADD_ITEM',
+        })
+      );
+    }
+  };
+
+  const handleAddserviceBtn = (row, i) => {
+    if (!row?.staff_id?.id) return toast.warn('Please select doctor first.');
+    else {
+      setShow(true);
+      setMainArrIndex(i);
+      setSelectedStaff(row);
+    }
+  };
+
+  const handleDeleteStaff = (index) => {
+    dispatch(
+      handleCashMultiStaff({
+        check: 'DELETE_ITEM',
+        index,
+      })
+    );
+  };
+
+  return (
+    <>
+      <Grid container spacing={2}>
+        <Grid item xs={12}>
+          {cashMultiStaffList &&
+            cashMultiStaffList?.length > 0 &&
+            cashMultiStaffList?.map((row, index, arr) => (
+              <Box border="1px solid #dcdcdc" borderRadius={1} my={2} pt={2}>
+                <Grid container spacing={2} p={1}>
+                  <Grid item md={3} xs={5}>
+                    <CashStaff row={row} index={index} />
+                  </Grid>
+                  <Grid item md={3} xs={5}>
+                    <CashSpeciality row={row} index={index} />
+                  </Grid>
+                  <Grid item xs={2} display="flex" alignItems="center">
+                    <IconButton disabled={arr.length === 1} onClick={() => handleDeleteStaff(index)}>
+                      <DeleteIcon />
+                    </IconButton>
+                  </Grid>
+                  <Grid item xs={12}>
+                    <CashSOMultipleTable tableData={row.srAndPkgList} viewOnly={viewOnly} mainIndex={index} />
+                  </Grid>
+                  <Grid item xs={12}>
+                    <MuiSubmitBtn
+                      text="Item"
+                      variant="text"
+                      type="button"
+                      width="7rem"
+                      height="2.3rem"
+                      startIcon={<AddIcon />}
+                      onClick={() => handleAddserviceBtn(row, index)}
+                    />
+                  </Grid>
+                </Grid>
+              </Box>
+            ))}
+        </Grid>
+        {soPatient?.is_multiple && (
+          <Grid item xs={12}>
+            <MuiSubmitBtn
+              text="Add Practitioner"
+              variant="text"
+              type="button"
+              width="9rem"
+              height="2.3rem"
+              startIcon={<AddIcon />}
+              onClick={() => handleAddStaff()}
+            />
+          </Grid>
+        )}
+      </Grid>
+      {show && (
+        <ServiceOrderSideModal
+          open={show}
+          close={() => setShow(false)}
+          doctorList={[selectedStaff]}
+          mainArrIndex={mainArrIndex}
+        />
+      )}
+    </>
+  );
+};
+
+export default CashSOMultiPractitioners;
