@@ -75,7 +75,7 @@ const ServiceOrderSlice = createSlice({
       } else if (payload?.check === 'spList') {
         state.soStaffSpList = payload?.value;
       } else if (payload?.check === 'replaceObj') {
-        state.fetchObj = payload;
+        state.fetchObj = payload?.value;
       }
     },
     handleSOReset: (state, _) => {

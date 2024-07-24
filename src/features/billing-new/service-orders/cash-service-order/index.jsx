@@ -6,9 +6,12 @@ import { boxWrapper, tabBox } from 'src/services/shared/sharedStyle';
 import { TabPanel } from 'src/components/ui/TabPanel';
 import CashSODetails from './cash-service-order-detail/CashSODetails';
 import CashSOHeader from './cash-service-order-header/CashSOHeader';
+import { useSelector } from 'react-redux';
+import CashSOMultiDetails from './cash-so-multi-detail';
 
 const CashServiceOrder = () => {
   const [value, setValue] = useState(0);
+  const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
 
   const handleChange = (_, newValue) => {
     setValue(newValue);
@@ -17,7 +20,7 @@ const CashServiceOrder = () => {
   const tabs = [
     {
       label: 'Details',
-      TabPanel: <CashSODetails />,
+      TabPanel: soPatient?.is_multiple ? <CashSOMultiDetails /> : <CashSODetails />,
       isShow: true,
     },
     {

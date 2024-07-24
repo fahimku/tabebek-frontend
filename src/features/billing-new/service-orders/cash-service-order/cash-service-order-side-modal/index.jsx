@@ -9,7 +9,7 @@ import { useSelector } from 'react-redux';
 import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 
-const ServiceOrderSideModal = ({ open, close }) => {
+const ServiceOrderSideModal = ({ open, close, doctorList }) => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
   // console.log(billAssignServicesList);
 
@@ -22,22 +22,22 @@ const ServiceOrderSideModal = ({ open, close }) => {
   const tabs = [
     {
       label: 'Assigned Services',
-      TabPanel: <SOAssignedServices valueChange={setValue} />,
+      TabPanel: <SOAssignedServices valueChange={setValue} doctorList={doctorList} />,
       isShow: true,
     },
     {
       label: 'Assigned Packages',
-      TabPanel: <SOAssignedPackages />,
+      TabPanel: <SOAssignedPackages doctorList={doctorList} />,
       isShow: true,
     },
     {
       label: 'Services',
-      TabPanel: <SOAllServices />,
+      TabPanel: <SOAllServices doctorList={doctorList} />,
       isShow: billAssignServicesList?.allow_service,
     },
     {
       label: 'Packages',
-      TabPanel: <SOAllPackages />,
+      TabPanel: <SOAllPackages doctorList={doctorList} />,
       isShow: billAssignServicesList?.allow_package,
     },
   ];
