@@ -7,7 +7,10 @@ import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { GetSOStaff, SOStaffSp } from '../../../config/ServiceOrderApi';
-import { handleCreditMultiPractitioners } from '../../config/CreditServiceOrderSlice';
+import {
+  handleCreditMultiPractitioners,
+  handleSOCreditMultiDocSelectedItems,
+} from '../../config/CreditServiceOrderSlice';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { inputStyle } from 'src/features/Inventory/pages/services/add-update-services/AssignedBusinessUnits';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -193,6 +196,8 @@ const CreditSOMultiPractitioners = () => {
   const { id } = useParams();
   const { multiPractitionerList } = useSelector((state) => state?.CreditServiceOrderSlice);
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
+
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const [staffSearch, setStaffSearch] = useState('');
@@ -294,14 +299,29 @@ const CreditSOMultiPractitioners = () => {
                   <Grid item xs={2}>
                     <IconButton
                       disabled={arr.length === 1}
-                      onClick={() =>
+                      onClick={() => {
+                        // dispatch(
+                        //   handleSOCreditMultiDocSelectedItems({
+                        //     check: 'DELETE_ITEM',
+                        //     index,
+                        //   })
+                        // );
                         dispatch(
-                          handleCreditMultiPractitioners({
-                            check: 'DELETE_ITEM',
-                            index,
+                          handleSOCreditMultiDocSelectedItems({
+                            docIndex: index,
+                            check: 'removeDoc',
                           })
-                        )
-                      }
+                        );
+                        dispatch(
+                          handleSOCreditMultiDocSelectedItems({
+                            docIndex: index,
+                            check: 'calc',
+                            c_id: soPatient?.patient_id?.country_id,
+                            coInsMax: selectedPatientCredit?.maximum_payable,
+                            coInsPatientShare: selectedPatientCredit?.patient_share,
+                          })
+                        );
+                      }}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>

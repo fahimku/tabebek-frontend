@@ -21,6 +21,8 @@ import { handleSOCreditMultiDocSelectedItems } from '../../config/CreditServiceO
 
 const InnerPackageServices = ({ selectedItem, isEdit, docIndex }) => {
   const dispatch = useDispatch();
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
+
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { multiPractitionerList } = useSelector((state) => state.CreditServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
@@ -51,6 +53,8 @@ const InnerPackageServices = ({ selectedItem, isEdit, docIndex }) => {
           docIndex,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
+          coInsMax: selectedPatientCredit?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
         })
       );
     }
@@ -86,6 +90,8 @@ const InnerPackageServices = ({ selectedItem, isEdit, docIndex }) => {
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
           isDamt: true,
+          coInsMax: selectedPatientCredit?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
         })
       );
     }
@@ -236,10 +242,12 @@ const InnerPackageServices = ({ selectedItem, isEdit, docIndex }) => {
 const CreditSOMultipleTable = ({ tableData, viewOnly, docIndex }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
+
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -263,6 +271,8 @@ const CreditSOMultipleTable = ({ tableData, viewOnly, docIndex }) => {
         docIndex,
         check: 'calc',
         c_id: soPatient?.patient_id?.country_id,
+        coInsMax: selectedPatientCredit?.maximum_payable,
+        coInsPatientShare: selectedPatientCredit?.patient_share,
       })
     );
   };
@@ -290,6 +300,8 @@ const CreditSOMultipleTable = ({ tableData, viewOnly, docIndex }) => {
           docIndex,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
+          coInsMax: selectedPatientCredit?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
         })
       );
     }
@@ -321,6 +333,8 @@ const CreditSOMultipleTable = ({ tableData, viewOnly, docIndex }) => {
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
           isDamt: true,
+          coInsMax: selectedPatientCredit?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
         })
       );
     }
@@ -345,6 +359,8 @@ const CreditSOMultipleTable = ({ tableData, viewOnly, docIndex }) => {
           docIndex,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
+          coInsMax: selectedPatientCredit?.maximum_payable,
+          coInsPatientShare: selectedPatientCredit?.patient_share,
         })
       );
     }
