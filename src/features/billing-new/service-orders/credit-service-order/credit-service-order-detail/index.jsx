@@ -4,7 +4,7 @@ import SOPatientDetail from '../../components/SOPatientDetail';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import CreditCustomerDetails from './CreditCustomerDetails';
-import CreditSOAssignedItemsTable from './CreditSOAssignedItemsTable';
+import CreditSOAssignedItemsTable from './BkpCreditSOAssignedItemsTable';
 import { useSelector } from 'react-redux';
 import { AccordionStyle, HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import {

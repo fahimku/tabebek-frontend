@@ -16,13 +16,11 @@ import {
   ApptPackages,
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import {
-  handleSOSelectedItems,
-  handleServiceOrderStatus,
-} from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
+import { handleServiceOrderStatus } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
 import { BranchCreditPackages, branchInsurancePackagesServices } from '../../../config/CreditServiceOrderApi';
+import { handleSOCreditMultiDocSelectedItems } from '../../../config/CreditServiceOrderSlice';
 
-const CreditSoMultiDocAllPackages = ({ mainArrIndex }) => {
+const CreditSoMultiDocAllPackages = ({ mainArrIndex: docIndex }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -33,7 +31,7 @@ const CreditSoMultiDocAllPackages = ({ mainArrIndex }) => {
     },
   });
   const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   // console.log(billAllPackagesList);
@@ -79,27 +77,29 @@ const CreditSoMultiDocAllPackages = ({ mainArrIndex }) => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
+          // dispatch(
+          //   handleCreditMultiDocServices({
+          //     check: 'ADD',
+          //     newValue: item,
+          //     index: mainArrIndex,
+          //   })
+          // );
           dispatch(
-            handleCreditMultiDocServices({
-              check: 'ADD',
-              newValue: item,
-              index: mainArrIndex,
+            handleSOCreditMultiDocSelectedItems({
+              docIndex,
+              check: 'addPackage',
+              item,
+              packageServices: data?.data,
             })
           );
-        //   dispatch(
-        //     handleSOSelectedItems({
-        //       check: 'addPackage',
-        //       item,
-        //       packageServices: data?.data,
-        //     })
-        //   );
 
-          //   dispatch(
-          //     handleSOSelectedItems({
-          //       check: 'calc',
-          //       c_id: fetchObj?.patient_id?.country_id,
-          //     })
-          //   );
+          dispatch(
+            handleSOCreditMultiDocSelectedItems({
+              docIndex,
+              check: 'calc',
+              c_id: soPatient?.patient_id?.country_id,
+            })
+          );
         }
       });
   };

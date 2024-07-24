@@ -307,7 +307,7 @@ const CreditSOMultiPractitioners = () => {
                     </IconButton>
                   </Grid>
                   <Grid item xs={12}>
-                    <CreditSOMultipleTable tableData={row.srAndPkgList} viewOnly={viewOnly} index={index} />
+                    <CreditSOMultipleTable tableData={row.srAndPkgList} viewOnly={viewOnly} docIndex={index} />
                   </Grid>
                   <Grid item xs={12}>
                     <MuiSubmitBtn
