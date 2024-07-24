@@ -6,6 +6,7 @@ import { tabBox } from 'src/services/shared/sharedStyle';
 import MuiSideModal from 'src/components/ui/MuiSideModal';
 
 import CreditSOAllServices from './CreditSOAllServices';
+import CreditSoAllPackages from './CreditSoAllPackages';
 // import InsSOAllPackages from './InsSOAllPackages';
 
 const CreditSOSideModal = ({ open, close }) => {
@@ -23,15 +24,15 @@ const CreditSOSideModal = ({ open, close }) => {
       <Box sx={tabBox}>
         <Tabs value={value} onChange={handleChange} aria-label="services & packages">
           <Tab label="services" value={0} />
-          {/* <Tab label="Packages" value={1} /> */}
+          <Tab label="Packages" value={1} />
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>
         <CreditSOAllServices />
       </TabPanel>
-      {/* <TabPanel index={1} value={value}>
-        <InsSOAllPackages />
-      </TabPanel> */}
+      <TabPanel index={1} value={value}>
+        <CreditSoAllPackages />
+      </TabPanel>
     </MuiSideModal>
   );
 };

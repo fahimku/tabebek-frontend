@@ -9,7 +9,6 @@ import CreditSoMultiDocAllServices from './CreditSoMultiDocAllServices';
 import CreditSoMultiDocAllPackages from './CreditSoMultiDocAllPackages';
 
 const CreditSOMultiDocSideModal = ({ open, close, mainArrIndex, setMainArrIndex }) => {
-
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {

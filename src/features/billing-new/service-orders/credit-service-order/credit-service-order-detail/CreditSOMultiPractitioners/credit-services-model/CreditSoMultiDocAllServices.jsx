@@ -14,9 +14,9 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleServiceOrderStatus } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
 import { GetSOCreditServices } from '../../../config/CreditServiceOrderApi';
-import { handleCreditMultiDocServices, handleCreditSOSelectedItems } from '../../../config/CreditServiceOrderSlice';
+import { handleSOCreditMultiDocSelectedItems } from '../../../config/CreditServiceOrderSlice';
 
-const CreditSoMultiDocAllServices = ({ mainArrIndex }) => {
+const CreditSoMultiDocAllServices = ({ mainArrIndex:docIndex }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -28,7 +28,7 @@ const CreditSoMultiDocAllServices = ({ mainArrIndex }) => {
   });
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
 
   const { soCreditServices } = useSelector((state) => state.CreditServiceOrderSlice);
 
@@ -61,23 +61,31 @@ const CreditSoMultiDocAllServices = ({ mainArrIndex }) => {
       });
   }, []);
 
-  const handleAdd = (newValue) => {
+  const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
-    dispatch(
-      handleCreditMultiDocServices({
-        check: 'ADD',
-        newValue,
-        index: mainArrIndex,
-      })
-    );
     // dispatch(
-    //   handleCreditSOSelectedItems({
-    //     check: 'calc',
-    //     c_id: fetchObj?.patient_id?.country_id,
-    //     coInsMax: selectedPatientCredit?.maximum_payable,
-    //     coInsPatientShare: selectedPatientCredit?.patient_share,
+    //   handleCreditMultiDocServices({
+    //     check: 'ADD',
+    //     newValue,
+    //     index: mainArrIndex,
     //   })
     // );
+    dispatch(
+      handleSOCreditMultiDocSelectedItems({
+        docIndex,
+        check: 'addService',
+        item,
+      })
+    );
+    dispatch(
+      handleSOCreditMultiDocSelectedItems({
+        docIndex,
+        check: 'calc',
+        c_id: soPatient?.patient_id?.country_id,
+        coInsMax: selectedPatientCredit?.maximum_payable,
+        coInsPatientShare: selectedPatientCredit?.patient_share,
+      })
+    );
   };
 
   const tableColums = [
