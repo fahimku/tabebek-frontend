@@ -14,8 +14,9 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
+import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 
-const AllServices = ({ doctorList }) => {
+const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -82,7 +83,23 @@ const AllServices = ({ doctorList }) => {
   };
 
   const isGroupSO = () => {};
-  const isMultipleSO = () => {};
+
+  const isMultipleSO = (newValue) => {
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'ADD_SERVICE',
+        newValue,
+        index: mainArrIndex,
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'CASH_MULTI_CALC',
+        c_id: soPatient?.patient_id?.country_id,
+        isDamt: false,
+      })
+    );
+  };
 
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));

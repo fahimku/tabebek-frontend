@@ -14,8 +14,9 @@ import {
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 
-const AssignedPackages = ({ doctorList }) => {
+const AssignedPackages = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const { control, setValue } = useForm({
@@ -81,7 +82,24 @@ const AssignedPackages = ({ doctorList }) => {
   };
 
   const isGroupSO = () => {};
-  const isMultipleSO = () => {};
+  
+  const isMultipleSO = (newValue, packageServices) => {
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'ADD_PACKAGE',
+        newValue,
+        index: mainArrIndex,
+        packageServices,
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'CASH_MULTI_CALC',
+        c_id: soPatient?.patient_id?.country_id,
+        isDamt: false,
+      })
+    );
+  };
 
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
@@ -95,7 +113,7 @@ const AssignedPackages = ({ doctorList }) => {
         if (!data?.success) console.log('something went wrong');
         else {
           if (soPatient?.is_group) isGroupSO(item);
-          else if (soPatient?.is_multiple) isMultipleSO(item);
+          else if (soPatient?.is_multiple) isMultipleSO(item, data?.data);
           else isSingleSO(item);
         }
       });

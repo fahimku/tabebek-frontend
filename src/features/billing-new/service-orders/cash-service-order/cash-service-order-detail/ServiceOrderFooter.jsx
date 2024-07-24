@@ -7,9 +7,9 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
 
-const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, setValue }) => {
+const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
   const dispatch = useDispatch();
-  const { footerTotalObj, totalUnallocatedAmt } = useSelector((state) => state.ServiceOrderSlice);
+  const { footerTotalObj } = useSelector((state) => state.CashServiceOrderSlice);
 
   const footerCalc = () => {
     var availed_amt = 0;
@@ -123,13 +123,6 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly, setValue }) =>
                       // inputValue={fNumber(singleObjData?.paid_total)}
                     />
                   </Grid>
-                  {/* <Grid item xs={12} md={12} lg={6}>
-                    <MuiTextField
-                      label="Receipt Amount"
-                      disabled={true}
-                      inputValue={fNumber(outstandingCalc()?.pTotal)}
-                    />
-                  </Grid> */}
                   <Grid item xs={12} md={12} lg={6}>
                     <MuiTextField
                       label="Outstanding Amount"

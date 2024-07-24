@@ -2,12 +2,7 @@ import { CircularProgress, Grid } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import {
-  handleSOPatient,
-  handleSOSelectedItems,
-  handleServiceOrderStatus,
-  handleUnallocateAmount,
-} from '../config/ServiceOrderSlice';
+import { handleSOPatient, handleSOSelectedItems, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -52,11 +47,6 @@ const SOPatientDetail = ({ viewOnly }) => {
   );
 
   const pCash = () => {
-    dispatch(
-      handleUnallocateAmount({
-        check: 'empty',
-      })
-    );
     dispatch(
       handleSOSelectedItems({
         check: 'empty',
