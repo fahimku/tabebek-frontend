@@ -12,12 +12,12 @@ const CashSOHeader = () => {
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
 
   const soTitle = viewOnly
-    ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+    ? `Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number || ''}`
     : id && !viewOnly
-      ? `Update Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number}`
+      ? `Update Service Order - ${singleServiceOrderObj?.order_number || singleServiceOrderObj?.draft_number || ''}`
       : 'New Service Order';
 
   return (

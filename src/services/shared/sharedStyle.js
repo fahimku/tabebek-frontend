@@ -441,6 +441,22 @@ export const backIconStyle = {
   },
 };
 
+// export const  = {
+//   width: '100%',
+//   '.MuiOutlinedInput-root': {
+//     paddingRight: '0px',
+//   },
+
+//   fieldset: {
+//     border: 'none',
+//   },
+//   ':hover': {
+//     fieldset: {
+//       border: 'sdf',
+//     },
+//   },
+// };
+
 export const tableInputStyle = {
   width: '100%',
   '.MuiOutlinedInput-root': {
@@ -450,12 +466,26 @@ export const tableInputStyle = {
   fieldset: {
     border: 'none',
   },
-  ':hover': {
-    fieldset: {
-      border: 'sdf',
-    },
-  },
 };
+
+export const TableInputWrapper = styled(Box)(({ isStyle, theme }) => ({
+  display: 'flex',
+  justifyContent: 'center',
+  alignItems: 'center',
+  width: '100%',
+  height: '100%',
+  backgroundColor: isStyle ? '#f3f3f3' : '',
+  ':hover': {
+    border: isStyle ? '' : '.3px solid #c5c5c5',
+  },
+  '.MuiOutlinedInput-root': {
+    paddingRight: '0px',
+  },
+
+  fieldset: {
+    border: 'none',
+  },
+}));
 
 export const AccordionStyle = styled(Accordion)(({ theme }) => ({
   boxShadow: '0px 0px 2px rgba(25, 39, 52, .05), 0px 0px 2px rgba(25, 39, 52, .1) !important',

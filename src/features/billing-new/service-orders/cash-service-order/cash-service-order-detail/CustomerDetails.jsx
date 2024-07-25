@@ -11,10 +11,13 @@ import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { useSelector } from 'react-redux';
 import { ServiceOrderCustomers } from '../../config/ServiceOrderApi';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import { useLocation } from 'react-router-dom';
 
-const CustomerDetails = ({ control, viewOnly, watch }) => {
+const CustomerDetails = ({ control, watch }) => {
   const dispatch = useDispatch();
   const fetchData = useRef(false);
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { serviceOrderCustomerList, singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
   const amendTo = singleServiceOrderObj?.ahmed_to_information;
   const amendFrom = singleServiceOrderObj?.ahmed_from_information;

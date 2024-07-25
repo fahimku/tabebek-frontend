@@ -20,7 +20,7 @@ const CashServiceOrder = () => {
   const tabs = [
     {
       label: 'Details',
-      TabPanel: soPatient?.is_multiple ? <CashSOMultiDetails /> : <CashSODetails />,
+      TabPanel: <CashSODetails />,
       isShow: true,
     },
     {

@@ -1,21 +1,18 @@
 import React from 'react';
-import { IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import FilterAltIcon from '@mui/icons-material/FilterAlt';
-import { HeadTitle, HtmlTooltip, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
-import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
+import { HeadTitle, TitleWrapper, Wrapper } from 'src/services/shared/sharedStyle';
 import AddIcon from '@mui/icons-material/Add';
 import { useNavigate } from 'react-router-dom';
 import PermissionsGate from 'src/routes/permissions/PermissionsGate';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { handleSOReset } from '../config/ServiceOrderSlice';
-import { handleSplitPaymentMode } from '../../payments/config/BillsPaymentSlice';
 import SOImportDropdown from './SOImportDropdown';
 import GoBack from 'src/components/ui/GoBack';
 import { handleInsSOReset } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOReset } from '../credit-service-order/config/CreditServiceOrderSlice';
 import FilterGroupIcons from 'src/components/ui/FilterGroupIcons';
+import { handleCashSOReset } from '../cash-service-order/config/CashServiceOrderSlice';
 
 const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
   const dispatch = useDispatch();
@@ -24,12 +21,8 @@ const ServiceOrderHeader = ({ isShow, setIsShow, handleRefresh }) => {
   const { billing_service_orders } = roleHasPermissionList;
 
   const handleCreateOrder = () => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
     dispatch(handleSOReset());
+    dispatch(handleCashSOReset());
     dispatch(handleInsSOReset());
     dispatch(handleCreditSOReset());
     navigate(`/billing/add-service-order`);

@@ -73,7 +73,7 @@ const CashStaff = ({ row, index }) => {
           );
         });
     }
-    setStaffSearch(newValue);
+    setStaffSearch(newValue?.name);
 
     // dispatch(
     //   handleSOSelectedItems({
@@ -81,7 +81,7 @@ const CashStaff = ({ row, index }) => {
     //   })
     // );
   };
-  console.log(index, row?.staff_id);
+
   return (
     <Box>
       <MuiAutoComplete
@@ -93,7 +93,7 @@ const CashStaff = ({ row, index }) => {
         disabled={viewOnly}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.name || ''}
-        inputValue={staffSearch.name || ''}
+        inputValue={staffSearch || ''}
         onInputChange={(newValue) => setStaffSearch(newValue)}
         value={row?.staff_id}
         changehandler={(newValue) => handleStaffChange(newValue)}
@@ -146,7 +146,7 @@ const CashSpeciality = ({ row, index }) => {
         label=""
         isRequired={true}
         disableClearable={true}
-        disabled={viewOnly || id || !row?.staff_id?.id}
+        disabled={viewOnly || !row?.staff_id?.id}
         list={row?.spList}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.speciality_name || option?.name || ''}
@@ -166,6 +166,7 @@ const CashSOMultiPractitioners = () => {
   const viewOnly = state?.isView;
   const { cashMultiStaffList } = useSelector((state) => state?.CashServiceOrderSlice);
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
+  // console.log({ cashMultiStaffList });
 
   const [show, setShow] = useState(false);
   const [mainArrIndex, setMainArrIndex] = useState();
@@ -218,30 +219,34 @@ const CashSOMultiPractitioners = () => {
                   <Grid item md={3} xs={5}>
                     <CashSpeciality row={row} index={index} />
                   </Grid>
-                  <Grid item xs={2} display="flex" alignItems="center">
-                    <IconButton disabled={arr.length === 1} onClick={() => handleDeleteStaff(index)}>
-                      <DeleteIcon />
-                    </IconButton>
-                  </Grid>
+                  {!viewOnly && (
+                    <Grid item xs={2} display="flex" alignItems="center">
+                      <IconButton disabled={arr.length === 1} onClick={() => handleDeleteStaff(index)}>
+                        <DeleteIcon />
+                      </IconButton>
+                    </Grid>
+                  )}
                   <Grid item xs={12}>
-                    <CashSOMultipleTable tableData={row.srAndPkgList} viewOnly={viewOnly} mainIndex={index} />
+                    <CashSOMultipleTable tableData={row.srAndPkgList} mainIndex={index} />
                   </Grid>
-                  <Grid item xs={12}>
-                    <MuiSubmitBtn
-                      text="Item"
-                      variant="text"
-                      type="button"
-                      width="7rem"
-                      height="2.3rem"
-                      startIcon={<AddIcon />}
-                      onClick={() => handleAddserviceBtn(row, index)}
-                    />
-                  </Grid>
+                  {!viewOnly && (
+                    <Grid item xs={12}>
+                      <MuiSubmitBtn
+                        text="Item"
+                        variant="text"
+                        type="button"
+                        width="7rem"
+                        height="2.3rem"
+                        startIcon={<AddIcon />}
+                        onClick={() => handleAddserviceBtn(row, index)}
+                      />
+                    </Grid>
+                  )}
                 </Grid>
               </Box>
             ))}
         </Grid>
-        {soPatient?.is_multiple && (
+        {soPatient?.is_multiple && !viewOnly && (
           <Grid item xs={12}>
             <MuiSubmitBtn
               text="Add Practitioner"

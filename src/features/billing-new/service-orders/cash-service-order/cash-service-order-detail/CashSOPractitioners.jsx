@@ -7,7 +7,7 @@ import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
-import { handlePractitioners } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices, handlePractitioners } from '../config/CashServiceOrderSlice';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { inputStyle } from 'src/features/Inventory/pages/services/add-update-services/AssignedBusinessUnits';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -74,12 +74,14 @@ const CashStaff = ({ row, index }) => {
         });
     }
 
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    // cash
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'EMPTY',
+      })
+    );
   };
+
   return (
     <Box sx={inputStyle}>
       <MuiAutoComplete
@@ -130,11 +132,12 @@ const CashSpeciality = ({ row, index }) => {
         })
       );
     }
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    // cash
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'EMPTY',
+      })
+    );
   };
   return (
     <Box sx={inputStyle}>

@@ -1,8 +1,8 @@
 import { CircularProgress, Grid } from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { handleSOPatient, handleSOSelectedItems, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
+import { handleSOPatient, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -11,16 +11,22 @@ import { ServiceOrderCustomers, ServiceOrderPatients } from '../config/ServiceOr
 import { useSelector } from 'react-redux';
 import PatientFileCheckModal from 'src/features/schedules/pages/appointments/components/utils/blocks/PatientFileCheckModal';
 import { fPatientName } from 'src/utils/formatPatientName';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import { PatientCredit, SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import { handleInsSOSelectedItems } from '../insurance-service-order/config/ServiceOrderInsuranceSlice';
 import { handleCreditSOSelectedItems } from '../credit-service-order/config/CreditServiceOrderSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import {
+  handleCashMultiStaffServices,
+  handleSOSelectedItems,
+} from '../cash-service-order/config/CashServiceOrderSlice';
 
-const SOPatientDetail = ({ viewOnly }) => {
+const SOPatientDetail = () => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const patientRef = useRef('');
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
 
   const [loading, setLoading] = useState(false);
@@ -47,29 +53,14 @@ const SOPatientDetail = ({ viewOnly }) => {
   );
 
   const pCash = () => {
-    dispatch(
-      handleSOSelectedItems({
-        check: 'empty',
-      })
-    );
     dispatch(ServiceOrderCustomers());
   };
 
   const pIns = (pID) => {
-    dispatch(
-      handleInsSOSelectedItems({
-        check: 'empty',
-      })
-    );
     dispatch(SinglePatientInsurance(pID));
   };
 
   const pCredit = (pID) => {
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'empty',
-      })
-    );
     dispatch(PatientCredit(pID));
   };
 
@@ -105,6 +96,29 @@ const SOPatientDetail = ({ viewOnly }) => {
         pCredit(newValue?.id);
       }
     }
+    // cash
+    dispatch(
+      handleSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'EMPTY',
+      })
+    );
+    // insurance
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    // credit
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'empty',
+      })
+    );
   };
 
   const handleBillType = (newValue) => {
@@ -129,6 +143,21 @@ const SOPatientDetail = ({ viewOnly }) => {
     if (soPatient?.patient_id === 'Credit') {
       pCredit(soPatient?.patient_id?.id);
     }
+    dispatch(
+      handleSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'empty',
+      })
+    );
   };
 
   const handleSOGroup = (newValue) => {
@@ -146,6 +175,29 @@ const SOPatientDetail = ({ viewOnly }) => {
         value: false,
       })
     );
+    // cash
+    dispatch(
+      handleSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'EMPTY',
+      })
+    );
+    // insurance
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    // credit
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'empty',
+      })
+    );
   };
 
   const handleSOMultiple = (newValue) => {
@@ -161,6 +213,29 @@ const SOPatientDetail = ({ viewOnly }) => {
         check: 'CHANGE_VALUE',
         name: 'is_group',
         value: false,
+      })
+    );
+    // cash
+    dispatch(
+      handleSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'EMPTY',
+      })
+    );
+    // insurance
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'empty',
+      })
+    );
+    // credit
+    dispatch(
+      handleCreditSOSelectedItems({
+        check: 'empty',
       })
     );
   };
@@ -237,6 +312,7 @@ const SOPatientDetail = ({ viewOnly }) => {
           <MuiCheckBox
             name="is_group"
             label={t('Is Group ?')}
+            disabled={!soPatient?.patient_id?.id || viewOnly || true}
             value={soPatient?.is_group}
             changehandler={(newValue) => handleSOGroup(newValue)}
           />
@@ -244,6 +320,7 @@ const SOPatientDetail = ({ viewOnly }) => {
         <Grid item xs={12} md={3}>
           <MuiCheckBox
             name="is_multiple"
+            disabled={!soPatient?.patient_id?.id || viewOnly}
             label={t('Is Multiple ?')}
             value={soPatient?.is_multiple}
             changehandler={(newValue) => handleSOMultiple(newValue)}

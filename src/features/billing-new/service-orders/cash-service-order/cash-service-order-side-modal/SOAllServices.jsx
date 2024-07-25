@@ -12,9 +12,9 @@ import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import { GetClassification } from 'src/features/business-unit/business-unit-profile/config/BusinessUnitApi';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import MuiTextField from 'src/components/form/MuiTextField';
-import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import { ApptServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices, handleSOSelectedItems } from '../config/CashServiceOrderSlice';
 
 const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
@@ -103,8 +103,8 @@ const AllServices = ({ doctorList, mainArrIndex = 0 }) => {
 
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
-    if (soPatient?.is_group) isGroupSO(item);
-    else if (soPatient?.is_multiple) isMultipleSO(item);
+    // if (soPatient?.is_group) isGroupSO(item);
+     if (soPatient?.is_multiple) isMultipleSO(item);
     else isSingleSO(item);
   };
 
