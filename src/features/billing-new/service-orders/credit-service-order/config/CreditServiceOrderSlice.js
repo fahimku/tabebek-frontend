@@ -18,13 +18,14 @@ const staffObjMulti = {
   specialty_id: null,
   sub_specialty_id: null,
   spList: [],
-  srAndPkgList: [],
 };
+
 const CreditServiceOrderSlice = createSlice({
   name: 'CreditServiceOrder',
   initialState: {
     creditSelectedItems: [],
     soCreditServices: [],
+    multiPractitionerSrAndPkgList: [],
     creditSOFooterObj: null,
     practitionerList: [staffObj],
     multiPractitionerList: [staffObjMulti],
@@ -76,19 +77,26 @@ const CreditServiceOrderSlice = createSlice({
 
     handleSOCreditMultiDocSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
-        var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
-        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
-        if (sIndex > -1) arr[sIndex].quantity++;
-        else {
+        var arr = [...state.multiPractitionerSrAndPkgList];
+        // var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
+        const sIndex = arr.findIndex(
+          (item) => item?.code === payload?.item?.code && item?.type === 'Service' && payload?.docId === item?.staff_id
+        );
+
+        if (sIndex > -1) {
+          arr[sIndex].quantity++;
+        } else {
           arr.push({
             ...payload?.item,
             quantity: 1,
+            staff_id: payload.docId,
             actual_quantity: 1,
             appt_qty: 0,
             type: 'Service',
           });
         }
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
+        // state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'addPackage') {
         var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
@@ -108,13 +116,15 @@ const CreditServiceOrderSlice = createSlice({
         }
         state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
       } else if (payload?.check === 'qty') {
-        var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
+        var arr = [...state.multiPractitionerSrAndPkgList];
+        let index = arr.findIndex((v) => v.staff_id === payload?.docId && v.id === payload?.itemId);
+
         var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
 
-        arr[payload?.index].quantity = qtyValue;
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
+        arr[index].quantity = qtyValue;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'appQty') {
-        var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
+        var arr = [...state.multiPractitionerSrAndPkgList];
         var mainQty = arr[payload?.index].quantity;
         var qtyValue = parseFloat(payload?.value);
         if (qtyValue > 0 && qtyValue <= mainQty) {
@@ -123,27 +133,40 @@ const CreditServiceOrderSlice = createSlice({
           arr[payload?.index].appt_qty = mainQty;
         }
 
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'discPercent') {
-        var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
-        arr[payload?.index].discount = payload?.value;
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
+        var arr = [...state.multiPractitionerSrAndPkgList];
+        let index = -1;
+        arr?.filter((v, i) => {
+          if (v.staff_id === payload?.docId && v.id === payload?.itemId) {
+            index = i;
+          }
+        });
+
+        arr[index].discount = payload?.value;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'discAmt') {
-        var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
-        arr[payload?.index].discount_amount = payload?.value;
+        var arr = [...state.multiPractitionerSrAndPkgList];
+        let index = -1;
+        arr?.filter((v, i) => {
+          if (v.staff_id === payload?.docId && v.id === payload?.itemId) {
+            index = i;
+          }
+        });
+        arr[index].discount_amount = payload?.value;
 
-        const discPercent =
-          Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
-        arr[payload.index].discount = (discPercent * 100).toFixed(6);
+        const discPercent = Number(payload.value) / (Number(arr[index]?.price) * Number(arr[index]?.quantity));
+        arr[index].discount = (discPercent * 100).toFixed(6);
 
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
+        arr[index].discount = payload?.value;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'discInnerPercent') {
         console.log('payload', payload);
-        var serviceArr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services];
+        var serviceArr = [...state.multiPractitionerSrAndPkgList[payload?.pkgIndex].services];
 
         serviceArr[payload.index].discount = payload.value;
 
-        state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services = serviceArr;
+        state.multiPractitionerSrAndPkgList.srAndPkgList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'discInnerAmt') {
         var serviceArr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services];
         serviceArr[payload.index].discount_amount = payload.value;
@@ -166,89 +189,57 @@ const CreditServiceOrderSlice = createSlice({
         }
         state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services = serviceArr;
       } else if (payload?.check === 'calc') {
-        // const arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
+        const arr = [...state.multiPractitionerSrAndPkgList];
         var c_id = payload?.c_id || '';
-        var coInsMax = payload?.coInsMax / state.multiPractitionerList.length || 0;
-        var coInsPatientShare = payload?.coInsPatientShare / state.multiPractitionerList.length;
+        var coInsMax = payload?.coInsMax || 0;
+        var coInsPatientShare = payload?.coInsPatientShare;
         var isDamt = payload?.isDamt;
         // console.log({ arr, c_id, coInsMax, coInsPatientShare });
 
-        let totalGrossAmountMain = 0;
-        let totalDiscountAmountMain = 0;
-        let totalBeforeVatMain = 0;
-        let totalVatAmountMain = 0;
-        let totalVatExmptMain = 0;
-        let netAmountMain = 0;
-        let totalQtyMain = 0;
-        let coInsWithVatMain = 0;
-        let totalPatientShareMain = 0;
-        let totalPatientVatMain = 0;
-        let totalCreditReceivableMain = 0;
-        let totalCreditReceivableVatMain = 0;
-        let net_credit_receivableMain = 0;
+        var coInsWithVat = 0;
+        var netAmount = 0;
+        var net_credit_receivable = 0;
 
-        state.multiPractitionerList &&
-          state.multiPractitionerList.length > 0 &&
-          state.multiPractitionerList.map((value, idx) => {
-            var coInsWithVat = 0;
-            var netAmount = 0;
-            var net_credit_receivable = 0;
+        const {
+          newArr,
+          totalGrossAmount,
+          totalDiscountAmount,
+          totalBeforeVat,
+          totalVatAmount,
+          totalVatExmpt,
+          totalQty,
+          totalCreditReceivable,
+          totalCreditReceivableVat,
+          totalPatientShare,
+          totalPatientVat,
+        } = invoiceCreditServicesCalc(arr, c_id, coInsPatientShare, coInsMax, isDamt);
 
-            const {
-              newArr,
-              totalGrossAmount,
-              totalDiscountAmount,
-              totalBeforeVat,
-              totalVatAmount,
-              totalVatExmpt,
-              totalQty,
-              totalCreditReceivable,
-              totalCreditReceivableVat,
-              totalPatientShare,
-              totalPatientVat,
-            } = invoiceCreditServicesCalc(value.srAndPkgList, c_id, coInsPatientShare, coInsMax, isDamt);
-
-            coInsWithVat = totalPatientShare + totalPatientVat;
-            netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
-            net_credit_receivable = totalCreditReceivable + totalCreditReceivableVat;
-
-            totalGrossAmountMain += totalGrossAmount;
-            totalDiscountAmountMain += totalDiscountAmount;
-            totalBeforeVatMain += totalBeforeVat;
-            totalVatAmountMain += totalVatAmount;
-            totalVatExmptMain += totalVatExmpt;
-            netAmountMain += netAmount;
-            totalQtyMain += totalQty;
-            coInsWithVatMain += coInsWithVat;
-            totalPatientShareMain += totalPatientShare;
-            totalPatientVatMain += totalPatientVat;
-            totalCreditReceivableMain += totalCreditReceivable;
-            totalCreditReceivableVatMain += totalCreditReceivableVat;
-            net_credit_receivableMain += net_credit_receivable;
-
-            state.multiPractitionerList[idx].srAndPkgList = newArr;
-          });
+        coInsWithVat = totalPatientShare + totalPatientVat;
+        netAmount = Number(coInsWithVat) - Number(totalVatExmpt);
+        net_credit_receivable = totalCreditReceivable + totalCreditReceivableVat;
 
         state.creditSOFooterObj = {
           ...state.creditSOFooterObj,
-          gross_amount: parseFloat(totalGrossAmountMain),
-          discount_amount: parseFloat(totalDiscountAmountMain),
-          net_before_vat: parseFloat(totalBeforeVatMain),
-          tax: parseFloat(totalVatAmountMain),
+          gross_amount: parseFloat(totalGrossAmount),
+          discount_amount: parseFloat(totalDiscountAmount),
+          net_before_vat: parseFloat(totalBeforeVat),
+          tax: parseFloat(totalVatAmount),
           // cash_invoice_information
-          citizen_vat_exemption: parseFloat(totalVatExmptMain),
-          net_amount: parseFloat(netAmountMain),
-          quantity: totalQtyMain,
-          receipt_amount: parseFloat(netAmountMain),
-          co_insurance_with_vat: parseFloat(coInsWithVatMain),
-          co_insurance: parseFloat(totalPatientShareMain),
-          vat_on_co_insurance: parseFloat(totalPatientVatMain),
+          citizen_vat_exemption: parseFloat(totalVatExmpt),
+          net_amount: parseFloat(netAmount),
+          quantity: totalQty,
+          receipt_amount: parseFloat(netAmount),
+          co_insurance_with_vat: parseFloat(coInsWithVat),
+          co_insurance: parseFloat(totalPatientShare),
+          vat_on_co_insurance: parseFloat(totalPatientVat),
           // credit invoice info
-          credit_receivable: getFixedAmount(totalCreditReceivableMain),
-          vat_on_credit_receivable: getFixedAmount(totalCreditReceivableVatMain),
-          vat_exemption_credit_receivable: getFixedAmount(totalCreditReceivableVatMain),
-          net_credit_receivable: getFixedAmount(net_credit_receivableMain),
+          credit_receivable: getFixedAmount(totalCreditReceivable),
+          vat_on_credit_receivable: getFixedAmount(totalCreditReceivableVat),
+          vat_exemption_credit_receivable: getFixedAmount(totalCreditReceivableVat),
+          net_credit_receivable: getFixedAmount(net_credit_receivable),
         };
+
+        state.multiPractitionerSrAndPkgList = newArr;
       }
       // else if (payload?.check === 'calc') {
       //   const { newArr, footerObj } = cashApproveItemsCalc(
@@ -267,21 +258,27 @@ const CreditServiceOrderSlice = createSlice({
         );
         state.footerTotalObj = footerObj;
         state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
-      } else if (payload?.check === 'remove') {
-        var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
-        var newArr = arr?.filter((_, index) => index !== payload?.index);
+      }
+      if (payload?.check === 'remove') {
+        var arr = [...state.multiPractitionerSrAndPkgList];
 
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
+        let index = arr.findIndex((v) => v.staff_id === payload?.docId && v.id === payload?.itemId);
+
+        if (index !== -1) {
+          arr.splice(index, 1);
+        }
+
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'removeDoc') {
-        var arr = [...state.multiPractitionerList];
-        var newArr = arr?.filter((_, index) => index !== payload?.docIndex);
-
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = newArr;
+        state.multiPractitionerList = state.multiPractitionerList?.filter((_, i) => i !== payload?.index);
+        state.multiPractitionerSrAndPkgList = state.multiPractitionerSrAndPkgList.filter(
+          (item) => item.staff_id !== payload.docId
+        );
       } else if (payload?.check === 'empty') {
         state.footerTotalObj = null;
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = [];
+        state.multiPractitionerSrAndPkgList = [];
       } else if (payload?.check === 'list') {
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = payload?.newList;
+        state.multiPractitionerSrAndPkgList = payload?.newList;
       } else {
         console.log('something went wrong.');
       }
