@@ -26,7 +26,7 @@ const CreditStaff = ({ row, index }) => {
   const viewOnly = state?.isView;
   const { soStaffList } = useSelector((state) => state?.ServiceOrderSlice);
 
-  const [staffSearch, setStaffSearch] = useState('');
+  const [staffSearch, setStaffSearch] = useState(row?.staff_id?.name || '');
 
   const handleOpenStaff = () => {
     if (soStaffList?.length === 0) {
@@ -78,13 +78,7 @@ const CreditStaff = ({ row, index }) => {
           );
         });
     }
-    setStaffSearch(newValue);
-
-    // dispatch(
-    //   handleSOSelectedItems({
-    //     check: 'empty',
-    //   })
-    // );
+    setStaffSearch(newValue.name || '');
   };
 
   return (
@@ -98,9 +92,9 @@ const CreditStaff = ({ row, index }) => {
         disabled={viewOnly || id}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.name || ''}
-        inputValue={staffSearch.name || ''}
-        // onInputChange={(newValue) => setStaffSearch(newValue)}
-        value={row?.staff_id}
+        inputValue={staffSearch || ''}
+        onInputChange={(newValue) => setStaffSearch(newValue)}
+        value={row?.staff_id || ''}
         changehandler={(newValue) => handleStaffChange(newValue)}
         onOpen={() => handleOpenStaff()}
       />
@@ -151,7 +145,7 @@ const CreditSpeciality = ({ row, index }) => {
         label=""
         isRequired={true}
         disableClearable={true}
-        // disabled={viewOnly || id || !row?.staff_id?.id}
+        disabled={viewOnly || id || !row?.staff_id?.id}
         list={row?.spList}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.speciality_name || option?.name || ''}
@@ -190,11 +184,11 @@ const CashStaffType = ({ row, index }) => {
   );
 };
 
-const CreditSOMultiPractitioners = () => {
+const CreditSOMultiPractitioners = ({ multiPractitionerList }) => {
   const { soStaffList } = useSelector((state) => state?.ServiceOrderSlice);
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { multiPractitionerList } = useSelector((state) => state?.CreditServiceOrderSlice);
+
   const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
   const { selectedPatientCredit } = useSelector((state) => state.PatientSlice);
 
@@ -202,7 +196,7 @@ const CreditSOMultiPractitioners = () => {
   const viewOnly = state?.isView;
   const [staffSearch, setStaffSearch] = useState('');
   const [show, setShow] = useState(false);
-  const [mainArrIndex, setMainArrIndex] = useState();
+  const [docId, setDocId] = useState();
 
   const handleAddStaff = () => {
     const uniqueValues = new Set(multiPractitionerList.map((v) => v?.staff_id?.id));
@@ -217,9 +211,9 @@ const CreditSOMultiPractitioners = () => {
       );
     }
   };
-  const handleAddserviceBtn = (i) => {
+  const handleAddserviceBtn = (staff_id) => {
     setShow(true);
-    setMainArrIndex(i);
+    setDocId(staff_id);
     // if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
     // // else if (!fetchObj?.staff_id?.id) return toast.warn('Please select doctor first.');
     // else setShow(true);
@@ -280,7 +274,7 @@ const CreditSOMultiPractitioners = () => {
         <Grid item xs={12}>
           {multiPractitionerList &&
             multiPractitionerList.length > 0 &&
-            multiPractitionerList.map((row, index, arr) => (
+            multiPractitionerList.map((row, index) => (
               <Box
                 sx={{
                   border: '1px solid #dcdcdc',
@@ -298,36 +292,38 @@ const CreditSOMultiPractitioners = () => {
                   </Grid>
                   <Grid item xs={2}>
                     <IconButton
-                      disabled={arr.length === 1}
+                      disabled={multiPractitionerList.length === 1}
                       onClick={() => {
                         // dispatch(
-                        //   handleSOCreditMultiDocSelectedItems({
+                        //   handleCreditMultiPractitioners({
                         //     check: 'DELETE_ITEM',
                         //     index,
                         //   })
                         // );
                         dispatch(
                           handleSOCreditMultiDocSelectedItems({
-                            docIndex: index,
+                            docId: row?.staff_id?.id,
                             check: 'removeDoc',
+                            index,
                           })
                         );
-                        dispatch(
-                          handleSOCreditMultiDocSelectedItems({
-                            docIndex: index,
-                            check: 'calc',
-                            c_id: soPatient?.patient_id?.country_id,
-                            coInsMax: selectedPatientCredit?.maximum_payable,
-                            coInsPatientShare: selectedPatientCredit?.patient_share,
-                          })
-                        );
+                        row?.staff_id?.id &&
+                          dispatch(
+                            handleSOCreditMultiDocSelectedItems({
+                              docId: row?.staff_id?.id,
+                              check: 'calc',
+                              c_id: soPatient?.patient_id?.country_id,
+                              coInsMax: selectedPatientCredit?.maximum_payable,
+                              coInsPatientShare: selectedPatientCredit?.patient_share,
+                            })
+                          );
                       }}
                     >
                       <DeleteIcon fontSize="small" />
                     </IconButton>
                   </Grid>
                   <Grid item xs={12}>
-                    <CreditSOMultipleTable tableData={row.srAndPkgList} viewOnly={viewOnly} docIndex={index} />
+                    <CreditSOMultipleTable viewOnly={viewOnly} docId={row?.staff_id?.id} />
                   </Grid>
                   <Grid item xs={12}>
                     <MuiSubmitBtn
@@ -337,7 +333,12 @@ const CreditSOMultiPractitioners = () => {
                       width="7rem"
                       height="2.3rem"
                       startIcon={<AddIcon />}
-                      onClick={() => handleAddserviceBtn(index)}
+                      onClick={() => {
+                        if (!row?.staff_id || !row?.staff_id?.id) {
+                          return toast.warn('Please Select Doctor.');
+                        }
+                        handleAddserviceBtn(row?.staff_id?.id);
+                      }}
                     />
                   </Grid>
                 </Grid>
@@ -362,11 +363,11 @@ const CreditSOMultiPractitioners = () => {
       {show && (
         <CreditSOMultiDocSideModal
           open={show}
-          mainArrIndex={mainArrIndex}
-          setMainArrIndex={setMainArrIndex}
+          docId={docId}
+          setDocId={setDocId}
           close={() => {
             setShow(false);
-            setMainArrIndex('');
+            setDocId('');
           }}
         />
       )}

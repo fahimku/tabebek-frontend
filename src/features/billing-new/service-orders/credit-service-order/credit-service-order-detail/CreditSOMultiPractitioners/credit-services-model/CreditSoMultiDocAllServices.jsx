@@ -16,7 +16,7 @@ import { handleServiceOrderStatus } from 'src/features/billing-new/service-order
 import { GetSOCreditServices } from '../../../config/CreditServiceOrderApi';
 import { handleSOCreditMultiDocSelectedItems } from '../../../config/CreditServiceOrderSlice';
 
-const CreditSoMultiDocAllServices = ({ mainArrIndex:docIndex }) => {
+const CreditSoMultiDocAllServices = ({ docId }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue, watch } = useForm({
@@ -72,14 +72,14 @@ const CreditSoMultiDocAllServices = ({ mainArrIndex:docIndex }) => {
     // );
     dispatch(
       handleSOCreditMultiDocSelectedItems({
-        docIndex,
+        docId,
         check: 'addService',
         item,
       })
     );
     dispatch(
       handleSOCreditMultiDocSelectedItems({
-        docIndex,
+        docId,
         check: 'calc',
         c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientCredit?.maximum_payable,

@@ -44,7 +44,9 @@ const CreditServiceOrderMain = () => {
   const fetchRef = useRef(false);
   const viewOnly = state?.isView;
   const { id } = useParams();
-  const { creditSelectedItems, creditSOFooterObj } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { creditSelectedItems, creditSOFooterObj, multiPractitionerList } = useSelector(
+    (state) => state.CreditServiceOrderSlice
+  );
   const { fetchObj, serviceOrderStatus, unallocatedPaymentList, singleServiceOrderObj, soPatient } = useSelector(
     (state) => state?.ServiceOrderSlice
   );
@@ -608,7 +610,7 @@ const CreditServiceOrderMain = () => {
           <CreditCustomerDetails control={control} viewOnly={viewOnly} watch={watch} />
         </Grid>
 
-        {!soPatient.is_multiple && soPatient.is_group ? (
+        {!soPatient.is_multiple ? (
           <>
             <Grid item xs={12} lg={6}>
               <CreditSOPractitioners />
@@ -651,7 +653,7 @@ const CreditServiceOrderMain = () => {
           </>
         ) : (
           <Grid item xs={12}>
-            <CreditSOMultiPractitioners />
+            <CreditSOMultiPractitioners {...{ multiPractitionerList }} />
           </Grid>
         )}
 

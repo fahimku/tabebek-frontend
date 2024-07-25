@@ -8,7 +8,7 @@ import MuiSideModal from 'src/components/ui/MuiSideModal';
 import CreditSoMultiDocAllServices from './CreditSoMultiDocAllServices';
 import CreditSoMultiDocAllPackages from './CreditSoMultiDocAllPackages';
 
-const CreditSOMultiDocSideModal = ({ open, close, mainArrIndex, setMainArrIndex }) => {
+const CreditSOMultiDocSideModal = ({ open, close, docId }) => {
   const [value, setValue] = useState(0);
 
   const handleChange = (_, newValue) => {
@@ -24,10 +24,10 @@ const CreditSOMultiDocSideModal = ({ open, close, mainArrIndex, setMainArrIndex 
         </Tabs>
       </Box>
       <TabPanel index={0} value={value}>
-        <CreditSoMultiDocAllServices mainArrIndex={mainArrIndex} />
+        <CreditSoMultiDocAllServices docId={docId} />
       </TabPanel>
       <TabPanel index={1} value={value}>
-        <CreditSoMultiDocAllPackages mainArrIndex={mainArrIndex} />
+        <CreditSoMultiDocAllPackages docId={docId} />
       </TabPanel>
     </MuiSideModal>
   );
