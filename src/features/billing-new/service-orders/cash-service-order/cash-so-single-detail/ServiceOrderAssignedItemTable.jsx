@@ -2,23 +2,25 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
-import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { useParams } from 'react-router-dom';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { useLocation, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
+import { handleSOSelectedItems } from '../config/CashServiceOrderSlice';
 
 const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const dispatch = useDispatch();
-  const { soPatient, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { selectedItemsList } = useSelector((state) => state.CashServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
@@ -92,6 +94,7 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
     {
       name: 'Desc.',
       sortable: false,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
     {
@@ -113,69 +116,48 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
       name: 'Disc.(%)',
       sortable: false,
       omit: false,
+      selector: (row) => row?.discount || 0,
       cell: (row, index) => (
-        <Box
-          sx={{
-            ':hover': {
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              border: isEdit ? '' : '.3px solid #c5c5c5',
-              height: '100%',
-            },
-          }}
-        >
+        <TableInputWrapper isStyle={isEdit}>
           <MuiTextField
             inputValue={Number(getFixedAmount(row?.discount)).toString()}
-            // inputValue={row?.discount}
             type="number"
             disabled={isEdit}
             changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
           />
-        </Box>
+        </TableInputWrapper>
       ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          when: (row) => row?.discount >= 0 || !row?.discount,
           style: {
             padding: '0',
           },
         },
       ],
-      // selector: (row) => fNumber(row?.discount) || 0,
     },
     {
       name: 'Disc. Amt.',
       sortable: false,
+      selector: (row) => fNumber(row?.discount_amount) || 0,
       cell: (row, index) => (
-        <Box
-          sx={{
-            ':hover': {
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              border: isEdit ? '' : '.3px solid #c5c5c5',
-              height: '100%',
-            },
-          }}
-        >
+        <TableInputWrapper isStyle={isEdit}>
           <MuiTextField
             inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
             type="number"
             disabled={isEdit}
             changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
           />
-        </Box>
+        </TableInputWrapper>
       ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          when: (row) => row?.discount_amount >= 0 || !row?.discount_amount,
           style: {
             padding: '0',
           },
         },
       ],
-      selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
       name: 'VAT(%)',
@@ -225,9 +207,11 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
   );
 };
 
-const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
+const ServiceOrderAssignedItemTable = ({ tableData }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
@@ -239,7 +223,27 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
+  const handlePrice = (newValue, index) => {
+    if (newValue < 0) return;
+    dispatch(handleServiceOrderStatus(true));
+    dispatch(
+      handleSOSelectedItems({
+        check: 'price',
+        value: newValue,
+        index,
+      })
+    );
+
+    dispatch(
+      handleSOSelectedItems({
+        check: 'calc',
+        c_id: soPatient?.patient_id?.country_id,
+      })
+    );
+  };
+
   const handleQty = (newValue, index) => {
+    if (newValue < 1) return;
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleSOSelectedItems({
@@ -362,42 +366,45 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
       sortable: false,
       omit: false,
       selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
+      cell: (row, index) => {
+        return (
+          <TableInputWrapper isStyle={viewOnly || row?.type !== 'Service'}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.price)).toString()}
+              type="number"
+              disabled={viewOnly || row?.type !== 'Service'}
+              changehandler={(newValue) => handlePrice(newValue, index)}
+            />
+          </TableInputWrapper>
+        );
+      },
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.price,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
     },
     {
       name: 'Qty',
       sortable: false,
       omit: false,
+      selector: (row) => row?.quantity || 0,
       cell: (row, index) => {
         return (
-          <Box
-            sx={{
-              ':hover': {
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                border: viewOnly || !service_order_qty?.add ? '' : '.3px solid #c5c5c5',
-                width: '100%',
-                height: '100%',
-              },
-            }}
-          >
+          <TableInputWrapper isStyle={IsDisableQty(row)}>
             <MuiTextField
               inputValue={Math.round(row?.quantity)}
-              //   inputValue={Number(getFixedAmount(row?.quantity)).toString()}
               type="number"
               disabled={IsDisableQty(row)}
               changehandler={(newValue) => handleQty(newValue, index)}
             />
-          </Box>
+          </TableInputWrapper>
         );
       },
       conditionalCellStyles: [
-        {
-          when: (row) => IsDisableQty(row),
-          style: {
-            backgroundColor: '#e0e0e0',
-          },
-        },
         {
           when: (row) => row?.quantity,
           style: {
@@ -405,7 +412,6 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
           },
         },
       ],
-      selector: (row) => row?.quantity || 0,
     },
     {
       name: 'Gross',
@@ -417,75 +423,58 @@ const ServiceOrderAssignedItemTable = ({ tableData, viewOnly }) => {
       name: 'Disc.(%)',
       sortable: false,
       omit: false,
+      selector: (row) => row?.discount || 0,
       cell: (row, index) => (
-        <Box
-          sx={{
-            ':hover': {
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              border: IsDisableDisc || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
-              height: '100%',
-            },
-          }}
-        >
+        <TableInputWrapper isStyle={IsDisableDisc || row?.type === 'Package'}>
           <MuiTextField
             inputValue={Number(getFixedAmount(row?.discount)).toString()}
             type="number"
             disabled={IsDisableDisc || row?.type === 'Package'}
             changehandler={(newValue) => handleDiscount(newValue, row, index)}
           />
-        </Box>
+        </TableInputWrapper>
       ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          when: (row) => row?.discount >= 0 || !row?.discount,
           style: {
             padding: '0',
           },
         },
       ],
-      // selector: (row) => fNumber(row?.discount) || 0,
     },
     {
       name: 'Disc. Amt.',
       sortable: false,
       omit: false,
+      selector: (row) => row?.discount_amount || 0,
       cell: (row, index) => (
-        <Box
-          sx={{
-            ':hover': {
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              border: IsDisableDiscAmt || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
-              height: '100%',
-            },
-          }}
-        >
+        <TableInputWrapper isStyle={IsDisableDiscAmt || row?.type === 'Package'}>
           <MuiTextField
             inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
             type="number"
             disabled={IsDisableDiscAmt || row?.type === 'Package'}
             changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
           />
-        </Box>
+        </TableInputWrapper>
       ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount_amount >= 0,
+          when: (row) => row?.discount_amount >= 0 || !row?.discount_amount,
           style: {
             padding: '0',
           },
         },
       ],
-      // selector: (row) => fNumber(row?.discount_amount) || 0,
     },
     {
       name: 'VAT(%)',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax) : '-'),
+      selector: (row) => {
+        var tax = row?.tax ? row?.tax : row?.tax_information?.precentage;
+        return row?.type === 'Service' ? tax : '-';
+      },
     },
     {
       name: 'VAT Amt.',

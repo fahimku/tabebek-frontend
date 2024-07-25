@@ -6,10 +6,13 @@ import { AccordionStyle, HeadTitle } from 'src/services/shared/sharedStyle';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { useSelector } from 'react-redux';
 import { useDispatch } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
-const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
+const ServiceOrderFooter = ({ tableData }) => {
   const dispatch = useDispatch();
-  const { footerTotalObj } = useSelector((state) => state.CashServiceOrderSlice);
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+  const { singleServiceOrderObj, footerTotalObj } = useSelector((state) => state.CashServiceOrderSlice);
 
   const footerCalc = () => {
     var availed_amt = 0;
@@ -31,19 +34,19 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
           });
       }
     });
-    balance_amt = parseFloat(singleObjData?.grand_total) - availed_amt;
+    balance_amt = parseFloat(singleServiceOrderObj?.grand_total) - availed_amt;
     return { availed_sess, availed_amt, balance_amt };
   };
 
   const outstandingCalc = () => {
     var pTotal = 0;
-    singleObjData?.invoice_amount?.map((i) => {
+    singleServiceOrderObj?.invoice_amount?.map((i) => {
       pTotal += i?.receipt_amount;
     });
 
-    var recPaid = pTotal + parseFloat(singleObjData?.paid_total);
-    var value1 = parseFloat(singleObjData?.pending_total || 0) - pTotal;
-    var pendingTotal = recPaid >= parseFloat(singleObjData?.pending_total || 0) ? 0 : fNumber(value1);
+    var recPaid = pTotal + parseFloat(singleServiceOrderObj?.paid_total);
+    var value1 = parseFloat(singleServiceOrderObj?.pending_total || 0) - pTotal;
+    var pendingTotal = recPaid >= parseFloat(singleServiceOrderObj?.pending_total || 0) ? 0 : fNumber(value1);
 
     return {
       pendingTotal,
@@ -120,7 +123,7 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
                       label="Paid Amount"
                       disabled={true}
                       inputValue={fNumber(outstandingCalc()?.recPaid)}
-                      // inputValue={fNumber(singleObjData?.paid_total)}
+                      // inputValue={fNumber(singleServiceOrderObj?.paid_total)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>
@@ -144,7 +147,7 @@ const ServiceOrderFooter = ({ tableData, singleObjData, viewOnly }) => {
                     <MuiTextField
                       label="Balance Session"
                       disabled={true}
-                      inputValue={singleObjData?.quantity - parseFloat(footerCalc()?.availed_sess) || 0}
+                      inputValue={singleServiceOrderObj?.quantity - parseFloat(footerCalc()?.availed_sess) || 0}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>

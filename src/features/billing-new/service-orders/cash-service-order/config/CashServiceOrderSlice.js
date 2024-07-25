@@ -22,7 +22,6 @@ const CashServiceOrderSlice = createSlice({
   name: 'cashSO',
   initialState: {
     singlebillAppointmentList: [],
-    serviceOrderStatus: false,
     footerTotalObj: {
       quantity: 0,
       gross_amount: 0,
@@ -37,7 +36,6 @@ const CashServiceOrderSlice = createSlice({
     serviceOrderPatientList: [],
     singleServiceOrderObj: null,
     printObjectServiceOrderView: null,
-    totalUnallocatedAmt: 0,
     amendSOId: null,
     practitionerList: [staffObj],
     cashMultiStaffList: [cashMultiStaffObj],
@@ -49,6 +47,7 @@ const CashServiceOrderSlice = createSlice({
     */
     handlePractitioners: (state, { payload }) => {
       if (payload?.check === 'STAFF_ID') {
+        console.log(state.practitionerList[payload?.index]);
         state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
         state.practitionerList[payload?.index].staff_type = payload?.staff_type || null;
         state.practitionerList[payload?.index].spList = payload?.list || [];
@@ -98,11 +97,13 @@ const CashServiceOrderSlice = createSlice({
           });
         }
         state.selectedItemsList = arr;
+      } else if (payload?.check === 'price') {
+        var arr = [...state?.selectedItemsList];
+        arr[payload?.index].price = payload?.value;
+        state.selectedItemsList = arr;
       } else if (payload?.check === 'qty') {
         var arr = [...state?.selectedItemsList];
-        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
-
-        arr[payload?.index].quantity = qtyValue;
+        arr[payload?.index].quantity = Number(payload?.value);
         state.selectedItemsList = arr;
       } else if (payload?.check === 'appQty') {
         var arr = [...state?.selectedItemsList];
@@ -173,10 +174,20 @@ const CashServiceOrderSlice = createSlice({
 
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'empty') {
-        state.footerTotalObj = null;
+        state.footerTotalObj = {
+          quantity: 0,
+          gross_amount: 0,
+          discount_amount: 0,
+          before_vat: 0,
+          vat: 0,
+          citizen_vat_exemption: 0,
+          net_amount: 0,
+        };
         state.selectedItemsList = [];
+        state.practitionerList = [staffObj];
       } else if (payload?.check === 'list') {
         state.selectedItemsList = payload?.newList;
+        state.footerTotalObj = payload?.fValue;
       } else {
         console.log('something went wrong.');
       }
@@ -277,7 +288,15 @@ const CashServiceOrderSlice = createSlice({
         state.cashMultiStaffList[payload.index].srAndPkgList[payload?.pkgIndex].services = arr;
       } else if (payload?.check === 'CASH_MULTI_CALC') {
         const arr = [...state.cashMultiStaffList];
-        var combinObj = { ...state.footerTotalObj };
+        var combinObj = {
+          quantity: 0,
+          gross_amount: 0,
+          discount_amount: 0,
+          before_vat: 0,
+          vat: 0,
+          citizen_vat_exemption: 0,
+          net_amount: 0,
+        };
         arr?.map((secItem, index) => {
           const { newArr, footerObj } = cashItemsCalculation(
             secItem?.srAndPkgList,
@@ -305,6 +324,18 @@ const CashServiceOrderSlice = createSlice({
         state.cashMultiStaffList[payload?.index].srAndPkgList = newArr;
       } else if (payload?.check === 'REPLACE_ARR') {
         state.cashMultiStaffList = payload?.value;
+        state.footerTotalObj = payload?.fValue;
+      } else if (payload?.check === 'EMPTY') {
+        state.footerTotalObj = {
+          quantity: 0,
+          gross_amount: 0,
+          discount_amount: 0,
+          before_vat: 0,
+          vat: 0,
+          citizen_vat_exemption: 0,
+          net_amount: 0,
+        };
+        state.cashMultiStaffList = [cashMultiStaffObj];
       }
     },
 
@@ -324,17 +355,20 @@ const CashServiceOrderSlice = createSlice({
         state.amendSOId = null;
       }
     },
-    handleSOReset: (state, _) => {
-      state.totalUnallocatedAmt = 0;
+    handleCashSOReset: (state, _) => {
       state.amendSOId = null;
       state.singleServiceOrderObj = null;
       state.selectedItemsList = [];
-      state.footerTotalObj = null;
-      state.fetchObj = {
-        specialty_id: null,
-        sub_specialty_id: null,
-        staff_id: null,
-        patient_id: null,
+      state.practitionerList = [staffObj];
+      state.cashMultiStaffList = [cashMultiStaffObj];
+      state.footerTotalObj = {
+        quantity: 0,
+        gross_amount: 0,
+        discount_amount: 0,
+        before_vat: 0,
+        vat: 0,
+        citizen_vat_exemption: 0,
+        net_amount: 0,
       };
     },
   },
@@ -352,67 +386,25 @@ const CashServiceOrderSlice = createSlice({
     },
     ['cashso/GetSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
+        const newObj = data?.data;
         if (state.singleServiceOrderObj?.status === 'Amend') {
           state.singleServiceOrderObj = {
-            ...data?.data,
+            ...newObj,
             status: 'Amend',
           };
         } else {
-          state.singleServiceOrderObj = data?.data;
+          state.singleServiceOrderObj = newObj;
         }
-        var arr = data?.data?.bill_services?.map((item) => {
-          return {
-            ...item,
-            discount: item?.implement_discount,
-            discount_amount: item?.implement_discount_amount,
-            appt_qty: 0,
-          };
-        });
-        state.selectedItemsList = arr;
       }
     },
     ['cashso/GetRefrralServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
-        var arr = data?.data?.bill_services?.map((item) => {
-          return {
-            ...item,
-            discount: item?.implement_discount,
-            discount_amount: item?.implement_discount_amount,
-          };
-        });
-        state.selectedItemsList = arr;
       }
     },
     ['cashso/GetApprovedServiceOrderView/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = data?.data;
-        state.selectedItemsList = data?.data?.bill_services;
-        var quantity = 0;
-        var grossAmount = 0;
-        var discountAmount = 0;
-        var beforeVat = 0;
-        var vat = 0;
-        var vatExemption = 0;
-        var netAmount = 0;
-        data?.data?.bill_services?.map((i) => {
-          quantity += i?.quantity;
-          grossAmount += i?.gross_amount;
-          discountAmount += i?.discount_amount;
-          beforeVat += i?.before_vat;
-          vat += i?.vat;
-          vatExemption += i?.vat_exemption;
-          netAmount += i?.net_amount;
-        });
-        state.footerTotalObj = {
-          quantity,
-          gross_amount: grossAmount,
-          discount_amount: discountAmount,
-          before_vat: beforeVat,
-          vat,
-          citizen_vat_exemption: vatExemption,
-          net_amount: netAmount,
-        };
       }
     },
     ['cashso/UpdateServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
@@ -471,7 +463,7 @@ export const {
   handleCashMultiStaff,
   handleCashMultiStaffServices,
   handlePrintObjectServiceOrderView,
-  handleSOReset,
+  handleCashSOReset,
   handleSOAmendObj,
 } = CashServiceOrderSlice.actions;
 

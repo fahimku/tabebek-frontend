@@ -8,10 +8,10 @@ import DataTable from 'react-data-table-component';
 import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/invoice-table/CustomTablePagination';
 import { customStyles } from 'src/features/billing/blocks/invoice-blocks/invoice-table/InvoiceTable';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
-import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaffServices, handleSOSelectedItems } from '../config/CashServiceOrderSlice';
 
 const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
@@ -100,8 +100,8 @@ const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
 
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
-    if (soPatient?.is_group) isGroupSO(item);
-    else if (soPatient?.is_multiple) isMultipleSO(item);
+    // if (soPatient?.is_group) isGroupSO(item);
+    if (soPatient?.is_multiple) isMultipleSO(item);
     else isSingleSO(item);
   };
 

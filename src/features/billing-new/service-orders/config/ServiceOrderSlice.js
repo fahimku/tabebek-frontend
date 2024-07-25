@@ -1,6 +1,5 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
-import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
 
 const ServiceOrderSlice = createSlice({
   name: 'serviceorder',
@@ -90,122 +89,6 @@ const ServiceOrderSlice = createSlice({
         is_group: false,
         is_multiple: false,
       };
-    },
-    handleSOSelectedItems: (state, { payload }) => {
-      if (payload?.check === 'addService') {
-        var arr = [...state?.selectedItemsList];
-        const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
-        if (sIndex > -1) arr[sIndex].quantity++;
-        else {
-          arr.push({
-            ...payload?.item,
-            quantity: 1,
-            actual_quantity: 1,
-            appt_qty: 0,
-            type: 'Service',
-          });
-        }
-        state.selectedItemsList = arr;
-      } else if (payload?.check === 'addPackage') {
-        var arr = [...state?.selectedItemsList];
-        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
-        if (pIndex > -1) {
-          arr[pIndex].quantity++;
-        } else {
-          var serviceArr = [];
-          payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0 });
-          });
-          arr.push({
-            ...payload?.item,
-            quantity: 1,
-            type: 'Package',
-            services: serviceArr,
-          });
-        }
-        state.selectedItemsList = arr;
-      } else if (payload?.check === 'qty') {
-        var arr = [...state?.selectedItemsList];
-        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
-
-        arr[payload?.index].quantity = qtyValue;
-        state.selectedItemsList = arr;
-      } else if (payload?.check === 'appQty') {
-        var arr = [...state?.selectedItemsList];
-        var mainQty = arr[payload?.index].quantity;
-        var qtyValue = parseFloat(payload?.value);
-        if (qtyValue > 0 && qtyValue <= mainQty) {
-          arr[payload?.index].appt_qty = qtyValue;
-        } else {
-          arr[payload?.index].appt_qty = mainQty;
-        }
-
-        state.selectedItemsList = arr;
-      } else if (payload?.check === 'discPercent') {
-        var arr = [...state?.selectedItemsList];
-        arr[payload?.index].discount = payload?.value;
-        state.selectedItemsList = arr;
-      } else if (payload?.check === 'discAmt') {
-        var arr = [...state?.selectedItemsList];
-        arr[payload?.index].discount_amount = payload?.value;
-
-        const discPercent =
-          Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
-        arr[payload.index].discount = (discPercent * 100).toFixed(6);
-
-        state.selectedItemsList = arr;
-      } else if (payload?.check === 'discInnerPercent') {
-        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
-
-        serviceArr[payload.index].discount = payload.value;
-
-        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
-      } else if (payload?.check === 'discInnerAmt') {
-        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
-        serviceArr[payload.index].discount_amount = payload.value;
-
-        const discPercent =
-          Number(payload.value || 0) /
-          (Number(serviceArr[payload.index]?.price || 0) * Number(serviceArr[payload.index]?.quantity || 0));
-        serviceArr[payload.index].discount = (discPercent * 100).toFixed(6);
-
-        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
-      } else if (payload?.check === 'innerQty') {
-        var serviceArr = [...state?.selectedItemsList[payload?.pkgIndex].services];
-
-        var mainQty = serviceArr[payload?.index].quantity;
-        var qtyValue = parseFloat(payload?.value);
-        if (qtyValue > 0 && qtyValue <= mainQty) {
-          serviceArr[payload?.index].appt_qty = qtyValue;
-        } else {
-          serviceArr[payload?.index].appt_qty = mainQty;
-        }
-        state.selectedItemsList[payload?.pkgIndex].services = serviceArr;
-      } else if (payload?.check === 'calc') {
-        const { newArr, footerObj } = cashItemsCalculation(
-          state?.selectedItemsList,
-          payload?.c_id,
-          payload?.isDamt || false
-        );
-        state.footerTotalObj = footerObj;
-        state.selectedItemsList = newArr;
-      } else if (payload?.check === 'aproveCalc') {
-        const { newArr, footerObj } = cashApproveItemsCalc(state?.selectedItemsList, payload?.c_id);
-        state.footerTotalObj = footerObj;
-        state.selectedItemsList = newArr;
-      } else if (payload?.check === 'remove') {
-        var arr = [...state?.selectedItemsList];
-        var newArr = arr?.filter((_, index) => index !== payload?.index);
-
-        state.selectedItemsList = newArr;
-      } else if (payload?.check === 'empty') {
-        state.footerTotalObj = null;
-        state.selectedItemsList = [];
-      } else if (payload?.check === 'list') {
-        state.selectedItemsList = payload?.newList;
-      } else {
-        console.log('something went wrong.');
-      }
     },
     handleUnallocateAmount: (state, { payload }) => {
       if (payload?.check === 'allowAmt') {
@@ -396,7 +279,6 @@ export const {
   handleFetchObj,
   handleSOPatient,
   handleSOReset,
-  handleSOSelectedItems,
   handleUnallocateAmount,
   handleSOList,
   handleSOAmendObj,
