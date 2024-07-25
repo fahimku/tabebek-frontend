@@ -66,7 +66,7 @@ const ServiceOrderSlice = createSlice({
       if (payload?.check === 'CHANGE_VALUE') {
         state.soPatient[payload?.name] = payload?.value;
       } else if (payload?.check === 'REPLACE_OBJ') {
-        state.soPatient = payload;
+        state.soPatient = payload?.value;
       }
     },
     handleFetchObj: (state, { payload }) => {
@@ -75,23 +75,20 @@ const ServiceOrderSlice = createSlice({
       } else if (payload?.check === 'spList') {
         state.soStaffSpList = payload?.value;
       } else if (payload?.check === 'replaceObj') {
-        state.fetchObj = payload;
+        state.fetchObj = payload?.value;
       }
     },
     handleSOReset: (state, _) => {
       state.soStaffSpList = [];
       state.soStaffList = [];
-      state.totalUnallocatedAmt = 0;
-      state.unallocatedPaymentList = [];
       state.amendSOId = null;
       state.singleServiceOrderObj = null;
       state.selectedItemsList = [];
       state.footerTotalObj = null;
-      state.fetchObj = {
-        specialty_id: null,
-        sub_specialty_id: null,
-        staff_id: null,
+      state.soPatient = {
         patient_id: null,
+        is_group: false,
+        is_multiple: false,
       };
     },
     handleSOSelectedItems: (state, { payload }) => {

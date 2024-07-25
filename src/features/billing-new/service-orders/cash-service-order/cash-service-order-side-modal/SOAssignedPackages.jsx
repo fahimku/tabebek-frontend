@@ -14,8 +14,9 @@ import {
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 
-const AssignedPackages = () => {
+const AssignedPackages = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef();
   const { control, setValue } = useForm({
@@ -24,19 +25,29 @@ const AssignedPackages = () => {
     },
   });
   const { billAssignPackagesList } = useSelector((state) => state.AppointmentSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
 
   const [list, setList] = useState([]);
 
-  const body = {
-    gender: fetchObj?.patient_id?.gender || '',
-    specialty_id: fetchObj?.specialty_id?.id,
-    sub_specialty_id: fetchObj?.sub_specialty_id?.id,
-    practitioner_id: fetchObj?.staff_id?.id,
-    unique_id: '',
-  };
-
   const fetchList = () => {
+    var spArr = [];
+    var subSpArr = [];
+    var docArr = [];
+
+    doctorList?.map((i) => {
+      docArr.push(i?.staff_id?.id);
+      spArr.push(i?.specialty_id?.id);
+      subSpArr.push(i?.sub_specialty_id?.id);
+    });
+
+    const body = {
+      gender: soPatient?.patient_id?.gender || '',
+      specialty_id: spArr,
+      sub_specialty_id: subSpArr,
+      practitioner_id: docArr,
+      unique_id: '',
+      is_group: soPatient?.is_group,
+    };
     dispatch(ApptAssignedPackages(body))
       .unwrap()
       .then(({ data }) => {
@@ -53,10 +64,47 @@ const AssignedPackages = () => {
     fetchList();
   }, []);
 
+  const isSingleSO = (item) => {
+    dispatch(
+      handleSOSelectedItems({
+        check: 'addPackage',
+        item,
+        packageServices: data?.data,
+      })
+    );
+
+    dispatch(
+      handleSOSelectedItems({
+        check: 'calc',
+        c_id: soPatient?.patient_id?.country_id,
+      })
+    );
+  };
+
+  const isGroupSO = () => {};
+  
+  const isMultipleSO = (newValue, packageServices) => {
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'ADD_PACKAGE',
+        newValue,
+        index: mainArrIndex,
+        packageServices,
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'CASH_MULTI_CALC',
+        c_id: soPatient?.patient_id?.country_id,
+        isDamt: false,
+      })
+    );
+  };
+
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     const body = {
-      practitioner_id: fetchObj?.staff_id?.id,
+      practitioner_id: item?.user_id,
       package_id: item.id,
     };
     dispatch(SingleBillingPackageServices(body))
@@ -64,20 +112,9 @@ const AssignedPackages = () => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          dispatch(
-            handleSOSelectedItems({
-              check: 'addPackage',
-              item,
-              packageServices: data?.data,
-            })
-          );
-
-          dispatch(
-            handleSOSelectedItems({
-              check: 'calc',
-              c_id: fetchObj?.patient_id?.country_id,
-            })
-          );
+          if (soPatient?.is_group) isGroupSO(item);
+          else if (soPatient?.is_multiple) isMultipleSO(item, data?.data);
+          else isSingleSO(item);
         }
       });
   };
@@ -95,6 +132,12 @@ const AssignedPackages = () => {
       grow: '3',
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      cell: (row) => <CustomTableCell value={row?.doctor_name} />,
+      selector: (row) => row?.doctor_name || '',
     },
     {
       name: 'Price',

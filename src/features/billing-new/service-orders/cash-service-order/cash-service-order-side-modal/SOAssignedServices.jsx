@@ -11,8 +11,9 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { ApptAssignedServices } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
+import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 
-const AssignedServices = ({ valueChange }) => {
+const AssignedServices = ({ doctorList, mainArrIndex = 0 }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { control, setValue, watch } = useForm({
@@ -21,19 +22,29 @@ const AssignedServices = ({ valueChange }) => {
     },
   });
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
 
   const [list, setList] = useState([]);
-  // console.log(fetchObj);
-
-  const body = {
-    specialty_id: fetchObj?.specialty_id?.id,
-    sub_specialty_id: fetchObj?.sub_specialty_id?.id,
-    practitioner_id: fetchObj?.staff_id?.id,
-    unique_id: '',
-  };
+  // console.log(soPatient);
 
   const fetchList = () => {
+    var spArr = [];
+    var subSpArr = [];
+    var docArr = [];
+
+    doctorList?.map((i) => {
+      docArr.push(i?.staff_id?.id);
+      spArr.push(i?.specialty_id?.id);
+      subSpArr.push(i?.sub_specialty_id?.id);
+    });
+
+    const body = {
+      specialty_id: spArr,
+      sub_specialty_id: subSpArr,
+      practitioner_id: docArr,
+      unique_id: '',
+      is_group: soPatient?.is_group,
+    };
     dispatch(ApptAssignedServices(body))
       .unwrap()
       .then(({ data }) => {
@@ -53,8 +64,7 @@ const AssignedServices = ({ valueChange }) => {
     fetchList();
   }, []);
 
-  const handleAdd = (item) => {
-    dispatch(handleServiceOrderStatus(true));
+  const isSingleSO = (item) => {
     dispatch(
       handleSOSelectedItems({
         check: 'addService',
@@ -64,9 +74,35 @@ const AssignedServices = ({ valueChange }) => {
     dispatch(
       handleSOSelectedItems({
         check: 'calc',
-        c_id: fetchObj?.patient_id?.country_id,
+        c_id: soPatient?.patient_id?.country_id,
       })
     );
+  };
+
+  const isGroupSO = () => {};
+
+  const isMultipleSO = (newValue) => {
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'ADD_SERVICE',
+        newValue,
+        index: mainArrIndex,
+      })
+    );
+    dispatch(
+      handleCashMultiStaffServices({
+        check: 'CASH_MULTI_CALC',
+        c_id: soPatient?.patient_id?.country_id,
+        isDamt: false,
+      })
+    );
+  };
+
+  const handleAdd = (item) => {
+    dispatch(handleServiceOrderStatus(true));
+    if (soPatient?.is_group) isGroupSO(item);
+    else if (soPatient?.is_multiple) isMultipleSO(item);
+    else isSingleSO(item);
   };
 
   const tableColums = [
@@ -82,6 +118,12 @@ const AssignedServices = ({ valueChange }) => {
       grow: '3',
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Practitioner',
+      sortable: false,
+      cell: (row) => <CustomTableCell value={row?.doctor_name} />,
+      selector: (row) => row?.doctor_name || '',
     },
     {
       name: 'Price',

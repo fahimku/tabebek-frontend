@@ -87,18 +87,6 @@ const MuiTextField = (props) => {
                   display: disabled ? 'none' : 'flex',
                 },
                 backgroundColor: (t) => (disabled ? t.palette.gray.lighter : bgColor),
-                '& input[type=number]': {
-                  '-moz-appearance': 'textfield' /* Firefox */,
-                },
-                '& input[type=number]::-webkit-outer-spin-button': {
-                  '-webkit-appearance': 'none',
-                  margin: 0,
-                },
-                '& input[type=number]::-webkit-inner-spin-button': {
-                  '-webkit-appearance': 'none',
-                  margin: 0,
-                },
-
                 paddingRight: disabled ? 0 : '14px',
                 '& .MuiInputAdornment-root': {
                   display: disabled ? 'none' : 'flex',
@@ -163,18 +151,6 @@ const MuiTextField = (props) => {
             display: disabled ? 'none' : 'flex',
           },
           backgroundColor: (t) => (disabled ? t.palette.gray.lighter : bgColor),
-          '& input[type=number]': {
-            '-moz-appearance': 'textfield' /* Firefox */,
-          },
-          '& input[type=number]::-webkit-outer-spin-button': {
-            '-webkit-appearance': 'none',
-            margin: 0,
-          },
-          '& input[type=number]::-webkit-inner-spin-button': {
-            '-webkit-appearance': 'none',
-            margin: 0,
-          },
-
           // paddingRight: disabled ? 0 : '14px',
           '& .MuiInputAdornment-root': {
             display: disabled ? 'none' : 'flex',
@@ -203,3 +179,14 @@ MuiTextField.defaultValue = {
 };
 
 export default MuiTextField;
+// '& input[type=number]': {
+//   '-moz-appearance': 'textfield' /* Firefox */,
+// },
+// '& input[type=number]::-webkit-outer-spin-button': {
+//   '-webkit-appearance': 'none',
+//   margin: 0,
+// },
+// '& input[type=number]::-webkit-inner-spin-button': {
+//   '-webkit-appearance': 'none',
+//   margin: 0,
+// },

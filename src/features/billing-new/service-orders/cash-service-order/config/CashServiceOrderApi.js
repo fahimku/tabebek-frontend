@@ -192,18 +192,6 @@ export const GetRefrralServiceOrder = createAsyncThunk('cashso/GetRefrralService
   return result;
 });
 
-export const GetUnallocatedPayments = createAsyncThunk('cashso/GetUnallocatedPayments', async (body) => {
-  let result = await AsyncInstance.post(`unallocate-receipt`, body)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
 export const AmendServiceOrder = createAsyncThunk('cashso/AmendServiceOrder', async (body) => {
   let result = await AsyncInstance.post(`/amend-service-order/${body?.id}`, body?.obj)
     .then((response) => {

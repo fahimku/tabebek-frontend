@@ -2,12 +2,7 @@ import { CircularProgress, Grid } from '@mui/material';
 import React, { useEffect, useRef, useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import {
-  handleSOPatient,
-  handleSOSelectedItems,
-  handleServiceOrderStatus,
-  handleUnallocateAmount,
-} from '../config/ServiceOrderSlice';
+import { handleSOPatient, handleSOSelectedItems, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import { t } from 'i18next';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
@@ -22,7 +17,7 @@ import { handleInsSOSelectedItems } from '../insurance-service-order/config/Serv
 import { handleCreditSOSelectedItems } from '../credit-service-order/config/CreditServiceOrderSlice';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 
-const SOPatientDetail = ({ setValue, viewOnly }) => {
+const SOPatientDetail = ({ viewOnly }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const patientRef = useRef('');
@@ -53,16 +48,10 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
 
   const pCash = () => {
     dispatch(
-      handleUnallocateAmount({
-        check: 'empty',
-      })
-    );
-    dispatch(
       handleSOSelectedItems({
         check: 'empty',
       })
     );
-    setValue('receipt_amount', 0);
     dispatch(ServiceOrderCustomers());
   };
 
@@ -94,7 +83,6 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
           value: null,
         })
       );
-      setValue('bill_type', '');
     } else if (!newValue?.iqama_id_no && !newValue?.country_id && !newValue?.phone) {
       setEmptyPatientId(newValue?.id);
       setShow2(true);
@@ -107,7 +95,6 @@ const SOPatientDetail = ({ setValue, viewOnly }) => {
           value: newValue || null,
         })
       );
-      setValue('bill_type', newValue?.bill_type || '');
       if (newValue?.bill_type === 'Cash') {
         pCash();
       }
