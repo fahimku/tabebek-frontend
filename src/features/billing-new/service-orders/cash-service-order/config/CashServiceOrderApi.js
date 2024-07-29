@@ -28,19 +28,6 @@ export const serviceOrderExport = createAsyncThunk('cashso/serviceOrderExport', 
   return result;
 });
 
-export const CancelServiceOrder = createAsyncThunk('cashso/CancelServiceOrder', async (body) => {
-  let result = await apiInstance
-    .post(`cancel-service-order/${body.id}`, body?.obj)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
 export const GetSearchInvoicePatient = createAsyncThunk('cashso/GetSearchInvoicePatient', async (body) => {
   let result = await AsyncInstance.post(`search-patient`, body)
     .then((response) => {
@@ -77,9 +64,8 @@ export const GetApprovedServiceOrderView = createAsyncThunk('cashso/GetApprovedS
   return result;
 });
 
-export const UpdateServiceOrder = createAsyncThunk('cashso/UpdateServiceOrder', async (body) => {
-  let result = await apiInstance
-    .post(`update-service-order/${body.id}`, body?.obj)
+export const UpdateCashServiceOrder = createAsyncThunk('cashso/UpdateCashServiceOrder', async (body) => {
+  let result = await AsyncInstance.post(`update-service-order/${body.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -140,9 +126,8 @@ export const ServiceOrderPatients = createAsyncThunk('cashso/ServiceOrderPatient
   return result;
 });
 
-export const CreateServiceOrder = createAsyncThunk('cashso/CreateServiceOrder', async (body) => {
-  let result = await apiInstance
-    .post(`create-service-order`, body)
+export const CreateCashServiceOrder = createAsyncThunk('cashso/CreateCashServiceOrder', async (body) => {
+  let result = await AsyncInstance.post(`create-service-order`, body)
     .then((response) => {
       return response;
     })
@@ -192,8 +177,8 @@ export const GetRefrralServiceOrder = createAsyncThunk('cashso/GetRefrralService
   return result;
 });
 
-export const AmendServiceOrder = createAsyncThunk('cashso/AmendServiceOrder', async (body) => {
-  let result = await AsyncInstance.post(`/amend-service-order/${body?.id}`, body?.obj)
+export const AmendCashServiceOrder = createAsyncThunk('cashso/AmendCashServiceOrder', async (body) => {
+  let result = await AsyncInstance.post(`amend-service-order/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })

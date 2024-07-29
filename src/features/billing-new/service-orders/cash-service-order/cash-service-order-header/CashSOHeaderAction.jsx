@@ -9,16 +9,17 @@ import {
   handleCashInvoiceStatus,
 } from 'src/features/billing-new/invoices/cash-invoice/config/CashInvoiceSlice';
 import { InvoiceToolbar } from 'src/features/patients/utils/patient-treatmentnotes/treatmentnote-print';
-import ServiceOrderDraftPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderDraftPrint';
-import ServiceOrderApprovedPrint from 'src/features/billing/blocks/invoicesPrintFormates/ServiceOrderApprovedPrint';
-import { handleSOAmendObj, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import ServiceOrderDraftPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderDraftPrint';
+import ServiceOrderApprovedPrint from 'src/features/billing-new/billing-prints/service-order-prints/ServiceOrderApprovedPrint';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 import CashSOStatus from './CashSOStatus';
+import ServiceOrderCancelModal from './ServiceOrderCancelModal';
 
 const CashSOHeaderAction = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singleServiceOrderObj, footerTotalObj, selectedItemsList, printObjectServiceOrderView } = useSelector(
-    (state) => state.ServiceOrderSlice
+  const { singleServiceOrderObj, footerTotalObj, selectedItemsList, cashMultiStaffList } = useSelector(
+    (state) => state.CashServiceOrderSlice
   );
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const {
@@ -50,12 +51,11 @@ const CashSOHeaderAction = () => {
 
   const handleSOAmend = () => {
     dispatch(handleServiceOrderStatus(true));
-    dispatch(
-      handleSOAmendObj({
-        check: 'amendObj',
-      })
-    );
-    navigate(`/add-service-order`);
+    navigate(`/billing/add-service-order`, {
+      state: {
+        isAmendSO: true,
+      },
+    });
     setAnchorEl(null);
   };
 
@@ -70,29 +70,19 @@ const CashSOHeaderAction = () => {
     });
   };
 
-  const goToDeliveryNote = () => {
-    navigate(`/add-delivery-note`, {
-      state: {
-        soID: singleServiceOrderObj?.id,
-      },
-    });
-  };
-
-  const handleDraftPreview = () => {
-    if (isStatus === 'Draft') {
+  const handleSOPreview = () => {
+    if (singleServiceOrderObj?.so_section === 'Multiple') {
+      const obj = {
+        ...singleServiceOrderObj,
+        bill_services: cashMultiStaffList,
+      };
+      setPrintableObj(obj);
+    } else {
       const obj = {
         ...singleServiceOrderObj,
         bill_services: selectedItemsList,
       };
       setPrintableObj(obj);
-    } else {
-      // dispatch(GetApprovedServiceOrderView(selectedId))
-      //   .unwrap()
-      //   .then(({ data }) => {
-      //     if (data?.success) {
-      //       setPrintableObj(data?.data);
-      //     }
-      //   });
     }
   };
 
@@ -115,7 +105,7 @@ const CashSOHeaderAction = () => {
     service_order_invoice?.add;
 
   const isDraftPrint = isStatus === 'Draft' && draft_service_order_print?.view;
-  const isApprovePrint = printObjectServiceOrderView && isStatus !== 'Amend' && approve_service_order_print?.view;
+  const isApprovePrint = isStatus !== 'Amend' && approve_service_order_print?.view && isStatus !== 'Draft';
   const isHoldClose = isStatus !== 'Completed' && isStatus !== 'Draft' && isStatus !== 'Amend';
 
   const isCancelSO =
@@ -129,13 +119,21 @@ const CashSOHeaderAction = () => {
   return (
     <Box display="flex">
       {isDraftPrint && (
-        <InvoiceToolbar handleOpen={() => handleDraftPreview()}>
-          <ServiceOrderDraftPrint printObj={printableObj} footerTotalObj={footerTotalObj} />
+        <InvoiceToolbar handleOpen={() => handleSOPreview()}>
+          <ServiceOrderDraftPrint
+            printObj={printableObj}
+            footerTotalObj={footerTotalObj}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       )}
       {isApprovePrint && (
-        <InvoiceToolbar handleOpen={() => handleDraftPreview()}>
-          <ServiceOrderApprovedPrint printObj={printObjectServiceOrderView} footerTotalObj={footerTotalObj} />
+        <InvoiceToolbar handleOpen={() => handleSOPreview()}>
+          <ServiceOrderApprovedPrint
+            printObj={printableObj}
+            footerTotalObj={footerTotalObj}
+            printedName={userData?.name}
+          />
         </InvoiceToolbar>
       )}
 
@@ -151,9 +149,14 @@ const CashSOHeaderAction = () => {
         <DropDown ddlist={[]} control={anchorEl} setcontrol={setAnchorEl}>
           {isPaymentCreate && <MenuItem onClick={() => handleSOPayment()}>Create Payment</MenuItem>}
           {isInvCreate && <MenuItem onClick={() => createInvLink()}>Create Invoice</MenuItem>}
-          {/* <MenuItem onClick={() => goToDeliveryNote()}>Create Delivery Note</MenuItem> */}
           {/* <MenuItem onClick={() => handleConsents()}>Attached Consents</MenuItem> */}
-
+          {isCancelSO && (
+            <ServiceOrderCancelModal
+              selectedId={singleServiceOrderObj?.id}
+              billType={singleServiceOrderObj?.bill_type}
+              setAnchorEl={setAnchorEl}
+            />
+          )}
           {isAmendSO && <MenuItem onClick={() => handleSOAmend()}>Amend</MenuItem>}
         </DropDown>
       )}

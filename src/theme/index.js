@@ -137,6 +137,13 @@ export default createTheme({
         }),
       },
     },
+    MuiLoadingButton: {
+      styleOverrides: {
+        root: ({ theme }) => ({
+          textTransform: 'capitalize',
+        }),
+      },
+    },
     MuiIconButton: {
       styleOverrides: {
         root: ({ theme }) => ({

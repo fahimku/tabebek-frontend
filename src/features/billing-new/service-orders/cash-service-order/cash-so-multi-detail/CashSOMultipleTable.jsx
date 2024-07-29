@@ -17,11 +17,16 @@ import { toast } from 'react-toastify';
 import { handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
-const InnerPackageServices = ({ selectedItem, isEdit, mainIndex }) => {
+const InnerPackageServices = ({ selectedItem, mainIndex }) => {
   const dispatch = useDispatch();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { cashMultiStaffList, soPatient } = useSelector((state) => state.CashServiceOrderSlice);
-  const { userData } = useSelector((state) => state.AuthSlice);
+  const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const { service_order_discount } = roleHasPermissionList;
+  const IsDisableDisc = !service_order_discount?.add;
+  const IsDisableDiscAmt = !service_order_discount?.add;
 
   const handleInnerDiscount = (newValue, row, index) => {
     if (newValue < 0) return;
@@ -119,19 +124,22 @@ const InnerPackageServices = ({ selectedItem, isEdit, mainIndex }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.discount || 0,
-      cell: (row, index) => (
-        <TableInputWrapper isStyle={isEdit}>
-          <MuiTextField
-            inputValue={Number(getFixedAmount(row?.discount)).toString()}
-            type="number"
-            disabled={isEdit}
-            changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
-          />
-        </TableInputWrapper>
-      ),
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.discount
+        ) : (
+          <TableInputWrapper isStyle={IsDisableDisc}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.discount)).toString()}
+              type="number"
+              disabled={IsDisableDisc}
+              changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount >= 0 || !row?.discount,
+          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
           style: {
             padding: '0',
           },
@@ -143,19 +151,22 @@ const InnerPackageServices = ({ selectedItem, isEdit, mainIndex }) => {
       sortable: false,
       omit: false,
       selector: (row) => fNumber(row?.discount_amount) || 0,
-      cell: (row, index) => (
-        <TableInputWrapper isStyle={isEdit}>
-          <MuiTextField
-            inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-            type="number"
-            disabled={isEdit}
-            changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
-          />
-        </TableInputWrapper>
-      ),
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.discount_amount
+        ) : (
+          <TableInputWrapper isStyle={IsDisableDiscAmt}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+              type="number"
+              disabled={IsDisableDiscAmt}
+              changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount_amount >= 0 || !row?.discount_amount,
+          when: (row) => (row?.discount_amount >= 0 || !row?.discount_amount) && !viewOnly,
           style: {
             padding: '0',
           },
@@ -219,9 +230,9 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
-  const IsDisableQty = (row) => row?.service_type === 'Consultation' || viewOnly || !service_order_qty?.add;
-  const IsDisableDisc = viewOnly || !service_order_discount?.add;
-  const IsDisableDiscAmt = viewOnly || !service_order_discount?.add;
+  const IsDisableQty = (row) => row?.service_type === 'Consultation' || !service_order_qty?.add;
+  const IsDisableDisc = !service_order_discount?.add;
+  const IsDisableDiscAmt = !service_order_discount?.add;
 
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
@@ -381,12 +392,14 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
       omit: false,
       selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
       cell: (row, index) => {
-        return (
-          <TableInputWrapper isStyle={viewOnly || row?.type !== 'Service'}>
+        return viewOnly ? (
+          row?.price
+        ) : (
+          <TableInputWrapper isStyle={row?.type !== 'Service'}>
             <MuiTextField
               inputValue={Number(getFixedAmount(row?.price)).toString()}
               type="number"
-              disabled={viewOnly || row?.type !== 'Service'}
+              disabled={row?.type !== 'Service'}
               changehandler={(newValue) => handlePrice(newValue, index)}
             />
           </TableInputWrapper>
@@ -394,7 +407,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
       },
       conditionalCellStyles: [
         {
-          when: (row) => row?.price,
+          when: (row) => (row?.price || !row?.price) && !viewOnly,
           style: {
             padding: '0',
           },
@@ -407,7 +420,9 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
       omit: false,
       selector: (row) => row?.quantity || 0,
       cell: (row, index) => {
-        return (
+        return viewOnly ? (
+          row?.quantity
+        ) : (
           <TableInputWrapper isStyle={IsDisableQty(row)}>
             <MuiTextField
               inputValue={Math.round(row?.quantity)}
@@ -420,7 +435,7 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
       },
       conditionalCellStyles: [
         {
-          when: (row) => row?.quantity,
+          when: (row) => row?.quantity && !viewOnly,
           style: {
             padding: '0',
           },
@@ -438,19 +453,22 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.discount || 0,
-      cell: (row, index) => (
-        <TableInputWrapper isStyle={IsDisableDisc || row?.type === 'Package'}>
-          <MuiTextField
-            inputValue={Number(getFixedAmount(row?.discount)).toString()}
-            type="number"
-            disabled={IsDisableDisc || row?.type === 'Package'}
-            changehandler={(newValue) => handleDiscount(newValue, row, index)}
-          />
-        </TableInputWrapper>
-      ),
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.discount
+        ) : (
+          <TableInputWrapper isStyle={IsDisableDisc || row?.type === 'Package'}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.discount)).toString()}
+              type="number"
+              disabled={IsDisableDisc || row?.type === 'Package'}
+              changehandler={(newValue) => handleDiscount(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount >= 0 || !row?.discount,
+          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
           style: {
             padding: '0',
           },
@@ -462,19 +480,22 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
       sortable: false,
       omit: false,
       selector: (row) => row?.discount_amount || 0,
-      cell: (row, index) => (
-        <TableInputWrapper isStyle={IsDisableDiscAmt || row?.type === 'Package'}>
-          <MuiTextField
-            inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-            type="number"
-            disabled={IsDisableDiscAmt || row?.type === 'Package'}
-            changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
-          />
-        </TableInputWrapper>
-      ),
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.discount_amount
+        ) : (
+          <TableInputWrapper isStyle={IsDisableDiscAmt || row?.type === 'Package'}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+              type="number"
+              disabled={IsDisableDiscAmt || row?.type === 'Package'}
+              changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount_amount >= 0 || !row?.discount_amount,
+          when: (row) => (row?.discount_amount >= 0 || !row?.discount_amount) && !viewOnly,
           style: {
             padding: '0',
           },
@@ -553,14 +574,8 @@ const CashSOMultipleTable = ({ tableData, mainIndex }) => {
   };
 
   const ExpandedComponent = useCallback(
-    ({ data }) => (
-      <InnerPackageServices
-        selectedItem={data}
-        isEdit={viewOnly || !service_order_discount?.add}
-        mainIndex={mainIndex}
-      />
-    ),
-    [viewOnly, service_order_discount?.add, mainIndex]
+    ({ data }) => <InnerPackageServices selectedItem={data} mainIndex={mainIndex} />,
+    [mainIndex]
   );
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));

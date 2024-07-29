@@ -1,6 +1,7 @@
 import { createSlice, current } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
 import { cashApproveItemsCalc, cashItemsCalculation } from 'src/utils/billingCalculations';
+import { addOrReplace } from 'src/utils/removeDuplicateValue';
 
 const staffObj = {
   staff_id: null,
@@ -39,15 +40,19 @@ const CashServiceOrderSlice = createSlice({
     amendSOId: null,
     practitionerList: [staffObj],
     cashMultiStaffList: [cashMultiStaffObj],
+    soLoading: false,
+    cashSOLogsArr: [],
   },
   reducers: {
     /*
     Author: Rizwan ullah
     By Single type
     */
+    setSOLoading: (state, { payload }) => {
+      state.soLoading = payload;
+    },
     handlePractitioners: (state, { payload }) => {
       if (payload?.check === 'STAFF_ID') {
-        console.log(state.practitionerList[payload?.index]);
         state.practitionerList[payload?.index].staff_id = payload?.staff_id || null;
         state.practitionerList[payload?.index].staff_type = payload?.staff_type || null;
         state.practitionerList[payload?.index].spList = payload?.list || [];
@@ -65,11 +70,18 @@ const CashServiceOrderSlice = createSlice({
       }
     },
     handleSOSelectedItems: (state, { payload }) => {
+      const logArr = [...state.cashSOLogsArr];
       if (payload?.check === 'addService') {
         var arr = [...state?.selectedItemsList];
         const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
-        if (sIndex > -1) arr[sIndex].quantity++;
-        else {
+        if (sIndex > -1) {
+          var newValue = arr[sIndex].quantity + 1;
+          state.cashSOLogsArr = addOrReplace(logArr, {
+            check: 'addUpdate',
+            id: `item_${sIndex}`,
+            newLog: `Changed service SER-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[sIndex]?.quantity} to ${newValue}`,
+          });
+        } else {
           arr.push({
             ...payload?.item,
             quantity: 1,
@@ -77,13 +89,23 @@ const CashServiceOrderSlice = createSlice({
             appt_qty: 0,
             type: 'Service',
           });
+          state.cashSOLogsArr = addOrReplace(logArr, {
+            check: 'addUpdate',
+            id: `item_${sIndex}`,
+            newLog: `New Service SER-${payload?.item?.code} added`,
+          });
         }
         state.selectedItemsList = arr;
       } else if (payload?.check === 'addPackage') {
         var arr = [...state?.selectedItemsList];
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
         if (pIndex > -1) {
-          arr[pIndex].quantity++;
+          var newValue = arr[pIndex].quantity + 1;
+          state.cashSOLogsArr = addOrReplace(logArr, {
+            check: 'addUpdate',
+            id: `item_${pIndex}`,
+            newLog: `Changed Package PKG-${payload?.item?.code} value of quantity from ${state.singleServiceOrderObj?.bill_services[pIndex]?.quantity} to ${newValue}`,
+          });
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
@@ -94,6 +116,11 @@ const CashServiceOrderSlice = createSlice({
             quantity: 1,
             type: 'Package',
             services: serviceArr,
+          });
+          state.cashSOLogsArr = addOrReplace(logArr, {
+            check: 'addUpdate',
+            id: `item_${pIndex}`,
+            newLog: `New Package PKG-${payload?.item?.code} added`,
           });
         }
         state.selectedItemsList = arr;
@@ -355,6 +382,14 @@ const CashServiceOrderSlice = createSlice({
         state.amendSOId = null;
       }
     },
+    handleSOCashLogs: (state, { payload }) => {
+      const arr = [...state.cashSOLogsArr];
+      if (payload.check === 'addUpdate') {
+        state.cashSOLogsArr = addOrReplace(arr, payload);
+      } else {
+        state.cashSOLogsArr = [];
+      }
+    },
     handleCashSOReset: (state, _) => {
       state.amendSOId = null;
       state.singleServiceOrderObj = null;
@@ -370,6 +405,7 @@ const CashServiceOrderSlice = createSlice({
         citizen_vat_exemption: 0,
         net_amount: 0,
       };
+      state.cashSOLogsArr = [];
     },
   },
 
@@ -377,11 +413,6 @@ const CashServiceOrderSlice = createSlice({
     ['cashso/GetSingleBillingAppointment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singlebillAppointmentList = data?.data;
-      }
-    },
-    ['cashso/CancelServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
-      if (status === 200) {
-        toast.success(data.message);
       }
     },
     ['cashso/GetSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
@@ -407,7 +438,7 @@ const CashServiceOrderSlice = createSlice({
         state.singleServiceOrderObj = data?.data;
       }
     },
-    ['cashso/UpdateServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+    ['cashso/UpdateCashServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = null;
         toast.success(data.message);
@@ -433,7 +464,7 @@ const CashServiceOrderSlice = createSlice({
         // toast.success(data.message);
       }
     },
-    ['cashso/CreateServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+    ['cashso/CreateCashServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -448,7 +479,7 @@ const CashServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
-    ['cashso/AmendServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
+    ['cashso/AmendCashServiceOrder/fulfilled']: (_, { payload: { data, status } }) => {
       if (status === 200) {
         toast.success(data.message);
       }
@@ -457,12 +488,14 @@ const CashServiceOrderSlice = createSlice({
 });
 
 export const {
+  setSOLoading,
   handlePractitioners,
   handleSOSelectedItems,
   handleUnallocateAmount,
   handleCashMultiStaff,
   handleCashMultiStaffServices,
   handlePrintObjectServiceOrderView,
+  handleSOCashLogs,
   handleCashSOReset,
   handleSOAmendObj,
 } = CashServiceOrderSlice.actions;

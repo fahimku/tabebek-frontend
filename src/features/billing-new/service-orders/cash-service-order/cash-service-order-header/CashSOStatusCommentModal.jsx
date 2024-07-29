@@ -13,7 +13,7 @@ import { useNavigate } from 'react-router-dom';
 const CashSOStatusCommentModal = ({ open, close, type }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
       delete_comments: '',
@@ -33,7 +33,7 @@ const CashSOStatusCommentModal = ({ open, close, type }) => {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate(`/billing/view-service-order`, {
+          navigate(`/billing/view-service-order/${singleServiceOrderObj?.id}`, {
             state: {
               isView: true,
               id: singleServiceOrderObj?.id,

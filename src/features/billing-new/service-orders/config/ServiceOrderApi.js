@@ -106,8 +106,7 @@ export const GetApprovedServiceOrderView = createAsyncThunk('serviceorder/GetApp
 });
 
 export const UpdateServiceOrder = createAsyncThunk('serviceorder/UpdateServiceOrder', async (body) => {
-  let result = await apiInstance
-    .post(`update-service-order/${body.id}`, body?.obj)
+  let result = await AsyncInstance.post(`update-service-order/${body.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -193,8 +192,7 @@ export const SOStaffSp = createAsyncThunk('serviceorder/SOStaffSp', async (body)
 });
 
 export const CreateServiceOrder = createAsyncThunk('serviceorder/CreateServiceOrder', async (body) => {
-  let result = await apiInstance
-    .post(`create-service-order`, body)
+  let result = await AsyncInstance.post(`create-service-order`, body)
     .then((response) => {
       return response;
     })
@@ -257,7 +255,20 @@ export const GetUnallocatedPayments = createAsyncThunk('serviceorder/GetUnalloca
 });
 
 export const AmendServiceOrder = createAsyncThunk('serviceorder/AmendServiceOrder', async (body) => {
-  let result = await AsyncInstance.post(`/amend-service-order/${body?.id}`, body?.obj)
+  let result = await AsyncInstance.post(`amend-service-order/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const SOUnlinkReceipt = createAsyncThunk('serviceorder/SOUnlinkReceipt', async (body) => {
+  let result = await apiInstance
+    .post(`unlink-receipt`, body)
     .then((response) => {
       return response;
     })

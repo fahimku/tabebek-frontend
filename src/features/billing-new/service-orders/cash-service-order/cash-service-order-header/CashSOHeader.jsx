@@ -28,7 +28,7 @@ const CashSOHeader = () => {
           <Box marginRight={1}>{t(soTitle)}</Box>
           {handleStatus(id || viewOnly ? singleServiceOrderObj?.status : 'New')}
         </HeadTitle>
-        <Wrapper>{singleServiceOrderObj?.id && <CashSOHeaderAction {...{ singleServiceOrderObj }} />}</Wrapper>
+        <Wrapper>{singleServiceOrderObj?.id && <CashSOHeaderAction />}</Wrapper>
       </TitleWrapper>
     </>
   );

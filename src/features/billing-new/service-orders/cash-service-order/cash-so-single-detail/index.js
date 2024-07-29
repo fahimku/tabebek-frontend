@@ -2,7 +2,7 @@ import { Grid } from '@mui/material';
 import React, { useRef, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
-import { AmendServiceOrder, CreateServiceOrder, UpdateServiceOrder } from '../../config/ServiceOrderApi';
+import { CreateCashServiceOrder, UpdateCashServiceOrder, AmendCashServiceOrder } from '../config/CashServiceOrderApi';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { t } from 'i18next';
@@ -17,6 +17,9 @@ import ServiceOrderFooter from '../cash-service-order-detail/ServiceOrderFooter'
 import ServiceOrderAssignQtyModal from '../cash-service-order-detail/ServiceOrderAssignQtyModal';
 import CashSOPractitioners from '../cash-service-order-detail/CashSOPractitioners';
 import ServiceOrderAssignedItemTable from './ServiceOrderAssignedItemTable';
+import CustomerDetails from '../cash-service-order-detail/CustomerDetails';
+import { LoadingButton } from '@mui/lab';
+import { handleCashSOReset, setSOLoading } from '../config/CashServiceOrderSlice';
 
 const CashSOSingleDetail = ({ control, watch, handleSODraft, handleSOView }) => {
   const dispatch = useDispatch();
@@ -26,21 +29,20 @@ const CashSOSingleDetail = ({ control, watch, handleSODraft, handleSOView }) => 
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { practitionerList, singleServiceOrderObj, selectedItemsList, footerTotalObj } = useSelector(
-    (state) => state.CashServiceOrderSlice
-  );
+  const { practitionerList, singleServiceOrderObj, selectedItemsList, footerTotalObj, soLoading, cashSOLogsArr } =
+    useSelector((state) => state.CashServiceOrderSlice);
   const { serviceOrderStatus, soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
   const logedInBUObj = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0];
+  var isDoc = practitionerList?.find((i) => i?.staff_id?.id);
+  var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || selectedItemsList?.length === 0;
 
   const [show, setShow] = useState(false);
   const [bulkServiceModal, setBulkServiceModal] = useState(false);
-  const [loading, setLoading] = useState(false);
   const [isCheckedApptQty, setCheckedApptQty] = useState(false);
 
   const handleAddserviceBtn = () => {
-    var isDoc = practitionerList?.find((i) => i?.staff_id?.id);
     if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
     else if (!isDoc) return toast.warn('Please select doctor first.');
     else setShow(true);
@@ -197,6 +199,7 @@ const CashSOSingleDetail = ({ control, watch, handleSODraft, handleSOView }) => 
       setBulkServiceModal(true);
       setCheckedApptQty(true);
     } else {
+      dispatch(setSOLoading(true));
       var staffArr = [];
       var { billArr, getUniqueOrderArr } = handleSelectedItems();
 
@@ -231,7 +234,7 @@ const CashSOSingleDetail = ({ control, watch, handleSODraft, handleSOView }) => 
         paid_status: 'Unpaid',
         pending_total: footerTotalObj?.net_amount,
         paid_total: 0,
-        so_section: staffArr?.length > 1 ? 'Group' : '',
+        so_section: staffArr?.length > 1 ? 'Group' : 'Single',
         so_information: {
           net_before_vat: footerTotalObj?.before_vat,
           tax: footerTotalObj?.vat,
@@ -256,20 +259,34 @@ const CashSOSingleDetail = ({ control, watch, handleSODraft, handleSOView }) => 
         advance_use: 0,
         bill_services: billArr,
       };
-      if (singleServiceOrderObj?.id && singleServiceOrderObj?.status === 'Amend') {
-        // setLoading(true);
-        body.obj.master_order_id = singleServiceOrderObj?.id;
-        dispatch(AmendServiceOrder(body))
+      if (singleServiceOrderObj?.id && state?.isAmendSO) {
+        const amendBody = {
+          id: id || singleServiceOrderObj?.id,
+          obj: {
+            ...body,
+            master_order_id: id || singleServiceOrderObj?.id,
+            status: type,
+            cost_center_id: watch('cost_center_id') || '',
+            warehouses_id: watch('warehouses_id') || '',
+            appt_class_id: singleServiceOrderObj?.appt_class_id || '',
+            type: singleServiceOrderObj?.type || '',
+            activity_log: cashSOLogsArr,
+            ins_credit_customer_id: '',
+            cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
+            customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
+          },
+        };
+        dispatch(AmendCashServiceOrder(amendBody))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              if (approve_service_order?.add) {
-                dispatch(handleServiceOrderStatus(false));
-              } else {
-                dispatch(handleServiceOrderStatus(true));
-              }
+              dispatch(handleCashSOReset());
               handleSODraft(data?.data);
-              navigate(`/billing/update-service-order/${data?.data}`);
+              navigate(`/billing/update-service-order/${data?.data}`, {
+                state: {
+                  status: 'Draft',
+                },
+              });
             }
           });
       } else if (id) {
@@ -282,28 +299,22 @@ const CashSOSingleDetail = ({ control, watch, handleSODraft, handleSOView }) => 
             warehouses_id: watch('warehouses_id') || '',
             appt_class_id: singleServiceOrderObj?.appt_class_id || '',
             type: singleServiceOrderObj?.type || '',
-            activity_log: 'llllloooooogggggg',
+            activity_log: cashSOLogsArr,
             ins_credit_customer_id: '',
             cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
             customer_id: singleServiceOrderObj?.cash_customer?.id || watch('cash_customer')?.id,
           },
         };
-        // setLoading(true);
-        dispatch(UpdateServiceOrder(updateBody))
+        dispatch(UpdateCashServiceOrder(updateBody))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
               if (type === 'Draft') {
                 handleSODraft(id);
-                if (approve_service_order?.add) {
-                  dispatch(handleServiceOrderStatus(false));
-                } else {
-                  dispatch(handleServiceOrderStatus(true));
-                }
               } else {
+                dispatch(handleCashSOReset());
                 dispatch(handleSOReset());
                 handleSOView(id);
-                dispatch(handleServiceOrderStatus(false));
                 navigate(`/billing/view-service-order/${id}`, {
                   state: {
                     isView: true,
@@ -317,30 +328,33 @@ const CashSOSingleDetail = ({ control, watch, handleSODraft, handleSOView }) => 
           ...body,
           is_so: true,
         };
-        // setLoading(true);
-        dispatch(CreateServiceOrder(createBody))
+        dispatch(CreateCashServiceOrder(createBody))
           .unwrap()
           .then(({ data }) => {
             if (data?.success) {
-              if (approve_service_order?.add) {
-                dispatch(handleServiceOrderStatus(false));
-              } else {
-                dispatch(handleServiceOrderStatus(true));
-              }
+              dispatch(handleCashSOReset());
+              navigate(`/billing/update-service-order/${data?.data}`, {
+                state: {
+                  status: 'Draft',
+                },
+              });
               handleSODraft(data?.data);
-              navigate(`/billing/update-service-order/${data?.data}`);
             }
           });
       }
     }
   };
 
-  const handleAdded = (value) => {
-    dispatch(handleServiceOrderStatus(value));
-  };
-
   return (
     <>
+      <Grid item xs={12} lg={6}>
+        <CustomerDetails
+          control={control}
+          watch={watch}
+          amendTo={singleServiceOrderObj?.ahmed_to_information}
+          amendFrom={singleServiceOrderObj?.ahmed_from_information}
+        />
+      </Grid>
       <Grid item xs={12} lg={6}>
         <CashSOPractitioners />
       </Grid>
@@ -385,24 +399,29 @@ const CashSOSingleDetail = ({ control, watch, handleSODraft, handleSOView }) => 
       </Grid>
       {!viewOnly && (
         <Grid item xs={12} align="right">
-          {!serviceOrderStatus && approve_service_order?.add && id && singleServiceOrderObj?.id ? (
-            <MuiSubmitBtn
-              variant="contained"
+          {!serviceOrderStatus && approve_service_order?.add ? (
+            <LoadingButton
+              loading={soLoading}
+              type="button"
+              disabled={isSaveDisable}
               width="9rem"
-              disabled={!singleServiceOrderObj?.id}
-              text="save as approve"
+              variant="contained"
               onClick={() => handleServiceOrder('Approved')}
-            />
+            >
+              Save as Approve
+            </LoadingButton>
           ) : (
             (serviceOrderStatus || draft_service_order?.add) && (
-              <MuiSubmitBtn
-                variant="contained"
+              <LoadingButton
+                loading={soLoading}
+                type="button"
+                disabled={isSaveDisable}
                 width="9rem"
-                // disabled={loading || !serviceOrderStatus}
-                disabled={loading}
-                text="save as draft"
+                variant="contained"
                 onClick={() => handleServiceOrder('Draft')}
-              />
+              >
+                Save as Draft
+              </LoadingButton>
             )
           )}
         </Grid>

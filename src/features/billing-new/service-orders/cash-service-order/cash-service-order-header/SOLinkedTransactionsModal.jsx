@@ -1,0 +1,167 @@
+import { Box, List, ListItem, ListItemText, Typography } from '@mui/material';
+import { t } from 'i18next';
+import React, { useEffect, useState } from 'react';
+import { useSelector } from 'react-redux';
+import MuiDialog from 'src/components/form/MuiDialog';
+// import { handleCIAdvance, handleCashInvoiceStatus } from '../../invoices/cash-invoice/config/CashInvoiceSlice';
+import { SOUnlinkReceipt } from '../../config/ServiceOrderApi';
+import { useDispatch } from 'react-redux';
+import MuiModal from 'src/components/ui/MuiModal';
+import { HtmlTooltip } from 'src/services/shared/sharedStyle';
+import { useNavigate } from 'react-router-dom';
+
+const ulDot = (
+  <Box
+    component="span"
+    sx={{
+      display: 'inline-block',
+      width: '4px',
+      height: '4px',
+      borderRadius: '50%',
+      margin: '0 5px',
+      backgroundColor: '#000',
+    }}
+  ></Box>
+);
+
+const SOLinkedTransactionsModal = ({ open, close }) => {
+  const dispatch = useDispatch();
+  const navigate = useNavigate();
+  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
+  const { soLinkedTrancObj } = useSelector((state) => state.ServiceOrderSlice);
+  // console.log({ singleServiceOrderObj });
+
+  const InvText = ({ item }) => {
+    const handleInvMove = () => {
+    //   dispatch(handleCIAdvance());
+    //   dispatch(handleCashInvoiceStatus(false));
+      navigate(`/invoice/view-invoice/${item?.brach_invoice_id}`, {
+        state: {
+          isView: true,
+        },
+      });
+    };
+    return (
+      <Box sx={boxStyle}>
+        <span>Invoice:</span>
+        <HtmlTooltip
+          title={
+            <Typography variant="caption" color="inherit">
+              cancel invoice
+            </Typography>
+          }
+        >
+          <Box className="styledLink" onClick={() => handleInvMove()}>
+            {`INV-${item?.invoice_number || ''}.`}
+          </Box>
+        </HtmlTooltip>
+      </Box>
+    );
+  };
+
+  const RecText = ({ item }) => {
+    const [openDelete, setOpenDelete] = useState(false);
+    const [isConfirm, setIsConfirm] = useState(false);
+
+    useEffect(() => {
+      if (isConfirm) {
+        const body = {
+          patient_id: singleServiceOrderObj?.patient_id,
+          business_unit_id: singleServiceOrderObj?.business_unit_id,
+          receipts: [
+            {
+              receipt_id: item?.branch_receipt_id,
+              section: 'Service Order',
+              section_id: singleServiceOrderObj?.id,
+            },
+          ],
+        };
+        dispatch(SOUnlinkReceipt(body))
+          .unwrap()
+          .then(({ data }) => {
+            if (data?.success) {
+              setOpenDelete(false);
+              close();
+            }
+            setIsConfirm(false);
+          });
+      }
+    }, [isConfirm]);
+
+    const handleUnLinkPayment = () => {
+      setOpenDelete(true);
+    };
+
+    return (
+      <>
+        <Box sx={boxStyle}>
+          <span>Payment:</span>
+          <Typography>{`REC-${item?.receipt_number || ''}, Amount: ${item?.paid_amount} .`}</Typography>
+          <Typography className="unlinkStyle" onClick={() => handleUnLinkPayment()}>
+            Want to unlink?
+          </Typography>
+        </Box>
+        <MuiModal size="xs" text2="Unlink" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+          <Typography align="center">Are you sure to UNLINK Payment?</Typography>
+        </MuiModal>
+      </>
+    );
+  };
+
+  return (
+    <>
+      <MuiDialog close={close} open={open} title={t('linked transactions:')} size="xs" height="20rem">
+        <List dense="dense" sx={transcListStyle}>
+          {soLinkedTrancObj?.invoices?.length > 0 &&
+            soLinkedTrancObj?.invoices?.map((item) => {
+              return (
+                <ListItem>
+                  {ulDot}
+                  <ListItemText primary={<InvText item={item} />} />
+                </ListItem>
+              );
+            })}
+          {soLinkedTrancObj?.receipts?.length > 0 &&
+            soLinkedTrancObj?.receipts?.map((item) => {
+              return (
+                <ListItem>
+                  {ulDot}
+                  <ListItemText primary={<RecText item={item} />} />
+                </ListItem>
+              );
+            })}
+        </List>
+      </MuiDialog>
+    </>
+  );
+};
+
+export default SOLinkedTransactionsModal;
+const transcListStyle = {
+  '.css-30o9jv-MuiListItem-root': {
+    paddingLeft: '0px',
+    paddingBottom: '0px',
+  },
+};
+
+const boxStyle = {
+  display: 'flex',
+  justifyContent: 'flex-start',
+  alignItems: 'center',
+  span: {
+    fontSize: '1rem',
+    fontWeight: 'bold',
+    marginRight: '5px',
+  },
+  a: {
+    ':hover': {
+      textDecoration: 'underline',
+    },
+  },
+  '.unlinkStyle': {
+    cursor: 'pointer',
+    ':hover': {
+      textDecoration: 'underline',
+    },
+  },
+};

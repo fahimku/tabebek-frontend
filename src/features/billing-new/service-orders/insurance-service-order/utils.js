@@ -62,7 +62,7 @@ export const serviceOrderInsCalc = (arr, c_id, coInsPatientShare, coInsMax, isDa
 
       patientVat = (patientShare / 100) * taxValue;
       vatExmpt = isExempt ? (patientShare / 100) * taxValue : 0;
-      console.log(isExempt, item?.vat_exemption);
+      // console.log(isExempt, item?.vat_exemption);
 
       totalPatientShare += patientShare;
       totalPatientVat += patientVat;

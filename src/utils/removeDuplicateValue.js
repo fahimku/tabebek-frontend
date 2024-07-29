@@ -11,3 +11,5 @@ export const removeDuplicates = (array) => {
 
   return uniqueArray;
 };
+
+export const addOrReplace = (arr, newObj) => [...arr.filter((o) => o?.id !== newObj?.id), { ...newObj }];
