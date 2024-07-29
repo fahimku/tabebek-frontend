@@ -13,14 +13,12 @@ import { ServiceOrderCustomers } from '../../config/ServiceOrderApi';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
 import { useLocation } from 'react-router-dom';
 
-const CustomerDetails = ({ control, watch }) => {
+const CustomerDetails = ({ control, watch, amendTo, amendFrom }) => {
   const dispatch = useDispatch();
   const fetchData = useRef(false);
   const { state } = useLocation();
   const viewOnly = state?.isView;
-  const { serviceOrderCustomerList, singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
-  const amendTo = singleServiceOrderObj?.ahmed_to_information;
-  const amendFrom = singleServiceOrderObj?.ahmed_from_information;
+  const { serviceOrderCustomerList } = useSelector((state) => state.ServiceOrderSlice);
 
   useEffect(() => {
     if (fetchData.current) return;
@@ -147,9 +145,6 @@ const CustomerDetails = ({ control, watch }) => {
         </Grid>
         {amendTo?.id && (
           <Grid item xs={12} lg={6}>
-            {/* <Link to={amendTo?.order_number ? `/order` : `/asfsad`}>
-            {amendTo?.order_number ? `Order - ${amendTo?.order_number}` : `DRFT - ${amendTo?.draft_number}`}
-          </Link> */}
             <MuiTextField
               name="amend_to"
               label={t('Amended To')}
@@ -180,3 +175,9 @@ const CustomerDetails = ({ control, watch }) => {
 export default CustomerDetails;
 
 const orderTypeList = ['Sales'];
+
+{
+  /* <Link to={amendTo?.order_number ? `/order` : `/asfsad`}>
+            {amendTo?.order_number ? `Order - ${amendTo?.order_number}` : `DRFT - ${amendTo?.draft_number}`}
+          </Link> */
+}

@@ -1,5 +1,5 @@
-import { CircularProgress, Grid } from '@mui/material';
-import React, { useRef, useState } from 'react';
+import { CircularProgress, Grid, Typography } from '@mui/material';
+import React, { useEffect, useRef, useState } from 'react';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleSOPatient, handleServiceOrderStatus } from '../config/ServiceOrderSlice';
@@ -20,6 +20,7 @@ import {
   handleCashMultiStaffServices,
   handleSOSelectedItems,
 } from '../cash-service-order/config/CashServiceOrderSlice';
+import MuiModal from 'src/components/ui/MuiModal';
 
 const SOPatientDetail = () => {
   const dispatch = useDispatch();
@@ -28,12 +29,27 @@ const SOPatientDetail = () => {
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { soPatient, serviceOrderPatientList } = useSelector((state) => state?.ServiceOrderSlice);
+  const { cashMultiStaffList, selectedItemsList, footerTotalObj } = useSelector((state) => state.CashServiceOrderSlice);
+  // console.log({ cashMultiStaffList });
 
   const [loading, setLoading] = useState(false);
   const [show2, setShow2] = useState(false);
   const [emptyPatientId, setEmptyPatientId] = useState('');
   const [pSearch, setPSearch] = useState('');
   const [billTypeSearch, setBillTypeSearch] = useState('');
+  const [actionId, setActionId] = useState(null);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(handleServiceOrderStatus(true));
+      soMultipleChange(actionId);
+      setIsConfirm(false);
+      setOpenDelete(false);
+      setActionId(null);
+    }
+  }, [isConfirm]);
 
   //  call debounce callback for search
   const handlePatientSearch = React.useCallback(
@@ -187,20 +203,21 @@ const SOPatientDetail = () => {
       })
     );
     // insurance
-    dispatch(
-      handleInsSOSelectedItems({
-        check: 'empty',
-      })
-    );
+    // dispatch(
+    //   handleInsSOSelectedItems({
+    //     check: 'empty',
+    //   })
+    // );
     // credit
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'empty',
-      })
-    );
+    // dispatch(
+    //   handleCreditSOSelectedItems({
+    //     check: 'empty',
+    //   })
+    // );
   };
 
-  const handleSOMultiple = (newValue) => {
+  const soMultipleChange = (newValue) => {
+    dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleSOPatient({
         check: 'CHANGE_VALUE',
@@ -227,17 +244,29 @@ const SOPatientDetail = () => {
       })
     );
     // insurance
-    dispatch(
-      handleInsSOSelectedItems({
-        check: 'empty',
-      })
-    );
+    // dispatch(
+    //   handleInsSOSelectedItems({
+    //     check: 'empty',
+    //   })
+    // );
     // credit
-    dispatch(
-      handleCreditSOSelectedItems({
-        check: 'empty',
-      })
-    );
+    // dispatch(
+    //   handleCreditSOSelectedItems({
+    //     check: 'empty',
+    //   })
+    // );
+  };
+
+  const handleSOMultiple = (newValue) => {
+    if (cashMultiStaffList[0]?.staff_id) {
+      setOpenDelete(true);
+      setActionId(newValue);
+    } else if (selectedItemsList?.length > 0) {
+      setOpenDelete(true);
+      setActionId(newValue);
+    } else {
+      soMultipleChange(newValue);
+    }
   };
 
   return (
@@ -328,6 +357,11 @@ const SOPatientDetail = () => {
         </Grid>
       </Grid>
       <PatientFileCheckModal open={show2} close={() => setShow2(false)} emptyPatientId={emptyPatientId} />
+      <MuiModal text2="Confirm" open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center" fontSize={18}>
+          After changing type your below data will be removed
+        </Typography>
+      </MuiModal>
     </>
   );
 };

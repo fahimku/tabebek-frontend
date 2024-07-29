@@ -195,6 +195,16 @@ const ServiceOrderTable = ({ tableData, loading, totalRows, handlePageChange, ha
       },
     },
     {
+      name: 'demoooo',
+      sortable: false,
+      omit: false,
+      cell: (row) => (row?.so_section ? row?.so_section : 'Single'),
+      selector: (row) => (row?.so_section ? row?.so_section : 'Single'),
+      style: {
+        minWidth: '0 !important',
+      },
+    },
+    {
       name: 'Status',
       sortable: false,
       omit: false,

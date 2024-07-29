@@ -22,10 +22,12 @@ import {
   handleCashMultiStaffServices,
   handlePractitioners,
   handleSOSelectedItems,
+  setSOLoading,
 } from '../config/CashServiceOrderSlice';
 import { GetApprovedServiceOrderView, GetSingleServiceOrder } from '../config/CashServiceOrderApi';
 import CashSOSingleDetail from '../cash-so-single-detail';
 import CashSOMultiDetails from '../cash-so-multi-detail';
+import { toast } from 'react-toastify';
 
 const CashSODetails = () => {
   const dispatch = useDispatch();
@@ -49,6 +51,8 @@ const CashSODetails = () => {
   });
   const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
   const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
 
   const handleSOView = (stId) => {
     dispatch(GetApprovedServiceOrderView(stId))
@@ -164,16 +168,17 @@ const CashSODetails = () => {
             );
           }
         }
+        dispatch(setSOLoading(false));
       });
   };
 
   const handleIsSingleData = (newObj) => {
-    dispatch(
-      handleSOSelectedItems({
-        check: 'calc',
-        c_id: newObj?.patient_information?.country_id,
-      })
-    );
+    // dispatch(
+    //   handleSOSelectedItems({
+    //     check: 'calc',
+    //     c_id: newObj?.patient_information?.country_id,
+    //   })
+    // );
     dispatch(GetSOStaff())
       .unwrap()
       .then(({ data }) => {
@@ -232,9 +237,21 @@ const CashSODetails = () => {
                       isDamt: false,
                     })
                   );
+                  dispatch(setSOLoading(false));
+                  if (approve_service_order?.add) {
+                    dispatch(handleServiceOrderStatus(false));
+                  } else {
+                    dispatch(handleServiceOrderStatus(true));
+                  }
+                } else {
+                  dispatch(setSOLoading(false));
+                  toast.error('Something went wrong.');
                 }
               });
           });
+        } else {
+          dispatch(setSOLoading(false));
+          toast.error('Something went wrong.');
         }
       });
   };
@@ -264,7 +281,10 @@ const CashSODetails = () => {
                   const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
                   const billArr = [];
                   newObj?.bill_services?.forEach((i) => {
-                    if (i?.staff_id == findDoc?.id) {
+                    if (
+                      i?.staff_id == findDoc?.id ||
+                      (i?.services?.length > 0 && i?.services[0]?.staff_id == findDoc?.id)
+                    ) {
                       billArr.push({
                         ...i,
                         discount: i?.implement_discount,
@@ -299,6 +319,19 @@ const CashSODetails = () => {
                 }
               });
           });
+          dispatch(setSOLoading(false));
+          if (approve_service_order?.add) {
+            dispatch(handleServiceOrderStatus(false));
+          } else {
+            dispatch(handleServiceOrderStatus(true));
+          }
+        } else {
+          dispatch(setSOLoading(false));
+          if (approve_service_order?.add) {
+            dispatch(handleServiceOrderStatus(false));
+          } else {
+            dispatch(handleServiceOrderStatus(true));
+          }
         }
       });
   };
@@ -338,22 +371,30 @@ const CashSODetails = () => {
 
           if (newObj?.so_section === 'Multiple') {
             handleIsMultipleData(newObj);
-          } else handleIsSingleData(newObj);
+          } else {
+            handleIsSingleData(newObj);
+          }
+        } else {
+          dispatch(setSOLoading(false));
+          toast.error('Something went wrong.');
         }
       });
   };
 
   useEffect(() => {
+    reset();
+    setValue('comment', '');
     if (state?.fromStatus) {
       handleSOView(id);
     }
-    if (fetchRef.current) return;
-    fetchRef.current = true;
-    reset();
-    if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
+    if (state?.isAmendSO) {
       handleSODraft(id || singleServiceOrderObj?.id);
     }
-    if (id && state?.status && state?.status !== 'Draft') {
+    if (fetchRef.current) return;
+    fetchRef.current = true;
+    if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
+      handleSODraft(id || singleServiceOrderObj?.id);
+    } else if (id) {
       handleSOView(id);
     }
 
@@ -372,9 +413,6 @@ const CashSODetails = () => {
       <Grid container marginTop spacing={2}>
         <Grid item xs={12} lg={6}>
           <SOPatientDetail />
-        </Grid>
-        <Grid item xs={12} lg={6}>
-          <CustomerDetails control={control} watch={watch} />
         </Grid>
         {soPatient?.is_multiple ? (
           <CashSOMultiDetails
@@ -428,7 +466,7 @@ const CashSODetails = () => {
                   required: false,
                 }}
               />
-              <ServiceOrderActivityLogs />
+              <ServiceOrderActivityLogs logsData={singleServiceOrderObj?.service_order_log} />
             </AccordionDetails>
           </AccordionStyle>
         </Grid>

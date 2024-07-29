@@ -29,8 +29,7 @@ export const GetSOInsuranceServices = createAsyncThunk('SOInsurance/GetSOInsuran
 });
 
 export const CreateInsSO = createAsyncThunk('SOInsurance/CreateInsSO', async (body) => {
-  let result = await apiInstance
-    .post(`create-service-order`, body)
+  let result = await AsyncInstance.post(`create-service-order`, body)
     .then((response) => {
       return response;
     })
@@ -54,8 +53,7 @@ export const GetInsServiceOrder = createAsyncThunk('SOInsurance/GetInsServiceOrd
 });
 
 export const UpdateInsSO = createAsyncThunk('SOInsurance/UpdateInsSO', async (body) => {
-  let result = await apiInstance
-    .post(`update-service-order/${body.id}`, body?.obj)
+  let result = await AsyncInstance.post(`update-service-order/${body.id}`, body?.obj)
     .then((response) => {
       return response;
     })

@@ -46,6 +46,7 @@ const ServiceOrderSlice = createSlice({
     unallocatedPaymentList: [],
     totalUnallocatedAmt: 0,
     amendSOId: null,
+    soLinkedTrancObj: null,
   },
   reducers: {
     handleSOFilters: (state, { payload }) => {
@@ -119,6 +120,17 @@ const ServiceOrderSlice = createSlice({
       } else if (payload?.check === 'reset') {
         state.amendSOId = null;
       }
+    },
+    handleSOLinkedTranc: (state, { payload }) => {
+      if (payload?.check === 'linkTrancObj') {
+        state.soLinkedTrancObj = payload.newObj;
+      } else if (payload?.check === 'reset') {
+        state.soLinkedTrancObj = null;
+      }
+    },
+    handleSODeleteItem: (state, { payload }) => {
+      var newArr = state.serviceOrderList?.data?.filter((i) => i?.id !== payload?.soId);
+      state.serviceOrderList.data = newArr;
     },
   },
 
@@ -269,6 +281,11 @@ const ServiceOrderSlice = createSlice({
         toast.success(data.message);
       }
     },
+    ['serviceorder/SOUnlinkReceipt/fulfilled']: (_, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
+      }
+    },
   },
 });
 
@@ -282,6 +299,8 @@ export const {
   handleUnallocateAmount,
   handleSOList,
   handleSOAmendObj,
+  handleSOLinkedTranc,
+  handleSODeleteItem,
 } = ServiceOrderSlice.actions;
 
 export default ServiceOrderSlice.reducer;

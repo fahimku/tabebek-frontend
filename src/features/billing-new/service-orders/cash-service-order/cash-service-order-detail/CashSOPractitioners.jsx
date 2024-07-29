@@ -7,7 +7,11 @@ import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
-import { handleCashMultiStaffServices, handlePractitioners } from '../config/CashServiceOrderSlice';
+import {
+  handleCashMultiStaffServices,
+  handlePractitioners,
+  handleSOSelectedItems,
+} from '../config/CashServiceOrderSlice';
 import { StyledDataTable } from 'src/services/shared/sharedStyle';
 import { inputStyle } from 'src/features/Inventory/pages/services/add-update-services/AssignedBusinessUnits';
 import DeleteIcon from '@mui/icons-material/Delete';
@@ -80,6 +84,14 @@ const CashStaff = ({ row, index }) => {
         check: 'EMPTY',
       })
     );
+
+    dispatch(
+      handleSOSelectedItems({
+        check: 'list',
+        selectedItemsList: [],
+        footerTotalObj: null,
+      })
+    );
   };
 
   return (
@@ -90,7 +102,7 @@ const CashStaff = ({ row, index }) => {
         isRequired={true}
         disableClearable={true}
         list={soStaffList || []}
-        disabled={viewOnly || id}
+        disabled={viewOnly}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.name || ''}
         inputValue={staffSearch || ''}
@@ -138,6 +150,13 @@ const CashSpeciality = ({ row, index }) => {
         check: 'EMPTY',
       })
     );
+    dispatch(
+      handleSOSelectedItems({
+        check: 'list',
+        selectedItemsList: [],
+        footerTotalObj: null,
+      })
+    );
   };
   return (
     <Box sx={inputStyle}>
@@ -146,7 +165,7 @@ const CashSpeciality = ({ row, index }) => {
         label=""
         isRequired={true}
         disableClearable={true}
-        disabled={viewOnly || id || !row?.staff_id?.id}
+        disabled={viewOnly || !row?.staff_id?.id}
         list={row?.spList}
         isOptionEqualToValue={(option, value) => option?.id === value?.id}
         getOptionLabel={(option) => option?.speciality_name || option?.name || ''}

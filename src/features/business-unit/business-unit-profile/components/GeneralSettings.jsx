@@ -27,6 +27,8 @@ const GeneralSettings = () => {
       dispaly_address_in_online_bookings: '',
       send_appointment_reminders: '',
       allow_bulk: '',
+      so_by_multiple: false,
+      so_by_group: false,
     },
   });
   const { BUGenSettingsObjsList, singleBusinessUnitData } = useSelector((state) => state.BusinessUnitProfileSlice);
@@ -53,6 +55,8 @@ const GeneralSettings = () => {
           setValue('dispaly_address_in_online_bookings', data?.dispaly_address_in_online_bookings);
           setValue('send_appointment_reminders', data?.send_appointment_reminders);
           setValue('allow_bulk', data?.allow_bulk);
+          setValue('so_by_multiple', data?.so_by_multiple);
+          setValue('so_by_group', data?.so_by_group);
         });
     }
   }, []);
@@ -164,7 +168,7 @@ const GeneralSettings = () => {
               }}
             />
           </Grid>
-          <Grid item xs={12} md={4}>
+          <Grid item xs={12} md={6}>
             <MuiCheckBox
               name="dispaly_in_online_booking"
               label={t('display_business_online')}
@@ -195,6 +199,24 @@ const GeneralSettings = () => {
             <MuiCheckBox
               name="allow_bulk"
               label={t('Bulk Allowed Without Payment & Invoice')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <br />
+            <MuiCheckBox
+              name="so_by_multiple"
+              label={t('Allow service order by multiple')}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+            <br />
+            <MuiCheckBox
+              name="so_by_group"
+              label={t('Allow service order by group')}
               control={control}
               rules={{
                 required: false,

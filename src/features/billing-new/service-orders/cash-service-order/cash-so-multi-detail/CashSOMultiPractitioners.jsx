@@ -1,18 +1,21 @@
-import { Box, Grid, IconButton } from '@mui/material';
-import React, { useState } from 'react';
+import { Box, Grid, IconButton, Typography } from '@mui/material';
+import React, { useEffect, useState } from 'react';
 import { useDispatch } from 'react-redux';
 import { useLocation, useParams } from 'react-router-dom';
 import { useSelector } from 'react-redux';
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import AddIcon from '@mui/icons-material/Add';
 import DeleteIcon from '@mui/icons-material/Delete';
-import { handleCashMultiStaff } from '../config/CashServiceOrderSlice';
+import { handleCashMultiStaff, handleCashMultiStaffServices } from '../config/CashServiceOrderSlice';
 import ServiceOrderSideModal from '../cash-service-order-side-modal';
 import { toast } from 'react-toastify';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
 import { provider_types } from 'src/services/shared/SharedObjects';
 import CashSOMultipleTable from './CashSOMultipleTable';
+import MuiModal from 'src/components/ui/MuiModal';
+import { t } from 'i18next';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
 const CashStaff = ({ row, index }) => {
   const dispatch = useDispatch();
@@ -171,6 +174,32 @@ const CashSOMultiPractitioners = () => {
   const [show, setShow] = useState(false);
   const [mainArrIndex, setMainArrIndex] = useState();
   const [selectedStaff, setSelectedStaff] = useState(null);
+  const [actionId, setActionId] = useState(null);
+  const [isConfirm, setIsConfirm] = useState(false);
+  const [openDelete, setOpenDelete] = useState(false);
+
+  useEffect(() => {
+    if (isConfirm) {
+      dispatch(handleServiceOrderStatus(true));
+      dispatch(
+        handleCashMultiStaff({
+          check: 'DELETE_ITEM',
+          index: actionId,
+        })
+      );
+      setIsConfirm(false);
+      setOpenDelete(false);
+      setActionId(null);
+
+      dispatch(
+        handleCashMultiStaffServices({
+          check: 'CASH_MULTI_CALC',
+          c_id: soPatient?.patient_id?.country_id,
+          isDamt: false,
+        })
+      );
+    }
+  }, [isConfirm]);
 
   const handleAddStaff = () => {
     const uniqueValues = new Set(cashMultiStaffList.map((v) => v?.staff_id?.id));
@@ -196,12 +225,8 @@ const CashSOMultiPractitioners = () => {
   };
 
   const handleDeleteStaff = (index) => {
-    dispatch(
-      handleCashMultiStaff({
-        check: 'DELETE_ITEM',
-        index,
-      })
-    );
+    setOpenDelete(true);
+    setActionId(index);
   };
 
   return (
@@ -268,6 +293,11 @@ const CashSOMultiPractitioners = () => {
           mainArrIndex={mainArrIndex}
         />
       )}
+      <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
+        <Typography align="center" fontSize={18}>
+          {t('delete_confirmation_msg')}
+        </Typography>
+      </MuiModal>
     </>
   );
 };

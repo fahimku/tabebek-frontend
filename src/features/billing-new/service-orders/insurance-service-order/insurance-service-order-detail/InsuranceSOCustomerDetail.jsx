@@ -9,14 +9,13 @@ import { t } from 'i18next';
 import MuiSelect from 'src/components/form/MuiSelect';
 import { useSelector } from 'react-redux';
 import MuiCheckBox from 'src/components/form/MuiCheckBox';
+import { useLocation } from 'react-router-dom';
 
-const InsuranceSOCustomerDetail = ({ control, viewOnly, watch }) => {
+const InsuranceSOCustomerDetail = ({ control, watch, amendTo, amendFrom }) => {
   const dispatch = useDispatch();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
-  // const {  } = useSelector((state) => state.ServiceOrderInsuranceSlice);
-  const amendTo = singleServiceOrderObj?.ahmed_to_information;
-  const amendFrom = singleServiceOrderObj?.ahmed_from_information;
 
   return (
     <>

@@ -12,7 +12,8 @@ import { useNavigate } from 'react-router-dom';
 export default function CashSOStatus() {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { singleServiceOrderObj } = useSelector((state) => state.CashServiceOrderSlice);
+
   const [open, setOpen] = React.useState(false);
   const [showModal, setShowModal] = React.useState(false);
   const [type, setType] = React.useState('');
@@ -28,7 +29,7 @@ export default function CashSOStatus() {
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          navigate(`/billing/view-service-order`, {
+          navigate(`/billing/view-service-order/${singleServiceOrderObj?.id}`, {
             state: {
               isView: true,
               id: singleServiceOrderObj?.id,

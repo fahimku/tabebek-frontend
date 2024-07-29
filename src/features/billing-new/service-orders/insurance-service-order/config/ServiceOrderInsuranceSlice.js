@@ -2,6 +2,22 @@ import { createSlice } from '@reduxjs/toolkit';
 import { serviceOrderInsCalc } from '../utils';
 import { toast } from 'react-toastify';
 
+const staffObj = {
+  staff_id: null,
+  staff_type: null,
+  specialty_id: null,
+  sub_specialty_id: null,
+  spList: [],
+};
+const cashMultiStaffObj = {
+  staff_id: null,
+  staff_type: null,
+  specialty_id: null,
+  sub_specialty_id: null,
+  spList: [],
+  srAndPkgList: [],
+};
+
 const ServiceOrderInsuranceSlice = createSlice({
   name: 'SOInsurance',
   initialState: {
@@ -10,8 +26,31 @@ const ServiceOrderInsuranceSlice = createSlice({
     soInsuranceServices: [],
     insSOFooterObj: null,
     insSOObj: null,
+    insStaffList: [staffObj],
+    soInsLoading: false,
   },
   reducers: {
+    setInsSOLoading: (state, { payload }) => {
+      state.soInsLoading = payload;
+    },
+    handleSOStaffList: (state, { payload }) => {
+      if (payload?.check === 'STAFF_ID') {
+        state.insStaffList[payload?.index].staff_id = payload?.staff_id || null;
+        state.insStaffList[payload?.index].staff_type = payload?.staff_type || null;
+        state.insStaffList[payload?.index].spList = payload?.list || [];
+        state.insStaffList[payload?.index].specialty_id = payload?.sp || null;
+        state.insStaffList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'SPECIALITY_ID') {
+        state.insStaffList[payload?.index].specialty_id = payload?.sp || null;
+        state.insStaffList[payload?.index].sub_specialty_id = payload?.subSp || null;
+      } else if (payload?.check === 'ADD_ITEM') {
+        state.insStaffList = [...state.insStaffList, staffObj];
+      } else if (payload?.check === 'DELETE_ITEM') {
+        state.insStaffList = state.insStaffList?.filter((_, i) => i !== payload?.index);
+      } else if (payload?.check === 'REPLACE_ARR') {
+        state.insStaffList = payload?.value;
+      }
+    },
     handleInsSOSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state?.insSelectedItems];
@@ -195,6 +234,7 @@ const ServiceOrderInsuranceSlice = createSlice({
   },
 });
 
-export const { handleInsSOSelectedItems, handleInsSOReset } = ServiceOrderInsuranceSlice.actions;
+export const { setInsSOLoading, handleSOStaffList, handleInsSOSelectedItems, handleInsSOReset } =
+  ServiceOrderInsuranceSlice.actions;
 
 export default ServiceOrderInsuranceSlice.reducer;
