@@ -434,6 +434,7 @@ const CreditServiceOrderSlice = createSlice({
           arr.push({
             ...payload?.item,
             quantity: 1,
+            staff_id: payload.docId,
             actual_quantity: 1,
             appt_qty: 0,
             type: 'Service',

@@ -21,7 +21,7 @@ const AddUpdateServiceOrder = () => {
       ) : pType === 'Cash' ? (
         <CashServiceOrder />
       ) : (
-        <></>
+        <CashServiceOrder />
       )}
     </>
   );

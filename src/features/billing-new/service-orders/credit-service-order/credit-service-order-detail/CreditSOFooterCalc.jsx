@@ -77,9 +77,11 @@ const CreditSOFooterCalc = ({ viewOnly, handleAdded, control, setValue, watch })
           <Grid item xs={6} lg={6}>
             <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(creditSOFooterObj?.tax)} />
           </Grid>
+          <Grid item xs={6} lg={6}></Grid>
           <Grid item xs={6} lg={6}>
             <MuiTextField label="Net Amount" disabled={true} inputValue={fNumber(creditSOFooterObj?.net_amount)} />
           </Grid>
+
           {/* <Grid item xs={12} lg={6}>
             <MuiTextField label="Care Points" disabled={true} inputValue="-" />
           </Grid> */}
