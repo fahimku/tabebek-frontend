@@ -487,19 +487,20 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       name: 'VAT(%)',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax) : '-'),
+      // selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax) : '-'),
+      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax_information?.precentage) : '-'),
     },
     {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat) || 0,
+      selector: (row) => row?.vat_amount || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_exemption) || 0,
+      selector: (row) => row?.vat_exemption || 0,
     },
     {
       name: 'Net Amt.',

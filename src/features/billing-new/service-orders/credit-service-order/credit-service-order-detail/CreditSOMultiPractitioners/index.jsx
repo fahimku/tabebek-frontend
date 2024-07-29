@@ -19,7 +19,7 @@ import { toast } from 'react-toastify';
 import CreditSOMultipleTable from './CreditSOMultipleTable';
 import CreditSOMultiDocSideModal from './credit-services-model';
 
-const CreditStaff = ({ row, index }) => {
+const CreditStaff = ({ row, index, multiPractitionerList }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
@@ -35,6 +35,14 @@ const CreditStaff = ({ row, index }) => {
   };
 
   const handleStaffChange = (newValue) => {
+    const emptyDoc =
+      multiPractitionerList &&
+      multiPractitionerList.length > 0 &&
+      multiPractitionerList.some((v) => v?.id === newValue?.id);
+    if (emptyDoc) {
+      return toast.warn('Please select another Doctor.');
+    }
+
     if (!newValue) {
       dispatch(
         handleCreditMultiPractitioners({
@@ -185,7 +193,8 @@ const CashStaffType = ({ row, index }) => {
 };
 
 const CreditSOMultiPractitioners = ({ multiPractitionerList }) => {
-  const { soStaffList } = useSelector((state) => state?.ServiceOrderSlice);
+  const { multiPractitionerSrAndPkgList } = useSelector((state) => state?.CreditServiceOrderSlice);
+  // const { soStaffList } = useSelector((state) => state?.CreditOrderSlice);
   const dispatch = useDispatch();
   const { id } = useParams();
 
@@ -200,8 +209,13 @@ const CreditSOMultiPractitioners = ({ multiPractitionerList }) => {
 
   const handleAddStaff = () => {
     const uniqueValues = new Set(multiPractitionerList.map((v) => v?.staff_id?.id));
-    if (uniqueValues.size < multiPractitionerList.length) return toast.warn('Duplicate or empty row found.');
-    else if (multiPractitionerList.srAndPkgList && multiPractitionerList.srAndPkgList.length === 0) {
+    const emptyDoc = [...uniqueValues].some((v) => !v);
+
+    if (emptyDoc) {
+      toast.warn('Please select Doctor.');
+    } else if (uniqueValues.size < multiPractitionerList.length) {
+      toast.warn('Duplicate or empty row found.');
+    } else if (multiPractitionerSrAndPkgList && multiPractitionerSrAndPkgList.length === 0) {
       return toast.warn('Please select Service or Package.');
     } else {
       dispatch(
@@ -240,7 +254,7 @@ const CreditSOMultiPractitioners = ({ multiPractitionerList }) => {
       name: 'Practitioner',
       sortable: false,
       omit: false,
-      cell: (row, index) => <CreditStaff row={row} index={index} />,
+      cell: (row, index) => <CreditStaff row={row} index={index} multiPractitionerList={multiPractitionerList} />,
     },
     {
       name: 'Speciality',

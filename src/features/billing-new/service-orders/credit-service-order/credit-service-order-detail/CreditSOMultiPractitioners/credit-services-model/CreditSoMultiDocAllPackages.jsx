@@ -20,7 +20,8 @@ import { handleServiceOrderStatus } from 'src/features/billing-new/service-order
 import { BranchCreditPackages, branchInsurancePackagesServices } from '../../../config/CreditServiceOrderApi';
 import { handleSOCreditMultiDocSelectedItems } from '../../../config/CreditServiceOrderSlice';
 
-const CreditSoMultiDocAllPackages = ({ mainArrIndex: docIndex }) => {
+const CreditSoMultiDocAllPackages = ({ docId }) => {
+  
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -86,7 +87,7 @@ const CreditSoMultiDocAllPackages = ({ mainArrIndex: docIndex }) => {
           // );
           dispatch(
             handleSOCreditMultiDocSelectedItems({
-              docIndex,
+              docId,
               check: 'addPackage',
               item,
               packageServices: data?.data,
@@ -95,7 +96,7 @@ const CreditSoMultiDocAllPackages = ({ mainArrIndex: docIndex }) => {
 
           dispatch(
             handleSOCreditMultiDocSelectedItems({
-              docIndex,
+              docId,
               check: 'calc',
               c_id: soPatient?.patient_id?.country_id,
             })

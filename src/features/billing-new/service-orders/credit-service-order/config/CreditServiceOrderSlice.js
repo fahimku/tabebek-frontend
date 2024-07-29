@@ -98,7 +98,8 @@ const CreditServiceOrderSlice = createSlice({
         // state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
         state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'addPackage') {
-        var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
+        // var arr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList];
+        var arr = [...state.multiPractitionerSrAndPkgList];
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
         if (pIndex > -1) {
           arr[pIndex].quantity++;
@@ -110,11 +111,12 @@ const CreditServiceOrderSlice = createSlice({
           arr.push({
             ...payload?.item,
             quantity: 1,
+            staff_id: payload.docId,
             type: 'Package',
             services: serviceArr,
           });
         }
-        state.multiPractitionerList[payload.docIndex].srAndPkgList = arr;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'qty') {
         var arr = [...state.multiPractitionerSrAndPkgList];
         let index = arr.findIndex((v) => v.staff_id === payload?.docId && v.id === payload?.itemId);
@@ -161,33 +163,38 @@ const CreditServiceOrderSlice = createSlice({
         arr[index].discount = payload?.value;
         state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'discInnerPercent') {
-        console.log('payload', payload);
-        var serviceArr = [...state.multiPractitionerSrAndPkgList[payload?.pkgIndex].services];
+        let arr = [...state.multiPractitionerSrAndPkgList];
+        let index = arr.findIndex((v) => v.staff_id === payload.docId && v.id === payload.itemId);
 
-        serviceArr[payload.index].discount = payload.value;
+        console.log('serviceArr israil gular', arr[index], payload);
 
-        state.multiPractitionerSrAndPkgList.srAndPkgList[payload?.pkgIndex].services = serviceArr;
+        arr[index].services[payload.index].discount = payload.newValue;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'discInnerAmt') {
-        var serviceArr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services];
-        serviceArr[payload.index].discount_amount = payload.value;
+        let arr = [...state.multiPractitionerSrAndPkgList];
+        let index = arr.findIndex((v) => v.staff_id === payload.docId && v.id === payload.itemId);
+        arr[index].services[payload.index].discount_amount = payload.newValue;
 
         const discPercent =
           Number(payload.value || 0) /
-          (Number(serviceArr[payload.index]?.price || 0) * Number(serviceArr[payload.index]?.quantity || 0));
-        serviceArr[payload.index].discount = (discPercent * 100).toFixed(6);
+          (Number(arr[index].services[payload.index]?.price || 0) *
+            Number(arr[index].services[payload.index]?.quantity || 0));
+        arr[index].services[payload.index].discount = (discPercent * 100).toFixed(6);
 
-        state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services = serviceArr;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'innerQty') {
-        var serviceArr = [...state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services];
+        let arr = [...state.multiPractitionerSrAndPkgList];
+        let index = arr.findIndex((v) => v.staff_id === payload.docId && v.id === payload.itemId);
+        arr[index].services[payload.index].quantity = payload.newValue;
 
-        var mainQty = serviceArr[payload?.index].quantity;
+        var mainQty = arr[index].services[payload.index].quantity;
         var qtyValue = parseFloat(payload?.value);
         if (qtyValue > 0 && qtyValue <= mainQty) {
-          serviceArr[payload?.index].appt_qty = qtyValue;
+          arr[index].services[payload.index].appt_qty = qtyValue;
         } else {
-          serviceArr[payload?.index].appt_qty = mainQty;
+          arr[index].services[payload.index].appt_qty = mainQty;
         }
-        state.multiPractitionerList[payload.docIndex].srAndPkgList[payload?.pkgIndex].services = serviceArr;
+        state.multiPractitionerSrAndPkgList = arr;
       } else if (payload?.check === 'calc') {
         const arr = [...state.multiPractitionerSrAndPkgList];
         var c_id = payload?.c_id || '';

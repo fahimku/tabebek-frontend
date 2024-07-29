@@ -29,6 +29,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
   const handleInnerDiscount = (newValue, row, index) => {
+    console.log('newValue, row, index', newValue, row, index)
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
@@ -38,13 +39,15 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
     else {
       var findone = multiPractitionerList?.[docId]?.srAndPkgList.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
+      
       dispatch(
         handleSOCreditMultiDocSelectedItems({
           docId,
           check: 'discInnerPercent',
-          value: newValue,
+          newValue: newValue,
           index,
-          pkgIndex: findone,
+          // pkgIndex: findone,
+          itemId: selectedItem?.id,
         })
       );
 
@@ -55,6 +58,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
           c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
+          itemId: selectedItem?.id,
         })
       );
     }
@@ -80,6 +84,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
           check: 'discInnerAmt',
           value: parseFloat(newValue),
           index,
+          itemId: selectedItem?.id,
           pkgIndex: findone,
         })
       );
@@ -90,6 +95,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
           isDamt: true,
+          itemId: selectedItem?.id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
         })
@@ -240,6 +246,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
 };
 
 const CreditSOMultipleTable = ({ viewOnly, docId }) => {
+  console.log('docId', docId);
   const dispatch = useDispatch();
   const { id } = useParams();
 
@@ -273,6 +280,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
         docId,
         check: 'calc',
         c_id: soPatient?.patient_id?.country_id,
+        itemId: row?.id,
         coInsMax: selectedPatientCredit?.maximum_payable,
         coInsPatientShare: selectedPatientCredit?.patient_share,
       })
@@ -303,6 +311,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
           docId,
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
+          itemId: row?.id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
         })
@@ -337,6 +346,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
           isDamt: true,
+          itemId: row?.id,
           coInsMax: selectedPatientCredit?.maximum_payable,
           coInsPatientShare: selectedPatientCredit?.patient_share,
         })
@@ -522,13 +532,13 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
       name: 'VAT(%)',
       sortable: false,
       omit: false,
-      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax) : '-'),
+      selector: (row) => (row?.type === 'Service' ? fNumber(row?.tax_information.precentage) : '-'),
     },
     {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat) || 0,
+      selector: (row) => fNumber(row?.vat_amount) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
@@ -591,7 +601,7 @@ const CreditSOMultipleTable = ({ viewOnly, docId }) => {
     ({ data }) => (
       <InnerPackageServices selectedItem={data} isEdit={viewOnly || !service_order_discount?.add} docId={docId} />
     ),
-    [viewOnly, service_order_discount?.add]
+    [viewOnly, service_order_discount?.add, docId]
   );
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
