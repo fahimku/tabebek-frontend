@@ -519,20 +519,20 @@ const CreditServiceOrderSlice = createSlice({
         state.creditSelectedItems = newArr;
       } else if (payload?.check === 'qty') {
         var arr = [...state?.creditSelectedItems];
-        var qtyValue = payload?.value > 0 ? Number(payload?.value) : 1;
+        var qtyValue = payload?.newValue > 0 ? Number(payload?.newValue) : 1;
 
         arr[payload?.index].quantity = qtyValue;
         state.creditSelectedItems = arr;
       } else if (payload?.check === 'discPercent') {
         var arr = [...state?.creditSelectedItems];
-        arr[payload?.index].discount = payload?.value;
+        arr[payload?.index].discount = payload?.newValue;
         state.creditSelectedItems = arr;
       } else if (payload?.check === 'discAmt') {
         var arr = [...state?.creditSelectedItems];
-        arr[payload?.index].discount_amount = payload?.value;
+        arr[payload?.index].discount_amount = payload?.newValue;
 
         const discPercent =
-          Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
+          Number(payload.newValue) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
         arr[payload.index].discount = (discPercent * 100).toFixed(6);
 
         state.creditSelectedItems = arr;
@@ -557,7 +557,7 @@ const CreditServiceOrderSlice = createSlice({
         arr[index].services[payload.index].discount_amount = payload.newValue;
 
         const discPercent =
-          Number(payload.value || 0) /
+          Number(payload.newValue || 0) /
           (Number(arr[index].services[payload.index].price || 0) *
             Number(arr[index].services[payload.index].quantity || 0));
         arr[index].services[payload.index].discount = (discPercent * 100).toFixed(6);
@@ -569,7 +569,7 @@ const CreditServiceOrderSlice = createSlice({
         arr[index].services[payload.index].quantity = payload.newValue;
 
         var mainQty = arr[index].services[payload.index].quantity;
-        var qtyValue = parseFloat(payload?.value);
+        var qtyValue = parseFloat(payload?.newValue);
         if (qtyValue > 0 && qtyValue <= mainQty) {
           arr[index].services[payload.index].appt_qty = qtyValue;
         } else {

@@ -11,7 +11,7 @@ import CreditSoAllPackages from './CreditSoAllPackages';
 
 const CreditSOSideModal = ({ open, close }) => {
   const { billAssignServicesList } = useSelector((state) => state.AppointmentSlice);
-  const [docId, setDocId] = useState();
+
   // console.log(billAssignServicesList);
 
   const [value, setValue] = useState(0);

@@ -298,6 +298,7 @@ const CreditServiceOrderMain = () => {
       handleDraftSingleApi(id || singleServiceOrderObj?.id);
     }
     setValue('order_type', 'Sales');
+    console.log('hello oisrailg');
   }, []);
 
   const handleSelectedItems = () => {
@@ -349,7 +350,7 @@ const CreditServiceOrderMain = () => {
       servicePkgObj.service_type = i?.service_type;
       servicePkgObj.allow_bulk = bulkStatus;
       servicePkgObj.appt_qty = i?.appt_qty || 0;
-      console.log('servicePkgObj', servicePkgObj)
+
       billArr.push(servicePkgObj);
     });
     var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
