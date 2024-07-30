@@ -314,13 +314,14 @@ const CreditServiceOrderSlice = createSlice({
         } else {
           var serviceArr = [];
           payload?.packageServices?.map((si) => {
-            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0 });
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, staff_id: payload.docId });
           });
           arr.push({
             ...payload?.item,
             quantity: 1,
             type: 'Package',
             services: serviceArr,
+            staff_id: payload.docId,
           });
         }
         state.creditSelectedItems = arr;
@@ -355,6 +356,7 @@ const CreditServiceOrderSlice = createSlice({
 
         state.creditSelectedItems = arr;
       } else if (payload?.check === 'discInnerPercent') {
+        console.log('payload', payload);
         var serviceArr = [...state?.creditSelectedItems[payload?.pkgIndex].services];
 
         serviceArr[payload.index].discount = payload.value;
@@ -425,6 +427,7 @@ const CreditServiceOrderSlice = createSlice({
         state.practitionerList = payload;
       }
     },
+
     handleCreditSOSelectedItems: (state, { payload }) => {
       if (payload?.check === 'addService') {
         var arr = [...state?.creditSelectedItems];
@@ -438,6 +441,27 @@ const CreditServiceOrderSlice = createSlice({
             actual_quantity: 1,
             appt_qty: 0,
             type: 'Service',
+          });
+        }
+        state.creditSelectedItems = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.creditSelectedItems];
+        const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          var serviceArr = [];
+
+          payload?.packageServices?.map((si) => {
+            serviceArr.push({ ...si, actual_quantity: si?.quantity, appt_qty: 0, type: 'Service' });
+          });
+
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            type: 'Package',
+            services: serviceArr,
+            staff_id: payload.docId,
           });
         }
         state.creditSelectedItems = arr;
@@ -520,6 +544,38 @@ const CreditServiceOrderSlice = createSlice({
       } else if (payload?.check === 'empty') {
         state.creditSelectedItems = [];
         state.creditSOFooterObj = [];
+      } else if (payload?.check === 'discInnerPercent') {
+        let arr = [...state.creditSelectedItems];
+        console.log('payload', payload);
+        let index = arr.findIndex((v) => v.id === payload.itemId);
+
+        arr[index].services[payload.index].discount = payload.newValue;
+        state.creditSelectedItems = arr;
+      } else if (payload?.check === 'discInnerAmt') {
+        let arr = [...state.creditSelectedItems];
+        let index = arr.findIndex((v) => v.id === payload.itemId);
+        arr[index].services[payload.index].discount_amount = payload.newValue;
+
+        const discPercent =
+          Number(payload.value || 0) /
+          (Number(arr[index].services[payload.index].price || 0) *
+            Number(arr[index].services[payload.index].quantity || 0));
+        arr[index].services[payload.index].discount = (discPercent * 100).toFixed(6);
+
+        state.creditSelectedItems = arr;
+      } else if (payload?.check === 'innerQty') {
+        let arr = [...state.creditSelectedItems];
+        let index = arr.findIndex((v) => v.id === payload.itemId);
+        arr[index].services[payload.index].quantity = payload.newValue;
+
+        var mainQty = arr[index].services[payload.index].quantity;
+        var qtyValue = parseFloat(payload?.value);
+        if (qtyValue > 0 && qtyValue <= mainQty) {
+          arr[index].services[payload.index].appt_qty = qtyValue;
+        } else {
+          arr[index].services[payload.index].appt_qty = mainQty;
+        }
+        state.creditSelectedItems = arr;
       } else {
         console.log('something went wrong.');
       }
