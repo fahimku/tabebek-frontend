@@ -69,8 +69,11 @@ const CreditServiceOrderMain = () => {
 
   const handleAddserviceBtn = () => {
     if (!soPatient?.patient_id?.id) return toast.warn('Please select patient first.');
+    else if (!practitionerList[0]?.staff_id?.id) return toast.warn('Please select doctor first.');
     // else if (!fetchObj?.staff_id?.id) return toast.warn('Please select doctor first.');
-    else setShow(true);
+    else {
+      setShow(true);
+    }
   };
 
   const handleStateApi = (stId) => {
@@ -346,6 +349,7 @@ const CreditServiceOrderMain = () => {
       servicePkgObj.service_type = i?.service_type;
       servicePkgObj.allow_bulk = bulkStatus;
       servicePkgObj.appt_qty = i?.appt_qty || 0;
+      console.log('servicePkgObj', servicePkgObj)
       billArr.push(servicePkgObj);
     });
     var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
@@ -663,7 +667,9 @@ const CreditServiceOrderMain = () => {
                   width="7rem"
                   height="2.3rem"
                   startIcon={<AddIcon />}
-                  onClick={() => handleAddserviceBtn()}
+                  onClick={() => {
+                    handleAddserviceBtn();
+                  }}
                 />
               )}
             </Grid>

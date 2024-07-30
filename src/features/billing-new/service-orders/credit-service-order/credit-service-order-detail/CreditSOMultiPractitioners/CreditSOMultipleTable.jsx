@@ -29,7 +29,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
   const handleInnerDiscount = (newValue, row, index) => {
-    console.log('newValue, row, index', newValue, row, index)
+    console.log('newValue, row, index', newValue, row, index);
     if (newValue < 0) return;
     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
     var totalDisc = userMaxDisc;
@@ -39,7 +39,7 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
     else {
       var findone = multiPractitionerList?.[docId]?.srAndPkgList.findIndex((i) => i?.id === selectedItem?.id);
       dispatch(handleServiceOrderStatus(true));
-      
+
       dispatch(
         handleSOCreditMultiDocSelectedItems({
           docId,
@@ -246,7 +246,6 @@ const InnerPackageServices = ({ selectedItem, isEdit, docId }) => {
 };
 
 const CreditSOMultipleTable = ({ viewOnly, docId }) => {
-  console.log('docId', docId);
   const dispatch = useDispatch();
   const { id } = useParams();
 

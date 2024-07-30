@@ -17,214 +17,216 @@ import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
-// const InnerPackageServices = ({ selectedItem, isEdit }) => {
-//   const dispatch = useDispatch();
-//   const { fetchObj, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
-//   const { userData } = useSelector((state) => state.AuthSlice);
-//   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+const InnerPackageServices = ({ selectedItem, isEdit }) => {
+  const dispatch = useDispatch();
+  const { fetchObj, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
+  const { userData } = useSelector((state) => state.AuthSlice);
+  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
 
-//   const handleInnerDiscount = useCallback((newValue, row, index) => {
-//     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-//     var totalDisc = userMaxDisc;
-//     if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+  const handleInnerDiscount = useCallback((newValue, row, index) => {
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var totalDisc = userMaxDisc;
+    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
 
-//     if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
-//     else {
-//       var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
-//       dispatch(handleServiceOrderStatus(true));
-//       dispatch(
-//         handleCreditSOSelectedItems({
-//           check: 'discInnerPercent',
-//           value: newValue,
-//           index,
-//           pkgIndex: findone,
-//         })
-//       );
+    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+    else {
+      // var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
+      dispatch(handleServiceOrderStatus(true));
 
-//       dispatch(
-//         handleCreditSOSelectedItems({
-//           check: 'calc',
-//           c_id: fetchObj?.patient_id?.country_id,
-//         })
-//       );
-//     }
-//   }, []);
+      dispatch(
+        handleCreditSOSelectedItems({
+          check: 'discInnerPercent',
+          newValue: newValue,
+          index,
+          itemId: selectedItem?.id,
+        })
+      );
 
-//   const handleInnerDiscountAmt = useCallback((newValue, row, index) => {
-//     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-//     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
-//     // parseFloat(row?.max_discount_amount) || 0;
-//     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+      dispatch(
+        handleCreditSOSelectedItems({
+          check: 'calc',
+          c_id: fetchObj?.patient_id?.country_id,
+        })
+      );
+    }
+  }, []);
 
-//     if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
+  const handleInnerDiscountAmt = useCallback((newValue, row, index) => {
+    if (newValue < 0) return;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
+    // parseFloat(row?.max_discount_amount) || 0;
+    var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
 
-//     if (parseFloat(newValue) > totalDiscAmt)
-//       toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
-//     else {
-//       var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
-//       dispatch(handleServiceOrderStatus(true));
-//       dispatch(
-//         handleCreditSOSelectedItems({
-//           check: 'discInnerAmt',
-//           value: parseFloat(newValue),
-//           index,
-//           pkgIndex: findone,
-//         })
-//       );
+    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
 
-//       dispatch(
-//         handleCreditSOSelectedItems({
-//           check: 'calc',
-//           c_id: fetchObj?.patient_id?.country_id,
-//           isDamt: true,
-//         })
-//       );
-//     }
-//   }, []);
+    if (parseFloat(newValue) > totalDiscAmt)
+      toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    else {
+      // var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
+      dispatch(handleServiceOrderStatus(true));
+      dispatch(
+        handleCreditSOSelectedItems({
+          check: 'discInnerAmt',
+          newValue: parseFloat(newValue),
+          index,
+          itemId: selectedItem?.id,
+        })
+      );
 
-//   const tableColums = [
-//     {
-//       name: 'Code',
-//       sortable: false,
-//       grow: '0',
-//       selector: (row) => `SER - ${row?.code}` || '',
-//     },
-//     {
-//       name: 'Desc.',
-//       sortable: false,
-//       grow: '3',
-//       selector: (row) => row?.english_description || '',
-//     },
-//     {
-//       name: 'Price',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.price) || 0,
-//     },
-//     {
-//       name: 'Qty',
-//       sortable: false,
-//       selector: (row) => row?.quantity || 0,
-//     },
-//     {
-//       name: 'Gross',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.gross_amount) || 0,
-//     },
-//     {
-//       name: 'Disc.(%)',
-//       sortable: false,
-//       omit: false,
-//       cell: (row, index) => (
-//         <Box
-//           sx={{
-//             ':hover': {
-//               display: 'flex',
-//               justifyContent: 'center',
-//               alignItems: 'center',
-//               border: isEdit ? '' : '.3px solid #c5c5c5',
-//               height: '100%',
-//             },
-//           }}
-//         >
-//           <MuiTextField
-//             inputValue={Number(getFixedAmount(row?.discount)).toString()}
-//             // inputValue={row?.discount}
-//             type="number"
-//             disabled={isEdit}
-//             changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
-//           />
-//         </Box>
-//       ),
-//       conditionalCellStyles: [
-//         {
-//           when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
-//           style: {
-//             padding: '0',
-//           },
-//         },
-//       ],
-//       // selector: (row) => fNumber(row?.discount) || 0,
-//     },
-//     {
-//       name: 'Disc. Amt.',
-//       sortable: false,
-//       cell: (row, index) => (
-//         <Box
-//           sx={{
-//             ':hover': {
-//               display: 'flex',
-//               justifyContent: 'center',
-//               alignItems: 'center',
-//               border: isEdit ? '' : '.3px solid #c5c5c5',
-//               height: '100%',
-//             },
-//           }}
-//         >
-//           <MuiTextField
-//             inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-//             type="number"
-//             disabled={isEdit}
-//             changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
-//           />
-//         </Box>
-//       ),
-//       conditionalCellStyles: [
-//         {
-//           when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
-//           style: {
-//             padding: '0',
-//           },
-//         },
-//       ],
-//       selector: (row) => fNumber(row?.discount_amount) || 0,
-//     },
-//     {
-//       name: 'VAT(%)',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.tax) || 0,
-//     },
-//     {
-//       name: 'VAT Amt.',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.vat) || 0,
-//     },
-//     {
-//       name: 'Citizen VAT Exempt.',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => fNumber(row?.vat_exemption) || 0,
-//     },
-//     {
-//       name: 'Net Amt.',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.net_amount) || 0,
-//     },
-//   ];
-//   return (
-//     <>
-//       <Box
-//         sx={{
-//           margin: '1rem',
-//           border: (t) => `1px solid ${t.palette.gray.light}`,
-//           borderRadius: '10px',
-//         }}
-//       >
-//         <DataTable
-//           title=""
-//           columns={tableColums}
-//           data={selectedItem?.services || []}
-//           direction="auto"
-//           responsive
-//           subHeaderAlign="right"
-//           fixedHeader
-//           highlightOnHover
-//           pointerOnHover
-//           dense
-//         />
-//       </Box>
-//     </>
-//   );
-// };
+      dispatch(
+        handleCreditSOSelectedItems({
+          check: 'calc',
+          c_id: fetchObj?.patient_id?.country_id,
+          isDamt: true,
+        })
+      );
+    }
+  }, []);
+
+  const tableColums = [
+    {
+      name: 'Code',
+      sortable: false,
+      grow: '0',
+      selector: (row) => `SER - ${row?.code}` || '',
+    },
+    {
+      name: 'Desc.',
+      sortable: false,
+      grow: '3',
+      selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      selector: (row) => fNumber(row?.price) || 0,
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      selector: (row) => row?.quantity || 0,
+    },
+    {
+      name: 'Gross',
+      sortable: false,
+      selector: (row) => fNumber(row?.gross_amount) || 0,
+    },
+    {
+      name: 'Disc.(%)',
+      sortable: false,
+      omit: false,
+      cell: (row, index) => (
+        <Box
+          sx={{
+            ':hover': {
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              border: isEdit ? '' : '.3px solid #c5c5c5',
+              height: '100%',
+            },
+          }}
+        >
+          <MuiTextField
+            inputValue={Number(getFixedAmount(row?.discount)).toString()}
+            // inputValue={row?.discount}
+            type="number"
+            disabled={isEdit}
+            changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
+          />
+        </Box>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+      // selector: (row) => fNumber(row?.discount) || 0,
+    },
+    {
+      name: 'Disc. Amt.',
+      sortable: false,
+      cell: (row, index) => (
+        <Box
+          sx={{
+            ':hover': {
+              display: 'flex',
+              justifyContent: 'center',
+              alignItems: 'center',
+              border: isEdit ? '' : '.3px solid #c5c5c5',
+              height: '100%',
+            },
+          }}
+        >
+          <MuiTextField
+            inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+            type="number"
+            disabled={isEdit}
+            changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
+          />
+        </Box>
+      ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+      selector: (row) => fNumber(row?.discount_amount) || 0,
+    },
+    {
+      name: 'VAT(%)',
+      sortable: false,
+      selector: (row) => fNumber(row?.tax) || 0,
+    },
+    {
+      name: 'VAT Amt.',
+      sortable: false,
+      selector: (row) => fNumber(row?.vat) || 0,
+    },
+    {
+      name: 'Citizen VAT Exempt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat_exemption) || 0,
+    },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      selector: (row) => fNumber(row?.net_amount) || 0,
+    },
+  ];
+  return (
+    <>
+      <Box
+        sx={{
+          margin: '1rem',
+          border: (t) => `1px solid ${t.palette.gray.light}`,
+          borderRadius: '10px',
+        }}
+      >
+        <DataTable
+          title=""
+          columns={tableColums}
+          data={selectedItem?.services || []}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          dense
+        />
+      </Box>
+    </>
+  );
+};
 
 const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   const dispatch = useDispatch();
@@ -247,7 +249,7 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       dispatch(
         handleCreditSOSelectedItems({
           check: 'qty',
-          value: newValue,
+          newValue: newValue,
           index,
         })
       );
@@ -277,7 +279,7 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
         dispatch(
           handleCreditSOSelectedItems({
             check: 'discPercent',
-            value: newValue,
+            newValue: newValue,
             index,
           })
         );
@@ -310,7 +312,7 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
         dispatch(
           handleCreditSOSelectedItems({
             check: 'discAmt',
-            value: newValue,
+            newValue: newValue,
             index,
           })
         );
@@ -575,10 +577,10 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     );
   };
 
-  //   const ExpandedComponent = useCallback(
-  //     ({ data }) => <InnerPackageServices selectedItem={data} isEdit={viewOnly || !service_order_discount?.add} />,
-  //     [viewOnly, service_order_discount?.add]
-  //   );
+  const ExpandedComponent = useCallback(
+    ({ data }) => <InnerPackageServices selectedItem={data} isEdit={viewOnly || !service_order_discount?.add} />,
+    [viewOnly, service_order_discount?.add]
+  );
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
@@ -594,9 +596,9 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
           responsive
           subHeaderAlign="right"
           fixedHeader
-          //   expandableRows
-          //   expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
-          //   expandableRowsComponent={ExpandedComponent}
+          expandableRows
+          expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
+          expandableRowsComponent={ExpandedComponent}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
