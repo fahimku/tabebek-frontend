@@ -31,7 +31,7 @@ const CreditSOAllServices = () => {
   const { userData } = useSelector((state) => state.AuthSlice);
   const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
 
-  const { soCreditServices } = useSelector((state) => state.CreditServiceOrderSlice);
+  const { soCreditServices, practitionerList } = useSelector((state) => state.CreditServiceOrderSlice);
 
   const [list, setList] = useState([]);
   const [Classff, setClassff] = useState([]);
@@ -68,6 +68,10 @@ const CreditSOAllServices = () => {
       handleCreditSOSelectedItems({
         check: 'addService',
         item,
+        docId:
+          practitionerList &&
+          practitionerList.length > 0 &&
+          practitionerList.map((item) => item?.staff_id?.id).toString(),
       })
     );
     dispatch(
