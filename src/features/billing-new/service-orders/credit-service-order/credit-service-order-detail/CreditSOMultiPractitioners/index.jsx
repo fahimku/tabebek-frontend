@@ -19,7 +19,9 @@ import { toast } from 'react-toastify';
 import CreditSOMultipleTable from './CreditSOMultipleTable';
 import CreditSOMultiDocSideModal from './credit-services-model';
 
-const CreditStaff = ({ row, index, multiPractitionerList }) => {
+const CreditStaff = ({ row, index }) => {
+  let { multiPractitionerList } = useSelector((state) => state?.CreditServiceOrderSlice);
+
   const dispatch = useDispatch();
   const { id } = useParams();
   const { state } = useLocation();
@@ -35,10 +37,21 @@ const CreditStaff = ({ row, index, multiPractitionerList }) => {
   };
 
   const handleStaffChange = (newValue) => {
-    const emptyDoc =
-      multiPractitionerList &&
+    let emptyDoc = false;
+
+    multiPractitionerList &&
       multiPractitionerList.length > 0 &&
-      multiPractitionerList.some((v) => v?.id === newValue?.id);
+      multiPractitionerList.map((v, i) => {
+        if (i === multiPractitionerList.length) {
+          return;
+        }
+        if (v?.staff_id?.id === newValue?.id) {
+          if (emptyDoc === false) {
+            emptyDoc = true;
+          }
+        }
+      });
+
     if (emptyDoc) {
       return toast.warn('Please select another Doctor.');
     }
@@ -192,8 +205,10 @@ const CashStaffType = ({ row, index }) => {
   );
 };
 
-const CreditSOMultiPractitioners = ({ multiPractitionerList }) => {
-  const { multiPractitionerSrAndPkgList } = useSelector((state) => state?.CreditServiceOrderSlice);
+const CreditSOMultiPractitioners = () => {
+  const { multiPractitionerSrAndPkgList, multiPractitionerList } = useSelector(
+    (state) => state?.CreditServiceOrderSlice
+  );
   // const { soStaffList } = useSelector((state) => state?.CreditOrderSlice);
   const dispatch = useDispatch();
   const { id } = useParams();

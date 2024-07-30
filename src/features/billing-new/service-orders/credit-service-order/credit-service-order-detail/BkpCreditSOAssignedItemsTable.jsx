@@ -331,7 +331,7 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     [fetchObj, selectedPatientCredit]
   );
 
-  useEffect(() => {
+    useEffect(() => {
     if (isConfirm && service_order_add_item?.delete) {
       dispatch(handleServiceOrderStatus(true));
       dispatch(
