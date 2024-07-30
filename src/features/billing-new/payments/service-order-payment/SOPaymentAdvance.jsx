@@ -121,13 +121,13 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
       selector: (_, index) => index + 1 || '-',
     },
     {
-      name: 'Ref. Name',
+      name: 'Reference No.',
       sortable: false,
       omit: false,
       selector: (row) => <RefName row={row} />,
     },
     {
-      name: 'Service / Package',
+      name: 'Description',
       sortable: false,
       omit: false,
       cell: (row) => <CustomTableCell value={row?.packg_details || ''} />,

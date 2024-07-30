@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useDispatch, useSelector } from 'react-redux';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
-import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper, boxWrapper } from 'src/services/shared/sharedStyle';
 import GoBack from 'src/components/ui/GoBack';
 import SOPaymentAccountCollapse from './SOPaymentAccountCollapse';
@@ -32,7 +31,6 @@ import {
   handleSOPaymentStatus,
   handleSplitPaymentMode,
 } from '../config/BillsPaymentSlice';
-import { RandomGeneratedCode } from 'src/services/shared/SharedApi';
 import SOPaymentAdvance from './SOPaymentAdvance';
 import moment from 'moment';
 
@@ -108,7 +106,7 @@ const AddUpdateServiceOrderPayment = () => {
           // setValue('receipt_time', dObj?.payment_transaction_id);
           setValue('receipt_amount', Number(getFixedAmount(dObj?.receipt_amount)).toString());
           setValue('business_unit_id', dObj?.business_unit_information?.name);
-          setValue('patient_id', dObj?.patient_information);
+          setValue('patient_id', dObj?.patient_informations);
           setValue('staff_id', dObj?.staff_information);
           setValue('account_paid_to', dObj?.account_paid_to_information);
           setValue('account_paid_from', dObj?.account_paid_from_information);
@@ -149,17 +147,17 @@ const AddUpdateServiceOrderPayment = () => {
             allocated: 0,
           };
 
-          dObj?.service_order?.map((item) => {
+          [dObj?.service_order]?.map((item) => {
             needToSaveObj.name = item?.order_number;
-            needToSaveObj.grand_total = item?.grand_total;
-            needToSaveObj.pending_amount = item?.pending_total;
-            if (dObj?.receipt_amount > item?.pending_total) {
-              needToSaveObj.allocated = item?.pending_total;
+            needToSaveObj.grand_total = item?.net_amount;
+            needToSaveObj.pending_amount = item?.pending_amount;
+            if (dObj?.receipt_amount > item?.pending_amount) {
+              needToSaveObj.allocated = item?.pending_amount;
 
-              totalValue.allowcated_amt = item?.pending_total;
-              totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.pending_total;
+              totalValue.allowcated_amt = item?.pending_amount;
+              totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.pending_amount;
             } else {
-              needToSaveObj.allocated = item?.paid_amount;
+              needToSaveObj.allocated = item?.pay_amount;
               totalValue.allowcated_amt = dObj?.allocated_amount;
               totalValue.unAllowcated_amt = dObj?.unallocated_amount;
             }
@@ -171,15 +169,15 @@ const AddUpdateServiceOrderPayment = () => {
 
           dispatch(
             GetPatientAdvancePayments({
-              patient_id: dObj?.patient_information?.id,
+              patient_id: dObj?.patient_informations?.id,
               branch_receipt_id: id,
             })
           )
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                dObj?.service_order?.forEach((item, index) => {
-                  const indx = data?.data?.findIndex((i) => i?.id === item?.id);
+                dObj?.service_order?.advance_use?.forEach((item, index) => {
+                  const indx = data?.data?.findIndex((i) => i?.id === item?.from_id);
                   if (data?.data[indx]?.id) {
                     dispatch(
                       handleSOPaymentAdvance({
@@ -207,7 +205,7 @@ const AddUpdateServiceOrderPayment = () => {
           // setValue('receipt_time', dObj?.payment_transaction_id);
           setValue('receipt_amount', Number(getFixedAmount(dObj?.receipt_amount)).toString());
           setValue('business_unit_id', dObj?.business_unit_information?.name);
-          setValue('patient_id', dObj?.patient_information);
+          setValue('patient_id', dObj?.patient_informations);
           setValue('staff_id', dObj?.staff_information);
           setValue('account_paid_to', dObj?.account_paid_to_information);
           setValue('account_paid_from', dObj?.account_paid_from_information);
@@ -329,18 +327,6 @@ const AddUpdateServiceOrderPayment = () => {
   }, []);
 
   const handleServiceOrderPayment = (type) => {
-    var usedAdvance = [];
-    var soArr = [];
-    patientAdvncPaymentList?.map((item) => {
-      if (item?.allocate_amount > 0) {
-        usedAdvance.push({
-          id: item?.id,
-          branch_receipt_id: item?.branch_receipt_id,
-          allocate_amount: parseFloat(item?.allocate_amount),
-          section: item?.section,
-        });
-      }
-    });
     const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
       return a + parseFloat(object?.allocate_amount);
     }, 0);
@@ -373,13 +359,30 @@ const AddUpdateServiceOrderPayment = () => {
     // else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
     else {
       var docArr = [];
-      var docAmt = totalPaidAmt / singleSOPaymentObj?.practitioners?.length;
+      var docAmt = totalObj?.allowcated_amt / singleSOPaymentObj?.practitioners?.length;
       singleSOPaymentObj?.practitioners?.map((item) => {
         docArr.push({
           staff_id: item?.staff_id,
           amount: docAmt,
         });
       });
+      var usedAdvance = [];
+      patientAdvncPaymentList?.map((item) => {
+        if (item?.allocate_amount > 0) {
+          usedAdvance.push({
+            id: item?.id,
+            branch_receipt_id: item?.branch_receipt_id,
+            allocate_amount: parseFloat(item?.allocate_amount),
+            section: item?.section,
+          });
+        }
+      });
+      var soObj = {
+        service_order_id: id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id,
+        advance_amount: advanceTotal || 0,
+        pay_amount: totalObj?.allowcated_amt,
+        advance_use: usedAdvance,
+      };
 
       const body = {
         id,
@@ -399,21 +402,15 @@ const AddUpdateServiceOrderPayment = () => {
           account_paid_to: watch('account_paid_to')?.id,
           account_paid_from: watch('account_paid_from')?.id,
           comment: watch('comment'),
-          service_order: soArr,
+          service_order: soObj,
           activity_log: '',
           practitioners: docArr,
         },
       };
 
+      console.log(body);
+
       if (id) {
-        tableData?.map((item) => {
-          soArr.push({
-            service_order_id: singleSOPaymentObj?.service_order[0]?.id,
-            pay_amount: totalObj?.allowcated_amt,
-            paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
-          });
-        });
-        body.obj.service_order = soArr;
         if (type === 'Draft') {
           dispatch(ServiceOrderPaymentUpdateDraft(body))
             .unwrap()
@@ -439,18 +436,6 @@ const AddUpdateServiceOrderPayment = () => {
             });
         }
       } else {
-        tableData?.map((item) => {
-          soArr.push({
-            service_order_id: singleSOPaymentObj?.id,
-            advance_amount: 0,
-            pay_amount: totalObj?.allowcated_amt,
-            // paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
-            advance_use: usedAdvance,
-          });
-        });
-        body.obj.service_order = soArr;
-        console.log({ body });
-        return;
         dispatch(ServiceOrderPaymentDraft(body?.obj))
           .unwrap()
           .then(({ data }) => {
@@ -466,10 +451,6 @@ const AddUpdateServiceOrderPayment = () => {
           });
       }
     }
-  };
-
-  const handleAdded = (value) => {
-    dispatch(handleSOPaymentStatus(value));
   };
 
   const handleApprovedSave = () => {
@@ -488,6 +469,10 @@ const AddUpdateServiceOrderPayment = () => {
         payment_trans_ids: newArr,
       })
     );
+  };
+
+  const handleAdded = (value) => {
+    dispatch(handleSOPaymentStatus(value));
   };
 
   return (
