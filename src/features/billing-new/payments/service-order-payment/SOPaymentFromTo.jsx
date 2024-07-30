@@ -8,10 +8,11 @@ import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { useSelector } from 'react-redux';
 import { fNumber } from 'src/utils/formatNumber';
 
-const SOPaymentFromTo = ({ control, watch }) => {
+const SOPaymentFromTo = ({ watch, control }) => {
   const { state } = useLocation();
   const { singleSOPaymentObj } = useSelector((state) => state?.BillsPaymentSlice);
   const viewOnly = state?.isView;
+
   return (
     <>
       <Grid container spacing={2}>
@@ -63,11 +64,11 @@ const SOPaymentFromTo = ({ control, watch }) => {
         </Grid>
         <Grid item xs={12} md={6} lg={4}>
           <MuiTextField
+            label={t('Patient Name')}
             disabled={true}
             inputValue={`${watch('patient_id')?.patient_mrn || ''} - ${watch('patient_id')?.first_name || ''} ${
               watch('patient_id')?.middle_name || ''
             } ${watch('patient_id')?.family_name || ''} `}
-            label={t('Patient Name')}
           />
         </Grid>
         <Grid item xs={12} md={6} lg={4}>

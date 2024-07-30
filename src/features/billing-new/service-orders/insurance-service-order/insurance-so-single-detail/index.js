@@ -20,14 +20,14 @@ import InsuranceSOFooterCalc from '../insurance-service-order-detail/InsuranceSO
 import InsuranceSOPractitioners from '../insurance-service-order-detail/InsuranceSOPractitioners';
 import { LoadingButton } from '@mui/lab';
 
-const InsuranceSOSingleDetail = ({ control, watch }) => {
+const InsuranceSOSingleDetail = ({ control, watch, handleInsSODraft, handleInsSOView }) => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
   const { id } = useParams();
   const { state } = useLocation();
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
-  const { insStaffList, insSelectedItems, insSOFooterObj, insSOObj, soInsLoading } = useSelector(
+  const { insStaffList, insSelectedItems, insSOFooterObj, insSOObj, soInsLoading, insSOLogsArr } = useSelector(
     (state) => state.ServiceOrderInsuranceSlice
   );
   const { soPatient, serviceOrderStatus } = useSelector((state) => state.ServiceOrderSlice);
@@ -37,7 +37,7 @@ const InsuranceSOSingleDetail = ({ control, watch }) => {
   const logedInBUObj = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0];
   var isDoc = insStaffList?.find((i) => i?.staff_id?.id);
   var isSaveDisable = !isDoc || !soPatient?.patient_id?.id || insSelectedItems?.length === 0;
-  // console.log({ insSelectedItems });
+  console.log({ insSelectedItems });
 
   const [show, setShow] = useState(false);
 
@@ -53,8 +53,7 @@ const InsuranceSOSingleDetail = ({ control, watch }) => {
     var Apptdate = new Date(insSOObj?.appointment_information?.appointment_date) > new Date('2012-01-01');
     insSelectedItems?.map((i) => {
       var servicePkgObj = {
-        // id: insSOObj?.status === 'Amend' ? i?.service_package_id : i?.id,
-        id: i?.id,
+        id: insSOObj?.status === 'Amend' ? i?.service_package_id : i?.id,
         code: i?.code,
         nphies_code: i?.nphies_code,
         other_code: i?.other_code || '',
@@ -68,7 +67,7 @@ const InsuranceSOSingleDetail = ({ control, watch }) => {
         discount: i?.discount,
         discount_amount: i?.discount_amount,
         before_vat: i?.before_vat,
-        vat: i?.vat_amount,
+        vat: i?.vat,
         vat_exemption: i?.vat_exemption,
         net_amount: i?.net_amount,
         service_duration: i?.service_duration,
@@ -81,21 +80,25 @@ const InsuranceSOSingleDetail = ({ control, watch }) => {
         ins_credit_vat_exempt: i?.vat_exemption,
         staff_id: staffIDs || '',
       };
-      var bulkStatus = false;
-      if (id && Apptdate) {
-        if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
-          bulkStatus = false;
+      if (i?.type === 'Service' || i?.type === 'Consultation') {
+        var bulkStatus = false;
+        if (id && Apptdate) {
+          if (i?.quantity === i?.appt_qty || i?.quantity <= 1) {
+            bulkStatus = false;
+          } else {
+            bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+          }
         } else {
           bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
         }
-      } else {
-        bulkStatus = i?.inventory_setting_information?.allow_bulk || false;
+        servicePkgObj.order_item_id = i?.order_item_id;
+        servicePkgObj.service_order_id = i?.service_order_id;
+        servicePkgObj.service_type = i?.service_type;
+        servicePkgObj.allow_bulk = bulkStatus;
+        servicePkgObj.appt_qty = i?.appt_qty || 0;
       }
-      servicePkgObj.order_item_id = i?.order_item_id;
-      servicePkgObj.service_order_id = i?.service_order_id;
-      servicePkgObj.service_type = i?.service_type;
-      servicePkgObj.allow_bulk = bulkStatus;
-      servicePkgObj.appt_qty = i?.appt_qty || 0;
+      if (i?.type === 'Package') {
+      }
       billArr.push(servicePkgObj);
     });
     var mainOrderTypeList = billArr?.map((sI) => sI?.service_type);
@@ -189,7 +192,7 @@ const InsuranceSOSingleDetail = ({ control, watch }) => {
             warehouses_id: watch('warehouses_id') || '',
             appt_class_id: insSOObj?.appt_class_id || '',
             type: insSOObj?.type || '',
-            activity_log: [],
+            activity_log: insSOLogsArr,
             ins_credit_customer_id: selectedPatientInsurance?.customer_id || '',
             cash_invoice_id: insSOObj?.cash_so_information?.id || '',
             customer_id: insSOObj?.cash_customer?.id || watch('cash_customer')?.id || '',
@@ -277,7 +280,7 @@ const InsuranceSOSingleDetail = ({ control, watch }) => {
         />
       </Grid>
       <Grid item xs={12}>
-        <InsuranceSOAssignedItemsTable tableData={insSelectedItems} viewOnly={viewOnly} />
+        <InsuranceSOAssignedItemsTable tableData={insSelectedItems} />
       </Grid>
       <Grid item xs={12}>
         {!viewOnly && service_order_add_item?.add && (
@@ -322,7 +325,7 @@ const InsuranceSOSingleDetail = ({ control, watch }) => {
           )}
         </Grid>
       )}
-      {show && <InsuranceSOSideModal open={show} close={() => setShow(false)} />}
+      {show && <InsuranceSOSideModal open={show} close={() => setShow(false)} doctorList={insStaffList} />}
     </>
   );
 };

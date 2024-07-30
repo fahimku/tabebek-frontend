@@ -28,7 +28,7 @@ const InsSOAllServices = () => {
   });
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { soInsuranceServices } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const buID = logedinBusinessunitList && logedinBusinessunitList.length > 0 && logedinBusinessunitList[0]?.id;
 
@@ -63,8 +63,9 @@ const InsSOAllServices = () => {
       });
   }, []);
 
-  const handleAdd = (item) => {
-    dispatch(handleServiceOrderStatus(true));
+  const isMultipleSO = (item) => {};
+
+  const isSingleSO = (item) => {
     dispatch(
       handleInsSOSelectedItems({
         check: 'addService',
@@ -74,11 +75,17 @@ const InsSOAllServices = () => {
     dispatch(
       handleInsSOSelectedItems({
         check: 'calc',
-        c_id: fetchObj?.patient_id?.country_id,
+        c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
       })
     );
+  };
+
+  const handleAdd = (item) => {
+    dispatch(handleServiceOrderStatus(true));
+    if (soPatient?.is_multiple) isMultipleSO(item);
+    else isSingleSO(item);
   };
 
   const tableColums = [

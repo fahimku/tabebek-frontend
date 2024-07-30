@@ -4,7 +4,7 @@ import apiInstance from 'src/config/AxiosInstance';
 
 export const GetSingeSOPayment = createAsyncThunk('billspayment/GetSingeSOPayment', async (id) => {
   let result = await apiInstance
-    .get(`service-order-payment/${id}`)
+    .get(`create-so-receipt/${id}`)
     .then((response) => {
       return response;
     })

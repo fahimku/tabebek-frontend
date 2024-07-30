@@ -24,17 +24,6 @@ const SOTypeOfPayment = ({ control, watch }) => {
           </TitleWrapper>
         </Grid>
         <Grid item xs={12} md={6} lg={4}>
-          <MuiTextField
-            name="draft_number"
-            label={t('Payment No.')}
-            disabled={true}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} md={6} lg={4}>
           <MuiSelect
             name="payment_type"
             label={t('Payment Type')}
