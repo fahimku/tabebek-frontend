@@ -21,7 +21,7 @@ export const cashItemsCalculation = (mainArr, c_id, isDamt) => {
     var iDiscAmt = parseFloat(i?.discount_amount || 0);
     var iTax = parseFloat(i?.tax ? i?.tax : i?.tax_information?.precentage);
 
-    if (i?.type === 'Service') {
+    if (i?.type === 'Service' || i?.type === 'Consultation') {
       var sGrossAmt = getGrossAmount(iQty, iPrice);
       const discAmt = sGrossAmt * (Number(iDisc) / 100);
       // var sDiscAmt = discAmt?.toFixed(6);

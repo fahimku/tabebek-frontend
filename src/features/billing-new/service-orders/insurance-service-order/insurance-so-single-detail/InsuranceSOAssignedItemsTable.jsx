@@ -2,234 +2,255 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { StyledDataTable, tableInputStyle } from 'src/services/shared/sharedStyle';
+import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import DataTable from 'react-data-table-component';
 import SettingsIcon from '@mui/icons-material/Settings';
 import { fNumber } from 'src/utils/formatNumber';
-import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
-import { useParams } from 'react-router-dom';
+import { useLocation, useParams } from 'react-router-dom';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
-import { handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
+import { handleInsSOSelectedItems, handleSOInsLogs } from '../config/ServiceOrderInsuranceSlice';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
 
-// const InnerPackageServices = ({ selectedItem, isEdit }) => {
-//   const dispatch = useDispatch();
-//   const { fetchObj, selectedItemsList } = useSelector((state) => state.ServiceOrderSlice);
-//   const { userData } = useSelector((state) => state.AuthSlice);
-//   const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
-
-//   const handleInnerDiscount = useCallback((newValue, row, index) => {
-//     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-//     var totalDisc = userMaxDisc;
-//     if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
-
-//     if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
-//     else {
-//       var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
-//       dispatch(handleServiceOrderStatus(true));
-//       dispatch(
-//         handleSOSelectedItems({
-//           check: 'discInnerPercent',
-//           value: newValue,
-//           index,
-//           pkgIndex: findone,
-//         })
-//       );
-
-//       dispatch(
-//         handleSOSelectedItems({
-//           check: 'calc',
-//           c_id: fetchObj?.patient_id?.country_id,
-//         })
-//       );
-//     }
-//   }, []);
-
-//   const handleInnerDiscountAmt = useCallback((newValue, row, index) => {
-//     var itemMaxDisc = parseFloat(row?.max_discount) || 0;
-//     var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
-//     // parseFloat(row?.max_discount_amount) || 0;
-//     var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
-
-//     if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
-
-//     if (parseFloat(newValue) > totalDiscAmt)
-//       toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
-//     else {
-//       var findone = selectedItemsList?.findIndex((i) => i?.id === selectedItem?.id);
-//       dispatch(handleServiceOrderStatus(true));
-//       dispatch(
-//         handleSOSelectedItems({
-//           check: 'discInnerAmt',
-//           value: parseFloat(newValue),
-//           index,
-//           pkgIndex: findone,
-//         })
-//       );
-
-//       dispatch(
-//         handleSOSelectedItems({
-//           check: 'calc',
-//           c_id: fetchObj?.patient_id?.country_id,
-//           isDamt: true,
-//         })
-//       );
-//     }
-//   }, []);
-
-//   const tableColums = [
-//     {
-//       name: 'Code',
-//       sortable: false,
-//       grow: '0',
-//       selector: (row) => `SER - ${row?.code}` || '',
-//     },
-//     {
-//       name: 'Desc.',
-//       sortable: false,
-//       grow: '3',
-//       selector: (row) => row?.english_description || '',
-//     },
-//     {
-//       name: 'Price',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.price) || 0,
-//     },
-//     {
-//       name: 'Qty',
-//       sortable: false,
-//       selector: (row) => row?.quantity || 0,
-//     },
-//     {
-//       name: 'Gross',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.gross_amount) || 0,
-//     },
-//     {
-//       name: 'Disc.(%)',
-//       sortable: false,
-//       omit: false,
-//       cell: (row, index) => (
-//         <Box
-//           sx={{
-//             ':hover': {
-//               display: 'flex',
-//               justifyContent: 'center',
-//               alignItems: 'center',
-//               border: isEdit ? '' : '.3px solid #c5c5c5',
-//               height: '100%',
-//             },
-//           }}
-//         >
-//           <MuiTextField
-//             inputValue={Number(getFixedAmount(row?.discount)).toString()}
-//             // inputValue={row?.discount}
-//             type="number"
-//             disabled={isEdit}
-//             changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
-//           />
-//         </Box>
-//       ),
-//       conditionalCellStyles: [
-//         {
-//           when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
-//           style: {
-//             padding: '0',
-//           },
-//         },
-//       ],
-//       // selector: (row) => fNumber(row?.discount) || 0,
-//     },
-//     {
-//       name: 'Disc. Amt.',
-//       sortable: false,
-//       cell: (row, index) => (
-//         <Box
-//           sx={{
-//             ':hover': {
-//               display: 'flex',
-//               justifyContent: 'center',
-//               alignItems: 'center',
-//               border: isEdit ? '' : '.3px solid #c5c5c5',
-//               height: '100%',
-//             },
-//           }}
-//         >
-//           <MuiTextField
-//             inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-//             type="number"
-//             disabled={isEdit}
-//             changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
-//           />
-//         </Box>
-//       ),
-//       conditionalCellStyles: [
-//         {
-//           when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
-//           style: {
-//             padding: '0',
-//           },
-//         },
-//       ],
-//       selector: (row) => fNumber(row?.discount_amount) || 0,
-//     },
-//     {
-//       name: 'VAT(%)',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.tax) || 0,
-//     },
-//     {
-//       name: 'VAT Amt.',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.vat) || 0,
-//     },
-//     {
-//       name: 'Citizen VAT Exempt.',
-//       sortable: false,
-//       omit: false,
-//       selector: (row) => fNumber(row?.vat_exemption) || 0,
-//     },
-//     {
-//       name: 'Net Amt.',
-//       sortable: false,
-//       selector: (row) => fNumber(row?.net_amount) || 0,
-//     },
-//   ];
-//   return (
-//     <>
-//       <Box
-//         sx={{
-//           margin: '1rem',
-//           border: (t) => `1px solid ${t.palette.gray.light}`,
-//           borderRadius: '10px',
-//         }}
-//       >
-//         <DataTable
-//           title=""
-//           columns={tableColums}
-//           data={selectedItem?.services || []}
-//           direction="auto"
-//           responsive
-//           subHeaderAlign="right"
-//           fixedHeader
-//           highlightOnHover
-//           pointerOnHover
-//           dense
-//         />
-//       </Box>
-//     </>
-//   );
-// };
-
-const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
+const InnerPackageServices = ({ selectedItem, isEdit }) => {
   const dispatch = useDispatch();
   const { id } = useParams();
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { state } = useLocation();
+  const { insSOObj, insSelectedItems } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+  const viewOnly = state?.isView;
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
+  const { userData, roleHasPermissionList } = useSelector((state) => state.AuthSlice);
+  const { service_order_discount } = roleHasPermissionList;
+  const userMaxDisc = parseFloat(userData?.maximum_discount_percentage) || 0;
+  const IsDisableDisc = !service_order_discount?.add;
+  const IsDisableDiscAmt = !service_order_discount?.add;
+
+  const handleInnerDiscount = (newValue, row, index) => {
+    if (newValue < 0) return;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var totalDisc = userMaxDisc;
+    if (itemMaxDisc < userMaxDisc) totalDisc = itemMaxDisc;
+
+    if (newValue > totalDisc) toast.warn(`Maximum discount limit on this Item is ${totalDisc}%.`);
+    else {
+      var findone = insSelectedItems?.findIndex((i) => i?.id === selectedItem?.id);
+      dispatch(handleServiceOrderStatus(true));
+      dispatch(
+        handleInsSOSelectedItems({
+          check: 'discInnerPercent',
+          value: newValue,
+          index,
+          pkgIndex: findone,
+        })
+      );
+      if (insSOObj?.bill_services[findone]?.code && id) {
+        dispatch(
+          handleSOInsLogs({
+            check: 'addUpdate',
+            id: `discount_${findone}_${index}`,
+            newLog: `Changed Package PKG-${insSOObj?.bill_services[findone]?.code}, service SER-${insSOObj?.bill_services[findone]?.services[index]?.code} value of Discount from ${insSOObj?.bill_services[findone]?.services[index]?.discount} to ${newValue}`,
+          })
+        );
+      }
+
+      dispatch(
+        handleInsSOSelectedItems({
+          check: 'calc',
+          c_id: soPatient?.patient_id?.country_id,
+          coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+          coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+          isDamt: false,
+        })
+      );
+    }
+  };
+
+  const handleInnerDiscountAmt = (newValue, row, index) => {
+    if (newValue < 0) return;
+    var itemMaxDisc = parseFloat(row?.max_discount) || 0;
+    var itemMaxDiscAmt = getDiscountAmount(itemMaxDisc, row?.quantity, row?.price);
+    // parseFloat(row?.max_discount_amount) || 0;
+    var totalDiscAmt = getDiscountAmount(userMaxDisc, row?.quantity, row?.price);
+
+    if (itemMaxDiscAmt < totalDiscAmt) totalDiscAmt = itemMaxDiscAmt;
+
+    if (parseFloat(newValue) > totalDiscAmt)
+      toast.warn(`Maximum discount Amount limit on this Item is ${totalDiscAmt}.`);
+    else {
+      var findone = insSelectedItems?.findIndex((i) => i?.id === selectedItem?.id);
+      dispatch(handleServiceOrderStatus(true));
+      dispatch(
+        handleInsSOSelectedItems({
+          check: 'discInnerAmt',
+          value: parseFloat(newValue),
+          index,
+          pkgIndex: findone,
+        })
+      );
+
+      if (insSOObj?.bill_services[findone]?.code && id) {
+        dispatch(
+          handleSOInsLogs({
+            check: 'addUpdate',
+            id: `discount_${findone}_${index}`,
+            newLog: `Changed Package PKG-${insSOObj?.bill_services[findone]?.code}, service SER-${insSOObj?.bill_services[findone]?.services[index]?.code} value of Discount Amount from ${insSOObj?.bill_services[findone]?.services[index]?.discount_amount} to ${newValue}`,
+          })
+        );
+      }
+
+      dispatch(
+        handleInsSOSelectedItems({
+          check: 'calc',
+          c_id: soPatient?.patient_id?.country_id,
+          coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+          coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+          isDamt: true,
+        })
+      );
+    }
+  };
+
+  const tableColums = [
+    {
+      name: 'Code',
+      sortable: false,
+      selector: (row) => `SER - ${row?.code}` || '',
+    },
+    {
+      name: 'Desc.',
+      sortable: false,
+      cell: (row) => <CustomTableCell value={row?.english_description} />,
+      selector: (row) => row?.english_description || '',
+    },
+    {
+      name: 'Price',
+      sortable: false,
+      selector: (row) => fNumber(row?.price) || 0,
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      selector: (row) => row?.quantity || 0,
+    },
+    {
+      name: 'Gross',
+      sortable: false,
+      selector: (row) => fNumber(row?.gross_amount) || 0,
+    },
+    {
+      name: 'Disc.(%)',
+      sortable: false,
+      omit: false,
+      selector: (row) => row?.discount || 0,
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.discount
+        ) : (
+          <TableInputWrapper isStyle={IsDisableDisc}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.discount)).toString()}
+              type="number"
+              disabled={IsDisableDisc}
+              changehandler={(newValue) => handleInnerDiscount(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
+      conditionalCellStyles: [
+        {
+          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+    },
+    {
+      name: 'Disc. Amt.',
+      sortable: false,
+      selector: (row) => fNumber(row?.discount_amount) || 0,
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.discount_amount
+        ) : (
+          <TableInputWrapper isStyle={IsDisableDiscAmt}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+              type="number"
+              disabled={IsDisableDiscAmt}
+              changehandler={(newValue) => handleInnerDiscountAmt(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
+      conditionalCellStyles: [
+        {
+          when: (row) => (row?.discount_amount >= 0 || !row?.discount_amount) && !viewOnly,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
+    },
+    {
+      name: 'VAT(%)',
+      sortable: false,
+      selector: (row) => fNumber(row?.tax) || 0,
+    },
+    {
+      name: 'VAT Amt.',
+      sortable: false,
+      selector: (row) => fNumber(row?.vat) || 0,
+    },
+    {
+      name: 'Citizen VAT Exempt.',
+      sortable: false,
+      omit: false,
+      selector: (row) => fNumber(row?.vat_exemption) || 0,
+    },
+    {
+      name: 'Net Amt.',
+      sortable: false,
+      selector: (row) => fNumber(row?.net_amount) || 0,
+    },
+  ];
+  return (
+    <>
+      <Box
+        sx={{
+          margin: '1rem',
+          border: (t) => `1px solid ${t.palette.gray.light}`,
+          borderRadius: '10px',
+        }}
+      >
+        <DataTable
+          title=""
+          columns={tableColums}
+          data={selectedItem?.services || []}
+          direction="auto"
+          responsive
+          subHeaderAlign="right"
+          fixedHeader
+          highlightOnHover
+          pointerOnHover
+          dense
+        />
+      </Box>
+    </>
+  );
+};
+
+const InsuranceSOAssignedItemsTable = ({ tableData }) => {
+  const dispatch = useDispatch();
+  const { id } = useParams();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
+  const { insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
   const { roleHasPermissionList, userData } = useSelector((state) => state.AuthSlice);
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { service_order_qty, service_order_discount, service_order_add_item } = roleHasPermissionList;
@@ -241,7 +262,40 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
-  const handleQty = (newValue, index) => {
+  const handlePrice = (newValue, index) => {
+    if (newValue < 0) return;
+    dispatch(handleServiceOrderStatus(true));
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'price',
+        value: newValue,
+        index,
+      })
+    );
+
+    if (insSOObj?.bill_services[index]?.code && id) {
+      dispatch(
+        handleSOInsLogs({
+          check: 'addUpdate',
+          id: `price_${index}`,
+          newLog: `Changed service SER-${insSOObj?.bill_services[index]?.code} value of Price from ${insSOObj?.bill_services[index]?.price} to ${newValue}`,
+        })
+      );
+    }
+
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'calc',
+        c_id: soPatient?.patient_id?.country_id,
+        coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+        coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+        isDamt: false,
+      })
+    );
+  };
+
+  const handleQty = (newValue, row, index) => {
+    if (newValue < 1) return;
     dispatch(handleServiceOrderStatus(true));
     dispatch(
       handleInsSOSelectedItems({
@@ -251,10 +305,21 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       })
     );
 
+    if (insSOObj?.bill_services[index]?.code && id) {
+      var srCode = row?.service_type === 'Package' ? 'PKG' : 'SER';
+      dispatch(
+        handleSOInsLogs({
+          check: 'addUpdate',
+          id: `qty_${index}`,
+          newLog: `Changed ${row?.service_type} ${srCode}-${insSOObj?.bill_services[index]?.code} value of Qty from ${insSOObj?.bill_services[index]?.quantity} to ${newValue}`,
+        })
+      );
+    }
+
     dispatch(
       handleInsSOSelectedItems({
         check: 'calc',
-        c_id: fetchObj?.patient_id?.country_id,
+        c_id: soPatient?.patient_id?.country_id,
         coInsMax: selectedPatientInsurance?.coinsurance_maximum,
         coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
         isDamt: false,
@@ -278,11 +343,20 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
           index,
         })
       );
+      if (insSOObj?.bill_services[index]?.code && id) {
+        dispatch(
+          handleSOInsLogs({
+            check: 'addUpdate',
+            id: `discount_${index}`,
+            newLog: `Changed service SER-${insSOObj?.bill_services[index]?.code} value of Discount from ${insSOObj?.bill_services[index]?.discount} to ${newValue}`,
+          })
+        );
+      }
 
       dispatch(
         handleInsSOSelectedItems({
           check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
+          c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
           isDamt: false,
@@ -310,10 +384,20 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
         })
       );
 
+      if (insSOObj?.bill_services[index]?.code && id) {
+        dispatch(
+          handleSOInsLogs({
+            check: 'addUpdate',
+            id: `discount_amount_${index}`,
+            newLog: `Changed service SER-${insSOObj?.bill_services[index]?.code} value of Discount Amount from ${insSOObj?.bill_services[index]?.discount_amount} to ${newValue}`,
+          })
+        );
+      }
+
       dispatch(
         handleInsSOSelectedItems({
           check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
+          c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
           isDamt: true,
@@ -325,6 +409,17 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
   useEffect(() => {
     if (isConfirm && service_order_add_item?.delete) {
       dispatch(handleServiceOrderStatus(true));
+
+      if (insSOObj?.bill_services[actionId?.index]?.code && id) {
+        var srCode = actionId?.row?.type === 'Package' ? 'PKG' : 'SER';
+        dispatch(
+          handleSOInsLogs({
+            check: 'addUpdate',
+            id: `delete_item_${actionId?.index}`,
+            newLog: `${actionId?.row?.type} ${srCode}-${insSOObj?.bill_services[actionId?.index]?.code} deleted`,
+          })
+        );
+      }
       dispatch(
         handleInsSOSelectedItems({
           check: 'remove',
@@ -337,7 +432,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       dispatch(
         handleInsSOSelectedItems({
           check: 'calc',
-          c_id: fetchObj?.patient_id?.country_id,
+          c_id: soPatient?.patient_id?.country_id,
           coInsMax: selectedPatientInsurance?.coinsurance_maximum,
           coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
         })
@@ -345,9 +440,9 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     }
   }, [isConfirm]);
 
-  const IsDisableQty = (row) => viewOnly || !service_order_qty?.add;
-  const IsDisableDisc = viewOnly || !service_order_discount?.add;
-  const IsDisableDiscAmt = viewOnly || !service_order_discount?.add;
+  const IsDisableQty = (row) => row?.service_type === 'Consultation' || !service_order_qty?.add;
+  const IsDisableDisc = !service_order_discount?.add;
+  const IsDisableDiscAmt = !service_order_discount?.add;
 
   const tableColums = [
     {
@@ -365,7 +460,6 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       name: 'Desc.',
       sortable: false,
       omit: false,
-      grow: 3,
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
@@ -374,51 +468,55 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       sortable: false,
       omit: false,
       selector: (row) => (row?.type === 'Service' ? fNumber(row?.price) : fNumber(row?.gross_amount) || 0),
-    },
-    {
-      name: 'Qty',
-      sortable: false,
-      omit: false,
       cell: (row, index) => {
-        return row?.type !== 'Consultation' ? (
-          <Box
-            sx={{
-              ':hover': {
-                display: 'flex',
-                justifyContent: 'center',
-                alignItems: 'center',
-                border: viewOnly || !service_order_qty?.add ? '' : '.3px solid #c5c5c5',
-                height: '100%',
-              },
-            }}
-          >
-            <MuiTextField
-              inputValue={Math.round(row?.quantity)}
-              //   inputValue={Number(getFixedAmount(row?.quantity)).toString()}
-              type="number"
-              disabled={IsDisableQty(row)}
-              changehandler={(newValue) => handleQty(newValue, index)}
-            />
-          </Box>
+        return viewOnly ? (
+          row?.price
         ) : (
-          row?.quantity
+          <TableInputWrapper isStyle={row?.type !== 'Service'}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.price)).toString()}
+              type="number"
+              disabled={row?.type !== 'Service'}
+              changehandler={(newValue) => handlePrice(newValue, index)}
+            />
+          </TableInputWrapper>
         );
       },
       conditionalCellStyles: [
         {
-          when: (row) => IsDisableQty(row),
-          style: {
-            backgroundColor: '#e0e0e0',
-          },
-        },
-        {
-          when: (row) => row?.quantity,
+          when: (row) => row?.price && !viewOnly,
           style: {
             padding: '0',
           },
         },
       ],
+    },
+    {
+      name: 'Qty',
+      sortable: false,
+      omit: false,
       selector: (row) => row?.quantity || 0,
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.quantity
+        ) : (
+          <TableInputWrapper isStyle={IsDisableQty(row)}>
+            <MuiTextField
+              inputValue={Math.round(row?.quantity)}
+              type="number"
+              disabled={IsDisableQty(row)}
+              changehandler={(newValue) => handleQty(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
+      conditionalCellStyles: [
+        {
+          when: (row) => row?.quantity && !viewOnly,
+          style: {
+            padding: '0',
+          },
+        },
+      ],
     },
     {
       name: 'Gross',
@@ -430,29 +528,23 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       name: 'Disc.(%)',
       sortable: false,
       omit: false,
-      cell: (row, index) => (
-        <Box
-          sx={{
-            ':hover': {
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              border: IsDisableDisc || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
-              height: '100%',
-            },
-          }}
-        >
-          <MuiTextField
-            inputValue={Number(getFixedAmount(row?.discount)).toString()}
-            type="number"
-            disabled={IsDisableDisc || row?.type === 'Package'}
-            changehandler={(newValue) => handleDiscount(newValue, row, index)}
-          />
-        </Box>
-      ),
+      selector: (row) => row?.discount || 0,
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.discount
+        ) : (
+          <TableInputWrapper isStyle={IsDisableDisc || row?.type === 'Package'}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.discount)).toString()}
+              type="number"
+              disabled={IsDisableDisc || row?.type === 'Package'}
+              changehandler={(newValue) => handleDiscount(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount_amount >= 0 || row?.discount >= 0,
+          when: (row) => (row?.discount >= 0 || !row?.discount) && !viewOnly,
           style: {
             padding: '0',
           },
@@ -463,29 +555,23 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       name: 'Disc. Amt.',
       sortable: false,
       omit: false,
-      cell: (row, index) => (
-        <Box
-          sx={{
-            ':hover': {
-              display: 'flex',
-              justifyContent: 'center',
-              alignItems: 'center',
-              border: IsDisableDiscAmt || row?.type === 'Package' ? '' : '.3px solid #c5c5c5',
-              height: '100%',
-            },
-          }}
-        >
-          <MuiTextField
-            inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
-            type="number"
-            disabled={IsDisableDiscAmt || row?.type === 'Package'}
-            changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
-          />
-        </Box>
-      ),
+      selector: (row) => row?.discount_amount || 0,
+      cell: (row, index) =>
+        viewOnly ? (
+          row?.discount_amount
+        ) : (
+          <TableInputWrapper isStyle={IsDisableDiscAmt || row?.type === 'Package'}>
+            <MuiTextField
+              inputValue={Number(getFixedAmount(row?.discount_amount)).toString()}
+              type="number"
+              disabled={IsDisableDiscAmt || row?.type === 'Package'}
+              changehandler={(newValue) => handleDiscAmount(newValue, row, index)}
+            />
+          </TableInputWrapper>
+        ),
       conditionalCellStyles: [
         {
-          when: (row) => row?.discount_amount >= 0,
+          when: (row) => (row?.discount_amount >= 0 || !row?.discount_amount) && !viewOnly,
           style: {
             padding: '0',
           },
@@ -505,7 +591,7 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
       name: 'VAT Amt.',
       sortable: false,
       omit: false,
-      selector: (row) => fNumber(row?.vat_amount) || 0,
+      selector: (row) => fNumber(row?.vat) || 0,
     },
     {
       name: 'Citizen VAT Exempt.',
@@ -537,31 +623,24 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
           </IconButton>
         </>
       ),
-      cell: (row, index) =>
-        viewOnly ? (
-          ''
-        ) : (
-          <IconButton
-            onClick={() => {
-              setActionId({
-                index,
-                row,
-              });
-              setOpenDelete(true);
-            }}
-          >
-            <DeleteIcon />
-          </IconButton>
-        ),
+      cell: (row, index) => (
+        <IconButton
+          disabled={viewOnly}
+          onClick={() => {
+            setActionId({
+              index,
+              row,
+            });
+            setOpenDelete(true);
+          }}
+        >
+          <DeleteIcon />
+        </IconButton>
+      ),
       allowOverflow: true,
       button: true,
     },
   ];
-
-  // const handleRowSelected = useCallback((state) => {
-  //   // console.log(state.selectedRows);
-  //   // setSelectedRows(state.selectedRows);
-  // }, []);
 
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
@@ -570,10 +649,10 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
     );
   };
 
-  //   const ExpandedComponent = useCallback(
-  //     ({ data }) => <InnerPackageServices selectedItem={data} isEdit={viewOnly || !service_order_discount?.add} />,
-  //     [viewOnly, service_order_discount?.add]
-  //   );
+  const ExpandedComponent = useCallback(
+    ({ data }) => <InnerPackageServices selectedItem={data} isEdit={!service_order_discount?.add} />,
+    [service_order_discount?.add]
+  );
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
@@ -589,9 +668,9 @@ const InsuranceSOAssignedItemsTable = ({ tableData, viewOnly }) => {
           responsive
           subHeaderAlign="right"
           fixedHeader
-          //   expandableRows
-          //   expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
-          //   expandableRowsComponent={ExpandedComponent}
+          expandableRows
+          expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
+          expandableRowsComponent={ExpandedComponent}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

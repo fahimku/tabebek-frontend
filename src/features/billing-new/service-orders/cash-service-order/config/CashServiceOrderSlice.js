@@ -72,7 +72,7 @@ const CashServiceOrderSlice = createSlice({
     handleSOSelectedItems: (state, { payload }) => {
       const logArr = [...state.cashSOLogsArr];
       if (payload?.check === 'addService') {
-        var arr = [...state?.selectedItemsList];
+        var arr = [...(state?.selectedItemsList || [])];
         const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
         if (sIndex > -1) {
           var newValue = arr[sIndex].quantity + 1;
@@ -97,7 +97,7 @@ const CashServiceOrderSlice = createSlice({
         }
         state.selectedItemsList = arr;
       } else if (payload?.check === 'addPackage') {
-        var arr = [...state?.selectedItemsList];
+        var arr = [...(state?.selectedItemsList || [])];
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
         if (pIndex > -1) {
           var newValue = arr[pIndex].quantity + 1;
@@ -125,15 +125,15 @@ const CashServiceOrderSlice = createSlice({
         }
         state.selectedItemsList = arr;
       } else if (payload?.check === 'price') {
-        var arr = [...state?.selectedItemsList];
+        var arr = [...(state?.selectedItemsList || [])];
         arr[payload?.index].price = payload?.value;
         state.selectedItemsList = arr;
       } else if (payload?.check === 'qty') {
-        var arr = [...state?.selectedItemsList];
+        var arr = [...(state?.selectedItemsList || [])];
         arr[payload?.index].quantity = Number(payload?.value);
         state.selectedItemsList = arr;
       } else if (payload?.check === 'appQty') {
-        var arr = [...state?.selectedItemsList];
+        var arr = [...(state?.selectedItemsList || [])];
         var mainQty = arr[payload?.index].quantity;
         var qtyValue = parseFloat(payload?.value);
         if (qtyValue > 0 && qtyValue <= mainQty) {
@@ -144,11 +144,11 @@ const CashServiceOrderSlice = createSlice({
 
         state.selectedItemsList = arr;
       } else if (payload?.check === 'discPercent') {
-        var arr = [...state?.selectedItemsList];
+        var arr = [...(state?.selectedItemsList || [])];
         arr[payload?.index].discount = payload?.value;
         state.selectedItemsList = arr;
       } else if (payload?.check === 'discAmt') {
-        var arr = [...state?.selectedItemsList];
+        var arr = [...(state?.selectedItemsList || [])];
         arr[payload?.index].discount_amount = payload?.value;
 
         const discPercent =
@@ -196,20 +196,12 @@ const CashServiceOrderSlice = createSlice({
         state.footerTotalObj = footerObj;
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'remove') {
-        var arr = [...state?.selectedItemsList];
+        var arr = [...(state?.selectedItemsList || [])];
         var newArr = arr?.filter((_, index) => index !== payload?.index);
 
         state.selectedItemsList = newArr;
       } else if (payload?.check === 'empty') {
-        state.footerTotalObj = {
-          quantity: 0,
-          gross_amount: 0,
-          discount_amount: 0,
-          before_vat: 0,
-          vat: 0,
-          citizen_vat_exemption: 0,
-          net_amount: 0,
-        };
+        state.footerTotalObj = null;
         state.selectedItemsList = [];
         state.practitionerList = [staffObj];
       } else if (payload?.check === 'list') {

@@ -16,9 +16,10 @@ import {
   ApptPackages,
   SingleBillingPackageServices,
 } from 'src/features/schedules/pages/appointments/config/AppointmentApi';
-import { handleSOSelectedItems, handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleServiceOrderStatus } from '../../config/ServiceOrderSlice';
+import { handleInsSOSelectedItems } from '../config/ServiceOrderInsuranceSlice';
 
-const InsSOAllPackages = () => {
+const InsSOAllPackages = ({ doctorList }) => {
   const dispatch = useDispatch();
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
@@ -29,7 +30,8 @@ const InsSOAllPackages = () => {
     },
   });
   const { billAllPackagesList } = useSelector((state) => state.AppointmentSlice);
-  const { fetchObj } = useSelector((state) => state.ServiceOrderSlice);
+  const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { userData } = useSelector((state) => state.AuthSlice);
   // console.log(billAllPackagesList);
 
@@ -43,8 +45,8 @@ const InsSOAllPackages = () => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: fetchObj?.staff_id?.id,
-      gender: fetchObj?.patient_id?.gender || '',
+      practitioner_id: doctorList?.map((i) => i?.staff_id?.id),
+      gender: soPatient?.patient_id?.gender || '',
       unique_id: '',
     },
   };
@@ -70,10 +72,31 @@ const InsSOAllPackages = () => {
       });
   }, []);
 
+  const isMultipleSO = (item, packageServices) => {};
+
+  const isSingleSO = (item, packageServices) => {
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'addPackage',
+        item,
+        packageServices,
+      })
+    );
+
+    dispatch(
+      handleInsSOSelectedItems({
+        check: 'calc',
+        c_id: soPatient?.patient_id?.country_id,
+        coInsMax: selectedPatientInsurance?.coinsurance_maximum,
+        coInsPatientShare: selectedPatientInsurance?.coinsurance_patient_share,
+      })
+    );
+  };
+
   const handleAdd = (item) => {
     dispatch(handleServiceOrderStatus(true));
     const body = {
-      practitioner_id: fetchObj?.staff_id?.id,
+      practitioner_id: '',
       package_id: item.id,
     };
     dispatch(SingleBillingPackageServices(body))
@@ -81,20 +104,8 @@ const InsSOAllPackages = () => {
       .then(({ data }) => {
         if (!data?.success) console.log('something went wrong');
         else {
-          dispatch(
-            handleSOSelectedItems({
-              check: 'addPackage',
-              item,
-              packageServices: data?.data,
-            })
-          );
-
-          dispatch(
-            handleSOSelectedItems({
-              check: 'calc',
-              c_id: fetchObj?.patient_id?.country_id,
-            })
-          );
+          if (soPatient?.is_multiple) isMultipleSO(item, data?.data);
+          else isSingleSO(item, data?.data);
         }
       });
   };
@@ -103,13 +114,11 @@ const InsSOAllPackages = () => {
     {
       name: 'Code',
       sortable: false,
-      grow: '0',
       selector: (row) => `PKG - ${row?.code}` || '',
     },
     {
       name: 'Desc.',
       sortable: false,
-      grow: '3',
       cell: (row) => <CustomTableCell value={row?.english_description} />,
       selector: (row) => row?.english_description || '',
     },
@@ -118,11 +127,6 @@ const InsSOAllPackages = () => {
       sortable: false,
       selector: (row) => row?.price || 0,
     },
-    // {
-    //   name: 'Net Amount',
-    //   sortable: false,
-    //   selector: (row) => row?.price || 0,
-    // },
     {
       name: 'Action',
       cell: (row) => (

@@ -46,12 +46,11 @@ const AddUpdateServiceOrderPayment = () => {
   const viewOnly = state?.isView;
   const { control, setValue, watch } = useForm({
     defaultValues: {
-      draft_number: '',
       business_unit_id: '',
       receipt_date: getToday(),
       receipt_time: currentTime(),
       cash_customer_id: '',
-      patient_id: '',
+      patient_id: null,
       staff_id: '',
       advance_amount: '',
       receipt_amount: 0,
@@ -81,6 +80,8 @@ const AddUpdateServiceOrderPayment = () => {
     diff_amt: 0,
   });
 
+  // console.log(singleSOPaymentObj);
+
   const handlePatientAdvnaceAmt = (pId) => {
     const body = {
       patient_id: pId,
@@ -101,7 +102,6 @@ const AddUpdateServiceOrderPayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           const dObj = data?.data;
-          setValue('draft_number', dObj?.draft_number);
           // setValue('payment_mode_id', dObj?.payment_mode_information);
           setValue('payment_transaction_id', dObj?.payment_transaction_id);
           setValue('receipt_date', dObj?.create_date);
@@ -201,7 +201,6 @@ const AddUpdateServiceOrderPayment = () => {
       .then(({ data }) => {
         if (data?.success) {
           const dObj = data?.data;
-          setValue('draft_number', dObj?.receipt_number);
           // setValue('payment_mode_id', dObj?.payment_mode_information);
           setValue('payment_transaction_id', dObj?.payment_transaction_id);
           setValue('receipt_date', dObj?.create_date);
@@ -277,14 +276,14 @@ const AddUpdateServiceOrderPayment = () => {
     if (fetchRef.current) return;
     fetchRef.current = true;
     if (state?.id) {
-      dispatch(handlePaymentReset());
+      // dispatch(handlePaymentReset());
       dispatch(GetSingeSOPayment(state?.id))
         .unwrap()
         .then(({ data }) => {
           if (data?.success) {
             const dObj = data?.data;
             setValue('business_unit_id', dObj?.business_unit_information?.name);
-            setValue('patient_id', dObj?.patient_information);
+            setValue('patient_id', dObj?.patient_informations);
             setValue('staff_id', dObj?.staff_information);
             setValue('account_paid_from', dObj?.cusotmers?.cash_account_information);
             setValue('party_name', 'Customer');
@@ -299,30 +298,25 @@ const AddUpdateServiceOrderPayment = () => {
               {
                 type: 'Service Order',
                 name: dObj?.order_number,
-                grand_total: dObj?.grand_total,
-                pending_amount: dObj?.pending_total,
-                allocated: dObj?.pending_total,
+                grand_total: dObj?.net_amount,
+                pending_amount: dObj?.pending_amount,
+                allocated: dObj?.pending_amount,
               },
             ]);
-            setValue('receipt_amount', Number(getFixedAmount(dObj?.pending_total)).toString());
+            setValue('receipt_amount', Number(getFixedAmount(dObj?.pending_amount)).toString());
             dispatch(
               handleSplitPaymentMode({
                 check: 'update',
                 name: 'amount',
                 index: 0,
-                newValue: dObj?.pending_total,
+                newValue: dObj?.pending_amount,
               })
             );
             setTotalObj({
-              allowcated_amt: dObj?.pending_total,
+              allowcated_amt: dObj?.pending_amount,
               unAllowcated_amt: 0,
               diff_amt: 0,
             });
-            dispatch(RandomGeneratedCode('receipt_draft_number'))
-              .unwrap()
-              .then(({ data }) => {
-                if (data?.success) setValue('draft_number', data?.data?.code);
-              });
           }
         });
     } else {
@@ -356,7 +350,7 @@ const AddUpdateServiceOrderPayment = () => {
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
     // var isDuplicate = false;
-    var valueArr = splitPaymentJson?.map((i) => {
+    splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || i?.amount <= 0 || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
       } else {
@@ -370,7 +364,6 @@ const AddUpdateServiceOrderPayment = () => {
       }
       return i.mode_of_payment?.type;
     });
-    // isDuplicate = valueArr.some((item, idx) => valueArr.indexOf(item) != idx);
 
     if (totalPaidAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
@@ -379,6 +372,15 @@ const AddUpdateServiceOrderPayment = () => {
     else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
     // else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
     else {
+      var docArr = [];
+      var docAmt = totalPaidAmt / singleSOPaymentObj?.practitioners?.length;
+      singleSOPaymentObj?.practitioners?.map((item) => {
+        docArr.push({
+          staff_id: item?.staff_id,
+          amount: docAmt,
+        });
+      });
+
       const body = {
         id,
         obj: {
@@ -393,13 +395,13 @@ const AddUpdateServiceOrderPayment = () => {
           allocated_amount: totalObj?.allowcated_amt,
           unallocated_amount: totalObj?.unAllowcated_amt,
           payment_method: modeArr,
-          bill_type: watch('bill_type'),
+          bill_type: watch('bill_type') || 'Cash',
           account_paid_to: watch('account_paid_to')?.id,
           account_paid_from: watch('account_paid_from')?.id,
           comment: watch('comment'),
           service_order: soArr,
           activity_log: '',
-          advance_use: usedAdvance,
+          practitioners: docArr,
         },
       };
 
@@ -407,7 +409,7 @@ const AddUpdateServiceOrderPayment = () => {
         tableData?.map((item) => {
           soArr.push({
             service_order_id: singleSOPaymentObj?.service_order[0]?.id,
-            paid_amount: totalObj?.allowcated_amt,
+            pay_amount: totalObj?.allowcated_amt,
             paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
           });
         });
@@ -440,11 +442,15 @@ const AddUpdateServiceOrderPayment = () => {
         tableData?.map((item) => {
           soArr.push({
             service_order_id: singleSOPaymentObj?.id,
-            paid_amount: totalObj?.allowcated_amt,
-            paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
+            advance_amount: 0,
+            pay_amount: totalObj?.allowcated_amt,
+            // paid_status: item?.allocated === item?.pending_amount ? 'Paid' : 'Partially Paid',
+            advance_use: usedAdvance,
           });
         });
         body.obj.service_order = soArr;
+        console.log({ body });
+        return;
         dispatch(ServiceOrderPaymentDraft(body?.obj))
           .unwrap()
           .then(({ data }) => {

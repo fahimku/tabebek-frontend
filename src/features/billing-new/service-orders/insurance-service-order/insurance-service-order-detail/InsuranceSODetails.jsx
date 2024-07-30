@@ -1,5 +1,5 @@
 import { AccordionDetails, AccordionSummary, Grid } from '@mui/material';
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useRef } from 'react';
 import SOPatientDetail from '../../components/SOPatientDetail';
 import { useForm } from 'react-hook-form';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
@@ -16,13 +16,13 @@ import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import { t } from 'i18next';
 import { useSelector } from 'react-redux';
 import { GetInsServiceOrder, InsSoView } from '../config/ServiceOrderInsuranceApi';
-import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
 import { handleInsSOSelectedItems, handleSOStaffList, setInsSOLoading } from '../config/ServiceOrderInsuranceSlice';
-import { GetSOStaff, GetUnallocatedPayments, SOStaffSp } from '../../config/ServiceOrderApi';
+import { GetSOStaff, SOStaffSp } from '../../config/ServiceOrderApi';
 import { SinglePatientInsurance } from 'src/features/patients/config/PatientApi';
 import { currentTime } from 'src/constants/helper';
 import InsuranceSOSingleDetail from '../insurance-so-single-detail';
 import InsuranceSOMultiDetail from '../insurance-so-multi-detail';
+import ServiceOrderActivityLogs from '../../components/ServiceOrderActivityLogs';
 
 const InsuranceSODetails = () => {
   const dispatch = useDispatch();
@@ -33,11 +33,9 @@ const InsuranceSODetails = () => {
   const viewOnly = state?.isView;
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { insSelectedItems, insSOFooterObj, insSOObj } = useSelector((state) => state.ServiceOrderInsuranceSlice);
-  const { soPatient, fetchObj, serviceOrderStatus, unallocatedPaymentList, totalUnallocatedAmt } = useSelector(
-    (state) => state.ServiceOrderSlice
-  );
+  const { soPatient } = useSelector((state) => state.ServiceOrderSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
-  const { draft_service_order, approve_service_order, service_order_add_item } = roleHasPermissionList;
+  const { approve_service_order } = roleHasPermissionList;
 
   const { control, reset, setValue, watch } = useForm({
     defaultValues: {
@@ -68,28 +66,75 @@ const InsuranceSODetails = () => {
           setValue('order_type', '');
           setValue('warehouses_id', '');
           dispatch(
-            handleUnallocateAmount({
-              check: 'fillAllow',
-              advanceAmt: newObj?.cash_so_information?.credit_applied,
+            handleSOPatient({
+              check: 'REPLACE_OBJ',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                is_group: newObj?.so_section === 'Group',
+                is_multiple: newObj?.so_section === 'Multiple',
+              },
             })
           );
+          if (newObj?.so_section === 'Multiple') {
+          } else {
+            var doctorList = [];
+            newObj?.practitioners?.map((docItem) => {
+              var obj = {
+                staff_id: docItem?.staff_information || '',
+                staff_type: docItem?.type || '',
+                specialty_id: {
+                  ...docItem?.speciality_information,
+                  speciality_name: docItem?.speciality_information?.name,
+                },
+                sub_specialty_id: docItem?.sub_speciality_information,
+                spList: [],
+              };
+              doctorList.push(obj);
+            });
+            dispatch(
+              handleSOStaffList({
+                check: 'REPLACE_ARR',
+                value: doctorList,
+              })
+            );
 
-          const spObj = {
-            id: newObj?.speciality_information?.id,
-            speciality_name: newObj?.speciality_information?.name,
-          };
+            var fValue = {
+              gross_amount: newObj?.gross_amt,
+              discount_amount: newObj?.discount_amt,
+              net_before_vat: newObj?.before_vat_amt,
+              tax: newObj?.vat_amt,
+              // ..................
+              citizen_vat_exemption: newObj?.vat_exempt_amt,
+              net_amount: newObj?.grand_total,
+              quantity: newObj?.quantity,
+              receipt_amount: newObj?.cash_so_information?.receipt_amount,
+              co_insurance_with_vat: newObj?.cash_so_information?.co_insurance_with_vat,
+              co_insurance: newObj?.cash_so_information?.co_insurance,
+              vat_on_co_insurance: newObj?.cash_so_information?.vat_on_co_insurance,
+              //...................
+              care_points: 0,
+              availabe_credit: 0,
+              use_credit: 0,
+              insurance_receivable: newObj?.insurance_so_information?.insurance_receivable,
+              vat_on_insurance_receivable: newObj?.insurance_so_information?.vat_on_insurance_receivable,
+              net_insurance_receivable: newObj?.insurance_so_information?.net_insurance_receivable,
+            };
 
-          dispatch(
-            handleFetchObj({
-              check: 'replaceObj',
-              specialty_id: spObj,
-              sub_specialty_id: newObj?.sub_speciality_information,
-              staff_id: newObj?.staff_information || '',
-              patient_id:
-                { ...newObj?.patient_information, id: newObj?.patient_id, bill_type: newObj?.bill_type } || '',
-            })
-          );
+            dispatch(
+              handleInsSOSelectedItems({
+                check: 'list',
+                newList: newObj?.bill_services,
+                fValue,
+              })
+            );
+          }
         }
+        dispatch(setInsSOLoading(false));
       });
   };
 
@@ -289,7 +334,7 @@ const InsuranceSODetails = () => {
                   required: false,
                 }}
               />
-              {/* <ServiceOrderActivityLogs /> */}
+              <ServiceOrderActivityLogs logsData={insSOObj?.service_order_log} />
             </AccordionDetails>
           </AccordionStyle>
         </Grid>
