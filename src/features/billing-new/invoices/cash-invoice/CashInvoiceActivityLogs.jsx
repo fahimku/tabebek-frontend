@@ -80,20 +80,21 @@ const CashInvoiceActivityLogs = ({ control, viewOnly }) => {
           <HeadTitle>Comments & Activity Logs</HeadTitle>
         </AccordionSummary>
         <AccordionDetails>
-          <MuiTextField
-            name="comment"
-            label={t('Comment')}
-            rows={3}
-            multiline={true}
-            disabled={viewOnly}
-            changehandler={() => {
-              dispatch(handleCashInvoiceStatus(true));
-            }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
+          {!viewOnly && (
+            <MuiTextField
+              name="comment"
+              label={t('Comment')}
+              rows={3}
+              multiline={true}
+              changehandler={() => {
+                dispatch(handleCashInvoiceStatus(true));
+              }}
+              control={control}
+              rules={{
+                required: false,
+              }}
+            />
+          )}
           <CashInvActivityLogs />
         </AccordionDetails>
       </AccordionStyle>

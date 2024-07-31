@@ -7,9 +7,13 @@ import MuiTextField from 'src/components/form/MuiTextField';
 import { HeadTitle, TitleWrapper } from 'src/services/shared/sharedStyle';
 import { handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { useDispatch } from 'react-redux';
+import { useLocation } from 'react-router-dom';
 
-const CashInvoiceCustomer = ({ control, watch, viewOnly }) => {
+const CashInvoiceCustomer = ({ control, watch }) => {
   const dispatch = useDispatch();
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+
   return (
     <>
       <Grid container spacing={2}>
@@ -45,7 +49,7 @@ const CashInvoiceCustomer = ({ control, watch, viewOnly }) => {
           <MuiDatePicker
             name="invoice_date"
             label={t('Date')}
-            readOnly={!watch('show_time_date') }
+            readOnly={!watch('show_time_date')}
             handleChange={() => {
               dispatch(handleCashInvoiceStatus(true));
             }}
@@ -61,7 +65,7 @@ const CashInvoiceCustomer = ({ control, watch, viewOnly }) => {
             name="invoice_time"
             label={t('Time')}
             type="time"
-            disabled={!watch('show_time_date') }
+            disabled={!watch('show_time_date')}
             changehandler={() => {
               dispatch(handleCashInvoiceStatus(true));
             }}

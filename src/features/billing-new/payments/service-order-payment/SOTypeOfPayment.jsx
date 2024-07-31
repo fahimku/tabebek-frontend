@@ -23,7 +23,8 @@ const SOTypeOfPayment = ({ control, watch }) => {
             <HeadTitle>{t('Type of Payment')}</HeadTitle>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiSelect
             name="payment_type"
             label={t('Payment Type')}
@@ -43,7 +44,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} lg={4}>
+        <Grid item xs={12} md={6}>
           <MuiTextField
             name="business_unit_id"
             label={t('Branch')}
@@ -54,7 +55,23 @@ const SOTypeOfPayment = ({ control, watch }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        <Grid
+          item
+          xs={12}
+          sx={{
+            marginBottom: '7px',
+          }}
+        >
+          <MuiCheckBox
+            name="show_time_date"
+            label="Edit date and time?"
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
           <MuiDatePicker
             name="receipt_date"
             label={t('Payment Date')}
@@ -69,7 +86,7 @@ const SOTypeOfPayment = ({ control, watch }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        <Grid item xs={12} md={6}>
           <MuiTextField
             name="receipt_time"
             label={t('Payment Time')}
@@ -79,16 +96,6 @@ const SOTypeOfPayment = ({ control, watch }) => {
             changehandler={() => {
               dispatch(handleSOPaymentStatus(true));
             }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} lg={4}>
-          <MuiCheckBox
-            name="show_time_date"
-            label="Edit date and time?"
             control={control}
             rules={{
               required: false,

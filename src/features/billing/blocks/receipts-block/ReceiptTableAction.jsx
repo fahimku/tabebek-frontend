@@ -75,6 +75,7 @@ const ReceiptTableAction = ({ row, fetchList }) => {
   const printPermission = row?.create_advance_receipt
     ? billing_print_advance_payment?.view
     : billing_print_payment?.view;
+  const isDelete = row?.receipt_status !== 'Approved' && billing_draft_payment?.delete;
 
   return (
     <>
@@ -92,15 +93,15 @@ const ReceiptTableAction = ({ row, fetchList }) => {
           </InvoiceToolbar>
         </PermissionsGate>
 
-        {/* <PermissionsGate access={billing_draft_payment?.edit || billing_draft_payment?.delete || billing_payment?.view}>
+        {isDelete && (
           <IconButton onClick={(event) => handleMenu(event)}>
             <MoreVertIcon />
           </IconButton>
-        </PermissionsGate> */}
+        )}
 
         {menu && (
           <DropDown ddlist={[]} ddWidth="7rem" control={menu} setcontrol={setMenu}>
-            {row?.receipt_status !== 'Approved' && billing_draft_payment?.edit && (
+            {/* {row?.receipt_status !== 'Approved' && billing_draft_payment?.edit && (
               <MenuItem onClick={() => handleEdit()}>Edit</MenuItem>
             )}
             {row?.receipt_status === 'Draft' && billing_payment?.view && (
@@ -108,13 +109,13 @@ const ReceiptTableAction = ({ row, fetchList }) => {
             )}
             {row?.receipt_status === 'Draft' && billing_payment?.view && (
               <MenuItem onClick={() => handleAmend()}>Amend</MenuItem>
-            )}
-            {row?.receipt_status !== 'Approved' && billing_draft_payment?.delete && (
+            )} */}
+            {isDelete && (
               <ReceiptDeleteReasonModal isAdvance={row?.create_advance_receipt} row={row} fetchList={fetchList} />
             )}
-            {row?.receipt_status !== 'Draft' && billing_draft_payment?.delete && (
+            {/* {row?.receipt_status !== 'Draft' && billing_draft_payment?.delete && (
               <PaymentCancelReasonModal row={row} fetchList={fetchList} />
-            )}
+            )} */}
           </DropDown>
         )}
       </Box>

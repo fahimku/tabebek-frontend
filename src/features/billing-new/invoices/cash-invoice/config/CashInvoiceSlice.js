@@ -1,5 +1,6 @@
 import { createSlice } from '@reduxjs/toolkit';
 import { toast } from 'react-toastify';
+import { cashItemsCalculation } from 'src/utils/billingCalculations';
 
 const CashInvoiceSlice = createSlice({
   name: 'cashInvoice',
@@ -7,14 +8,21 @@ const CashInvoiceSlice = createSlice({
     SOInvData: null,
     cashInvoiceStatus: false,
     ciAdvancePaymentsList: [],
+    selectedInvServices: [],
+    invFooterObj: null,
+    isInvLoading: false,
   },
   reducers: {
+    setInvLoading: (state, { payload }) => {
+      state.isInvLoading = payload;
+    },
     handleCashInvoiceStatus: (state, { payload }) => {
       state.cashInvoiceStatus = payload;
     },
     handleCIAdvance: (state, { payload }) => {
       var arr = [...state.ciAdvancePaymentsList];
       if (payload?.check === 'allowAmt') {
+        console.log({ payload });
         if (arr[payload.index]) {
           arr[payload.index].allocate_amount = payload?.newValue;
           state.ciAdvancePaymentsList = arr;
@@ -25,11 +33,84 @@ const CashInvoiceSlice = createSlice({
         state.ciAdvancePaymentsList = [];
       }
     },
+    handleInvPkgServices: (state, { payload }) => {
+      if (payload?.check === 'addService') {
+        var arr = [...state?.selectedInvServices];
+        const sIndex = arr.findIndex((item) => !item?.service_order_id && item?.code === payload?.item?.code);
+        //&& item?.type === 'Service'
+        if (sIndex > -1) arr[sIndex].quantity++;
+        else {
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            actual_quantity: 1,
+            type: 'Service',
+          });
+        }
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'addPackage') {
+        var arr = [...state?.selectedInvServices];
+        const pIndex = arr.findIndex(
+          (item) => !item?.service_order_id && item?.code === payload?.item?.code && item?.type === 'Package'
+        );
+        if (pIndex > -1) {
+          arr[pIndex].quantity++;
+        } else {
+          var serviceArr = [];
+          state?.servicesFromPackagesList?.map((si) => {
+            serviceArr.push({ ...si, actual_quantity: si?.quantity });
+          });
+          arr.push({
+            ...payload?.item,
+            quantity: 1,
+            type: 'Package',
+            services: serviceArr,
+          });
+        }
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'qty') {
+        var arr = [...state?.selectedInvServices];
+
+        arr[payload?.index].quantity = Number(payload?.value);
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'discPercent') {
+        var arr = [...(state?.selectedInvServices || [])];
+        arr[payload?.index].discount = payload?.value;
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'discAmt') {
+        var arr = [...(state?.selectedInvServices || [])];
+        arr[payload?.index].discount_amount = payload?.value;
+
+        const discPercent =
+          Number(payload.value) / (Number(arr[payload.index]?.price) * Number(arr[payload.index]?.quantity));
+        arr[payload.index].discount = (discPercent * 100).toFixed(6);
+
+        state.selectedInvServices = arr;
+      } else if (payload?.check === 'calc') {
+        var arr = [...state?.selectedInvServices];
+        const { newArr, footerObj } = cashItemsCalculation(arr, payload?.c_id, payload?.isDamt);
+
+        state.selectedInvServices = newArr;
+        state.invFooterObj = footerObj;
+      } else if (payload?.check === 'remove') {
+        var arr = [...state?.selectedInvServices];
+        var newArr = arr?.filter((_, index) => index !== payload?.index);
+
+        state.selectedInvServices = newArr;
+      } else if (payload?.check === 'empty') {
+        state.selectedInvServices = [];
+        state.invFooterObj = null;
+      } else if (payload?.check === 'list') {
+        state.selectedInvServices = payload?.newList;
+        state.invFooterObj = payload?.newObj;
+      }
+    },
   },
   extraReducers: {
     ['cashInvoice/GetServiceOrderInvData/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // state.SOInvData = data?.data;
+        state.SOInvData = data?.data;
+        state.selectedInvServices = data?.data?.services;
       }
     },
     ['cashInvoice/CreateCashInvoice/fulfilled']: (_, { payload: { data, status } }) => {
@@ -50,16 +131,24 @@ const CashInvoiceSlice = createSlice({
     ['cashInvoice/AppearDraftInv/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.SOInvData = data?.data;
+        console.log(data?.data);
+        state.selectedInvServices = data?.data?.services;
+      }
+    },
+    ['cashInvoice/ViewInvoice/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.SOInvData = data?.data;
       }
     },
     ['cashInvoice/GetCIAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        state.ciAdvancePaymentsList = data?.data;
+        // state.ciAdvancePaymentsList = data?.data;
       }
     },
   },
 });
 
-export const { handleCashInvoiceStatus, handleCIAdvance } = CashInvoiceSlice.actions;
+export const { setInvLoading, handleCashInvoiceStatus, handleCIAdvance, handleInvPkgServices } =
+  CashInvoiceSlice.actions;
 
 export default CashInvoiceSlice.reducer;

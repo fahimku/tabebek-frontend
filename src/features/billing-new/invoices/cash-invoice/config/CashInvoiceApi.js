@@ -18,8 +18,7 @@ export const GetServiceOrderInvData = createAsyncThunk('cashInvoice/GetServiceOr
 });
 
 export const CreateCashInvoice = createAsyncThunk('cashInvoice/CreateCashInvoice', async (body) => {
-  let result = await apiInstance
-    .post(`/create-invoice`, body)
+  let result = await AsyncInstance.post(`/create-invoice`, body)
     .then((response) => {
       return response;
     })
@@ -31,8 +30,7 @@ export const CreateCashInvoice = createAsyncThunk('cashInvoice/CreateCashInvoice
 });
 
 export const UpdateDraftCashInvoice = createAsyncThunk('cashInvoice/UpdateDraftCashInvoice', async (body) => {
-  let result = await apiInstance
-    .post(`/rephrase-invoice/${body?.id}`, body?.obj)
+  let result = await AsyncInstance.post(`/rephrase-invoice/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -44,8 +42,7 @@ export const UpdateDraftCashInvoice = createAsyncThunk('cashInvoice/UpdateDraftC
 });
 
 export const ApproveDraftCashInvoice = createAsyncThunk('cashInvoice/ApproveDraftCashInvoice', async (body) => {
-  let result = await apiInstance
-    .post(`/approve-invoice/${body?.id}`, body?.obj)
+  let result = await AsyncInstance.post(`/approve-invoice/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -58,6 +55,18 @@ export const ApproveDraftCashInvoice = createAsyncThunk('cashInvoice/ApproveDraf
 
 export const AppearDraftInv = createAsyncThunk('cashInvoice/AppearDraftInv', async (id) => {
   let result = await AsyncInstance.get(`appear-cash-invoice/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewInvoice = createAsyncThunk('cashInvoice/ViewInvoice', async (id) => {
+  let result = await AsyncInstance.get(`view-invoice/${id}`)
     .then((response) => {
       return response;
     })

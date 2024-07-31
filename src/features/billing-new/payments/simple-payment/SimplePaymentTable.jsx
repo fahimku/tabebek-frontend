@@ -145,21 +145,31 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
           />
         </Box>
       </Grid>
-      <Grid item xs={12}>
-        <Box sx={calcWrapper}>
-          <Box className="calclbl">
-            <Box>Total Allocated Amount</Box>
-            <Box className="calcvalue">{fNumber(paymentFooterCalc?.allowcated_amt || 0)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Unallocated Amount</Box>
-            <Box className="calcvalue">{fNumber(paymentFooterCalc?.unAllowcated_amt || 0)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Difference Amount</Box>
-            <Box className="calcvalue">{fNumber(paymentFooterCalc?.diff_amt || 0)}</Box>
-          </Box>
-        </Box>
+      <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
+      <Grid item xs={12} md={6} lg={4} xl={3}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <MuiTextField
+              label="Total Allocated Amount"
+              disabled={true}
+              inputValue={fNumber(paymentFooterCalc?.allowcated_amt || 0)}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField
+              label="Unallocated Amount"
+              disabled={true}
+              inputValue={fNumber(paymentFooterCalc?.unAllowcated_amt || 0)}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField
+              label="Difference Amount"
+              disabled={true}
+              inputValue={fNumber(paymentFooterCalc?.diff_amt || 0)}
+            />
+          </Grid>
+        </Grid>
       </Grid>
     </>
   );

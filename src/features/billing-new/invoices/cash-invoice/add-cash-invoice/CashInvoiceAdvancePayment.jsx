@@ -8,7 +8,7 @@ import { useDispatch } from 'react-redux';
 import { useSelector } from 'react-redux';
 import { handleCIAdvance, handleCashInvoiceStatus } from '../config/CashInvoiceSlice';
 import { LinearIndeterminate } from 'src/components/ui/LinearIndeterminate';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 import { GetCIAdvancePayments } from '../config/CashInvoiceApi';
 
@@ -30,6 +30,7 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   };
 
   const RefName = ({ row }) => {
+    var secString = '';
     const GoToServiceOrder = () => {
       if (row?.section === 'Service Order Amount') {
         navigate(`/billing/billing/view-service-order`, {
@@ -61,24 +62,42 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
         }
       }
     };
-    return (
-      <Box display="flex">
-        <Tooltip title="Go to item payment">
-          <Box className="styledLink" onClick={() => GoToPayment(row)}>
-            {row?.section === 'Service Order Amount' && row?.service_order_information?.order_number}
-            {row?.section === 'Credit Note Amount' && row?.invoice_information?.invoice_number}
-            {row?.section === 'Unallocated Amount' && row?.receipt_information?.receipt_number}
-          </Box>
-        </Tooltip>
-        &nbsp;-&nbsp;
-        <Tooltip title="Go to item Order">
-          <Box className="styledLink" onClick={() => GoToServiceOrder(row)}>
-            {row?.section}
-          </Box>
-        </Tooltip>
-      </Box>
-    );
+
+    if (row?.section === 'Service Order Amount' || row?.section === 'Unallocated Amount') {
+      secString = `REC - ${row?.receipt_information?.receipt_number}`;
+    } else if (row?.section === 'Credit Note Amount') {
+      secString = `CREDIT - ${row?.invoice_information?.invoice_number}`;
+    }
+    return secString;
+    // <Box display="flex">
+    //   <Tooltip title="Go to item payment">
+    //     <Box className="styledLink" onClick={() => GoToPayment(row)}>
+    //       {row?.section === 'Service Order Amount' && row?.service_order_information?.order_number}
+    //       {row?.section === 'Credit Note Amount' && row?.invoice_information?.invoice_number}
+    //       {row?.section === 'Unallocated Amount' && row?.receipt_information?.receipt_number}
+    //     </Box>
+    //   </Tooltip>
+    //   &nbsp;-&nbsp;
+    //   <Tooltip title="Go to item Order">
+    //     <Box className="styledLink" onClick={() => GoToServiceOrder(row)}>
+    //       {row?.section}
+    //     </Box>
+    //   </Tooltip>
+    // </Box>
   };
+
+  const DescColumn = ({ row }) => {
+    var secString = '';
+    if (row?.section === 'Service Order Amount') {
+      secString = `SO - ${row?.service_order_information?.order_number}`;
+    } else if (row?.section === 'Credit Note Amount') {
+      secString = `CREDIT - ${row?.service_order_information?.order_number}`;
+    } else if (row?.section === 'Unallocated Amount') {
+      secString = `REC - ${row?.service_order_information?.order_number}`;
+    }
+    return <>{secString}</>;
+  };
+
   const tableColums = [
     {
       name: 'No.',
@@ -88,16 +107,16 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
       selector: (_, index) => index + 1 || '-',
     },
     {
-      name: 'Ref. Name',
+      name: 'Reference No.',
       sortable: false,
       omit: false,
       selector: (row) => <RefName row={row} />,
     },
     {
-      name: 'Remarks',
+      name: 'Description',
       sortable: false,
       omit: false,
-      selector: (row) => row?.section || '',
+      selector: (row) => <DescColumn row={row} />,
     },
     {
       name: 'Advance Amt.',
@@ -159,16 +178,18 @@ const InvAdvancePaymentTable = ({ tableData, viewOnly, loading }) => {
   );
 };
 
-const CashInvoiceAdvancePayment = ({ viewOnly, pId }) => {
+const CashInvoiceAdvancePayment = () => {
   const dispatch = useDispatch();
-  const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
+  const { state } = useLocation();
+  const viewOnly = state?.isView;
+  const { ciAdvancePaymentsList, SOInvData } = useSelector((state) => state.CashInvoiceSlice);
   const { id } = useParams();
 
   const [loading, setLoading] = useState(false);
 
   const handleCIAdvnaceAmt = () => {
     const body = {
-      patient_id: pId,
+      patient_id: SOInvData?.patient_id,
       invoice_id: id || '',
     };
     setLoading(true);
@@ -211,7 +232,7 @@ const CashInvoiceAdvancePayment = ({ viewOnly, pId }) => {
                   width="12rem"
                   height="2.3rem"
                   marginLeft="0px"
-                  onClick={() => handleCIAdvnaceAmt(pId)}
+                  onClick={() => handleCIAdvnaceAmt()}
                 />
               </Grid>
             )}

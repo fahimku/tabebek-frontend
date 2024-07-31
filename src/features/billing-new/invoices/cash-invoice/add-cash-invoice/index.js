@@ -78,7 +78,7 @@ const AddCashInvoice = () => {
   return (
     <>
       <TitleWrapper>
-        <GoBack to="/billing" />
+        <GoBack to="/billing/invoices" />
         <HeadTitle>
           <Box marginRight={1}>{t(viewOnly ? 'View Cash Invoice' : id ? 'Update Cash Invoice' : 'Cash Invoice')}</Box>
           {id || viewOnly ? SOInvData?.id && <StatusChip row={SOInvData} /> : <MuiChip label="New" />}

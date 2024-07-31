@@ -142,7 +142,7 @@ const PatientInfo = ({ watch, control, setValue }) => {
 
   return (
     <>
-      <Grid item xs={12} md={6} lg={4}>
+      <Grid item xs={12} md={6}>
         <MuiAutoComplete
           ref={patientRef}
           name="patient_id"
@@ -166,23 +166,23 @@ const PatientInfo = ({ watch, control, setValue }) => {
           }}
         />
       </Grid>
-      <Grid item xs={12} md={6} lg={4}>
+      <Grid item xs={12} md={6}>
         <MuiTextField disabled={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
       </Grid>
-      <Grid item xs={12} md={6} lg={4}>
+      <Grid item xs={12} md={6}>
         <MuiTextField
           disabled={true}
           label={t('Country')}
           inputValue={watch('patient_id')?.country_information?.name || watch('patient_id')?.name}
         />
       </Grid>
-      {/* <Grid item xs={12} md={6} lg={4}>
+      {/* <Grid item xs={12} md={6}>
         <MuiTextField disabled={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
       </Grid> */}
-      <Grid item xs={12} md={6} lg={4}>
+      <Grid item xs={12} md={6}>
         <MuiTextField disabled={true} inputValue={watch('patient_id')?.advance_amount} label={t('Advance Amount')} />
       </Grid>
-      <Grid item xs={12} md={6} lg={4}>
+      <Grid item xs={12} md={6}>
         <MuiTextField disabled={true} inputValue={watch('patient_id')?.due_amount} label={t('Due Amount')} />
       </Grid>
     </>

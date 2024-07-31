@@ -30,7 +30,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
             <HeadTitle>{t('Payment From / To')}</HeadTitle>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="party_type"
             label={t('Party Type')}
@@ -49,7 +49,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="party_name"
             label={t('Party')}
@@ -71,7 +71,7 @@ const PaymentFromTo = ({ watch, control, setValue }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        <Grid item xs={12} md={6}>
           <MuiTextField
             name="party_bank_account"
             label={t('Party Bank Account')}

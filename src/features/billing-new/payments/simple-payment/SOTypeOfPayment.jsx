@@ -73,7 +73,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
             <HeadTitle>{t('Type of Payment')}</HeadTitle>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        {/* <Grid item xs={12} md={6}>
           <MuiTextField
             name="draft_number"
             label={t('Payment No.')}
@@ -83,8 +83,8 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
               required: false,
             }}
           />
-        </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        </Grid> */}
+        <Grid item xs={12} md={6}>
           <MuiSelect
             name="payment_type"
             label={t('Payment Type')}
@@ -102,7 +102,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
             ))}
           </MuiSelect>
         </Grid>
-        <Grid item xs={12} lg={4}>
+        <Grid item xs={12} md={6}>
           <MuiTextField
             name="business_unit_id"
             label={t('Branch')}
@@ -114,7 +114,23 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        <Grid
+          item
+          xs={12}
+          sx={{
+            marginBottom: '7px',
+          }}
+        >
+          <MuiCheckBox
+            name="show_time_date"
+            label="Edit date and time?"
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
           <MuiDatePicker
             name="receipt_date"
             label={t('Payment Date')}
@@ -129,7 +145,7 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+        <Grid item xs={12} md={6}>
           <MuiTextField
             name="receipt_time"
             label={t('Payment Time')}
@@ -139,16 +155,6 @@ const SOTypeOfPayment = ({ control, setValue, watch }) => {
             changehandler={() => {
               dispatch(handleSOPaymentStatus(true));
             }}
-            control={control}
-            rules={{
-              required: false,
-            }}
-          />
-        </Grid>
-        <Grid item xs={12} lg={4}>
-          <MuiCheckBox
-            name="show_time_date"
-            label="Edit date and time?"
             control={control}
             rules={{
               required: false,
