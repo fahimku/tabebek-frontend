@@ -32,8 +32,12 @@ const BillsPaymentSlice = createSlice({
     InvPaymentObj: null,
     patientAdvncPaymentList: [],
     checkedIdsArr: [],
+    paymentLoading: false,
   },
   reducers: {
+    setPaymentLoading: (state, { payload }) => {
+      state.paymentLoading = payload;
+    },
     handleSOPaymentStatus: (state, { payload }) => {
       state.soPaymentStatus = payload;
     },
@@ -458,6 +462,11 @@ const BillsPaymentSlice = createSlice({
         state.singleSOPaymentObj = data?.data;
       }
     },
+    ['billspayment/ServiceOrderDirectPayment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
     ['billspayment/InvPayment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.InvPaymentObj = data?.data;
@@ -482,6 +491,7 @@ const BillsPaymentSlice = createSlice({
 });
 
 export const {
+  setPaymentLoading,
   handleSOPaymentStatus,
   handleCheckedIdsArr,
   handleSplitPaymentMode,

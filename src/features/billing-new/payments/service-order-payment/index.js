@@ -13,6 +13,7 @@ import {
   GetPatientAdvancePayments,
   GetSingeSOPayment,
   PaymentDateTime,
+  ServiceOrderDirectPayment,
   ServiceOrderPaymentApprove,
   ServiceOrderPaymentDraft,
   ServiceOrderPaymentUpdateDraft,
@@ -30,9 +31,11 @@ import {
   handleSOPaymentAdvance,
   handleSOPaymentStatus,
   handleSplitPaymentMode,
+  setPaymentLoading,
 } from '../config/BillsPaymentSlice';
 import SOPaymentAdvance from './SOPaymentAdvance';
 import moment from 'moment';
+import { LoadingButton } from '@mui/lab';
 
 const AddUpdateServiceOrderPayment = () => {
   const dispatch = useDispatch();
@@ -64,9 +67,8 @@ const AddUpdateServiceOrderPayment = () => {
       payment_type: 'Receive',
     },
   });
-  const { singleSOPaymentObj, soPaymentStatus, splitPaymentJson, patientAdvncPaymentList } = useSelector(
-    (state) => state?.BillsPaymentSlice
-  );
+  const { singleSOPaymentObj, soPaymentStatus, splitPaymentJson, patientAdvncPaymentList, paymentLoading } =
+    useSelector((state) => state?.BillsPaymentSlice);
   const { roleHasPermissionList } = useSelector((state) => state.AuthSlice);
   const { billing_draft_payment, billing_approve_payment } = roleHasPermissionList;
 
@@ -176,19 +178,32 @@ const AddUpdateServiceOrderPayment = () => {
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                dObj?.service_order?.advance_use?.forEach((item, index) => {
-                  const indx = data?.data?.findIndex((i) => i?.id === item?.from_id);
-                  if (data?.data[indx]?.id) {
-                    dispatch(
-                      handleSOPaymentAdvance({
-                        check: 'list',
-                        newList: [data?.data[indx]],
-                      })
-                    );
+                var newArr = [];
+                data?.data?.map((item) => {
+                  const sObj = dObj?.service_order?.advance_use?.find((i) => i?.from_id === item?.id);
+                  if (sObj) {
+                    newArr.push({ ...item, settle_id: sObj?.settle_id, allocate_amount: sObj?.amount });
+                  } else {
+                    newArr.push(item);
                   }
                 });
+
+                dispatch(
+                  handleSOPaymentAdvance({
+                    check: 'list',
+                    newList: newArr,
+                  })
+                );
               }
+              if (billing_approve_payment?.add) {
+                dispatch(handleSOPaymentStatus(false));
+              } else {
+                dispatch(handleSOPaymentStatus(true));
+              }
+              dispatch(setPaymentLoading(false));
             });
+        } else {
+          dispatch(setPaymentLoading(false));
         }
       });
   };
@@ -248,16 +263,16 @@ const AddUpdateServiceOrderPayment = () => {
           };
 
           dObj?.service_order?.map((item) => {
-            needToSaveObj.name = item?.service_order_information?.order_number;
-            needToSaveObj.grand_total = item?.service_order_information?.grand_total;
-            needToSaveObj.pending_amount = item?.service_order_information?.pending_total;
-            if (dObj?.receipt_amount > item?.service_order_information?.pending_total) {
-              needToSaveObj.allocated = item?.service_order_information?.pending_total;
+            needToSaveObj.name = item?.order_number;
+            needToSaveObj.grand_total = item?.net_amount;
+            needToSaveObj.pending_amount = item?.pending_amount;
+            if (dObj?.receipt_amount > item?.pending_amount) {
+              needToSaveObj.allocated = item?.pending_amount;
 
-              totalValue.allowcated_amt = item?.service_order_information?.pending_total;
-              totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.service_order_information?.pending_total;
+              totalValue.allowcated_amt = item?.pending_amount;
+              totalValue.unAllowcated_amt = dObj?.receipt_amount - item?.pending_amount;
             } else {
-              needToSaveObj.allocated = item?.paid_amount;
+              needToSaveObj.allocated = item?.pay_amount;
               totalValue.allowcated_amt = dObj?.allocated_amount;
               totalValue.unAllowcated_amt = dObj?.unallocated_amount;
             }
@@ -326,6 +341,26 @@ const AddUpdateServiceOrderPayment = () => {
     }
   }, []);
 
+  const handleDirectPayment = (advanceTotal, usedAdvance) => {
+    const body = {
+      service_order_id: id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id,
+      advance_amount: advanceTotal,
+      business_unit_id: singleSOPaymentObj?.business_unit_id,
+      patient_id: singleSOPaymentObj?.patient_id,
+      receipt_date: watch('receipt_date') ? getDateFormate(new Date(watch('receipt_date'))) : '',
+      receipt_time: watch('receipt_time'),
+      advance_use: usedAdvance,
+    };
+    dispatch(ServiceOrderDirectPayment(body))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          navigate('/billing/receipts');
+        }
+        dispatch(setPaymentLoading(false));
+      });
+  };
+
   const handleServiceOrderPayment = (type) => {
     const advanceTotal = patientAdvncPaymentList?.reduce((a, object) => {
       return a + parseFloat(object?.allocate_amount);
@@ -335,7 +370,6 @@ const AddUpdateServiceOrderPayment = () => {
     var modeArr = [];
     var isFilled = [];
     var modeAmtSum = splitPaymentJson.reduce((a, c) => a + parseFloat(c?.amount), 0);
-    // var isDuplicate = false;
     splitPaymentJson?.map((i) => {
       if (!i?.mode_of_payment?.type || i?.amount <= 0 || (!i?.trans_id && i?.mode_of_payment?.type !== 'Cash')) {
         isFilled.push(true);
@@ -354,10 +388,10 @@ const AddUpdateServiceOrderPayment = () => {
     if (totalPaidAmt <= 0) toast.warn('Paid amount should not be empty.');
     else if (totalObj?.diff_amt > 0) toast.warn('Difference should be 0.');
     else if (isFilled?.length > 0 && rAmt > 0) toast.warn('Payment mode fields should not be empty.');
-    // else if (isDuplicate) toast.warn('Duplicate mode of payment.');
-    else if (modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
+    else if (rAmt > 0 && modeAmtSum !== rAmt) toast.warn('Payment mode amount incorrect.');
     // else if (!watch('account_paid_to') && !watch('account_paid_from')) toast.warn('please select account.');
     else {
+      dispatch(setPaymentLoading(true));
       var docArr = [];
       var docAmt = totalObj?.allowcated_amt / singleSOPaymentObj?.practitioners?.length;
       singleSOPaymentObj?.practitioners?.map((item) => {
@@ -371,6 +405,7 @@ const AddUpdateServiceOrderPayment = () => {
         if (item?.allocate_amount > 0) {
           usedAdvance.push({
             id: item?.id,
+            settle_id: item?.settle_id,
             branch_receipt_id: item?.branch_receipt_id,
             allocate_amount: parseFloat(item?.allocate_amount),
             section: item?.section,
@@ -380,7 +415,7 @@ const AddUpdateServiceOrderPayment = () => {
       var soObj = {
         service_order_id: id ? singleSOPaymentObj?.service_order?.id : singleSOPaymentObj?.id,
         advance_amount: advanceTotal || 0,
-        pay_amount: totalObj?.allowcated_amt,
+        pay_amount: totalObj?.allowcated_amt - advanceTotal,
         advance_use: usedAdvance,
       };
 
@@ -395,7 +430,7 @@ const AddUpdateServiceOrderPayment = () => {
           staff_id: singleSOPaymentObj?.staff_id,
           advance_amount: 0,
           receipt_amount: rAmt,
-          allocated_amount: totalObj?.allowcated_amt,
+          allocated_amount: totalObj?.allowcated_amt - advanceTotal,
           unallocated_amount: totalObj?.unAllowcated_amt,
           payment_method: modeArr,
           bill_type: watch('bill_type') || 'Cash',
@@ -408,47 +443,42 @@ const AddUpdateServiceOrderPayment = () => {
         },
       };
 
-      console.log(body);
-
-      if (id) {
-        if (type === 'Draft') {
-          dispatch(ServiceOrderPaymentUpdateDraft(body))
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                if (billing_approve_payment?.add) {
-                  dispatch(handleSOPaymentStatus(false));
+      if (rAmt === 0) {
+        handleDirectPayment(advanceTotal, usedAdvance);
+      } else {
+        if (id) {
+          if (type === 'Draft') {
+            dispatch(ServiceOrderPaymentUpdateDraft(body))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  GetSinglePaymentWithId(id);
                 } else {
-                  dispatch(handleSOPaymentStatus(true));
+                  dispatch(setPaymentLoading(false));
                 }
-                GetSinglePaymentWithId(id);
-              }
-            });
+              });
+          } else {
+            dispatch(ServiceOrderPaymentApprove(body))
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success) {
+                  navigate('/billing/receipts');
+                }
+                dispatch(setPaymentLoading(false));
+              });
+          }
         } else {
-          dispatch(ServiceOrderPaymentApprove(body))
+          dispatch(ServiceOrderPaymentDraft(body?.obj))
             .unwrap()
             .then(({ data }) => {
               if (data?.success) {
-                dispatch(handlePaymentReset());
-                dispatch(handleSOPaymentStatus(false));
-                navigate('/billing');
+                GetSinglePaymentWithId(data?.data?.id);
+                navigate(`/billing/receipts/service-order-payment/${data?.data?.id}`);
+              } else {
+                dispatch(setPaymentLoading(false));
               }
             });
         }
-      } else {
-        dispatch(ServiceOrderPaymentDraft(body?.obj))
-          .unwrap()
-          .then(({ data }) => {
-            if (data?.success) {
-              if (billing_approve_payment?.add) {
-                dispatch(handleSOPaymentStatus(false));
-              } else {
-                dispatch(handleSOPaymentStatus(true));
-              }
-              GetSinglePaymentWithId(data?.data?.id);
-              navigate(`/billing/receipts/service-order-payment/${data?.data?.id}`);
-            }
-          });
       }
     }
   };
@@ -479,8 +509,8 @@ const AddUpdateServiceOrderPayment = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/billing" />
-          {id ? t('Update Payment') : t('New Payment')}
+          <GoBack to="/billing/receipts" />
+          {id ? t('Update Payment') : t('Payment')}
         </HeadTitle>
       </TitleWrapper>
 
@@ -490,13 +520,7 @@ const AddUpdateServiceOrderPayment = () => {
             <SOTypeOfPayment control={control} watch={watch} />
           </Grid>
           <Grid item xs={12} md={6}>
-            <SOPaymentMode handleAdded={handleAdded} />
-          </Grid>
-          <Grid item xs={12} md={6}>
             <SOPaymentFromTo watch={watch} control={control} />
-          </Grid>
-          <Grid item xs={12}>
-            <SOPaymentAccountCollapse control={control} watch={watch} />
           </Grid>
           {!viewOnly && (
             <Grid item xs={12}>
@@ -528,33 +552,48 @@ const AddUpdateServiceOrderPayment = () => {
             totalObj={totalObj}
             setTotalObj={setTotalObj}
           />
+          <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
+          <Grid item xs={12} md={6} lg={4} xl={3}>
+            <SOPaymentMode handleAdded={handleAdded} />
+          </Grid>
+
           {!viewOnly && (
             <Grid item xs={12} align="right">
               {!soPaymentStatus && billing_approve_payment?.add && id ? (
-                <MuiSubmitBtn
-                  variant="contained"
-                  width="9rem"
+                <LoadingButton
+                  loading={paymentLoading}
+                  type="button"
+                  // disabled={isSaveDisable}
                   disabled={!singleSOPaymentObj?.id}
-                  text="Save as approve"
+                  width="9rem"
+                  variant="contained"
                   onClick={() => handleServiceOrderPayment('Approved')}
-                />
+                >
+                  Save as Approve
+                </LoadingButton>
               ) : (
                 (soPaymentStatus || billing_draft_payment?.add) && (
-                  <MuiSubmitBtn
-                    variant="contained"
+                  <LoadingButton
+                    loading={paymentLoading}
+                    type="button"
                     width="9rem"
-                    text="save as draft"
+                    variant="contained"
                     onClick={() => handleServiceOrderPayment('Draft')}
-                  />
+                  >
+                    Save as Draft
+                  </LoadingButton>
                 )
               )}
             </Grid>
           )}
-          {viewOnly && (
+          {viewOnly && watch('show_time_date') && (
             <Grid item xs={12} align="right">
               <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
             </Grid>
           )}
+          <Grid item xs={12}>
+            <SOPaymentAccountCollapse control={control} watch={watch} />
+          </Grid>
           <Grid item xs={12}>
             <SOPaymentActivityLogs control={control} />
           </Grid>

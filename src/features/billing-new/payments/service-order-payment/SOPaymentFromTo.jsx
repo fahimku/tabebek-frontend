@@ -21,7 +21,8 @@ const SOPaymentFromTo = ({ watch, control }) => {
             <HeadTitle>{t('Payment From / To')}</HeadTitle>
           </TitleWrapper>
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiAutoComplete
             name="party_type"
             label={t('Party Type')}
@@ -40,7 +41,8 @@ const SOPaymentFromTo = ({ watch, control }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiTextField
             name="party_name"
             label={t('Party')}
@@ -51,7 +53,8 @@ const SOPaymentFromTo = ({ watch, control }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiTextField
             name="party_bank_account"
             label={t('Party Bank Account')}
@@ -62,7 +65,8 @@ const SOPaymentFromTo = ({ watch, control }) => {
             }}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiTextField
             label={t('Patient Name')}
             disabled={true}
@@ -71,23 +75,28 @@ const SOPaymentFromTo = ({ watch, control }) => {
             } ${watch('patient_id')?.family_name || ''} `}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiTextField disabled={true} label={t('National ID')} inputValue={watch('patient_id')?.iqama_id_no} />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiTextField disabled={true} label={t('Country')} inputValue={watch('patient_id')?.name} />
         </Grid>
-        {/* <Grid item xs={12} md={6} lg={4}>
+        {/* 
+        <Grid item xs={12} md={6}>
           <MuiTextField disabled={true} label={t('Gender')} inputValue={watch('patient_id')?.gender} />
         </Grid> */}
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiTextField
             disabled={true}
             inputValue={watch('patient_id')?.advance_amount || 0}
             label={t('Advance Amount')}
           />
         </Grid>
-        <Grid item xs={12} md={6} lg={4}>
+
+        <Grid item xs={12} md={6}>
           <MuiTextField
             disabled={true}
             inputValue={fNumber(watch('patient_id')?.due_amount) || 0}

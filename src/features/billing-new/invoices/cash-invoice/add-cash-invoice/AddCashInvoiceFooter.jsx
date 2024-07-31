@@ -9,11 +9,12 @@ import ModesOfPayment from 'src/features/billing-new/components/ModesOfPayment';
 import { useLocation } from 'react-router-dom';
 import { getFixedAmount } from 'src/constants/helper';
 
-const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOnly, handleAdded, setBtnLoading }) => {
+const AddCashInvoiceFooter = ({ control, watch, setValue, handleAdded }) => {
   const dispatch = useDispatch();
   const { state } = useLocation();
+  const viewOnly = state?.isView;
   const { splitPaymentJson } = useSelector((state) => state?.BillsPaymentSlice);
-  const { ciAdvancePaymentsList } = useSelector((state) => state.CashInvoiceSlice);
+  const { ciAdvancePaymentsList, invFooterObj } = useSelector((state) => state.CashInvoiceSlice);
 
   useEffect(() => {
     const newAdvance = ciAdvancePaymentsList.reduce((a, item) => a + parseFloat(item?.allocate_amount), 0);
@@ -21,56 +22,41 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
       setValue('advance_amount', newAdvance || 0);
     }
     if (state?.section_type === 'Calendar' || state?.section_type === 'CalendarScreen') {
-      setValue('receipt_amount', newAdvance > 0 ? 0 : totalObj?.net_amount);
+      setValue('receipt_amount', newAdvance > 0 ? 0 : invFooterObj?.net_amount);
     }
-    setBtnLoading(false);
   }, [ciAdvancePaymentsList]);
 
-  // setValue('advance_amount', fNumber(totalObj?.net_amount));
-  //     ciAdvancePaymentsList?.map((item, indx) => {
-  //       dispatch(
-  //         handleCIAdvance({
-  //           check: 'allowAmt',
-  //           newValue: totalObj?.net_amount,
-  //           index: indx,
-  //         })
-  //       );
-  //     });
-
   const handleReceiptAmt = (newValue) => {
-    var netAmt = getFixedAmount(totalObj?.net_amount);
-    var value = parseFloat(newValue);
-    if (value >= netAmt) setValue('receipt_amount', totalObj?.net_amount);
-    else {
-      setValue('receipt_amount', newValue);
-    }
+    if (!newValue || newValue < 0) setValue('receipt_amount', 0);
     dispatch(handleCashInvoiceStatus(true));
+    if (newValue >= Number(invFooterObj?.net_amount)) setValue('receipt_amount', invFooterObj?.net_amount);
+    else setValue('receipt_amount', newValue);
   };
 
   return (
     <>
       <Grid container spacing={2}>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Gross Amount" disabled={true} inputValue={fNumber(totalObj?.gross_amount)} />
+          <MuiTextField label="Gross Amount" disabled={true} inputValue={fNumber(invFooterObj?.gross_amount)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Discount Amount" disabled={true} inputValue={fNumber(totalObj?.discount_amount)} />
+          <MuiTextField label="Discount Amount" disabled={true} inputValue={fNumber(invFooterObj?.discount_amount)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Total Before VAT" disabled={true} inputValue={fNumber(totalObj?.before_vat)} />
+          <MuiTextField label="Total Before VAT" disabled={true} inputValue={fNumber(invFooterObj?.before_vat)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(totalObj?.vat)} />
+          <MuiTextField label="Total VAT" disabled={true} inputValue={fNumber(invFooterObj?.vat)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
             label="Citizen VAT Exemption"
             disabled={true}
-            inputValue={fNumber(totalObj?.citizen_vat_exemption)}
+            inputValue={fNumber(invFooterObj?.citizen_vat_exemption)}
           />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
-          <MuiTextField label="Net Amount" disabled={true} inputValue={getFixedAmount(totalObj?.net_amount)} />
+          <MuiTextField label="Net Amount" disabled={true} inputValue={Number(invFooterObj?.net_amount)?.toFixed(2)} />
         </Grid>
         <Grid item xs={12} md={12} lg={6}>
           <MuiTextField
@@ -90,7 +76,6 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
             label="Receipt Amount"
             type="number"
             disabled={viewOnly}
-            inputValue={Number(getFixedAmount(watch('receipt_amount'))).toString()}
             changehandler={(newValue) => handleReceiptAmt(newValue)}
             control={control}
             rules={{
@@ -106,59 +91,4 @@ const AddCashInvoiceFooter = ({ totalObj, control, watch, setValue, buID, viewOn
   );
 };
 
-// const handleModeOpen = () => {
-//   if (paymentModeList?.length === 0) {
-//     dispatch(BranchPaymentModes(buID))
-//       .unwrap()
-//       .then(({ data }) => {
-//         if (data?.success) {
-//           setPaymentModeList(data?.data);
-//         }
-//       });
-//   }
-// };
-
 export default AddCashInvoiceFooter;
-{
-  /* <Box className="calclbl">
-            <Box>Payment Method</Box>
-            <Box className="calcvalue">
-              <MuiAutoComplete
-                name="payment_mode_id"
-                label=""
-                disabled={viewOnly}
-                list={paymentModeList}
-                isOptionEqualToValue={(option, value) => option?.id === value?.id}
-                getOptionLabel={(option) => option?.mode || ''}
-                changehandler={(newValue) => {
-                  if (newValue?.mode === 'Cash') {
-                    setValue('payment_transaction_id', '');
-                  }
-                  dispatch(handleCashInvoiceStatus(true));
-                }}
-                onOpen={() => handleModeOpen()}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Payment Reference</Box>
-            <Box className="calcvalue">
-              <MuiTextField
-                name="payment_transaction_id"
-                label=""
-                disabled={viewOnly}
-                changehandler={() => {
-                  dispatch(handleCashInvoiceStatus(true));
-                }}
-                control={control}
-                rules={{
-                  required: false,
-                }}
-              />
-            </Box>
-          </Box> */
-}

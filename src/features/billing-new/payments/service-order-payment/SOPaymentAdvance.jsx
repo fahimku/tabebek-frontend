@@ -64,6 +64,7 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
   };
 
   const RefName = ({ row }) => {
+    var secString = '';
     const GoToServiceOrder = () => {
       if (row?.section === 'Service Order Amount') {
         navigate(`/billing/view-service-order`, {
@@ -93,13 +94,20 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
         });
       }
     };
+    if (row?.section === 'Service Order Amount') {
+      secString = `SO - ${row?.service_order_information?.order_number}`;
+    } else if (row?.section === 'Credit Note Amount') {
+      secString = `CREDIT - ${row?.invoice_information?.invoice_number}`;
+    } else if (row?.section === 'Unallocated Amount') {
+      secString = `REC - ${row?.receipt_information?.receipt_number}`;
+    }
     return (
-      <Box display="flex">
+      <>
+        {secString}
+        {/* <Box display="flex">
         <Tooltip title="Go to item payment">
           <Box className="styledLink" onClick={() => GoToPayment(row)}>
-            {row?.section === 'Service Order Amount' && row?.service_order_information?.order_number}
-            {row?.section === 'Credit Note Amount' && row?.invoice_information?.invoice_number}
-            {row?.section === 'Unallocated Amount' && row?.receipt_information?.receipt_number}
+            {secString}
           </Box>
         </Tooltip>
         &nbsp;-&nbsp;
@@ -108,8 +116,21 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
             {row?.section}
           </Box>
         </Tooltip>
-      </Box>
+      </Box> */}
+      </>
     );
+  };
+
+  const DescColumn = ({ row }) => {
+    var secString = '';
+    if (row?.section === 'Service Order Amount') {
+      secString = `${row?.section}`;
+    } else if (row?.section === 'Credit Note Amount') {
+      secString = `${row?.section}`;
+    } else if (row?.section === 'Unallocated Amount') {
+      secString = `${row?.section}`;
+    }
+    return <>{secString}</>;
   };
 
   const tableColums = [
@@ -124,14 +145,13 @@ const SOAdvancePaymentTable = ({ paymentTable, setPaymentTable, setTotalObj, tot
       name: 'Reference No.',
       sortable: false,
       omit: false,
-      selector: (row) => <RefName row={row} />,
+      cell: (row) => <RefName row={row} />,
     },
     {
       name: 'Description',
       sortable: false,
       omit: false,
-      cell: (row) => <CustomTableCell value={row?.packg_details || ''} />,
-      selector: (row) => row?.packg_details || '',
+      cell: (row) => <DescColumn row={row} />,
     },
     // {
     //   name: 'Qty',

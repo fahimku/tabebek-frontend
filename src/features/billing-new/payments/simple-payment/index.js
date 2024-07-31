@@ -858,7 +858,7 @@ const AddUpdateSimplePayment = () => {
     <>
       <TitleWrapper>
         <HeadTitle>
-          <GoBack to="/billing" />
+          <GoBack to="/billing/receipts" />
           {viewOnly ? t('Payment') : id ? t('Update Payment') : t('New Payment')}
         </HeadTitle>
       </TitleWrapper>
@@ -869,13 +869,7 @@ const AddUpdateSimplePayment = () => {
             <SOTypeOfPayment control={control} watch={watch} setValue={setValue} />
           </Grid>
           <Grid item xs={12} md={6}>
-            <PaymentMode setValue={setValue} handleAdded={handleAdded} />
-          </Grid>
-          <Grid item xs={12} md={6}>
             <PaymentFromTo watch={watch} control={control} setValue={setValue} />
-          </Grid>
-          <Grid item xs={12}>
-            <SOPaymentAccountCollapse watch={watch} control={control} />
           </Grid>
           {watch('payment_type') === 'Receive' && paymentPendingInvoiceList?.length > 0 && (
             <Grid item xs={12}>
@@ -895,6 +889,10 @@ const AddUpdateSimplePayment = () => {
           {watch('payment_type') === 'Pay' && (
             <RefundPaymentTable control={control} watch={watch} setValue={setValue} />
           )}
+          <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
+          <Grid item xs={12} md={6} lg={4} xl={3}>
+            <PaymentMode setValue={setValue} handleAdded={handleAdded} />
+          </Grid>
           {!viewOnly && (
             <Grid item xs={12} align="right">
               {!soPaymentStatus && billing_approve_payment?.add && id ? (
@@ -934,6 +932,9 @@ const AddUpdateSimplePayment = () => {
               <MuiSubmitBtn variant="contained" width="9rem" text="save" onClick={() => handleApprovedSave()} />
             </Grid>
           )}
+          <Grid item xs={12}>
+            <SOPaymentAccountCollapse watch={watch} control={control} />
+          </Grid>
           <Grid item xs={12}>
             <SOPaymentActivityLogs control={control} />
           </Grid>

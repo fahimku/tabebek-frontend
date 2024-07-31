@@ -26,6 +26,17 @@ const CashInvoicePatient = ({ control, watch }) => {
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
+            name="bill_type"
+            label={t('Bill Type')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
             name="patient_gender"
             label={t('Gender')}
             disabled={true}
@@ -37,8 +48,8 @@ const CashInvoicePatient = ({ control, watch }) => {
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
-            name="patient_country"
-            label={t('Country')}
+            name="patient_IqamaID"
+            label={t('Iqama/ID')}
             disabled={true}
             control={control}
             rules={{
@@ -48,8 +59,30 @@ const CashInvoicePatient = ({ control, watch }) => {
         </Grid>
         <Grid item xs={12} md={6}>
           <MuiTextField
-            name="patient_IqamaID"
-            label={t('ID/Iqama')}
+            name="patient_advance_amount"
+            label={t('Advance Amount')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="due_amount"
+            label={t('Due Amount')}
+            disabled={true}
+            control={control}
+            rules={{
+              required: false,
+            }}
+          />
+        </Grid>
+        <Grid item xs={12} md={6}>
+          <MuiTextField
+            name="patient_country"
+            label={t('Country')}
             disabled={true}
             control={control}
             rules={{

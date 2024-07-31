@@ -127,7 +127,7 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
       <AccordionStyle defaultExpanded={advancePaymentList > 0 ? true : false}>
         <AccordionSummary expandIcon={<ExpandMoreIcon />} aria-controls="panel1a-content" id="panel1a-header">
           <HeadTitle>
-            Settle Advance
+            Advance Payments
             <Typography
               component="span"
               sx={{

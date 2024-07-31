@@ -95,19 +95,20 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
       name: 'Allocated',
       sortable: false,
       omit: false,
-      selector: (row, index) => {
-        return (
-          <>
-            <MuiTextField
-              label=""
-              type="number"
-              disabled={viewOnly || true}
-              inputValue={Number(getFixedAmount(row?.allocated)).toString()}
-              changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
-            />
-          </>
-        );
-      },
+      selector: (row, index) => row?.allocated || 0,
+      //   {
+      //   return (
+      //     <>
+      //       <MuiTextField
+      //         label=""
+      //         type="number"
+      //         disabled={viewOnly || true}
+      //         inputValue={Number(getFixedAmount(row?.allocated)).toString()}
+      //         changehandler={(newValue) => handleAllocatedAmt(newValue, row, index)}
+      //       />
+      //     </>
+      //   );
+      // },
     },
   ];
 
@@ -171,21 +172,27 @@ const SOPaymentTable = ({ control, watch, setValue, tableData, setTableData, tot
           />
         </Box>
       </Grid>
-      <Grid item xs={12}>
-        <Box sx={calcWrapper}>
-          <Box className="calclbl">
-            <Box>Total Allocated Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.allowcated_amt || 0)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Unallocated Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.unAllowcated_amt || 0)}</Box>
-          </Box>
-          <Box className="calclbl">
-            <Box>Difference Amount</Box>
-            <Box className="calcvalue">{fNumber(totalObj?.diff_amt || 0)}</Box>
-          </Box>
-        </Box>
+      <Grid item xs={12} md={6} lg={8} xl={9}></Grid>
+      <Grid item xs={12} md={6} lg={4} xl={3}>
+        <Grid container spacing={2}>
+          <Grid item xs={12}>
+            <MuiTextField
+              label="Total Allocated Amount"
+              disabled={true}
+              inputValue={fNumber(totalObj?.allowcated_amt || 0)}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField
+              label="Unallocated Amount"
+              disabled={true}
+              inputValue={fNumber(totalObj?.unAllowcated_amt || 0)}
+            />
+          </Grid>
+          <Grid item xs={12}>
+            <MuiTextField label="Difference Amount" disabled={true} inputValue={fNumber(totalObj?.diff_amt || 0)} />
+          </Grid>
+        </Grid>
       </Grid>
     </>
   );

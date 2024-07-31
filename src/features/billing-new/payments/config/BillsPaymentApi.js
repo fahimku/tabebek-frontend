@@ -16,8 +16,7 @@ export const GetSingeSOPayment = createAsyncThunk('billspayment/GetSingeSOPaymen
 });
 
 export const GetDraftSOPayment = createAsyncThunk('billspayment/GetDraftSOPayment', async (id) => {
-  let result = await apiInstance
-    .get(`view-draft-so-receipt/${id}`)
+  let result = await AsyncInstance.get(`view-draft-so-receipt/${id}`)
     .then((response) => {
       return response;
     })
@@ -29,8 +28,7 @@ export const GetDraftSOPayment = createAsyncThunk('billspayment/GetDraftSOPaymen
 });
 
 export const ServiceOrderPaymentDraft = createAsyncThunk('billspayment/ServiceOrderPaymentDraft', async (body) => {
-  let result = await apiInstance
-    .post(`draft-so-receipt`, body)
+  let result = await AsyncInstance.post(`draft-so-receipt`, body)
     .then((response) => {
       return response;
     })
@@ -43,7 +41,19 @@ export const ServiceOrderPaymentDraft = createAsyncThunk('billspayment/ServiceOr
 
 export const ServiceOrderPaymentView = createAsyncThunk('billspayment/ServiceOrderPaymentView', async (id) => {
   let result = await apiInstance
-    .get(`view-approve-service-order-receipt/${id}`)
+    .get(`view-approve-so-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ServiceOrderDirectPayment = createAsyncThunk('billspayment/ServiceOrderDirectPayment', async (body) => {
+  let result = await AsyncInstance.post(`create-so-advance-receipt`, body)
     .then((response) => {
       return response;
     })
@@ -57,8 +67,7 @@ export const ServiceOrderPaymentView = createAsyncThunk('billspayment/ServiceOrd
 export const ServiceOrderPaymentUpdateDraft = createAsyncThunk(
   'billspayment/ServiceOrderPaymentUpdateDraft',
   async (body) => {
-    let result = await apiInstance
-      .post(`update-so-receipt/${body?.id}`, body?.obj)
+    let result = await AsyncInstance.post(`update-so-receipt/${body?.id}`, body?.obj)
       .then((response) => {
         return response;
       })
@@ -71,8 +80,7 @@ export const ServiceOrderPaymentUpdateDraft = createAsyncThunk(
 );
 
 export const ServiceOrderPaymentApprove = createAsyncThunk('billspayment/ServiceOrderPaymentApprove', async (body) => {
-  let result = await apiInstance
-    .post(`approve-so-receipt/${body?.id}`, body?.obj)
+  let result = await AsyncInstance.post(`approve-so-receipt/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
@@ -98,7 +106,7 @@ export const ServiceOrderPaymentCancel = createAsyncThunk('billspayment/ServiceO
 
 export const ServiceOrderPaymentDelete = createAsyncThunk('billspayment/ServiceOrderPaymentDelete', async (body) => {
   let result = await apiInstance
-    .post(`delete-service-order-receipt/${body?.id}`, body?.obj)
+    .post(`delete-so-receipt/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })
