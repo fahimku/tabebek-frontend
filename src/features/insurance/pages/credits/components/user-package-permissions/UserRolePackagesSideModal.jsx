@@ -26,6 +26,7 @@ import DataTablePagination, { CustomTableCell } from 'src/components/ui/DataTabl
 import i18n from 'src/i18n/i18n';
 import { HandlePolicyPaclages } from '../../../policies/config/PolicySlice';
 import { HandleInsuranceActivePackagesList } from '../../config/CreditSlice';
+import { toast } from 'react-toastify';
 // import MuiPagination from 'src/components/form/MuiPagination';
 
 const UserRolePackagesSideModal = ({ isShowButton }) => {
@@ -45,6 +46,7 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
     clinicalRoleOld,
     selectedRolePackages,
   } = useSelector((state) => state.UsersSlice);
+  const { creditArchivedPackagesList, creditActivePackagesList } = useSelector((state) => state.CreditSlice);
 
   const { userData } = useSelector((state) => state.AuthSlice);
 
@@ -336,7 +338,9 @@ const UserRolePackagesSideModal = ({ isShowButton }) => {
                   };
                 }),
               };
-
+              if ([...creditActivePackagesList, ...creditArchivedPackagesList].some((v) => v.id === obj.id)) {
+                toast.warn('This package is already added.');
+              }
               dispatch(
                 HandleInsuranceActivePackagesList({
                   check: 'add',

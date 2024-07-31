@@ -337,6 +337,7 @@ const CashSODetails = () => {
   };
 
   const handleSODraft = (dId) => {
+    
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {

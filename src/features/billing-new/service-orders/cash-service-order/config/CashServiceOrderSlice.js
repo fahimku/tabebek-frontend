@@ -205,8 +205,37 @@ const CashServiceOrderSlice = createSlice({
         state.selectedItemsList = [];
         state.practitionerList = [staffObj];
       } else if (payload?.check === 'list') {
+        // state.selectedItemsList =
+        //   payload?.newList &&
+        //   payload?.newList.length > 0 &&
+        //   payload?.newList.map((val) => {
+        //     const obj = { ...val };
+        //     if (obj.type === 'Package') {
+        //       obj.isChecked = false;
+        //       obj.services = obj.services.map((item) => {
+        //         return { ...item, isChecked: false };
+        //       });
+        //       return obj;
+        //     } else {
+        //       obj.isChecked = false;
+        //       return obj;
+        //     }
+        //   });
         state.selectedItemsList = payload?.newList;
         state.footerTotalObj = payload?.fValue;
+      } else if (payload?.check === 'checkbox') {
+        var arr = [...(state?.selectedItemsList || [])];
+        arr.map((item) => {
+          let upObj = { ...item };
+          payload?.value.map((val) => {
+            if (val.id === upObj.id) {
+              upObj.isChecked = true;
+            } else {
+              upObj.isChecked = false;
+            }
+          });
+        });
+        state.selectedItemsList = arr;
       } else {
         console.log('something went wrong.');
       }
@@ -433,6 +462,11 @@ const CashServiceOrderSlice = createSlice({
     ['cashso/UpdateCashServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singleServiceOrderObj = null;
+        toast.success(data.message);
+      }
+    },
+    ['cashso/SoItemMoveBulk/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
         toast.success(data.message);
       }
     },

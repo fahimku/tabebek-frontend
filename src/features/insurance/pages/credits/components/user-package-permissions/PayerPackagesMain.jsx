@@ -33,7 +33,7 @@ const PayerPackagesMain = () => {
     const body = {
       insurance_credit_id: id,
       packages: [...creditActivePackagesList, ...creditArchivedPackagesList].map(({ status, ...val }) => {
-        console.log('status, ...val', status, val)
+        console.log('status, ...val', status, val);
         let disc = 0;
         let discountAmount = 0;
         let netAmount = 0;
