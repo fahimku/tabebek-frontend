@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { Box, IconButton, Typography } from '@mui/material';
 import { t } from 'i18next';
 import { useDispatch, useSelector } from 'react-redux';
-import { StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
+import { HtmlTooltip, StyledDataTable, tableInputStyle, TableInputWrapper } from 'src/services/shared/sharedStyle';
 import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
@@ -16,6 +16,8 @@ import { CustomTableCell } from 'src/components/ui/DataTablePagination';
 import { getDiscountAmount, getFixedAmount } from 'src/constants/helper';
 import { toast } from 'react-toastify';
 import { handleSOCashLogs, handleSOSelectedItems } from '../config/CashServiceOrderSlice';
+import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
+import { SoItemMoveBulk } from '../config/CashServiceOrderApi';
 
 const InnerPackageServices = ({ selectedItem }) => {
   const dispatch = useDispatch();
@@ -252,6 +254,8 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
   const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [open, setOpen] = useState(false);
+  const [toggledClearRows, setToggleClearRows] = useState(false);
+  const [selectedRows, setSelectedRows] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
 
@@ -612,11 +616,6 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
     },
   ];
 
-  // const handleRowSelected = (state) => {
-  //   // console.log(state.selectedRows);
-  //   // setSelectedRows(state.selectedRows);
-  // }
-
   const handleCheckboxChange = (columnName) => {
     // Toggle the visibility of the column
     setOmittedColumns((prevColumns) =>
@@ -629,20 +628,101 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
 
+  const handleRowSelected = React.useCallback(
+    (state) => {
+      setSelectedRows(state.selectedRows);
+    },
+    [selectedRows, setSelectedRows]
+  );
+
+  const isStatus = (row) => {
+    if (viewOnly) {
+      if (row.type === 'Service' && row?.bulk_status === 'Pending') {
+        return true;
+      }
+      return false;
+    } else {
+      console.log('come here');
+      return true;
+    }
+  };
+  const isSelectedRows = React.useCallback((row) => isStatus(row), []);
+
+  const contextActions = React.useMemo(() => {
+    const handleClearRows = () => {
+      setToggleClearRows(!toggledClearRows);
+    };
+
+    const handleMoveItemToBulk = () => {
+      setToggleClearRows(!toggledClearRows);
+      let arr = [];
+      selectedRows.length > 0 &&
+        selectedRows.map((v) => {
+          if (v.type === 'Package') {
+            v.services.map((item) => {
+              arr.push(item.id);
+            });
+          } else {
+            arr.push(v.id);
+          }
+        });
+
+      dispatch(
+        SoItemMoveBulk({
+          service_order_id: id,
+          items: arr,
+        })
+      )
+        .unwrap()
+        .then(({ data }) => {
+          if (data.success) {
+            handleClearRows();
+          }
+        });
+    };
+
+    return (
+      <>
+        <Box sx={{ width: '100%', display: 'flex', justifyContent: 'space-between' }}>
+          <MuiSubmitBtn
+            type="button"
+            text={
+              <HtmlTooltip
+                title={
+                  <Typography variant="caption" color="inherit">
+                    Move selected services to my package.
+                  </Typography>
+                }
+              >
+                Move Items ({selectedRows.length || 0})
+              </HtmlTooltip>
+            }
+            variant="outlined"
+            onClick={() => handleMoveItemToBulk()}
+          />
+        </Box>
+      </>
+    );
+  }, [tableData, selectedRows]);
   return (
     <>
       <Box sx={tableInputStyle}>
         <StyledDataTable
-          title=""
+          title=" "
           columns={visibleColumns}
           data={tableData || []}
           direction="auto"
           responsive
           subHeaderAlign="right"
           fixedHeader
+          contextActions={contextActions}
           expandableRows
           expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
           expandableRowsComponent={ExpandedComponent}
+          onSelectedRowsChange={handleRowSelected}
+          selectableRows
+          selectableRowDisabled={isSelectedRows}
+          clearSelectedRows={toggledClearRows}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>

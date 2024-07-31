@@ -11,6 +11,7 @@ import {
   handleFetchObj,
   handlePrintObjectServiceOrderView,
   handleServiceOrderStatus,
+  handleSOPatient,
   handleUnallocateAmount,
 } from '../../config/ServiceOrderSlice';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
@@ -30,12 +31,18 @@ import {
 } from '../config/CreditServiceOrderApi';
 import moment from 'moment';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
-import { handleCreditSOReset, handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
+import {
+  handleCreditMultiPractitioners,
+  handleCreditPractitioners,
+  handleCreditSOReset,
+  handleCreditSOSelectedItems,
+} from '../config/CreditServiceOrderSlice';
 import { PatientCredit } from 'src/features/patients/config/PatientApi';
 import { GetSOStaff, GetSingleServiceOrder, GetUnallocatedPayments, SOStaffSp } from '../../config/ServiceOrderApi';
 import { currentTime } from 'src/constants/helper';
 import CreditSOPractitioners from './CreditSOPractitioners';
 import CreditSOMultiPractitioners from './CreditSOMultiPractitioners';
+import { setSOLoading } from '../../cash-service-order/config/CashServiceOrderSlice';
 
 const CreditServiceOrderMain = () => {
   const { state } = useLocation();
@@ -161,129 +168,347 @@ const CreditServiceOrderMain = () => {
       });
   };
 
+  // const handleDraftSingleApi = (dId) => {
+  //   console.log('hello comme here', dId);
+  //   dispatch(
+  //     handleSplitPaymentMode({
+  //       check: 'empty',
+  //     })
+  //   );
+  //   dispatch(GetSingleServiceOrder(dId))
+  //     .unwrap()
+  //     .then(({ data }) => {
+  //       if (data?.success) {
+  //         const newObj = data?.data;
+  //         console.log('newObj', newObj);
+
+  //         dispatch(
+  //           handleCreditSOSelectedItems({
+  //             check: 'calc',
+  //             c_id: newObj?.patient_information?.country_id,
+  //           })
+  //         );
+
+  //         var cdate = newObj?.create_date?.split(' ')[0];
+  //         var ctime = newObj?.create_date?.split(' ')[1];
+  //         setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+  //         setValue('create_date', new Date(cdate) || new Date());
+  //         setValue('create_time', ctime || currentTime());
+
+  //         setValue('customer_id', newObj?.cash_customer);
+  //         setValue('customer_purchase_order', newObj?.customer_purchase_order);
+  //         setValue('order_type', '');
+
+  //         setValue('warehouses_id', newObj?.warehouses_id);
+  //         setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
+
+  //         var pArr = [];
+  //         newObj?.payment_method?.map((i) => {
+  //           pArr.push({
+  //             id: i?.id,
+  //             mode_of_payment: i?.mode_information,
+  //             amount: i?.amount,
+  //             trans_id: i?.payment_transaction_id,
+  //           });
+  //         });
+  //         dispatch(
+  //           handleSplitPaymentMode({
+  //             check: 'list',
+  //             newArr: pArr,
+  //           })
+  //         );
+
+  //         // const body = {
+  //         //   patient_id: newObj?.patient_id,
+  //         //   invoice_id: '',
+  //         //   service_order_id: id,
+  //         // };
+  //         // dispatch(GetUnallocatedPayments(body))
+  //         //   .unwrap()
+  //         //   .then(({ data }) => {
+  //         //     dispatch(
+  //         //       handleUnallocateAmount({
+  //         //         check: 'fillAllow',
+  //         //         advanceAmt: newObj?.cash_so_information?.credit_applied,
+  //         //       })
+  //         //     );
+  //         //   });
+
+  //         dispatch(GetSOStaff())
+  //           .unwrap()
+  //           .then(({ data }) => {
+  //             if (data?.success) {
+  //               const findDoc = data?.data?.find((i) => i?.id === newObj?.staff_id);
+
+  //               dispatch(
+  //                 SOStaffSp({
+  //                   date: '',
+  //                   practitioner_id: findDoc?.id,
+  //                   allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+  //                 })
+  //               )
+  //                 .unwrap()
+  //                 .then(({ data }) => {
+  //                   if (data?.success && data?.data?.length > 0) {
+  //                     const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
+  //                     const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
+
+  //                     dispatch(
+  //                       handleFetchObj({
+  //                         check: 'replaceObj',
+  //                         specialty_id: findSp,
+  //                         sub_specialty_id: findSubSp,
+  //                         staff_id: findDoc || '',
+  //                         patient_id:
+  //                           {
+  //                             ...newObj?.patient_information,
+  //                             bill_type: newObj?.bill_type,
+  //                             id: newObj?.patient_id,
+  //                           } || '',
+  //                       })
+  //                     );
+  //                     dispatch(PatientCredit(newObj?.patient_information?.patient_id))
+  //                       .unwrap()
+  //                       .then(({ data }) => {
+  //                         if (data.success) {
+  //                           newObj?.bill_services.length > 0 &&
+  //                             newObj?.bill_services.map((item) => {
+  //                               dispatch(
+  //                                 handleCreditSOSelectedItems({
+  //                                   check: 'addService',
+  //                                   item,
+  //                                 })
+  //                               );
+  //                               dispatch(
+  //                                 handleCreditSOSelectedItems({
+  //                                   check: 'calc',
+  //                                   c_id: newObj?.patient_information?.country_id,
+  //                                   coInsMax: data?.data?.maximum_payable,
+  //                                   coInsPatientShare: data?.data?.patient_share,
+  //                                 })
+  //                               );
+  //                             });
+  //                         }
+  //                       });
+  //                   }
+  //                 });
+  //             }
+  //           });
+  //       }
+  //     });
+  // };
+  const handleIsSingleData = (newObj) => {
+    // dispatch(
+    //   handleSOSelectedItems({
+    //     check: 'calc',
+    //     c_id: newObj?.patient_information?.country_id,
+    //   })
+    // );
+
+    dispatch(GetSOStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          var doctorList = [];
+
+          newObj?.practitioners?.map((docItem) => {
+            const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+            dispatch(
+              SOStaffSp({
+                date: '',
+                practitioner_id: findDoc?.id,
+                allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success && data?.data?.length > 0) {
+                  const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
+                  const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
+                  var obj = {
+                    staff_id: findDoc || '',
+                    staff_type: null,
+                    specialty_id: findSp,
+                    sub_specialty_id: findSubSp,
+                    spList: data?.data,
+                  };
+                  doctorList = [...doctorList, obj];
+                  // dispatch(
+                  //   handleCreditMultiPractitioners({
+                  //     check: 'REPLACE_ARR',
+                  //     value: doctorList,
+                  //   })
+                  // );
+                  dispatch(
+                    handleCreditPractitioners({
+                      check: 'REPLACE_ARR',
+                      value: doctorList,
+                    })
+                  );
+
+                  var billArr = [];
+                  newObj?.bill_services?.forEach((i) => {
+                    billArr.push({
+                      ...i,
+                      discount: i?.implement_discount,
+                      discount_amount: i?.implement_discount_amount,
+                    });
+                  });
+
+                  dispatch(
+                    handleCreditSOSelectedItems({
+                      check: 'list',
+                      newList: billArr,
+                      fValue: null,
+                    })
+                  );
+                  dispatch(
+                    handleCreditSOSelectedItems({
+                      check: 'calc',
+                      c_id: newObj?.patient_information?.country_id,
+                      isDamt: false,
+                    })
+                  );
+                  dispatch(setSOLoading(false));
+                  if (approve_service_order?.add) {
+                    dispatch(handleServiceOrderStatus(false));
+                  } else {
+                    dispatch(handleServiceOrderStatus(true));
+                  }
+                } else {
+                  dispatch(setSOLoading(false));
+                  toast.error('Something went wrong.');
+                }
+              });
+          });
+        } else {
+          dispatch(setSOLoading(false));
+          toast.error('Something went wrong.');
+        }
+      });
+  };
+
+  const handleIsGroupData = (newObj) => {};
+
+  const handleIsMultipleData = (newObj) => {
+    dispatch(GetSOStaff())
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+          var finalList = [];
+
+          newObj?.practitioners?.map((docItem) => {
+            const findDoc = data?.data?.find((i) => i?.id === docItem?.staff_id);
+            dispatch(
+              SOStaffSp({
+                date: '',
+                practitioner_id: findDoc?.id,
+                allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
+              })
+            )
+              .unwrap()
+              .then(({ data }) => {
+                if (data?.success && data?.data?.length > 0) {
+                  const findSp = data?.data?.find((i) => i?.id === docItem?.specialty_id);
+                  const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === docItem?.sub_specialty_id);
+                  const billArr = [];
+                  newObj?.bill_services?.forEach((i) => {
+                    if (
+                      i?.staff_id == findDoc?.id ||
+                      (i?.services?.length > 0 && i?.services[0]?.staff_id == findDoc?.id)
+                    ) {
+                      billArr.push({
+                        ...i,
+                        discount: i?.implement_discount,
+                        discount_amount: i?.implement_discount_amount,
+                      });
+                    }
+                  });
+                  var obj = {
+                    staff_id: findDoc || '',
+                    staff_type: null,
+                    specialty_id: findSp,
+                    sub_specialty_id: findSubSp,
+                    spList: data?.data,
+                    srAndPkgList: billArr,
+                  };
+
+                  finalList = [...finalList, obj];
+                  dispatch(
+                    handleCashMultiStaffServices({
+                      check: 'REPLACE_ARR',
+                      value: finalList,
+                      fValue: null,
+                    })
+                  );
+                  dispatch(
+                    handleCashMultiStaffServices({
+                      check: 'CASH_MULTI_CALC',
+                      c_id: newObj?.patient_information?.country_id,
+                      isDamt: false,
+                    })
+                  );
+                }
+              });
+          });
+          dispatch(setSOLoading(false));
+          if (approve_service_order?.add) {
+            dispatch(handleServiceOrderStatus(false));
+          } else {
+            dispatch(handleServiceOrderStatus(true));
+          }
+        } else {
+          dispatch(setSOLoading(false));
+          if (approve_service_order?.add) {
+            dispatch(handleServiceOrderStatus(false));
+          } else {
+            dispatch(handleServiceOrderStatus(true));
+          }
+        }
+      });
+  };
+
   const handleDraftSingleApi = (dId) => {
-    dispatch(
-      handleSplitPaymentMode({
-        check: 'empty',
-      })
-    );
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
           const newObj = data?.data;
 
-          dispatch(
-            handleCreditSOSelectedItems({
-              check: 'calc',
-              c_id: newObj?.patient_information?.country_id,
-            })
-          );
-
           var cdate = newObj?.create_date?.split(' ')[0];
           var ctime = newObj?.create_date?.split(' ')[1];
-          setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
+          // setValue('delivery_date', new Date(newObj?.delivery_date) || new Date());
           setValue('create_date', new Date(cdate) || new Date());
           setValue('create_time', ctime || currentTime());
-
           setValue('customer_id', newObj?.cash_customer);
-          setValue('customer_purchase_order', newObj?.customer_purchase_order);
+          setValue('customer_purchase_order', '');
           setValue('order_type', '');
-
-          setValue('warehouses_id', newObj?.warehouses_id);
-          setValue('receipt_amount', newObj?.cash_so_information?.receipt_amount);
-
-          var pArr = [];
-          newObj?.payment_method?.map((i) => {
-            pArr.push({
-              id: i?.id,
-              mode_of_payment: i?.mode_information,
-              amount: i?.amount,
-              trans_id: i?.payment_transaction_id,
-            });
-          });
+          setValue('warehouses_id', '');
+          console.log('newObj', newObj);
           dispatch(
-            handleSplitPaymentMode({
-              check: 'list',
-              newArr: pArr,
+            handleSOPatient({
+              check: 'REPLACE_OBJ',
+              value: {
+                patient_id:
+                  {
+                    ...newObj?.patient_information,
+                    id: newObj?.patient_id,
+                    bill_type: newObj?.bill_type,
+                  } || '',
+                is_group: newObj?.so_section === 'Group',
+                is_multiple: newObj?.so_section === 'Multiple',
+              },
             })
           );
 
-          const body = {
-            patient_id: newObj?.patient_id,
-            invoice_id: '',
-            service_order_id: id,
-          };
-          dispatch(GetUnallocatedPayments(body))
-            .unwrap()
-            .then(({ data }) => {
-              dispatch(
-                handleUnallocateAmount({
-                  check: 'fillAllow',
-                  advanceAmt: newObj?.cash_so_information?.credit_applied,
-                })
-              );
-            });
-
-          dispatch(GetSOStaff())
-            .unwrap()
-            .then(({ data }) => {
-              if (data?.success) {
-                const findDoc = data?.data?.find((i) => i?.id === newObj?.staff_id);
-                dispatch(
-                  SOStaffSp({
-                    date: '',
-                    practitioner_id: findDoc?.id,
-                    allow_multiple_appointments: findDoc?.allow_multiple_appointments || '',
-                  })
-                )
-                  .unwrap()
-                  .then(({ data }) => {
-                    if (data?.success && data?.data?.length > 0) {
-                      const findSp = data?.data?.find((i) => i?.id === newObj?.specialty_id);
-                      const findSubSp = findSp?.sub_specialities?.find((i) => i?.id === newObj?.sub_specialty_id);
-
-                      dispatch(
-                        handleFetchObj({
-                          check: 'replaceObj',
-                          specialty_id: findSp,
-                          sub_specialty_id: findSubSp,
-                          staff_id: findDoc || '',
-                          patient_id:
-                            {
-                              ...newObj?.patient_information,
-                              bill_type: newObj?.bill_type,
-                              id: newObj?.patient_id,
-                            } || '',
-                        })
-                      );
-                      dispatch(PatientCredit(newObj?.patient_information?.patient_id))
-                        .unwrap()
-                        .then(({ data }) => {
-                          if (data.success) {
-                            newObj?.bill_services.length > 0 &&
-                              newObj?.bill_services.map((item) => {
-                                dispatch(
-                                  handleCreditSOSelectedItems({
-                                    check: 'addService',
-                                    item,
-                                  })
-                                );
-                                dispatch(
-                                  handleCreditSOSelectedItems({
-                                    check: 'calc',
-                                    c_id: newObj?.patient_information?.country_id,
-                                    coInsMax: data?.data?.maximum_payable,
-                                    coInsPatientShare: data?.data?.patient_share,
-                                  })
-                                );
-                              });
-                          }
-                        });
-                    }
-                  });
-              }
-            });
+          if (newObj?.so_section === 'Multiple') {
+            handleIsMultipleData(newObj);
+          } else {
+            handleIsSingleData(newObj);
+          }
+        } else {
+          dispatch(setSOLoading(false));
+          toast.error('Something went wrong.');
         }
       });
   };
@@ -298,7 +523,6 @@ const CreditServiceOrderMain = () => {
       handleDraftSingleApi(id || singleServiceOrderObj?.id);
     }
     setValue('order_type', 'Sales');
-    console.log('hello oisrailg');
   }, []);
 
   const handleSelectedItems = () => {
@@ -360,7 +584,6 @@ const CreditServiceOrderMain = () => {
   };
 
   const handleCreditSO = (type) => {
-    console.log();
     if (creditSelectedItems?.length <= 0) return toast.warn('Please select at least one Item.');
     var advanceAmt = parseFloat(0) || 0;
     var netAmt = parseFloat(creditSOFooterObj?.net_amount) || 0;
@@ -525,26 +748,27 @@ const CreditServiceOrderMain = () => {
           setLoading(false);
         });
     } else {
+      let staffArr = [];
+      practitionerList?.map((i) => {
+        staffArr.push({
+          staff_id: i?.staff_id?.id,
+          specialty_id: i?.specialty_id?.id,
+          sub_specialty_id: i?.sub_specialty_id?.id,
+          type: i?.staff_type?.value || '',
+        });
+      });
       const createBody = {
         patient_id: soPatient?.patient_id?.id,
         patient_type: 'Credit',
-        practitioners:
-          practitionerList &&
-          practitionerList.length > 0 &&
-          practitionerList?.map((val, index) => {
-            return {
-              staff_id: val?.staff_id?.id,
-              specialty_id: val?.specialty_id?.id,
-              sub_specialty_id: val?.specialty_id?.sub_specialities[0]?.id,
-              type: val?.staff_type?.value,
-            };
-          }),
+        practitioners: staffArr,
         specialty_id: '',
         chief_complaints: [],
         diagnosis: [],
         sub_specialty_id: '',
         staff_id: '',
-        so_section: 'Group',
+        // so_section: 'Group',
+        so_section: staffArr?.length > 1 ? 'Group' : 'Single',
+        // so_section: '',
         bill_type: 'Credit',
         cash_invoice_id: singleServiceOrderObj?.cash_so_information?.id || '',
         business_unit_id: logedInBUObj?.id,

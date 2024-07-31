@@ -268,14 +268,16 @@ const CreditSlice = createSlice({
     },
     HandleInsuranceActivePackagesList: (state, { payload }) => {
       let active = [...state.creditActivePackagesList];
+
       if (payload.check === 'add') {
         const index = active.findIndex((item) => item.id === payload.item.id);
+
         if (index === -1) {
           active.push(payload.item);
         } else {
           // active[index].quantity++;
           active[index].quantity;
-          toast.warn('The package With code :- ' + active[index].code + ' is already added.');
+          // toast.warn('The package With code :- ' + active[index].code + ' is already added.');
         }
         state.creditActivePackagesList = active;
       } else if (payload.check === 'delete') {

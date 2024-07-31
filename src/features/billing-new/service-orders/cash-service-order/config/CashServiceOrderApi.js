@@ -27,6 +27,17 @@ export const serviceOrderExport = createAsyncThunk('cashso/serviceOrderExport', 
 
   return result;
 });
+export const SoItemMoveBulk = createAsyncThunk('cashso/SoItemMoveBulk', async (body) => {
+  let result = await AsyncInstance.post(`so-item-move-bulk`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
 
 export const GetSearchInvoicePatient = createAsyncThunk('cashso/GetSearchInvoicePatient', async (body) => {
   let result = await AsyncInstance.post(`search-patient`, body)
