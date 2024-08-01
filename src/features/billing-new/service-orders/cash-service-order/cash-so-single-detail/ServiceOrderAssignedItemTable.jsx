@@ -637,10 +637,15 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
 
   const isStatus = (row) => {
     if (viewOnly) {
-      if (row.type === 'Service' && row?.bulk_status === 'Pending') {
-        return true;
+      if (row.type === 'Package') {
+        return false;
+      } else {
+        if (row?.bulk_status === 'Pending') {
+          return false;
+        } else {
+          return true;
+        }
       }
-      return false;
     } else {
       return true;
     }
