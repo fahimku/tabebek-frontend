@@ -410,21 +410,18 @@ const BillsPaymentSlice = createSlice({
     },
     ['billspayment/GetAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        var arr = [];
-        data?.data?.map((i) => {
-          if (i?.allocate_amount > i?.unallocated_amount) {
-            arr.push({
-              ...i,
-              allocate_amount: i?.unallocated_amount,
-            });
-          } else {
-            arr.push({
-              ...i,
-              // allocate_amount: 25,
-            });
-          }
-        });
-        state.advancePaymentList = arr;
+        // i will check if there is any issue. need to put this where need 
+        // var arr = [];
+        // data?.data?.map((i) => {
+        //   if (i?.allocate_amount > i?.unallocated_amount) {
+        //     arr.push({
+        //       ...i,
+        //       allocate_amount: i?.unallocated_amount,
+        //     });
+        //   } else arr.push(i);
+        // });
+        // state.advancePaymentList = arr;
+        state.advancePaymentList = data?.data;
       }
     },
     ['billspayment/GetRefundPayments/fulfilled']: (state, { payload: { data, status } }) => {
@@ -467,7 +464,7 @@ const BillsPaymentSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['billspayment/InvPayment/fulfilled']: (state, { payload: { data, status } }) => {
+    ['billspayment/CreateInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.InvPaymentObj = data?.data;
       }
@@ -485,6 +482,16 @@ const BillsPaymentSlice = createSlice({
     ['billspayment/ViewPaymentTypePay/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.singlePaymentObj = data?.data;
+      }
+    },
+    ['billspayment/InvPaymentDraft/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.singlePaymentObj = data?.data;
+      }
+    },
+    ['billspayment/ViewInvDraftPayment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        // state.singlePaymentObj = data?.data;
       }
     },
   },
