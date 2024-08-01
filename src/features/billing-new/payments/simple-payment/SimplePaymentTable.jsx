@@ -43,7 +43,7 @@ const SimplePaymentTable = ({ control, watch, setValue }) => {
       sortable: false,
       omit: false,
       width: '7rem',
-      selector: (row) => row?.invoice_number || '-',
+      selector: (row) => `INV - ${row?.invoice_number}` || '-',
     },
     {
       name: 'Name',

@@ -42,27 +42,61 @@ const SettleAdvance = ({ viewOnly, control, watch, setValue }) => {
     );
   };
 
+  const RefName = ({ row }) => {
+    var secString = '';
+    if (row?.section === 'Service Order Amount') {
+      secString = `SO - ${row?.service_order_information?.order_number}`;
+    } else if (row?.section === 'Credit Note') {
+      secString = `CREDIT - ${row?.credit_note_information?.credit_number}`;
+    } else if (row?.section === 'Unallocated Amount') {
+      secString = `REC - ${row?.receipt_information?.receipt_number}`;
+    } else if (row?.section === 'Transfer Balance') {
+      const rValue = row?.transfer_balance_information[0];
+      const pName = `${rValue?.patient_mrn || ''} - ${rValue?.first_name || ''} ${rValue?.middle_name || ''} ${rValue?.family_name || ''}`;
+      secString = `Patient - ${pName}`;
+    } else if (row?.section === 'Opening Balance') {
+      secString = `REC - ${row?.opening_balance_information?.opening_balance_id}`;
+    }
+    return <>{secString}</>;
+  };
+
+  const DescColumn = ({ row }) => {
+    var secString = '';
+    if (row?.section === 'Service Order Amount') {
+      secString = `${row?.section}`;
+    } else if (row?.section === 'Credit Note') {
+      secString = `${row?.section}`;
+    } else if (row?.section === 'Unallocated Amount') {
+      secString = `${row?.section}`;
+    } else {
+      secString = `${row?.section}`;
+    }
+    return <>{secString}</>;
+  };
+
   const tableColums = [
     {
       name: 'No.',
       sortable: false,
       omit: false,
-      width: '5rem',
+      grow: '0',
       selector: (_, index) => `${index + 1}.` || '-',
     },
     {
-      name: 'Ref. Name',
+      name: 'Reference Name',
       sortable: false,
       omit: false,
+      cell: (row) => <RefName row={row} />,
       selector: (row) =>
         row?.section === 'Service Order Amount'
           ? row?.service_order_information?.order_number
           : row?.receipt_information?.receipt_number || '-',
     },
     {
-      name: 'Remarks',
+      name: 'Description',
       sortable: false,
       omit: false,
+      cell: (row) => <DescColumn row={row} />,
       selector: (row) => row?.section || '',
     },
     {
