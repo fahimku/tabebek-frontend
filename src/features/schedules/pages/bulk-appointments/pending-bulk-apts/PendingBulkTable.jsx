@@ -10,7 +10,7 @@ import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/in
 import { useMemo } from 'react';
 import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import CreateBulkApptModal from './components/CreateBulkApptModal';
+import CreateBulkApptModal from './components/CreateBulkAppointments';
 import { getDateFormate } from 'src/constants/helper';
 
 const disableIcon = (
@@ -108,8 +108,9 @@ const PendingBulkTable = ({ tableData, filters, loading, totalRows, handlePerRow
 
   return (
     <>
+      {filters}
       <DataTable
-        title={filters}
+        title={' '}
         columns={tableColums}
         data={tableData}
         pagination

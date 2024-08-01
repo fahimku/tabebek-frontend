@@ -153,6 +153,7 @@ const BulkAppointmentSlice = createSlice({
     bulkDoctorList: [],
     singleCompletedBulk: {},
     tableDocValue: {},
+    createSelectedItem: null,
     mainDoctorRoster: null,
     filtersBulkApt: {
       patient_id: '',
@@ -161,7 +162,7 @@ const BulkAppointmentSlice = createSlice({
       insurance_id: '',
       credit_id: '',
       so_number: '',
-      bill_type: '',
+      bill_type: 'Choose',
     },
     filtersCompleteBulkApt: {
       patient_id: '',
@@ -170,7 +171,7 @@ const BulkAppointmentSlice = createSlice({
       insurance_id: '',
       credit_id: '',
       so_number: '',
-      bill_type: '',
+      bill_type: 'Choose',
     },
 
     weekDaysList: [
@@ -210,6 +211,9 @@ const BulkAppointmentSlice = createSlice({
     ],
   },
   reducers: {
+    handleCreateBulkPendingSelectedItem: (state, { payload }) => {
+      state.createSelectedItem = payload;
+    },
     handleCompleteFiltersBulkApt: (state, { payload }) => {
       state.filtersCompleteBulkApt[payload.check] = payload.value;
     },
@@ -224,7 +228,7 @@ const BulkAppointmentSlice = createSlice({
         insurance_id: '',
         credit_id: '',
         so_number: '',
-        bill_type: '',
+        bill_type: 'Choose',
       };
     },
     handleFiltersBulkApt: (state, { payload }) => {
@@ -238,7 +242,7 @@ const BulkAppointmentSlice = createSlice({
         insurance_id: '',
         credit_id: '',
         so_number: '',
-        bill_type: '',
+        bill_type: 'Choose',
       };
     },
 
@@ -813,6 +817,18 @@ const BulkAppointmentSlice = createSlice({
           specialityList: payload.newValue.specialityList,
           isAddNew: true,
         });
+      } else if (payload?.check === 'updateList') {
+        const row = UpdateBulkAvailabilityCheck({
+          item: payload.newValue.item,
+          startTime: payload.newValue.startTime,
+          endTime: payload.newValue.endTime,
+          duration: payload.newValue.duration,
+          doctor: payload.newValue.doctor,
+          speciality: payload.newValue.speciality,
+          specialityList: payload.newValue.specialityList,
+          isAddNew: true,
+        });
+        state.availabilityList.push(row);
       } else if (payload?.check === 'removeAll') {
         state.availabilityList = [];
       }
@@ -1069,7 +1085,10 @@ const BulkAppointmentSlice = createSlice({
     },
     handleWeekDays: (state, { payload }) => {
       if (payload.check === 'empty') {
-        state.weekDaysList = [];
+        state.weekDaysList?.map((item) => {
+          item.status = false;
+          return item;
+        });
       } else {
         var arr = [...state.weekDaysList];
         arr?.map((item, index) => {
@@ -1174,6 +1193,7 @@ export const {
   handleCompleteResetFilters,
   handleResetFilters,
   handleTableDoc,
+  handleCreateBulkPendingSelectedItem,
   handleTableChange,
   handleBulkTimeList,
 } = BulkAppointmentSlice.actions;
@@ -1304,4 +1324,65 @@ const bulkAvailabilityCheck = ({
     }
   });
   return newRecurrArr;
+};
+
+const UpdateBulkAvailabilityCheck = ({ item, startTime, endTime, doctor, speciality, duration, specialityList }) => {
+  var newRecurrObj = null;
+
+  // data?.map((item) => {
+  var newList = [];
+  if (item?.roster_info) {
+    newList = [
+      ...item?.roster_info?.temp_break,
+      ...item?.roster_info?.book_time,
+      ...item?.roster_info?.custom_break,
+      ...item?.roster_info?.class_time,
+    ];
+  }
+
+  if (item?.roster_info?.roster?.available_status) {
+    var isTrue = checkBulkTime(newList, startTime, endTime);
+
+    if (isTrue) {
+      newRecurrObj = {
+        ...item,
+        ...{ doctor, duration, specialityList, speciality },
+        startTime: startTime,
+        endTime: endTime,
+        status: 'UnAvailable',
+        color_code: 'red',
+      };
+    } else {
+      if (checkBulkRosterTime(item?.roster_info?.roster, startTime, endTime)) {
+        newRecurrObj = {
+          ...item,
+          ...{ doctor, duration, specialityList, speciality },
+          startTime: startTime,
+          endTime: endTime,
+          status: 'Available',
+          color_code: '#168949',
+        };
+      } else {
+        newRecurrObj = {
+          ...item,
+          ...{ doctor, duration, specialityList, speciality },
+          startTime: startTime,
+          endTime: endTime,
+          status: 'UnAvailable',
+          color_code: 'red',
+        };
+      }
+    }
+  } else {
+    newRecurrObj = {
+      ...item,
+      ...{ doctor, duration, specialityList, speciality },
+      startTime: startTime,
+      endTime: endTime,
+      status: 'UnAvailable',
+      color_code: 'red',
+    };
+  }
+  // });
+  return newRecurrObj;
 };

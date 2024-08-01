@@ -4,13 +4,13 @@ import { useDispatch } from 'react-redux';
 import MuiModal from 'src/components/ui/MuiModal';
 import { t } from 'i18next';
 import { MoreIcon } from 'src/services/shared/sharedStyle';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import DropDown from 'src/components/ui/DropDown';
 // import { deletePaymentMethod, getPaymentMode } from './config/ModeOfPaymentApi';
 import MoreVertIcon from '@mui/icons-material/MoreVert';
 import { ViewBulkAppointment } from '../../config/BulkAppointmentApi';
 import ViewBulkCompletedModal from '../../components/ViewBulkCompletedModal';
-import UpdateBulkApptModal from './UpdateBulkApptModal';
+// import UpdateBulkApptModal from './UpdateBulkApptModal';
 
 const ActionComplete = ({ index, selectedItem, fetchList }) => {
   const [openDelete, setOpenDelete] = useState(false);
@@ -62,7 +62,8 @@ const ActionComplete = ({ index, selectedItem, fetchList }) => {
               onClick={() => {
                 setMenu(null);
                 setIsOpen(true);
-                show
+                const state = { updateSelectedItem: selectedItem };
+                navigate('/bulk-appointment-update', { state });
               }}
             >
               Edit
@@ -75,15 +76,15 @@ const ActionComplete = ({ index, selectedItem, fetchList }) => {
           </MuiModal>
         )}
       </div>
-      {isOpen && (
-        <UpdateBulkApptModal
-          selectedItem={selectedItem}
-          fetchList={fetchList}
-          setShow={setShow}
-          isOpen={isOpen}
-          setIsOpen={setIsOpen}
-        />
-      )}
+
+      {/* <UpdateBulkAppoint
+        selectedItem={selectedItem}
+        fetchList={fetchList}
+        setShow={setShow}
+        isOpen={isOpen}
+        setIsOpen={setIsOpen}
+      /> */}
+
       {show && <ViewBulkCompletedModal {...{ setShow, show, selectedItem }} />}
     </>
   );

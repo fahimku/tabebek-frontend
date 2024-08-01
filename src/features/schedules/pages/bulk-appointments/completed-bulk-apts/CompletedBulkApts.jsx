@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { Autocomplete, Box, Grid, IconButton, TextField } from '@mui/material';
+import { Autocomplete, Box, Grid, IconButton, MenuItem, TextField } from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -20,6 +20,7 @@ import { GetReportBUCredit, GetReportBUInsurance } from 'src/features/reports/co
 import { handleCompleteFiltersBulkApt, handleCompleteResetFilters } from '../config/BulkAppointmentSlice';
 import MuiAutoComplete from 'src/components/form/MuiAutoComplete';
 import moment from 'moment';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 const CompletedBulkApts = () => {
   const dispatch = useDispatch();
@@ -72,45 +73,19 @@ const CompletedBulkApts = () => {
       end_date: filtersCompleteBulkApt?.end_date ? moment(filtersCompleteBulkApt?.end_date).format('DD-MM-YYYY') : '',
       insurance_id: (filtersCompleteBulkApt?.insurance_id && filtersCompleteBulkApt?.insurance_id?.id) || '',
       so_number: filtersCompleteBulkApt?.so_number || '',
-      bill_type: filtersCompleteBulkApt?.bill_type || '',
+      bill_type: filtersCompleteBulkApt?.bill_type === 'Choose' ? '' : filtersCompleteBulkApt?.bill_type,
       credit_id:
-        filtersCompleteBulkApt?.bill_type === 'Credit' || filtersCompleteBulkApt?.bill_type === ''
-          ? filtersCompleteBulkApt?.bill_type
+        filtersCompleteBulkApt?.bill_type === 'Credit'
+          ? filtersCompleteBulkApt?.credit_id && filtersCompleteBulkApt?.credit_id?.id
           : '',
+
       insurance_id:
-        filtersCompleteBulkApt?.bill_type === 'Insurance' || filtersCompleteBulkApt?.bill_type === ''
+        filtersCompleteBulkApt?.bill_type === 'Insurance'
           ? filtersCompleteBulkApt?.insurance_id && filtersCompleteBulkApt?.insurance_id?.id
           : '',
       invoice_number: filtersCompleteBulkApt?.invoice_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
     };
-
-    // const fetchObj = {
-    //   ...body,
-    //   patient_id: filtersCompleteBulkApt?.patient_id || '',
-    //   start_date: filtersCompleteBulkApt?.start_date
-    //     ? moment(filtersCompleteBulkApt?.start_date).format('DD-MM-YYYY')
-    //     : '',
-    //   end_date: filtersCompleteBulkApt?.end_date ? moment(filtersCompleteBulkApt?.end_date).format('DD-MM-YYYY') : '',
-    //   insurance_id:
-    //     filtersCompleteBulkApt?.bill_type === 'Insurance' || filtersCompleteBulkApt?.insurance_id?.id
-    //       ? filtersCompleteBulkApt?.insurance_id?.id
-    //       : '',
-
-    //   // insurance_id:
-    //   //   filtersCompleteBulkApt?.insurance_id && filtersCompleteBulkApt?.insurance_id?.id
-    //   //     ? filtersCompleteBulkApt?.insurance_id?.id
-    //   //     : '',
-    //   so_number: filtersCompleteBulkApt?.so_number || '',
-    //   bill_type: filtersCompleteBulkApt?.bill_type || '',
-    //   credit_id:
-    //     filtersCompleteBulkApt?.bill_type === 'Credit' || filtersCompleteBulkApt?.bill_type === ''
-    //       ? filtersCompleteBulkApt?.bill_type
-    //       : '',
-
-    //   invoice_number: filtersCompleteBulkApt?.invoice_number || '',
-    //   business_unit_id: userData?.default_login_business_unit_id,
-    // };
 
     dispatch(GetCompletedBulkApts(fetchObj))
       .unwrap()
@@ -161,7 +136,6 @@ const CompletedBulkApts = () => {
         <IconButton
           onClick={() => {
             dispatch(handleCompleteResetFilters());
-            fetchList();
           }}
         >
           <FilterAltOffIcon />
@@ -189,6 +163,7 @@ const CompletedBulkApts = () => {
             <MuiTextField
               name="so_number"
               label={t('So Number')}
+              inputValue={filtersCompleteBulkApt?.so_number}
               placeholder={t('So Number')}
               required={false}
               changehandler={(newValue) => handleFilter({ check: 'so_number', value: newValue })}
@@ -204,6 +179,7 @@ const CompletedBulkApts = () => {
               name="invoice_number"
               label={t('invoice_number')}
               placeholder={t('Invoice Number')}
+              inputValue={filtersCompleteBulkApt?.invoice_number}
               required={false}
               changehandler={(newValue) => handleFilter({ check: 'invoice_number', value: newValue })}
               control={control}
@@ -214,23 +190,25 @@ const CompletedBulkApts = () => {
           </Grid>
 
           <Grid item xs={6} md={4} lg={3}>
-            <MuiAutoComplete
+            <MuiSelect
               name="bill_type"
               label={t('Bill Type')}
-              list={['Cash', 'Credit', 'Insurance']}
-              inputValue={filtersCompleteBulkApt?.bill_type}
-              getOptionLabel={(option) => option || ''}
-              changehandler={(value) => {
+              value={filtersCompleteBulkApt?.bill_type}
+              changeHandler={(value) => {
                 handleFilter({ check: 'bill_type', value });
               }}
-            />
+            >
+              {['Choose', 'Cash', 'Credit', 'Insurance'].map((val) => (
+                <MenuItem value={val}>{val}</MenuItem>
+              ))}
+            </MuiSelect>
           </Grid>
 
-          {(filtersCompleteBulkApt?.bill_type === 'Insurance' || filtersCompleteBulkApt?.bill_type === '') && (
+          {filtersCompleteBulkApt?.bill_type === 'Insurance' && (
             <Grid item xs={6} md={4} lg={3}>
               <Autocomplete
                 name="insurance_id"
-                disableClearable={true}
+                // disableClearable={true}
                 value={filtersCompleteBulkApt?.insurance_id}
                 options={reportBUInsuranceList}
                 onChange={(_, value) => {
@@ -250,11 +228,11 @@ const CompletedBulkApts = () => {
               />
             </Grid>
           )}
-          {(filtersCompleteBulkApt?.bill_type === 'Credit' || filtersCompleteBulkApt?.bill_type === '') && (
+          {filtersCompleteBulkApt?.bill_type === 'Credit' && (
             <Grid item xs={6} md={4} lg={3}>
               <Autocomplete
                 name="credit_id"
-                disableClearable={true}
+                // disableClearable={true}
                 value={filtersCompleteBulkApt?.credit_id}
                 options={reportBUCreditList}
                 onChange={(_, value) => {

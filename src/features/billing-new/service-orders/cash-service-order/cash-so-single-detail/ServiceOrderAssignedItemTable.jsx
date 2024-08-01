@@ -724,9 +724,10 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
           expandableRowDisabled={(row) => (row.services?.length > 0 ? false : true)}
           expandableRowsComponent={ExpandedComponent}
           onSelectedRowsChange={handleRowSelected}
-          selectableRows
           selectableRowDisabled={isSelectedRows}
           clearSelectedRows={toggledClearRows}
+          selectableRows={viewOnly}
+          // selectableRowsVisibleOnly={false}
         />
       </Box>
       <MuiModal open={openDelete} close={() => setOpenDelete(false)} isdelete={setIsConfirm}>
