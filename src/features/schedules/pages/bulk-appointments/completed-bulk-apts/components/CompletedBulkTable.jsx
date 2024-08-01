@@ -88,7 +88,7 @@ const CompletedBulkTable = ({
       name: 'Code',
       sortable: false,
       omit: false,
-      selector: (row) => row?.service_information?.code || '-',
+      selector: (row) => (row?.service_information?.code ? 'SER-' + row?.service_information?.code : '-'),
     },
     {
       name: 'Description',
@@ -304,33 +304,35 @@ const CompletedBulkTable = ({
 
   return (
     <>
-      {filters}
-      <Box pt={1}>
-        <DataTable
-          title={''}
-          columns={visibleColumns}
-          data={tableData}
-          pagination
-          paginationServer
-          paginationTotalRows={totalRows}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          //  defaultSortFieldId={1}
-          direction="auto"
-          fixedHeaderScrollHeight="75vh"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          customStyles={customStyles}
-          expandableRows
-          expandableRowsComponent={ExpandedComponent}
-        />
+      <Box>
+        {filters}
+        <Box mt={1}>
+          <DataTable
+            title={''}
+            columns={visibleColumns}
+            data={tableData}
+            pagination
+            paginationServer
+            paginationTotalRows={totalRows}
+            paginationComponent={CustomTablePagination}
+            progressPending={loading}
+            progressComponent={<LinearIndeterminate />}
+            onChangeRowsPerPage={handlePerRowsChange}
+            onChangePage={handlePageChange}
+            //  defaultSortFieldId={1}
+            direction="auto"
+            fixedHeaderScrollHeight="75vh"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            customStyles={customStyles}
+            expandableRows
+            expandableRowsComponent={ExpandedComponent}
+          />
+        </Box>
       </Box>
       <DataTableSettingModal
         open={open}

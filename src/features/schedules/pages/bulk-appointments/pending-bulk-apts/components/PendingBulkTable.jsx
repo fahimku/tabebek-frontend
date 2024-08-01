@@ -1,6 +1,6 @@
 import React, { useCallback, useState } from 'react';
 import DataTable from 'react-data-table-component';
-import { useNavigate } from 'react-router-dom';
+import { Navigate, useNavigate } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import {
   LinearIndeterminate,
@@ -10,7 +10,7 @@ import CustomTablePagination from 'src/features/billing/blocks/invoice-blocks/in
 import { useMemo } from 'react';
 import MuiIcon from 'src/components/ui/MuiIcon';
 import AddBoxIcon from '@mui/icons-material/AddBox';
-import CreateBulkApptModal from './CreateBulkApptModal';
+import CreateBulkApptModal from './CreateBulkAppointments';
 import { getDateFormate } from 'src/constants/helper';
 import { Box, IconButton, Tooltip } from '@mui/material';
 import i18next from 'i18next';
@@ -19,6 +19,7 @@ import PendingAccordionDetails from './AccordionDetails';
 import { useSSR } from 'react-i18next';
 import DataTableSettingModal from 'src/components/ui/DataTableSettingModal';
 import SettingsIcon from '@mui/icons-material/Settings';
+import { handleCreateBulkPendingSelectedItem } from '../../config/BulkAppointmentSlice';
 
 const disableIcon = (
   <MuiIcon
@@ -43,6 +44,7 @@ const PendingBulkTable = ({
 }) => {
   const [open, setOpen] = useState(false);
   const [omittedColumns, setOmittedColumns] = useState([]);
+  const navigate = useNavigate();
 
   const tableColums = useMemo(
     () => [
@@ -81,7 +83,7 @@ const PendingBulkTable = ({
         name: 'Code',
         sortable: false,
         omit: false,
-        selector: (row) => row?.service_information?.code || '-',
+        selector: (row) => (row?.service_information?.code ? 'SER-' + row?.service_information?.code : '-'),
       },
       {
         name: 'Description',
@@ -101,7 +103,14 @@ const PendingBulkTable = ({
         name: 'Doctor',
         sortable: false,
         omit: false,
-        cell: (row) => <CustomTableCell value={row?.staff_information?.name || '-'} />,
+        cell: (row) => (
+          <CustomTableCell
+            value={
+              (row?.practitioners && row?.practitioners.length > 0 && row?.practitioners[0]?.staff_information?.name) ||
+              '-'
+            }
+          />
+        ),
 
         fixed: true,
       },
@@ -109,14 +118,32 @@ const PendingBulkTable = ({
         name: 'Speciality',
         sortable: false,
         omit: false,
-        cell: (row) => <CustomTableCell value={row?.speciality_information?.name || '-'} />,
+        cell: (row) => (
+          <CustomTableCell
+            value={
+              (row?.practitioners &&
+                row?.practitioners.length > 0 &&
+                row?.practitioners[0]?.speciality_information?.name) ||
+              '-'
+            }
+          />
+        ),
         fixed: true,
       },
       {
         name: 'Sub Speciality',
         sortable: false,
         omit: false,
-        cell: (row) => <CustomTableCell value={row?.sub_speciality_information?.name || '-'} />,
+        cell: (row) => (
+          <CustomTableCell
+            value={
+              (row?.practitioners &&
+                row?.practitioners.length > 0 &&
+                row?.practitioners[0]?.sub_speciality_information?.name) ||
+              '-'
+            }
+          />
+        ),
         fixed: true,
       },
       {
@@ -162,7 +189,17 @@ const PendingBulkTable = ({
         //   ) : (
         //     disableIcon
         //   ),
-        cell: (row) => <CreateBulkApptModal selectedItem={row} fetchList={fetchList} />,
+        cell: (row) => (
+          <IconButton
+            onClick={() => {
+              // dispatch(handleCreateBulkPendingSelectedItem(row));
+              const state = { createSelectedItem: row };
+              navigate('/bulk-appointment-create', { state });
+            }}
+          >
+            <AddBoxIcon />
+          </IconButton>
+        ),
         allowOverflow: true,
         button: true,
       },
@@ -180,33 +217,35 @@ const PendingBulkTable = ({
 
   return (
     <>
-      {filters}
-      <Box pt={1}>
-        <DataTable
-          title={''}
-          columns={visibleColumns}
-          data={tableData}
-          pagination
-          paginationServer
-          paginationTotalRows={totalRows}
-          paginationComponent={CustomTablePagination}
-          progressPending={loading}
-          progressComponent={<LinearIndeterminate />}
-          onChangeRowsPerPage={handlePerRowsChange}
-          onChangePage={handlePageChange}
-          //  defaultSortFieldId={1}
-          direction="auto"
-          fixedHeaderScrollHeight="75vh"
-          responsive
-          subHeaderAlign="right"
-          subHeaderWrap
-          fixedHeader
-          highlightOnHover
-          pointerOnHover
-          expandableRows
-          expandableRowsComponent={ExpandedComponent}
-          customStyles={customStyles}
-        />
+      <Box>
+        {filters}
+        <Box mt={1}>
+          <DataTable
+            title={''}
+            columns={visibleColumns}
+            data={tableData}
+            pagination
+            paginationServer
+            paginationTotalRows={totalRows}
+            paginationComponent={CustomTablePagination}
+            progressPending={loading}
+            progressComponent={<LinearIndeterminate />}
+            onChangeRowsPerPage={handlePerRowsChange}
+            onChangePage={handlePageChange}
+            //  defaultSortFieldId={1}
+            direction="auto"
+            fixedHeaderScrollHeight="75vh"
+            responsive
+            subHeaderAlign="right"
+            subHeaderWrap
+            fixedHeader
+            highlightOnHover
+            pointerOnHover
+            expandableRows
+            expandableRowsComponent={ExpandedComponent}
+            customStyles={customStyles}
+          />
+        </Box>
       </Box>
       <DataTableSettingModal
         open={open}

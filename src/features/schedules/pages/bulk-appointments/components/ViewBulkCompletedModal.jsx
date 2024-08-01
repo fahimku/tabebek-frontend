@@ -36,11 +36,13 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
       >
         <RemoveRedEyeIcon />
       </IconButton>
-      <MuiDialog close={() => setShow(false)} open={show} title={t('Bulk Services')} size="lg">
+      <MuiDialog close={() => setShow(false)} open={show} title={t('Bulk Services ')} size="lg">
         <MuiTable headlist={titles}>
           {bulkApppoinent?.map((item, index) => (
             <TableRow key={item?.id}>
               <TableCell>{index + 1}.</TableCell>
+              <TableCell>{item?.practitioner_name || '-'}</TableCell>
+              <TableCell>{item?.practitioner_name || '-'}</TableCell>
               <TableCell>{item?.practitioner_name || '-'}</TableCell>
               <TableCell>{item?.date || '-'}</TableCell>
               <TableCell>{item?.start_time?.slice(0, 5) || '-'}</TableCell>

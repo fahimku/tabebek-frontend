@@ -44,7 +44,12 @@ const PendingAccordionDetails = ({ selectedItem }) => {
           </CollapseStyle>
           <CollapseStyle>
             <Typography className="title">Practitioner:</Typography>
-            <Typography className="content">{selectedItem?.staff_information?.name || '-'}</Typography>
+            <Typography className="content">
+              {(selectedItem.practitioners &&
+                selectedItem.practitioners.length > 0 &&
+                selectedItem.practitioners?.map((val) => ` ${val?.staff_information?.name}`).toString()) ||
+                '-'}
+            </Typography>
           </CollapseStyle>
           {/* <CollapseStyle>
             <Typography className="title">Created By:</Typography>

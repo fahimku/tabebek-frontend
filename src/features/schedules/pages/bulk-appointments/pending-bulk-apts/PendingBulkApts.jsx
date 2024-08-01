@@ -1,5 +1,15 @@
 import { useRef } from 'react';
-import { Autocomplete, Box, Grid, IconButton, TextField } from '@mui/material';
+import {
+  Autocomplete,
+  Box,
+  FormControl,
+  Grid,
+  IconButton,
+  InputLabel,
+  MenuItem,
+  Select,
+  TextField,
+} from '@mui/material';
 import { t } from 'i18next';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
@@ -9,7 +19,7 @@ import PendingBulkTable from './components/PendingBulkTable';
 import { debounceFunc, getDateFormate, getToday } from 'src/constants/helper';
 import SearchInvoicePatient from 'src/features/billing/blocks/invoice-blocks/invoice-table/SearchInvoicePatient';
 import { GetPendingBulkApts } from '../config/BulkAppointmentApi';
-import MuiDatePicker from 'src/components/form/MuiDatePicker'; 
+import MuiDatePicker from 'src/components/form/MuiDatePicker';
 import MuiTextField from 'src/components/form/MuiTextField';
 import FilterAltIcon from '@mui/icons-material/FilterAlt';
 import FilterAltOffIcon from '@mui/icons-material/FilterAltOff';
@@ -21,6 +31,7 @@ import { GetReportBUCredit, GetReportBUInsurance } from 'src/features/reports/co
 import MuiSubmitBtn from 'src/components/form/MuiSubmitBtn';
 import CompanyProfileSlice from 'src/features/comapny-profile/config/CompanyProfileSlice';
 import moment from 'moment';
+import MuiSelect from 'src/components/form/MuiSelect';
 
 const PendingBulkApts = () => {
   const dispatch = useDispatch();
@@ -61,13 +72,18 @@ const PendingBulkApts = () => {
       end_date: filtersBulkApt?.end_date ? moment(filtersBulkApt?.end_date).format('DD-MM-YYYY') : '',
       insurance_id: (filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id) || '',
       so_number: filtersBulkApt?.so_number || '',
-      bill_type: filtersBulkApt?.bill_type || '',
+      bill_type: filtersBulkApt?.bill_type === 'Choose' ? '' : filtersBulkApt?.bill_type,
       credit_id:
-        filtersBulkApt?.bill_type === 'Credit' || filtersBulkApt?.bill_type === '' ? filtersBulkApt?.bill_type : '',
+        filtersBulkApt?.bill_type === 'Credit' ? filtersBulkApt?.credit_id && filtersBulkApt?.credit_id?.id : '',
+
       insurance_id:
-        filtersBulkApt?.bill_type === 'Insurance' || filtersBulkApt?.bill_type === ''
+        filtersBulkApt?.bill_type === 'Insurance'
           ? filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id
           : '',
+      // insurance_id:
+      //   filtersBulkApt?.bill_type === 'Insurance' || filtersBulkApt?.bill_type === ''
+      //     ? filtersBulkApt?.insurance_id && filtersBulkApt?.insurance_id?.id
+      //     : '',
       invoice_number: filtersBulkApt?.invoice_number || '',
       business_unit_id: userData?.default_login_business_unit_id,
     };
@@ -88,8 +104,6 @@ const PendingBulkApts = () => {
     dispatch(GetReportBUInsurance(userData?.default_login_business_unit_id));
 
     fetchList();
-    // dispatch(GetBranchPractitioners());
-    // dispatch(handleInvoiceStatus(false));
   }, []);
 
   const handlePageChange = (page) => {
@@ -122,7 +136,6 @@ const PendingBulkApts = () => {
         <IconButton
           onClick={() => {
             dispatch(handleResetFilters());
-            fetchList();
           }}
         >
           <FilterAltOffIcon />
@@ -148,6 +161,7 @@ const PendingBulkApts = () => {
           <Grid item xs={6} md={4} lg={3}>
             <MuiTextField
               name="so_number"
+              inputValue={filtersBulkApt?.so_number}
               label={t('So Number')}
               placeholder={t('So Number')}
               required={false}
@@ -163,6 +177,7 @@ const PendingBulkApts = () => {
             <MuiTextField
               name="invoice_number"
               label={t('invoice_number')}
+              inputValue={filtersBulkApt?.invoice_number}
               placeholder={t('Invoice Number')}
               required={false}
               changehandler={(newValue) => handleFilter({ check: 'invoice_number', value: newValue })}
@@ -174,24 +189,26 @@ const PendingBulkApts = () => {
           </Grid>
 
           <Grid item xs={6} md={4} lg={3}>
-            <MuiAutoComplete
+            <MuiSelect
               name="bill_type"
               label={t('Bill Type')}
-              list={['Cash', 'Credit', 'Insurance']}
-              inputValue={filtersBulkApt?.bill_type}
-              getOptionLabel={(option) => option || ''}
-              changehandler={(value) => {
+              value={filtersBulkApt?.bill_type}
+              changeHandler={(value) => {
                 handleFilter({ check: 'bill_type', value });
               }}
-            />
+            >
+              {['Choose', 'Cash', 'Credit', 'Insurance'].map((val) => (
+                <MenuItem value={val}>{val}</MenuItem>
+              ))}
+            </MuiSelect>
           </Grid>
 
-          {(filtersBulkApt?.bill_type === 'Insurance' || filtersBulkApt?.bill_type === '') && (
+          {filtersBulkApt?.bill_type === 'Insurance' && (
             <Grid item xs={6} md={4} lg={3}>
               <Autocomplete
                 name="insurance_id"
-                disableClearable={true}
-                value={filtersBulkApt?.insurance_id}
+                // disableClearable={true}
+                value={filtersBulkApt?.insurance_id || ''}
                 options={reportBUInsuranceList}
                 onChange={(_, value) => {
                   handleFilter({ check: 'insurance_id', value });
@@ -210,12 +227,12 @@ const PendingBulkApts = () => {
               />
             </Grid>
           )}
-          {(filtersBulkApt?.bill_type === 'Credit' || filtersBulkApt?.bill_type === '') && (
+          {filtersBulkApt?.bill_type === 'Credit' && (
             <Grid item xs={6} md={4} lg={3}>
               <Autocomplete
                 name="credit_id"
-                disableClearable={true}
-                value={filtersBulkApt?.credit_id}
+                // disableClearable={true}
+                value={filtersBulkApt?.credit_id || ''}
                 options={reportBUCreditList}
                 onChange={(_, value) => {
                   handleFilter({ check: 'credit_id', value });
@@ -258,91 +275,6 @@ const PendingBulkApts = () => {
           </Grid>
         </Grid>
       )}
-      {/* {isShowFilter && (
-        <Grid container spacing={2} marginTop marginBottom component="form" noValidate>
-          <Grid item xs={6} md={4} lg={3}>
-            <SearchInvoicePatient fetchData={handlePatientName} />
-          </Grid>
-          <Grid item xs={6} md={4} lg={3}>
-            <MuiTextField
-              innerRef={invNoRef}
-              name="approval_number"
-              placeholder={t('Approval No.')}
-              required={false}
-              changehandler={(newValue) => handleAprlChange(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={6} md={4} lg={3}>
-            <MuiTextField
-              innerRef={invNoRef}
-              name="invoice_number"
-              placeholder={t('Invoice No.')}
-              required={false}
-              changehandler={(newValue) => handleInvChange(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-
-          <Grid item xs={6} md={4} lg={3}>
-            <MuiTextField
-              innerRef={receiptNumberRef}
-              name="receipt_number"
-              placeholder={t('Receipt Number')}
-              required={false}
-              changehandler={(newValue) => handleRecpNumberChange(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={6} md={4} lg={3}>
-            <MuiTextField
-              innerRef={serviceOrderNumberRef}
-              name="service_order_number"
-              placeholder={t('Service Order Number')}
-              required={false}
-              changehandler={(newValue) => handleSerOrderChange(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={6} md={4} lg={3}>
-            <MuiDatePicker
-              name="start_date"
-              placeholder="start_date"
-              maxDate={watch('end_date')}
-              inputFormat="dd-MM-yyyy"
-              handleChange={(newValue) => handleStartDate(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-          <Grid item xs={6} md={4} lg={3}>
-            <MuiDatePicker
-              name="end_date"
-              minDate={watch('start_date')}
-              inputFormat="dd-MM-yyyy"
-              handleChange={(newValue) => handleEndDate(newValue)}
-              control={control}
-              rules={{
-                required: false,
-              }}
-            />
-          </Grid>
-        </Grid>
-      )} */}
     </>
   );
 

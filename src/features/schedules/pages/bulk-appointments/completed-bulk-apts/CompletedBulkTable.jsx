@@ -9,8 +9,12 @@ import { useMemo } from 'react';
 import UpdateBulkApptModal from './components/OldUpdateBulkApptModal';
 import AddUpdateBulkAppointmentModal from '../components/AddUpdateBulkAppointmentModal';
 import { getDateFormate } from 'src/constants/helper';
+import { IconButton } from '@mui/material';
+import { useNavigate } from 'react-router-dom';
 
 const CompletedBulkTable = ({ tableData, filters, loading, totalRows, handlePerRowsChange, handlePageChange }) => {
+  const navigate = useNavigate();
+
   const tableColums = useMemo(
     () => [
       {
@@ -96,7 +100,17 @@ const CompletedBulkTable = ({ tableData, filters, loading, totalRows, handlePerR
         cell: (row) => (
           <>
             {/* <AddUpdateBulkAppointmentModal selectedItem={row} value={1} /> */}
-            <UpdateBulkApptModal selectedItem={row} />,
+
+            <IconButton
+              onClick={() => {
+                const state = { updateSelectedItem: row };
+                navigate('/bulk-appointment-update', { state });
+              }}
+            >
+              <AddBoxIcon />
+            </IconButton>
+
+            {/* <UpdateBulkApptModal selectedItem={row} />, */}
           </>
         ),
       },
@@ -106,8 +120,9 @@ const CompletedBulkTable = ({ tableData, filters, loading, totalRows, handlePerR
 
   return (
     <>
+      {filters}
       <DataTable
-        title={filters}
+        title={''}
         columns={tableColums}
         data={tableData}
         pagination

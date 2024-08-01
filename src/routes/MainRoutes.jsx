@@ -334,6 +334,8 @@ import AddUpdateCredit from 'src/features/insurance/pages/credits/components/Add
 
 import PackageRefundReport from 'src/features/reports/components/package-report/package-refund-summary/PackageRefundReport';
 import AddUpdateInvoice from 'src/features/billing-new/invoices/add-update-invoice';
+import CreateBulkAppointments from 'src/features/schedules/pages/bulk-appointments/pending-bulk-apts/components/CreateBulkAppointments';
+import UpdateBulkAppoint from 'src/features/schedules/pages/bulk-appointments/completed-bulk-apts/components/UpdateBulkAppoint';
 
 // import AddUpdateVendorsGroup from 'src/features/purchases/pages/vendor-groups/components/AddupdateVendorsGroup';
 
@@ -664,6 +666,8 @@ const MainRoutes = () => {
         {/* @Bulk Appointments */}
         <Route element={<RequireAuth allowedPermissions={roleHasPermissionList?.appointment} />}>
           <Route path="bulk-appointment" element={<BulkAppointments />} />
+          <Route path="bulk-appointment-create" element={<CreateBulkAppointments />} />
+          <Route path="bulk-appointment-update" element={<UpdateBulkAppoint />} />
           <Route path="bulk-appointment" element={<BulkAppointmentsOutlet />}>
             <Route path="create" element={<AddUpdatePatient />} />
             <Route path="update/:id" element={<AddUpdatePatient />} />
