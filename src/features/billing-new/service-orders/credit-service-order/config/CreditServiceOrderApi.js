@@ -2,7 +2,6 @@ import { createAsyncThunk } from '@reduxjs/toolkit';
 import AsyncInstance from 'src/config/AsyncAxiosInstance';
 import apiInstance from 'src/config/AxiosInstance';
 
-
 export const GetSOCreditServices = createAsyncThunk('CreditServiceOrder/GetSOCreditServices', async (body) => {
   let result = await AsyncInstance.post(`branch-credit-service`, body)
     .then((response) => {
@@ -40,11 +39,23 @@ export const CreditUpdateServiceOrder = createAsyncThunk(
     return result;
   }
 );
-export const BranchCreditPackages = createAsyncThunk(
-  'CreditServiceOrder/BranchCreditPackages',
+export const BranchCreditPackages = createAsyncThunk('CreditServiceOrder/BranchCreditPackages', async (body) => {
+  let result = await apiInstance
+    .post(`branch-credit-packages`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+export const branchInsurancePackagesServices = createAsyncThunk(
+  'CreditServiceOrder/branchInsurancePackagesServices',
   async (body) => {
     let result = await apiInstance
-      .post(`branch-credit-packages`, body)
+      .post(`branch-insuarnce-package-services`, body)
       .then((response) => {
         return response;
       })
@@ -55,11 +66,10 @@ export const BranchCreditPackages = createAsyncThunk(
     return result;
   }
 );
-export const branchInsurancePackagesServices = createAsyncThunk(
-  'CreditServiceOrder/branchInsurancePackagesServices',
-  async (body) => {
-    let result = await apiInstance
-      .post(`branch-insuarnce-package-services`, body)
+export const GetCreditSingleServiceOrder = createAsyncThunk(
+  'CreditServiceOrder/GetCreditSingleServiceOrder',
+  async (id) => {
+    let result = await AsyncInstance.get(`draft-service-order/${id}`)
       .then((response) => {
         return response;
       })

@@ -642,7 +642,6 @@ const ServiceOrderAssignedItemTable = ({ tableData }) => {
       }
       return false;
     } else {
-      console.log('come here');
       return true;
     }
   };
