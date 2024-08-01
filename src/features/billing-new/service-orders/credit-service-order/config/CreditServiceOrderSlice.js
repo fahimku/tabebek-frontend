@@ -26,6 +26,7 @@ const CreditServiceOrderSlice = createSlice({
   initialState: {
     creditSelectedItems: [],
     soCreditServices: [],
+    singleServiceOrderObj: null,
     multiPractitionerSrAndPkgList: [],
     creditSOFooterObj: null,
     practitionerList: [staffObj],
@@ -299,7 +300,9 @@ const CreditServiceOrderSlice = createSlice({
         var arr = [...state?.creditSelectedItems];
         const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
         if (sIndex > -1) {
-          arr[sIndex].quantity++;
+          var newValue = arr[sIndex].quantity + 1;
+
+          // arr[sIndex].quantity++;
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${sIndex}`,
@@ -324,7 +327,8 @@ const CreditServiceOrderSlice = createSlice({
         var arr = [...state?.creditSelectedItems];
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
         if (pIndex > -1) {
-          arr[pIndex].quantity++;
+          // arr[pIndex].quantity++;
+          var newValue = arr[pIndex].quantity + 1;
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${pIndex}`,
@@ -448,7 +452,7 @@ const CreditServiceOrderSlice = createSlice({
       } else if (payload?.check === 'DELETE_ITEM') {
         state.practitionerList = state.practitionerList?.filter((_, i) => i !== payload?.index);
       } else if (payload?.check === 'REPLACE_ARR') {
-        state.practitionerList = payload;
+        state.practitionerList = payload.value;
       }
     },
 
@@ -459,7 +463,8 @@ const CreditServiceOrderSlice = createSlice({
         var arr = [...state?.creditSelectedItems];
         const sIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Service');
         if (sIndex > -1) {
-          arr[sIndex].quantity++;
+          // arr[sIndex].quantity++;
+          var newValue = arr[sIndex].quantity + 1;
 
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
@@ -486,7 +491,8 @@ const CreditServiceOrderSlice = createSlice({
         var arr = [...state?.creditSelectedItems];
         const pIndex = arr.findIndex((item) => item?.code === payload?.item?.code && item?.type === 'Package');
         if (pIndex > -1) {
-          arr[pIndex].quantity++;
+          // arr[pIndex].quantity++;
+          var newValue = arr[pIndex].quantity + 1;
           state.creditSOLogsArr = addOrReplace(logArr, {
             check: 'addUpdate',
             id: `item_${pIndex}`,
@@ -639,6 +645,19 @@ const CreditServiceOrderSlice = createSlice({
   },
 
   extraReducers: {
+    ['CreditServiceOrder/GetCreditSingleServiceOrder/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        const newObj = data?.data;
+        if (state.singleServiceOrderObj?.status === 'Amend') {
+          state.singleServiceOrderObj = {
+            ...newObj,
+            status: 'Amend',
+          };
+        } else {
+          state.singleServiceOrderObj = newObj;
+        }
+      }
+    },
     ['CreditServiceOrder/GetSOCreditServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.soCreditServices = data;

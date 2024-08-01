@@ -19,10 +19,12 @@ import {
 import { handleServiceOrderStatus } from 'src/features/billing-new/service-orders/config/ServiceOrderSlice';
 // import { BranchCreditPackages, branchInsurancePackagesServices } from '../../../config/CreditServiceOrderApi';
 import { BranchCreditPackages, branchInsurancePackagesServices } from '../config/CreditServiceOrderApi';
-import { handleSOCreditSelectedItems } from '../config/CreditServiceOrderSlice';
+import { handleCreditSOSelectedItems } from '../config/CreditServiceOrderSlice';
 
 const CreditSoAllPackages = ({ mainArrIndex }) => {
   const dispatch = useDispatch();
+  const { soPatient } = useSelector((state) => state?.ServiceOrderSlice);
+
   const fetchRef = useRef(false);
   const { handleSubmit, control, setValue } = useForm({
     defaultValues: {
@@ -87,7 +89,7 @@ const CreditSoAllPackages = ({ mainArrIndex }) => {
           //   })
           // );
           dispatch(
-            handleSOCreditSelectedItems({
+            handleCreditSOSelectedItems({
               check: 'addPackage',
               item,
               docId:
@@ -99,9 +101,11 @@ const CreditSoAllPackages = ({ mainArrIndex }) => {
           );
 
           dispatch(
-            handleSOCreditSelectedItems({
+            handleCreditSOSelectedItems({
               check: 'calc',
-              c_id: fetchObj?.patient_id?.country_id,
+              c_id: soPatient?.patient_id?.country_id,
+              coInsPatientShare: soPatient?.patient_share,
+              coInsMax: soPatient?.maximum_payable,
             })
           );
         }

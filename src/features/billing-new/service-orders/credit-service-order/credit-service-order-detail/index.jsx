@@ -28,6 +28,7 @@ import {
   CreateServiceOrder,
   CreditUpdateServiceOrder,
   GetApprovedServiceOrderView,
+  GetCreditSingleServiceOrder,
 } from '../config/CreditServiceOrderApi';
 import moment from 'moment';
 import { handleSplitPaymentMode } from 'src/features/billing-new/payments/config/BillsPaymentSlice';
@@ -333,12 +334,7 @@ const CreditServiceOrderMain = () => {
                     spList: data?.data,
                   };
                   doctorList = [...doctorList, obj];
-                  // dispatch(
-                  //   handleCreditMultiPractitioners({
-                  //     check: 'REPLACE_ARR',
-                  //     value: doctorList,
-                  //   })
-                  // );
+
                   dispatch(
                     handleCreditPractitioners({
                       check: 'REPLACE_ARR',
@@ -362,13 +358,17 @@ const CreditServiceOrderMain = () => {
                       fValue: null,
                     })
                   );
+
                   dispatch(
                     handleCreditSOSelectedItems({
                       check: 'calc',
                       c_id: newObj?.patient_information?.country_id,
                       isDamt: false,
+                      coInsMax: newObj?.patient_credit_information?.maximum_payable,
+                      coInsPatientShare: newObj?.patient_credit_information?.patient_share,
                     })
                   );
+
                   dispatch(setSOLoading(false));
                   if (approve_service_order?.add) {
                     dispatch(handleServiceOrderStatus(false));
@@ -469,7 +469,7 @@ const CreditServiceOrderMain = () => {
   };
 
   const handleDraftSingleApi = (dId) => {
-    dispatch(GetSingleServiceOrder(dId))
+    dispatch(GetCreditSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
@@ -501,11 +501,17 @@ const CreditServiceOrderMain = () => {
             })
           );
 
-          if (newObj?.so_section === 'Multiple') {
-            handleIsMultipleData(newObj);
-          } else {
-            handleIsSingleData(newObj);
-          }
+          dispatch(PatientCredit(newObj?.patient_id))
+            .unwrap()
+            .then(({ data }) => {
+              if (data.success) {
+                if (newObj?.so_section === 'Multiple') {
+                  handleIsMultipleData(newObj);
+                } else {
+                  handleIsSingleData(newObj);
+                }
+              }
+            });
         } else {
           dispatch(setSOLoading(false));
           toast.error('Something went wrong.');
@@ -674,7 +680,7 @@ const CreditServiceOrderMain = () => {
         pending_total: pendingAmt,
         paid_total: totalReceived,
         credit_invoice_id: singleServiceOrderObj?.creidt_so_information?.id,
-
+        so_section: staffArr?.length > 1 ? 'Group' : 'Single',
         so_information: {
           net_before_vat: creditSOFooterObj?.net_before_vat,
           tax: creditSOFooterObj?.vat || 0,
@@ -728,11 +734,11 @@ const CreditServiceOrderMain = () => {
                   check: 'empty',
                 })
               );
-              dispatch(
-                handleSplitPaymentMode({
-                  check: 'empty',
-                })
-              );
+              // dispatch(
+              //   handleSplitPaymentMode({
+              //     check: 'empty',
+              //   })
+              // );
               dispatch(handleCreditSOReset());
               handleStateApi(id);
               dispatch(handleServiceOrderStatus(false));

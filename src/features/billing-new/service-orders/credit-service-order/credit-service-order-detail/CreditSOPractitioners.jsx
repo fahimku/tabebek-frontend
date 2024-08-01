@@ -138,7 +138,6 @@ const CashSpeciality = ({ row, index }) => {
     //   })
     // );
   };
-  console.log('viewOnly || id || !row?.staff_id?.id', viewOnly , id , !row?.staff_id?.id)
   return (
     <Box sx={inputStyle}>
       <MuiAutoComplete

@@ -46,6 +46,8 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
         handleCreditSOSelectedItems({
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
+          coInsPatientShare: soPatient?.patient_share,
+          coInsMax: soPatient?.maximum_payable,
         })
       );
     }
@@ -78,7 +80,8 @@ const InnerPackageServices = ({ selectedItem, isEdit }) => {
         handleCreditSOSelectedItems({
           check: 'calc',
           c_id: soPatient?.patient_id?.country_id,
-          isDamt: true,
+          coInsPatientShare: soPatient?.patient_share,
+          coInsMax: soPatient?.maximum_payable,
         })
       );
     }
@@ -584,7 +587,7 @@ const CreditSOAssignedItemsTable = ({ tableData, viewOnly }) => {
 
   const visibleColumns = tableColums.filter((column) => !omittedColumns?.includes(column?.name));
   // const selectProps = { indeterminate: (isIndeterminate) => isIndeterminate, size: 'small' };
-
+  console.log('soPatient', soPatient, 'selectedPatientCredit', selectedPatientCredit);
   return (
     <>
       <Box sx={tableInputStyle}>
