@@ -12,17 +12,6 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
   const {
     singleCompletedBulk: { bulkApppoinent },
   } = useSelector((state) => state.BulkAppointmentSlice);
-  //   console.log(bulkApppoinent);
-
-  // const handleViewBulk = () => {
-  //   setShow(true);
-  //   dispatch(ViewBulkAppointment(selectedItem?.id));
-  //   // .unwrap()
-  //   // .then(({ data }) => {
-  //   //   if (data?.success) {
-  //   //   }
-  //   // });
-  // };
 
   return (
     <>
@@ -36,14 +25,14 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
       >
         <RemoveRedEyeIcon />
       </IconButton>
-      <MuiDialog close={() => setShow(false)} open={show} title={t('Bulk Services ')} size="lg">
+      <MuiDialog close={() => setShow(false)} open={show} title={t('Bulk Services')} size="lg">
         <MuiTable headlist={titles}>
           {bulkApppoinent?.map((item, index) => (
             <TableRow key={item?.id}>
               <TableCell>{index + 1}.</TableCell>
-              <TableCell>{item?.practitioner_name || '-'}</TableCell>
-              <TableCell>{item?.practitioner_name || '-'}</TableCell>
-              <TableCell>{item?.practitioner_name || '-'}</TableCell>
+              <TableCell>{item?.staff_information?.name || '-'}</TableCell>
+              <TableCell>{item?.speciality_information?.speciality_name || '-'}</TableCell>
+              <TableCell>{item?.sub_specialty_information?.name || '-'}</TableCell>
               <TableCell>{item?.date || '-'}</TableCell>
               <TableCell>{item?.start_time?.slice(0, 5) || '-'}</TableCell>
               <TableCell>{item?.end_time?.slice(0, 5) || '-'}</TableCell>
@@ -57,4 +46,13 @@ const ViewBulkCompletedModal = ({ selectedItem, show, setShow }) => {
 };
 
 export default ViewBulkCompletedModal;
-const titles = ['Sr#', 'practitioner', 'Appointment Date', 'Start Time', 'End Time', 'Status'];
+const titles = [
+  'Sr#',
+  'practitioner',
+  'Specialty',
+  'Sub Specialty',
+  'Appointment Date',
+  'Start Time',
+  'End Time',
+  'Status',
+];

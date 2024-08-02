@@ -14,6 +14,7 @@ import { t } from 'i18next';
 import { useSelector } from 'react-redux';
 import { CalendarSpStaff } from 'src/features/schedules/appt-calendar/config/ApptCalendarApi';
 import moment from 'moment';
+import CustomDatePicker from 'src/components/form/ReactDatePicker';
 
 const DoctorChangeList = ({ row, index, watch, docList }) => {
   const dispatch = useDispatch();
@@ -123,12 +124,16 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
     {
       name: 'Sr#',
       omit: false,
-      width: '80px',
+      width: '60px',
       selector: (_, index) => `${index + 1}.`,
     },
     {
       name: 'Practitioner',
-      cell: (row, index) => <DoctorChangeList docList={docList} row={row} index={index} watch={watch} />,
+      cell: (row, index) => (
+        <Box sx={{ width: '180px' }}>
+          <DoctorChangeList docList={docList} row={row} index={index} watch={watch} />
+        </Box>
+      ),
       omit: false,
       width: '20%',
       selector: (row) => row?.practitioner_name,
@@ -136,11 +141,11 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
     {
       name: 'Speciality',
       omit: false,
-      width: '200px',
-      selector: (row) => row?.duration,
+
+      selector: (row) => row?.speciality || '',
       cell: (row, index) => {
         return (
-          <Box width={'100%'}>
+          <Box width={'200px'}>
             <Autocomplete
               name="speciality"
               label={t('')}
@@ -172,31 +177,39 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
     {
       name: 'Date',
       cell: (row, index) => (
-        <MuiDatePicker
-          name="date"
-          label=""
-          ispast={true}
-          value={row?.date}
-          handleChange={(newValue) => handleTableDate(newValue, index, row)}
-          inputFormat="dd-MM-yyyy"
-        />
+        <Box sx={{ width: '200px' }}>
+          {' '}
+          <CustomDatePicker
+            label={t('')}
+            selected={row?.date}
+            onChange={(newValue) => {
+              handleTableDate(newValue, index, row);
+            }}
+          />
+        </Box>
       ),
       omit: false,
-      width: '200px',
+
       selector: (row) => row?.date,
     },
     {
       name: 'From',
-      cell: (row, index) => <TimeChangeList row={row} index={index} watch={watch} />,
+      cell: (row, index) => (
+        <Box sx={{ width: '200px' }}>
+          {' '}
+          <TimeChangeList row={row} index={index} watch={watch} />
+        </Box>
+      ),
       omit: false,
-      width: '20%',
+
       selector: (row) => row?.start_time,
     },
     {
       name: 'Duration',
       omit: false,
-      width: '100px',
       selector: (row) => row?.duration,
+      width: '100px',
+      cell: (row) => <Box sx={{ width: '80px', px: 1 }}>{row?.duration || '-'}</Box>,
       // cell: (row, index) => {
       //   return (
       //     <Box width={'100%'}>
@@ -233,45 +246,40 @@ const BulkAvailabilityTable = ({ data, watch, docList }) => {
       name: 'To',
       // cell: (row) => row?.To?.slice(0, 5),
       cell: (row, index) => (
-        <CustomTimePicker
-          label={t('')}
-          disabled={true}
-          timeValue={
-            row?.endTime || ''
-            // row?.start_time || row?.startTime
-            //   ? moment(moment(row?.start_time || row?.startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
-            //       .add(row.duration, 'minutes')
-            //       .format('HH:mm A')
-            //   : ''
-          }
-        />
+        <Box sx={{ width: '200px' }}>
+          {' '}
+          <CustomTimePicker label={t('')} disabled={true} timeValue={row?.endTime || ''} />
+        </Box>
       ),
       omit: false,
-      width: '200px',
+
       selector: (row) => row?.endTime,
     },
     {
       name: 'Status',
       cell: (row) => (
-        <Stack
-          direction="row"
-          spacing={1}
-          sx={{
-            '.MuiChip-root': {
-              color: row?.color_code,
-              backgroundColor: row?.color_code === 'red' ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)',
-              fontWeight: 600,
-              borderRadius: '5px',
-              height: '25px',
-              '.MuiChip-label': {
-                paddingLeft: '7px',
-                paddingRight: '7px',
+        <Box sx={{ width: '120px' }}>
+          {' '}
+          <Stack
+            direction="row"
+            spacing={1}
+            sx={{
+              '.MuiChip-root': {
+                color: row?.color_code,
+                backgroundColor: row?.color_code === 'red' ? 'rgba(255, 86, 48, 0.16)' : 'rgba(34, 197, 94, 0.16)',
+                fontWeight: 600,
+                borderRadius: '5px',
+                height: '25px',
+                '.MuiChip-label': {
+                  paddingLeft: '7px',
+                  paddingRight: '7px',
+                },
               },
-            },
-          }}
-        >
-          <Chip label={row?.status} />
-        </Stack>
+            }}
+          >
+            <Chip label={row?.status} />
+          </Stack>
+        </Box>
         // <Box
         //   sx={{
         //     color: row?.color_code,
