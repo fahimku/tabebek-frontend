@@ -368,9 +368,7 @@ const BulkAppointmentSlice = createSlice({
         const tempBreak = payload?.slots?.roster_info?.temp_break;
 
         const startTime = moment(arr[payload.index].startTime, 'hh:mm A').format('HH:mm');
-        const endTime = moment(moment(arr[payload.index].startTime, ['h:mm A']).format('HH:mm'), 'HH:mm')
-          .add(arr[payload.index].duration, 'minutes')
-          .format('HH:mm A');
+        const endTime = moment(startTime, 'HH:mm').add(arr[payload.index].duration, 'minutes').format('hh:mm A');
 
         arr[payload.index].endTime = endTime;
 
