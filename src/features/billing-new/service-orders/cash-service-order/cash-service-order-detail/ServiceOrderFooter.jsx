@@ -39,14 +39,13 @@ const ServiceOrderFooter = ({ tableData }) => {
   };
 
   const outstandingCalc = () => {
-    var pTotal = 0;
-    singleServiceOrderObj?.invoice_amount?.map((i) => {
-      pTotal += i?.receipt_amount;
-    });
+    var pTotal = parseFloat(singleServiceOrderObj?.invoice_receipt||0);
+    var netTotal = parseFloat(singleServiceOrderObj?.cash_so_information?.net_amount||0);
 
-    var recPaid = pTotal + parseFloat(singleServiceOrderObj?.paid_total);
-    var value1 = parseFloat(singleServiceOrderObj?.pending_total || 0) - pTotal;
-    var pendingTotal = recPaid >= parseFloat(singleServiceOrderObj?.pending_total || 0) ? 0 : fNumber(value1);
+    var soRecipt= parseFloat(singleServiceOrderObj?.cash_so_information?.credit_applied)+parseFloat(singleServiceOrderObj?.cash_so_information?.receipt_amount)
+    var recPaid = pTotal + soRecipt;
+    var value1 = netTotal - recPaid;
+    var pendingTotal = recPaid >= netTotal ? 0 : fNumber(value1);
 
     return {
       pendingTotal,
@@ -61,17 +60,18 @@ const ServiceOrderFooter = ({ tableData }) => {
     tableData?.map((item) => {
       if (item?.type === 'Service') {
         var singlePrice = parseFloat(item?.net_amount) / parseFloat(item?.quantity);
-        availed_amt += (parseFloat(item?.invoice_qty || 0) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
+        availed_amt += (parseFloat(item?.consume_quantity || 0) - parseFloat(item?.credit_note_qty || 0)) * singlePrice;
       } else {
         item?.services?.length > 0 &&
           item?.services?.map((innerItem) => {
             var singlePrice = parseFloat(innerItem?.net_amount) / parseFloat(innerItem?.quantity);
             availed_amt +=
-              (parseFloat(innerItem?.invoice_qty) - parseFloat(innerItem?.credit_note_qty || 0)) * singlePrice;
+              (parseFloat(innerItem?.consume_quantity) - parseFloat(innerItem?.credit_note_qty || 0)) * singlePrice;
           });
       }
     });
     var pValue = outstandingCalc()?.recPaid;
+    console.log(pValue , availed_amt)
     if (pValue >= availed_amt) {
       var pAmt = pValue - availed_amt;
       amtnew = pAmt > 0 ? `(${fNumber(pAmt)})` : '-';
@@ -123,7 +123,6 @@ const ServiceOrderFooter = ({ tableData }) => {
                       label="Paid Amount"
                       disabled={true}
                       inputValue={fNumber(outstandingCalc()?.recPaid)}
-                      // inputValue={fNumber(singleServiceOrderObj?.paid_total)}
                     />
                   </Grid>
                   <Grid item xs={12} md={12} lg={6}>

@@ -7,8 +7,8 @@ import { fNumber } from 'src/utils/formatNumber';
 
 const ServicesDetailsTable = ({ selectedItem }) => {
   const handleNetAmt = (row) => {
-    var discAmt = getDiscountAmount(row?.discount, row?.delivery_note_quantity?.total_note, row?.price);
-    var grossAmt = getGrossAmount(row?.delivery_note_quantity?.total_note, row?.price);
+    var discAmt = getDiscountAmount(row?.discount, row?.quantity, row?.price);
+    var grossAmt = getGrossAmount(row?.quantity, row?.price);
     var netAmt = grossAmt - discAmt + (row?.vat - row?.vat_exemption);
     return fNumber(netAmt);
   };
@@ -41,27 +41,28 @@ const ServicesDetailsTable = ({ selectedItem }) => {
     {
       name: 'Qty',
       sortable: false,
-      selector: (row) => row?.delivery_note_quantity?.total_note || 0,
+      selector: (row) => row?.quantity || 0,
     },
     {
       name: 'Delivered Qty',
       sortable: false,
       selector: (row) => {
-        var v1 = Number(row?.delivery_note_quantity?.completed_note || 0);
-        var v2 = Number(row?.credit_note_qty || 0);
+        // var v1 = Number(row?.delivery_note_quantity?.completed_note || 0);
+        // var v2 = Number(row?.credit_note_qty || 0);
         // return v1 > 0 ? v1 - v2 : 0;
-        return v1;
+        // when credit note qty came need to change.
+        return row?.inv_qty;
       },
     },
     {
       name: 'Gross Amt.',
       sortable: false,
-      selector: (row) => fNumber(getGrossAmount(row?.delivery_note_quantity?.total_note, row?.price)) || '0',
+      selector: (row) => fNumber(getGrossAmount(row?.quantity, row?.price)) || '0',
     },
     {
       name: 'Discount Amt.',
       sortable: false,
-      selector: (row) => getDiscountAmount(row?.discount, row?.delivery_note_quantity?.total_note, row?.price) || '0',
+      selector: (row) => getDiscountAmount(row?.discount, row?.quantity, row?.price) || '0',
     },
     {
       name: 'Vat Amt.',

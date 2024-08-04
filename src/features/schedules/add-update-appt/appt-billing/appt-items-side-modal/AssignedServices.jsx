@@ -26,14 +26,17 @@ const AssignedServices = ({ isAdded }) => {
   const [list, setList] = useState([]);
   var spId = apptModalDetails?.speciality_id?.sub_specialities;
 
-  const body = {
-    specialty_id: apptModalDetails?.speciality_id?.id,
-    sub_specialty_id: spId?.length > 0 ? spId[0]?.id : '',
-    practitioner_id: apptModalDetails?.staff_id?.id,
-    unique_id: '',
-  };
-
+  
   const fetchList = () => {
+     
+   
+    const body = {
+      specialty_id: [apptModalDetails?.speciality_id?.id],
+      sub_specialty_id: spId?.length > 0 ? [spId[0]?.id] : '',
+      practitioner_id: [apptModalDetails?.staff_id?.id],
+      unique_id: '',
+      is_group: false,
+    };
     dispatch(ApptAssignedServices(body))
       .unwrap()
       .then(({ data }) => {

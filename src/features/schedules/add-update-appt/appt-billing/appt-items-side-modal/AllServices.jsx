@@ -40,8 +40,9 @@ const AllServices = ({ isAdded }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: apptModalDetails?.staff_id?.id,
+      practitioner_id: [apptModalDetails?.staff_id?.id],
       unique_id: '',
+      is_group: false,
     },
   };
 

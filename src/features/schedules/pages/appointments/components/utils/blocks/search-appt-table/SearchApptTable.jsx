@@ -207,13 +207,11 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
   const isStatus = (row) => row?.appointment_status === 'Cancelled' || row?.appointment_status === 'Completed';
 
   const ShowSvrc = ({ row }) => {
-    const fi = row?.services[0];
-    const grandAmt = fi?.grand_total;
-    const paidAmt = fi?.paid_total;
+    const grandAmt = row?.so_receipt_information?.net_amount;
 
-    var receiptAmt = row?.services?.reduce((a, o) => {
-      return a + parseFloat(o?.receipt_amount);
-    }, 0);
+    var receiptAmt = row?.so_receipt_information?.receipt_amount +row?.inv_receipt_information?.receipt_amount
+    var paidAmt = row?.so_receipt_information?.credit_applied +row?.inv_receipt_information?.credit_applied
+   
     var sumTotal = paidAmt + receiptAmt;
 
     var newStatus =
@@ -224,7 +222,7 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     }, 0);
 
     const qty2 = row?.services?.reduce((a, o) => {
-      return a + (parseFloat(o?.delivery_qty || 0) - parseFloat(o?.credit_note_qty || 0));
+      return a + (parseFloat(o?.consume_qty || 0) - parseFloat(o?.credit_note_qty || 0)); // CHECK WHEN CREDIT NOTE ISSUE
     }, 0);
 
     // const invQtyStatus = () => {
@@ -254,20 +252,11 @@ const SearchApptTable = ({ tableData, fetchList, watch }) => {
     // };
 
     const handleNavigate = () => {
-      if (fi?.status === 'Draft') {
-        navigate(`/update-service-order/${fi?.service_order_id}`);
-        // window.open(`/update-service-order/${fi?.service_order_id}`, '_blank');
-      } else {
-        if (billing_service_order?.view) {
-          navigate(`/billing/view-service-order`, {
-            state: {
-              isView: true,
-              id: fi?.service_order_id,
-              // status: 'Completed',
-            },
-          });
-        }
-      }
+      navigate(`/billing/service-orders`, {
+        state: {
+          appointment_id: row?.appointment_id,
+        },
+      });
     };
 
     const upperQty = qty1 - qty2;

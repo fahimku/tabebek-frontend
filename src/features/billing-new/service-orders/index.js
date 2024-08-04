@@ -9,9 +9,11 @@ import { GetServiceOrders } from './config/ServiceOrderApi';
 import { handleSOFilters } from './config/ServiceOrderSlice';
 import { useDispatch } from 'react-redux';
 import moment from 'moment';
+import { useLocation } from 'react-router-dom';
 
 const ServiceOrders = () => {
   const dispatch = useDispatch();
+  const { state } = useLocation();
   const fetchData = useRef(false);
   const { serviceOrderList, soFilterObj } = useSelector((state) => state.ServiceOrderSlice);
   // console.log(roleHasPermissionList);
@@ -32,6 +34,7 @@ const ServiceOrders = () => {
       patient_id: soFilterObj.patient_id?.id || '',
       staff_id: soFilterObj.staff_id?.id || '',
       created_by_id: soFilterObj.created_by_id?.id || '',
+      appointment_number: soFilterObj.appointment_number || '',
       start_point: sPoint,
       limit: limit,
     };
@@ -48,7 +51,19 @@ const ServiceOrders = () => {
   useEffect(() => {
     if (fetchData.current) return;
     fetchData.current = true;
-    fetchList(0, 10);
+    if (state?.appointment_id) {
+      dispatch(
+        handleSOFilters({
+          check: 'changeValue',
+          name: 'appointment_number',
+          value: state?.appointment_id,
+        })
+      );
+      fetchList(0, 10);
+    } else{
+
+      fetchList(0, 10);
+    }
   }, []);
 
   const handlePageChange = (page) => {
@@ -88,7 +103,6 @@ const ServiceOrders = () => {
     const body = {
       start_point: 0,
       limit: 10,
-      appointment_id: '',
       search: '',
       bill_type: '',
       patient_id: '',
@@ -101,6 +115,7 @@ const ServiceOrders = () => {
       draft_number: '',
       order_number: '',
       status: '',
+      appointment_number: '',
     };
     dispatch(
       handleSOFilters({

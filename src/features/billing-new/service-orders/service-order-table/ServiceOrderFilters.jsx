@@ -192,11 +192,11 @@ const ServiceOrderFilters = ({ isClear, setIsClear, fetchList }) => {
         </Grid>
         <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
           <MuiTextField
-            name="appointment_id"
+            name="appointment_number"
             label={t('Appointment ID')}
             required={false}
             placeholder="123456"
-            inputValue={soFilterObj?.appointment_id}
+            inputValue={soFilterObj?.appointment_number}
             changehandler={(newValue) => handleAptId(newValue)}
             handleKeyDown={handleKeyPress}
           />

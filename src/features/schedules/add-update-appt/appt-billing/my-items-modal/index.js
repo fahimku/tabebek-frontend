@@ -39,6 +39,8 @@ const BulkServicesModal = ({ open, close }) => {
     },
   });
   const { bulkAptsServicesList, apptModalDetails } = useSelector((state) => state.AddUpdateApptSlice);
+  const { logedinBusinessunitList } = useSelector((state) => state.HeaderSlice);
+  const buID = logedinBusinessunitList?.length > 0 && logedinBusinessunitList[0]?.id;
 
   const [list, setList] = useState([]);
   const [cOpen, setCOpen] = useState(false);
@@ -47,7 +49,7 @@ const BulkServicesModal = ({ open, close }) => {
 
   const body = {
     start_point: 0,
-    limit: 10,
+    limit: 100000,
     patient_id: apptModalDetails?.patient_id?.id || '',
     approval_number: '',
     invoice_number: '',
@@ -55,14 +57,22 @@ const BulkServicesModal = ({ open, close }) => {
     end_date: '',
     receipt_number: '',
     service_order_number: '',
+    "so_number": "",
+    "bill_type": "",
+    "credit_id": "",
+    "insurance_id": "",
+    "invoice_number": "",
+    "business_unit_id": buID
   };
+
+
 
   const fetchList = () => {
     dispatch(GetBulkAptsServices(body))
       .unwrap()
       .then(({ data }) => {
         if (data?.success) {
-          const filterList = data?.data?.filter((i) => i?.service_information?.quantity > 0);
+          const filterList = data?.data?.filter((i) => i?.unallocate_qty > 0);
           setList(filterList);
           setValue('search', '');
         }
@@ -115,12 +125,11 @@ const BulkServicesModal = ({ open, close }) => {
   };
 
   const MyPkgStatus = ({ row }) => {
-    var grandAmt = Number(row?.service_order_information?.grand_total);
-    var paidAmt = Number(row?.service_order_information?.paid_total);
-    var receiptAmt = Number(row?.service_order_information?.receipt_amount);
-    var sumTotal = paidAmt + receiptAmt;
+    var grandAmt = Number(row?.net_amount); // cash service order net amt
+    var sumTotal = Number(row?.paid_amount); // cash so receipt + advance
     var newStatus =
       sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
+    // return 'need to work';
     return <CustomTableCell value={handleMyPkgStatus(newStatus)} />;
   };
 
@@ -141,14 +150,14 @@ const BulkServicesModal = ({ open, close }) => {
     {
       name: 'Qty',
       sortable: false,
-      selector: (row) => row?.service_information?.quantity || 0,
+      selector: (row) => row?.unallocate_qty || 0,
     },
     {
       name: 'Practitioner',
       sortable: false,
       grow: '3',
-      cell: (row) => <CustomTableCell value={row?.service_information?.staff_name} />,
-      selector: (row) => row?.service_information?.staff_name || 0,
+      cell: (row) => <CustomTableCell value={row?.practitioners?.map(i=> i?.staff_information?.name)?.toString()} />,
+      selector: (row) => row?.practitioners?.map(i=> i?.staff_information?.name)?.toString() || 0,
     },
     {
       name: 'Date',

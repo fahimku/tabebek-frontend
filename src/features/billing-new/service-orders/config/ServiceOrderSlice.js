@@ -7,7 +7,6 @@ const ServiceOrderSlice = createSlice({
     soFilterObj: {
       start_point: 0,
       limit: 10,
-      appointment_id: '',
       search: '',
       bill_type: '',
       patient_id: '',
@@ -20,6 +19,7 @@ const ServiceOrderSlice = createSlice({
       draft_number: '',
       order_number: '',
       status: '',
+      appointment_number:''
     },
     serviceOrderList: [],
     singlebillAppointmentList: [],

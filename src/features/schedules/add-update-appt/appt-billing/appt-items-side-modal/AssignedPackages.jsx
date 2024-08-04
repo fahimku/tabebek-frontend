@@ -29,10 +29,11 @@ const AssignedPackages = ({ isAdded }) => {
 
   const body = {
     gender: apptModalDetails?.patient_id?.gender || '',
-    specialty_id: apptModalDetails?.speciality_id?.id,
-    sub_specialty_id: spId?.length > 0 ? spId[0]?.id : '',
-    practitioner_id: apptModalDetails?.staff_id?.id,
+    specialty_id: [apptModalDetails?.speciality_id?.id],
+    sub_specialty_id: spId?.length > 0 ? [spId[0]?.id] : '',
+    practitioner_id: [apptModalDetails?.staff_id?.id],
     unique_id: '',
+    is_group: false,
   };
 
   const fetchList = () => {

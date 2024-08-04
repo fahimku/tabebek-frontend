@@ -478,6 +478,11 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
     var sArr = [];
     var grandQty = 0;
     var grandTotal = 0;
+    var grossTotal = 0;
+    var discAmtTotal = 0;
+    var beforeVatAmtTotal = 0;
+    var vatAmtTotal = 0;
+    var vatExmptAmtTotal = 0;
     singlePackageServicesList?.map((i) => {
       if (i?.service_type === 'Consultation') {
         var taxCountryId = i?.tax_information?.exclude_nationality
@@ -527,6 +532,16 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
         servicePkgObj.service_type = i?.service_type;
         grandQty += i?.quantity;
         grandTotal += sNetAmt;
+
+        
+        grossTotal += sGrossAmt;
+        discAmtTotal += sDiscAmt;
+        beforeVatAmtTotal += sNetBeforeVat;
+        vatAmtTotal += sVatAmt;
+        vatExmptAmtTotal += sVatExmpt;
+        grandTotal += sNetAmt;
+
+
         sArr.push(servicePkgObj);
       }
     });
@@ -537,6 +552,38 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
       grand_total: grandTotal,
       quantity: grandQty,
       service_type: getUniqueOrderArr?.toString(),
+
+      gross_amt: grossTotal,
+      discount_amt: discAmtTotal,
+      before_vat_amt: beforeVatAmtTotal,
+      vat_amt: vatAmtTotal,
+      vat_exempt_amt: vatExmptAmtTotal,
+      so_type: watch('patient_type'),
+
+
+
+      so_information: {
+        net_before_vat: beforeVatAmtTotal,
+        tax: vatAmtTotal,
+        citizen_vat_exemption: vatExmptAmtTotal,
+        net_amount: grandTotal,
+        credit_applied: 0,
+        receipt_amount: 0,
+        pending_amount: 0,
+        // ins obj
+        insurance_credit_receivable: 0,
+        vat_on_insurance_credit_receivable: 0,
+        net_insurance_credit_receivable: 0,
+        coInsurance: 0,
+        coInsuranceMax: 0,
+        citizen_vat_exemption_insurance_credit_receivable: '',
+        insurance_id: selectedPatientInsurance?.insurance_id || '',
+        policy_id: selectedPatientInsurance?.policy_id || '',
+        class_id: selectedPatientInsurance?.class_id || '',
+        credit_by_id: '',
+        credit_company_id: '',
+        credit_id: selectedPatientCredit?.credit_id || '',
+      },
       bill_services: sArr,
     };
 
@@ -546,33 +593,35 @@ const ApptDetails = ({ handleSubmit, control, reset, setValue, watch, getValues,
   const handleBulkSToSend = () => {
     var bArr = [];
     selectedBulkServices?.map((item) => {
-      var rs =
-        item?.section === 'Service Order' || item?.section === 'Service Order Item'
-          ? 'Service Order Item'
-          : item?.section === 'Invoice' || item?.section === 'Branch Invioce Item'
-            ? 'Branch Invioce Item'
-            : '';
+      // var rs =
+      //   item?.section === 'Service Order' || item?.section === 'Service Order Item'
+      //     ? 'Service Order Item'
+      //     : item?.section === 'Invoice' || item?.section === 'Branch Invioce Item'
+      //       ? 'Branch Invioce Item'
+      //       : '';
       var invQty = item?.inv_qty ? item?.inv_qty : 0;
       var pendingQty = item?.pending_inv_qty ? item?.pending_inv_qty : item?.quantity;
 
       bArr.push({
-        id: item?.id,
+        id:singleApptData?.id?item?.bulk_service_id: item?.id ,
         service_order_id: item?.service_order_information?.id || item?.service_order_id || '',
         appt_class_id: item?.service_order_information?.appt_class_id || item?.appt_class_id || '',
         net_qty: item?.service_information?.net_qty || item?.net_qty || '',
         reference_id: item?.reference_id || '',
-        reference_section: rs,
+        reference_section: item?.section,
         quantity: item?.quantity + Number(item?.consume_quantity || 0),
         inv_qty: invQty,
         pending_inv_qty: pendingQty,
+        appt_service_id: item?.appt_service_id||""
       });
     });
-    if (singleApptData?.id) {
-      var concatArr = bArr.concat(deletedBulkItems);
-      return concatArr?.length > 0 ? concatArr : null;
-    } else {
-      return bArr?.length > 0 ? bArr : null;
-    }
+    // if (singleApptData?.id) {
+    //   var concatArr = bArr.concat(deletedBulkItems);
+    //   return concatArr?.length > 0 ? concatArr : null;
+    // } else {
+    //   return bArr?.length > 0 ? bArr : null;
+    // }
+    return bArr?.length > 0 ? bArr : null;
   };
 
   const checkBlockTime = () => {

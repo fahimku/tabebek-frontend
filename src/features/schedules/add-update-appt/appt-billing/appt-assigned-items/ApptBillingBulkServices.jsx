@@ -7,13 +7,14 @@ import DeleteIcon from '@mui/icons-material/Delete';
 import MuiModal from 'src/components/ui/MuiModal';
 import MuiTextField from 'src/components/form/MuiTextField';
 import { handleApptBulkServices } from '../../config/AddUpdateApptSlice';
+import { DeleteApptAttachedItem } from '../../config/AddUpdateApptApi';
 
 const ApptBillingBulkServices = ({ billType }) => {
   const dispatch = useDispatch();
   const { selectedBulkServices, singleApptData } = useSelector((state) => state.AddUpdateApptSlice);
   const viewOnly = singleApptData?.appointment_status === 'Cancelled';
 
-  const [actionId, setActionId] = useState('');
+  const [actionId, setActionId] = useState(null);
   const [isConfirm, setIsConfirm] = useState(false);
   const [openDelete, setOpenDelete] = useState(false);
 
@@ -23,21 +24,28 @@ const ApptBillingBulkServices = ({ billType }) => {
         check: 'bulkQty',
         index,
         item: row,
-        value: newValue <= row?.actual_quantity ? newValue : row?.actual_quantity,
+        value: newValue <= row?.unallocate_qty ? newValue : row?.unallocate_qty,
       })
     );
   };
 
   useEffect(() => {
     if (isConfirm) {
+      dispatch(DeleteApptAttachedItem(actionId?.apptSID))
+      .unwrap()
+      .then(({ data }) => {
+        if (data?.success) {
+         
       dispatch(
         handleApptBulkServices({
           check: 'bulkRemove',
-          index: actionId,
+          index: actionId?.index,
         })
       );
-      setIsConfirm(false);
-      setOpenDelete(false);
+    }
+    setIsConfirm(false);
+    setOpenDelete(false);
+      });
     }
   }, [isConfirm]);
 
@@ -57,7 +65,7 @@ const ApptBillingBulkServices = ({ billType }) => {
     {
       name: 'Available Qty',
       sortable: false,
-      selector: (row) => row?.actual_quantity || '',
+      selector: (row) => row?.unallocate_qty || '',
     },
     {
       name: 'Qty',
@@ -104,7 +112,10 @@ const ApptBillingBulkServices = ({ billType }) => {
         <IconButton
           disabled={viewOnly || Number(row?.credit_note_qty) > 0}
           onClick={() => {
-            setActionId(index);
+            setActionId({
+              apptSID: row?.appt_service_id ,
+              index
+            });
             setOpenDelete(true);
           }}
         >

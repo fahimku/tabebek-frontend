@@ -41,9 +41,10 @@ const AllPackages = ({ isAdded }) => {
       search: '',
       classification_id: '',
       sub_classification_id: '',
-      practitioner_id: apptModalDetails?.staff_id?.id,
+      practitioner_id: [apptModalDetails?.staff_id?.id],
       unique_id: '',
       gender: apptModalDetails?.patient_id?.gender || '',
+      is_group: false,
     },
   };
 

@@ -421,7 +421,7 @@ const BillsPaymentSlice = createSlice({
         //   } else arr.push(i);
         // });
         // state.advancePaymentList = arr;
-        state.advancePaymentList = data?.data;
+        // state.advancePaymentList = data?.data;
       }
     },
     ['billspayment/GetRefundPayments/fulfilled']: (state, { payload: { data, status } }) => {
@@ -464,11 +464,6 @@ const BillsPaymentSlice = createSlice({
         toast.success(data?.message);
       }
     },
-    ['billspayment/CreateInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
-      if (status === 200) {
-        state.InvPaymentObj = data?.data;
-      }
-    },
     ['billspayment/GetPatientAdvancePayments/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.patientAdvncPaymentList = data?.data;
@@ -484,14 +479,29 @@ const BillsPaymentSlice = createSlice({
         state.singlePaymentObj = data?.data;
       }
     },
-    ['billspayment/InvPaymentDraft/fulfilled']: (state, { payload: { data, status } }) => {
+    ['billspayment/PaymentDataFromInvSection/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // state.singlePaymentObj = data?.data;
+        state.InvPaymentObj = data?.data;
       }
     },
-    ['billspayment/ViewInvDraftPayment/fulfilled']: (state, { payload: { data, status } }) => {
+    ['billspayment/CreateDraftInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
-        // state.singlePaymentObj = data?.data;
+        toast.success(data?.message);
+      }
+    },
+    ['billspayment/ViewDraftInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.InvPaymentObj = data?.data;
+      }
+    },
+    ['billspayment/UpdateDraftInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
+      }
+    },
+    ['billspayment/ApproveDraftInvPayment/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data?.message);
       }
     },
   },
