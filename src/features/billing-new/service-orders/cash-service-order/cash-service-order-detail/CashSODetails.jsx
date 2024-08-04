@@ -386,6 +386,7 @@ const CashSODetails = () => {
     reset();
     setValue('comment', '');
     if (state?.fromStatus) {
+      console.log(2)
       handleSOView(id);
     }
     if (state?.isAmendSO) {
@@ -395,9 +396,11 @@ const CashSODetails = () => {
     fetchRef.current = true;
     if ((id || singleServiceOrderObj?.id) && state?.status === 'Draft') {
       handleSODraft(id || singleServiceOrderObj?.id);
+    } else if (id&& !state?.status) {
+      handleSODraft(id || singleServiceOrderObj?.id);
     } else if (id) {
-      handleSOView(id);
-    }
+      console.log(state?.status)
+      handleSOView(id);}
 
     // if (state?.refrral_so_id) {
     //   handleRefrralApi(state?.refrral_so_id);

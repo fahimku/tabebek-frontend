@@ -334,19 +334,6 @@ export const RefundDraftApprovePayment = createAsyncThunk('billspayment/RefundDr
   return result;
 });
 
-export const CreateInvPayment = createAsyncThunk('billspayment/CreateInvPayment', async (id) => {
-  let result = await apiInstance
-    .get(`create-inv-receipt/${id}`)
-    .then((response) => {
-      return response;
-    })
-    .catch((error) => {
-      return error.response;
-    });
-
-  return result;
-});
-
 export const GetPatientAdvancePayments = createAsyncThunk('billspayment/GetPatientAdvancePayments', async (body) => {
   let result = await AsyncInstance.post(`so-unallocate-receipt`, body)
     .then((response) => {
@@ -383,8 +370,9 @@ export const ViewPaymentTypePay = createAsyncThunk('billspayment/ViewPaymentType
   return result;
 });
 
-export const InvPaymentDraft = createAsyncThunk('billspayment/InvPaymentDraft', async (body) => {
-  let result = await AsyncInstance.post(`draft-inv-receipt/${body?.id}`, body?.obj)
+export const PaymentDataFromInvSection = createAsyncThunk('billspayment/PaymentDataFromInvSection', async (id) => {
+  let result = await apiInstance
+    .get(`create-inv-receipt/${id}`)
     .then((response) => {
       return response;
     })
@@ -395,8 +383,45 @@ export const InvPaymentDraft = createAsyncThunk('billspayment/InvPaymentDraft', 
   return result;
 });
 
-export const ViewInvDraftPayment = createAsyncThunk('billspayment/ViewInvDraftPayment', async (id) => {
-  let result = await AsyncInstance.get(`view-draft-inv-receipt/${id}`)
+export const CreateDraftInvPayment = createAsyncThunk('billspayment/CreateDraftInvPayment', async (body) => {
+  let result = await AsyncInstance.post(`draft-inv-receipt`, body)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ViewDraftInvPayment = createAsyncThunk('billspayment/ViewDraftInvPayment', async (id) => {
+  let result = await apiInstance
+    .get(`view-draft-inv-receipt/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const UpdateDraftInvPayment = createAsyncThunk('billspayment/UpdateDraftInvPayment', async (body) => {
+  let result = await AsyncInstance.post(`update-draft-inv-receipt/${body?.id}`, body?.obj)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+});
+
+export const ApproveDraftInvPayment = createAsyncThunk('billspayment/ApproveDraftInvPayment', async (body) => {
+  let result = await AsyncInstance.post(`approve-draft-inv-receipt/${body?.id}`, body?.obj)
     .then((response) => {
       return response;
     })

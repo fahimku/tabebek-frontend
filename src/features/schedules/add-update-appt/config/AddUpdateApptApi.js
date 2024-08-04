@@ -167,7 +167,7 @@ export const GetClassifications = createAsyncThunk('businessUnitProfile/GetClass
 });
 
 export const GetBulkAptsServices = createAsyncThunk('apptAddUpdate/GetBulkAptsServices', async (body) => {
-  let result = await AsyncInstance.post(`pending-bulk`, body)
+  let result = await AsyncInstance.post(`pending-bulk-appointment`, body)
     .then((response) => {
       return response;
     })
@@ -324,3 +324,15 @@ export const ApptCreditServices = createAsyncThunk('apptAddUpdate/ApptCreditServ
 
   return result;
 });
+
+export const DeleteApptAttachedItem = createAsyncThunk('apptAddUpdate/DeleteApptAttachedItem', async (id) => {
+  let result = await AsyncInstance.get(`bulk-service-delete/${id}`)
+    .then((response) => {
+      return response;
+    })
+    .catch((error) => {
+      return error.response;
+    });
+
+  return result;
+}); 

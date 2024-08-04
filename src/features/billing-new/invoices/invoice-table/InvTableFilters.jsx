@@ -71,6 +71,18 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
     );
   };
 
+  
+  const handleApptIDChange = (newValue) => {
+    dispatch(
+      handleInvFilters({
+        check: 'CHANGE_VALUE',
+        name: 'appointment_number',
+        value: newValue,
+      })
+    );
+  };
+
+
   const handleInvStatus = (newValue) => {
     dispatch(
       handleInvFilters({
@@ -182,8 +194,19 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('Draft Number')}
             placeholder="123456"
             required={false}
-            inputValue={invFilterObj?.appointment_id}
+            inputValue={invFilterObj?.draft_number}
             changehandler={(newValue) => handleDraftChange(newValue)}
+            handleKeyDown={handleKeyPress}
+          />
+        </Grid>
+        <Grid item xs={12} sx={6} md={6} lg={3} xl={2}>
+          <MuiTextField
+            name="appointment_number"
+            label={t('Appointment ID')}
+            placeholder="123456"
+            required={false}
+            inputValue={invFilterObj?.appointment_number}
+            changehandler={(newValue) => handleApptIDChange(newValue)}
             handleKeyDown={handleKeyPress}
           />
         </Grid>
@@ -193,7 +216,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
             label={t('Invoice Number')}
             placeholder="123456"
             required={false}
-            inputValue={invFilterObj?.appointment_id}
+            inputValue={invFilterObj?.invoice_number}
             changehandler={(newValue) => handleInvChange(newValue)}
             handleKeyDown={handleKeyPress}
           />
@@ -202,7 +225,7 @@ const InvTableFilters = ({ isClear, setIsClear, fetchList }) => {
           <MuiSelect
             name="invoice_status"
             label="Status"
-            value={invFilterObj?.bill_type}
+            value={invFilterObj?.invoice_status}
             changeHandler={(newValue) => handleInvStatus(newValue)}
             handleKeyDown={handleKeyPress}
           >

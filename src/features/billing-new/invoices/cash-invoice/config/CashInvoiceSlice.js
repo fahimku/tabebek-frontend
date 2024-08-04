@@ -145,6 +145,12 @@ const CashInvoiceSlice = createSlice({
         // state.ciAdvancePaymentsList = data?.data;
       }
     },
+    ['cashInvoice/InvDeliveryNotesItems/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        state.SOInvData = data?.data;
+        state.selectedInvServices = data?.data?.services;
+      }
+    },
   },
 });
 

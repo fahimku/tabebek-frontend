@@ -29,6 +29,38 @@ const SearchAppTableAction = ({ selectedItem }) => {
   const [invoiceData, setInvoiceData] = useState(null);
 
   const [openClassAppt, setOpenClassAppt] = useState(false);
+  var invQtySum = 0;
+  selectedItem?.services?.map((i) => 
+    invQtySum += i?.pending_inv_qty
+  );
+
+  const isShowCreateInv = invQtySum >0;
+  
+  var grandAmt = selectedItem?.inv_receipt_information?.net_amount ||0
+  var sumTotal = selectedItem?.inv_receipt_information?.receipt_amount||0+selectedItem?.inv_receipt_information?.credit_applied||0
+  var paidStatus =
+  isShowCreateInv?"":   sumTotal === 0 ? 'Unpaid' : sumTotal < grandAmt ? 'Partially Paid' : sumTotal >= grandAmt ? 'Paid' : '';
+
+
+  const paidStatusColor =
+    paidStatus === 'Paid'
+      ? '#49d364'
+      : paidStatus === 'Unpaid' 
+        ? '#FF706F'
+        : paidStatus === 'Partially Paid'
+          ? '#f8a103'
+          : '';
+  const paidStatusStyle = {
+    '.MuiSvgIcon-root': {
+      fill: `${paidStatusColor} !important`,
+    },
+    '&:hover': {
+      backgroundColor: !paidStatusColor && !isShowCreateInv && 'transparent',
+      '.MuiSvgIcon-root': {
+        fill: `${paidStatusColor || 'currentColor'} !important`,
+      },
+    },
+  }; 
 
   const handleViewAppointment = () => {
     setMenu(null);
@@ -49,7 +81,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
   // };
 
   const handleCreateInv = () => {
-    if (selectedItem?.create_invoice_status) {
+    if (isShowCreateInv) {
       navigate(`/billing/invoice/cash-invoice`, {
         state: {
           appointment_id: selectedItem?.id,
@@ -57,20 +89,20 @@ const SearchAppTableAction = ({ selectedItem }) => {
           section_type: selectedItem?.invoice_section === 'Parent' ? '' : 'Calendar',
         },
       });
-    } else {
-      navigate(`/billing/invoice/view-invoice/${selectedItem?.invoice_id}`, {
-        state: {
-          isView: true,
-        },
-      });
-    }
+    } 
+    // else {
+    //   navigate(`/billing/invoice/view-invoice/${selectedItem?.invoice_id}`, {
+    //     state: {
+    //       isView: true,
+    //     },
+    //   });
+    // }
   };
 
   const handleInvListing = () => {
-    navigate(`/billing`, {
+    navigate(`/billing/invoices`, {
       state: {
-        appointment_id: selectedItem?.id,
-        invoice_number: selectedItem?.services[0]?.invoice_qty[0]?.invoice_number,
+        appointment_id: selectedItem?.appointment_id,
       },
     });
   };
@@ -90,55 +122,6 @@ const SearchAppTableAction = ({ selectedItem }) => {
     setMenu(event?.currentTarget);
   };
 
-  var invQtySum = 0;
-  var mainQtySum = 0;
-  var deliveredQtySum = 0;
-  var paidStatus = '';
-  selectedItem?.services?.map((i) => {
-    var cNote = Number(i?.delivery_note_quantity?.completed_note) || 0;
-    var tNote = Number(i?.delivery_note_quantity?.total_note) || 0;
-    deliveredQtySum += cNote;
-    mainQtySum += tNote;
-    if (i?.invoice_qty?.length > 0) {
-      i?.invoice_qty?.map((j) => {
-        invQtySum += j?.quantity;
-        paidStatus =
-          j?.paid_status === 'Partially Paid'
-            ? 'Partially Paid'
-            : j?.paid_status === 'Unpaid'
-              ? 'Unpaid'
-              : j?.paid_status === 'Paid'
-                ? 'Paid'
-                : paidStatus;
-      });
-      // invQtySum = invQtySum - Number(i?.delivery_note_quantity?.credit_note);
-    }
-    if (invQtySum <= 0) paidStatus = '';
-  });
-
-  const isShowInvList = invQtySum > 0;
-  const isShowCreateInv = invQtySum < mainQtySum;
-  // const isShowThreeDot = selectedItem?.appointment_status !== 'Cancelled';
-  const isShowDNote = selectedItem?.services?.find((i) => i?.delivery_note_quantity?.pending_note > 0);
-  const paidStatusColor =
-    paidStatus === 'Paid'
-      ? '#49d364'
-      : paidStatus === 'Unpaid'
-        ? '#FF706F'
-        : paidStatus === 'Partially Paid'
-          ? '#f8a103'
-          : '';
-  const paidStatusStyle = {
-    '.MuiSvgIcon-root': {
-      fill: `${paidStatusColor} !important`,
-    },
-    '&:hover': {
-      backgroundColor: !paidStatusColor && !isShowCreateInv && 'transparent',
-      '.MuiSvgIcon-root': {
-        fill: `${paidStatusColor || 'currentColor'} !important`,
-      },
-    },
-  };
   // const confirmIconStyle = {
   //   fontWeigth: 'bold',
   //   '.MuiSvgIcon-root': {
@@ -153,21 +136,19 @@ const SearchAppTableAction = ({ selectedItem }) => {
   // };
   // console.log(paidStatus, paidStatusColor, 'color');
 
-  // console.log({ value: selectedItem?.services?.length, isShowInvList, isShowCreateInv, invQtySum, deliveredQtySum });
   return (
     <>
       <Box display="flex" justifyContent="center" alignItems="center">
         {/* invoice icon */}
 
         {selectedItem?.services?.length > 0 && (
-          <Tooltip title={isShowCreateInv ? 'Create Invoice' : paidStatus}>
+          <Tooltip title={ isShowCreateInv>0 ? 'Create Invoice' : paidStatus}>
             <IconButton
               onClick={() => {
-                if (isShowCreateInv) {
-                  handleCreateInv();
-                } else if (isShowInvList) {
-                  handleInvListing();
-                }
+                // isShowCreateInv--> need to check when credit note complete [need to manage form my side]
+                handleCreateInv();
+                if (isShowCreateInv ) {
+                } 
               }}
               sx={paidStatusStyle}
             >
@@ -272,6 +253,7 @@ const SearchAppTableAction = ({ selectedItem }) => {
         {/* {selectedItem?.services?.length > 0 && isShowDNote?.id && (
           <MenuItem onClick={() => handleDeliveryNote()}>Create Delivery Note</MenuItem>
         )} */}
+          <MenuItem onClick={() => handleInvListing()}>View Invoice</MenuItem>
       </DropDown>
 
       {openClassAppt && (

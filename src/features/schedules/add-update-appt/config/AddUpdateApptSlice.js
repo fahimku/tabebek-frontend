@@ -246,7 +246,7 @@ const AddUpdateApptSlice = createSlice({
           (i) => i?.id === payload?.item?.id || i?.id === payload?.item?.service_information?.id
         );
         if (findOne?.id) {
-          if (findOne.quantity < findOne.actual_quantity) {
+          if (findOne.quantity < findOne.unallocate_qty) {
             const index = bulkArr?.findIndex((i) => i?.id === payload?.item?.id);
             findOne.quantity = findOne?.quantity + 1;
             bulkArr[index] = findOne;
@@ -259,7 +259,7 @@ const AddUpdateApptSlice = createSlice({
             code: payload?.item?.service_information?.code,
             english_description: payload?.item?.service_information?.english_description,
             quantity: 1,
-            actual_quantity: payload?.item?.service_information?.quantity,
+            unallocate_qty: payload?.item?.unallocate_qty,
           });
         }
         state.selectedBulkServices = bulkArr;
@@ -599,7 +599,7 @@ const AddUpdateApptSlice = createSlice({
         var newArr = [];
         var lsArr = [];
         var usArr = [];
-        data?.data?.lock_services?.map((i) => {
+        data?.data?.assign_services?.map((i) => {
           if (i?.type === 'Service') {
             // var remQty = Number(i?.consume_quantity) - Number(i?.credit_note_qty);
             var remQty = Number(i?.inv_qty);
@@ -756,6 +756,11 @@ const AddUpdateApptSlice = createSlice({
     ['apptAddUpdate/ApptCreditServices/fulfilled']: (state, { payload: { data, status } }) => {
       if (status === 200) {
         state.apptCreditServicesList = data?.data;
+      }
+    },
+    ['apptAddUpdate/DeleteApptAttachedItem/fulfilled']: (state, { payload: { data, status } }) => {
+      if (status === 200) {
+        toast.success(data.message);
       }
     },
   },
