@@ -256,8 +256,6 @@ const CashSODetails = () => {
       });
   };
 
-  const handleIsGroupData = (newObj) => {};
-
   const handleIsMultipleData = (newObj) => {
     dispatch(GetSOStaff())
       .unwrap()
@@ -337,7 +335,6 @@ const CashSODetails = () => {
   };
 
   const handleSODraft = (dId) => {
-    
     dispatch(GetSingleServiceOrder(dId))
       .unwrap()
       .then(({ data }) => {

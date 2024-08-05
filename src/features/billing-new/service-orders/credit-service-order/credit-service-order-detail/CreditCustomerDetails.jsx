@@ -14,7 +14,7 @@ const CreditCustomerDetails = ({ control, viewOnly, watch }) => {
   const dispatch = useDispatch();
   const { selectedPatientInsurance } = useSelector((state) => state.PatientSlice);
   const { singleServiceOrderObj } = useSelector((state) => state.ServiceOrderSlice);
-  // const {  } = useSelector((state) => state.ServiceOrderInsuranceSlice);
+
   const amendTo = singleServiceOrderObj?.ahmed_to_information;
   const amendFrom = singleServiceOrderObj?.ahmed_from_information;
 

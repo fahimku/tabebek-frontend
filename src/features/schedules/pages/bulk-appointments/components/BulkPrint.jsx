@@ -400,7 +400,7 @@ export default function BulkPrint({ bulkData }) {
                   <Text style={styles.subtitle2}>{index + 1}.</Text>
                 </View>
                 <View style={[styles.tableCell_6, styles.tableBorder]}>
-                  <Text>{item?.practitioner_name}</Text>
+                  <Text>{item?.staff_information?.name || ''}</Text>
                 </View>
                 <View style={[styles.tableCell_4, styles.tableBorder]}>
                   <Text>{item?.date}</Text>
